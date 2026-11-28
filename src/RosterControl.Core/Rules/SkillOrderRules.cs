@@ -76,4 +76,26 @@ public static class SkillOrderRules
     }
 
     public static bool IsEmpty(string? order) => string.IsNullOrEmpty(order) || order.All(c => c == '-');
+
+    /// <summary>
+    /// A typical skill order for a max order ("Q &gt; E &gt; W"): one point in each basic ability at levels 1–3 (in max
+    /// order), R at 6, 11 and 16, and every other level into the first ability in max order that can still take a point.
+    /// Abilities missing from <paramref name="maxOrder"/> follow in Q, E, W order.
+    /// </summary>
+    public static string Standard(IReadOnlyList<char> maxOrder)
+    {
+        var order = maxOrder.Select(char.ToUpperInvariant).Concat(['Q', 'E', 'W']).Where(c => c is 'Q' or 'W' or 'E').Distinct().ToList();
+        var ranks = new Dictionary<char, int> { ['Q'] = 0, ['W'] = 0, ['E'] = 0 };
+        var chars = new char[MaxLevel];
+        for (var level = 1; level <= MaxLevel; level++)
+        {
+            char slot;
+            if (level is 6 or 11 or 16) slot = 'R';
+            else if (level <= 3) slot = order[level - 1];
+            else slot = order.FirstOrDefault(s => ranks[s] < 5 && ranks[s] < (level + 1) / 2, '-');
+            if (ranks.ContainsKey(slot)) ranks[slot]++;
+            chars[level - 1] = slot;
+        }
+        return new string(chars);
+    }
 }

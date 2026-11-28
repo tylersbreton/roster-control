@@ -1,4 +1,4 @@
-# Refreshes the README screenshots (docs/images) from a UI test run. Part of every release: see README → Releasing.
+# Refreshes the README screenshots (docs/images) from a UI test run, and the website randomizer's role data. Part of every release: see README → Releasing.
 # Usage: .\tools\update-readme-screenshots.ps1 [-SkipTests]
 #   Runs the headless UI tests (they capture every screen to artifacts\screenshots), then copies the shots listed in
 #   tools\readme-screenshots.txt to docs\images and removes images there that are no longer listed.
@@ -27,3 +27,6 @@ Get-ChildItem $target -Filter *.png | Where-Object { $names -notcontains $_.Base
     Write-Host "Removed $($_.Name) (no longer in the README)"
 }
 Write-Host "Updated $($names.Count) screenshots in docs\images. Check README.md shows the new features too."
+
+# The website randomizer's role data (docs/randomizer/roles.json), so new champions get their roles there too.
+& (Join-Path $PSScriptRoot "update-website-roles.ps1")

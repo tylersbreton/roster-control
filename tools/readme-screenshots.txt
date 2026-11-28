@@ -11,6 +11,8 @@
 44-build-warnings
 43-compare-curve
 47-random-pick
+48-team-roll
+49-quick-look-enemy
 03-champion-runes
 04-champion-items
 05-champion-spells-skills

@@ -2,6 +2,14 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.8.0
+
+- **Team roll** — Random pick can roll a whole team: one champion for each role, never the same one twice. Roll every role from all the champions who usually play it, or roll with friends: add their shared roster files (they aren't imported) and each player is dealt a random role and gets a champion from their own group for it. Roll any one seat again and keep the rest.
+- **Share a roll** — copy a pick or a team as an image to paste in Discord, or save it as a PNG.
+- **Enemy tab in quick look** — pick your lane opponent to see their cooldowns at any level (choose the ability they max first), their ability ranges next to yours, their health, armor, magic resist, range and move speed next to yours, and your matchup notes against them. Quick look remembers the opponent for each champion.
+- **Export to CSV** — the Champion stats and Items pages save the table as shown, and the roster menu saves every roster's champions or every matchup, as spreadsheets for Excel or Google Sheets.
+- **Online randomizer** — the website now has a League of Legends champion randomizer that runs in your browser (tylersbreton.github.io/roster-control/randomizer): a random champion or team, by role and class, from the champions you own.
+
 ## 1.7.0
 
 - **Random pick** — can't decide? Tick one or more groups (from any of your rosters), or pick from every champion in the game, and roll. A reel of portraits spins and slows down before landing on the pick, shown with its splash art, the groups it's in and its chance. Optionally favour your Mains and higher stars. Open the champion or its quick look from there; your last 12 picks stay below. Ctrl+8, the sidebar, or Ctrl+K. Press R to roll again.

@@ -25,6 +25,7 @@ public sealed partial class QuickLookViewModel : ObservableObject
     {
         _shell = shell;
         _isPinned = shell.Preferences.Get(PinnedKey, true);
+        _showEnemyTab = shell.Preferences.Get(TabKey, false);
     }
 
     private GameDataSnapshot Game => _shell.Game;
@@ -87,7 +88,7 @@ public sealed partial class QuickLookViewModel : ObservableObject
     // ── Champion and builds ────────────────────────────────────────────────────────────────────────
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasChampion), nameof(ChampionName), nameof(ChampionTitle), nameof(PortraitUrl), nameof(ShowIntro))]
+    [NotifyPropertyChangedFor(nameof(HasChampion), nameof(ChampionName), nameof(ChampionTitle), nameof(PortraitUrl), nameof(ShowIntro), nameof(ShowEnemyContent), nameof(ShowEnemyPicker), nameof(VersusText), nameof(NoMatchupNotesText))]
     private ChampionInfo? _champion;
 
     public bool HasChampion => Champion is not null;
@@ -136,7 +137,14 @@ public sealed partial class QuickLookViewModel : ObservableObject
         Builds = builds.Select(b => new QuickLookBuildChoice(b)).ToList();
         SelectedBuild = (buildId is { } id ? Builds.FirstOrDefault(b => b.Build.Id == id) : null)
                         ?? BuildSelection.PickDefault(Builds, role, b => b.Build);
-        if (changed) await LoadAbilitiesAsync(champion.Id, version);
+        if (changed)
+        {
+            EnemySearch = "";
+            await RestoreEnemyAsync(champion.Id);
+            if (version != _loadVersion) return;
+            await LoadAbilitiesAsync(champion.Id);
+        }
+        else if (Enemy is { } enemy) await ShowEnemyAsync(enemy.Id, remember: false); // matchup notes may have changed
     }
 
     /// <summary>Reloads the builds (they may have been edited in the main window), keeping the selected one.</summary>
@@ -226,15 +234,20 @@ public sealed partial class QuickLookViewModel : ObservableObject
             .ToList();
     }
 
-    private async Task LoadAbilitiesAsync(string championId, int version)
+    /// <summary>
+    /// Loads the champion's abilities for the max order's icons and tooltips. Guarded by the champion rather than the load
+    /// version: refreshing the same champion (e.g. when the window gets focus) mustn't drop the numbers.
+    /// </summary>
+    private async Task LoadAbilitiesAsync(string championId)
     {
         _abilities = [];
         var abilities = await _shell.GameData.GetAbilitiesAsync(championId, CancellationToken.None);
-        if (version != _loadVersion || abilities is null) return;
-        _abilities = abilities.Abilities.Select(a => new AbilityDetailViewModel(a)).ToList();
+        if (Champion?.Id != championId || abilities is null) return;
+        var loaded = abilities.Abilities.Select(a => new AbilityDetailViewModel(a)).ToList();
+        _abilities = loaded;
         if (SelectedBuild?.Build is { } build) ShowSkills(build);
         var numbers = await _shell.GameData.GetAbilityNumbersAsync(championId, CancellationToken.None);
-        if (version == _loadVersion) AbilitiesViewModel.Apply(_abilities, numbers);
+        if (Champion?.Id == championId) AbilitiesViewModel.Apply(loaded, numbers);
     }
 }
 

@@ -11,9 +11,17 @@
         <TextBlock Text="ITEMS" Classes="heading" />
         <TextBlock Text="Every shop item with its gold efficiency and the builds of yours that use it. Click an item for details." Classes="caption" />
       </StackPanel>
-      <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">
-        <TextBlock Text="{Binding CountText}" FontSize="11" Classes="secondary num" />
-      </Border>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="ghost small" Command="{Binding ExportCsvCommand}" Name="ItemsExportCsv" ToolTip.Tip="Save the items as shown (filters and sort) with their stats, cost and gold efficiency as a CSV file for Excel or Google Sheets">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="table" Width="13" Height="13" />
+            <TextBlock Text="Export CSV" FontSize="12" />
+          </StackPanel>
+        </Button>
+        <Border Classes="pill" VerticalAlignment="Center">
+          <TextBlock Text="{Binding CountText}" FontSize="11" Classes="secondary num" />
+        </Border>
+      </StackPanel>
     </Grid>
 
     <Border Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">

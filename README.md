@@ -3,7 +3,9 @@
 A free, native Windows app for managing your League of Legends champion pool: drag champions into roster groups, rate
 how good you are on each one, save rune pages, item sets, summoner spells and skill orders, record matchups, and get
 counter-pick suggestions from your own notes. It also has a **League of Legends randomizer** that rolls a random
-champion from your roster groups or from every champion in the game.
+champion or a whole team from your roster groups, your friends' rosters or every champion in the game.
+
+**Try the randomizer in your browser:** [League of Legends champion randomizer](https://tylersbreton.github.io/roster-control/randomizer/)
 
 **Website:** [tylersbreton.github.io/roster-control](https://tylersbreton.github.io/roster-control/)
 
@@ -40,9 +42,13 @@ It never restarts on its own, and your data is untouched by updates.
 |---|---|
 | ![](docs/images/44-build-warnings.png) | ![](docs/images/43-compare-curve.png) |
 
-| Random pick | Compare |
+| Random pick | Team roll |
 |---|---|
-| ![](docs/images/47-random-pick.png) | ![](docs/images/15-compare.png) |
+| ![](docs/images/47-random-pick.png) | ![](docs/images/48-team-roll.png) |
+
+| Compare | Quick look: your lane opponent |
+|---|---|
+| ![](docs/images/15-compare.png) | ![](docs/images/49-quick-look-enemy.png) |
 
 | Rune page | Item set |
 |---|---|
@@ -81,8 +87,19 @@ app:
   and its chance. Turn animations off with *Reduce motion*.
 - **Straight to the build.** Open the champion page or quick look from the result, with the default build for that
   group's role. Press **R** to roll again; your last 12 picks stay below.
+- **Roll a team.** Switch to *Team* for one champion per role, never the same one twice: from every champion who
+  usually plays each role, or **with friends** — add their shared roster files and each player is dealt a random role
+  and gets a champion from their own group for it (or any champion for that role if they have none). Roll any seat
+  again and keep the rest.
+- **Share it.** *Copy image* puts the pick or the team on the clipboard as a picture for Discord; the download button
+  saves it as a PNG.
+
+No download needed to try it: the [online LoL randomizer](https://tylersbreton.github.io/roster-control/randomizer/)
+rolls a random champion or team in your browser, filtered by role, class and the champions you own.
 
 ![League of Legends randomizer: Random pick rolling a champion](docs/images/47-random-pick.png)
+
+![League of Legends randomizer: a random team, one champion per role](docs/images/48-team-roll.png)
 
 ## Features
 
@@ -109,7 +126,9 @@ app:
 - **Quick look** — a small always-on-top window with one champion's build (runes, items, spells, skill order) and a
   switcher for your builds, for a glance during champ select. Open it from anywhere with **Ctrl+Shift+Space**
   (changeable or off in *Settings → Quick look*), from a champion's page, a roster card's right-click menu or Ctrl+K.
-  You pick the champion yourself; nothing is read from the League client.
+  You pick the champion yourself; nothing is read from the League client. Its **Enemy** tab shows your lane
+  opponent's cooldowns at a level you choose (ranks follow a typical skill order for the ability they max first), their
+  ability ranges and base stats next to yours, and your matchup notes against them.
 - **Abilities** — a tab on each champion with cooldown, cost and range (Data Dragon) and damage, shields and heals per
   rank with their ratios, read from the current patch's game files (Community Dragon). Hovering an ability in the
   skill order shows the same numbers.
@@ -170,7 +189,12 @@ app:
   your roster's champions are marked; filter by role, class, melee/ranged or your roster (Ctrl+7).
 - **Random pick** — tick one or more groups (from any roster) or pick from every champion, then roll: a reel of
   portraits spins and lands on a champion, shown with its splash art, the groups it's in and its chance. Equal chances,
-  or favour your Mains and higher stars. Open the champion or its quick look from the result (Ctrl+8; R rolls again).
+  or favour your Mains and higher stars. Or roll a **team**, one champion per role, from every champion or with
+  friends' shared rosters. Copy or save the result as an image. Open the champion or its quick look from the result
+  (Ctrl+8; R rolls again).
+- **Export to CSV** — *Export CSV* on the Champion stats and Items pages saves the table as shown (filters, sort,
+  level); the roster menu exports every roster's placements or every matchup. UTF-8 files that open in Excel and
+  Google Sheets.
 - **Patch review** — builds whose items changed or were removed (or whose runes no longer exist) since they were saved
   are listed after a patch, with a banner on Rosters; open each one or mark it reviewed (with Undo).
 - **Compare** — two champions (or two builds of one) side by side: runes, items, spells, skill order, roster
@@ -284,7 +308,7 @@ src/
   RosterControl.Data/          EF Core + SQLite (migrations), repository, preferences, backups
   RosterControl.Desktop/       Avalonia app (exe "RosterControl"): views, view models, drag & drop, styles
 tests/  RosterControl.Tests · RosterControl.UITests (Avalonia headless)
-tools/  publish.ps1 · generate_lucide_icons.py · RosterControl.DevTools (icon)
+tools/  publish.ps1 · update-readme-screenshots.ps1 · update-website-roles.ps1 · generate_lucide_icons.py · RosterControl.DevTools (icon)
 ```
 
 ## Releasing
@@ -296,7 +320,10 @@ Every release also updates this page:
 2. Describe new features here in **Features** (and shortcuts, caching or data notes where they change).
 3. Refresh the screenshots: `.\tools\update-readme-screenshots.ps1` runs the headless UI tests, which capture every
    screen, and copies the ones listed in [tools/readme-screenshots.txt](tools/readme-screenshots.txt) to `docs\images`.
-   Add new screens to that list and to the gallery above.
+   Add new screens to that list and to the gallery above. It also refreshes the website randomizer's role data
+   (`docs/randomizer/roles.json`, from Meraki Analytics) with `.\tools\update-website-roles.ps1`.
+   Keep the website ([docs/index.html](docs/index.html) and [docs/randomizer](docs/randomizer/index.html)) in step with
+   new features.
 4. Commit, push, then tag.
 
 Releases are built by GitHub Actions ([release.yml](.github/workflows/release.yml)) when a version tag is pushed:

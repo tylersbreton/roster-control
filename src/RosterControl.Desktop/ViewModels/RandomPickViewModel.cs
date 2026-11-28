@@ -37,15 +37,23 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         _restoring = true;
         _allChampions = prefs.AllChampions;
         _weighted = prefs.Weighted;
+        _isTeamMode = prefs.TeamMode;
+        _teamFromFriends = prefs.TeamFromFriends;
         _restoring = false;
         _savedGroupIds = prefs.GroupIds is { } ids ? ids.ToHashSet() : null;
+        _savedFriends = prefs.Friends;
         FillReel(_champions.Values.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).Take(ReelLength).Select(c => c.Id).ToList());
     }
 
     /// <summary>Group ids ticked last time; null = never chosen (then the active roster's groups are ticked).</summary>
     private HashSet<int>? _savedGroupIds;
 
+    /// <summary>Friends' rosters kept from last time (until the players list is first filled).</summary>
+    private List<FriendPrefs>? _savedFriends;
+
     public string Title => "Random pick";
+
+    public IShell Shell => _shell;
 
     /// <summary>Used by tests to make the rolls repeatable.</summary>
     internal Random Random { get; set; } = Random.Shared;
@@ -65,7 +73,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     public ObservableCollection<PickHistoryItem> History { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsGroupMode))]
+    [NotifyPropertyChangedFor(nameof(IsGroupMode), nameof(ShowGroupPicker), nameof(ShowWeighting))]
     private bool _allChampions;
 
     public bool IsGroupMode => !AllChampions;
@@ -75,7 +83,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     private bool _weighted;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanRoll), nameof(RollText))]
+    [NotifyPropertyChangedFor(nameof(CanRoll), nameof(RollText), nameof(ShowRollingCard))]
     private bool _isRolling;
 
     [ObservableProperty]
@@ -92,14 +100,15 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     [ObservableProperty]
     private string _emptyText = "";
 
-    public bool HasResult => Result is not null && !IsRolling;
-    public bool ShowPlaceholder => Result is null && !IsRolling;
+    public bool HasResult => IsSingleMode && Result is not null && !IsRolling;
+    public bool ShowPlaceholder => IsTeamMode ? Seats.Count == 0 : Result is null && !IsRolling;
+    public bool ShowRollingCard => IsSingleMode && IsRolling;
     public bool CanRoll => CandidateCount > 0 && !IsRolling;
     public bool HasHistory => History.Count > 0;
     public bool HasNoGroups => Rosters.Count == 0;
     public bool ShowRosterNames => Rosters.Count > 1;
     public bool ReduceMotion => _shell.ReduceMotion;
-    public string RollText => IsRolling ? "Rolling…" : Result is null ? "Roll" : "Roll again";
+    public string RollText => IsRolling ? "Rolling…" : IsTeamMode ? (Seats.Count == 0 ? "Roll a team" : "Roll a new team") : Result is null ? "Roll" : "Roll again";
 
     partial void OnAllChampionsChanged(bool value) => Update();
     partial void OnWeightedChanged(bool value) => Update();
@@ -118,10 +127,12 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         var ticked = Rosters.SelectMany(r => r.Groups).Where(g => g.IsChecked).Select(g => g.Group.Id).ToHashSet();
         var first = Rosters.Count == 0;
         var sections = new List<RosterPickSection>();
+        IReadOnlyList<RosterGroup> activeGroups = [];
         // The active roster first, then the others in their usual order.
         foreach (var roster in rosters.OrderBy(r => r.Id != activeId).ThenBy(r => r.SortOrder))
         {
             var groups = await _shell.Repository.GetGroupsAsync(roster.Id);
+            if (roster.Id == activeId) activeGroups = groups;
             if (groups.Count == 0) continue;
             var section = new RosterPickSection(roster, roster.Id == activeId, this);
             foreach (var g in groups.OrderBy(g => g.SortOrder))
@@ -136,6 +147,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         _restoring = true;
         Rosters.Clear();
         foreach (var s in sections) Rosters.Add(s);
+        RefreshPlayers(rosters.FirstOrDefault(r => r.Id == activeId), activeGroups, _savedFriends);
         _restoring = false;
         OnPropertyChanged(nameof(HasNoGroups));
         OnPropertyChanged(nameof(ShowRosterNames));
@@ -174,23 +186,31 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         if (_restoring) return;
         var known = _champions.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var tickedGroups = Rosters.SelectMany(r => r.Groups).Where(g => g.IsChecked).ToList();
-        _candidates = AllChampions
+        _candidates = AllChampions || IsTeamMode
             ? RandomPicker.FromAll(_champions.Keys)
             : RandomPicker.FromGroups(tickedGroups.Select(g => g.Group), Weighted, known);
         CandidateCount = _candidates.Count;
-        CandidateText = CandidateCount == 1 ? "Picking from 1 champion" : $"Picking from {CandidateCount} champions";
-        EmptyText = AllChampions ? ""
+        CandidateText = IsTeamMode
+            ? TeamFromFriends ? $"Team of {Players.Count}: {(Players.Count == 1 ? "just you" : $"you and {Players.Count - 1} friend{(Players.Count == 2 ? "" : "s")}")}" : "Team of 5: one per role"
+            : CandidateCount == 1 ? "Picking from 1 champion" : $"Picking from {CandidateCount} champions";
+        EmptyText = AllChampions || IsTeamMode ? ""
             : HasNoGroups ? "You have no roster groups yet. Add some on the Rosters page, or pick from all champions."
             : tickedGroups.Count == 0 ? "Tick one or more groups, or pick from all champions."
             : CandidateCount == 0 ? "The ticked groups have no champions yet."
             : "";
         if (Rosters.Count > 0) _savedGroupIds = Rosters.SelectMany(r => r.Groups).Where(g => g.IsChecked).Select(g => g.Group.Id).ToHashSet();
+        if (Players.Count > 0)
+            _savedFriends = Players.Where(p => p.IsFriend).Select(p => new FriendPrefs { Name = p.Name, Groups = [.. p.SharedGroups] }).ToList();
         _shell.Preferences.Set(PrefsKey, new RandomPickPrefs
         {
             AllChampions = AllChampions,
             Weighted = Weighted,
             GroupIds = _savedGroupIds?.Order().ToList(),
+            TeamMode = IsTeamMode,
+            TeamFromFriends = TeamFromFriends,
+            Friends = _savedFriends,
         });
+        if (IsTeamMode) return; // the team's portraits are warmed when it rolls
         // Load the portraits now so the reel doesn't show blanks while it spins.
         _ = AssetImage.Images?.WarmAsync(_candidates.Select(c => IconUrl(c.ChampionId)).Where(u => u is not null).Cast<string>(), ReelSlot.DecodeWidth, TimeSpan.FromSeconds(20));
     }
@@ -199,6 +219,28 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     private async Task RollAsync()
     {
         var candidates = _candidates;
+        if (IsTeamMode)
+        {
+            var teamId = ++_rollId;
+            IsRolling = true;
+            RollCommand.NotifyCanExecuteChanged();
+            try
+            {
+                await RollTeamAsync(teamId);
+            }
+            finally
+            {
+                if (teamId == _rollId)
+                {
+                    IsRolling = false;
+                    RollCommand.NotifyCanExecuteChanged();
+                    OnPropertyChanged(nameof(RollText));
+                    OnPropertyChanged(nameof(ShowPlaceholder));
+                }
+            }
+            if (teamId == _rollId) Landed?.Invoke(this, EventArgs.Empty);
+            return;
+        }
         if (RandomPicker.Pick(candidates, Random) is not { } pick) return;
         var id = ++_rollId;
         IsRolling = true;
@@ -293,6 +335,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         History.Insert(0, new PickHistoryItem(championId, _champions[championId].Name, IconUrl(championId), this));
         while (History.Count > MaxHistory) History.RemoveAt(History.Count - 1);
         OnPropertyChanged(nameof(HasHistory));
+        OnPropertyChanged(nameof(ShowHistory));
     }
 
     internal void Open(string championId, Position? role) =>
@@ -305,6 +348,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     {
         History.Clear();
         OnPropertyChanged(nameof(HasHistory));
+        OnPropertyChanged(nameof(ShowHistory));
     }
 
     public sealed class RandomPickPrefs
@@ -313,6 +357,12 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         public bool Weighted { get; set; }
         /// <summary>Ticked group ids; null = never chosen.</summary>
         public List<int>? GroupIds { get; set; }
+        /// <summary>Roll a team instead of one champion (1.8).</summary>
+        public bool TeamMode { get; set; }
+        /// <summary>The team is you and friends' rosters, not every champion by role (1.8).</summary>
+        public bool TeamFromFriends { get; set; }
+        /// <summary>Friends' rosters added for team rolls (1.8); null = none yet.</summary>
+        public List<FriendPrefs>? Friends { get; set; }
     }
 }
 

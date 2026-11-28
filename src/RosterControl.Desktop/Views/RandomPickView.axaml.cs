@@ -2,13 +2,16 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
+using RosterControl.Desktop.Controls;
 using RosterControl.Desktop.ViewModels;
 
 namespace RosterControl.Desktop.Views;
 
-/// <summary>Slides the reel one portrait per step while rolling and pops the frame when it lands.</summary>
+/// <summary>Slides the reel one portrait per step while rolling, pops the frame when it lands, and shares picks as images.</summary>
 public partial class RandomPickView : UserControl
 {
     private RandomPickViewModel? _vm;
@@ -69,7 +72,7 @@ public partial class RandomPickView : UserControl
 
     private void OnLanded(object? sender, EventArgs e)
     {
-        if (_vm?.ReduceMotion != false) return;
+        if (_vm?.ReduceMotion != false || _vm.IsTeamMode) return; // team seats settle with their own transitions
         if (ReelFrame.RenderTransform is ScaleTransform)
         {
             var pop = new Animation
@@ -96,5 +99,71 @@ public partial class RandomPickView : UserControl
             },
         };
         _ = fade.RunAsync(ResultCard);
+    }
+
+    // ── Share as an image ──────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The current pick or team as an image; null when there's nothing to share.</summary>
+    public async Task<RenderTargetBitmap?> RenderShareImageAsync(TimeSpan? timeout = null)
+    {
+        if (_vm is not { } vm || vm.IsRolling) return null;
+        Control? image = vm.IsTeamMode
+            ? vm.Seats.Count > 0 ? PickImage.Team(vm.Seats.ToList()) : null
+            : vm.Result is { } result ? PickImage.Single(result) : null;
+        return image is null ? null : await PickImage.RenderAsync(image, ExportHost, timeout ?? TimeSpan.FromSeconds(5));
+    }
+
+    private string ShareName() => _vm is { IsTeamMode: true } ? "Team roll" : $"Random pick - {_vm?.Result?.Name ?? "champion"}";
+
+    private async void OnCopyImageClick(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not { } vm || sender is not Button button) return;
+        try
+        {
+            button.IsEnabled = false;
+            using var bitmap = await RenderShareImageAsync();
+            if (bitmap is null) return;
+            if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+            await Avalonia.Input.Platform.ClipboardExtensions.SetBitmapAsync(clipboard, bitmap);
+            vm.Shell.ShowToast("Image copied. Paste it in Discord or anywhere else.", ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error(ex, "Copying the random pick image failed");
+            vm.Shell.ShowToast("Couldn't copy the image: " + ex.Message, ToastKind.Error);
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
+    }
+
+    private async void OnSaveImageClick(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is not { } vm || sender is not Button button) return;
+        try
+        {
+            button.IsEnabled = false;
+            using var bitmap = await RenderShareImageAsync();
+            if (bitmap is null) return;
+            var safeName = string.Concat(ShareName().Split(Path.GetInvalidFileNameChars()));
+            var path = await vm.Shell.PickSaveFileAsync("Save image", $"{safeName}.png", "png", "PNG image");
+            if (path is null) return;
+            bitmap.Save(path, new PngBitmapEncoderOptions());
+            vm.Shell.ShowToast($"Saved {Path.GetFileName(path)}", ToastKind.Success, "Open", () =>
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = path, UseShellExecute = true });
+                return Task.CompletedTask;
+            });
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error(ex, "Saving the random pick image failed");
+            vm.Shell.ShowToast("Couldn't save the image: " + ex.Message, ToastKind.Error);
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
     }
 }

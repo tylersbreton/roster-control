@@ -1638,4 +1638,220 @@ public class AppScreenTests
         UiTestHost.Settle(40);
         Capture("47-random-pick");
     }
+
+    private static RandomPickView RandomPickView(Window window) => window.GetVisualDescendants().OfType<RandomPickView>().First(v => v.IsEffectivelyVisible);
+
+    private static void WaitFor(Func<bool> condition, int rounds = 300)
+    {
+        for (var i = 0; i < rounds && !condition(); i++)
+        {
+            Thread.Sleep(20);
+            UiTestHost.Settle(1);
+        }
+    }
+
+    [AvaloniaTest, Order(48)]
+    public void Random_pick_rolls_a_team_by_role_or_with_friends_and_shares_images()
+    {
+        var window = Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Random));
+        UiTestHost.Settle(5);
+        var pick = Vm.RandomPick!;
+        pick.Random = new Random(11);
+        pick.SpeedScale = 0.05;
+
+        // Choices saved by 1.7 still load: a single pick, no friends.
+        var old = System.Text.Json.JsonSerializer.Deserialize<RandomPickViewModel.RandomPickPrefs>("{\"AllChampions\":true,\"Weighted\":true,\"GroupIds\":[3]}")!;
+        Assert.That(old.AllChampions && old.Weighted && !old.TeamMode && !old.TeamFromFriends && old.Friends is null, Is.True);
+        Assert.That(old.GroupIds, Is.EqualTo(new[] { 3 }));
+
+        // Single pick shares as an image.
+        pick.UseSingleCommand.Execute(null);
+        pick.UseAllChampionsCommand.Execute(null);
+        UiTestHost.Run(() => pick.RollCommand.ExecuteAsync(null));
+        UiTestHost.Settle(5);
+        using (var single = UiTestHost.Run(() => RandomPickView(window).RenderShareImageAsync(TimeSpan.FromSeconds(20)), 40))
+        {
+            Assert.That(single, Is.Not.Null);
+            Assert.That(single!.PixelSize.Width, Is.GreaterThanOrEqualTo(1900), "960 wide at 2×");
+            single.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "48-pick-image.png"));
+        }
+
+        // Team: every champion by role.
+        pick.UseTeamCommand.Execute(null);
+        pick.UseRolesCommand.Execute(null);
+        Assert.That(pick.CandidateText, Is.EqualTo("Team of 5: one per role"));
+        Assert.That(pick.ShowHistory, Is.False, "earlier picks are for single picks");
+        UiTestHost.Run(() => pick.RollCommand.ExecuteAsync(null));
+        UiTestHost.Settle(5);
+        Assert.That(pick.IsRolling, Is.False);
+        Assert.That(pick.ShowTeam, Is.True);
+        Assert.That(pick.Seats.Select(s => s.Seat.Role), Is.EqualTo(PositionInfo.All));
+        Assert.That(pick.Seats.All(s => s.IsLanded && s.HasChampion), Is.True);
+        Assert.That(pick.Seats.Select(s => s.Champion!.Id).Distinct().Count(), Is.EqualTo(5), "never the same champion twice");
+        if (Game.PositionsAvailable)
+            Assert.That(pick.Seats.All(s => s.Champion!.Positions.Contains(s.Seat.Role)), Is.True, "each from champions who play the role");
+        Assert.That(pick.Seats.Select(s => s.SpinName), Is.EqualTo(pick.Seats.Select(s => s.ChampionName)), "the portraits settle on the picks");
+        Assert.That(pick.RollText, Is.EqualTo("Roll a new team"));
+
+        // Re-roll one seat: the rest stays.
+        var others = pick.Seats.Where((_, i) => i != 2).Select(s => s.Champion!.Id).ToList();
+        UiTestHost.Run(() => pick.Seats[2].RerollCommand.ExecuteAsync(null));
+        UiTestHost.Settle(3);
+        Assert.That(pick.Seats.Where((_, i) => i != 2).Select(s => s.Champion!.Id), Is.EqualTo(others));
+        Assert.That(others, Does.Not.Contain(pick.Seats[2].Champion!.Id));
+
+        using (var team = UiTestHost.Run(() => RandomPickView(window).RenderShareImageAsync(TimeSpan.FromSeconds(30)), 60))
+        {
+            Assert.That(team, Is.Not.Null);
+            Assert.That(team!.PixelSize.Width, Is.GreaterThan(2000), "five columns at 2×");
+            team.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "48-team-image.png"));
+        }
+
+        // You and a friend: a role each, from their own group for it (or any champion for that role).
+        var path = Path.Combine(UiTestHost.Root, "Alex.rcroster");
+        var friendGroups = new List<RosterGroup>
+        {
+            new() { Name = "Top", Role = Position.Top, Entries = [new RosterEntry { ChampionId = "Garen", Priority = ChampionPriority.Main }] },
+            new() { Name = "Jungle", Role = Position.Jungle, Entries = [new RosterEntry { ChampionId = "LeeSin" }] },
+        };
+        File.WriteAllText(path, SharedRosterFile.Create("Duo", friendGroups, includeRatings: true, null, "1.8.0", Game.Version).Serialize());
+        pick.UseFriendsCommand.Execute(null);
+        foreach (var f in pick.Players.Where(p => p.IsFriend).ToList()) f.RemoveCommand.Execute(null);
+        UiTestHost.Run(() => pick.AddFriendFromFileAsync(path));
+        Assert.That(pick.Players.Select(p => p.Name), Is.EqualTo(new[] { "You", "Alex" }));
+        Assert.That(pick.CandidateText, Is.EqualTo("Team of 2: you and 1 friend"));
+        var yourGroups = pick.Players[0].Groups;
+        pick.SpeedScale = 0;
+        for (var i = 0; i < 25; i++)
+        {
+            UiTestHost.Run(() => pick.RollCommand.ExecuteAsync(null));
+            Assert.That(pick.Seats, Has.Count.EqualTo(2));
+            Assert.That(pick.Seats.Select(s => s.Seat.Role).Distinct().Count(), Is.EqualTo(2), "a different role each");
+            var alex = pick.Seats.Single(s => s.PlayerName == "Alex");
+            if (alex.Seat.Role == Position.Top) Assert.That(alex.Champion!.Id, Is.EqualTo("Garen"));
+            else if (alex.Seat.Role == Position.Jungle) Assert.That(alex.Champion!.Id, Is.EqualTo("LeeSin"));
+            else Assert.That(alex.SourceText, Does.StartWith("No "), "no group for that role: any champion for it");
+            var you = pick.Seats.Single(s => s.PlayerName == "You");
+            var own = yourGroups.Where(g => g.Role == you.Seat.Role).SelectMany(g => g.Entries).Select(e => e.ChampionId).ToList();
+            if (own.Count > 0 && you.Seat.Source == SeatSource.Groups) Assert.That(own, Does.Contain(you.Champion!.Id));
+        }
+        var saved = Vm.Preferences.Get(RandomPickViewModel.PrefsKey, new RandomPickViewModel.RandomPickPrefs());
+        Assert.That(saved.TeamMode && saved.TeamFromFriends, Is.True);
+        Assert.That(saved.Friends!.Select(f => f.Name), Is.EqualTo(new[] { "Alex" }), "friends are remembered");
+        Assert.That(saved.Friends![0].Groups!.SelectMany(g => g.Entries).Select(e => e.ChampionId), Is.EquivalentTo(new[] { "Garen", "LeeSin" }));
+
+        // Not a roster file.
+        File.WriteAllText(path, "{\"hello\": 1}");
+        UiTestHost.Run(() => pick.AddFriendFromFileAsync(path));
+        Assert.That(pick.Players, Has.Count.EqualTo(2));
+
+        // Screenshot: a full team by role.
+        pick.UseRolesCommand.Execute(null);
+        pick.Random = new Random(5);
+        pick.SpeedScale = 0;
+        UiTestHost.Run(() => pick.RollCommand.ExecuteAsync(null));
+        UiTestHost.Run(() => images().WarmAsync(pick.Seats.Select(s => s.CenteredUrl), 900, TimeSpan.FromSeconds(60)), 90);
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(20);
+        Capture("48-team-roll");
+
+        // Back to a single pick for the next run.
+        pick.UseSingleCommand.Execute(null);
+        static AssetImageService images() => UiTestHost.Services.GetRequiredService<AssetImageService>();
+    }
+
+    [AvaloniaTest, Order(49)]
+    public void Quick_look_enemy_tab_shows_cooldowns_ranges_stats_and_notes()
+    {
+        var window = Window();
+        Vm.OpenQuickLook("Ahri", Position.Middle);
+        UiTestHost.Settle(10);
+        var quick = Vm.QuickLook;
+        WaitFor(() => quick.ChampionName == "Ahri");
+        quick.ShowEnemyCommand.Execute(null);
+        Assert.That(quick.ShowEnemyPicker, Is.True);
+        quick.EnemySearch = "fiz";
+        Assert.That(quick.EnemyResults.First().Name, Is.EqualTo("Fizz"));
+        Assert.That(quick.EnemyResults.Select(r => r.Id), Does.Not.Contain("Ahri"), "not yourself");
+        UiTestHost.Run(() => quick.PickFirstEnemyCommand.ExecuteAsync(null));
+        WaitFor(() => quick.EnemyAbilityRows.Count == 4);
+        Assert.That(quick.EnemyName, Is.EqualTo("Fizz"));
+        Assert.That(quick.ShowEnemyContent, Is.True);
+
+        // Level 1 with Q maxed first: Q at rank 1, the rest not learned.
+        quick.SetMaxFirstCommand.Execute("Q");
+        quick.EnemyLevel = 1;
+        Assert.That(quick.EnemyAbilityRows.Single(r => r.Slot == 'Q').Rank, Is.EqualTo(1));
+        Assert.That(quick.EnemyAbilityRows.Single(r => r.Slot == 'W').CooldownText, Is.EqualTo("Not learned"));
+        quick.EnemyLevel = 6;
+        Assert.That(quick.EnemyAbilityRows.Single(r => r.Slot == 'R').Rank, Is.EqualTo(1), "R at 6");
+        quick.EnemyLevel = 18;
+        Assert.That(quick.EnemyAbilityRows.All(r => r.Rank == r.MaxRank), Is.True);
+        var q = quick.EnemyAbilityRows.Single(r => r.Slot == 'Q');
+        Assert.That(q.CooldownText, Is.EqualTo(ChampionMath.Number(ChampionMath.ParseSeries(q.AllRanksText)[^1], 1) + "s"));
+        quick.SetMaxFirstCommand.Execute("E");
+        quick.EnemyLevel = 5;
+        Assert.That(quick.EnemyAbilityRows.Single(r => r.Slot == 'E').Rank, Is.EqualTo(3), "E at 1, 4 and 5");
+        Assert.That(quick.MaxFirstText, Is.EqualTo("E › Q › W"));
+
+        // Stats next to yours, and your notes.
+        var range = quick.EnemyStats.Single(s => s.Label == "Attack range");
+        Assert.That(range.Theirs, Is.EqualTo(ChampionMath.Number(Game.Champion("Fizz")!.Stats!.AttackRange, 0)));
+        Assert.That(range.Yours, Is.EqualTo("550"));
+        Assert.That(range.Difference, Does.StartWith("−"));
+        Assert.That(quick.MatchupNotes.Single().NoteText, Does.Contain("Zhonya"));
+        Assert.That(quick.MatchupNotes.Single().KindText, Is.EqualTo("WEAK AGAINST"));
+
+        quick.SetMaxFirstCommand.Execute("Q");
+        quick.EnemyLevel = 9;
+        UiTestHost.Settle(5);
+        CaptureWindow(window.QuickLookWindow!, "49-quick-look-enemy");
+
+        // The opponent is remembered per champion.
+        Vm.OpenQuickLook("Lux");
+        WaitFor(() => quick.ChampionName == "Lux");
+        Assert.That(quick.HasEnemy, Is.False);
+        Vm.OpenQuickLook("Ahri", Position.Middle);
+        WaitFor(() => quick.ChampionName == "Ahri" && quick.HasEnemy);
+        Assert.That(quick.EnemyName, Is.EqualTo("Fizz"));
+        quick.ClearEnemyCommand.Execute(null);
+        Assert.That(quick.HasEnemy, Is.False);
+        quick.ShowBuildCommand.Execute(null);
+        window.QuickLookWindow!.Hide();
+    }
+
+    [AvaloniaTest, Order(50)]
+    public void Stats_items_rosters_and_matchups_export_as_csv()
+    {
+        Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Stats));
+        var stats = (ChampionStatsViewModel)Vm.CurrentPage!;
+        var csv = stats.ToCsv();
+        var lines = csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.That(lines[0], Does.StartWith("Champion,Class,Roles,Melee or ranged,In my roster,Level,Health,Mana,Attack damage"));
+        Assert.That(lines, Has.Length.EqualTo(stats.Rows.Count + 1));
+        Assert.That(lines.Single(l => l.StartsWith("Ahri,")), Does.Contain(",Ranged,Yes,"));
+
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Items));
+        var items = (ItemsViewModel)Vm.CurrentPage!;
+        csv = items.ToCsv();
+        lines = csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.That(lines[0], Does.StartWith("Item,Item id,Tier,Cost,Gold value,Gold efficiency %"));
+        Assert.That(lines.Length, Is.GreaterThanOrEqualTo(items.Tiles.Count + 1), "notes with line breaks are quoted, so lines ≥ rows");
+        Assert.That(lines.Any(l => l.Contains("Ability Power")), Is.True);
+
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        var rosters = UiTestHost.Run(() => Vm.Rosters!.RostersCsvAsync());
+        Assert.That(rosters, Does.StartWith("Roster,Group,Role,Champion,Priority,Stars,Added\r\n"));
+        Assert.That(rosters, Does.Contain(",Ahri,"));
+        var matchups = UiTestHost.Run(() => Vm.Rosters!.MatchupsCsvAsync());
+        Assert.That(matchups, Does.StartWith("Champion,Opponent,Role,Matchup,Note\r\n"));
+        Assert.That(matchups, Does.Contain("Ahri,Fizz,All roles,Weak against,Hold R for his E. Rush Zhonya's."));
+
+        var path = Path.Combine(UiTestHost.Root, "matchups.csv");
+        UiTestHost.Run(() => Csv.SaveAsync(path, matchups));
+        var bytes = File.ReadAllBytes(path);
+        Assert.That(bytes.Take(3), Is.EqualTo(new byte[] { 0xEF, 0xBB, 0xBF }), "UTF-8 with a byte order mark, for Excel");
+    }
 }

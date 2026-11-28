@@ -25,6 +25,8 @@ public enum AppUpdateState
 public sealed class AppUpdateService
 {
     public const string RepositoryUrl = "https://github.com/tylersbreton/roster-control";
+    /// <summary>The project's website (GitHub Pages), shown on share images.</summary>
+    public const string WebsiteUrl = "https://tylersbreton.github.io/roster-control/";
     public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(4);
 
     private readonly ILogger<AppUpdateService> _logger;

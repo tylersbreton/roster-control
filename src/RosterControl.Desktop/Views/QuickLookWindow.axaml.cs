@@ -50,6 +50,7 @@ public partial class QuickLookWindow : Window
         base.OnKeyDown(e);
         if (e.Handled || e.Key != Key.Escape) return;
         if (DataContext is QuickLookViewModel { Search.Length: > 0 } vm) vm.Search = ""; // first Esc clears the search
+        else if (DataContext is QuickLookViewModel { EnemySearch.Length: > 0 } enemy) enemy.EnemySearch = "";
         else Hide();
         e.Handled = true;
     }

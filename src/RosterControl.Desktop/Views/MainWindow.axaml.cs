@@ -99,7 +99,8 @@ public partial class MainWindow : Window
         if (DataContext is not MainWindowViewModel vm) return;
         vm.AttachTopLevel(() => this);
         vm.PagesReset += (_, _) => Pages.Clear();
-        vm.QuickLookRequested += (_, request) => ShowQuickLook(vm, request);
+        _quickLookVm = vm;
+        vm.QuickLookRequested += OnQuickLookRequested;
         vm.Palette.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(CommandPaletteViewModel.IsOpen) && vm.Palette.IsOpen)
@@ -128,6 +129,14 @@ public partial class MainWindow : Window
     private GlobalHotkey? _hotkey;
 
     public QuickLookWindow? QuickLookWindow => _quickLook;
+
+    /// <summary>The view model whose quick-look requests this window handles (unsubscribed when it closes).</summary>
+    private MainWindowViewModel? _quickLookVm;
+
+    private void OnQuickLookRequested(object? sender, MainWindowViewModel.QuickLookRequest request)
+    {
+        if (_quickLookVm is { } vm) ShowQuickLook(vm, request);
+    }
 
     private void ShowQuickLook(MainWindowViewModel vm, MainWindowViewModel.QuickLookRequest request)
     {
@@ -162,6 +171,8 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _hotkey?.Dispose();
+        if (_quickLookVm is not null) _quickLookVm.QuickLookRequested -= OnQuickLookRequested;
+        _quickLookVm = null;
         _quickLook?.CloseForGood();
         base.OnClosed(e);
     }

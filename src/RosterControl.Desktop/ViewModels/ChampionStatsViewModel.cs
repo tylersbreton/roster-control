@@ -134,6 +134,12 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     [RelayCommand]
     private void Open(ChampionStatRow row) => _shell.OpenChampion(row.Champion.Id, ChampionTab.Abilities);
 
+    /// <summary>The table as shown (filters, sort and level) as a spreadsheet.</summary>
+    internal string ToCsv() => CsvExports.Stats(Rows, Level);
+
+    [RelayCommand]
+    private Task ExportCsvAsync() => CsvExports.SaveAsync(_shell, "Export champion stats", $"Champion stats - level {Level}", ToCsv());
+
     [RelayCommand]
     private void ClearFilters()
     {

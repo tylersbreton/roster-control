@@ -83,6 +83,23 @@ public sealed partial class RostersViewModel
     [RelayCommand]
     private async Task ShareRosterAsync() => ShareDialog = await RosterShareViewModel.ForExportAsync(this, _shell);
 
+    /// <summary>Every roster's placements as a spreadsheet.</summary>
+    internal async Task<string> RostersCsvAsync()
+    {
+        var rosters = await _shell.Repository.GetRostersAsync();
+        var groups = new List<Core.Model.RosterGroup>();
+        foreach (var roster in rosters) groups.AddRange(await _shell.Repository.GetGroupsAsync(roster.Id));
+        return CsvExports.Rosters(rosters, groups, _shell.Game);
+    }
+
+    internal async Task<string> MatchupsCsvAsync() => CsvExports.Matchups(await _shell.Repository.GetMatchupsAsync(), _shell.Game);
+
+    [RelayCommand]
+    private async Task ExportRostersCsvAsync() => await CsvExports.SaveAsync(_shell, "Export rosters", "Rosters", await RostersCsvAsync());
+
+    [RelayCommand]
+    private async Task ExportMatchupsCsvAsync() => await CsvExports.SaveAsync(_shell, "Export matchups", "Matchups", await MatchupsCsvAsync());
+
     [RelayCommand]
     private async Task ImportRosterAsync()
     {

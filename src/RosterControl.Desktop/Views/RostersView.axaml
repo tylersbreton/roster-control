@@ -142,6 +142,20 @@
                       <TextBlock Text="Share as a file…" FontSize="12" />
                     </StackPanel>
                   </Button>
+                  <Button Classes="ghost small" HorizontalAlignment="Left" Command="{Binding ExportRostersCsvCommand}" Name="ExportRostersCsv"
+                          ToolTip.Tip="Every roster's groups and champions (priority, stars, date added) as a CSV file for Excel or Google Sheets">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:LucideIcon Kind="table" Width="13" Height="13" />
+                      <TextBlock Text="Export rosters as CSV…" FontSize="12" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="ghost small" HorizontalAlignment="Left" Command="{Binding ExportMatchupsCsvCommand}" Name="ExportMatchupsCsv"
+                          ToolTip.Tip="Every matchup (good or weak against, role and note) as a CSV file for Excel or Google Sheets">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:LucideIcon Kind="table" Width="13" Height="13" />
+                      <TextBlock Text="Export matchups as CSV…" FontSize="12" />
+                    </StackPanel>
+                  </Button>
                   <Button Classes="ghost small" HorizontalAlignment="Left" Command="{Binding DeleteRosterCommand}" IsEnabled="{Binding CanDeleteRoster}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <c:LucideIcon Kind="trash-2" Width="13" Height="13" Foreground="{DynamicResource Brush.Bad}" />

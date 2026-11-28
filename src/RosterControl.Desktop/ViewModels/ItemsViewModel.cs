@@ -125,6 +125,12 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         ShowDetails();
     }
 
+    /// <summary>The items as shown (filters and sort) as a spreadsheet.</summary>
+    internal string ToCsv() => CsvExports.Items(Tiles, _usage);
+
+    [RelayCommand]
+    private Task ExportCsvAsync() => CsvExports.SaveAsync(_shell, "Export items", $"Items - patch {_shell.Game.Version}", ToCsv());
+
     public async Task OnNavigatedToAsync()
     {
         // Builds may have changed since the last visit.

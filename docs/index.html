@@ -49,7 +49,7 @@
     {
       "@type": "Question",
       "name": "How does the League of Legends randomizer work?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Open Random pick (Ctrl+8), tick the roster groups to roll from or choose All champions, and press Roll. A reel of champion portraits spins and lands on a random champion. Every champion is equally likely unless you choose to favour your Mains and higher-rated champions." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Open Random pick (Ctrl+8), tick the roster groups to roll from or choose All champions, and press Roll. A reel of champion portraits spins and lands on a random champion. Every champion is equally likely unless you choose to favour your Mains and higher-rated champions. Choose Team to roll one champion per role. The online randomizer at https://tylersbreton.github.io/roster-control/randomizer/ rolls a champion or a team in your browser." }
     },
     {
       "@type": "Question",
@@ -126,6 +126,12 @@
   .sponsor:hover { background: rgba(219, 97, 162, 0.22); }
   .sponsor svg { width: 14px; height: 14px; fill: #db61a2; flex: none; }
   .note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  .mini { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+  .mini button { font: inherit; cursor: pointer; }
+  .mini-result { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; }
+  .mini-result img { width: 56px; height: 56px; border-radius: 10px; border: 2px solid var(--gold); }
+  .mini-result strong { color: var(--gold-light); font-size: 18px; display: block; line-height: 1.2; }
+  .mini-result span { color: var(--text-2); font-size: 14px; }
   .shot {
     margin-top: 44px; border-radius: var(--radius); overflow: hidden;
     border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
@@ -177,7 +183,7 @@
     <a class="brand" href="#">Roster Control</a>
     <nav aria-label="Sections">
       <a href="#features">Features</a>
-      <a href="#randomizer">Randomizer</a>
+      <a href="randomizer/">Randomizer</a>
       <a href="#safe">Safe to use</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/tylersbreton/roster-control">GitHub</a>
@@ -257,7 +263,7 @@
           <img src="images/45-runes.png" width="1600" height="960" loading="lazy" alt="Runes page with every rune by path and slot">
           <div class="body">
             <h3>Runes, items and champion stats</h3>
-            <p>Every rune with its formulas, every item with gold efficiency, and every champion's base stats at any level, sortable.</p>
+            <p>Every rune with its formulas, every item with gold efficiency, and every champion's base stats at any level, sortable. Export any of it to CSV for Excel or Google Sheets.</p>
           </div>
         </article>
       </div>
@@ -274,14 +280,19 @@
         <h2>League of Legends champion randomizer</h2>
         <p class="section-lead" style="margin-bottom: 22px">
           Can't decide what to play, or want a challenge? Random pick is a random champion picker built into Roster
-          Control.
+          Control, and there's a <a href="randomizer/">champion randomizer you can use right here in your browser</a>.
         </p>
         <ul class="ticks">
           <li><strong>Your groups or every champion.</strong> Roll only from the roster groups you tick, such as Mid or your ARAM roster, or from the whole champion list.</li>
-          <li><strong>Equal or weighted.</strong> Every champion is equally likely, or favour your Mains and higher-rated champions.</li>
-          <li><strong>A spinning reel</strong> slows down and lands on the pick, with its splash art and its chance.</li>
-          <li><strong>Straight to the build.</strong> Open the champion or its quick look with the right build for the role. Press <kbd>R</kbd> to roll again.</li>
+          <li><strong>A random team.</strong> Roll five champions, one per role, from every champion or with friends: each player is dealt a role and gets a champion from their own roster.</li>
+          <li><strong>A spinning reel</strong> slows down and lands on the pick, with its splash art and its chance. Favour your Mains if you like.</li>
+          <li><strong>Straight to the build, or share it.</strong> Open the champion with the right build for the role, or copy the pick as an image for Discord. Press <kbd>R</kbd> to roll again.</li>
         </ul>
+        <div class="mini">
+          <button type="button" class="btn primary" id="miniRoll">Roll a random champion</button>
+          <a class="btn" href="randomizer/">Open the randomizer</a>
+          <div class="mini-result" id="miniResult" aria-live="polite"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -321,7 +332,7 @@
       </details>
       <details>
         <summary>How does the League of Legends randomizer work?</summary>
-        <p>Open Random pick (<kbd>Ctrl</kbd>+<kbd>8</kbd>), tick the roster groups to roll from or choose All champions, and press Roll. A reel of champion portraits spins and lands on a random champion. Every champion is equally likely unless you choose to favour your Mains and higher-rated champions.</p>
+        <p>Open Random pick (<kbd>Ctrl</kbd>+<kbd>8</kbd>), tick the roster groups to roll from or choose All champions, and press Roll. A reel of champion portraits spins and lands on a random champion. Every champion is equally likely unless you choose to favour your Mains and higher-rated champions. Choose Team to roll one champion per role. No download needed to try it: the <a href="randomizer/">online LoL randomizer</a> rolls a champion or a team in your browser.</p>
       </details>
       <details>
         <summary>Does it read or change the League client?</summary>
@@ -337,9 +348,42 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="https://github.com/tylersbreton/roster-control">Source code and full feature list on GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/CHANGELOG.md">What's new</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/sponsors/tylersbreton">Sponsor on GitHub</a></p>
+    <p><a href="randomizer/">LoL champion randomizer</a> · <a href="https://github.com/tylersbreton/roster-control">Source code and full feature list on GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/CHANGELOG.md">What's new</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/sponsors/tylersbreton">Sponsor on GitHub</a></p>
     <p>Roster Control isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
   </div>
 </footer>
+<script>
+// The small roller in the randomizer section: loads the champion list from Data Dragon on first use.
+(() => {
+  const button = document.getElementById("miniRoll"), out = document.getElementById("miniResult");
+  let champions = null, version = "";
+  button.addEventListener("click", async () => {
+    try {
+      if (!champions) {
+        button.disabled = true;
+        version = (await (await fetch("https://ddragon.leagueoflegends.com/api/versions.json")).json())[0];
+        const data = await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/en_US/champion.json`)).json();
+        champions = Object.values(data.data);
+      }
+      const c = champions[Math.floor(Math.random() * champions.length)];
+      const img = document.createElement("img");
+      img.src = `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${c.image.full}`;
+      img.alt = "";
+      const text = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = c.name;
+      const title = document.createElement("span");
+      title.textContent = c.title;
+      text.append(name, title);
+      out.replaceChildren(img, text);
+      button.textContent = "Roll again";
+    } catch {
+      out.textContent = "Couldn't load the champion list. Try the randomizer page.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
 </body>
 </html>
