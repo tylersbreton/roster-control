@@ -71,8 +71,10 @@ From then on it runs every night by itself.
 
 ## Things to know
 
-- **GitHub cron is in UTC**, so the workflow has two schedules (04:00 and 05:00 UTC) and runs only the one that is
-  midnight in New York that day. GitHub can start scheduled runs 10–60 minutes late.
+- **GitHub cron is in UTC**, so the workflow has two schedules (04:07 and 05:07 UTC) and runs only the one that is
+  00:07 in New York that day. They're off the hour because GitHub delays or drops scheduled runs most at the top of the
+  hour (the first night's midnight run never started). Two more at 03:07 Eastern are a backup: they collect only if
+  the Worker doesn't have that day yet. GitHub can start scheduled runs 10–60 minutes late.
 - **GitHub pauses schedules** in a public repository after 60 days without any commits. The workflow's `keepalive` job
   enables the workflow through the API on every scheduled run, which counts as activity without a commit. If it's ever
   paused anyway, GitHub emails you; re-enable it on the Actions tab. The app's Meta tab says so when the newest day is

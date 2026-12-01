@@ -1,8 +1,10 @@
 # Nightly OP.GG stats → Cloudflare D1, served to the app by a read-only Cloudflare Worker (cloud/).
 #
-# Runs at midnight New York time (GitHub cron is UTC, so two schedules cover winter and summer time; the one that
-# isn't midnight Eastern skips itself). "Run workflow" on the Actions tab collects now; running again the same day
-# updates that day's rows. A push that changes cloud/ only redeploys the Worker and applies new migrations.
+# Runs at 00:07 New York time (GitHub cron is UTC, so two schedules cover winter and summer time; the one that isn't
+# 00:07 Eastern skips itself). Not on the hour: GitHub delays or drops scheduled runs most at the top of the hour. A
+# backup run at 03:07 Eastern collects only if the Worker doesn't have that day yet (the midnight run was dropped or
+# failed). "Run workflow" on the Actions tab collects now; running again the same day updates that day's rows. A push
+# that changes cloud/ only redeploys the Worker and applies new migrations.
 #
 # Needs two repository secrets (Settings → Secrets and variables → Actions); see cloud/README.md:
 #   CLOUDFLARE_API_TOKEN   token with Workers Scripts: Edit and D1: Edit on your account
@@ -11,8 +13,10 @@ name: Meta stats
 
 on:
   schedule:
-    - cron: "0 5 * * *"   # 00:00 EST (winter)
-    - cron: "0 4 * * *"   # 00:00 EDT (summer)
+    - cron: "7 5 * * *"   # 00:07 EST (winter)
+    - cron: "7 4 * * *"   # 00:07 EDT (summer)
+    - cron: "7 8 * * *"   # 03:07 EST: backup, only if the day is missing
+    - cron: "7 7 * * *"   # 03:07 EDT: backup, only if the day is missing
   workflow_dispatch:
   push:
     branches: [main]
@@ -28,6 +32,7 @@ concurrency:
 env:
   WRANGLER: npx --yes wrangler@4.160.1
   DATABASE: roster-control-meta
+  WORKER_URL: https://roster-control-meta.tyler-breton.workers.dev
 
 jobs:
   stats:
@@ -48,8 +53,19 @@ jobs:
           collect=true
           if [ "${{ github.event_name }}" = "push" ]; then collect=false; fi
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            want="0 5 * * *"; [ "$(TZ=America/New_York date +%z)" = "-0400" ] && want="0 4 * * *"
-            if [ "${{ github.event.schedule }}" != "$want" ]; then echo "Not midnight Eastern for this schedule; skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+            fired="${{ github.event.schedule }}"
+            if [ "$(TZ=America/New_York date +%z)" = "-0400" ]; then main="7 4 * * *"; backup="7 7 * * *"; else main="7 5 * * *"; backup="7 8 * * *"; fi
+            if [ "$fired" = "$backup" ]; then
+              today=$(TZ=America/New_York date +%F)
+              # The day is already there (the midnight run worked): nothing to do. If the Worker can't be reached, collect.
+              if curl -fsS --max-time 30 "$WORKER_URL/v1/days?tier=emerald_plus" | jq -e --arg d "$today" 'any(.days[]; .day == $d)' > /dev/null; then
+                echo "$today was collected at midnight; the backup run has nothing to do."; echo "skip=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "::warning::$today is missing at 03:07 Eastern (the midnight run was dropped or failed); collecting now."
+              fi
+            elif [ "$fired" != "$main" ]; then
+              echo "Not 00:07 Eastern for this schedule; skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
           echo "collect=$collect" >> "$GITHUB_OUTPUT"
 
