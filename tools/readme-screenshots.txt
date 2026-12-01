@@ -13,6 +13,7 @@
 47-random-pick
 48-team-roll
 49-quick-look-enemy
+51-champion-meta
 03-champion-runes
 04-champion-items
 05-champion-spells-skills

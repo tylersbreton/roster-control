@@ -2,6 +2,11 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.9.0
+
+- **Meta tab** — every champion has a new Meta tab with OP.GG's Emerald+ ranked numbers: the win rate in each role over the last 30 days, and the champion's win rate against every lane opponent OP.GG has data for (about 45 per role), split into strong against and countered by. Sort by win rate or by games, find an opponent, and click one to chart that matchup over the days next to the overall win rate.
+- The numbers are collected every night at midnight Eastern and each day is downloaded once, so the chart gains a point every day. Data from OP.GG; "Open on OP.GG" links to the champion's page there.
+
 ## 1.8.0
 
 - **Team roll** — Random pick can roll a whole team: one champion for each role, never the same one twice. Roll every role from all the champions who usually play it, or roll with friends: add their shared roster files (they aren't imported) and each player is dealt a random role and gets a champion from their own group for it. Roll any one seat again and keep the rest.

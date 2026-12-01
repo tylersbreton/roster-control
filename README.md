@@ -9,8 +9,9 @@ champion or a whole team from your roster groups, your friends' rosters or every
 
 **Website:** [tylersbreton.github.io/roster-control](https://tylersbreton.github.io/roster-control/)
 
-**Uses only public, keyless data** (Riot's Data Dragon, Community Dragon and Meraki Analytics). It does **not** read
-or control the League client, so there's nothing to log into and nothing that touches the game.
+**Uses only public data**: Riot's Data Dragon, Community Dragon and Meraki Analytics, plus OP.GG's daily ranked
+stats for the Meta tab, served by the project's own read-only server (see [cloud/](cloud/README.md)). It does **not**
+read or control the League client, so there's nothing to log into and nothing that touches the game.
 
 ## Download
 
@@ -49,6 +50,10 @@ It never restarts on its own, and your data is untouched by updates.
 | Compare | Quick look: your lane opponent |
 |---|---|
 | ![](docs/images/15-compare.png) | ![](docs/images/49-quick-look-enemy.png) |
+
+| Meta tab: OP.GG win rate over 30 days and every lane matchup (sample history) |
+|---|
+| ![](docs/images/51-champion-meta.png) |
 
 | Rune page | Item set |
 |---|---|
@@ -129,6 +134,12 @@ rolls a random champion or team in your browser, filtered by role, class and the
   You pick the champion yourself; nothing is read from the League client. Its **Enemy** tab shows your lane
   opponent's cooldowns at a level you choose (ranks follow a typical skill order for the ability they max first), their
   ability ranges and base stats next to yours, and your matchup notes against them.
+- **Meta** — a tab on each champion with OP.GG's Emerald+ ranked numbers for each role it's played in: the win rate
+  over the last 30 days (with games played and the change since the day before), and the champion's win rate against
+  **every lane opponent** OP.GG has data for, split into *strong against* and *countered by*, sorted by win rate or
+  games, with a search box. Click an opponent to chart that head-to-head win rate over the days next to the overall
+  one. The numbers are collected every night at midnight Eastern; each day is downloaded once and kept for 45 days.
+  Data from OP.GG, with a link to the champion's page there.
 - **Abilities** — a tab on each champion with cooldown, cost and range (Data Dragon) and damage, shields and heals per
   rank with their ratios, read from the current patch's game files (Community Dragon). Hovering an ability in the
   skill order shows the same numbers.
@@ -282,6 +293,7 @@ Everything that can be cached is, but champions are occasionally added and items
 | Champion positions and AD growth (Meraki) | Weekly, or sooner when a champion is missing (a new release; retried every 12 h until Meraki has it). AD per level is used where Data Dragon reports 0 (every champion since 16.22); the calculator uses the champion's game file instead. |
 | Ability numbers (Community Dragon game files) | Downloaded per champion when first shown, cached per patch; Community Dragon's patch is re-checked every 6 hours, so numbers update once it has the new patch. |
 | Rune numbers (Community Dragon `perks.cdtb.bin.json`) | Downloaded once per patch when the calculator first needs them, cached like ability numbers. |
+| OP.GG stats (Meta tab) | Collected nightly into the project's Cloudflare database. The app checks the list of days at most hourly, downloads only days it doesn't have (up to the last 30) or that were collected again, and keeps them in `data\cache\meta` for 45 days. Offline, the saved days are shown. |
 
 New champions get a **NEW** badge. Builds saved on an older patch say so in the build list, and the item editor marks
 items whose cost, stats or recipe changed since (and items removed from the game). Editing a build saves it on the
@@ -309,6 +321,8 @@ src/
   RosterControl.Desktop/       Avalonia app (exe "RosterControl"): views, view models, drag & drop, styles
 tests/  RosterControl.Tests · RosterControl.UITests (Avalonia headless)
 tools/  publish.ps1 · update-readme-screenshots.ps1 · update-website-roles.ps1 · generate_lucide_icons.py · RosterControl.DevTools (icon)
+cloud/  nightly OP.GG collector, Cloudflare Worker and D1 schema for the Meta tab (setup: cloud/README.md;
+        tests: cd cloud; node --test test/cloud.test.mjs)
 ```
 
 ## Releasing
