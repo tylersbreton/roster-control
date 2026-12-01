@@ -80,6 +80,12 @@ From then on it runs every night by itself.
   matchup guide, which has no rank filter but uses OP.GG's default, Emerald+, the same as the stats. When the guide has
   no list for an off-role, the collector keeps the analysis' 3 strong and 3 weak matchups for it. The app credits OP.GG
   and links to its page.
+- **Estimated roles.** OP.GG publishes stats only for roles with enough games (roughly 12,000 games or 8% of the
+  champion's games), so some champions' role shares add up to well under 100%. For champions under 95%, the collector
+  asks the guide about their other roles (about 260 extra calls a night). A list that isn't a copy of a published role's
+  list and covers at least 1,000 games is stored with `estimated = 1`: games and win rate are the champion's record
+  against the listed opponents, and pick/ban rate and role share stay empty. The Worker serves them as
+  `estimatedStats`, apart from `stats`, so 1.9.0 apps ignore them.
   OP.GG's MCP server is free and keyless; whether republishing its numbers is allowed is up to OP.GG's terms.
 - **Testing locally:** `npx wrangler@4.160.1 d1 migrations apply roster-control-meta --local`, then
   `node collect/collect.mjs --out stats.sql --limit 10`, then

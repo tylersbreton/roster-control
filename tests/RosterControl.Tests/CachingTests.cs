@@ -17,11 +17,14 @@ internal sealed class FakeHttp : HttpMessageHandler
 
     public void Json(string url, string json) => Routes[url] = _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) };
     public void File(string url, string fixture) => Json(url, System.IO.File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture)));
-    public int Count(string fragment) => Requests.Count(r => r.RequestUri!.ToString().Contains(fragment, StringComparison.Ordinal));
+    public int Count(string fragment)
+    {
+        lock (Requests) return Requests.Count(r => r.RequestUri!.ToString().Contains(fragment, StringComparison.Ordinal));
+    }
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        Requests.Add(request);
+        lock (Requests) Requests.Add(request); // clients download in parallel
         if (Offline) throw new HttpRequestException("offline");
         var url = request.RequestUri!.ToString();
         return Task.FromResult(Routes.TryGetValue(url, out var route) ? route(request) : new HttpResponseMessage(HttpStatusCode.NotFound));

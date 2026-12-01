@@ -2,6 +2,12 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.9.1
+
+- **More roles on the Meta tab** — OP.GG only publishes stats for a champion's main roles, so some champions' roles added up to well under 100% (Brand: support 58% + mid 15%). Their other roles now appear too, marked "estimate": the win rate and every matchup come from the champion's games against the opponents OP.GG lists for that role. A line under the roles says how much of the champion's games OP.GG doesn't publish stats for.
+- **Re-download** on the Meta tab deletes the saved stats and downloads them again; *Settings → Game data* shows their size and has **Clear OP.GG stats**.
+- Stats saved by 1.9.0 are downloaded again once, so the estimated roles show straight away.
+
 ## 1.9.0
 
 - **Meta tab** — every champion has a new Meta tab with OP.GG's Emerald+ ranked numbers: the win rate in each role over the last 30 days, and the champion's win rate against every lane opponent OP.GG has data for (about 45 per role), split into strong against and countered by. Sort by win rate or by games, find an opponent, and click one to chart that matchup over the days next to the overall win rate.

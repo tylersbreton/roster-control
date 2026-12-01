@@ -31,7 +31,7 @@ export async function days(db, tier) {
 export async function day(db, tier, date) {
   const [stats, matchupRows] = await Promise.all([
     db.prepare(`SELECT champion, position, patch, games, win_rate AS winRate, pick_rate AS pickRate, ban_rate AS banRate,
-                       role_rate AS roleRate, kda, op_tier AS opTier, op_rank AS opRank, updated_at AS updatedAt
+                       role_rate AS roleRate, kda, op_tier AS opTier, op_rank AS opRank, estimated, updated_at AS updatedAt
                 FROM champion_stats WHERE day = ?1 AND tier = ?2 ORDER BY champion, position`).bind(date, tier).all(),
     // Rows as arrays (no per-row objects): cheaper to build and to send.
     db.prepare(`SELECT ${MATCHUP_COLUMNS.join(", ")} FROM matchups WHERE day = ?1 AND tier = ?2 ORDER BY champion, position, opponent`)
@@ -40,9 +40,12 @@ export async function day(db, tier, date) {
   if (stats.results.length === 0) return null;
   const updatedAt = stats.results.reduce((max, r) => (r.updatedAt > max ? r.updatedAt : max), "");
   const patch = stats.results.find(r => r.patch)?.patch ?? null;
+  const row = ({ updatedAt: _, patch: __, estimated: ___, ...r }) => r;
   return {
     day: date, tier, patch, updatedAt, source: SOURCE,
-    stats: stats.results.map(({ updatedAt: _, patch: __, ...r }) => r),
+    stats: stats.results.filter(r => !r.estimated).map(row),
+    // Roles OP.GG publishes no stats for, estimated from their matchups (separate, so older apps ignore them).
+    estimatedStats: stats.results.filter(r => r.estimated).map(row),
     matchupColumns: MATCHUP_COLUMNS,
     matchups: matchupRows,
   };

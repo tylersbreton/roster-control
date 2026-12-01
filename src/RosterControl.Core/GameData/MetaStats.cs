@@ -3,7 +3,12 @@ using RosterControl.Core.Model;
 namespace RosterControl.Core.GameData;
 
 /// <summary>OP.GG ranked numbers for one champion in one role on one day (Emerald+, the patch so far).</summary>
-public sealed record MetaStat(string Champion, Position Position, int Games, double WinRate, double? PickRate, double? BanRate, double? RoleRate);
+/// <param name="Estimated">
+/// A role OP.GG publishes no stats for (too few games): <see cref="Games"/> and <see cref="WinRate"/> are the champion's
+/// record against the opponents OP.GG lists for the role, and the rates and role share are unknown (null).
+/// </param>
+public sealed record MetaStat(string Champion, Position Position, int Games, double WinRate, double? PickRate, double? BanRate, double? RoleRate,
+    bool Estimated = false);
 
 /// <summary>A lane matchup OP.GG lists for a champion: <see cref="Wins"/> are the champion's wins against <see cref="Opponent"/>.</summary>
 public sealed record MetaMatchup(string Champion, Position Position, string Opponent, int Games, int Wins)

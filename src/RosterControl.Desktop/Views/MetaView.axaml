@@ -71,6 +71,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:MetaRoleOption">
                     <RadioButton Classes="segment" GroupName="metaRole" Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                 Opacity="{Binding IsEstimated, Converter={x:Static c:Converters.DimWhenTrue}}" ToolTip.Tip="{Binding Tip}"
                                  Command="{Binding $parent[UserControl].((vm:MetaViewModel)DataContext).SelectRoleCommand}" CommandParameter="{Binding}" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -99,6 +100,13 @@
                 </TextBlock>
               </StackPanel>
             </StackPanel>
+            <TextBlock Text="{Binding CoverageText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasCoverageText}" Name="MetaCoverage" />
+            <Border Classes="card" Padding="10,8" IsVisible="{Binding IsEstimatedRole}" Background="{DynamicResource Brush.WarningSoft}" BorderBrush="{DynamicResource Brush.WarningBorder}" BorderThickness="1">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:LucideIcon Kind="info" Width="14" Height="14" Foreground="{DynamicResource Brush.WarningText}" VerticalAlignment="Top" Margin="0,1,0,0" />
+                <TextBlock Text="{Binding EstimateNote}" Classes="caption" TextWrapping="Wrap" Foreground="{DynamicResource Brush.WarningText}" Name="MetaEstimateNote" />
+              </StackPanel>
+            </Border>
             <c:DayChart Points="{Binding WinRatePoints}" ComparePoints="{Binding OpponentPoints}" Label="{Binding ChartLabel}" CompareLabel="{Binding OpponentLabel}"
                         Reference="0.5" Height="200" Name="MetaChart" />
             <TextBlock Text="{Binding ChartCaption}" Classes="caption" TextWrapping="Wrap" />
@@ -155,8 +163,12 @@
               <TextBlock Text="Open on OP.GG" FontSize="12" />
             </StackPanel>
           </Button>
-          <Button Grid.Column="2" Classes="small ghost icon" Command="{Binding RefreshCommand}" ToolTip.Tip="Check for new stats now">
-            <c:LucideIcon Kind="refresh-cw" Width="13" Height="13" />
+          <Button Grid.Column="2" Classes="small" Command="{Binding RedownloadCommand}" Name="MetaRedownload"
+                  ToolTip.Tip="Delete the saved OP.GG stats and download them again (e.g. after the day was collected again)">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="refresh-cw" Width="13" Height="13" />
+              <TextBlock Text="Re-download" FontSize="12" />
+            </StackPanel>
           </Button>
         </Grid>
       </StackPanel>

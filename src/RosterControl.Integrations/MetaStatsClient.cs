@@ -9,7 +9,7 @@ namespace RosterControl.Integrations;
 
 /// <summary>
 /// Reads the nightly OP.GG stats from the project's read-only Cloudflare Worker (see cloud/ in the repository) and keeps
-/// every day on disk (<c>cache/meta/&lt;tier&gt;/&lt;day&gt;.json</c>):
+/// every day on disk (<c>cache/meta/2/&lt;tier&gt;/&lt;day&gt;.json</c>):
 /// <list type="bullet">
 /// <item>The list of days is checked at most once an hour (also across restarts).</item>
 /// <item>A day is downloaded only when it isn't on disk yet (backfilling up to the last 30 days) or was collected again
@@ -27,6 +27,12 @@ public sealed class MetaStatsClient : IMetaStatsService
     public const string DefaultBaseUrl = "https://roster-control-meta.tyler-breton.workers.dev/";
 
     public const string Tier = "emerald_plus";
+
+    /// <summary>
+    /// Bumped when saved days need downloading again: 2 = 1.9.1, which adds the estimated roles (days saved by 1.9.0
+    /// in <c>cache/meta/emerald_plus</c> lack them and are deleted).
+    /// </summary>
+    internal const string CacheFormat = "2";
     internal static readonly TimeSpan CheckInterval = TimeSpan.FromHours(1);
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
     private const int KeepDays = 45;
@@ -38,8 +44,10 @@ public sealed class MetaStatsClient : IMetaStatsService
     private readonly ILogger<MetaStatsClient> _logger;
     private readonly TimeProvider _time;
     private readonly Uri? _base;
+    private readonly string _root;
     private readonly string _dir;
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private bool _legacyRemoved;
     private MetaHistory? _last;
     private DateTimeOffset _lastCheck;
 
@@ -50,10 +58,33 @@ public sealed class MetaStatsClient : IMetaStatsService
         _time = time ?? TimeProvider.System;
         var url = baseUrl ?? Environment.GetEnvironmentVariable(EnvironmentVariable) ?? DefaultBaseUrl;
         if (Uri.TryCreate(url.TrimEnd('/') + "/", UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http") _base = uri;
-        _dir = Path.Combine(paths.CacheDirectory, "meta", Tier);
+        _root = Path.Combine(paths.CacheDirectory, "meta");
+        _dir = Path.Combine(_root, CacheFormat, Tier);
     }
 
     public bool IsConfigured => _base is not null;
+
+    public string CacheFolder => _root;
+
+    public async Task ClearCacheAsync(CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            _last = null;
+            _lastCheck = DateTimeOffset.MinValue;
+            if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(ex, "Meta stats: couldn't delete the saved days");
+            throw;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
 
     public async Task<MetaHistory> GetHistoryAsync(bool forceRefresh, CancellationToken cancellationToken)
     {
@@ -63,6 +94,7 @@ public sealed class MetaStatsClient : IMetaStatsService
         {
             var now = _time.GetUtcNow();
             if (!forceRefresh && _last is not null && now - _lastCheck < CheckInterval) return _last;
+            RemoveOldFormats();
             Directory.CreateDirectory(_dir);
 
             string? error = null;
@@ -125,6 +157,18 @@ public sealed class MetaStatsClient : IMetaStatsService
         finally
         {
             _gate.Release();
+        }
+    }
+
+    /// <summary>Deletes days saved in an older format (other folders under cache/meta), once per run.</summary>
+    private void RemoveOldFormats()
+    {
+        if (_legacyRemoved || !Directory.Exists(_root)) return;
+        _legacyRemoved = true;
+        foreach (var dir in Directory.EnumerateDirectories(_root).Where(d => Path.GetFileName(d) != CacheFormat))
+        {
+            try { Directory.Delete(dir, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _logger.LogDebug(ex, "Meta stats: couldn't delete {Dir}", dir); }
         }
     }
 
@@ -204,9 +248,11 @@ public sealed class MetaStatsClient : IMetaStatsService
     private static MetaDay ToModel(DayDto d)
     {
         static Position? Pos(string? s) => Enum.TryParse<Position>(s, ignoreCase: true, out var p) && Enum.IsDefined(p) ? p : null;
-        var stats = (d.Stats ?? [])
-            .Where(s => !string.IsNullOrEmpty(s.Champion) && Pos(s.Position) is not null && s.Games > 0)
-            .Select(s => new MetaStat(s.Champion!, Pos(s.Position)!.Value, s.Games, s.WinRate, s.PickRate, s.BanRate, s.RoleRate))
+        var stats = (d.Stats ?? []).Select(s => (Stat: s, Estimated: false))
+            .Concat((d.EstimatedStats ?? []).Select(s => (Stat: s, Estimated: true)))
+            .Where(x => !string.IsNullOrEmpty(x.Stat.Champion) && Pos(x.Stat.Position) is not null && x.Stat.Games > 0)
+            .Select(x => new MetaStat(x.Stat.Champion!, Pos(x.Stat.Position)!.Value, x.Stat.Games, x.Stat.WinRate,
+                x.Stat.PickRate, x.Stat.BanRate, x.Estimated ? null : x.Stat.RoleRate, x.Estimated))
             .ToList();
         return new MetaDay(DateOnly.ParseExact(d.Day!, "yyyy-MM-dd"), d.Patch,
             DateTimeOffset.TryParse(d.UpdatedAt, out var updated) ? updated : default, stats, Matchups(d, Pos));
@@ -241,6 +287,7 @@ public sealed class MetaStatsClient : IMetaStatsService
     internal sealed record DaysDto(List<DayInfoDto>? Days);
     internal sealed record DayInfoDto(string Day, string? UpdatedAt, string? Patch);
     internal sealed record SavedIndex(DateTimeOffset CheckedAt, DaysDto Index);
-    internal sealed record DayDto(string? Day, string? Patch, string? UpdatedAt, List<StatDto>? Stats, List<string>? MatchupColumns, List<JsonElement>? Matchups);
+    internal sealed record DayDto(string? Day, string? Patch, string? UpdatedAt, List<StatDto>? Stats, List<StatDto>? EstimatedStats,
+        List<string>? MatchupColumns, List<JsonElement>? Matchups);
     internal sealed record StatDto(string? Champion, string? Position, int Games, double WinRate, double? PickRate, double? BanRate, double? RoleRate);
 }

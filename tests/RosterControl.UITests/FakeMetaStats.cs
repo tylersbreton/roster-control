@@ -13,6 +13,14 @@ public sealed class FakeMetaStats : IMetaStatsService
     public static readonly DateOnly Newest = new(2026, 11, 30);
     public bool IsConfigured => true;
     public int Calls { get; private set; }
+    public int Clears { get; private set; }
+    public string CacheFolder => Path.Combine(Path.GetTempPath(), "rostercontrol-uitests-meta");
+
+    public Task ClearCacheAsync(CancellationToken cancellationToken)
+    {
+        Clears++;
+        return Task.CompletedTask;
+    }
 
     /// <summary>Ahri mid vs every opponent on 2026-11-30 (opponent, games, Ahri's wins).</summary>
     public static readonly (string Opponent, int Games, int Wins)[] AhriMid =
@@ -42,6 +50,7 @@ public sealed class FakeMetaStats : IMetaStatsService
             {
                 new("Ahri", Position.Middle, (int)(268757 * share), 0.514 + drift, 0.11, 0.04, 0.96),
                 new("Ahri", Position.Top, 4000 + i * 50, 0.47 - drift, 0.002, 0.04, 0.03),
+                new("Ahri", Position.Jungle, 2200, 0.477, null, null, null, Estimated: true),
                 new("Annie", Position.Middle, 70000, 0.52, 0.03, 0.01, 0.83),
             };
             var matchups = AhriMid.Select((m, n) =>
@@ -51,6 +60,8 @@ public sealed class FakeMetaStats : IMetaStatsService
                 return new MetaMatchup("Ahri", Position.Middle, m.Opponent, games, (int)Math.Round(games * ((double)m.Wins / m.Games + wobble)));
             }).ToList();
             matchups.Add(new("Ahri", Position.Top, "Darius", 300, 120));
+            matchups.Add(new("Ahri", Position.Jungle, "LeeSin", 1200, 560));
+            matchups.Add(new("Ahri", Position.Jungle, "Graves", 1000, 489));
             matchups.Add(new("Annie", Position.Middle, "Ahri", 5096, 2638));
             return new MetaDay(day, "16.23", new DateTimeOffset(day.ToDateTime(new TimeOnly(5, 2)), TimeSpan.Zero), stats, matchups);
         }).ToList();

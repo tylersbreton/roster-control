@@ -1,12 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { parse, OpggClient } from "../collect/opgg.mjs";
-import { championLookup, championRoles, toRows, toSql, newYorkDay, collect, guideName, guideCounters, TIER } from "../collect/collect.mjs";
+import { championLookup, championRoles, toRows, toSql, newYorkDay, collect, guideName, guideCounters, missingRoles, estimatedRows, signature, TIER } from "../collect/collect.mjs";
 import worker, { handle } from "../src/worker.js";
 
-const migration = readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8");
+// Every migration in order, as wrangler applies them.
+const migrations = readdirSync(new URL("../migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
+  .map(f => readFileSync(new URL(`../migrations/${f}`, import.meta.url), "utf8"));
+const migration = migrations.join("\n");
 
 // Real OP.GG responses (trimmed).
 const CHAMPIONS = `class LolListChampions: data
@@ -234,4 +237,58 @@ test("collect runs against a fake OP.GG server", async () => {
   assert.equal(ahriMid.matchups.length, 6);
   const wukong = result.results.find(r => r.stat.champion === "MonkeyKing");
   assert.equal(wukong.allMatchups, false, "falls back to the analysis' 3 + 3");
+});
+
+// ── Roles OP.GG publishes no stats for (estimated from the guide's matchups) ──────────────────────
+
+const result = (champion, position, roleRate, sig) => ({ stat: { champion, position, roleRate, patch: "16.23" }, signature: sig, matchups: [] });
+
+test("unpublished roles are checked only for champions whose roles leave games unaccounted for", () => {
+  const pairs = missingRoles([
+    result("Brand", "SUPPORT", 0.58, "a"), result("Brand", "MIDDLE", 0.15, "b"),
+    result("Ahri", "MIDDLE", 0.96, "c"),
+    result("Nolist", "TOP", 0.5, null),
+  ]);
+  assert.deepEqual(pairs.map(p => `${p.champion}/${p.position}`), ["Brand/TOP", "Brand/JUNGLE", "Brand/BOTTOM"]);
+  assert.deepEqual([...pairs[0].signatures], ["a", "b"]);
+  assert.equal(pairs[0].patch, "16.23");
+});
+
+test("an unpublished role gets an estimated win rate from its own matchup list", () => {
+  const jungle = [[64, 900, 400], [104, 700, 360], [59, 600, 290]];
+  const pair = { champion: "Ahri", opggPosition: "jungle", position: "JUNGLE", signatures: new Set([signature(JSON.parse(AHRI_GUIDE).data.counters)]), patch: "16.23" };
+  const guideFor = list => JSON.parse(guide("MID", list));
+  const lookup2 = championLookup(parse(CHAMPIONS.replace("Champion(1,", "Champion(64,\"LeeSin\",\"Lee Sin\"),Champion(104,\"Graves\",\"Graves\"),Champion(59,\"JarvanIV\",\"Jarvan IV\"),Champion(1,")));
+  const rows = estimatedRows(pair, guideFor(jungle), lookup2);
+  assert.equal(rows.stat.estimated, true);
+  assert.equal(rows.stat.games, 2200);
+  assert.ok(Math.abs(rows.stat.winRate - 1050 / 2200) < 1e-9);
+  assert.equal(rows.stat.roleRate, null);
+  assert.deepEqual(rows.matchups.map(m => m.opponent), ["LeeSin", "Graves", "JarvanIV"]);
+
+  // The guide answering with the champion's main-role list isn't a jungle list.
+  assert.equal(estimatedRows(pair, JSON.parse(AHRI_GUIDE), lookup), null);
+  // Too few games to estimate anything.
+  assert.equal(estimatedRows(pair, guideFor([[64, 500, 250], [104, 300, 150]]), lookup2), null);
+});
+
+test("estimated roles are stored flagged and served apart from published ones", async () => {
+  const db = database();
+  const est = { stat: { champion: "Ahri", position: "JUNGLE", games: 2200, winRate: 0.477, pickRate: null, banRate: null, roleRate: null, kda: null, opTier: null, opRank: null, patch: "16.23", estimated: true }, matchups: [{ opponent: "Annie", games: 2200, wins: 1050 }] };
+  db.exec(toSql("2026-11-30", TIER, "2026-11-30T05:01:00Z", [ahri(), est]));
+  assert.deepEqual(db.prepare("SELECT position, estimated FROM champion_stats ORDER BY position").all().map(r => [r.position, r.estimated]), [["JUNGLE", 1], ["MIDDLE", 0]]);
+  const r = await handle(new Request("https://meta.example/v1/day/2026-11-30"), { DB: d1(db) });
+  const body = await r.json();
+  assert.deepEqual(body.stats.map(s => s.position), ["MIDDLE"], "1.9.0 apps only read stats");
+  assert.deepEqual(body.estimatedStats.map(s => [s.position, s.games]), [["JUNGLE", 2200]]);
+  assert.equal("estimated" in body.stats[0], false);
+  assert.ok(body.matchups.some(m => m[1] === "JUNGLE"));
+});
+
+test("the estimated-roles migration keeps a database created by 1.9.0", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(migrations[0]);
+  db.exec(`INSERT INTO champion_stats (day, tier, champion, position, games, win_rate, updated_at) VALUES ('2026-11-30', 'emerald_plus', 'Ahri', 'MIDDLE', 10, 0.5, 'x')`);
+  for (const m of migrations.slice(1)) db.exec(m);
+  assert.deepEqual({ ...db.prepare("SELECT champion, games, estimated FROM champion_stats").get() }, { champion: "Ahri", games: 10, estimated: 0 });
 });

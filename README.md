@@ -138,8 +138,12 @@ rolls a random champion or team in your browser, filtered by role, class and the
   over the last 30 days (with games played and the change since the day before), and the champion's win rate against
   **every lane opponent** OP.GG has data for, split into *strong against* and *countered by*, sorted by win rate or
   games, with a search box. Click an opponent to chart that head-to-head win rate over the days next to the overall
-  one. The numbers are collected every night at midnight Eastern; each day is downloaded once and kept for 45 days.
-  Data from OP.GG, with a link to the champion's page there.
+  one. OP.GG only publishes stats for a champion's main roles; for champions whose main roles leave over 5% of their
+  games unaccounted for (Brand: support 58% + mid 15%), the other roles are shown too, marked **estimate**: their win
+  rate and matchups come from the champion's games against the opponents OP.GG lists for that role. The numbers are
+  collected every night at midnight Eastern; each day is downloaded once and kept for 45 days (**Re-download** on the
+  tab, or *Settings → Clear OP.GG stats*, fetches them again). Data from OP.GG, with a link to the champion's page
+  there.
 - **Abilities** — a tab on each champion with cooldown, cost and range (Data Dragon) and damage, shields and heals per
   rank with their ratios, read from the current patch's game files (Community Dragon). Hovering an ability in the
   skill order shows the same numbers.
@@ -293,7 +297,7 @@ Everything that can be cached is, but champions are occasionally added and items
 | Champion positions and AD growth (Meraki) | Weekly, or sooner when a champion is missing (a new release; retried every 12 h until Meraki has it). AD per level is used where Data Dragon reports 0 (every champion since 16.22); the calculator uses the champion's game file instead. |
 | Ability numbers (Community Dragon game files) | Downloaded per champion when first shown, cached per patch; Community Dragon's patch is re-checked every 6 hours, so numbers update once it has the new patch. |
 | Rune numbers (Community Dragon `perks.cdtb.bin.json`) | Downloaded once per patch when the calculator first needs them, cached like ability numbers. |
-| OP.GG stats (Meta tab) | Collected nightly into the project's Cloudflare database. The app checks the list of days at most hourly, downloads only days it doesn't have (up to the last 30) or that were collected again, and keeps them in `data\cache\meta` for 45 days. Offline, the saved days are shown. |
+| OP.GG stats (Meta tab) | Collected nightly into the project's Cloudflare database. The app checks the list of days at most hourly, downloads only days it doesn't have (up to the last 30) or that were collected again, and keeps them in `data\cache\meta` for 45 days. Offline, the saved days are shown. *Re-download* (Meta tab) or *Clear OP.GG stats* (Settings) deletes them. |
 
 New champions get a **NEW** badge. Builds saved on an older patch say so in the build list, and the item editor marks
 items whose cost, stats or recipe changed since (and items removed from the game). Editing a build saves it on the

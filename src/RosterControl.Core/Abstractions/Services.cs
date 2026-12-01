@@ -34,6 +34,12 @@ public interface IMetaStatsService
 
     /// <param name="forceRefresh">Check for new days now instead of at most once an hour.</param>
     Task<MetaHistory> GetHistoryAsync(bool forceRefresh, CancellationToken cancellationToken);
+
+    /// <summary>Deletes every saved day, so the next request downloads them again (Meta tab → Re-download, Settings).</summary>
+    Task ClearCacheAsync(CancellationToken cancellationToken);
+
+    /// <summary>The folder the days are saved in (for Settings' cache size).</summary>
+    string CacheFolder { get; }
 }
 
 /// <summary>Reference data (champions, items, runes, spells) for the newest available Data Dragon version.</summary>

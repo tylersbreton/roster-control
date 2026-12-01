@@ -1866,7 +1866,12 @@ public class AppScreenTests
         WaitFor(() => !meta.IsLoading && meta.ShowContent);
 
         Assert.That(page.IsMetaTab, Is.True);
-        Assert.That(meta.Roles.Select(r => r.Position), Is.EqualTo(new[] { Position.Middle, Position.Top }), "most played role first");
+        Assert.That(meta.Roles.Select(r => r.Position), Is.EqualTo(new[] { Position.Middle, Position.Top, Position.Jungle }), "most played first, estimates last");
+        Assert.That(meta.Roles.Select(r => r.IsEstimated), Is.EqualTo(new[] { false, false, true }));
+        Assert.That(meta.Roles[2].Label, Is.EqualTo("Jungle · estimate"));
+        Assert.That(meta.Roles[0].Tip, Is.EqualTo("96% of Ahri's ranked games are played in Middle"));
+        Assert.That(meta.HasCoverageText, Is.False, "Ahri's published roles cover 99% of her games");
+        Assert.That(meta.IsEstimatedRole, Is.False);
         Assert.That(meta.SelectedRole!.Position, Is.EqualTo(Position.Middle));
         Assert.That(meta.SelectedRole.Label, Is.EqualTo("Middle · 96%"));
         Assert.That(meta.WinRatePoints, Has.Count.EqualTo(30));
@@ -1936,6 +1941,17 @@ public class AppScreenTests
         Assert.That(meta.StrongAgainst, Is.Empty);
         Assert.That(meta.WeakAgainst.Single().Name, Is.EqualTo("Darius"));
         Assert.That(meta.HasOpponent, Is.False, "Zed has no Top matchup with Ahri, so the chart drops him");
+
+        // A role OP.GG publishes no stats for: estimated from its matchups, and says so.
+        meta.SelectRoleCommand.Execute(meta.Roles[2]);
+        Assert.That(meta.IsEstimatedRole, Is.True);
+        Assert.That(meta.WinRateText, Is.EqualTo("≈47.7%"));
+        Assert.That(meta.GamesText, Is.EqualTo(2200.ToString("N0") + " games against listed opponents"));
+        Assert.That(meta.EstimateNote, Does.StartWith("OP.GG publishes no stats for Ahri in Jungle"));
+        Assert.That(meta.WeakAgainst.Select(r => r.Name), Is.EqualTo(new[] { "Graves", "Lee Sin" }).Or.EqualTo(new[] { "Lee Sin", "Graves" }));
+        UiTestHost.Settle(3);
+        Assert.That(window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "MetaEstimateNote").IsEffectivelyVisible, Is.True);
+        meta.SelectRoleCommand.Execute(meta.Roles[1]);
         Assert.That(meta.OpggUrl, Does.EndWith("/build/top"));
         Assert.That(Vm.Preferences.Get<Position?>("meta.role.Ahri", null), Is.EqualTo(Position.Top));
         meta.SelectRoleCommand.Execute(meta.Roles[0]);
@@ -1957,6 +1973,24 @@ public class AppScreenTests
         WaitFor(() => !annie.Meta.IsLoading && annie.Meta.ShowContent);
         Assert.That(annie.Meta.StrongAgainst.Single().Name, Is.EqualTo("Ahri"));
         Assert.That(annie.Meta.HasRoleChoice, Is.False, "one role: no role picker");
+        Assert.That(annie.Meta.CoverageText, Is.EqualTo("17% of Annie's games are in roles OP.GG doesn't publish stats for (too few games)."));
+
+        // Re-download wipes the saved stats and loads them again.
+        var fake = (FakeMetaStats)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IMetaStatsService>();
+        var clears = fake.Clears;
+        var calls = fake.Calls;
+        UiTestHost.Run(() => annie.Meta.RedownloadCommand.ExecuteAsync(null));
+        Assert.That(fake.Clears, Is.EqualTo(clears + 1));
+        Assert.That(fake.Calls, Is.EqualTo(calls + 1));
+        Assert.That(annie.Meta.ShowContent, Is.True);
+        Vm.Toasts.Clear();
+
+        // Settings shows the saved stats' size next to the other caches.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        var settings = (SettingsViewModel)Vm.CurrentPage!;
+        WaitFor(() => settings.CacheText.Contains("OP.GG stats"));
+        Assert.That(settings.CacheText, Does.Contain("OP.GG stats"));
+        Assert.That(settings.ClearMetaCacheCommand, Is.Not.Null);
         Vm.OpenChampion("Ahri", ChampionTab.Builds);
         UiTestHost.Settle(5);
     }

@@ -7,12 +7,17 @@ using RosterControl.Desktop.Controls;
 
 namespace RosterControl.Desktop.ViewModels;
 
-/// <summary>A role the champion has OP.GG numbers for, e.g. "Mid · 96%" (share of the champion's games).</summary>
-public sealed partial class MetaRoleOption(Position position, string label, int games) : ObservableObject
+/// <summary>
+/// A role the champion has OP.GG numbers for, e.g. "Middle · 96%" (share of the champion's games), or "Jungle ·
+/// estimate" for a role OP.GG publishes no stats for, worked out from its matchups.
+/// </summary>
+public sealed partial class MetaRoleOption(Position position, string label, int games, bool isEstimated, string tip) : ObservableObject
 {
     public Position Position { get; } = position;
     public string Label { get; } = label;
     public int Games { get; } = games;
+    public bool IsEstimated { get; } = isEstimated;
+    public string Tip { get; } = tip;
 
     [ObservableProperty]
     private bool _isSelected;
@@ -83,6 +88,37 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
 
     private string RoleKey => "meta.role." + champion.Id;
     private const string SortKey = "meta.sortByGames";
+
+    /// <summary>e.g. "27% of Brand's games are in roles OP.GG doesn't publish stats for…"; empty when roles cover ~all games.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCoverageText))]
+    private string _coverageText = "";
+
+    public bool HasCoverageText => CoverageText.Length > 0;
+
+    /// <summary>Shown when an estimated role is selected: what the number is made of.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEstimatedRole))]
+    private string _estimateNote = "";
+
+    public bool IsEstimatedRole => EstimateNote.Length > 0;
+
+    /// <summary>Deletes the saved stats and downloads them again (also when a day was collected again).</summary>
+    [RelayCommand]
+    private async Task RedownloadAsync()
+    {
+        try
+        {
+            await shell.Meta.ClearCacheAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            shell.ShowToast("The saved stats couldn't be deleted: " + ex.Message, ToastKind.Error);
+            return;
+        }
+        await LoadAsync(true);
+        if (!HasError) shell.ShowToast("OP.GG stats downloaded again", ToastKind.Success);
+    }
 
     [ObservableProperty] private IReadOnlyList<DayPoint> _winRatePoints = [];
     [ObservableProperty] private string _winRateText = "";
@@ -223,11 +259,26 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         }
 
         var latest = _history.Days.LastOrDefault(d => d.Stats.Any(IsMine));
-        var total = latest?.Stats.Where(IsMine).Sum(s => s.Games) ?? 0;
-        var roles = latest?.Stats.Where(IsMine).OrderByDescending(s => s.Games)
-            .Select(s => new MetaRoleOption(s.Position,
-                $"{s.Position.DisplayName()} · {(s.RoleRate is { } r ? r : (double)s.Games / Math.Max(1, total)).ToString("0%", CultureInfo.CurrentCulture)}", s.Games))
-            .ToList() ?? [];
+        var mine = latest?.Stats.Where(IsMine).ToList() ?? [];
+        var published = mine.Where(s => !s.Estimated).ToList();
+        var total = published.Sum(s => s.Games);
+        string Percent(double v) => v.ToString("0%", CultureInfo.CurrentCulture);
+        var roles = published.OrderByDescending(s => s.Games)
+            .Select(s =>
+            {
+                var share = s.RoleRate ?? (double)s.Games / Math.Max(1, total);
+                return new MetaRoleOption(s.Position, $"{s.Position.DisplayName()} · {Percent(share)}", s.Games, false,
+                    $"{Percent(share)} of {champion.Name}'s ranked games are played in {s.Position.DisplayName()}");
+            })
+            .Concat(mine.Where(s => s.Estimated).OrderByDescending(s => s.Games).Select(s => new MetaRoleOption(s.Position,
+                $"{s.Position.DisplayName()} · estimate", s.Games, true,
+                $"OP.GG publishes no stats for {champion.Name} in {s.Position.DisplayName()} (too few games); the win rate is worked out from the matchups it lists")))
+            .ToList();
+        var covered = published.Sum(s => s.RoleRate ?? 0);
+        CoverageText = published.Count > 0 && published.All(s => s.RoleRate is not null) && covered < 0.95
+            ? $"{Percent(1 - covered)} of {champion.Name}'s games are in roles OP.GG doesn't publish stats for (too few games)." +
+              (mine.Any(s => s.Estimated) ? " Roles marked estimate are worked out from their matchups." : "")
+            : "";
         var keep = SelectedRole?.Position ?? shell.Preferences.Get<Position?>(RoleKey, null);
         Roles = roles;
         OnPropertyChanged(nameof(EmptyText));
@@ -243,6 +294,7 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         if (SelectedRole is not { } role)
         {
             WinRatePoints = [];
+            EstimateNote = "";
             _allMatchups = [];
             ApplyMatchups();
             UpdateOpponent();
@@ -259,8 +311,13 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
             current = stat;
         }
         WinRatePoints = points;
-        WinRateText = current is null ? "—" : (current.WinRate * 100).ToString("0.0", CultureInfo.CurrentCulture) + "%";
-        GamesText = current is null ? "" : current.Games.ToString("N0", CultureInfo.CurrentCulture) + " games";
+        var estimated = current?.Estimated == true;
+        WinRateText = current is null ? "—" : (estimated ? "≈" : "") + (current.WinRate * 100).ToString("0.0", CultureInfo.CurrentCulture) + "%";
+        GamesText = current is null ? "" : current.Games.ToString("N0", CultureInfo.CurrentCulture) + (estimated ? " games against listed opponents" : " games");
+        EstimateNote = estimated
+            ? $"OP.GG publishes no stats for {champion.Name} in {role.Position.DisplayName()}: too few games. This is {champion.Name}'s record against the " +
+              $"{role.Position.DisplayName()} opponents OP.GG lists, so it's an estimate from fewer games."
+            : "";
 
         HasChange = points.Count >= 2;
         if (HasChange)

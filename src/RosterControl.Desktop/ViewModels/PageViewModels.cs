@@ -252,8 +252,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     private async Task RefreshCacheSizeAsync()
     {
         var cache = _paths.CacheDirectory;
-        var (images, data) = await Task.Run(() => (FolderSize(Path.Combine(cache, "images")), FolderSize(Path.Combine(cache, "data"))));
-        CacheText = $"Images {FormatSize(images)} · Game data {FormatSize(data)} (old patches are removed automatically)";
+        var (images, data, meta) = await Task.Run(() => (FolderSize(Path.Combine(cache, "images")), FolderSize(Path.Combine(cache, "data")), FolderSize(_main.Meta.CacheFolder)));
+        CacheText = $"Images {FormatSize(images)} · Game data {FormatSize(data)} · OP.GG stats {FormatSize(meta)} (old patches and days are removed automatically)";
     }
 
     private static long FolderSize(string path)
@@ -292,6 +292,25 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         });
         await RefreshCacheSizeAsync();
         _main.ShowToast("Image cache cleared", ToastKind.Success);
+    }
+
+    /// <summary>Deletes the saved OP.GG days; Meta tabs download them again when next opened.</summary>
+    [RelayCommand]
+    private async Task ClearMetaCacheAsync()
+    {
+        if (!await _main.ConfirmAsync("Clear OP.GG stats?", "The saved win rates and matchups (up to the last 30 days) will be downloaded again the next time you open a champion's Meta tab. Your rosters and builds are not affected.", "Clear stats", danger: false))
+            return;
+        try
+        {
+            await _main.Meta.ClearCacheAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _main.ShowToast("The saved stats couldn't be deleted: " + ex.Message, ToastKind.Error);
+            return;
+        }
+        await RefreshCacheSizeAsync();
+        _main.ShowToast("OP.GG stats cleared; they'll download again on the Meta tab", ToastKind.Success);
     }
 
     public Task OnNavigatedToAsync()

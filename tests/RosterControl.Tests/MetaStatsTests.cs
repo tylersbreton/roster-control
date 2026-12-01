@@ -59,6 +59,10 @@ public class MetaStatsTests
             new { champion = "Ahri", position = "MIDDLE", games, winRate = 0.514, pickRate = 0.11, banRate = 0.04, roleRate = 0.96, kda = 2.5, opTier = 1, opRank = 1 },
             new { champion = "Ahri", position = "NOWHERE", games, winRate = 0.5 },
         },
+        estimatedStats = new object[]
+        {
+            new { champion = "Ahri", position = "JUNGLE", games = 2200, winRate = 0.477, roleRate = 0.5 },
+        },
         matchupColumns = new[] { "champion", "position", "opponent", "games", "wins" },
         matchups = new object[]
         {
@@ -93,8 +97,12 @@ public class MetaStatsTests
         Assert.That(DayRequests, Is.EqualTo(30), "days older than 30 aren't downloaded");
         Assert.That(history.Days[0].Day, Is.EqualTo(new DateOnly(2026, 11, 1)));
         Assert.That(history.Days[^1].Day, Is.EqualTo(new DateOnly(2026, 11, 30)));
-        var ahri = history.Days[^1].Stats.Single();
+        var ahri = history.Days[^1].Stats.Single(s => !s.Estimated);
         Assert.That(ahri.Position, Is.EqualTo(Position.Middle), "unknown positions are dropped");
+        var jungle = history.Days[^1].Stats.Single(s => s.Estimated);
+        Assert.That(jungle.Position, Is.EqualTo(Position.Jungle));
+        Assert.That(jungle.Games, Is.EqualTo(2200));
+        Assert.That(jungle.RoleRate, Is.Null, "an estimated role has no role share");
         Assert.That(ahri.Games, Is.EqualTo(1030));
         Assert.That(history.Days[^1].Matchups.Select(m => m.Opponent), Is.EqualTo(new[] { "Annie", "Smolder" }), "bad rows are skipped");
         Assert.That(history.Days[^1].Matchups.Single(m => m.Opponent == "Annie").WinRate, Is.EqualTo(2458.0 / 5096).Within(1e-9));
@@ -144,7 +152,7 @@ public class MetaStatsTests
         _http.Json($"{Base}v1/day/2026-11-30?tier=emerald_plus&v={Uri.EscapeDataString("2026-11-30T17:30:00Z")}", DayJson("2026-11-30", "2026-11-30T17:30:00Z", games: 5555));
         var history = await client.GetHistoryAsync(forceRefresh: true, CancellationToken.None);
         Assert.That(DayRequests, Is.EqualTo(2));
-        Assert.That(history.Days.Single().Stats.Single().Games, Is.EqualTo(5555));
+        Assert.That(history.Days.Single().Stats.Single(s => !s.Estimated).Games, Is.EqualTo(5555));
     }
 
     [Test]
@@ -171,7 +179,7 @@ public class MetaStatsTests
     [Test]
     public async Task Old_days_are_deleted_from_disk()
     {
-        var dir = Path.Combine(_paths.CacheDirectory, "meta", "emerald_plus");
+        var dir = Path.Combine(_paths.CacheDirectory, "meta", "2", "emerald_plus");
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, "2026-09-01.json"), DayJson("2026-09-01", "x", 1));
         File.WriteAllText(Path.Combine(dir, "2026-11-10.json"), DayJson("2026-11-10", "x", 1));
@@ -180,6 +188,35 @@ public class MetaStatsTests
         Assert.That(File.Exists(Path.Combine(dir, "2026-09-01.json")), Is.False);
         Assert.That(File.Exists(Path.Combine(dir, "2026-11-10.json")), Is.True, "kept for 45 days");
         Assert.That(history.Days.Select(d => d.Day.Day), Is.EqualTo(new[] { 10, 30 }), "days on disk show even if the server no longer lists them");
+    }
+
+    [Test]
+    public async Task Clearing_the_cache_downloads_every_day_again()
+    {
+        Serve("2026-11-29", "2026-11-30");
+        var client = Client();
+        await client.GetHistoryAsync(false, CancellationToken.None);
+        Assert.That(DayRequests, Is.EqualTo(2));
+
+        await client.ClearCacheAsync(CancellationToken.None);
+        Assert.That(Directory.Exists(client.CacheFolder), Is.False);
+        var history = await client.GetHistoryAsync(false, CancellationToken.None);
+        Assert.That(IndexRequests, Is.EqualTo(2), "no hour-long wait after clearing");
+        Assert.That(DayRequests, Is.EqualTo(4));
+        Assert.That(history.Days, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task Days_saved_by_1_9_0_are_replaced()
+    {
+        var old = Path.Combine(_paths.CacheDirectory, "meta", "emerald_plus");
+        Directory.CreateDirectory(old);
+        File.WriteAllText(Path.Combine(old, "2026-11-30.json"), DayJson("2026-11-30", "2026-11-30T05:01:00Z", 1));
+        Serve("2026-11-30");
+        var history = await Client().GetHistoryAsync(false, CancellationToken.None);
+        Assert.That(Directory.Exists(old), Is.False);
+        Assert.That(DayRequests, Is.EqualTo(1), "downloaded again, with the estimated roles");
+        Assert.That(history.Days.Single().Stats.Any(s => s.Estimated), Is.True);
     }
 
     [Test]

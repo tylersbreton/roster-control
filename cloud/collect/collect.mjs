@@ -4,7 +4,10 @@
 // 2. For each champion and role, fetches Emerald+ win rate, pick/ban rate and tier (champion analysis), and the
 //    champion's win rate against every opponent OP.GG has lane data for (the lane matchup guide's full counter list;
 //    the analysis only lists 3 strong and 3 weak matchups, used when the guide has no list for the role).
-// 3. Writes an SQL file of upserts for the Cloudflare D1 database, keyed by the New York date: running it again the
+// 3. For champions whose published roles cover less than 95% of their games (e.g. Brand: support 58% + mid 15%), asks
+//    the guide about their other roles too. OP.GG publishes no stats for those roles (too few games), but the guide
+//    still has their matchup lists; the role's win rate is then estimated from them and the row is marked estimated.
+// 4. Writes an SQL file of upserts for the Cloudflare D1 database, keyed by the New York date: running it again the
 //    same day updates that day's rows instead of adding new ones.
 //
 // Usage: node collect.mjs --out stats.sql [--day 2026-11-30] [--limit 5]
@@ -16,6 +19,10 @@ export const TIER = "emerald_plus";
 /** Days kept in D1 (the app shows the last 30). */
 export const RETENTION_DAYS = 400;
 export const POSITIONS = { top: "TOP", jungle: "JUNGLE", mid: "MIDDLE", adc: "BOTTOM", support: "SUPPORT" };
+/** Champions whose published roles' shares add up to less than this get their other roles checked. */
+export const COVERAGE = 0.95;
+/** An estimated role needs at least this many games across its matchups. */
+export const MIN_ESTIMATED_GAMES = 1000;
 const CONCURRENCY = 4;
 
 const ANALYSIS_FIELDS = [
@@ -97,17 +104,10 @@ export function toRows(pair, analysis, lookup, guide = null) {
   const won = roles.reduce((n, s) => n + (s.win ?? 0), 0);
   const winRate = played > 0 ? won / played : stats.win_rate;
 
-  const seen = new Set();
-  const matchups = [];
   const full = guideCounters(pair, guide);
   let counters = full ?? [...(data.strong_counters ?? []), ...(data.weak_counters ?? [])];
   if (counters.length === 0) counters = position.counters ?? [];
-  for (const c of counters) {
-    const opponent = lookup.byNumber.get(c.champion_id);
-    if (!opponent || seen.has(opponent) || !(c.play > 0)) continue;
-    seen.add(opponent);
-    matchups.push({ opponent, games: c.play, wins: c.win ?? 0 });
-  }
+  const matchups = toMatchups(counters, lookup);
 
   return {
     stat: {
@@ -118,6 +118,70 @@ export function toRows(pair, analysis, lookup, guide = null) {
     },
     matchups,
     allMatchups: full !== null,
+    signature: full ? signature(full) : null,
+  };
+}
+
+/** OP.GG counters → matchups by Data Dragon id (unknown champions and duplicates dropped). */
+export function toMatchups(counters, lookup) {
+  const seen = new Set();
+  const matchups = [];
+  for (const c of counters ?? []) {
+    const opponent = lookup.byNumber.get(c.champion_id);
+    if (!opponent || seen.has(opponent) || !(c.play > 0)) continue;
+    seen.add(opponent);
+    matchups.push({ opponent, games: c.play, wins: c.win ?? 0 });
+  }
+  return matchups;
+}
+
+/** Identifies a counter list, to tell a role's own list from the guide answering with another role's list. */
+export function signature(counters) {
+  return (counters ?? []).map(c => `${c.champion_id}:${c.play}:${c.win}`).sort().join(",");
+}
+
+/**
+ * The roles to check for champions whose published roles cover less than COVERAGE of their games, with the champion's
+ * published lists' signatures (the guide answers for a role it has nothing on with the main role's list).
+ */
+export function missingRoles(results) {
+  const champions = new Map();
+  for (const r of results) {
+    const c = champions.get(r.stat.champion) ?? { share: 0, positions: new Set(), signatures: new Set(), patch: null };
+    c.share += r.stat.roleRate ?? 0;
+    c.positions.add(r.stat.position);
+    if (r.signature) c.signatures.add(r.signature);
+    c.patch ??= r.stat.patch;
+    champions.set(r.stat.champion, c);
+  }
+  const pairs = [];
+  for (const [champion, c] of champions) {
+    if (c.share >= COVERAGE || c.signatures.size === 0) continue;
+    for (const [opggPosition, position] of Object.entries(POSITIONS))
+      if (!c.positions.has(position)) pairs.push({ champion, opggPosition, position, signatures: c.signatures, patch: c.patch });
+  }
+  return pairs;
+}
+
+/**
+ * A role OP.GG doesn't publish stats for, from the guide's matchup list: the win rate is the champion's wins over its
+ * games against the listed opponents. Null when the list is another role's (or too small).
+ */
+export function estimatedRows(pair, guide, lookup) {
+  const counters = guide?.data?.counters;
+  if (!Array.isArray(counters) || counters.length === 0 || pair.signatures.has(signature(counters))) return null;
+  const matchups = toMatchups(counters, lookup);
+  const games = matchups.reduce((n, m) => n + m.games, 0);
+  const wins = matchups.reduce((n, m) => n + m.wins, 0);
+  if (games < MIN_ESTIMATED_GAMES) return null;
+  return {
+    stat: {
+      champion: pair.champion, position: pair.position, games, winRate: wins / games,
+      pickRate: null, banRate: null, roleRate: null, kda: null, opTier: null, opRank: null, patch: pair.patch, estimated: true,
+    },
+    matchups,
+    allMatchups: true,
+    signature: null,
   };
 }
 
@@ -135,11 +199,11 @@ export function toSql(day, tier, updatedAt, results) {
   for (const { stat, matchups } of results) {
     const key = [day, tier, stat.champion, stat.position].map(sql).join(", ");
     out.push(
-      `INSERT INTO champion_stats (day, tier, champion, position, patch, games, win_rate, pick_rate, ban_rate, role_rate, kda, op_tier, op_rank, updated_at) ` +
-      `VALUES (${key}, ${[stat.patch, stat.games, stat.winRate, stat.pickRate, stat.banRate, stat.roleRate, stat.kda, stat.opTier, stat.opRank, updatedAt].map(sql).join(", ")}) ` +
+      `INSERT INTO champion_stats (day, tier, champion, position, patch, games, win_rate, pick_rate, ban_rate, role_rate, kda, op_tier, op_rank, estimated, updated_at) ` +
+      `VALUES (${key}, ${[stat.patch, stat.games, stat.winRate, stat.pickRate, stat.banRate, stat.roleRate, stat.kda, stat.opTier, stat.opRank, stat.estimated ? 1 : 0, updatedAt].map(sql).join(", ")}) ` +
       `ON CONFLICT (day, tier, champion, position) DO UPDATE SET patch = excluded.patch, games = excluded.games, win_rate = excluded.win_rate, ` +
       `pick_rate = excluded.pick_rate, ban_rate = excluded.ban_rate, role_rate = excluded.role_rate, kda = excluded.kda, ` +
-      `op_tier = excluded.op_tier, op_rank = excluded.op_rank, updated_at = excluded.updated_at;`);
+      `op_tier = excluded.op_tier, op_rank = excluded.op_rank, estimated = excluded.estimated, updated_at = excluded.updated_at;`);
     const where = `day = ${sql(day)} AND tier = ${sql(tier)} AND champion = ${sql(stat.champion)} AND position = ${sql(stat.position)}`;
     out.push(matchups.length === 0
       ? `DELETE FROM matchups WHERE ${where};`
@@ -195,21 +259,37 @@ export async function collect({ client = new OpggClient(), day = newYorkDay(new 
     }
     return toRows(pair, analysis, lookup, guide);
   })).filter(Boolean);
-  return { day, pairs: pairs.length, results, failures };
+
+  // Roles OP.GG doesn't publish stats for, for champions whose published roles leave games unaccounted for.
+  const extra = missingRoles(results);
+  const estimated = (await mapLimit(extra, CONCURRENCY, async pair => {
+    const name = guideName(lookup.nameOf.get(pair.champion) ?? pair.champion);
+    try {
+      const guide = await client.call("lol_get_lane_matchup_guide", { my_champion: name, opponent_champion: name, position: pair.opggPosition });
+      return estimatedRows(pair, guide, lookup);
+    } catch (e) {
+      warn(`${pair.champion} ${pair.position}: ${e.message}`);
+      return null;
+    }
+  })).filter(Boolean);
+  log(`Checked ${extra.length} unpublished roles: ${estimated.length} have their own matchup list`);
+  return { day, pairs: pairs.length, results: [...results, ...estimated], failures, estimated: estimated.length };
 }
 
 async function main() {
   const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => (v.startsWith("--") ? [...a, [v.slice(2), all[i + 1]]] : a), []));
   if (!args.out) throw new Error("Usage: node collect.mjs --out stats.sql [--day YYYY-MM-DD] [--limit N]");
   if (args.day && !/^\d{4}-\d{2}-\d{2}$/.test(args.day)) throw new Error("--day must be YYYY-MM-DD");
-  const { day, pairs, results, failures } = await collect({ day: args.day, limit: args.limit ? Number(args.limit) : Infinity });
+  const { day, pairs, results: all, failures, estimated } = await collect({ day: args.day, limit: args.limit ? Number(args.limit) : Infinity });
+  const results = all.filter(r => !r.stat.estimated);
   for (const f of failures.slice(0, 20)) console.log(`::warning::${f}`);
   const full = results.filter(r => r.allMatchups).length;
   const matchups = results.reduce((n, r) => n + r.matchups.length, 0);
   console.log(`Collected ${results.length} of ${pairs} champion roles (${failures.length} failed, ${pairs - results.length - failures.length} without data)`);
   console.log(`${matchups} matchups; every opponent for ${full} champion roles, OP.GG's top 3 + 3 for the other ${results.length - full}`);
+  console.log(`${estimated} estimated roles (OP.GG publishes no stats for them; win rate from their matchups)`);
   if (results.length === 0 || failures.length > pairs * 0.25) throw new Error("Too many OP.GG requests failed; nothing was written.");
-  writeFileSync(args.out, toSql(day, TIER, new Date().toISOString(), results));
+  writeFileSync(args.out, toSql(day, TIER, new Date().toISOString(), all));
   console.log(`Wrote ${args.out}`);
 }
 
