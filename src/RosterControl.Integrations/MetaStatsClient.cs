@@ -23,8 +23,8 @@ public sealed class MetaStatsClient : IMetaStatsService
     /// <summary>Overrides the stats address (testing a local <c>wrangler dev</c>, or a fork's own Worker).</summary>
     public const string EnvironmentVariable = "ROSTERCONTROL_META_URL";
 
-    /// <summary>The project's Worker (read-only, public). Empty until it's deployed.</summary>
-    public const string DefaultBaseUrl = "";
+    /// <summary>The project's Worker (read-only, public; cloud/src/worker.js).</summary>
+    public const string DefaultBaseUrl = "https://roster-control-meta.tyler-breton.workers.dev/";
 
     public const string Tier = "emerald_plus";
     internal static readonly TimeSpan CheckInterval = TimeSpan.FromHours(1);
