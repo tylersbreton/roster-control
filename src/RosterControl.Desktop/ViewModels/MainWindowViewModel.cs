@@ -99,6 +99,28 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public IGameDataService GameData => _gameData;
     public PreferencesStore Preferences => _preferences;
     public IMetaStatsService Meta { get; }
+
+    private MetaIndex? _metaIndex;
+
+    public async Task<MetaIndex?> GetMetaIndexAsync()
+    {
+        if (!Meta.IsConfigured) return null;
+        try
+        {
+            var history = await Meta.GetHistoryAsync(false, CancellationToken.None);
+            if (history.Days.Count == 0) return _metaIndex;
+            var newest = history.Days[^1];
+            // Reuse the index while the newest day is the same one (the history is checked at most hourly).
+            if (_metaIndex is null || _metaIndex.Day.Day != newest.Day || _metaIndex.Day.UpdatedAt != newest.UpdatedAt)
+                _metaIndex = new MetaIndex(newest);
+            return _metaIndex;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            _logger.LogWarning(ex, "Couldn't read the OP.GG stats");
+            return _metaIndex;
+        }
+    }
     public CommandPaletteViewModel Palette { get; }
     public IReadOnlyList<string> RecentChampions => _recentChampions;
 

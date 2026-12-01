@@ -77,6 +77,9 @@ public static class CsvExports
             "range" => "Attack range",
             "hpgrowth" => "Health per level",
             "adgrowth" => "Attack damage per level",
+            "winrate" => "Win rate % (OP.GG)",
+            "pickrate" => "Pick rate % (OP.GG)",
+            "banrate" => "Ban rate % (OP.GG)",
             _ => c.Header,
         }));
         return Csv.Write(header, rows.Select(r => new object?[]

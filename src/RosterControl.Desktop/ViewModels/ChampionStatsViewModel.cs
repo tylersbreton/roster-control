@@ -8,8 +8,9 @@ using RosterControl.Core.Rules;
 namespace RosterControl.Desktop.ViewModels;
 
 /// <summary>
-/// The Champion stats page: every champion's base stats at a level (1–18), sortable by any column, with your roster's
-/// champions marked. The top and bottom tenth of each column (among the champions shown) are coloured.
+/// The Champion stats page: every champion's base stats at a level (1–18) and OP.GG's win, pick and ban rates (in the
+/// role filter's role, else each champion's main role), sortable by any column, with your roster's champions marked.
+/// The top and bottom tenth of each column (among the champions shown) are coloured.
 /// </summary>
 public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
 {
@@ -23,6 +24,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     private readonly IShell _shell;
     private readonly List<ChampionInfo> _champions;
     private HashSet<string> _roster = new(StringComparer.OrdinalIgnoreCase);
+    private MetaIndex? _meta;
     private bool _restoring;
 
     public ChampionStatsViewModel(IShell shell)
@@ -106,6 +108,12 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
         var groups = await _shell.Repository.GetGroupsAsync();
         _roster = groups.SelectMany(g => g.Entries).Select(e => e.ChampionId).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Refresh();
+        var meta = await _shell.GetMetaIndexAsync();
+        if (!ReferenceEquals(meta, _meta))
+        {
+            _meta = meta;
+            Refresh();
+        }
     }
 
     [RelayCommand]
@@ -158,6 +166,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
         if (_restoring) return;
         var game = _shell.Game;
         var role = PositionInfo.All.FirstOrDefault(p => p.DisplayName() == SelectedRole);
+        var context = new StatContext(_meta, SelectedRole == AnyRole ? null : role);
         var visible = _champions.Where(c =>
             c.Matches(Search) &&
             (SelectedRole == AnyRole || c.Positions.Contains(role)) &&
@@ -168,10 +177,10 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
         var blocks = visible.ToDictionary(c => c.Id, c => ChampionMath.Compute(c.Stats!, Level, []), StringComparer.OrdinalIgnoreCase);
         // The sorted values of each column, for colouring the top and bottom tenth (only with enough champions to compare).
         var sortedValues = StatColumn.All.ToDictionary(col => col.Key, col =>
-            visible.Select(c => col.Value(c, blocks[c.Id])).OfType<double>().Order().ToArray());
+            visible.Select(c => col.Value(c, blocks[c.Id], context)).OfType<double>().Order().ToArray());
 
         var rows = visible.Select(c => new ChampionStatRow(c, AssetUrls.ChampionSquare(game.Version, c.ImageFile), _roster.Contains(c.Id),
-            StatColumn.All.Select(col => Cell(col, col.Value(c, blocks[c.Id]), sortedValues[col.Key], c)).ToList())).ToList();
+            StatColumn.All.Select(col => Cell(col, col.Value(c, blocks[c.Id], context), sortedValues[col.Key], c, context)).ToList())).ToList();
 
         IEnumerable<ChampionStatRow> sorted;
         if (SortKey == NameKey)
@@ -197,9 +206,10 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     /// A cell; it's in the top tenth when the champions with at least this value are no more than a tenth of those shown
     /// (so a value shared by many champions, like 550 range, isn't highlighted), and likewise for the bottom tenth.
     /// </summary>
-    internal static StatCell Cell(StatColumn column, double? value, double[] sorted, ChampionInfo champion)
+    internal static StatCell Cell(StatColumn column, double? value, double[] sorted, ChampionInfo champion, StatContext? context = null)
     {
-        if (value is not { } v) return new StatCell(null, "—", -1, column.MissingTip(champion));
+        context ??= StatContext.None;
+        if (value is not { } v) return new StatCell(null, "—", -1, column.MissingTip(champion, context));
         var tone = 0;
         if (sorted.Length >= 10)
         {
@@ -208,7 +218,9 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
             var atMost = LowerBound(sorted, v + 1e-9);
             tone = atLeast <= tenth ? 1 : atMost <= tenth ? -1 : 0;
         }
-        return new StatCell(v, column.Format(v), tone, "");
+        return new StatCell(v, column.Format(v), tone, column.IsMeta && context.Meta is { } meta && meta.RoleFor(champion.Id, context.Role) is { } r
+            ? $"{champion.Name} in {r.DisplayName()} ({MetaFormat.Source(meta)})"
+            : "");
     }
 
     /// <summary>The number of values below <paramref name="value"/> in an ascending array.</summary>
@@ -236,13 +248,30 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     }
 }
 
+/// <summary>What a column's value can depend on besides the champion and level: OP.GG's numbers and the role filter.</summary>
+/// <param name="Role">The role filter (null = each champion's main role).</param>
+public sealed record StatContext(MetaIndex? Meta, Position? Role)
+{
+    public static readonly StatContext None = new(null, null);
+
+    /// <summary>OP.GG's published numbers for the champion in the role (estimated roles have no pick or ban rate).</summary>
+    public MetaStat? Stat(ChampionInfo champion) =>
+        Meta is not null && Meta.RoleFor(champion.Id, Role) is { } r && Meta.Stat(champion.Id, r) is { Estimated: false } s ? s : null;
+}
+
 /// <summary>A numeric column of the stats table.</summary>
-public sealed record StatColumn(string Key, string Header, string Tip, Func<ChampionInfo, ChampionStatBlock, double?> Value, Func<double, string> Format)
+public sealed record StatColumn(string Key, string Header, string Tip, Func<ChampionInfo, ChampionStatBlock, StatContext, double?> Value, Func<double, string> Format)
 {
     private static string Whole(double v) => ChampionMath.Number(v, 0);
+    private static string Percent(double v) => v.ToString("0.0", CultureInfo.CurrentCulture) + "%";
 
-    public string MissingTip(ChampionInfo champion) => Key switch
+    /// <summary>OP.GG's numbers (in percent), not base stats.</summary>
+    public bool IsMeta => Key is "winrate" or "pickrate" or "banrate";
+
+    public string MissingTip(ChampionInfo champion, StatContext context) => Key switch
     {
+        _ when IsMeta && context.Meta is null => "OP.GG's stats haven't been downloaded (check your internet connection)",
+        _ when IsMeta => context.Role is { } r ? $"OP.GG publishes no {r.DisplayName()} stats for {champion.Name}" : $"OP.GG has no stats for {champion.Name}",
         "mana" when champion.Stats is { } s => string.IsNullOrWhiteSpace(s.Resource) || s.Resource.Equals("None", StringComparison.OrdinalIgnoreCase) ? "No resource" : s.Resource,
         // Data Dragon reports 0 for every champion since 16.22; the growth comes from Meraki, which may not have a new champion yet.
         "adgrowth" => "Not published for this champion yet (AD below doesn't grow with level until it is)",
@@ -251,17 +280,23 @@ public sealed record StatColumn(string Key, string Header, string Tip, Func<Cham
 
     public static IReadOnlyList<StatColumn> All { get; } =
     [
-        new("health", "Health", "Health at this level", (_, s) => s.Health, Whole),
+        new("health", "Health", "Health at this level", (_, s, _) => s.Health, Whole),
         new("mana", "Mana", "Mana at this level (champions with energy, fury or no resource show —)",
-            (c, s) => c.Stats!.Resource.Equals("Mana", StringComparison.OrdinalIgnoreCase) ? s.Mana : null, Whole),
-        new("ad", "AD", "Attack damage", (_, s) => s.AttackDamage, v => ChampionMath.Number(v, 1)),
-        new("as", "Att. speed", "Attacks per second", (_, s) => s.AttackSpeed, v => ChampionMath.Number(v, 3)),
-        new("armor", "Armor", "Armor", (_, s) => s.Armor, v => ChampionMath.Number(v, 1)),
-        new("mr", "Magic res.", "Magic resist", (_, s) => s.MagicResist, v => ChampionMath.Number(v, 1)),
-        new("ms", "Move spd", "Move speed", (_, s) => s.MoveSpeed, Whole),
-        new("range", "Range", "Attack range", (_, s) => s.AttackRange, Whole),
-        new("hpgrowth", "HP / level", "Health gained per level", (c, _) => c.Stats!.HealthPerLevel, Whole),
-        new("adgrowth", "AD / level", "Attack damage gained per level", (c, _) => c.Stats!.AttackDamageGrowthUnknown ? null : c.Stats.AttackDamagePerLevel, v => ChampionMath.Number(v, 2)),
+            (c, s, _) => c.Stats!.Resource.Equals("Mana", StringComparison.OrdinalIgnoreCase) ? s.Mana : null, Whole),
+        new("ad", "AD", "Attack damage", (_, s, _) => s.AttackDamage, v => ChampionMath.Number(v, 1)),
+        new("as", "Att. speed", "Attacks per second", (_, s, _) => s.AttackSpeed, v => ChampionMath.Number(v, 3)),
+        new("armor", "Armor", "Armor", (_, s, _) => s.Armor, v => ChampionMath.Number(v, 1)),
+        new("mr", "Magic res.", "Magic resist", (_, s, _) => s.MagicResist, v => ChampionMath.Number(v, 1)),
+        new("ms", "Move spd", "Move speed", (_, s, _) => s.MoveSpeed, Whole),
+        new("range", "Range", "Attack range", (_, s, _) => s.AttackRange, Whole),
+        new("hpgrowth", "HP / level", "Health gained per level", (c, _, _) => c.Stats!.HealthPerLevel, Whole),
+        new("adgrowth", "AD / level", "Attack damage gained per level", (c, _, _) => c.Stats!.AttackDamageGrowthUnknown ? null : c.Stats.AttackDamagePerLevel, v => ChampionMath.Number(v, 2)),
+        new("winrate", "Win rate", "OP.GG Emerald+ win rate in the role filter's role (else the champion's main role)",
+            (c, _, x) => x.Stat(c)?.WinRate * 100, Percent),
+        new("pickrate", "Pick rate", "OP.GG Emerald+ pick rate in the role filter's role (else the champion's main role)",
+            (c, _, x) => x.Stat(c)?.PickRate * 100, Percent),
+        new("banrate", "Ban rate", "OP.GG Emerald+ ban rate (any role)",
+            (c, _, x) => x.Stat(c)?.BanRate * 100, Percent),
     ];
 }
 

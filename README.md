@@ -55,6 +55,10 @@ It never restarts on its own, and your data is untouched by updates.
 |---|
 | ![](docs/images/51-champion-meta.png) |
 
+| Pool check: who your role group has no answer to (sample stats) | Counter picks filled in with OP.GG win rates |
+|---|---|
+| ![](docs/images/53-pool-check.png) | ![](docs/images/52-counter-picks-opgg.png) |
+
 | Rune page | Item set |
 |---|---|
 | ![](docs/images/03-champion-runes.png) | ![](docs/images/04-champion-items.png) |
@@ -112,6 +116,11 @@ rolls a random champion or team in your browser, filtered by role, class and the
   from the pool into a group; drag cards to reorder or to move them to another group (hold **Ctrl** to copy); drag a
   card back onto the pool to remove it. Or right-click: *Add to …* on a pool champion, *Move to / Copy to* on a card.
   Add, rename, recolour, re-role, sort, reorder and delete groups. A **Compact** toggle fits more cards per column.
+- **Win rates on the board** — cards in a group with a role show the champion's OP.GG Emerald+ win rate in that role
+  (click it for the Meta tab; *Win rates* in the toolbar hides them), and a role group's ⋯ menu can sort it by win rate.
+- **Pool check** — *Check pool…* in a role group's ⋯ menu lists the champions commonly played in that role that none
+  of your Mains and Secondaries beat (by your matchup notes, else OP.GG's win rates), most picked first, each with your
+  closest answer and who beats it.
 - **Several rosters** — separate rosters for Solo/Duo, Flex, Clash or ARAM: click the roster name to switch, create
   (one group per role, empty, or a copy), rename or delete. Builds, matchups and notes are shared by every roster.
 - **Multi-select** — Ctrl+click / Shift+click cards (Ctrl+A for all), then move, copy, rate, prioritise or remove them
@@ -142,8 +151,8 @@ rolls a random champion or team in your browser, filtered by role, class and the
   games unaccounted for (Brand: support 58% + mid 15%), the other roles are shown too, marked **estimate**: their win
   rate and matchups come from the champion's games against the opponents OP.GG lists for that role. The numbers are
   collected every night at midnight Eastern; each day is downloaded once and kept for 45 days (**Re-download** on the
-  tab, or *Settings → Clear OP.GG stats*, fetches them again). Data from OP.GG, with a link to the champion's page
-  there.
+  tab, or *Settings → Clear OP.GG stats*, fetches them again); the tab warns if the newest day is more than two days
+  old. Data from OP.GG, with a link to the champion's page there.
 - **Abilities** — a tab on each champion with cooldown, cost and range (Data Dragon) and damage, shields and heals per
   rank with their ratios, read from the current patch's game files (Community Dragon). Hovering an ability in the
   skill order shows the same numbers.
@@ -193,15 +202,20 @@ rolls a random champion or team in your browser, filtered by role, class and the
   role-specific matchup overrides the all-roles one for that role. Matchups recorded on the other champion are shown
   too ("noted from the other side").
 - **Counter Picks** — pick up to five enemies; each roster placement (all groups or one) is ranked by the matchups that
-  apply to its group's role, including inverse ones, with proficiency and priority as tie-breakers.
-- **Suggested bans** — the champions that counter the most of your champions in scope (Mains weigh most; champions you
-  have answers to rank lower), with the reasons and notes on hover.
-- **Champions library** — every champion with roster/build/matchup badges; filter by role, class, your tags.
+  apply to its group's role, including inverse ones, with proficiency and priority as tie-breakers. Matchups you
+  haven't noted use OP.GG's Emerald+ win rate in that role (52% or more is good, 48% or less is weak; your notes always
+  win), and *Include champions outside this roster* adds OP.GG's 10 best other picks against the enemies.
+- **Suggested bans** — the champions that counter the most of your champions in scope, by your notes and OP.GG's win
+  rates against champions commonly played in each role (Mains weigh most; champions you have answers to rank lower),
+  with the reasons and notes on hover.
+- **Champions library** — every champion with roster/build/matchup badges; filter by role, class, your tags; sort A–Z,
+  newest, by class, or by OP.GG's win, pick or ban rate (in the role you filter by, else each champion's main role).
 - **Runes** — every rune and stat shard by path and slot, with its description, its formulas from the game files
   (e.g. *70–240 by level (+5% AP) (+10% bonus AD)*) and the builds of yours that use it (Ctrl+6, or search a rune in Ctrl+K).
 - **Champion stats** — every champion's base stats at a level you pick (1–18): health, mana, AD, attack speed, armor,
-  magic resist, move speed, range and growth per level. Sort by any column; the top tenth of each column is green and
-  your roster's champions are marked; filter by role, class, melee/ranged or your roster (Ctrl+7).
+  magic resist, move speed, range and growth per level, and OP.GG's win, pick and ban rates (in the role you filter by,
+  else the champion's main role). Sort by any column; the top tenth of each column is green and your roster's champions
+  are marked; filter by role, class, melee/ranged or your roster (Ctrl+7).
 - **Random pick** — tick one or more groups (from any roster) or pick from every champion, then roll: a reel of
   portraits spins and lands on a champion, shown with its splash art, the groups it's in and its chance. Equal chances,
   or favour your Mains and higher stars. Or roll a **team**, one champion per role, from every champion or with

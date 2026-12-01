@@ -191,6 +191,13 @@
           <Button Name="ExportImageButton" Classes="ghost icon" Width="32" Height="32" Click="OnExportImageClick" ToolTip.Tip="Save this roster as an image (PNG) to share">
             <c:LucideIcon Kind="image" Width="16" Height="16" />
           </Button>
+          <ToggleButton Classes="chip" IsChecked="{Binding ShowWinRates}" Height="32" VerticalContentAlignment="Center" IsVisible="{Binding HasMeta}" Name="ShowWinRatesToggle"
+                        ToolTip.Tip="Show each champion's OP.GG Emerald+ win rate in its group's role (groups with a role)">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="chart-line" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+              <TextBlock Text="Win rates" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            </StackPanel>
+          </ToggleButton>
           <ToggleButton Classes="chip" IsChecked="{Binding Compact}" Height="32" VerticalContentAlignment="Center" ToolTip.Tip="Compact cards: fit more champions per column">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:LucideIcon Kind="list" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
@@ -340,6 +347,8 @@
                           <MenuItem Header="Sort by priority" Command="{Binding SortByPriorityCommand}"><MenuItem.Icon><c:LucideIcon Kind="arrow-down-wide-narrow" /></MenuItem.Icon></MenuItem>
                           <MenuItem Header="Sort by proficiency" Command="{Binding SortByProficiencyCommand}"><MenuItem.Icon><c:LucideIcon Kind="star" /></MenuItem.Icon></MenuItem>
                           <MenuItem Header="Sort by name" Command="{Binding SortByNameCommand}"><MenuItem.Icon><c:LucideIcon Kind="list" /></MenuItem.Icon></MenuItem>
+                          <MenuItem Header="Sort by win rate (OP.GG)" Command="{Binding SortByWinRateCommand}" IsVisible="{Binding HasRoleIcon}"><MenuItem.Icon><c:LucideIcon Kind="chart-line" /></MenuItem.Icon></MenuItem>
+                          <MenuItem Header="Check pool…" Command="{Binding CheckPoolCommand}" IsVisible="{Binding HasRoleIcon}"><MenuItem.Icon><c:LucideIcon Kind="shield-check" /></MenuItem.Icon></MenuItem>
                           <Separator />
                           <MenuItem Header="Move left" Command="{Binding MoveLeftCommand}"><MenuItem.Icon><c:LucideIcon Kind="chevron-left" /></MenuItem.Icon></MenuItem>
                           <MenuItem Header="Move right" Command="{Binding MoveRightCommand}"><MenuItem.Icon><c:LucideIcon Kind="chevron-right" /></MenuItem.Icon></MenuItem>
@@ -417,10 +426,13 @@
                               </Border.ContextMenu>
                               <Panel>
                               <!-- Compact layout -->
-                              <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding $parent[UserControl].((vm:RostersViewModel)DataContext).Compact}">
+                              <Grid ColumnDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding $parent[UserControl].((vm:RostersViewModel)DataContext).Compact}">
                                 <c:AssetImage Source="{Binding IconUrl}" Width="26" Height="26" CornerRadius="5" Zoom="1.1" Ring="{Binding PriorityBrush}" RingThickness="1.5" FallbackText="{Binding Name}" />
                                 <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="8,0,6,0" />
-                                <c:StarRating Grid.Column="2" Value="{Binding Proficiency}" StarSize="8.5" VerticalAlignment="Center" />
+                                <Button Grid.Column="2" Classes="plain" VerticalAlignment="Center" Margin="0,0,6,0" IsVisible="{Binding ShowWinRate}" Command="{Binding OpenMetaCommand}" ToolTip.Tip="{Binding WinRateTip}">
+                                  <TextBlock Text="{Binding WinRateText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding WinRateBrush}" Classes="num" />
+                                </Button>
+                                <c:StarRating Grid.Column="3" Value="{Binding Proficiency}" StarSize="8.5" VerticalAlignment="Center" />
                               </Grid>
                               <!-- Regular layout -->
                               <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !$parent[UserControl].((vm:RostersViewModel)DataContext).Compact}">
@@ -457,6 +469,12 @@
                                       </Button.Flyout>
                                     </Button>
                                   </StackPanel>
+                                  <Button Grid.Row="1" Grid.Column="1" Classes="plain" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowWinRate}"
+                                          Command="{Binding OpenMetaCommand}" ToolTip.Tip="{Binding WinRateTip}" Name="CardWinRate">
+                                    <Border CornerRadius="4" Padding="4,0" Background="{DynamicResource Brush.SurfaceDeep}">
+                                      <TextBlock Text="{Binding WinRateText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding WinRateBrush}" Classes="num" />
+                                    </Border>
+                                  </Button>
                                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0">
                                     <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding HasBuilds}" ToolTip.Tip="Saved builds">
                                       <c:LucideIcon Kind="book-marked" Width="11" Height="11" Foreground="{DynamicResource Brush.Gold}" />
@@ -491,6 +509,69 @@
         </ItemsControl>
       </ScrollViewer>
     </Grid>
+
+    <!-- Pool check: enemies in a group's role that none of its champions beat -->
+    <Panel Grid.ColumnSpan="3" IsVisible="{Binding PoolCheck, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource Brush.Overlay}" CornerRadius="10" PointerPressed="OnPoolCheckBackdropPressed" />
+      <Border Classes="card" Width="640" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+              DataContext="{Binding PoolCheck}" x:DataType="vm:PoolCheckViewModel" Name="PoolCheckDialog">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Spacing="8" Margin="22,18,22,10">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:LucideIcon Kind="shield-check" Width="18" Height="18" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Title}" Classes="heading" FontSize="15" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding Summary}" Classes="secondary" TextWrapping="Wrap" Name="PoolCheckSummary" />
+            <CheckBox IsChecked="{Binding IncludeAll}" IsVisible="{Binding CanChooseScope}" Content="Count Pocket and Learning champions too" />
+          </StackPanel>
+          <ScrollViewer Grid.Row="1" Padding="22,0,18,0">
+            <StackPanel Spacing="8" Margin="0,0,4,0">
+              <TextBlock Text="{Binding GapsTitle}" Classes="overline" Foreground="{DynamicResource Brush.Bad}" IsVisible="{Binding HasGaps}" />
+              <ItemsControl ItemsSource="{Binding Gaps}" IsVisible="{Binding HasGaps}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PoolCheckRowViewModel">
+                    <Border Classes="rostercard" Padding="8,6" Margin="0,0,0,5" ToolTip.Tip="{Binding Tooltip}"
+                            c:Dnd.ClickCommand="{Binding $parent[ItemsControl].((vm:PoolCheckViewModel)DataContext).OpenEnemyCommand}">
+                      <Grid ColumnDefinitions="Auto,150,*">
+                        <c:AssetImage Source="{Binding EnemyIconUrl}" Width="34" Height="34" CornerRadius="6" Zoom="1.1" Ring="{DynamicResource Brush.Bad}" RingThickness="1" />
+                        <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Spacing="1">
+                          <TextBlock Text="{Binding EnemyName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding PickText}" Classes="caption num" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Best:" Classes="caption" VerticalAlignment="Center" />
+                            <c:AssetImage Source="{Binding BestIconUrl}" Width="18" Height="18" CornerRadius="4" Zoom="1.1" IsVisible="{Binding HasBest}" />
+                            <TextBlock Text="{Binding BestText}" FontSize="12" Foreground="{Binding BestBrush}" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding BeatenByText}" Classes="caption" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasBeatenBy}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{Binding CoveredTitle}" Classes="overline" Foreground="{DynamicResource Brush.Good}" IsVisible="{Binding HasCovered}" Margin="0,6,0,0" />
+              <ItemsControl ItemsSource="{Binding Covered}" IsVisible="{Binding HasCovered}" Margin="0,0,0,12">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PoolCheckRowViewModel">
+                    <Button Classes="plain" Margin="0,0,4,4" ToolTip.Tip="{Binding Tooltip}"
+                            Command="{Binding $parent[ItemsControl].((vm:PoolCheckViewModel)DataContext).OpenEnemyCommand}" CommandParameter="{Binding}">
+                      <c:AssetImage Source="{Binding EnemyIconUrl}" Width="30" Height="30" CornerRadius="5" Zoom="1.1" Ring="{DynamicResource Brush.Good}" RingThickness="1" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+          <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="22,10,22,16">
+            <TextBlock Text="{Binding SourceText}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <Button Grid.Column="1" Classes="primary" Content="Close" Command="{Binding CloseCommand}" IsDefault="True" IsCancel="True" Margin="12,0,0,0" />
+          </Grid>
+        </Grid>
+      </Border>
+    </Panel>
 
     <!-- Share a roster as a file / add a shared roster -->
     <Panel Grid.ColumnSpan="3" IsVisible="{Binding ShareDialog, Converter={x:Static ObjectConverters.IsNotNull}}">

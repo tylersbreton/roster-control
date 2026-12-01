@@ -42,6 +42,14 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
     [NotifyPropertyChangedFor(nameof(RoleIconUrl), nameof(HasRoleIcon))]
     private Position? _role;
 
+    partial void OnRoleChanged(Position? value) => NotifyMeta();
+
+    /// <summary>The cards' OP.GG win rates follow the group's role (and the toolbar toggle).</summary>
+    internal void NotifyMeta()
+    {
+        foreach (var e in Entries) e.NotifyMeta();
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Accent), nameof(AccentSoft))]
     private string _colorHex;
@@ -120,6 +128,23 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
 
     [RelayCommand]
     private Task SortByNameAsync() => SortAsync(Entries.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Highest OP.GG win rate in the group's role first; champions without numbers last, A–Z.</summary>
+    [RelayCommand]
+    private async Task SortByWinRateAsync()
+    {
+        await _owner.LoadMetaAsync();
+        if (_owner.MetaIndex is null)
+        {
+            _owner.Shell.ShowToast("The OP.GG stats aren't available yet. Check your internet connection, then try again.", ToastKind.Warning);
+            return;
+        }
+        await SortAsync(Entries.OrderBy(e => e.WinRate is null).ThenByDescending(e => e.WinRate).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Enemies in the group's role that none of its champions beat.</summary>
+    [RelayCommand]
+    private Task CheckPoolAsync() => _owner.OpenPoolCheckAsync(this);
 
     private async Task SortAsync(IEnumerable<RosterEntryViewModel> order)
     {

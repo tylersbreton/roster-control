@@ -185,6 +185,11 @@ public partial class RostersView : UserControl
         if (_vm is not null && (sender as Control)?.DataContext is RosterEntryViewModel entry && ReferenceEquals(_vm.HoveredEntry, entry)) _vm.HoveredEntry = null;
     }
 
+    private void OnPoolCheckBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is not null) _vm.PoolCheck = null;
+    }
+
     private void OnGroupNameDoubleTapped(object? sender, TappedEventArgs e)
     {
         if ((sender as Control)?.DataContext is RosterGroupViewModel g) g.BeginRenameCommand.Execute(null);

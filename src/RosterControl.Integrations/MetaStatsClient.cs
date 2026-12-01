@@ -173,19 +173,7 @@ public sealed class MetaStatsClient : IMetaStatsService
     }
 
     /// <summary>Today's date in New York, where the nightly job's midnight is.</summary>
-    internal static DateOnly NewYorkDate(DateTimeOffset utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(utc, NewYork).DateTime);
-
-    private static readonly TimeZoneInfo NewYork = FindNewYork();
-
-    private static TimeZoneInfo FindNewYork()
-    {
-        foreach (var id in new[] { "America/New_York", "Eastern Standard Time" })
-        {
-            try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
-            catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException) { }
-        }
-        return TimeZoneInfo.CreateCustomTimeZone("Eastern", TimeSpan.FromHours(-5), "Eastern", "Eastern");
-    }
+    internal static DateOnly NewYorkDate(DateTimeOffset utc) => MetaClock.NewYorkDate(utc);
 
     private async Task<T> GetAsync<T>(Uri url, CancellationToken ct)
     {

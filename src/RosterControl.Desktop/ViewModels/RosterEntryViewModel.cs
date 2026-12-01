@@ -53,6 +53,41 @@ public sealed partial class RosterEntryViewModel : ObservableObject
     [ObservableProperty]
     private RosterGroupViewModel _group;
 
+    partial void OnGroupChanged(RosterGroupViewModel value) => NotifyMeta();
+
+    // ── OP.GG win rate in the group's role ─────────────────────────────────────────────────────────
+
+    private MetaStat? MetaStat => Group.Role is { } role ? Group.Owner.MetaIndex?.Stat(ChampionId, role) : null;
+
+    /// <summary>OP.GG's win rate in the group's role; null for groups without a role or champions without numbers.</summary>
+    public double? WinRate => MetaStat?.WinRate;
+
+    public bool ShowWinRate => Group.Owner.ShowWinRates && MetaStat is not null;
+    public string WinRateText => MetaStat is { } s ? (s.Estimated ? "≈" : "") + MetaFormat.Percent(s.WinRate) : "";
+    public IBrush WinRateBrush => MetaFormat.Brush(MetaStat?.WinRate ?? 0.5);
+
+    public string WinRateTip => MetaStat is { } s && Group.Owner.MetaIndex is { } meta
+        ? $"{Name} wins {MetaFormat.Percent(s.WinRate)} of {s.Games:N0} {s.Position.DisplayName()} games ({MetaFormat.Source(meta)})" +
+          (s.Estimated ? ". OP.GG publishes no stats for this role, so this is worked out from its matchups." : ".") +
+          "\nClick for the Meta tab."
+        : "";
+
+    internal void NotifyMeta()
+    {
+        OnPropertyChanged(nameof(WinRate));
+        OnPropertyChanged(nameof(ShowWinRate));
+        OnPropertyChanged(nameof(WinRateText));
+        OnPropertyChanged(nameof(WinRateBrush));
+        OnPropertyChanged(nameof(WinRateTip));
+    }
+
+    [RelayCommand]
+    private void OpenMeta()
+    {
+        if (Group.Role is { } role) Group.Owner.Shell.Preferences.Set("meta.role." + ChampionId, role);
+        Group.Owner.Shell.OpenChampion(ChampionId, ChampionTab.Meta, Group.Sequence);
+    }
+
     /// <summary>Part of the multi-selection (Ctrl/Shift-click).</summary>
     [ObservableProperty]
     private bool _isSelected;

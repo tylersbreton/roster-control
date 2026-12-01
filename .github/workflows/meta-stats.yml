@@ -100,3 +100,19 @@ jobs:
       - name: Write to D1
         if: steps.secrets.outputs.go == 'true' && steps.when.outputs.collect == 'true'
         run: $WRANGLER d1 execute "$DATABASE" --remote --file stats.sql --yes
+
+  # GitHub turns off scheduled workflows in a public repository after 60 days without activity (commits). Enabling this
+  # workflow through the API counts as activity without a commit (the approach of the keepalive-workflow action), so
+  # the nightly run keeps going while the repository is quiet. The app also warns on the Meta tab if the newest stats
+  # are more than two days old.
+  keepalive:
+    if: github.repository == 'tylersbreton/roster-control' && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/meta-stats.yml/enable"

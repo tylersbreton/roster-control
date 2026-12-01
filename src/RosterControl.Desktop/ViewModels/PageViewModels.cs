@@ -112,6 +112,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IPage
         TagOptions = new[] { "Any tag" }.Concat(profiles.SelectMany(p => p.Tags).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)).ToList();
         SelectedTag = TagOptions.Contains(selected) ? selected : "Any tag";
         Browser.Refilter();
+        Browser.Meta = await _shell.GetMetaIndexAsync();
     }
 
     [RelayCommand]

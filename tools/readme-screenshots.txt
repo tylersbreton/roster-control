@@ -14,6 +14,8 @@
 48-team-roll
 49-quick-look-enemy
 51-champion-meta
+52-counter-picks-opgg
+53-pool-check
 03-champion-runes
 04-champion-items
 05-champion-spells-skills

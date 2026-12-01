@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,6 +16,7 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
     private readonly IShell _shell;
     private IReadOnlyList<RosterGroup> _groups = [];
     private IReadOnlyList<Matchup> _matchups = [];
+    private MetaIndex? _meta;
 
     public CounterPicksViewModel(IShell shell)
     {
@@ -49,7 +51,19 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
     private string _resultSummary = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNoDataTip))]
     private bool _hasMatchupData;
+
+    /// <summary>OP.GG's win rates are in use (they fill the pairs you have no note for).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNoDataTip))]
+    private bool _hasMeta;
+
+    /// <summary>e.g. "No note? OP.GG's Emerald+ win rate decides: 52%+ good, 48% or less weak (patch 16.23)."</summary>
+    [ObservableProperty]
+    private string _metaText = "";
+
+    public bool ShowNoDataTip => !HasMatchupData && !HasMeta;
 
     public bool HasStrong => Strong.Count > 0;
     public bool HasRisky => Risky.Count > 0;
@@ -95,7 +109,23 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
         foreach (var g in _groups) Scopes.Add(new ScopeOption(g.Id, g.Name, g.Color ?? Palette.RoleHex(g.Role), g.Role));
         SelectedScope = Scopes.FirstOrDefault(s => s.GroupId == previous) ?? Scopes[0];
         Recompute();
+        await LoadMetaAsync();
     }
+
+    /// <summary>Loads OP.GG's numbers (downloading them the first time can take a moment) and ranks again with them.</summary>
+    internal async Task LoadMetaAsync()
+    {
+        var meta = await _shell.GetMetaIndexAsync();
+        if (ReferenceEquals(meta, _meta)) return;
+        _meta = meta;
+        HasMeta = meta is not null;
+        MetaText = meta is null ? "" :
+            $"Pairs without a note of yours use OP.GG's Emerald+ win rate: {Percent(MetaIndex.Good)} or more is good, {Percent(MetaIndex.Weak)} or less is weak" +
+            (meta.Day.Patch is { } patch ? $" (patch {patch})." : ".");
+        Recompute();
+    }
+
+    internal static string Percent(double value) => value.ToString("0%", CultureInfo.CurrentCulture);
 
     [RelayCommand]
     private void AddEnemy(ChampionTileViewModel tile) => SetEnemy(tile.Champion, null);
@@ -145,7 +175,7 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
         if (enemyIds.Count > 0)
         {
             var scopeRole = SelectedScope?.GroupId is { } gid && groups.TryGetValue(gid, out var sg) ? sg.Role : null;
-            var ranked = CounterPickScorer.Rank(enemyIds, _matchups, entries, IncludeOutsideRoster, scopeRole);
+            var ranked = CounterPickScorer.Rank(enemyIds, _matchups, entries, IncludeOutsideRoster, scopeRole, _meta);
             foreach (var c in ranked)
             {
                 if (_shell.Game.Champion(c.ChampionId) is not { } champ) continue;
@@ -157,14 +187,15 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
             }
         }
         ResultSummary = !HasEnemies ? "" :
-            $"{Strong.Count} strong pick{(Strong.Count == 1 ? "" : "s")} · {Risky.Count} risky · {Neutral.Count} without matchup notes";
+            $"{Strong.Count} strong pick{(Strong.Count == 1 ? "" : "s")} · {Risky.Count} risky · {Neutral.Count} " +
+            (_meta is null ? "without matchup notes" : "even or unknown");
         OnPropertyChanged(nameof(HasStrong));
         OnPropertyChanged(nameof(HasRisky));
         OnPropertyChanged(nameof(HasNeutral));
 
         // Ban suggestions don't depend on the enemy picks (bans come first), only on the scope.
         Bans.Clear();
-        foreach (var s in BanSuggester.Suggest(_matchups, entries))
+        foreach (var s in BanSuggester.Suggest(_matchups, entries, meta: _meta))
             if (_shell.Game.Champion(s.OpponentId) is { } champ)
                 Bans.Add(new BanSuggestionViewModel(_shell.Game, champ, s, groups, enemyIds.Contains(champ.Id, StringComparer.OrdinalIgnoreCase)));
         OnPropertyChanged(nameof(HasBans));
@@ -240,7 +271,11 @@ public sealed class CounterResultViewModel
     public bool HasEntry => Candidate.Entry is not null;
     public string PriorityLabel => Candidate.Entry?.Priority.ToString().ToUpperInvariant() ?? "NOT IN ROSTER";
     public IBrush PriorityBrush => Candidate.Entry is { } e ? Palette.Hex(Palette.PriorityHex(e.Priority)) : Palette.Hex(Palette.Muted);
-    public string PlacementText => GroupName is null ? "Not in your roster" : $"{GroupName}";
+    public string PlacementText => GroupName ?? (Candidate.Reasons.Count > 0 && Candidate.Reasons.All(r => r.FromMeta) ? "Not in your roster · OP.GG" : "Not in your roster");
+
+    /// <summary>e.g. "53.1% avg vs these" (OP.GG's win rate against the enemies it has numbers for).</summary>
+    public string MetaText => Candidate.MetaWinRate is { } w ? MetaFormat.Percent(w) + " avg vs these" : "";
+    public bool HasMetaText => MetaText.Length > 0;
     public string? RoleIconUrl => Candidate.Role is { } r ? AssetUrls.PositionIcon(r) : null;
     public bool HasRole => Candidate.Role is not null;
     public IReadOnlyList<ReasonViewModel> Reasons { get; }
@@ -251,11 +286,15 @@ public sealed class ReasonViewModel(CounterReason reason, ChampionInfo enemy, st
 {
     public CounterReason Reason { get; } = reason;
     public string EnemyIconUrl { get; } = enemyIconUrl;
-    public string Text => (Reason.Favorable ? "Good vs " : "Weak vs ") + enemy.Name;
+    public string Text => (Reason.Favorable ? "Good vs " : "Weak vs ") + enemy.Name + (Reason.FromMeta && Reason.WinRate is { } w ? " · " + MetaFormat.Percent(w) : "");
     public string Note => Reason.Note;
     public bool HasNote => Reason.Note.Length > 0;
-    public string Tooltip => Text + (Reason.Role is { } r ? $" — {r.DisplayName()} matchup" : "")
-                             + (Reason.Inferred ? " (from that champion's matchup notes)" : "") + (HasNote ? "\n" + Note : "");
+    public bool FromMeta => Reason.FromMeta;
+    public string Tooltip => Reason.FromMeta
+        ? $"OP.GG Emerald+: {MetaFormat.Percent(Reason.WinRate ?? 0)} over {Reason.Games:N0} {Reason.Role?.DisplayName()} games against {enemy.Name}. You have no note for this matchup."
+        : Text + (Reason.Role is { } r ? $" — {r.DisplayName()} matchup" : "")
+          + (Reason.Inferred ? " (from that champion's matchup notes)" : "") + (HasNote ? "\n" + Note : "")
+          + (Reason.WinRate is { } rate ? $"\nOP.GG: {MetaFormat.Percent(rate)} over {Reason.Games:N0} games" : "");
     public IBrush Accent => Palette.Hex(Reason.Favorable ? Palette.Good : Palette.Bad);
     public IBrush AccentSoft => Palette.Soft(Reason.Favorable ? Palette.Good : Palette.Bad, 0x22);
     public bool Inferred => Reason.Inferred;
@@ -275,7 +314,7 @@ public sealed class BanSuggestionViewModel
             var c = game.Champion(t.Scoped.Entry.ChampionId);
             var group = groups.TryGetValue(t.Scoped.Entry.GroupId, out var g) ? g.Name : "";
             return new BanThreatViewModel(c?.Name ?? t.Scoped.Entry.ChampionId, c is null ? null : AssetUrls.ChampionSquare(game.Version, c.ImageFile),
-                group, t.Scoped.Entry.Priority, t.Note, t.Inferred);
+                group, t.Scoped.Entry.Priority, t.Note, t.Inferred, t.WinRate, t.FromMeta);
         }).ToList();
     }
 
@@ -289,14 +328,16 @@ public sealed class BanSuggestionViewModel
     public string CountText => Threats.Count == 1 ? "Counters 1 of yours" : $"Counters {Threats.Count} of yours";
     public string AnswersText => Suggestion.Answers switch
     {
-        0 => "No answers recorded",
+        0 => "None of your champions beats it",
         1 => "1 of your champions beats it",
         var n => $"{n} of your champions beat it",
     };
 }
 
-public sealed record BanThreatViewModel(string Name, string? IconUrl, string GroupName, ChampionPriority Priority, string Note, bool Inferred)
+public sealed record BanThreatViewModel(string Name, string? IconUrl, string GroupName, ChampionPriority Priority, string Note, bool Inferred,
+    double? WinRate = null, bool FromMeta = false)
 {
-    public string Line => $"{Name} ({GroupName}, {Priority})" + (Note.Length > 0 ? $": {Note}" : "") + (Inferred ? " — from its matchup notes" : "");
+    public string Line => $"{Name} ({GroupName}, {Priority})" + (FromMeta && WinRate is { } w ? $": OP.GG {MetaFormat.Percent(w)}" : "")
+                          + (Note.Length > 0 ? $": {Note}" : "") + (Inferred ? " — from its matchup notes" : "");
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
 }

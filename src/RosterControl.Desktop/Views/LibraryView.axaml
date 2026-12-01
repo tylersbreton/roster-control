@@ -31,6 +31,10 @@
               <MenuItem Header="A–Z" Command="{Binding Browser.SetSortCommand}" CommandParameter="A–Z" />
               <MenuItem Header="Newest first" Command="{Binding Browser.SetSortCommand}" CommandParameter="Newest" />
               <MenuItem Header="By class" Command="{Binding Browser.SetSortCommand}" CommandParameter="Class" />
+              <Separator />
+              <MenuItem Header="Win rate (OP.GG)" Command="{Binding Browser.SetSortCommand}" CommandParameter="Win rate" />
+              <MenuItem Header="Pick rate (OP.GG)" Command="{Binding Browser.SetSortCommand}" CommandParameter="Pick rate" />
+              <MenuItem Header="Ban rate (OP.GG)" Command="{Binding Browser.SetSortCommand}" CommandParameter="Ban rate" />
             </MenuFlyout>
           </Button.Flyout>
         </Button>
@@ -87,6 +91,8 @@
                   </StackPanel>
                 </Panel>
                 <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding MetaText}" FontSize="10.5" Classes="secondary num" HorizontalAlignment="Center" Margin="0,-4,0,0" IsVisible="{Binding HasMetaText}"
+                           ToolTip.Tip="OP.GG Emerald+ ranked" />
               </StackPanel>
             </Border>
           </DataTemplate>

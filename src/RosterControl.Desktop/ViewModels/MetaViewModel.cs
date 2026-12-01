@@ -103,6 +103,16 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
 
     public bool IsEstimatedRole => EstimateNote.Length > 0;
 
+    /// <summary>Shown when the newest day is old: the nightly collection seems to have stopped.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStale))]
+    private string _staleText = "";
+
+    public bool IsStale => StaleText.Length > 0;
+
+    /// <summary>"Now" for the stale check (tests set it).</summary>
+    internal static Func<DateTimeOffset> Now { get; set; } = () => DateTimeOffset.UtcNow;
+
     /// <summary>Deletes the saved stats and downloads them again (also when a day was collected again).</summary>
     [RelayCommand]
     private async Task RedownloadAsync()
@@ -257,6 +267,11 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         {
             IsLoading = false;
         }
+
+        StaleText = MetaIndex.Latest(_history) is { } newest && newest.IsStale(Now())
+            ? $"The newest stats are from {newest.Day.Day.ToString("MMM d", CultureInfo.CurrentCulture)}. They're normally collected every night, " +
+              "so the nightly collection may have stopped: these numbers may be out of date."
+            : "";
 
         var latest = _history.Days.LastOrDefault(d => d.Stats.Any(IsMine));
         var mine = latest?.Stats.Where(IsMine).ToList() ?? [];

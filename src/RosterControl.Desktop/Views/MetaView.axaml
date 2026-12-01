@@ -49,6 +49,13 @@
         </Grid>
       </Border>
 
+      <Border Classes="card" Padding="14,10" IsVisible="{Binding IsStale}" BorderBrush="{DynamicResource Brush.WarningBorder}" BorderThickness="1" Name="MetaStale">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:LucideIcon Kind="clock" Width="15" Height="15" Foreground="{DynamicResource Brush.WarningText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBlock Grid.Column="1" Text="{Binding StaleText}" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
       <Border Classes="card" Padding="16,14" IsVisible="{Binding ShowEmpty}">
         <TextBlock Text="{Binding EmptyText}" Classes="secondary" TextWrapping="Wrap" />
       </Border>

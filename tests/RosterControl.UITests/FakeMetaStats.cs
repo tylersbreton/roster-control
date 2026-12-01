@@ -5,12 +5,23 @@ using RosterControl.Core.Model;
 namespace RosterControl.UITests;
 
 /// <summary>
-/// 30 days of OP.GG-shaped stats for the UI tests (no network, no Cloudflare). The newest day uses the numbers OP.GG
-/// reported for Ahri mid on 2026-11-30, including her record against all 52 mid opponents; earlier days drift around them.
+/// 30 days of OP.GG-shaped stats for the UI tests (no network, no Cloudflare), ending today (so they're never stale).
+/// The newest day uses the numbers OP.GG reported for Ahri mid on 2026-11-30, including her record against all 52 mid
+/// opponents; earlier days drift around them. A dozen other mid champions have numbers too (Counter Picks, the
+/// roster's win rates, the pool check, sorting by win rate).
 /// </summary>
 public sealed class FakeMetaStats : IMetaStatsService
 {
-    public static readonly DateOnly Newest = new(2026, 11, 30);
+    public static readonly DateOnly Newest = DateOnly.FromDateTime(DateTime.Now);
+
+    /// <summary>Other mid champions OP.GG publishes numbers for (games, win rate, pick rate, ban rate).</summary>
+    public static readonly (string Champion, int Games, double WinRate, double PickRate, double BanRate)[] OtherMid =
+    [
+        ("Sylas", 160000, 0.497, 0.09, 0.08), ("Syndra", 150000, 0.505, 0.08, 0.03), ("Zed", 140000, 0.502, 0.08, 0.21),
+        ("Viktor", 130000, 0.510, 0.07, 0.05), ("Yasuo", 120000, 0.490, 0.06, 0.12), ("Katarina", 100000, 0.508, 0.05, 0.06),
+        ("Ekko", 95000, 0.505, 0.05, 0.02), ("Fizz", 90000, 0.512, 0.045, 0.07), ("Galio", 80000, 0.510, 0.04, 0.01),
+        ("Orianna", 78000, 0.495, 0.04, 0.01), ("Kassadin", 70000, 0.515, 0.035, 0.04),
+    ];
     public bool IsConfigured => true;
     public int Calls { get; private set; }
     public int Clears { get; private set; }
@@ -53,6 +64,7 @@ public sealed class FakeMetaStats : IMetaStatsService
                 new("Ahri", Position.Jungle, 2200, 0.477, null, null, null, Estimated: true),
                 new("Annie", Position.Middle, 70000, 0.52, 0.03, 0.01, 0.83),
             };
+            stats.AddRange(OtherMid.Select(m => new MetaStat(m.Champion, Position.Middle, m.Games, m.WinRate, m.PickRate, m.BanRate, 0.9)));
             var matchups = AhriMid.Select((m, n) =>
             {
                 var games = (int)(m.Games * share);
@@ -63,6 +75,8 @@ public sealed class FakeMetaStats : IMetaStatsService
             matchups.Add(new("Ahri", Position.Jungle, "LeeSin", 1200, 560));
             matchups.Add(new("Ahri", Position.Jungle, "Graves", 1000, 489));
             matchups.Add(new("Annie", Position.Middle, "Ahri", 5096, 2638));
+            matchups.Add(new("Galio", Position.Middle, "Katarina", 4000, 2240)); // 56%: OP.GG's pick from outside the roster
+            matchups.Add(new("Orianna", Position.Middle, "Katarina", 3000, 1350)); // 45%: weak, with no note of yours
             return new MetaDay(day, "16.23", new DateTimeOffset(day.ToDateTime(new TimeOnly(5, 2)), TimeSpan.Zero), stats, matchups);
         }).ToList();
         return Task.FromResult(new MetaHistory(days, null));

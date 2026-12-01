@@ -24,6 +24,7 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
         _hideAssigned = shell.Preferences.Get("rosters.hideAssigned", false);
         _compact = shell.Preferences.Get("rosters.compact", false);
         _tipsDismissed = shell.Preferences.Get("rosters.tipsDismissed", false);
+        _showWinRates = shell.Preferences.Get(ShowWinRatesKey, true);
         Pool.Remember(shell.Preferences, "rosters.pool");
     }
 
@@ -72,13 +73,13 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
     public async Task OnNavigatedToAsync()
     {
         _ = _shell.RefreshPatchReviewAsync();
-        if (_loaded)
+        if (_loaded) await RefreshCountsAsync();
+        else
         {
-            await RefreshCountsAsync();
-            return;
+            _loaded = true;
+            await ReloadAsync();
         }
-        _loaded = true;
-        await ReloadAsync();
+        await LoadMetaAsync();
     }
 
     public async Task ReloadAsync()

@@ -2,6 +2,14 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.10.0
+
+- **Counter Picks use OP.GG's win rates** — for matchups you haven't noted, OP.GG's Emerald+ win rate decides: 52% or more counts as good, 48% or less as weak (your own notes always win). Each pick shows its average win rate against the enemies, and with "Include champions outside this roster" OP.GG suggests up to 10 more champions who beat them. Suggested bans count OP.GG's matchups too, against champions commonly played in each role.
+- **Win rates on your roster** — every card in a group with a role shows the champion's OP.GG win rate in that role; click it for the Meta tab. *Win rates* in the toolbar hides them. Each role group's ⋯ menu can **sort by win rate**.
+- **Pool check** — *Check pool…* in a role group's ⋯ menu lists the champions commonly played in that role that none of your Mains and Secondaries beat, most picked first, each with your closest answer and the champions that beat it. Click one to open its Meta tab.
+- **Sort by win, pick or ban rate** — the Champions library sorts by OP.GG's win, pick or ban rate (in the role you filter by, or each champion's main role), and Champion stats has Win rate, Pick rate and Ban rate columns (also in its CSV export).
+- The Meta tab warns when the newest stats are more than two days old, and the nightly collection keeps itself switched on when the repository is quiet.
+
 ## 1.9.1
 
 - **More roles on the Meta tab** — OP.GG only publishes stats for a champion's main roles, so some champions' roles added up to well under 100% (Brand: support 58% + mid 15%). Their other roles now appear too, marked "estimate": the win rate and every matchup come from the champion's games against the opponents OP.GG lists for that role. A line under the roles says how much of the champion's games OP.GG doesn't publish stats for.

@@ -73,8 +73,10 @@ From then on it runs every night by itself.
 
 - **GitHub cron is in UTC**, so the workflow has two schedules (04:00 and 05:00 UTC) and runs only the one that is
   midnight in New York that day. GitHub can start scheduled runs 10–60 minutes late.
-- **GitHub pauses schedules** in a public repository after 60 days without any commits. It emails you; re-enable it on
-  the Actions tab.
+- **GitHub pauses schedules** in a public repository after 60 days without any commits. The workflow's `keepalive` job
+  enables the workflow through the API on every scheduled run, which counts as activity without a commit. If it's ever
+  paused anyway, GitHub emails you; re-enable it on the Actions tab. The app's Meta tab says so when the newest day is
+  more than two days old.
 - **OP.GG's numbers are for the current patch so far**, so a day's point is OP.GG's running total on that day.
 - **Matchups are every opponent with enough games** (OP.GG's own cut-off, a few hundred games). They come from the lane
   matchup guide, which has no rank filter but uses OP.GG's default, Emerald+, the same as the stats. When the guide has

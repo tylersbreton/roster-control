@@ -40,6 +40,12 @@ public interface IShell
     /// <summary>Nightly OP.GG stats (Meta tab).</summary>
     IMetaStatsService Meta { get; }
 
+    /// <summary>
+    /// The newest day of OP.GG stats, indexed (Counter Picks, roster win rates, sorting by win rate); null until loaded,
+    /// or when there are none. The stats are checked for a new day at most hourly.
+    /// </summary>
+    Task<MetaIndex?> GetMetaIndexAsync();
+
     /// <param name="tab">Tab to show; null = the tab used last.</param>
     /// <param name="sequence">The list the champion was opened from, for previous/next navigation.</param>
     /// <param name="buildId">Build to select (e.g. one just added); null = the default build.</param>
@@ -217,6 +223,13 @@ public sealed partial class ChampionTileViewModel : ObservableObject
     [ObservableProperty]
     private bool _isSelected;
 
+    /// <summary>The OP.GG number the list is sorted by (e.g. "52.4% · Middle"); empty for other sorts.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMetaText))]
+    private string _metaText = "";
+
+    public bool HasMetaText => MetaText.Length > 0;
+
     public bool IsInRoster => GroupCount > 0;
     public bool HasBuilds => BuildCount > 0;
     public bool HasMatchups => MatchupCount > 0;
@@ -285,8 +298,39 @@ public sealed partial class ChampionBrowserViewModel : ObservableObject
     [ObservableProperty]
     private Position? _role;
 
-    /// <summary>A–Z, Newest (by Riot's champion key, which follows release order) or Class.</summary>
-    public IReadOnlyList<string> SortOptions { get; } = ["A–Z", "Newest", "Class"];
+    /// <summary>
+    /// A–Z, Newest (by Riot's champion key, which follows release order), Class, or OP.GG's win, pick or ban rate (in the
+    /// role filter's role, else each champion's main role; champions without numbers last).
+    /// </summary>
+    public IReadOnlyList<string> SortOptions { get; } = ["A–Z", "Newest", "Class", WinRateSort, PickRateSort, BanRateSort];
+
+    public const string WinRateSort = "Win rate";
+    public const string PickRateSort = "Pick rate";
+    public const string BanRateSort = "Ban rate";
+
+    /// <summary>OP.GG's numbers for the win/pick/ban rate sorts (set by the page once loaded).</summary>
+    public MetaIndex? Meta
+    {
+        get => _meta;
+        set
+        {
+            if (ReferenceEquals(_meta, value)) return;
+            _meta = value;
+            Refilter();
+        }
+    }
+
+    private MetaIndex? _meta;
+
+    public bool IsMetaSort => Sort is WinRateSort or PickRateSort or BanRateSort;
+
+    /// <summary>The number a meta sort orders by, and the tile's label for it.</summary>
+    private (double? Value, string Text) MetaValue(ChampionTileViewModel t)
+    {
+        if (_meta is null || _meta.RoleFor(t.Id, Role) is not { } role || _meta.Stat(t.Id, role) is not { Estimated: false } s) return (null, "");
+        var value = Sort switch { WinRateSort => s.WinRate, PickRateSort => s.PickRate, _ => s.BanRate };
+        return value is { } v ? (v, MetaFormat.Percent(v) + (Role is null ? " · " + role.DisplayName() : "")) : (null, "");
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SortLabel))]
@@ -382,8 +426,11 @@ public sealed partial class ChampionBrowserViewModel : ObservableObject
             && (Role is null || t.Champion.Positions.Contains(Role.Value))
             && (cls is null || t.Champion.Tags.Contains(cls))
             && (ExtraFilter?.Invoke(t) ?? true));
+        var meta = IsMetaSort ? _all.ToDictionary(t => t, MetaValue) : null;
+        foreach (var t in _all) t.MetaText = meta?[t].Text ?? "";
         IEnumerable<ChampionTileViewModel> sorted = Sort switch
         {
+            _ when meta is not null => matches.OrderBy(t => meta[t].Value is null).ThenByDescending(t => meta[t].Value).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase),
             "Newest" => matches.OrderByDescending(t => t.Champion.Key),
             "Class" => matches.OrderBy(t => t.Champion.Tags.FirstOrDefault() ?? "~").ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase),
             _ => matches.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase),

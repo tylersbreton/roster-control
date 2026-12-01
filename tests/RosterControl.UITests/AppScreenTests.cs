@@ -1994,4 +1994,127 @@ public class AppScreenTests
         Vm.OpenChampion("Ahri", ChampionTab.Builds);
         UiTestHost.Settle(5);
     }
+
+    [AvaloniaTest, Order(52)]
+    public void OPGG_numbers_fill_counter_picks_roster_cards_pool_check_and_sorting()
+    {
+        var window = Window();
+
+        // Counter Picks: no note for Orianna vs Katarina, so OP.GG's 45% makes her risky; Ahri's 48.7% is even; Galio (56%)
+        // is suggested from outside the roster.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Counters));
+        var counters = Vm.Counters!;
+        counters.ClearEnemiesCommand.Execute(null);
+        counters.AddEnemyCommand.Execute(counters.Picker.Find("Katarina")!);
+        UiTestHost.Settle(3);
+        Assert.That(counters.HasMeta, Is.True);
+        Assert.That(counters.MetaText, Does.Contain("52%").And.Contain("48%"));
+        var orianna = counters.Risky.Single(r => r.Champion.Id == "Orianna");
+        Assert.That(orianna.Reasons.Single().FromMeta, Is.True);
+        Assert.That(orianna.Reasons.Single().Text, Is.EqualTo("Weak vs Katarina · " + MetaFormat.Percent(0.45)));
+        var ahri = counters.Neutral.Single(r => r.Champion.Id == "Ahri");
+        Assert.That(ahri.MetaText, Is.EqualTo(MetaFormat.Percent(3104 / 6375.0) + " avg vs these"));
+        Assert.That(counters.ResultSummary, Does.EndWith("even or unknown"));
+        var galio = counters.Strong.Single(r => r.Champion.Id == "Galio");
+        Assert.That(galio.InRoster, Is.False);
+        Assert.That(galio.PlacementText, Is.EqualTo("Not in your roster · OP.GG"));
+        Assert.That(galio.Candidate.Role, Is.EqualTo(Position.Middle));
+        Capture("52-counter-picks-opgg");
+        counters.ClearEnemiesCommand.Execute(null);
+
+        // Roster cards: the win rate in the group's role; none in groups whose champions have no numbers.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        var rosters = Vm.Rosters!;
+        Assert.That(rosters.HasMeta, Is.True);
+        var middle = rosters.Groups.First(g => g.Name == "Middle");
+        var ahriCard = middle.Entries.Single(e => e.ChampionId == "Ahri");
+        Assert.That(ahriCard.ShowWinRate, Is.True);
+        Assert.That(ahriCard.WinRateText, Is.EqualTo(MetaFormat.Percent(0.514)));
+        Assert.That(ahriCard.WinRateTip, Does.Contain("Middle games").And.Contain("Emerald+"));
+        Assert.That(rosters.Groups.First(g => g.Name == "Top").Entries.Any(e => e.ShowWinRate), Is.False, "no Top numbers in the test stats");
+        UiTestHost.Settle(3);
+        Assert.That(window.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "CardWinRate" && b.IsEffectivelyVisible), Is.True);
+        rosters.ShowWinRates = false;
+        Assert.That(ahriCard.ShowWinRate, Is.False);
+        rosters.ShowWinRates = true;
+
+        // Sort a group by win rate: champions without numbers last.
+        var before = middle.Entries.Select(e => e.ChampionId).ToList();
+        UiTestHost.Run(() => middle.SortByWinRateCommand.ExecuteAsync(null));
+        // (Earlier tests may have changed the group; the ones with numbers here are Ahri, Syndra and Orianna.)
+        Assert.That(middle.Entries.Take(3).Select(e => e.ChampionId), Is.EqualTo(new[] { "Ahri", "Syndra", "Orianna" }));
+        Assert.That(middle.Entries.Skip(3).All(e => e.WinRate is null), Is.True, "champions without numbers last");
+
+        // Pool check: Middle enemies that neither Ahri (Main) nor Orianna (Secondary) beat.
+        UiTestHost.Run(() => middle.CheckPoolCommand.ExecuteAsync(null));
+        var pool = rosters.PoolCheck!;
+        Assert.That(pool, Is.Not.Null);
+        Assert.That(pool.Gaps.Select(g => g.EnemyId), Is.EqualTo(new[] { "Ahri", "Katarina", "Ekko", "Fizz", "Kassadin", "Annie" }), "most picked first");
+        Assert.That(pool.Covered.Select(c => c.EnemyId), Does.Contain("Zed").And.Contain("Galio").And.Not.Contain("Fizz"));
+        Assert.That(pool.Gaps.Single(g => g.EnemyId == "Fizz").BestText, Is.EqualTo("Ahri · your note: weak"), "your note decides over OP.GG");
+        Assert.That(pool.Gaps.Single(g => g.EnemyId == "Ahri").Row.Best!.Entry.ChampionId, Is.Not.EqualTo("Ahri"), "your Ahri isn't an answer to Ahri");
+        Assert.That(pool.Summary, Is.EqualTo("Your Mains and Secondaries in Middle beat 7 of the 13 champions OP.GG publishes Middle stats for; 6 have no answer. Most picked first."));
+        UiTestHost.Settle(3);
+        Assert.That(window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PoolCheckDialog").IsEffectivelyVisible, Is.True);
+        Capture("53-pool-check");
+        pool.IncludeAll = true;
+        Assert.That(pool.Summary, Does.StartWith("Your champions in Middle"));
+        Assert.That(pool.Gaps.Single(g => g.EnemyId == "Ahri").Row.Best!.WinRate, Is.GreaterThanOrEqualTo(1 - 5082 / 9703.0 - 1e-9), "Syndra (Learning, 47.6%) now counts");
+        pool.CloseCommand.Execute(null);
+        Assert.That(rosters.PoolCheck, Is.Null);
+
+        // Put the group back as it was for the other shots.
+        for (var i = 0; i < before.Count; i++)
+        {
+            var at = middle.Entries.ToList().FindIndex(e => e.ChampionId == before[i]);
+            if (at != i) middle.Entries.Move(at, i);
+        }
+        UiTestHost.Run(() => middle.SaveOrderAsync());
+
+        // Champions library: sort by OP.GG's win rate (each champion's main role when no role is picked).
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Champions));
+        var library = (LibraryViewModel)Vm.CurrentPage!;
+        library.Browser.ClearFiltersCommand.Execute(null);
+        library.Browser.SetSortCommand.Execute(ChampionBrowserViewModel.WinRateSort);
+        Assert.That(library.Browser.Tiles[0].Id, Is.EqualTo("Annie"));
+        Assert.That(library.Browser.Tiles[0].MetaText, Is.EqualTo(MetaFormat.Percent(0.52) + " · Middle"));
+        library.Browser.SetSortCommand.Execute(ChampionBrowserViewModel.BanRateSort);
+        Assert.That(library.Browser.Tiles[0].Id, Is.EqualTo("Zed"));
+        library.Browser.SetSortCommand.Execute("A–Z");
+        Assert.That(library.Browser.Tiles.All(t => !t.HasMetaText), Is.True);
+
+        // Champion stats: OP.GG columns.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Stats));
+        var stats = (ChampionStatsViewModel)Vm.CurrentPage!;
+        WaitFor(() => stats.Rows.Any(r => r.Champion.Id == "Ahri" && r.Cells.Any(c => c.Text.EndsWith('%'))));
+        var win = StatColumn.All.ToList().FindIndex(c => c.Key == "winrate");
+        var ban = StatColumn.All.ToList().FindIndex(c => c.Key == "banrate");
+        var ahriRow = stats.Rows.Single(r => r.Champion.Id == "Ahri");
+        Assert.That(ahriRow.Cells[win].Text, Is.EqualTo(RosterControl.Core.Rules.ChampionMath.Number(51.4, 1) + "%"));
+        Assert.That(ahriRow.Cells[win].ToolTipText, Does.Contain("Ahri in Middle"));
+        Assert.That(stats.Rows.Single(r => r.Champion.Id == "Darius").Cells[ban].Text, Is.EqualTo("—"));
+        Assert.That(stats.ToCsv(), Does.Contain("Win rate % (OP.GG)"));
+
+        // The Meta tab warns when the newest stats are a few days old (the nightly collection stopped).
+        Vm.OpenChampion("Ahri", ChampionTab.Meta);
+        UiTestHost.Settle(5);
+        var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+        WaitFor(() => !page.Meta.IsLoading && page.Meta.ShowContent);
+        Assert.That(page.Meta.IsStale, Is.False);
+        MetaViewModel.Now = () => DateTimeOffset.UtcNow.AddDays(5);
+        try
+        {
+            UiTestHost.Run(() => page.Meta.RefreshCommand.ExecuteAsync(null));
+            Assert.That(page.Meta.IsStale, Is.True);
+            Assert.That(page.Meta.StaleText, Does.Contain("may have stopped"));
+        }
+        finally
+        {
+            MetaViewModel.Now = () => DateTimeOffset.UtcNow;
+        }
+        UiTestHost.Run(() => page.Meta.RefreshCommand.ExecuteAsync(null));
+        Assert.That(page.Meta.IsStale, Is.False);
+        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+        UiTestHost.Settle(5);
+    }
 }
