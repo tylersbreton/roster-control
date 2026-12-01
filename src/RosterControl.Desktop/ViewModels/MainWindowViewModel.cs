@@ -30,6 +30,7 @@ public enum Section
     Runes,
     Stats,
     Random,
+    Draft,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -144,7 +145,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -182,6 +183,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsStatsSection => CurrentSection == Section.Stats;
     public bool IsRandomSection => CurrentSection == Section.Random;
     public bool IsCountersSection => CurrentSection == Section.Counters;
+    public bool IsDraftSection => CurrentSection == Section.Draft;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
     public string PatchText => _game is null ? "" : $"Patch data {_game.Version}";
 
@@ -238,6 +240,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public ChampionStatsViewModel? Stats { get; private set; }
     public RandomPickViewModel? RandomPick { get; private set; }
     public CounterPicksViewModel? Counters { get; private set; }
+    public DraftViewModel? Draft { get; private set; }
     public SettingsViewModel? Settings { get; private set; }
 
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
@@ -454,6 +457,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Stats = new ChampionStatsViewModel(this);
         RandomPick = new RandomPickViewModel(this);
         Counters = new CounterPicksViewModel(this);
+        Draft = new DraftViewModel(this);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
         CanGoBack = false;
@@ -514,6 +518,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Stats => Stats,
             Section.Random => RandomPick,
             Section.Counters => Counters,
+            Section.Draft => Draft,
             Section.Settings => Settings,
             _ => CurrentPage,
         };
@@ -642,6 +647,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
                     return true;
                 case Key.D8 or Key.NumPad8:
                     _ = NavigateAsync(Section.Random);
+                    return true;
+                case Key.D9 or Key.NumPad9:
+                    _ = NavigateAsync(Section.Draft);
                     return true;
                 case Key.OemPlus or Key.Add:
                     ZoomIn();

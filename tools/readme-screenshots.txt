@@ -16,6 +16,7 @@
 51-champion-meta
 52-counter-picks-opgg
 53-pool-check
+54-draft
 03-champion-runes
 04-champion-items
 05-champion-spells-skills

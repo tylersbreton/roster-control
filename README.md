@@ -55,6 +55,10 @@ It never restarts on its own, and your data is untouched by updates.
 |---|
 | ![](docs/images/51-champion-meta.png) |
 
+| Draft: your best pick at each step of champ select (sample stats) |
+|---|
+| ![](docs/images/54-draft.png) |
+
 | Pool check: who your role group has no answer to (sample stats) | Counter picks filled in with OP.GG win rates |
 |---|---|
 | ![](docs/images/53-pool-check.png) | ![](docs/images/52-counter-picks-opgg.png) |
@@ -208,6 +212,12 @@ rolls a random champion or team in your browser, filtered by role, class and the
 - **Suggested bans** — the champions that counter the most of your champions in scope, by your notes and OP.GG's win
   rates against champions commonly played in each role (Mains weigh most; champions you have answers to rank lower),
   with the reasons and notes on hover.
+- **Draft** — champ select in draft order (Ctrl+9): choose your side, pick number and role group, then click the bans
+  and picks in as they happen. Before your lane opponent is picked, your champions are ranked by expected OP.GG win rate
+  against everyone who could still play your lane (weighted by pick rate, banned and picked champions removed) less a
+  penalty for likely counters; once it's picked, by your note or the head-to-head win rate. Enemy roles are guessed
+  (click to set), stars and priority break near ties, up to 3 better picks from outside your pool are shown, bans are
+  suggested for your pool, and it warns when your team is all physical or all magic damage.
 - **Champions library** — every champion with roster/build/matchup badges; filter by role, class, your tags; sort A–Z,
   newest, by class, or by OP.GG's win, pick or ban rate (in the role you filter by, else each champion's main role).
 - **Runes** — every rune and stat shard by path and slot, with its description, its formulas from the game files
@@ -257,7 +267,7 @@ rolls a random champion or team in your browser, filtered by role, class and the
 | Keys | Action |
 |---|---|
 | Ctrl+K / Ctrl+P | Quick search |
-| Ctrl+1 … Ctrl+8 | Rosters · Champions · Counter Picks · Settings · Items · Runes · Champion stats · Random pick |
+| Ctrl+1 … Ctrl+9 | Rosters · Champions · Counter Picks · Settings · Items · Runes · Champion stats · Random pick · Draft |
 | Alt+← | Back |
 | Ctrl+Z | Undo the last removal |
 | Ctrl+= / Ctrl+- / Ctrl+0 | Zoom in / out / reset |

@@ -2,6 +2,15 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.11.0
+
+- **Draft** — a new page for champ select (Ctrl+9, or the sidebar). Choose your side, your place in the pick order and the role group you're playing, then click the bans and picks in as they happen: each goes into the next slot in ranked order (bans, then B1, R1, R2, B2…), or drag onto any slot. At every step your champions for that role are ranked:
+  - **Blind**, before your lane opponent is picked: by expected win rate against everyone who could still play your lane, weighted by how often OP.GG sees each picked (banned and picked champions drop out), with a penalty for the share of them that counter it. The likely counters are listed on each pick.
+  - **Into your lane opponent** once picked: your matchup note decides, else OP.GG's head-to-head win rate. Enemy picks get their most likely role automatically; click a role icon to set it.
+  - Your stars and priority break near ties, your notes against the other enemies count a little, and up to 3 champions outside your pool show when they'd do better.
+  - During bans it suggests bans for your pool, and it warns when your team is all physical or all magic damage.
+  - Click a suggestion to lock it in.
+
 ## 1.10.0
 
 - **Counter Picks use OP.GG's win rates** — for matchups you haven't noted, OP.GG's Emerald+ win rate decides: 52% or more counts as good, 48% or less as weak (your own notes always win). Each pick shows its average win rate against the enemies, and with "Include champions outside this roster" OP.GG suggests up to 10 more champions who beat them. Suggested bans count OP.GG's matchups too, against champions commonly played in each role.

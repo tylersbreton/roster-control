@@ -2117,4 +2117,82 @@ public class AppScreenTests
         Vm.OpenChampion("Ahri", ChampionTab.Builds);
         UiTestHost.Settle(5);
     }
+
+    [AvaloniaTest, Order(53)]
+    public void Draft_suggests_your_pick_blind_and_into_your_lane_opponent()
+    {
+        var window = Window();
+        window.KeyPressQwerty(PhysicalKey.Digit9, RawInputModifiers.Control);
+        UiTestHost.Settle(10);
+        Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Draft), "Ctrl+9 opens the draft");
+        var draft = Vm.Draft!;
+        WaitFor(() => draft.HasMeta);
+        draft.NewDraftCommand.Execute(null);
+        draft.IsBlue = true;
+        draft.SeatNumber = 4;
+        draft.SelectedGroup = draft.Groups.Single(g => g.Label == "Middle");
+        void Add(string id) => draft.AddChampionCommand.Execute(draft.Picker.Find(id)!);
+
+        // Bans: suggestions for your pool; a ban fills the highlighted slot.
+        Assert.That(draft.IsBanPhase, Is.True);
+        Assert.That(draft.ShowBans, Is.True);
+        Add("Zed");
+        Assert.That(draft.BlueBans[0].Champion!.Id, Is.EqualTo("Zed"));
+        Assert.That(draft.StatusText, Does.StartWith("Bans · 1 of 10"));
+        draft.SkipBansCommand.Execute(null);
+        Assert.That(draft.CurrentSlot, Is.SameAs(draft.BluePicks[0]));
+
+        // Picks in draft order: B1, R1, R2, B2, B3 (the enemy's roles set by hand here).
+        Add("Jinx");
+        Assert.That(draft.CurrentSlot, Is.SameAs(draft.RedPicks[0]), "R1 is next");
+        Add("LeeSin");
+        draft.RedPicks[0].SetRoleCommand.Execute(Position.Jungle);
+        Add("Jhin");
+        draft.RedPicks[1].SetRoleCommand.Execute(Position.Bottom);
+        Add("Garen");
+        Add("Draven");
+        Assert.That(draft.CurrentSlot, Is.SameAs(draft.RedPicks[2]));
+        Assert.That(draft.IsYourTurn, Is.False);
+
+        // Blind: no Middle enemy yet; ranked against everyone who could still play Middle.
+        Assert.That(draft.LaneText, Does.StartWith("Blind pick"));
+        Assert.That(draft.Options[0].Name, Is.EqualTo("Ahri"));
+        Assert.That(draft.Options[0].WinRateLabel, Is.EqualTo("expected"));
+        Assert.That(draft.Options[0].Threats.Select(t => t.Text), Does.Contain("Fizz " + MetaFormat.Percent(2344 / 4735.0)), "your weak note against Fizz");
+        var orianna = draft.Options.Single(o => o.Name == "Orianna");
+        Assert.That(orianna.RiskText, Does.StartWith("Countered by"));
+        Assert.That(draft.MixWarning, Does.Contain("all physical"), "Jinx, Garen and Draven");
+        Assert.That(draft.Options[0].DamageText, Is.EqualTo("Adds magic damage"));
+        Assert.That(draft.Options.Any(o => o.Name == "Zed"), Is.False);
+
+        // R3 Katarina: guessed Middle, so she's your lane opponent; R4, then it's your turn.
+        Add("Katarina");
+        Assert.That(draft.RedPicks[2].Role, Is.EqualTo(Position.Middle));
+        Add("Thresh");
+        draft.RedPicks[3].SetRoleCommand.Execute(Position.Support);
+        Assert.That(draft.IsYourTurn, Is.True);
+        Assert.That(draft.StatusText, Is.EqualTo("Your pick! (B4)"));
+        Assert.That(draft.LaneText, Does.StartWith("Lane opponent: Katarina"));
+        Assert.That(draft.Options[^1].Name, Is.EqualTo("Orianna"), "45% into Katarina is weak");
+        Assert.That(draft.Options[^1].WinRateLabel, Is.EqualTo("vs Katarina"));
+        var galio = draft.Outside.Single(o => o.Name == "Galio");
+        Assert.That(galio.DeltaText, Does.StartWith("Good here, unlike"));
+        UiTestHost.Settle(3);
+        Assert.That(window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "DraftStatus").Text, Is.EqualTo("Your pick! (B4)"));
+        Capture("54-draft");
+
+        // Lock in the top suggestion: it fills your slot and the draft moves on.
+        var top = draft.Options[0];
+        draft.LockInCommand.Execute(top);
+        Assert.That(draft.BluePicks[3].Champion!.Id, Is.EqualTo(top.Champion.Id));
+        Assert.That(draft.YourPickText, Is.EqualTo("Your pick: " + top.Name));
+        Assert.That(draft.CurrentSlot, Is.SameAs(draft.BluePicks[4]));
+        Assert.That(draft.Options.Single(o => o.IsLockedIn).Name, Is.EqualTo(top.Name));
+
+        // Adding a champion already in the draft is refused.
+        Add("Jinx");
+        Assert.That(draft.BluePicks[4].HasChampion, Is.False);
+        draft.NewDraftCommand.Execute(null);
+        Assert.That(draft.Slots.Any(s => s.HasChampion), Is.False);
+    }
 }
