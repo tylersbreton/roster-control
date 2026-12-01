@@ -52,9 +52,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private Func<TopLevel?>? _topLevel;
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
-        PreferencesStore preferences, IAppPaths paths, AppUpdateService updates, ILogger<MainWindowViewModel> logger)
+        PreferencesStore preferences, IAppPaths paths, AppUpdateService updates, IMetaStatsService meta, ILogger<MainWindowViewModel> logger)
     {
         _gameData = gameData;
+        Meta = meta;
         _repository = repository;
         _saves = saves;
         _backups = backups;
@@ -97,6 +98,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public SaveCoordinator Saves => _saves;
     public IGameDataService GameData => _gameData;
     public PreferencesStore Preferences => _preferences;
+    public IMetaStatsService Meta { get; }
     public CommandPaletteViewModel Palette { get; }
     public IReadOnlyList<string> RecentChampions => _recentChampions;
 

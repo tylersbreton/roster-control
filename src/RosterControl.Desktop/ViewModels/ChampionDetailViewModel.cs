@@ -31,7 +31,9 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
         SplashFallbackUrl = AssetUrls.ChampionSplash(champion.Id);
         Matchups = new MatchupsViewModel(shell, champion);
         Abilities = new AbilitiesViewModel(shell, champion.Id, () => Builds.ToList(), () => SelectedBuild);
+        Meta = new MetaViewModel(shell, champion);
         if (tab == ChampionTab.Abilities) _ = Abilities.EnsureLoadedAsync();
+        if (tab == ChampionTab.Meta) _ = Meta.EnsureLoadedAsync();
     }
 
     public string Title => Champion.Name;
@@ -46,6 +48,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     public string SplashFallbackUrl { get; }
     public MatchupsViewModel Matchups { get; }
     public AbilitiesViewModel Abilities { get; }
+    public MetaViewModel Meta { get; }
 
     // ── Previous / next within the list the champion was opened from ─────────────────────────────
 
@@ -135,13 +138,14 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     public ObservableCollection<string> UserTags { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBuildsTab), nameof(IsMatchupsTab), nameof(IsNotesTab), nameof(IsAbilitiesTab))]
+    [NotifyPropertyChangedFor(nameof(IsBuildsTab), nameof(IsMatchupsTab), nameof(IsNotesTab), nameof(IsAbilitiesTab), nameof(IsMetaTab))]
     private int _selectedTab;
 
-    private const int TabCount = 4;
+    private const int TabCount = 5;
 
     partial void OnSelectedTabChanged(int value)
     {
+        if (value == (int)ChampionTab.Meta) _ = Meta.EnsureLoadedAsync();
         if (value != (int)ChampionTab.Abilities) return;
         _ = Abilities.EnsureLoadedAsync();
         Abilities.Refresh();
@@ -151,6 +155,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     public bool IsMatchupsTab { get => SelectedTab == 1; set { if (value) SelectedTab = 1; } }
     public bool IsNotesTab { get => SelectedTab == 2; set { if (value) SelectedTab = 2; } }
     public bool IsAbilitiesTab { get => SelectedTab == 3; set { if (value) SelectedTab = 3; } }
+    public bool IsMetaTab { get => SelectedTab == 4; set { if (value) SelectedTab = 4; } }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedBuild))]

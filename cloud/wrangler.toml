@@ -1,0 +1,15 @@
+# Cloudflare Worker + D1 database for the OP.GG meta stats. Deployed by .github/workflows/meta-stats.yml.
+# No secrets here: the workflow fills in database_id (looked up by name) and authenticates with GitHub Actions secrets.
+name = "roster-control-meta"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "roster-control-meta"
+database_id = "set-by-workflow"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true

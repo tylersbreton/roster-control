@@ -369,6 +369,12 @@ public static class IntegrationsServiceCollectionExtensions
             sp.GetRequiredService<IAppPaths>(),
             sp.GetRequiredService<ILogger<AssetCache>>()));
         services.AddSingleton<IGameDataService, GameDataService>();
+        services.AddHttpClient("meta", c => c.DefaultRequestHeaders.UserAgent.ParseAdd("RosterControl/1.0"))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.All });
+        services.AddSingleton<IMetaStatsService>(sp => new MetaStatsClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("meta"),
+            sp.GetRequiredService<IAppPaths>(),
+            sp.GetRequiredService<ILogger<MetaStatsClient>>()));
         return services;
     }
 }

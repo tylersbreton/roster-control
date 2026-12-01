@@ -1,0 +1,84 @@
+// Read-only public API in front of the D1 database. The app calls this; it needs no key or password, and nothing here
+// can change the data (the nightly GitHub Action writes with its own Cloudflare API token).
+//
+//   GET /v1/days?tier=emerald_plus         the days available, newest first, with when each was last updated
+//   GET /v1/day/2026-11-30?tier=emerald_plus  every champion's stats, and its record against every opponent, that day
+//                                            (matchups are rows of matchupColumns, ~13,000 a day, to keep it small)
+//
+// Responses are cached at Cloudflare's edge so repeated requests don't reach the database.
+
+const SOURCE = { name: "OP.GG", url: "https://op.gg/lol/champions" };
+const DEFAULT_TIER = "emerald_plus";
+const MAX_DAYS = 60;
+export const MATCHUP_COLUMNS = ["champion", "position", "opponent", "games", "wins"];
+
+const json = (body, status = 200, maxAge = 0) => new Response(JSON.stringify(body), {
+  status,
+  headers: {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": maxAge > 0 ? `public, max-age=${maxAge}` : "no-store",
+    "Access-Control-Allow-Origin": "*",
+  },
+});
+
+export async function days(db, tier) {
+  const { results } = await db.prepare(
+    `SELECT day, MAX(updated_at) AS updatedAt, MAX(patch) AS patch, COUNT(*) AS rows
+     FROM champion_stats WHERE tier = ?1 GROUP BY day ORDER BY day DESC LIMIT ?2`).bind(tier, MAX_DAYS).all();
+  return { tier, source: SOURCE, days: results };
+}
+
+export async function day(db, tier, date) {
+  const [stats, matchupRows] = await Promise.all([
+    db.prepare(`SELECT champion, position, patch, games, win_rate AS winRate, pick_rate AS pickRate, ban_rate AS banRate,
+                       role_rate AS roleRate, kda, op_tier AS opTier, op_rank AS opRank, updated_at AS updatedAt
+                FROM champion_stats WHERE day = ?1 AND tier = ?2 ORDER BY champion, position`).bind(date, tier).all(),
+    // Rows as arrays (no per-row objects): cheaper to build and to send.
+    db.prepare(`SELECT ${MATCHUP_COLUMNS.join(", ")} FROM matchups WHERE day = ?1 AND tier = ?2 ORDER BY champion, position, opponent`)
+      .bind(date, tier).raw(),
+  ]);
+  if (stats.results.length === 0) return null;
+  const updatedAt = stats.results.reduce((max, r) => (r.updatedAt > max ? r.updatedAt : max), "");
+  const patch = stats.results.find(r => r.patch)?.patch ?? null;
+  return {
+    day: date, tier, patch, updatedAt, source: SOURCE,
+    stats: stats.results.map(({ updatedAt: _, patch: __, ...r }) => r),
+    matchupColumns: MATCHUP_COLUMNS,
+    matchups: matchupRows,
+  };
+}
+
+export async function handle(request, env) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET" } });
+  if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Only GET is supported." }, 405);
+  const url = new URL(request.url);
+  const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
+  if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
+
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}"] }, 200, 3600);
+  if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
+  const m = /^\/v1\/day\/(\d{4}-\d{2}-\d{2})$/.exec(url.pathname);
+  if (m) {
+    const body = await day(env.DB, tier, m[1]);
+    // The app adds ?v=<updatedAt> to day requests, so a re-run the same day is a new address and caching long is safe.
+    return body ? json(body, 200, url.searchParams.has("v") ? 86400 : 300) : json({ error: "No data for that day." }, 404, 300);
+  }
+  return json({ error: "Not found." }, 404, 3600);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const cache = typeof caches !== "undefined" && request.method === "GET" ? caches.default : null;
+    const hit = cache ? await cache.match(request) : null;
+    if (hit) return hit;
+    let response;
+    try {
+      response = await handle(request, env);
+    } catch (e) {
+      console.error(e);
+      return json({ error: "The stats database isn't available right now." }, 503);
+    }
+    if (cache && response.ok && response.headers.get("Cache-Control")?.startsWith("public")) ctx.waitUntil(cache.put(request, response.clone()));
+    return response;
+  },
+};

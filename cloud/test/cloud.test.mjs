@@ -1,0 +1,237 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { parse, OpggClient } from "../collect/opgg.mjs";
+import { championLookup, championRoles, toRows, toSql, newYorkDay, collect, guideName, guideCounters, TIER } from "../collect/collect.mjs";
+import worker, { handle } from "../src/worker.js";
+
+const migration = readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8");
+
+// Real OP.GG responses (trimmed).
+const CHAMPIONS = `class LolListChampions: data
+class Data: champions
+class Champion: champion_id,key,name
+
+LolListChampions(Data([Champion(1,"Annie","Annie"),Champion(62,"MonkeyKing","Wukong"),Champion(103,"Ahri","Ahri"),Champion(145,"Kaisa","Kai'Sa"),Champion(800,"Mel","Mel"),Champion(901,"Smolder","Smolder"),Champion(60001,"Jade_Annie","Annie")]))`;
+
+const META = `class LolListLaneMetaChampions: data
+class Data: positions
+class Positions: top,mid,jungle,adc,support
+class Top: champion,play
+
+LolListLaneMetaChampions(Data(Positions([],[Top("Ahri",268757),Top("Annie",73077)],[Top("Wukong",90000),Top("Nobody",5)],[Top("Kai'Sa",300000)],[])))`;
+
+const AHRI = `class LolGetChampionAnalysis: data
+class Data: summary,strong_counters,weak_counters,trends
+class Summary: positions
+class Position: name,stats,roles,counters
+class Stats: ban_rate,kda,pick_rate,play,role_rate,win_rate,tier_data
+class TierData: rank,tier
+class Role: stats
+class Stats1: play,win
+class StrongCounter: champion_id,play,win
+class Trends: win
+class Win: version
+
+LolGetChampionAnalysis(Data(Summary([Position("MID",Stats(0.04,2.56,0.11,268757,0.96,0.51,TierData(1,1)),[Role(Stats1(249817,128403))],[])]),[StrongCounter(901,345,209)],[StrongCounter(1,5096,2458),StrongCounter(800,3810,1845)],Trends(Win("16.23"))))`;
+
+test("parses OP.GG's compact class notation", () => {
+  const champions = parse(CHAMPIONS);
+  assert.equal(champions.data.champions.length, 7);
+  assert.deepEqual({ ...champions.data.champions[3] }, { champion_id: 145, key: "Kaisa", name: "Kai'Sa" });
+  assert.deepEqual(parse(`class A: x,y\n\nA("a \\"quoted\\" b",-1.5e2)`), { x: 'a "quoted" b', y: -150 });
+  assert.deepEqual(parse(`class A: x\n\nA([])`), { x: [] });
+  assert.throws(() => parse(`class A: x\n\nA(1`), /Expected/);
+});
+
+test("maps names to Data Dragon ids, skips special-mode copies and unknown names", () => {
+  const lookup = championLookup(parse(CHAMPIONS));
+  assert.equal(lookup.byName.get("Wukong"), "MonkeyKing");
+  assert.equal(lookup.byName.get("Annie"), "Annie");
+  assert.equal(lookup.byNumber.has(60001), false);
+  const warnings = [];
+  const pairs = championRoles(parse(META), lookup, w => warnings.push(w));
+  assert.deepEqual(pairs.map(p => `${p.champion}/${p.position}`), ["MonkeyKing/JUNGLE", "Ahri/MIDDLE", "Annie/MIDDLE", "Kaisa/BOTTOM"]);
+  assert.deepEqual(warnings, ['Unknown champion name "Nobody"']);
+});
+
+test("uses exact games and wins for the win rate and keeps every counter", () => {
+  const lookup = championLookup(parse(CHAMPIONS));
+  const rows = toRows({ champion: "Ahri", opggPosition: "mid", position: "MIDDLE" }, parse(AHRI), lookup);
+  assert.equal(rows.stat.games, 268757);
+  assert.ok(Math.abs(rows.stat.winRate - 128403 / 249817) < 1e-9);
+  assert.equal(rows.stat.opTier, 1);
+  assert.equal(rows.stat.patch, "16.23");
+  assert.deepEqual(rows.matchups.map(m => m.opponent), ["Smolder", "Annie", "Mel"]);
+  assert.equal(toRows({ champion: "Ahri", opggPosition: "mid", position: "MIDDLE" }, { data: {} }, lookup), null);
+});
+
+test("New York date rolls over at midnight Eastern, in winter and summer", () => {
+  assert.equal(newYorkDay(new Date("2026-12-01T04:59:00Z")), "2026-11-30");
+  assert.equal(newYorkDay(new Date("2026-12-01T05:00:00Z")), "2026-12-01");
+  assert.equal(newYorkDay(new Date("2026-07-01T03:59:00Z")), "2026-06-30");
+  assert.equal(newYorkDay(new Date("2026-07-01T04:00:00Z")), "2026-07-01");
+});
+
+function d1(db) {
+  const stmt = (q, args = []) => ({
+    bind: (...a) => stmt(q, a),
+    all: async () => ({ results: db.prepare(q).all(...args) }),
+    raw: async () => db.prepare(q).all(...args).map(r => Object.values(r)),
+  });
+  return { prepare: q => stmt(q), batch: async list => Promise.all(list.map(s => s.all())) };
+}
+
+function database() {
+  const db = new DatabaseSync(":memory:");
+  db.exec(migration);
+  return db;
+}
+
+const lookup = championLookup(parse(CHAMPIONS));
+const ahri = () => toRows({ champion: "Ahri", opggPosition: "mid", position: "MIDDLE" }, parse(AHRI), lookup);
+
+test("a second run on the same day updates the day's rows instead of adding more", () => {
+  const db = database();
+  db.exec(toSql("2026-11-30", TIER, "2026-11-30T05:01:00Z", [ahri()]));
+  const later = ahri();
+  later.stat.games = 270000;
+  later.matchups = later.matchups.slice(0, 2);
+  db.exec(toSql("2026-11-30", TIER, "2026-11-30T15:00:00Z", [later]));
+  const stats = db.prepare("SELECT games, updated_at FROM champion_stats").all();
+  assert.equal(stats.length, 1);
+  assert.equal(stats[0].games, 270000);
+  assert.equal(stats[0].updated_at, "2026-11-30T15:00:00Z");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM matchups").get().n, 2, "matchups dropped from OP.GG's list are removed");
+
+  db.exec(toSql("2026-12-01", TIER, "2026-12-01T05:01:00Z", [ahri()]));
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM champion_stats").get().n, 2, "the next day is a new row");
+});
+
+test("SQL escapes quotes in values", () => {
+  const db = database();
+  const rows = ahri();
+  rows.stat.champion = "Kai'Sa";
+  db.exec(toSql("2026-11-30", TIER, "2026-11-30T05:01:00Z", [rows]));
+  assert.equal(db.prepare("SELECT champion FROM champion_stats").get().champion, "Kai'Sa");
+});
+
+test("worker serves days and a day's data read-only", async () => {
+  const db = database();
+  db.exec(toSql("2026-11-29", TIER, "2026-11-29T05:01:00Z", [ahri()]));
+  db.exec(toSql("2026-11-30", TIER, "2026-11-30T05:01:00Z", [ahri()]));
+  const env = { DB: d1(db) };
+  const get = async path => { const r = await handle(new Request("https://meta.example" + path), env); return { status: r.status, cache: r.headers.get("Cache-Control"), body: await r.json() }; };
+
+  const days = await get("/v1/days");
+  assert.equal(days.status, 200);
+  assert.deepEqual(days.body.days.map(d => d.day), ["2026-11-30", "2026-11-29"]);
+  assert.equal(days.body.days[0].updatedAt, "2026-11-30T05:01:00Z");
+
+  const day = await get("/v1/day/2026-11-30?v=2026-11-30T05:01:00Z");
+  assert.equal(day.status, 200);
+  assert.equal(day.cache, "public, max-age=86400");
+  assert.equal(day.body.patch, "16.23");
+  assert.equal(day.body.source.name, "OP.GG");
+  assert.equal(day.body.stats[0].champion, "Ahri");
+  assert.equal(day.body.stats[0].position, "MIDDLE");
+  assert.equal(day.body.matchups.length, 3);
+  assert.deepEqual(day.body.matchupColumns, ["champion", "position", "opponent", "games", "wins"]);
+  assert.deepEqual(day.body.matchups.find(m => m[2] === "Annie"), ["Ahri", "MIDDLE", "Annie", 5096, 2458]);
+
+  assert.equal((await get("/v1/day/2026-01-01")).status, 404);
+  assert.equal((await get("/v1/day/not-a-date")).status, 404);
+  assert.equal((await get("/v1/days?tier=x;drop")).status, 400);
+  const post = await handle(new Request("https://meta.example/v1/days", { method: "POST" }), env);
+  assert.equal(post.status, 405);
+});
+
+test("worker answers 503 when the database fails", async () => {
+  const broken = { DB: { prepare: () => { throw new Error("down"); } } };
+  const r = await worker.fetch(new Request("https://meta.example/v1/days"), broken, { waitUntil() {} });
+  assert.equal(r.status, 503);
+});
+
+// The lane matchup guide (JSON): its full counter list, for the role in its summary.
+const guide = (position, opponents) => JSON.stringify({
+  my_champion: "Ahri", data: {
+    summary: { positions: [{ name: position }] },
+    counters: opponents.map(([id, play, win]) => ({ champion_id: id, champion_name: String(id), play, win })),
+  },
+});
+const AHRI_GUIDE = guide("MID", [[1, 5096, 2458], [62, 2000, 1100], [145, 900, 470], [800, 3810, 1845], [901, 345, 209], [103, 10, 5]]);
+
+test("guide names follow OP.GG's UPPER_SNAKE_CASE display names", () => {
+  assert.deepEqual(["Dr. Mundo", "Bel'Veth", "Nunu & Willump", "Wukong", "Kai'Sa", "Renata Glasc", "Kog'Maw", "LeBlanc"].map(guideName),
+    ["DR_MUNDO", "BELVETH", "NUNU_WILLUMP", "WUKONG", "KAISA", "RENATA_GLASC", "KOGMAW", "LEBLANC"]);
+});
+
+test("every opponent from the guide; its list is ignored when it answers for another role", () => {
+  const pair = { champion: "Ahri", opggPosition: "mid", position: "MIDDLE" };
+  const rows = toRows(pair, parse(AHRI), lookup, JSON.parse(AHRI_GUIDE));
+  assert.equal(rows.allMatchups, true);
+  assert.deepEqual(rows.matchups.map(m => m.opponent), ["Annie", "MonkeyKing", "Kaisa", "Mel", "Smolder", "Ahri"]);
+  assert.deepEqual(rows.matchups[1], { opponent: "MonkeyKing", games: 2000, wins: 1100 });
+
+  // Asked about Ahri top, the guide answers with her mid list: use the analysis' 3 + 3 instead.
+  const top = { champion: "Ahri", opggPosition: "top", position: "TOP" };
+  assert.equal(guideCounters(top, JSON.parse(AHRI_GUIDE)), null);
+  const fallback = toRows(top, parse(AHRI), lookup, JSON.parse(AHRI_GUIDE));
+  assert.equal(fallback.allMatchups, false);
+  assert.deepEqual(fallback.matchups.map(m => m.opponent), ["Smolder", "Annie", "Mel"]);
+});
+
+test("a re-run that drops an opponent deletes only that matchup", () => {
+  const db = database();
+  const pair = { champion: "Ahri", opggPosition: "mid", position: "MIDDLE" };
+  db.exec(toSql("2026-11-30", TIER, "2026-11-30T05:01:00Z", [toRows(pair, parse(AHRI), lookup, JSON.parse(AHRI_GUIDE))]));
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM matchups").get().n, 6);
+  const fewer = toRows(pair, parse(AHRI), lookup, JSON.parse(guide("MID", [[1, 5100, 2460], [62, 2000, 1100]])));
+  db.exec(toSql("2026-11-30", TIER, "2026-11-30T15:00:00Z", [fewer]));
+  assert.deepEqual(db.prepare("SELECT opponent, games FROM matchups ORDER BY opponent").all().map(r => [r.opponent, r.games]), [["Annie", 5100], ["MonkeyKing", 2000]]);
+});
+
+test("days older than the retention are removed", () => {
+  const db = database();
+  db.exec(toSql("2025-01-01", TIER, "2025-01-01T05:01:00Z", [ahri()]));
+  db.exec(toSql("2026-11-30", TIER, "2026-11-30T05:01:00Z", [ahri()]));
+  assert.deepEqual(db.prepare("SELECT DISTINCT day FROM champion_stats").all().map(r => r.day), ["2026-11-30"]);
+  assert.deepEqual(db.prepare("SELECT DISTINCT day FROM matchups").all().map(r => r.day), ["2026-11-30"]);
+});
+
+test("collect runs against a fake OP.GG server", async () => {
+  const replies = { lol_list_champions: CHAMPIONS, lol_list_lane_meta_champions: META, lol_get_champion_analysis: AHRI, lol_get_lane_matchup_guide: AHRI_GUIDE };
+  const calls = [];
+  const fetchImpl = async (_url, init) => {
+    const msg = JSON.parse(init.body);
+    const headers = new Headers({ "content-type": "application/json", "mcp-session-id": "s1" });
+    if (msg.method !== "tools/call") return new Response(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: {} }), { headers });
+    calls.push(msg.params);
+    if (msg.params.arguments.champion === "KAISA") return new Response("busy", { status: 503 });
+    if (msg.params.arguments.my_champion === "WUKONG")
+      return new Response(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code: -32600, message: "Invalid position or champion specified" } }), { headers });
+    const text = replies[msg.params.name];
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text }] } }), { headers });
+  };
+  const client = new OpggClient({ fetchImpl, retries: 2, retryDelayMs: 1 });
+  const result = await collect({ client, day: "2026-11-30", log: () => {}, warn: () => {} });
+  assert.equal(result.pairs, 4);
+  assert.equal(result.results.length, 3);
+  assert.equal(result.failures.length, 1);
+  assert.match(result.failures[0], /^Kaisa BOTTOM/);
+  const analysis = calls.find(c => c.name === "lol_get_champion_analysis" && c.arguments.champion === "AHRI");
+  assert.equal(analysis.arguments.tier, "emerald_plus");
+  assert.equal(analysis.arguments.position, "mid");
+  assert.ok(analysis.arguments.client_app);
+
+  const guides = calls.filter(c => c.name === "lol_get_lane_matchup_guide");
+  assert.deepEqual(guides.find(c => c.arguments.position === "mid" && c.arguments.my_champion === "AHRI").arguments,
+    { my_champion: "AHRI", opponent_champion: "AHRI", position: "mid", client_app: guides[0].arguments.client_app });
+  assert.equal(guides.filter(c => c.arguments.my_champion === "WUKONG").length, 1, "an invalid champion isn't retried");
+  const ahriMid = result.results.find(r => r.stat.champion === "Ahri");
+  assert.equal(ahriMid.allMatchups, true);
+  assert.equal(ahriMid.matchups.length, 6);
+  const wukong = result.results.find(r => r.stat.champion === "MonkeyKing");
+  assert.equal(wukong.allMatchups, false, "falls back to the analysis' 3 + 3");
+});

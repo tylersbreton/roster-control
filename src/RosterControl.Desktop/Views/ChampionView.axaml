@@ -148,6 +148,13 @@
           <TextBlock Text="ABILITIES" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
         </StackPanel>
       </RadioButton>
+      <RadioButton Classes="tab" GroupName="championTabs" IsChecked="{Binding IsMetaTab}" Name="MetaTab"
+                   ToolTip.Tip="OP.GG ranked win rate over the last 30 days and lane matchups">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <c:LucideIcon Kind="chart-line" Width="14" Height="14" Foreground="{Binding $parent[RadioButton].Foreground}" />
+          <TextBlock Text="META" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+        </StackPanel>
+      </RadioButton>
     </StackPanel>
     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
       <Button Classes="small" Command="{Binding QuickLookCommand}" ToolTip.Tip="Show this build in a small always-on-top window (e.g. next to champ select)">
@@ -271,6 +278,9 @@
 
     <!-- ── Matchups ─────────────────────────────────────────────────────────────────────── -->
     <v:MatchupsView Grid.Row="2" DataContext="{Binding Matchups}" IsVisible="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).IsMatchupsTab}" />
+
+    <!-- ── Meta (OP.GG) ─────────────────────────────────────────────────────────────────── -->
+    <v:MetaView Grid.Row="2" DataContext="{Binding Meta}" IsVisible="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).IsMetaTab}" />
 
     <!-- ── Abilities ────────────────────────────────────────────────────────────────────── -->
     <ScrollViewer Grid.Row="2" IsVisible="{Binding IsAbilitiesTab}">

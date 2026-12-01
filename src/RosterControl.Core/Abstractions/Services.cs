@@ -23,6 +23,19 @@ public enum GameDataSource
 
 public sealed record GameDataStatus(string Version, GameDataSource Source, DateTimeOffset LoadedAt, IReadOnlyList<string> Warnings);
 
+/// <summary>
+/// Daily OP.GG win rates and counter matchups, published nightly to the project's Cloudflare Worker. Each day is
+/// downloaded once and kept on disk; only days that are missing (up to the last 30) or were re-collected are fetched.
+/// </summary>
+public interface IMetaStatsService
+{
+    /// <summary>False when the build has no stats address (the Meta tab then says so).</summary>
+    bool IsConfigured { get; }
+
+    /// <param name="forceRefresh">Check for new days now instead of at most once an hour.</param>
+    Task<MetaHistory> GetHistoryAsync(bool forceRefresh, CancellationToken cancellationToken);
+}
+
 /// <summary>Reference data (champions, items, runes, spells) for the newest available Data Dragon version.</summary>
 public interface IGameDataService
 {

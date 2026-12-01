@@ -1854,4 +1854,110 @@ public class AppScreenTests
         var bytes = File.ReadAllBytes(path);
         Assert.That(bytes.Take(3), Is.EqualTo(new byte[] { 0xEF, 0xBB, 0xBF }), "UTF-8 with a byte order mark, for Excel");
     }
+
+    [AvaloniaTest, Order(51)]
+    public void Champion_meta_tab_shows_win_rate_over_days_and_lane_matchups()
+    {
+        var window = Window();
+        Vm.OpenChampion("Ahri", ChampionTab.Meta);
+        UiTestHost.Settle(10);
+        var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+        var meta = page.Meta;
+        WaitFor(() => !meta.IsLoading && meta.ShowContent);
+
+        Assert.That(page.IsMetaTab, Is.True);
+        Assert.That(meta.Roles.Select(r => r.Position), Is.EqualTo(new[] { Position.Middle, Position.Top }), "most played role first");
+        Assert.That(meta.SelectedRole!.Position, Is.EqualTo(Position.Middle));
+        Assert.That(meta.SelectedRole.Label, Is.EqualTo("Middle · 96%"));
+        Assert.That(meta.WinRatePoints, Has.Count.EqualTo(30));
+        Assert.That(meta.WinRatePoints[^1].Day, Is.EqualTo(FakeMetaStats.Newest));
+        Assert.That(meta.WinRateText, Is.EqualTo("51.4%"));
+        Assert.That(meta.HasChange, Is.True);
+        // Every opponent OP.GG has data for, not just its top 3 each way.
+        var favourable = FakeMetaStats.AhriMid.Count(m => (double)m.Wins / m.Games >= 0.5);
+        Assert.That(meta.StrongAgainst.Count + meta.WeakAgainst.Count, Is.EqualTo(52));
+        Assert.That(meta.StrongAgainst, Has.Count.EqualTo(favourable));
+        Assert.That(meta.StrongTitle, Is.EqualTo($"STRONG AGAINST  {favourable}"));
+        Assert.That(meta.MatchupSummary, Does.StartWith($"52 opponents · {favourable} favourable"));
+        Assert.That(meta.StrongAgainst.Take(2).Select(r => r.Name), Is.EqualTo(new[] { "Smolder", "Malphite" }), "best matchup first");
+        Assert.That(meta.WeakAgainst[0].Name, Is.EqualTo("Annie"), "worst matchup first");
+        Assert.That(meta.WeakAgainst[0].WinRateText, Is.EqualTo((2458.0 / 5096 * 100).ToString("0.0") + "%"));
+        Assert.That(meta.StrongAgainst.Select(r => r.WinRate), Is.Ordered.Descending);
+        Assert.That(meta.WeakAgainst.Select(r => r.WinRate), Is.Ordered.Ascending);
+        Assert.That(meta.SourceText, Does.Contain("Emerald+ ranked").And.Contain("patch 16.23"));
+        Assert.That(meta.OpggUrl, Is.EqualTo("https://op.gg/lol/champions/ahri/build/mid"));
+
+        // Sort by games: the opponents met most often first, on both sides.
+        meta.SortMatchupsCommand.Execute("games");
+        Assert.That(meta.StrongAgainst[0].Name, Is.EqualTo("Sylas"));
+        Assert.That(meta.StrongAgainst.Select(r => r.Games), Is.Ordered.Descending);
+        Assert.That(meta.WeakAgainst.Select(r => r.Games), Is.Ordered.Descending);
+        Assert.That(Vm.Preferences.Get("meta.sortByGames", false), Is.True);
+        meta.SortMatchupsCommand.Execute("winrate");
+        Assert.That(meta.SortByWinRate, Is.True);
+
+        // Find one opponent.
+        meta.MatchupSearch = "twisted";
+        Assert.That(meta.StrongAgainst.Concat(meta.WeakAgainst).Select(r => r.Name).Single(), Is.EqualTo("Twisted Fate"));
+        meta.MatchupSearch = "";
+        Assert.That(meta.StrongAgainst.Count + meta.WeakAgainst.Count, Is.EqualTo(52));
+
+        // Chart one matchup over the days next to the overall win rate.
+        var zed = meta.StrongAgainst.Single(r => r.Name == "Zed");
+        meta.SelectOpponentCommand.Execute(zed);
+        Assert.That(meta.HasOpponent, Is.True);
+        Assert.That(zed.IsSelected, Is.True);
+        Assert.That(meta.OpponentPoints, Has.Count.EqualTo(30));
+        Assert.That(meta.OpponentPoints[^1].Value, Is.EqualTo(4142.0 / 8185).Within(1e-9));
+        Assert.That(meta.OpponentLabel, Is.EqualTo("vs Zed"));
+        Assert.That(meta.OpponentText, Does.StartWith("50.6% against Zed"));
+
+        var view = window.GetVisualDescendants().OfType<MetaView>().Single(v => v.IsEffectivelyVisible);
+        UiTestHost.Settle(5);
+        var chart = view.GetVisualDescendants().OfType<DayChart>().Single();
+        Assert.That(chart.Bounds.Width, Is.GreaterThan(300));
+        Assert.That(chart.ComparePoints, Has.Count.EqualTo(30));
+        Assert.That(view.GetVisualDescendants().OfType<WinRateBar>().Count(), Is.EqualTo(52));
+        Capture("51-champion-meta");
+
+        meta.SelectOpponentCommand.Execute(zed);
+        Assert.That(meta.HasOpponent, Is.False, "clicking the charted opponent again stops charting it");
+        Assert.That(meta.OpponentPoints, Is.Empty);
+        meta.SelectOpponentCommand.Execute(zed);
+        meta.ClearOpponentCommand.Execute(null);
+        Assert.That(zed.IsSelected, Is.False);
+        meta.SelectOpponentCommand.Execute(zed);
+
+        // Another role: its own line and matchups, remembered for the champion.
+        meta.SelectRoleCommand.Execute(meta.Roles[1]);
+        Assert.That(meta.Roles[1].IsSelected, Is.True);
+        Assert.That(meta.Roles[0].IsSelected, Is.False);
+        Assert.That(meta.WinRateText, Is.EqualTo("47.0%"));
+        Assert.That(meta.StrongAgainst, Is.Empty);
+        Assert.That(meta.WeakAgainst.Single().Name, Is.EqualTo("Darius"));
+        Assert.That(meta.HasOpponent, Is.False, "Zed has no Top matchup with Ahri, so the chart drops him");
+        Assert.That(meta.OpggUrl, Does.EndWith("/build/top"));
+        Assert.That(Vm.Preferences.Get<Position?>("meta.role.Ahri", null), Is.EqualTo(Position.Top));
+        meta.SelectRoleCommand.Execute(meta.Roles[0]);
+
+        // Ctrl+Tab reaches the Meta tab and wraps around.
+        page.SelectedTab = (int)ChampionTab.Abilities;
+        Assert.That(page.HandleKey(Key.Tab, KeyModifiers.Control, false), Is.True);
+        Assert.That(page.IsMetaTab, Is.True);
+        Assert.That(page.HandleKey(Key.Tab, KeyModifiers.Control, false), Is.True);
+        Assert.That(page.IsBuildsTab, Is.True);
+
+        // A matchup opens that champion's Meta tab.
+        page.SelectedTab = (int)ChampionTab.Meta;
+        meta.OpenCounterCommand.Execute(meta.WeakAgainst[0]);
+        UiTestHost.Settle(10);
+        var annie = (ChampionDetailViewModel)Vm.CurrentPage!;
+        Assert.That(annie.Champion.Id, Is.EqualTo("Annie"));
+        Assert.That(annie.IsMetaTab, Is.True);
+        WaitFor(() => !annie.Meta.IsLoading && annie.Meta.ShowContent);
+        Assert.That(annie.Meta.StrongAgainst.Single().Name, Is.EqualTo("Ahri"));
+        Assert.That(annie.Meta.HasRoleChoice, Is.False, "one role: no role picker");
+        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+        UiTestHost.Settle(5);
+    }
 }

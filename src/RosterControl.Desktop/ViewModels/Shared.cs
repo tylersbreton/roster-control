@@ -25,6 +25,8 @@ public enum ChampionTab
     Matchups = 1,
     Notes = 2,
     Abilities = 3,
+    /// <summary>OP.GG win rate over 30 days and lane matchups (1.9).</summary>
+    Meta = 4,
 }
 
 /// <summary>Application services and navigation available to every page.</summary>
@@ -35,6 +37,8 @@ public interface IShell
     SaveCoordinator Saves { get; }
     IGameDataService GameData { get; }
     PreferencesStore Preferences { get; }
+    /// <summary>Nightly OP.GG stats (Meta tab).</summary>
+    IMetaStatsService Meta { get; }
 
     /// <param name="tab">Tab to show; null = the tab used last.</param>
     /// <param name="sequence">The list the champion was opened from, for previous/next navigation.</param>

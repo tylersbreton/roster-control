@@ -1,0 +1,102 @@
+# Nightly OP.GG stats → Cloudflare D1, served to the app by a read-only Cloudflare Worker (cloud/).
+#
+# Runs at midnight New York time (GitHub cron is UTC, so two schedules cover winter and summer time; the one that
+# isn't midnight Eastern skips itself). "Run workflow" on the Actions tab collects now; running again the same day
+# updates that day's rows. A push that changes cloud/ only redeploys the Worker and applies new migrations.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions); see cloud/README.md:
+#   CLOUDFLARE_API_TOKEN   token with Workers Scripts: Edit and D1: Edit on your account
+#   CLOUDFLARE_ACCOUNT_ID  your Cloudflare account ID
+name: Meta stats
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 00:00 EST (winter)
+    - cron: "0 4 * * *"   # 00:00 EDT (summer)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["cloud/**", ".github/workflows/meta-stats.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meta-stats
+  cancel-in-progress: false
+
+env:
+  WRANGLER: npx --yes wrangler@4.160.1
+  DATABASE: roster-control-meta
+
+jobs:
+  stats:
+    if: github.repository == 'tylersbreton/roster-control'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: cloud
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Midnight in New York?
+        id: when
+        working-directory: .
+        run: |
+          collect=true
+          if [ "${{ github.event_name }}" = "push" ]; then collect=false; fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            want="0 5 * * *"; [ "$(TZ=America/New_York date +%z)" = "-0400" ] && want="0 4 * * *"
+            if [ "${{ github.event.schedule }}" != "$want" ]; then echo "Not midnight Eastern for this schedule; skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+          fi
+          echo "collect=$collect" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        if: steps.when.outputs.skip != 'true'
+
+      - uses: actions/setup-node@v5
+        if: steps.when.outputs.skip != 'true'
+        with:
+          node-version: 24
+
+      - name: Tests
+        if: steps.when.outputs.skip != 'true'
+        run: node --test test/cloud.test.mjs
+
+      - name: Check secrets
+        id: secrets
+        if: steps.when.outputs.skip != 'true'
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          message="Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (see cloud/README.md)."
+          # A push before Cloudflare is set up isn't a failure; a scheduled or manual run is.
+          if [ "${{ github.event_name }}" = "push" ]; then echo "::notice::$message"; else echo "::error::$message"; exit 1; fi
+
+      - name: Find or create the D1 database
+        if: steps.secrets.outputs.go == 'true'
+        run: |
+          id=$($WRANGLER d1 list --json | jq -r --arg n "$DATABASE" '.[] | select(.name == $n) | .uuid')
+          if [ -z "$id" ]; then
+            $WRANGLER d1 create "$DATABASE"
+            id=$($WRANGLER d1 list --json | jq -r --arg n "$DATABASE" '.[] | select(.name == $n) | .uuid')
+          fi
+          [ -n "$id" ] || { echo "::error::Couldn't find or create the $DATABASE database."; exit 1; }
+          sed -i "s/^database_id = .*/database_id = \"$id\"/" wrangler.toml
+
+      - name: Apply migrations
+        if: steps.secrets.outputs.go == 'true'
+        run: $WRANGLER d1 migrations apply "$DATABASE" --remote
+
+      - name: Deploy the Worker
+        if: steps.secrets.outputs.go == 'true'
+        run: $WRANGLER deploy
+
+      - name: Collect from OP.GG
+        if: steps.secrets.outputs.go == 'true' && steps.when.outputs.collect == 'true'
+        run: node collect/collect.mjs --out stats.sql
+
+      - name: Write to D1
+        if: steps.secrets.outputs.go == 'true' && steps.when.outputs.collect == 'true'
+        run: $WRANGLER d1 execute "$DATABASE" --remote --file stats.sql --yes

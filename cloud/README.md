@@ -1,0 +1,87 @@
+# Meta stats (OP.GG → Cloudflare D1 → app)
+
+Every night at midnight New York time a GitHub Action collects OP.GG's Emerald+ ranked numbers for every champion and
+role (win rate, games, pick/ban rate, and the champion's win rate against **every lane opponent** OP.GG has data for)
+and writes them to a Cloudflare D1 database.
+A small Cloudflare Worker serves them read-only; the app's **Meta** tab on each champion reads it and keeps every day on
+disk, so each day is downloaded once.
+
+```
+OP.GG MCP server ──(nightly GitHub Action, collect/)──► D1 database ◄──(read-only Worker, src/)── Roster Control
+```
+
+| Path | What it is |
+|---|---|
+| `collect/` | The collector: OP.GG MCP client and parser, SQL upserts keyed by the New York date. Per champion and role it calls `lol_get_champion_analysis` (Emerald+ stats) and `lol_get_lane_matchup_guide` (the full list of opponents; ~45 each) |
+| `migrations/` | D1 schema (applied by the workflow) |
+| `src/worker.js` | Read-only API: `GET /v1/days`, `GET /v1/day/YYYY-MM-DD` |
+| `test/` | `node --test test/cloud.test.mjs` (Node 24): parser, collector, SQL against SQLite, Worker |
+| `../.github/workflows/meta-stats.yml` | Nightly + manual collection, Worker deploy, migrations |
+
+Running the workflow again on the same day **updates** that day's rows (primary key `day + tier + champion + role`);
+it never adds a second copy of a day. The app notices the newer `updatedAt` and downloads that day again.
+
+## One-time setup
+
+You need a free Cloudflare account and two GitHub secrets. Nothing secret goes in the repository or in the app.
+
+1. **Create a Cloudflare account** at <https://dash.cloudflare.com/sign-up>. The free plan covers this: Workers Free
+   (100,000 requests a day) and D1 free (5 GB, 5 million rows read and 100,000 written a day). Each run writes about
+   14,000 rows (258 champion roles and ~13,500 matchups), so a few manual re-runs on the same day still fit. D1 keeps
+   400 days (about 0.5 GB); the app only reads the last 30.
+2. **Pick your workers.dev subdomain.** In the dashboard open **Compute (Workers) → Workers & Pages** once; Cloudflare
+   asks you to choose a subdomain (e.g. `yourname`). The Worker will live at
+   `https://roster-control-meta.yourname.workers.dev`.
+3. **Copy your Account ID.** It's on the Workers & Pages overview (right-hand side) or under the account's name on the
+   dashboard home page (**⋯ → Copy account ID**).
+4. **Create an API token** for the workflow: profile icon → **My Profile → API Tokens → Create Token**.
+   - Use the **Edit Cloudflare Workers** template.
+   - Add one more permission: **Account → D1 → Edit**.
+   - **Account Resources:** *Include → your account*. **Zone Resources:** *All zones from an account → your account*
+     (the template asks for it; the Worker doesn't use a zone).
+   - Optionally set an expiry date (you'll have to replace the secret when it expires).
+   - **Continue to summary → Create Token**, and copy the token. Cloudflare shows it only once.
+5. **Add the two secrets to GitHub:** the repository → **Settings → Secrets and variables → Actions → New repository
+   secret**:
+   - `CLOUDFLARE_API_TOKEN`: the token from step 4
+   - `CLOUDFLARE_ACCOUNT_ID`: the ID from step 3
+6. **Run it:** **Actions → Meta stats → Run workflow**. The first run creates the `roster-control-meta` D1 database,
+   creates the tables, deploys the Worker and collects today's numbers (about a minute). The **Deploy the Worker**
+   step prints the Worker's address.
+7. **Point the app at it:** put that address in `MetaStatsClient.DefaultBaseUrl`
+   (`src/RosterControl.Integrations/MetaStatsClient.cs`). The address is public and read-only, so it's safe to commit.
+   To try another Worker without rebuilding, set the `ROSTERCONTROL_META_URL` environment variable.
+
+From then on it runs every night by itself.
+
+## Keeping the token safe
+
+- **The token lives only in GitHub's encrypted Actions secrets.** GitHub hides it in logs and doesn't give it to
+  workflows started from forks' pull requests. The workflow also only runs in `tylersbreton/roster-control`.
+- **App users never need it.** The app only reads from the Worker, which has no write endpoints and needs no key. There's
+  no connection string to hand out.
+- **Never paste the token** into code, issues, chat or a commit. If it leaks, open **My Profile → API Tokens**, choose
+  **Roll** (or delete it), and update the `CLOUDFLARE_API_TOKEN` secret.
+- **Working on it from your own computer:** run `npx wrangler login`. It signs in through the browser, so no token is
+  stored in the project. For example `npx wrangler d1 execute roster-control-meta --remote --command "SELECT day, COUNT(*) FROM champion_stats GROUP BY day"`.
+  (Put the database's ID in `wrangler.toml` locally if wrangler asks for it; the workflow fills it in on its own and
+  it isn't a secret.)
+- **Another maintainer** should get their own Cloudflare login (Cloudflare → Manage Account → Members) and their own
+  token, not a copy of yours.
+
+## Things to know
+
+- **GitHub cron is in UTC**, so the workflow has two schedules (04:00 and 05:00 UTC) and runs only the one that is
+  midnight in New York that day. GitHub can start scheduled runs 10–60 minutes late.
+- **GitHub pauses schedules** in a public repository after 60 days without any commits. It emails you; re-enable it on
+  the Actions tab.
+- **OP.GG's numbers are for the current patch so far**, so a day's point is OP.GG's running total on that day.
+- **Matchups are every opponent with enough games** (OP.GG's own cut-off, a few hundred games). They come from the lane
+  matchup guide, which has no rank filter but uses OP.GG's default, Emerald+, the same as the stats. When the guide has
+  no list for an off-role, the collector keeps the analysis' 3 strong and 3 weak matchups for it. The app credits OP.GG
+  and links to its page.
+  OP.GG's MCP server is free and keyless; whether republishing its numbers is allowed is up to OP.GG's terms.
+- **Testing locally:** `npx wrangler@4.160.1 d1 migrations apply roster-control-meta --local`, then
+  `node collect/collect.mjs --out stats.sql --limit 10`, then
+  `npx wrangler@4.160.1 d1 execute roster-control-meta --local --file stats.sql`, then
+  `npx wrangler@4.160.1 dev --local`. Then start the app with `ROSTERCONTROL_META_URL=http://127.0.0.1:8787`.

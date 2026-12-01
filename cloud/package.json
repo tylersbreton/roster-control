@@ -1,0 +1,10 @@
+{
+  "name": "roster-control-meta",
+  "private": true,
+  "description": "Nightly OP.GG stats for Roster Control: collector, Cloudflare Worker and D1 migrations.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/cloud.test.mjs",
+    "collect": "node collect/collect.mjs --out stats.sql"
+  }
+}

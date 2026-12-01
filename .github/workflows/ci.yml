@@ -25,3 +25,11 @@ jobs:
 
       - name: Unit tests
         run: dotnet test tests/RosterControl.Tests -c Release --no-build
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Meta stats tests (collector, Worker, D1 schema)
+        working-directory: cloud
+        run: node --test test/cloud.test.mjs
