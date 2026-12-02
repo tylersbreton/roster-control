@@ -1,0 +1,63 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using RosterControl.Data;
+using RosterControl.UI.Controls;
+using RosterControl.UI.Services;
+using RosterControl.UI.ViewModels;
+using RosterControl.UI.Views;
+
+namespace RosterControl.UI;
+
+public sealed class App : Application
+{
+    public static IHost? Host { get; set; }
+
+    /// <summary>Creates the main window on desktop (set by the desktop app). Other platforms show <see cref="MainView"/>.</summary>
+    public static Func<IServiceProvider, MainWindowViewModel, Window>? CreateMainWindow { get; set; }
+
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        AppTheme.Apply(this, ThemeMode.Dark, AppTheme.DefaultAccent); // replaced by the saved choice once preferences load
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        var services = Host?.Services ?? throw new InvalidOperationException("Host not built.");
+        InitializeServices(services);
+
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && CreateMainWindow is { } createWindow)
+        {
+            var vm = services.GetRequiredService<MainWindowViewModel>();
+            desktop.MainWindow = createWindow(services, vm);
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+            desktop.Exit += (_, _) =>
+            {
+                services.GetRequiredService<SaveCoordinator>().FlushBlocking();
+                services.GetRequiredService<PreferencesStore>().FlushAsync(CancellationToken.None).GetAwaiter().GetResult();
+            };
+            _ = vm.InitializeAsync();
+        }
+        else if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
+        {
+            var vm = services.GetRequiredService<MainWindowViewModel>();
+            singleView.MainView = new MainView { DataContext = vm };
+            _ = vm.InitializeAsync();
+        }
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>Shared initialisation (also used by the headless UI tests).</summary>
+    public static void InitializeServices(IServiceProvider services)
+    {
+        var preferences = services.GetRequiredService<PreferencesStore>();
+        preferences.Load();
+        AssetImage.Images = services.GetRequiredService<AssetImageService>();
+        if (Current is { } app)
+            AppTheme.Apply(app, preferences.Get(MainWindowViewModel.ThemeKey, ThemeMode.Dark), preferences.Get(MainWindowViewModel.AccentKey, AppTheme.DefaultAccent));
+    }
+}

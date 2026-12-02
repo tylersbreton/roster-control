@@ -337,8 +337,8 @@ dotnet run --project src/RosterControl.Desktop                 # data goes to sr
 dotnet test tests/RosterControl.Tests                          # rules, parsers, repository, backup (offline)
 dotnet test tests/RosterControl.UITests                        # headless UI + screenshots (needs internet on first run)
 dotnet tool restore; dotnet ef migrations add <Name> --project src/RosterControl.Data --startup-project src/RosterControl.Data
-python tools/generate_lucide_icons.py                          # regenerate Styles/Icons.axaml
-dotnet run --project tools/RosterControl.DevTools -- icon src/RosterControl.Desktop/Assets
+python tools/generate_lucide_icons.py                          # regenerate src/RosterControl.UI/Styles/Icons.axaml
+dotnet run --project tools/RosterControl.DevTools -- icon src/RosterControl.Desktop/Assets src/RosterControl.UI/Assets
 ```
 
 ```text
@@ -346,7 +346,8 @@ src/
   RosterControl.Core/          models, game-data models, rules (rune pages, skill order, item shop, counter picks)
   RosterControl.Integrations/  Data Dragon / Community Dragon / Meraki client, disk cache, image cache, parser
   RosterControl.Data/          EF Core + SQLite (migrations), repository, preferences, backups
-  RosterControl.Desktop/       Avalonia app (exe "RosterControl"): views, view models, drag & drop, styles
+  RosterControl.UI/            shared Avalonia app: App, MainView, pages, view models, drag & drop, styles
+  RosterControl.Desktop/       Windows app (exe "RosterControl"): main window, quick look, global shortcut, Velopack updates
 tests/  RosterControl.Tests · RosterControl.UITests (Avalonia headless)
 tools/  publish.ps1 · update-readme-screenshots.ps1 · update-website-roles.ps1 · generate_lucide_icons.py · RosterControl.DevTools (icon)
 cloud/  nightly OP.GG collector, Cloudflare Worker and D1 schema for the Meta tab (setup: cloud/README.md;

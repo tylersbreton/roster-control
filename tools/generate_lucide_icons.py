@@ -1,4 +1,4 @@
-"""Generates src/RosterControl.Desktop/Styles/Icons.axaml from Lucide SVGs (ISC license).
+"""Generates src/RosterControl.UI/Styles/Icons.axaml from Lucide SVGs (ISC license).
 
 Run: python tools/generate_lucide_icons.py
 Each SVG element (path, circle, rect, line, polyline, polygon, ellipse) is converted to SVG path data
@@ -75,5 +75,5 @@ for name in ICONS:
     data = " ".join(p for p in parts if p)
     out.append(f'  <StreamGeometry x:Key="Icon.{name}">{data}</StreamGeometry>')
 out.append("</ResourceDictionary>")
-open(sys.argv[1] if len(sys.argv) > 1 else "src/RosterControl.Desktop/Styles/Icons.axaml", "w", encoding="utf8").write("\n".join(out) + "\n")
+open(sys.argv[1] if len(sys.argv) > 1 else "src/RosterControl.UI/Styles/Icons.axaml", "w", encoding="utf8").write("\n".join(out) + "\n")
 print("missing:", missing)

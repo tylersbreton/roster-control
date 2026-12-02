@@ -1,6 +1,7 @@
 using Avalonia;
 using Microsoft.Extensions.Hosting;
 using RosterControl.Core.Abstractions;
+using RosterControl.UI;
 using Serilog;
 using Serilog.Events;
 
@@ -29,8 +30,9 @@ internal static class Program
         try
         {
             Log.Information("Roster Control starting; data folder {Root} (portable: {Portable})", paths.Root, paths.IsPortable);
-            host = AppHost.Build(paths);
+            host = AppHost.Build(paths, services => services.AddDesktopPlatform());
             App.Host = host;
+            DesktopPlatform.UseMainWindow();
             host.Start();
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }

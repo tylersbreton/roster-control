@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The app's shared UI: App, styles, controls, view models and pages, hosted in MainView. Platform projects
+    (RosterControl.Desktop today) add a window or app shell and the services in Services/Platform.cs.
+  -->
+  <PropertyGroup>
+    <RootNamespace>RosterControl.UI</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- Shown in the app as "What's new" after an update -->
+    <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="CHANGELOG.md" Link="CHANGELOG.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RosterControl.Core\RosterControl.Core.csproj" />
+    <ProjectReference Include="..\RosterControl.Data\RosterControl.Data.csproj" />
+    <ProjectReference Include="..\RosterControl.Integrations\RosterControl.Integrations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="RosterControl.Desktop" />
+    <InternalsVisibleTo Include="RosterControl.UITests" />
+  </ItemGroup>
+</Project>

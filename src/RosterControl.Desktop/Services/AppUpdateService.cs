@@ -1,34 +1,17 @@
 using System.Reflection;
 using Microsoft.Extensions.Logging;
 using Velopack;
+using RosterControl.UI.Services;
 using Velopack.Sources;
 
 namespace RosterControl.Desktop.Services;
-
-public enum AppUpdateState
-{
-    /// <summary>Running from a development build (not a release): updates are unavailable.</summary>
-    NotSupported,
-    Idle,
-    Checking,
-    Downloading,
-    /// <summary>An update has been downloaded and is applied by restarting.</summary>
-    ReadyToRestart,
-    UpToDate,
-    Failed,
-}
 
 /// <summary>
 /// Self-update from GitHub Releases (Velopack). Updates are checked at startup and every few hours, downloaded in the
 /// background, and applied only when the user chooses "Restart to update" — never in the middle of editing.
 /// </summary>
-public sealed class AppUpdateService
+public sealed class AppUpdateService : IAppUpdater
 {
-    public const string RepositoryUrl = "https://github.com/tylersbreton/roster-control";
-    /// <summary>The project's website (GitHub Pages), shown on share images.</summary>
-    public const string WebsiteUrl = "https://tylersbreton.github.io/roster-control/";
-    public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(4);
-
     private readonly ILogger<AppUpdateService> _logger;
     private readonly UpdateManager? _manager;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -39,7 +22,7 @@ public sealed class AppUpdateService
         _logger = logger;
         try
         {
-            var manager = new UpdateManager(new GithubSource(RepositoryUrl, accessToken: null, prerelease: false));
+            var manager = new UpdateManager(new GithubSource(AppLinks.RepositoryUrl, accessToken: null, prerelease: false));
             if (manager.IsInstalled) _manager = manager;
         }
         catch (Exception ex)

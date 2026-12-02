@@ -1,27 +1,30 @@
 using SkiaSharp;
 
 // Development tools for Roster Control.
-//   dotnet run --project tools/RosterControl.DevTools -- icon <output-folder>
-// Renders the application icon (hextech-style hexagon with three roster columns) to PNG and a multi-size ICO.
+//   dotnet run --project tools/RosterControl.DevTools -- icon <ico-folder> [png-folder]
+// Renders the application icon (hextech-style hexagon with three roster columns) to a multi-size ICO and a 256 px
+// PNG (in png-folder when given, else next to the ICO).
 
 if (args.Length < 2 || args[0] != "icon")
 {
-    Console.WriteLine("usage: icon <output-folder>");
+    Console.WriteLine("usage: icon <ico-folder> [png-folder]");
     return 1;
 }
 
 var outDir = Path.GetFullPath(args[1]);
+var pngDir = args.Length > 2 ? Path.GetFullPath(args[2]) : outDir;
 Directory.CreateDirectory(outDir);
+Directory.CreateDirectory(pngDir);
 int[] sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
 var pngs = new List<(int Size, byte[] Data)>();
 foreach (var size in sizes)
 {
     var data = Render(size);
     pngs.Add((size, data));
-    if (size == 256) File.WriteAllBytes(Path.Combine(outDir, "roster-256.png"), data);
+    if (size == 256) File.WriteAllBytes(Path.Combine(pngDir, "roster-256.png"), data);
 }
 File.WriteAllBytes(Path.Combine(outDir, "roster.ico"), BuildIco(pngs));
-Console.WriteLine($"Icon written to {outDir}");
+Console.WriteLine(pngDir == outDir ? $"Icon written to {outDir}" : $"Icon written to {outDir} and {pngDir}");
 return 0;
 
 static byte[] Render(int size)

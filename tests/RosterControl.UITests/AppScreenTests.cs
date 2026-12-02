@@ -11,10 +11,11 @@ using RosterControl.Core.GameData;
 using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
 using RosterControl.Data;
-using RosterControl.Desktop.Controls;
-using RosterControl.Desktop.Services;
-using RosterControl.Desktop.ViewModels;
 using RosterControl.Desktop.Views;
+using RosterControl.UI.Controls;
+using RosterControl.UI.Services;
+using RosterControl.UI.ViewModels;
+using RosterControl.UI.Views;
 
 // The screens are captured in a deliberate order on one shared session; [Order] is deprecated in NUnit 5 but still works.
 #pragma warning disable CS0618
@@ -46,7 +47,7 @@ public class AppScreenTests
         if (!_initialized)
         {
             _initialized = true;
-            RosterControl.Desktop.App.InitializeServices(UiTestHost.Services);
+            RosterControl.UI.App.InitializeServices(UiTestHost.Services);
             UiTestHost.Run(() => Vm.InitializeAsync());
             Assert.That(Vm.LoadError, Is.Null, Vm.LoadError);
         }
@@ -358,11 +359,11 @@ public class AppScreenTests
         window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
         UiTestHost.Settle(3);
         Assert.That(window.WindowState, Is.EqualTo(WindowState.FullScreen));
-        Assert.That(window.FindControl<Button>("ExitFullScreenButton")!.IsVisible, Is.True, "a visible way out of full screen");
+        Assert.That(window.AppView.FindControl<Button>("ExitFullScreenButton")!.IsVisible, Is.True, "a visible way out of full screen");
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         UiTestHost.Settle(3);
         Assert.That(window.WindowState, Is.EqualTo(WindowState.Maximized), "restores the previous state");
-        Assert.That(window.FindControl<Button>("ExitFullScreenButton")!.IsVisible, Is.False);
+        Assert.That(window.AppView.FindControl<Button>("ExitFullScreenButton")!.IsVisible, Is.False);
         window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
         window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
         UiTestHost.Settle(3);
@@ -388,7 +389,7 @@ public class AppScreenTests
     [AvaloniaTest, Order(14)]
     public void Item_tooltip_shows_build_path()
     {
-        RosterControl.Desktop.App.InitializeServices(UiTestHost.Services);
+        RosterControl.UI.App.InitializeServices(UiTestHost.Services);
         Window();
         var ie = Game.ShopItems.First(i => i.Name == "Infinity Edge");
         var images = UiTestHost.Services.GetRequiredService<AssetImageService>();
@@ -814,7 +815,7 @@ public class AppScreenTests
         Vm.ShowWhatsNew();
         UiTestHost.Settle(5);
         Assert.That(Vm.WhatsNew, Is.Not.Null);
-        Assert.That(Vm.WhatsNew!.Entries.First().Version, Is.EqualTo(typeof(RosterControl.Desktop.App).Assembly.GetName().Version!.ToString(3)), "the newest changelog section is this version");
+        Assert.That(Vm.WhatsNew!.Entries.First().Version, Is.EqualTo(typeof(RosterControl.UI.App).Assembly.GetName().Version!.ToString(3)), "the newest changelog section is this version");
         Capture("16-whats-new");
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         UiTestHost.Settle(3);
@@ -831,9 +832,9 @@ public class AppScreenTests
 
         Vm.ReduceMotion = true;
         UiTestHost.Settle(2);
-        Assert.That(window.Classes, Does.Contain("reducedmotion"));
+        Assert.That(window.AppView.Classes, Does.Contain("reducedmotion"));
         Vm.ReduceMotion = false;
-        Assert.That(window.Classes, Does.Not.Contain("reducedmotion"));
+        Assert.That(window.AppView.Classes, Does.Not.Contain("reducedmotion"));
     }
 
     // ── Hover preview, patch review, edge scrolling ───────────────────────────────────────────────
@@ -1068,13 +1069,13 @@ public class AppScreenTests
         Vm.ResetHotkeyCommand.Execute(null);
         Assert.That(Vm.QuickLookHotkey, Is.EqualTo("Ctrl+Shift+Space"));
 
-        Assert.That(GlobalHotkey.TryParse("Ctrl+Shift+Space", out var gesture), Is.True);
-        Assert.That(GlobalHotkey.Format(gesture), Is.EqualTo("Ctrl+Shift+Space"));
-        Assert.That(GlobalHotkey.TryParse("Q", out _), Is.False);
-        Assert.That(GlobalHotkey.TryParse("nonsense+", out _), Is.False);
-        Assert.That(GlobalHotkey.VirtualKey(Key.A), Is.EqualTo(0x41u));
-        Assert.That(GlobalHotkey.VirtualKey(Key.F1), Is.EqualTo(0x70u));
-        Assert.That(GlobalHotkey.VirtualKey(Key.D5), Is.EqualTo(0x35u));
+        Assert.That(HotkeyText.TryParse("Ctrl+Shift+Space", out var gesture), Is.True);
+        Assert.That(HotkeyText.Format(gesture), Is.EqualTo("Ctrl+Shift+Space"));
+        Assert.That(HotkeyText.TryParse("Q", out _), Is.False);
+        Assert.That(HotkeyText.TryParse("nonsense+", out _), Is.False);
+        Assert.That(HotkeyText.VirtualKey(Key.A), Is.EqualTo(0x41u));
+        Assert.That(HotkeyText.VirtualKey(Key.F1), Is.EqualTo(0x70u));
+        Assert.That(HotkeyText.VirtualKey(Key.D5), Is.EqualTo(0x35u));
 
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
         Capture("36-settings-quick-look");

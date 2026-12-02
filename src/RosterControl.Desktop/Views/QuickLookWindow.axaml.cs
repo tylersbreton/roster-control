@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using RosterControl.Data;
-using RosterControl.Desktop.ViewModels;
+using RosterControl.UI.ViewModels;
 
 namespace RosterControl.Desktop.Views;
 

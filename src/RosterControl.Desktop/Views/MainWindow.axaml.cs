@@ -6,11 +6,17 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using RosterControl.Data;
 using RosterControl.Desktop.Services;
-using RosterControl.Desktop.ViewModels;
+using RosterControl.UI.Services;
+using RosterControl.UI.ViewModels;
+using RosterControl.UI.Views;
 
 namespace RosterControl.Desktop.Views;
 
-public partial class MainWindow : Window
+/// <summary>
+/// The desktop window around the shared <see cref="MainView"/>: caption buttons and title bar dragging, full screen,
+/// remembered placement, the quick look window and its global shortcut.
+/// </summary>
+public partial class MainWindow : Window, IMainViewHost
 {
     private const string PlacementKey = "ui.window";
     private const double CaptionFallbackWidth = 196; // four 46 px caption buttons + a little breathing room
@@ -23,59 +29,13 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        ExitFullScreenButton.Click += (_, _) => SetFullScreen(false);
+        View.CaptionReserve = CaptionFallbackWidth; // measured once the caption buttons are laid out
+        View.ExitFullScreenRequested += (_, _) => SetFullScreen(false);
         LayoutUpdated += (_, _) => UpdateCaptionArea();
-        // Tunnel: global shortcuts are seen before text boxes or lists consume the keys.
-        AddHandler(KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
     }
 
-    private void OnShortcutKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm) return;
-        if (vm.IsRecordingHotkey)
-        {
-            vm.RecordHotkeyKey(e.Key, e.KeyModifiers); // Settings → quick look shortcut: the next key combination
-            e.Handled = true;
-            return;
-        }
-        if (vm.Palette.IsOpen)
-        {
-            OnPaletteKeyDown(sender, e);
-            return;
-        }
-        if (e.Key is Key.F11 or Key.Escape) return; // handled in OnKeyDown (full screen, dialogs)
-        var typing = FocusManager?.GetFocusedElement() is TextBox;
-        if (vm.HandleShortcut(e.Key, e.KeyModifiers, typing)) e.Handled = true;
-    }
-
-    private void OnPaletteKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm) return;
-        switch (e.Key)
-        {
-            case Key.Down:
-                vm.Palette.MoveSelection(1);
-                e.Handled = true;
-                break;
-            case Key.Up:
-                vm.Palette.MoveSelection(-1);
-                e.Handled = true;
-                break;
-            case Key.Enter:
-                vm.Palette.ExecuteCommand.Execute(null);
-                e.Handled = true;
-                break;
-            case Key.Escape:
-                vm.Palette.Close();
-                e.Handled = true;
-                break;
-        }
-    }
-
-    private void OnPaletteBackdropPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (DataContext is MainWindowViewModel vm) vm.Palette.Close();
-    }
+    /// <summary>The shared app inside this window.</summary>
+    public MainView AppView => View;
 
     public MainWindow(PreferencesStore preferences) : this()
     {
@@ -84,7 +44,7 @@ public partial class MainWindow : Window
         // Remember the last normal (not maximised / full screen) bounds, so closing while maximised keeps them.
         PositionChanged += (_, _) => TrackNormalBounds();
         SizeChanged += (_, _) => TrackNormalBounds();
-        TitleBar.PointerPressed += (_, e) =>
+        View.TitleBarPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.Source is Button) return;
             if (WindowState == WindowState.FullScreen) return;
@@ -97,15 +57,8 @@ public partial class MainWindow : Window
     {
         base.OnDataContextChanged(e);
         if (DataContext is not MainWindowViewModel vm) return;
-        vm.AttachTopLevel(() => this);
-        vm.PagesReset += (_, _) => Pages.Clear();
         _quickLookVm = vm;
         vm.QuickLookRequested += OnQuickLookRequested;
-        vm.Palette.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(CommandPaletteViewModel.IsOpen) && vm.Palette.IsOpen)
-                Dispatcher.UIThread.Post(() => PaletteBox.Focus(), DispatcherPriority.Input);
-        };
         vm.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(MainWindowViewModel.UiScale)) UpdateCaptionArea();
@@ -118,7 +71,7 @@ public partial class MainWindow : Window
         if (change.Property == WindowStateProperty)
         {
             // Full screen can also be entered from the window's own caption button: always offer a visible way out.
-            ExitFullScreenButton.IsVisible = WindowState == WindowState.FullScreen;
+            View.ShowExitFullScreen = WindowState == WindowState.FullScreen;
             UpdateCaptionArea();
         }
     }
@@ -164,7 +117,7 @@ public partial class MainWindow : Window
                 _hotkey.Unregister();
                 return true;
             }
-            return GlobalHotkey.TryParse(text, out var gesture) && _hotkey.Register(gesture);
+            return HotkeyText.TryParse(text, out var gesture) && _hotkey.Register(gesture);
         });
     }
 
@@ -199,7 +152,6 @@ public partial class MainWindow : Window
     /// </summary>
     private void UpdateCaptionArea()
     {
-        if (TitleGrid.ColumnDefinitions.Count < 6) return;
         double reserved;
         if (WindowState == WindowState.FullScreen)
         {
@@ -224,54 +176,26 @@ public partial class MainWindow : Window
                 Serilog.Log.Information("Caption buttons start at {Left:0} (window {Width:0}); reserving {Reserved:0}px", left, Bounds.Width, reserved);
             }
         }
-        var column = TitleGrid.ColumnDefinitions[5];
-        if (Math.Abs(column.Width.Value - reserved) > 0.5) column.Width = new GridLength(reserved);
+        View.CaptionReserve = reserved;
     }
 
-    // ── Keyboard & mouse ───────────────────────────────────────────────────────────────────────────
+    // ── Keys (called by MainView, after dialogs and the page had their turn) ─────────────────────
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    public bool IsFullScreen => WindowState == WindowState.FullScreen;
+
+    public bool HandleWindowKey(Key key, KeyModifiers modifiers)
     {
-        base.OnKeyDown(e);
-        if (e.Handled) return;
-        var vm = DataContext as MainWindowViewModel;
-        if (vm?.Dialog is { } dialog && e.Key == Key.Escape)
+        if (key == Key.F11)
         {
-            dialog.CancelCommand.Execute(null);
-            e.Handled = true;
+            SetFullScreen(!IsFullScreen);
+            return true;
         }
-        else if (vm?.WhatsNew is { } whatsNew && e.Key == Key.Escape)
-        {
-            whatsNew.CloseCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape && WindowState != WindowState.FullScreen && vm?.CurrentPage is IKeyboardPage page
-                 && page.HandleKey(Key.Escape, e.KeyModifiers, FocusManager?.GetFocusedElement() is TextBox))
-        {
-            e.Handled = true; // e.g. clears the roster selection
-        }
-        else if (e.Key == Key.F11)
-        {
-            SetFullScreen(WindowState != WindowState.FullScreen);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape && WindowState == WindowState.FullScreen)
+        if (key == Key.Escape && IsFullScreen)
         {
             SetFullScreen(false);
-            e.Handled = true;
+            return true;
         }
-        else if (vm is not null && ((e.Key == Key.Back && e.KeyModifiers == KeyModifiers.Alt) || e.Key == Key.BrowserBack))
-        {
-            vm.GoBackCommand.Execute(null);
-            e.Handled = true;
-        }
-    }
-
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        base.OnPointerPressed(e);
-        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.XButton1Pressed && DataContext is MainWindowViewModel vm)
-            vm.GoBackCommand.Execute(null);
+        return false;
     }
 
     // ── Placement ──────────────────────────────────────────────────────────────────────────────────

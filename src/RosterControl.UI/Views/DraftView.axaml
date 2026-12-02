@@ -1,0 +1,372 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
+             x:Class="RosterControl.UI.Views.DraftView"
+             x:DataType="vm:DraftViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.slot">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceDeep}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.slot:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}" />
+    </Style>
+    <Style Selector="Border.slot.current">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Gold}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.slot.you">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <!-- A suggested pick -->
+    <DataTemplate DataType="vm:DraftOptionViewModel">
+      <Border Classes="rostercard" Padding="10,8" Margin="0,0,0,6" ToolTip.Tip="Click to lock it in as your pick"
+              c:Dnd.ClickCommand="{Binding $parent[v:DraftView].((vm:DraftViewModel)DataContext).LockInCommand}">
+        <Grid ColumnDefinitions="Auto,180,*,Auto,Auto">
+          <c:AssetImage Source="{Binding IconUrl}" Width="46" Height="46" CornerRadius="6" Zoom="1.1" Ring="{Binding PriorityBrush}" RingThickness="1.5" />
+          <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="3">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" />
+              <Border CornerRadius="4" Background="{DynamicResource Brush.Gold}" Padding="5,1" IsVisible="{Binding IsLockedIn}" VerticalAlignment="Center">
+                <TextBlock Text="YOUR PICK" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource Brush.SurfaceDeep}" />
+              </Border>
+            </StackPanel>
+            <TextBlock Text="{Binding PriorityLabel}" FontSize="9.5" FontWeight="Bold" LetterSpacing="0.8" Foreground="{Binding PriorityBrush}" />
+            <c:StarRating Value="{Binding Proficiency, Mode=OneWay}" IsReadOnly="True" StarSize="10" HorizontalAlignment="Left" IsVisible="{Binding InPool}" />
+            <TextBlock Text="{Binding DeltaText}" Classes="caption" Foreground="{DynamicResource Brush.Good}" IsVisible="{Binding HasDelta}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="5">
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasRisk}">
+              <TextBlock Text="{Binding RiskText}" FontSize="12" Foreground="{Binding RiskBrush}" VerticalAlignment="Center" />
+              <ItemsControl ItemsSource="{Binding Threats}" IsVisible="{Binding HasThreats}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DraftThreatViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="{Binding Tooltip}">
+                      <c:AssetImage Source="{Binding IconUrl}" Width="18" Height="18" CornerRadius="9" Zoom="1.1" />
+                      <TextBlock Text="{Binding Text}" FontSize="11.5" Classes="secondary num" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Reasons}" IsVisible="{Binding HasReasons}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReasonViewModel">
+                  <Border CornerRadius="999" Background="{Binding AccentSoft}" BorderBrush="{Binding Accent}" BorderThickness="1" Padding="3,3,10,3" Margin="0,1,6,1" ToolTip.Tip="{Binding Tooltip}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:AssetImage Source="{Binding EnemyIconUrl}" Width="18" Height="18" CornerRadius="9" Zoom="1.1" />
+                      <TextBlock Text="{Binding Text}" FontSize="11.5" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextPrimary}" />
+                      <c:LucideIcon Kind="notebook-pen" Width="11" Height="11" IsVisible="{Binding HasNote}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding HasDamage}">
+              <c:LucideIcon Kind="zap" Width="12" Height="12" Foreground="{DynamicResource Brush.Teal}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding DamageText}" FontSize="11.5" Foreground="{DynamicResource Brush.Teal}" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="86" ToolTip.Tip="{Binding WinRateTip}">
+            <TextBlock Text="{Binding WinRateText}" FontWeight="Bold" FontSize="16" Foreground="{Binding WinRateBrush}" HorizontalAlignment="Right" Classes="num" />
+            <TextBlock Text="{Binding WinRateLabel}" Classes="caption" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="120" />
+          </StackPanel>
+          <Button Grid.Column="4" Classes="ghost icon" Width="28" Height="28" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip.Tip="Open the champion's builds"
+                  Command="{Binding $parent[v:DraftView].((vm:DraftViewModel)DataContext).OpenOptionCommand}" CommandParameter="{Binding}">
+            <c:LucideIcon Kind="external-link" Width="14" Height="14" />
+          </Button>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+  </UserControl.DataTemplates>
+
+  <UserControl.Resources>
+    <!-- A ban slot -->
+    <DataTemplate x:Key="BanSlot" DataType="vm:DraftSlotViewModel">
+      <Border Classes="slot" Classes.current="{Binding IsCurrent}" Width="34" Height="34" Padding="0" ToolTip.Tip="{Binding Tooltip}"
+              c:Dnd.Item="{Binding}" c:Dnd.ClickCommand="{Binding SelectCommand}">
+        <Panel>
+          <c:LucideIcon Kind="circle-x" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" IsVisible="{Binding !HasChampion}" />
+          <c:AssetImage Source="{Binding IconUrl}" CornerRadius="7" Zoom="1.1" Opacity="0.55" IsVisible="{Binding HasChampion}" />
+          <Path Data="M4 30 L30 4" Stroke="{DynamicResource Brush.Bad}" StrokeThickness="1.5" IsVisible="{Binding HasChampion}" />
+          <Button Classes="icon" Width="16" Height="16" CornerRadius="8" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-5,0"
+                  IsVisible="{Binding HasChampion}" Command="{Binding ClearCommand}" ToolTip.Tip="Remove" Background="{DynamicResource Brush.SurfaceElevated}">
+            <c:LucideIcon Kind="x" Width="9" Height="9" />
+          </Button>
+        </Panel>
+      </Border>
+    </DataTemplate>
+    <!-- A pick slot -->
+    <DataTemplate x:Key="PickSlot" DataType="vm:DraftSlotViewModel">
+      <Border Classes="slot" Classes.current="{Binding IsCurrent}" Classes.you="{Binding IsYou}" Height="44" Padding="6,3" Margin="0,0,0,4" ToolTip.Tip="{Binding Tooltip}"
+              c:Dnd.Item="{Binding}" c:Dnd.ClickCommand="{Binding SelectCommand}">
+        <Grid ColumnDefinitions="26,Auto,*,Auto,Auto">
+          <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="Bold" Foreground="{Binding Accent}" VerticalAlignment="Center" Classes="num" />
+          <Panel Grid.Column="1" Width="34" Height="34">
+            <Border CornerRadius="6" Background="{DynamicResource Brush.SurfaceSunken}" IsVisible="{Binding !HasChampion}" />
+            <c:AssetImage Source="{Binding IconUrl}" CornerRadius="6" Zoom="1.1" Ring="{Binding Accent}" RingThickness="1.5" IsVisible="{Binding HasChampion}" />
+          </Panel>
+          <StackPanel Grid.Column="2" Margin="10,0,6,0" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsYou}">
+              <c:AssetImage Source="{Binding YourRoleIconUrl}" Width="12" Height="12" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasYourRole}" />
+              <TextBlock Text="YOU" FontSize="9.5" FontWeight="Bold" LetterSpacing="0.8" Foreground="{DynamicResource Brush.Gold}" />
+            </StackPanel>
+          </StackPanel>
+          <Button Grid.Column="3" Classes="ghost icon" Width="28" Height="28" IsVisible="{Binding ShowRole}" ToolTip.Tip="{Binding RoleText}" Name="EnemyRole">
+            <Panel>
+              <c:AssetImage Source="{Binding RoleIconUrl}" Width="16" Height="16" CornerRadius="0" ShowPlaceholder="False" />
+              <c:LucideIcon Kind="circle-help" Width="14" Height="14" IsVisible="{Binding RoleIconUrl, Converter={x:Static ObjectConverters.IsNull}}" />
+            </Panel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="PLAYS" Classes="overline muted" />
+                  <ItemsControl ItemsSource="{Binding RoleChoices}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DraftRoleChoice">
+                        <Button Classes="ghost icon" Width="32" Height="32" ToolTip.Tip="{Binding Name}"
+                                Command="{Binding $parent[ItemsControl].((vm:DraftSlotViewModel)DataContext).SetRoleCommand}" CommandParameter="{Binding Role}">
+                          <c:AssetImage Source="{Binding IconUrl}" Width="18" Height="18" CornerRadius="0" ShowPlaceholder="False" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="The same role again goes back to guessing." Classes="caption" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Button Grid.Column="4" Classes="icon" Width="20" Height="20" CornerRadius="10" Padding="0" Margin="4,0,0,0" VerticalAlignment="Center"
+                  IsVisible="{Binding HasChampion}" Command="{Binding ClearCommand}" ToolTip.Tip="Remove" Background="{DynamicResource Brush.SurfaceElevated}">
+            <c:LucideIcon Kind="x" Width="11" Height="11" />
+          </Button>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid ColumnDefinitions="*,14,340">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+      <Grid ColumnDefinitions="*,Auto" Margin="2,2,0,12">
+        <StackPanel Spacing="3">
+          <TextBlock Text="DRAFT" Classes="heading" />
+          <TextBlock Text="Enter the bans and picks as they happen. Your champions for your role are ranked at every step: blind against everyone who could still be your lane opponent, then into the one who's picked." Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="small" Command="{Binding NewDraftCommand}" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip.Tip="Clear every ban and pick">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="rotate-ccw" Width="13" Height="13" />
+            <TextBlock Text="New draft" FontSize="12" />
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <!-- Your seat -->
+      <Border Grid.Row="1" Classes="card" Padding="16,8" Margin="0,0,0,10">
+        <WrapPanel ItemSpacing="18" LineSpacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="SIDE" Classes="overline muted" VerticalAlignment="Center" />
+            <RadioButton Classes="segment" GroupName="draftSide" Content="Blue" IsChecked="{Binding IsBlue}" Name="SideBlue" />
+            <RadioButton Classes="segment" GroupName="draftSide" Content="Red" IsChecked="{Binding IsRed}" Name="SideRed" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="Your place in your team's pick order (1 picks first)">
+            <TextBlock Text="YOUR PICK" Classes="overline muted" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding Seats}" SelectedItem="{Binding SeatNumber}" MinWidth="64" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasGroups}" ToolTip.Tip="Your role, and the roster group your picks come from">
+            <TextBlock Text="PLAYING" Classes="overline muted" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}" MinWidth="170">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ScopeOption">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:AssetImage Source="{Binding RoleIconUrl}" Width="14" Height="14" CornerRadius="0" ShowPlaceholder="False" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Label}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+        </WrapPanel>
+      </Border>
+
+      <!-- The board -->
+      <Border Grid.Row="2" Classes="card dropzone" c:Dnd.Target="{Binding}" Padding="16,10" Margin="0,0,0,10">
+        <Grid RowDefinitions="Auto,Auto">
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+            <Border CornerRadius="999" Padding="10,3" Background="{DynamicResource Brush.Gold}" IsVisible="{Binding IsYourTurn}" Margin="0,0,8,0" VerticalAlignment="Center">
+              <TextBlock Text="YOUR TURN" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="{DynamicResource Brush.SurfaceDeep}" />
+            </Border>
+            <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="secondary" VerticalAlignment="Center" Name="DraftStatus" />
+            <Button Grid.Column="2" Classes="ghost small" Command="{Binding SkipBansCommand}" IsVisible="{Binding CanSkipBans}" ToolTip.Tip="Leave the rest of the bans empty and enter the picks">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="Skip to picks" FontSize="12" Classes="secondary" />
+                <c:LucideIcon Kind="chevron-right" Width="13" Height="13" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <Grid Grid.Row="1" ColumnDefinitions="*,20,*">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="BLUE SIDE" Classes="overline" Foreground="#4A9DF0" VerticalAlignment="Center" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding BlueBans}" ItemTemplate="{StaticResource BanSlot}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding BluePicks}" ItemTemplate="{StaticResource PickSlot}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="RED SIDE" Classes="overline" Foreground="{DynamicResource Brush.Bad}" VerticalAlignment="Center" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding RedBans}" ItemTemplate="{StaticResource BanSlot}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding RedPicks}" ItemTemplate="{StaticResource PickSlot}" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- Suggestions -->
+      <Panel Grid.Row="3">
+        <ScrollViewer IsVisible="{Binding HasGroups}">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="2,0,0,0">
+              <c:LucideIcon Kind="crosshair" Width="12" Height="12" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding LaneText}" Classes="caption" TextWrapping="Wrap" Name="DraftLane" />
+            </StackPanel>
+            <WrapPanel ItemSpacing="16" Margin="2,0,0,0">
+              <TextBlock Text="{Binding YourPickText}" Classes="caption" Foreground="{DynamicResource Brush.Gold}" IsVisible="{Binding HasYourPick}" />
+              <TextBlock Text="{Binding AllyMixText}" Classes="caption" />
+              <TextBlock Text="{Binding EnemyMixText}" Classes="caption" />
+            </WrapPanel>
+            <Border CornerRadius="8" Padding="10,7" Background="#22E5C35C" BorderBrush="#66E5C35C" BorderThickness="1" IsVisible="{Binding HasMixWarning}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:LucideIcon Kind="triangle-alert" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding MixWarning}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Name="DraftMixWarning" />
+              </StackPanel>
+            </Border>
+
+            <!-- Bans for your pool, during the ban phase -->
+            <StackPanel Spacing="6" IsVisible="{Binding ShowBans}">
+              <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,4,0,0">
+                <c:LucideIcon Kind="circle-x" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" />
+                <TextBlock Text="BAN SUGGESTIONS FOR YOUR POOL" Classes="overline" Foreground="{DynamicResource Brush.Warning}" />
+                <TextBlock Text="click one to ban it" Classes="caption" VerticalAlignment="Center" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Bans}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:BanSuggestionViewModel">
+                    <Border Classes="rostercard" Padding="6,6,12,6" Margin="0,0,8,8" Width="226"
+                            c:Dnd.ClickCommand="{Binding $parent[v:DraftView].((vm:DraftViewModel)DataContext).OpenBanCommand}">
+                      <ToolTip.Tip>
+                        <StackPanel Spacing="6" MaxWidth="360">
+                          <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="{DynamicResource Brush.GoldLight}" />
+                          <TextBlock Text="{Binding CountText}" Classes="caption" />
+                          <ItemsControl ItemsSource="{Binding Threats}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:BanThreatViewModel">
+                                <TextBlock Text="{Binding Line}" TextWrapping="Wrap" MaxWidth="330" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,2" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Text="{Binding AnswersText}" Classes="caption" FontStyle="Italic" />
+                        </StackPanel>
+                      </ToolTip.Tip>
+                      <Grid ColumnDefinitions="Auto,*">
+                        <c:AssetImage Source="{Binding IconUrl}" Width="40" Height="40" CornerRadius="6" Zoom="1.1" Ring="{DynamicResource Brush.Warning}" RingThickness="1.5" />
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="4">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding CountText}" Classes="caption" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="6" IsVisible="{Binding HasOptions}">
+              <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,4,0,2">
+                <c:AssetImage Source="{Binding RoleIconUrl}" Width="14" Height="14" CornerRadius="0" ShowPlaceholder="False" VerticalAlignment="Center" />
+                <TextBlock Text="YOUR BEST PICKS" Classes="overline" Foreground="{DynamicResource Brush.Good}" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Options}" Name="DraftOptions" />
+            </StackPanel>
+            <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasOptions}" Margin="2,4,0,0"
+                       Text="No champions to suggest: this group is empty, or all of its champions are banned or picked." />
+
+            <StackPanel Spacing="6" IsVisible="{Binding HasOutside}">
+              <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,8,0,2">
+                <c:LucideIcon Kind="chart-line" Width="14" Height="14" Foreground="{DynamicResource Brush.TextSecondary}" />
+                <TextBlock Text="BETTER HERE, OUTSIDE YOUR POOL" Classes="overline muted" />
+                <TextBlock Text="OP.GG Emerald+" Classes="caption" VerticalAlignment="Center" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Outside}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <Border Classes="card" IsVisible="{Binding !HasGroups}" VerticalAlignment="Top" Padding="24,28">
+          <StackPanel Spacing="10" HorizontalAlignment="Center" MaxWidth="460">
+            <c:LucideIcon Kind="list-ordered" Width="36" Height="36" Foreground="{DynamicResource Brush.GoldDark}" HorizontalAlignment="Center" />
+            <TextBlock Text="WHICH ROLE DO YOU PLAY?" Classes="heading" HorizontalAlignment="Center" />
+            <TextBlock Text="The draft suggests picks from a roster group with a role (Top, Jungle, Middle, Bottom or Support). Give one of your groups a role on the Rosters page." Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" />
+            <Button Classes="small" HorizontalAlignment="Center" Command="{Binding GoToRostersCommand}">
+              <TextBlock Text="Open Rosters" FontSize="12" />
+            </Button>
+          </StackPanel>
+        </Border>
+      </Panel>
+    </Grid>
+
+    <!-- Champion picker -->
+    <Border Grid.Column="2" Classes="card" Padding="0">
+      <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <StackPanel Margin="14,12,14,8" Spacing="2">
+          <TextBlock Text="BAN OR PICK" Classes="overline" />
+          <TextBlock Text="Click to fill the highlighted slot, or drag onto any slot" Classes="caption" />
+        </StackPanel>
+        <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" PlaceholderText="Search… (Enter adds)" Text="{Binding Picker.Search}" c:InputHelpers.EnterCommand="{Binding AddFirstCommand}" />
+        <v:RoleFilterBar Grid.Row="2" DataContext="{Binding Picker}" Margin="12,0,12,8" />
+        <ScrollViewer Grid.Row="3">
+          <ItemsControl Margin="8,0,6,8" ItemsSource="{Binding Picker.Tiles}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ChampionTileViewModel">
+                <Border Classes="tile" Width="62" Padding="4,5" Margin="1" ToolTip.Tip="{Binding Name}"
+                        Opacity="{Binding IsSelected, Converter={x:Static c:Converters.UsedOpacity}}"
+                        c:Dnd.Payload="{Binding DragData}"
+                        c:Dnd.ClickCommand="{Binding $parent[v:DraftView].((vm:DraftViewModel)DataContext).AddChampionCommand}">
+                  <StackPanel Spacing="3">
+                    <c:AssetImage Source="{Binding IconUrl}" Width="46" Height="46" CornerRadius="6" Zoom="1.08" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" FontSize="10.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Classes="secondary" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <StackPanel Grid.Row="3" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,24,12,0" IsVisible="{Binding Picker.IsEmpty}">
+          <TextBlock Text="No champions match." Classes="secondary" HorizontalAlignment="Center" />
+          <Button Classes="small" HorizontalAlignment="Center" Command="{Binding Picker.ClearFiltersCommand}">
+            <TextBlock Text="Clear filters" FontSize="12" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
