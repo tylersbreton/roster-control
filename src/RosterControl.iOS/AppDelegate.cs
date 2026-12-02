@@ -1,0 +1,68 @@
+using Avalonia;
+using Avalonia.iOS;
+using Foundation;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using RosterControl.Core.Abstractions;
+using RosterControl.UI;
+using RosterControl.UI.Services;
+using Serilog;
+using Serilog.Events;
+using UIKit;
+
+namespace RosterControl.iOS;
+
+/// <summary>
+/// Starts the shared app: builds the services (database, game data, preferences) before Avalonia creates
+/// <see cref="App"/>, which then shows <see cref="UI.Views.MainView"/> full screen.
+/// </summary>
+[Register("AppDelegate")]
+#pragma warning disable CA1711 // the name UIKit expects
+public partial class AppDelegate : AvaloniaAppDelegate<App>
+#pragma warning restore CA1711
+{
+    private static IHost? _host;
+
+    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
+    {
+        StartServices();
+        return base.CustomizeAppBuilder(builder).WithInterFont();
+    }
+
+    private static void StartServices()
+    {
+        if (_host is not null) return;
+        // Library/Application Support: private to the app, kept by iCloud and device backups, not shown in Files.
+        var support = NSFileManager.DefaultManager.GetUrls(NSSearchPathDirectory.ApplicationSupportDirectory, NSSearchPathDomain.User)[0].Path!;
+        var paths = new AppPaths(Path.Combine(support, AppPaths.ApplicationFolderName));
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .MinimumLevel.Override("System.Net.Http", LogEventLevel.Warning)
+            .Enrich.FromLogContext()
+            .WriteTo.File(Path.Combine(paths.LogDirectory, "roster-.log"), rollingInterval: RollingInterval.Day, retainedFileCountLimit: 10,
+                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
+            .CreateLogger();
+        Log.Information("Roster Control (iOS) starting; data folder {Root}", paths.Root);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
+        TaskScheduler.UnobservedTaskException += (_, e) => Log.Error(e.Exception, "Unobserved task exception");
+
+        _host = AppHost.Build(paths, services => services.AddSingleton<ISystemLauncher, IosLauncher>());
+        App.Host = _host;
+        _host.Start();
+    }
+}
+
+/// <summary>Opens links in Safari. Files and folders aren't opened directly on iOS (the share sheet comes later).</summary>
+public sealed class IosLauncher : ISystemLauncher
+{
+    public void OpenUrl(string url)
+    {
+        if (NSUrl.FromString(url) is { } nsUrl)
+            UIApplication.SharedApplication.OpenUrl(nsUrl, new UIApplicationOpenUrlOptions(), null);
+    }
+
+    public void OpenFile(string path) => Log.Information("Opening files isn't supported on iOS yet: {Path}", path);
+    public void OpenFolder(string path) => Log.Information("Opening folders isn't supported on iOS: {Path}", path);
+    public void RevealFile(string path) => Log.Information("Showing files isn't supported on iOS yet: {Path}", path);
+}
