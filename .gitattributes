@@ -1,0 +1,2 @@
+# Shell scripts run under bash (Git Bash, macOS), which rejects CRLF line endings.
+*.sh text eol=lf
