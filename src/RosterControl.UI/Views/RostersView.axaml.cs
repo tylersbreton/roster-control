@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using RosterControl.UI.ViewModels;
 
@@ -19,6 +21,31 @@ public partial class RostersView : UserControl
         InitializeComponent();
         GroupsScroller.SizeChanged += (_, _) => UpdateColumnWidth();
         HeaderGrid.SizeChanged += (_, _) => UpdateHeaderExtras();
+        SizeChanged += (_, _) => ApplyNarrow();
+    }
+
+    private bool? _narrow;
+
+    /// <summary>
+    /// Narrow screens: one panel at a time (groups or the pool, from the switch at the top) and the groups stacked top to
+    /// bottom, each as wide as the screen, scrolling vertically.
+    /// </summary>
+    private void ApplyNarrow()
+    {
+        var narrow = Controls.Responsive.IsNarrow(this);
+        if (_vm is not null)
+        {
+            _vm.IsNarrow = narrow;
+            PoolCard.IsVisible = !narrow || _vm.ShowPool;
+            GroupsArea.IsVisible = !narrow || !_vm.ShowPool;
+        }
+        if (_narrow == narrow) return;
+        _narrow = narrow;
+        GroupsScroller.HorizontalScrollBarVisibility = narrow ? Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled : Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
+        GroupsScroller.VerticalScrollBarVisibility = narrow ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto : Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
+        if (GroupsScroller.Content is ItemsControl groups)
+            groups.ItemsPanel = new FuncTemplate<Panel?>(() => new StackPanel { Orientation = narrow ? Orientation.Vertical : Orientation.Horizontal, Spacing = 12 });
+        UpdateColumnWidth();
     }
 
     private double _extrasWidth;
@@ -49,6 +76,7 @@ public partial class RostersView : UserControl
             _vm.Groups.CollectionChanged += OnGroupsChanged;
             _vm.PropertyChanged += OnVmPropertyChanged;
         }
+        ApplyNarrow();
         UpdateColumnWidth();
     }
 
@@ -56,6 +84,7 @@ public partial class RostersView : UserControl
     {
         // Switched, renamed or created a roster: close the roster menu.
         if (e.PropertyName == nameof(RostersViewModel.RosterName)) RosterSwitcher.Flyout?.Hide();
+        if (e.PropertyName == nameof(RostersViewModel.ShowPool)) ApplyNarrow();
     }
 
     // ── Save the roster as an image ────────────────────────────────────────────────────────────────
@@ -111,11 +140,19 @@ public partial class RostersView : UserControl
 
     private void OnGroupsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => UpdateColumnWidth();
 
-    /// <summary>Groups share the available width; below the minimum width the board scrolls horizontally.</summary>
+    /// <summary>
+    /// Groups share the available width; below the minimum width the board scrolls horizontally. Stacked (narrow), each
+    /// group is as wide as the board.
+    /// </summary>
     private void UpdateColumnWidth()
     {
         if (_vm is null) return;
         var available = GroupsScroller.Bounds.Width;
+        if (_narrow == true)
+        {
+            if (available > 0) _vm.ColumnWidth = Math.Floor(available);
+            return;
+        }
         var count = Math.Max(1, _vm.Groups.Count);
         if (available <= 0) return;
         var width = Math.Floor((available - ColumnGap * (count - 1) - 1) / count);

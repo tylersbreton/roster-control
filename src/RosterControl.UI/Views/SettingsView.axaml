@@ -10,7 +10,7 @@
     <StackPanel Spacing="12" MaxWidth="900" HorizontalAlignment="Left" Margin="2,2,0,0">
       <StackPanel Spacing="3" Margin="0,0,0,4">
         <TextBlock Text="SETTINGS" Classes="heading" />
-        <TextBlock Text="Your data, game data, display and backups." Classes="caption" />
+        <TextBlock Text="Your data, game data, display and backups." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
 
       <!-- Data storage -->
@@ -22,11 +22,11 @@
           <StackPanel Grid.Column="1" Spacing="8">
             <TextBlock Text="Data storage" Classes="title" />
             <TextBlock Text="{Binding StorageText}" Classes="secondary" TextWrapping="Wrap" />
-            <Border Classes="elevated" Padding="10,7">
-              <SelectableTextBlock Text="{Binding DataFolder}" FontFamily="Consolas, Cascadia Mono, monospace" FontSize="12" Foreground="{DynamicResource Brush.TextPrimary}" />
+            <Border Classes="elevated" Padding="10,7" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
+              <SelectableTextBlock Text="{Binding DataFolder}" FontFamily="Consolas, Cascadia Mono, monospace" FontSize="12" Foreground="{DynamicResource Brush.TextPrimary}" TextWrapping="Wrap" />
             </Border>
-            <TextBlock Classes="caption" TextWrapping="Wrap" Text="roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another PC, or use Export below." />
-            <Button HorizontalAlignment="Left" Command="{Binding OpenDataFolderCommand}" Classes="small">
+            <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static svc:DeviceInfo.IsMouse}" Text="roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another PC, or use Export below." />
+            <Button HorizontalAlignment="Left" Command="{Binding OpenDataFolderCommand}" Classes="small" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:LucideIcon Kind="folder-open" Width="13" Height="13" />
                 <TextBlock Text="Open data folder" FontSize="12" />
@@ -44,11 +44,11 @@
           </Border>
           <StackPanel Grid.Column="1" Spacing="8">
             <TextBlock Text="Display" Classes="title" />
-            <StackPanel Orientation="Horizontal" Spacing="10">
+            <WrapPanel ItemSpacing="10" LineSpacing="6">
               <TextBlock Text="Zoom" Classes="secondary" VerticalAlignment="Center" />
               <ComboBox ItemsSource="{Binding ScaleOptions}" SelectedItem="{Binding SelectedScale}" MinWidth="150" />
-              <TextBlock Text="Ctrl+= / Ctrl+- / Ctrl+0" Classes="caption" VerticalAlignment="Center" />
-            </StackPanel>
+              <TextBlock Text="Ctrl+= / Ctrl+- / Ctrl+0" Classes="caption" VerticalAlignment="Center" IsVisible="{x:Static svc:DeviceInfo.IsMouse}" />
+            </WrapPanel>
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10" Margin="0,2,0,2">
               <TextBlock Text="Theme" Classes="secondary" VerticalAlignment="Center" Width="52" />
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Name="ThemeChoices">
@@ -57,7 +57,7 @@
                 <RadioButton Classes="segment" GroupName="theme" IsChecked="{Binding Shell.IsSystemTheme, Mode=OneWay}" Command="{Binding Shell.SetThemeCommand}" CommandParameter="{x:Static svc:ThemeMode.System}" Content="Match Windows" />
               </StackPanel>
               <TextBlock Grid.Row="1" Text="Accent" Classes="secondary" VerticalAlignment="Center" Width="52" />
-              <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="8" LineSpacing="6">
                 <ItemsControl ItemsSource="{Binding Shell.AccentChoices}" VerticalAlignment="Center">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
@@ -75,7 +75,7 @@
                 <ColorPicker Color="{Binding Shell.CustomAccentColor}" IsAlphaEnabled="False" IsAlphaVisible="False" VerticalAlignment="Center"
                              ToolTip.Tip="Any colour" Name="AccentPicker" />
                 <TextBlock Text="{Binding Shell.AccentText}" Classes="caption" VerticalAlignment="Center" />
-              </StackPanel>
+              </WrapPanel>
             </Grid>
             <CheckBox IsChecked="{Binding ReopenLast}" Content="Reopen the last page (and champion) at startup" />
             <CheckBox IsChecked="{Binding ReduceMotion}" Content="Reduce motion: no animations or background glow" />
@@ -91,11 +91,11 @@
           </Border>
           <StackPanel Grid.Column="1" Spacing="8">
             <TextBlock Text="Game data" Classes="title" />
-            <StackPanel Orientation="Horizontal" Spacing="10">
+            <WrapPanel ItemSpacing="10" LineSpacing="6">
               <TextBlock Text="Data Dragon" Classes="secondary" VerticalAlignment="Center" />
               <Border Classes="pill"><TextBlock Text="{Binding GameVersion}" FontSize="12" FontWeight="SemiBold" Classes="num" /></Border>
-              <TextBlock Text="{Binding GameDataStatus}" Classes="caption" VerticalAlignment="Center" />
-            </StackPanel>
+              <TextBlock Text="{Binding GameDataStatus}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </WrapPanel>
             <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
@@ -107,11 +107,11 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <TextBlock Classes="caption" TextWrapping="Wrap" Text="Champions, items, runes and spells come from Riot's Data Dragon; stat shards, rune page art and ability and rune numbers (from the game files) from Community Dragon; champion positions from Meraki Analytics (all public and keyless). The Meta tab's win rates and matchups are OP.GG's, collected nightly and downloaded once a day. The app opens from the local cache, then checks for a new patch in the background (and every 2 hours). Patch data and icons are cached per patch (the newest 3 are kept); splash and rune art is re-checked weekly. Builds saved on an older patch flag items that changed since." />
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
               <c:LucideIcon Kind="hard-drive" Width="13" Height="13" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding CacheText}" Classes="caption" VerticalAlignment="Center" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            </WrapPanel>
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
               <Button Command="{Binding RefreshGameDataCommand}" Classes="small">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="refresh-cw" Width="13" Height="13" />
@@ -131,7 +131,7 @@
                   <TextBlock Text="Clear OP.GG stats" FontSize="12" />
                 </StackPanel>
               </Button>
-            </StackPanel>
+            </WrapPanel>
           </StackPanel>
         </Grid>
       </Border>
@@ -146,7 +146,7 @@
             <TextBlock Text="Backup &amp; restore" Classes="title" />
             <TextBlock Classes="secondary" TextWrapping="Wrap" Text="Export everything (groups, proficiencies, builds, matchups, notes, tags) to a JSON file, or import one to replace your current data. An automatic backup is written once a day (the last 10 are kept)." />
             <TextBlock Text="{Binding BackupStatus}" Classes="caption" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
               <Button Classes="primary small" Command="{Binding ExportCommand}" IsEnabled="{Binding !IsBusy}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="download" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" />
@@ -165,25 +165,25 @@
                   <TextBlock Text="Open backups folder" FontSize="12" Classes="secondary" />
                 </StackPanel>
               </Button>
-            </StackPanel>
+            </WrapPanel>
           </StackPanel>
         </Grid>
       </Border>
 
       <!-- App updates -->
-      <Border Classes="card" Padding="18,16">
+      <Border Classes="card" Padding="18,16" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
         <Grid ColumnDefinitions="Auto,*">
           <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Brush.TealSoft}" VerticalAlignment="Top" Margin="0,0,14,0">
             <c:LucideIcon Kind="download" Width="18" Height="18" Foreground="{DynamicResource Brush.Teal}" />
           </Border>
           <StackPanel Grid.Column="1" Spacing="8">
             <TextBlock Text="App updates" Classes="title" />
-            <StackPanel Orientation="Horizontal" Spacing="10">
+            <WrapPanel ItemSpacing="10" LineSpacing="6">
               <TextBlock Text="Roster Control" Classes="secondary" VerticalAlignment="Center" />
               <Border Classes="pill"><TextBlock Text="{Binding AppVersion}" FontSize="12" FontWeight="SemiBold" Classes="num" /></Border>
-            </StackPanel>
+            </WrapPanel>
             <TextBlock Text="{Binding UpdateStatus}" Classes="caption" TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
               <Button Classes="teal small" Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).RestartToUpdateCommand}" IsVisible="{Binding IsUpdateReady}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="rotate-ccw" Width="13" Height="13" Foreground="{DynamicResource Brush.TealText}" />
@@ -202,13 +202,13 @@
                   <TextBlock Text="Release notes on GitHub" FontSize="12" Classes="secondary" />
                 </StackPanel>
               </Button>
-            </StackPanel>
+            </WrapPanel>
           </StackPanel>
         </Grid>
       </Border>
 
       <!-- Quick look -->
-      <Border Classes="card" Padding="18,16">
+      <Border Classes="card" Padding="18,16" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
         <Grid ColumnDefinitions="Auto,*">
           <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Brush.TealSoft}" VerticalAlignment="Top" Margin="0,0,14,0">
             <c:LucideIcon Kind="eye" Width="18" Height="18" Foreground="{DynamicResource Brush.Teal}" />
@@ -218,7 +218,7 @@
             <TextBlock Classes="secondary" TextWrapping="Wrap"
                        Text="A small always-on-top window with one champion's build: runes, items, summoner spells and skill order. Open it from a champion page, a roster card's right-click menu, Ctrl+K, or the shortcut below from any app (e.g. during champ select)." />
             <CheckBox Content="Global shortcut opens quick look from anywhere" IsChecked="{Binding Shell.QuickLookHotkeyEnabled}" />
-            <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding Shell.QuickLookHotkeyEnabled}">
+            <WrapPanel ItemSpacing="8" LineSpacing="6" IsEnabled="{Binding Shell.QuickLookHotkeyEnabled}">
               <Button Classes="small" Command="{Binding Shell.RecordHotkeyCommand}" MinWidth="150" ToolTip.Tip="Click, then press the new shortcut">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="keyboard" Width="13" Height="13" />
@@ -234,14 +234,14 @@
                   <TextBlock Text="Open quick look" FontSize="12" Classes="secondary" />
                 </StackPanel>
               </Button>
-            </StackPanel>
+            </WrapPanel>
             <TextBlock Text="{Binding Shell.HotkeyStatus}" IsVisible="{Binding Shell.HasHotkeyStatus}" FontSize="12" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" />
           </StackPanel>
         </Grid>
       </Border>
 
       <!-- Keyboard -->
-      <Border Classes="card" Padding="18,16">
+      <Border Classes="card" Padding="18,16" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
         <Grid ColumnDefinitions="Auto,*">
           <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Brush.TealSoft}" VerticalAlignment="Top" Margin="0,0,14,0">
             <c:LucideIcon Kind="keyboard" Width="18" Height="18" Foreground="{DynamicResource Brush.Teal}" />
@@ -291,20 +291,20 @@
           <StackPanel Grid.Column="1" Spacing="8">
             <TextBlock Text="Troubleshooting" Classes="title" />
             <TextBlock Classes="caption" TextWrapping="Wrap" Text="Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your Windows user name is hidden) and paste it into the issue." />
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
               <Button Classes="small" Command="{Binding CopyDiagnosticsCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="copy" Width="13" Height="13" />
                   <TextBlock Text="Copy diagnostic info" FontSize="12" />
                 </StackPanel>
               </Button>
-              <Button Classes="small" Command="{Binding OpenLogsFolderCommand}">
+              <Button Classes="small" Command="{Binding OpenLogsFolderCommand}" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="folder-open" Width="13" Height="13" />
                   <TextBlock Text="Open logs folder" FontSize="12" />
                 </StackPanel>
               </Button>
-            </StackPanel>
+            </WrapPanel>
           </StackPanel>
         </Grid>
       </Border>
@@ -320,10 +320,10 @@
                      Text="Roster Control isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc." />
           <TextBlock Classes="caption" TextWrapping="Wrap" Text="Built with .NET, Avalonia, EF Core + SQLite, Serilog and Lucide icons." />
           <Button Classes="small" HorizontalAlignment="Left" Command="{Binding ShowWhatsNewCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
               <c:LucideIcon Kind="sparkles" Width="13" Height="13" />
               <TextBlock Text="What's new" FontSize="12" />
-            </StackPanel>
+            </WrapPanel>
           </Button>
           <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
             <Button Classes="small" Command="{Binding OpenSponsorCommand}" ToolTip.Tip="Opens GitHub Sponsors in your browser">

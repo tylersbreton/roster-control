@@ -232,7 +232,7 @@
     <Grid ColumnDefinitions="*,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
         <TextBlock Text="COMPARE" Classes="heading" />
-        <TextBlock Text="Two champions — or two builds of the same champion — side by side." Classes="caption" />
+        <TextBlock Text="Two champions — or two builds of the same champion — side by side." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
       <Button Grid.Column="1" Classes="small" Command="{Binding SwapCommand}" VerticalAlignment="Center" ToolTip.Tip="Swap the two sides">
         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -263,7 +263,7 @@
 
     <ScrollViewer Grid.Row="2">
       <StackPanel Spacing="12">
-        <Grid ColumnDefinitions="*,14,*" VerticalAlignment="Top">
+        <Grid ColumnDefinitions="*,14,*" VerticalAlignment="Top" c:Responsive.StackBelow="600">
           <ContentControl Content="{Binding Left}" />
           <ContentControl Grid.Column="2" Content="{Binding Right}" />
         </Grid>

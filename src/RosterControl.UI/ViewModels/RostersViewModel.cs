@@ -52,6 +52,22 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
     [ObservableProperty]
     private bool _compact;
 
+    /// <summary>Narrow screens show either the groups or the champion pool (a switch at the top); true = the pool.</summary>
+    [ObservableProperty]
+    private bool _showPool;
+
+    [RelayCommand]
+    private void ShowView(string view) => ShowPool = view == "pool";
+
+    /// <summary>The page is narrow (set by the view): groups stack top to bottom.</summary>
+    [ObservableProperty]
+    private bool _isNarrow;
+
+    partial void OnIsNarrowChanged(bool value)
+    {
+        foreach (var group in Groups) group.NotifyLayoutChanged();
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowTips))]
     private bool _tipsDismissed;

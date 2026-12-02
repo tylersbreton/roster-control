@@ -46,9 +46,29 @@ public sealed class App : Application
         {
             var vm = services.GetRequiredService<MainWindowViewModel>();
             singleView.MainView = new MainView { DataContext = vm };
+            // Phones and tablets: there's no exit. The system can end the app any time after it leaves the screen, so
+            // pending edits and preferences are written as soon as it goes to the background.
+            if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+                activatable.Deactivated += (_, e) =>
+                {
+                    if (e.Kind == ActivationKind.Background) _ = FlushAsync(services);
+                };
             _ = vm.InitializeAsync();
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static async Task FlushAsync(IServiceProvider services)
+    {
+        try
+        {
+            await services.GetRequiredService<SaveCoordinator>().FlushAsync();
+            await services.GetRequiredService<PreferencesStore>().FlushAsync(CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error(ex, "Saving before going to the background failed");
+        }
     }
 
     /// <summary>Shared initialisation (also used by the headless UI tests).</summary>

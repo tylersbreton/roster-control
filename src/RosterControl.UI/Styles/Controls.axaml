@@ -343,10 +343,14 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
     <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Name="bg" Background="Transparent" CornerRadius="5" Padding="10,4">
-          <ContentPresenter Content="{TemplateBinding Content}" TextElement.Foreground="{TemplateBinding Foreground}" />
+        <Border Name="bg" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}" TextElement.Foreground="{TemplateBinding Foreground}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
         </Border>
       </ControlTemplate>
     </Setter>
@@ -356,6 +360,81 @@
   </Style>
   <Style Selector="RadioButton.segment:checked">
     <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
+  </Style>
+  <!-- Full-width switch between the panels of a page on narrow screens (e.g. Groups | Champion pool) -->
+  <Style Selector="RadioButton.segment.wide">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- ── Page headers: title + description, actions on the right (below on narrow pages; no title on phones,
+       where the title bar shows it) ── -->
+  <Style Selector="Grid.pageheader > :is(Control).headeractions">
+    <Setter Property="Grid.Column" Value="1" />
+    <Setter Property="Margin" Value="12,0,0,0" />
+  </Style>
+  <Style Selector=".narrow Grid.pageheader > :is(Control).headeractions">
+    <Setter Property="Grid.Row" Value="1" />
+    <Setter Property="Grid.Column" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,8,0,0" />
+  </Style>
+  <Style Selector=".narrow Grid.pageheader > Border.headeractions.pill">
+    <Setter Property="Grid.Row" Value="0" />
+    <Setter Property="Grid.Column" Value="1" />
+    <Setter Property="Margin" Value="12,0,0,0" />
+  </Style>
+  <Style Selector=".compact Grid.pageheader TextBlock.heading">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=".compact Grid.pageheader TextBlock.caption">
+    <Setter Property="MaxLines" Value="3" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <!-- A panel that scrolls as a whole only on narrow pages (wide, its own lists scroll) -->
+  <Style Selector="ScrollViewer.narrowscroll">
+    <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+  </Style>
+  <Style Selector=".narrow ScrollViewer.narrowscroll">
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+  </Style>
+
+  <!-- Narrow two-panel pages: a switch above them shows one panel at a time (Responsive.ApplyPanes) -->
+  <Style Selector="Border.paneswitch">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Margin" Value="0,0,0,10" />
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector=".narrow Border.paneswitch">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <!-- Touch: an element held long enough to drag (iOS "lift") -->
+  <Style Selector=":is(Control).dnd-lifted">
+    <Setter Property="Opacity" Value="0.75" />
+  </Style>
+
+  <!-- ── Touchscreens (class "touch" on the main view): no hover, so hover-only details always show ── -->
+  <Style Selector=".touch Button:not(.plain), .touch ToggleButton, .touch ComboBox, .touch TextBox, .touch CheckBox, .touch MenuItem">
+    <Setter Property="MinHeight" Value="44" />
+  </Style>
+  <Style Selector=".touch Button:not(.plain), .touch ToggleButton">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector=".touch Button.icon">
+    <Setter Property="MinWidth" Value="44" />
+  </Style>
+  <Style Selector=".touch RadioButton.segment">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector=".touch Border.rostercard StackPanel.hoveronly, .touch Border.rostercard c|LucideIcon.hoveronlyicon">
+    <Setter Property="Opacity" Value="1" />
   </Style>
 
   <!-- ── Inputs ──────────────────────────────────────────────────────────── -->

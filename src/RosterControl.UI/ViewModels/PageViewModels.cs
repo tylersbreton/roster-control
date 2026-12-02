@@ -133,7 +133,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
 
     public string Title => "Settings";
     public string DataFolder => _paths.Root;
-    public string StorageText => _paths.Mode switch
+    public string StorageText => Services.DeviceInfo.IsTouch
+        ? "Your rosters, builds and notes are stored on this device, inside the app, and included in its iCloud or computer backups. To move them to another device, use Backup & restore below."
+        : _paths.Mode switch
     {
         StorageMode.Portable => "Portable: data is stored in the data folder of this copy of the app, so each copy has its own rosters. Updates never touch it.",
         StorageMode.Explicit => "Data is stored in the folder given with --data.",

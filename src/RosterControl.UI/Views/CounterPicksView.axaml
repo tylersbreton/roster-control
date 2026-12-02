@@ -3,12 +3,61 @@
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:v="using:RosterControl.UI.Views"
+             xmlns:s="using:RosterControl.UI.Services"
              x:Class="RosterControl.UI.Views.CounterPicksView"
-             x:DataType="vm:CounterPicksViewModel">
+             x:DataType="vm:CounterPicksViewModel"
+             c:Responsive.NarrowBelow="720">
+  <UserControl.Styles>
+    <!-- Wide: suggestions | enemy picker. Narrow: one at a time (switch above); reasons under the champion -->
+    <Style Selector="v|CounterPicksView Border#PickerPane">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="v|CounterPicksView.narrow Border#PickerPane">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <Style Selector="v|CounterPicksView.narrow :is(Control)#MainPane">
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <!-- Enemy team: slots and "Recommend from" side by side, or stacked (smaller slots) when narrow -->
+    <Style Selector="v|CounterPicksView StackPanel#ScopePanel">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Grid.RowSpan" Value="2" />
+    </Style>
+    <Style Selector="v|CounterPicksView.narrow StackPanel#ScopePanel">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.Row" Value="2" />
+      <Setter Property="Grid.RowSpan" Value="1" />
+      <Setter Property="Margin" Value="0,14,0,0" />
+    </Style>
+    <Style Selector="v|CounterPicksView StackPanel.enemyslot">
+      <Setter Property="Width" Value="70" />
+    </Style>
+    <Style Selector="v|CounterPicksView Panel.enemyicon">
+      <Setter Property="Width" Value="64" />
+      <Setter Property="Height" Value="64" />
+    </Style>
+    <Style Selector="v|CounterPicksView.narrow StackPanel.enemyslot">
+      <Setter Property="Width" Value="56" />
+    </Style>
+    <Style Selector="v|CounterPicksView.narrow Panel.enemyicon">
+      <Setter Property="Width" Value="52" />
+      <Setter Property="Height" Value="52" />
+    </Style>
+    <Style Selector="v|CounterPicksView ItemsControl.reasons">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="v|CounterPicksView.narrow ItemsControl.reasons">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="4" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+  </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:CounterResultViewModel">
       <Border Classes="rostercard" Padding="10,8" Margin="0,0,0,6" c:Dnd.ClickCommand="{Binding $parent[v:CounterPicksView].((vm:CounterPicksViewModel)DataContext).OpenChampionCommand}">
-        <Grid ColumnDefinitions="Auto,190,*,Auto">
+        <Grid ColumnDefinitions="Auto,190,*,Auto" RowDefinitions="Auto,Auto">
           <c:AssetImage Source="{Binding IconUrl}" Width="46" Height="46" CornerRadius="6" Zoom="1.1" Ring="{Binding PriorityBrush}" RingThickness="1.5" />
           <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="3">
             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" />
@@ -20,7 +69,7 @@
             <TextBlock Text="{Binding MetaText}" Classes="caption num" IsVisible="{Binding HasMetaText}" ToolTip.Tip="OP.GG's Emerald+ win rate against the selected enemies (average); breaks ties" />
             <c:StarRating Value="{Binding Proficiency, Mode=OneWay}" IsReadOnly="True" StarSize="10" HorizontalAlignment="Left" IsVisible="{Binding HasEntry}" />
           </StackPanel>
-          <ItemsControl Grid.Column="2" ItemsSource="{Binding Reasons}" VerticalAlignment="Center">
+          <ItemsControl Classes="reasons" ItemsSource="{Binding Reasons}" VerticalAlignment="Center">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ReasonViewModel">
@@ -43,11 +92,19 @@
     </DataTemplate>
   </UserControl.DataTemplates>
 
-  <Grid ColumnDefinitions="*,14,340">
+  <Grid ColumnDefinitions="*,14,340" RowDefinitions="Auto,*">
+    <Border Grid.ColumnSpan="3" Classes="elevated paneswitch">
+      <UniformGrid Rows="1">
+        <RadioButton Classes="segment wide" GroupName="counterPane" IsChecked="True" Name="ShowSuggestions" Content="Your picks" />
+        <RadioButton Classes="segment wide" GroupName="counterPane" Name="ShowPicker" Content="Add enemies" />
+      </UniformGrid>
+    </Border>
+    <!-- Narrow: the whole panel scrolls (wide: only the list at the bottom does) -->
+    <ScrollViewer Name="MainPane" Grid.Row="1" Classes="narrowscroll">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
       <StackPanel Spacing="3" Margin="2,2,0,12">
         <TextBlock Text="COUNTER PICKS" Classes="heading" />
-        <TextBlock Text="Add the enemy picks — your champions are ranked by the matchups you've recorded and, where you have none, OP.GG's win rates." Classes="caption" />
+        <TextBlock Text="Add the enemy picks — your champions are ranked by the matchups you've recorded and, where you have none, OP.GG's win rates." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
 
       <!-- Suggested bans (from your Weak against matchups, weighted by priority) -->
@@ -122,14 +179,14 @@
 
       <!-- Enemy team (drop zone) -->
       <Border Grid.Row="2" Classes="card dropzone" c:Dnd.Target="{Binding}" c:Dnd.Orientation="Horizontal" Padding="16,12" Margin="0,0,0,12">
-        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
           <TextBlock Text="ENEMY TEAM" Classes="overline" Foreground="{DynamicResource Brush.Bad}" Margin="0,0,0,10" />
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Enemies}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:EnemySlotViewModel">
-                <StackPanel Spacing="5" Width="70" c:Dnd.Item="{Binding}">
-                  <Panel Width="64" Height="64">
+                <StackPanel Classes="enemyslot" Spacing="5" c:Dnd.Item="{Binding}">
+                  <Panel Classes="enemyicon">
                     <Border CornerRadius="8" BorderBrush="#4DEE5A6F" BorderThickness="1" Background="{DynamicResource Brush.SurfaceDeep}" IsVisible="{Binding !HasChampion}">
                       <c:LucideIcon Kind="plus" Width="18" Height="18" Foreground="{DynamicResource Brush.TextMuted}" />
                     </Border>
@@ -144,7 +201,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <StackPanel Grid.Column="1" Grid.RowSpan="2" Spacing="8" VerticalAlignment="Center" MinWidth="230">
+          <StackPanel Name="ScopePanel" Spacing="8" VerticalAlignment="Center" MinWidth="230">
             <TextBlock Text="RECOMMEND FROM" Classes="overline muted" />
             <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}" HorizontalAlignment="Stretch">
               <ComboBox.ItemTemplate>
@@ -216,13 +273,15 @@
         </Border>
       </Panel>
     </Grid>
+    </ScrollViewer>
 
     <!-- Enemy picker -->
-    <Border Grid.Column="2" Classes="card" Padding="0">
+    <Border Name="PickerPane" Grid.Row="1" Classes="card" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*">
         <StackPanel Margin="14,12,14,8" Spacing="2">
           <TextBlock Text="ADD ENEMY" Classes="overline" Foreground="{DynamicResource Brush.Bad}" />
-          <TextBlock Text="Click to add, or drag onto a slot" Classes="caption" />
+          <TextBlock Text="Click to add, or drag onto a slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+          <TextBlock Text="Tap to add" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
         </StackPanel>
         <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" PlaceholderText="Search… (Enter adds)" Text="{Binding Picker.Search}" c:InputHelpers.EnterCommand="{Binding AddFirstEnemyCommand}" />
         <v:RoleFilterBar Grid.Row="2" DataContext="{Binding Picker}" Margin="12,0,12,8" />

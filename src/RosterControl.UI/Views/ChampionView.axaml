@@ -5,12 +5,53 @@
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:v="using:RosterControl.UI.Views"
              xmlns:m="using:RosterControl.Core.Model"
+             xmlns:s="using:RosterControl.UI.Services"
              x:Class="RosterControl.UI.Views.ChampionView"
-             x:DataType="vm:ChampionDetailViewModel">
+             x:DataType="vm:ChampionDetailViewModel"
+             c:Responsive.NarrowBelow="720">
+  <UserControl.Styles>
+    <!-- Hero: smaller portrait and name, roster placements under the name on narrow screens -->
+    <Style Selector="v|ChampionView Border#Hero">
+      <Setter Property="Height" Value="214" />
+    </Style>
+    <Style Selector="v|ChampionView.narrow Border#Hero">
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="MinHeight" Value="190" />
+    </Style>
+    <Style Selector="v|ChampionView Border#HeroPortrait">
+      <Setter Property="Width" Value="92" />
+      <Setter Property="Height" Value="92" />
+    </Style>
+    <Style Selector="v|ChampionView.narrow Border#HeroPortrait">
+      <Setter Property="Width" Value="64" />
+      <Setter Property="Height" Value="64" />
+    </Style>
+    <Style Selector="v|ChampionView.narrow TextBlock#HeroName">
+      <Setter Property="FontSize" Value="24" />
+    </Style>
+    <Style Selector="v|ChampionView.narrow StackPanel#HeroText">
+      <Setter Property="Margin" Value="14,0,0,0" />
+    </Style>
+    <Style Selector="v|ChampionView StackPanel#HeroPlacements">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="v|ChampionView.narrow StackPanel#HeroPlacements">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="0,12,0,0" />
+    </Style>
+    <Style Selector="v|ChampionView.narrow Grid#HeroGrid">
+      <Setter Property="Margin" Value="16,40,16,14" />
+    </Style>
+  </UserControl.Styles>
+  <!-- Narrow screens: the whole page scrolls, so the header scrolls away -->
+  <ScrollViewer Classes="narrowscroll">
   <Grid RowDefinitions="Auto,Auto,*">
 
     <!-- ── Hero header: splash art, name, placements ────────────────────────────────────── -->
-    <Border Grid.Row="0" Height="214" CornerRadius="12" ClipToBounds="True" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="1">
+    <Border Name="Hero" Grid.Row="0" CornerRadius="12" ClipToBounds="True" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="1">
       <Panel>
         <c:AssetImage Source="{Binding SplashUrl}" FallbackSource="{Binding SplashFallbackUrl}" DecodeWidth="1600" CornerRadius="12" FocusY="0.28" />
         <Border Background="{DynamicResource Brush.HeroSideFade}" CornerRadius="12" />
@@ -27,13 +68,13 @@
             </Button>
           </StackPanel>
         </Border>
-        <Grid ColumnDefinitions="Auto,*,Auto" Margin="26,0,22,20" VerticalAlignment="Bottom">
-          <Border Width="92" Height="92" CornerRadius="10" BorderBrush="{DynamicResource Brush.GoldFrame}" BorderThickness="2" Padding="2" Background="{DynamicResource Brush.SurfaceDeep}" BoxShadow="{DynamicResource Shadow.GoldGlow}">
+        <Grid Name="HeroGrid" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="26,0,22,20" VerticalAlignment="Bottom">
+          <Border Name="HeroPortrait" CornerRadius="10" BorderBrush="{DynamicResource Brush.GoldFrame}" BorderThickness="2" Padding="2" Background="{DynamicResource Brush.SurfaceDeep}" BoxShadow="{DynamicResource Shadow.GoldGlow}">
             <c:AssetImage Source="{Binding PortraitUrl}" CornerRadius="7" Zoom="1.08" />
           </Border>
-          <StackPanel Grid.Column="1" Margin="20,0,0,2" VerticalAlignment="Bottom" Spacing="6">
-            <TextBlock Text="{Binding Name}" Classes="display" />
-            <StackPanel Orientation="Horizontal" Spacing="10">
+          <StackPanel Name="HeroText" Grid.Column="1" Margin="20,0,0,2" VerticalAlignment="Bottom" Spacing="6">
+            <TextBlock Name="HeroName" Text="{Binding Name}" Classes="display" TextTrimming="CharacterEllipsis" />
+            <WrapPanel ItemSpacing="10" LineSpacing="6">
               <TextBlock Text="{Binding ChampionTitle}" Classes="secondary" FontStyle="Italic" FontSize="14" VerticalAlignment="Center" />
               <ItemsControl ItemsSource="{Binding Tags}" VerticalAlignment="Center">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -53,11 +94,11 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-            </StackPanel>
+            </WrapPanel>
           </StackPanel>
 
           <!-- Roster placements (proficiency & priority per group) -->
-          <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Spacing="6" HorizontalAlignment="Right">
+          <StackPanel Name="HeroPlacements" VerticalAlignment="Bottom" Spacing="6" HorizontalAlignment="Right">
             <TextBlock Text="IN YOUR ROSTER" Classes="overline" HorizontalAlignment="Right" IsVisible="{Binding HasPlacements}" />
             <ItemsControl ItemsSource="{Binding Placements}">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -123,6 +164,8 @@
 
     <!-- ── Tabs ─────────────────────────────────────────────────────────────────────────── -->
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="6,10,0,8">
+    <!-- Narrow: the tabs scroll sideways -->
+    <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="0,0,8,0">
     <StackPanel Orientation="Horizontal" Spacing="26">
       <RadioButton Classes="tab" GroupName="championTabs" IsChecked="{Binding IsBuildsTab}">
         <StackPanel Orientation="Horizontal" Spacing="7">
@@ -156,8 +199,9 @@
         </StackPanel>
       </RadioButton>
     </StackPanel>
+    </ScrollViewer>
     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-      <Button Classes="small" Command="{Binding QuickLookCommand}" ToolTip.Tip="Show this build in a small always-on-top window (e.g. next to champ select)">
+      <Button Classes="small" Command="{Binding QuickLookCommand}" IsVisible="{x:Static s:DeviceInfo.IsMouse}" ToolTip.Tip="Show this build in a small always-on-top window (e.g. next to champ select)">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:LucideIcon Kind="eye" Width="13" Height="13" />
           <TextBlock Text="Quick look" FontSize="12" />
@@ -173,7 +217,7 @@
     </Grid>
 
     <!-- ── Builds ───────────────────────────────────────────────────────────────────────── -->
-    <Grid Grid.Row="2" ColumnDefinitions="264,12,*" IsVisible="{Binding IsBuildsTab}">
+    <Grid Grid.Row="2" ColumnDefinitions="264,12,*" IsVisible="{Binding IsBuildsTab}" c:Responsive.StackBelow="700">
       <Border Classes="card" Padding="0">
         <Grid RowDefinitions="Auto,*">
           <Grid ColumnDefinitions="*,Auto" Margin="14,12,10,8">
@@ -289,7 +333,7 @@
         <!-- Calculator: stats and numbers at a level with the items you tick -->
         <Panel IsVisible="{Binding HasCalculator}">
           <Border Classes="card" Padding="16,14" DataContext="{Binding Calculator}" x:DataType="vm:AbilityCalculatorViewModel" Name="AbilityCalculator">
-            <Grid ColumnDefinitions="*,24,360" RowDefinitions="Auto,Auto">
+            <Grid ColumnDefinitions="*,24,360" RowDefinitions="Auto,Auto" c:Responsive.StackBelow="680">
               <StackPanel Spacing="12">
                 <StackPanel Spacing="2">
                   <TextBlock Text="CALCULATOR" Classes="overline" />
@@ -373,7 +417,7 @@
         <!-- Item choices: the best next item for a number, or what swapping a counted item changes -->
         <Panel IsVisible="{Binding HasCalculator}">
           <Border Classes="card" Padding="16,14" DataContext="{Binding Calculator}" x:DataType="vm:AbilityCalculatorViewModel" Name="CalculatorChoices">
-            <Grid ColumnDefinitions="*,24,360">
+            <Grid ColumnDefinitions="*,24,360" c:Responsive.StackBelow="680">
               <StackPanel Spacing="10">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="{Binding ChoicesTitle}" Classes="overline" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -563,14 +607,14 @@
     </ScrollViewer>
 
     <!-- ── Notes & tags ─────────────────────────────────────────────────────────────────── -->
-    <Grid Grid.Row="2" ColumnDefinitions="*,12,340" IsVisible="{Binding IsNotesTab}">
+    <Grid Grid.Row="2" ColumnDefinitions="*,12,340" IsVisible="{Binding IsNotesTab}" c:Responsive.StackBelow="700">
       <Border Classes="card" Padding="16,14">
         <Grid RowDefinitions="Auto,*">
           <StackPanel Spacing="2" Margin="0,0,0,10">
             <TextBlock Text="CHAMPION NOTES" Classes="overline" />
             <TextBlock Text="Power spikes, combos, wave management, reminders — anything you want to remember. Saved automatically." Classes="caption" />
           </StackPanel>
-          <c:NotesEditor Grid.Row="1" Text="{Binding Notes}" PlaceholderText="Write your notes for this champion… (- bullets, [ ] checkboxes, **bold**)" />
+          <c:NotesEditor Grid.Row="1" MinHeight="220" Text="{Binding Notes}" PlaceholderText="Write your notes for this champion… (- bullets, [ ] checkboxes, **bold**)" />
         </Grid>
       </Border>
       <Border Grid.Column="2" Classes="card" Padding="16,14" VerticalAlignment="Top">
@@ -604,4 +648,5 @@
       </Border>
     </Grid>
   </Grid>
+  </ScrollViewer>
 </UserControl>

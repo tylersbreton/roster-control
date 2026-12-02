@@ -4,14 +4,21 @@
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:v="using:RosterControl.UI.Views"
              x:Class="RosterControl.UI.Views.LibraryView"
-             x:DataType="vm:LibraryViewModel">
+             x:DataType="vm:LibraryViewModel"
+             c:Responsive.NarrowBelow="560">
+  <UserControl.Styles>
+    <!-- Phones: tiles centred, so the space left over sits evenly on both sides -->
+    <Style Selector="v|LibraryView.narrow ItemsControl#Tiles">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
   <Grid RowDefinitions="Auto,Auto,*">
-    <Grid ColumnDefinitions="*,Auto" Margin="2,2,0,12">
+    <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
         <TextBlock Text="CHAMPIONS" Classes="heading" />
-        <TextBlock Text="Every champion, with your builds, matchups and notes. Click a champion to open it." Classes="caption" />
+        <TextBlock Text="Every champion, with your builds, matchups and notes. Click a champion to open it." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
-      <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">
+      <Border Classes="headeractions pill" VerticalAlignment="Center">
         <TextBlock Text="{Binding Browser.CountText}" FontSize="11" Classes="secondary num" />
       </Border>
     </Grid>
@@ -61,7 +68,7 @@
     </Border>
 
     <ScrollViewer Grid.Row="2">
-      <ItemsControl ItemsSource="{Binding Browser.Tiles}">
+      <ItemsControl Name="Tiles" ItemsSource="{Binding Browser.Tiles}">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:ChampionTileViewModel">

@@ -3,9 +3,42 @@
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:v="using:RosterControl.UI.Views"
+             xmlns:s="using:RosterControl.UI.Services"
              x:Class="RosterControl.UI.Views.DraftView"
-             x:DataType="vm:DraftViewModel">
+             x:DataType="vm:DraftViewModel"
+             c:Responsive.NarrowBelow="720">
   <UserControl.Styles>
+    <!-- Wide: draft | picker. Narrow: one at a time (switch above); a pick's reasons under its name -->
+    <Style Selector="v|DraftView Border#PickerPane">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="v|DraftView.narrow Border#PickerPane">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <Style Selector="v|DraftView.narrow :is(Control)#MainPane">
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <Style Selector="v|DraftView Border.slot.ban">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+    </Style>
+    <Style Selector="v|DraftView.narrow Border.slot.ban">
+      <Setter Property="Width" Value="29" />
+      <Setter Property="Height" Value="29" />
+    </Style>
+    <Style Selector="v|DraftView.narrow TextBlock.sidelabel">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|DraftView StackPanel.optiondetails">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="v|DraftView.narrow StackPanel.optiondetails">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="5" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
     <Style Selector="Border.slot">
       <Setter Property="Background" Value="{DynamicResource Brush.SurfaceDeep}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}" />
@@ -30,7 +63,7 @@
     <DataTemplate DataType="vm:DraftOptionViewModel">
       <Border Classes="rostercard" Padding="10,8" Margin="0,0,0,6" ToolTip.Tip="Click to lock it in as your pick"
               c:Dnd.ClickCommand="{Binding $parent[v:DraftView].((vm:DraftViewModel)DataContext).LockInCommand}">
-        <Grid ColumnDefinitions="Auto,180,*,Auto,Auto">
+        <Grid ColumnDefinitions="Auto,180,*,Auto,Auto" RowDefinitions="Auto,Auto">
           <c:AssetImage Source="{Binding IconUrl}" Width="46" Height="46" CornerRadius="6" Zoom="1.1" Ring="{Binding PriorityBrush}" RingThickness="1.5" />
           <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="3">
             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -43,7 +76,7 @@
             <c:StarRating Value="{Binding Proficiency, Mode=OneWay}" IsReadOnly="True" StarSize="10" HorizontalAlignment="Left" IsVisible="{Binding InPool}" />
             <TextBlock Text="{Binding DeltaText}" Classes="caption" Foreground="{DynamicResource Brush.Good}" IsVisible="{Binding HasDelta}" />
           </StackPanel>
-          <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="5">
+          <StackPanel Classes="optiondetails" VerticalAlignment="Center" Spacing="5">
             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasRisk}">
               <TextBlock Text="{Binding RiskText}" FontSize="12" Foreground="{Binding RiskBrush}" VerticalAlignment="Center" />
               <ItemsControl ItemsSource="{Binding Threats}" IsVisible="{Binding HasThreats}">
@@ -94,7 +127,7 @@
   <UserControl.Resources>
     <!-- A ban slot -->
     <DataTemplate x:Key="BanSlot" DataType="vm:DraftSlotViewModel">
-      <Border Classes="slot" Classes.current="{Binding IsCurrent}" Width="34" Height="34" Padding="0" ToolTip.Tip="{Binding Tooltip}"
+      <Border Classes="slot ban" Classes.current="{Binding IsCurrent}" Padding="0" ToolTip.Tip="{Binding Tooltip}"
               c:Dnd.Item="{Binding}" c:Dnd.ClickCommand="{Binding SelectCommand}">
         <Panel>
           <c:LucideIcon Kind="circle-x" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" IsVisible="{Binding !HasChampion}" />
@@ -158,14 +191,22 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <Grid ColumnDefinitions="*,14,340">
+  <Grid ColumnDefinitions="*,14,340" RowDefinitions="Auto,*">
+    <Border Grid.ColumnSpan="3" Classes="elevated paneswitch">
+      <UniformGrid Rows="1">
+        <RadioButton Classes="segment wide" GroupName="draftPane" IsChecked="True" Name="ShowDraft" Content="Draft" />
+        <RadioButton Classes="segment wide" GroupName="draftPane" Name="ShowPicker" Content="Ban or pick" />
+      </UniformGrid>
+    </Border>
+    <!-- Narrow: the whole panel scrolls (wide: only the list at the bottom does) -->
+    <ScrollViewer Name="MainPane" Grid.Row="1" Classes="narrowscroll">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
-      <Grid ColumnDefinitions="*,Auto" Margin="2,2,0,12">
+      <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
         <StackPanel Spacing="3">
           <TextBlock Text="DRAFT" Classes="heading" />
           <TextBlock Text="Enter the bans and picks as they happen. Your champions for your role are ranked at every step: blind against everyone who could still be your lane opponent, then into the one who's picked." Classes="caption" TextWrapping="Wrap" />
         </StackPanel>
-        <Button Grid.Column="1" Classes="small" Command="{Binding NewDraftCommand}" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip.Tip="Clear every ban and pick">
+        <Button Classes="headeractions small" Command="{Binding NewDraftCommand}" VerticalAlignment="Center" ToolTip.Tip="Clear every ban and pick">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:LucideIcon Kind="rotate-ccw" Width="13" Height="13" />
             <TextBlock Text="New draft" FontSize="12" />
@@ -219,7 +260,7 @@
           <Grid Grid.Row="1" ColumnDefinitions="*,20,*">
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="BLUE SIDE" Classes="overline" Foreground="#4A9DF0" VerticalAlignment="Center" />
+                <TextBlock Text="BLUE SIDE" Classes="overline sidelabel" Foreground="#4A9DF0" VerticalAlignment="Center" />
                 <ItemsControl Grid.Column="1" ItemsSource="{Binding BlueBans}" ItemTemplate="{StaticResource BanSlot}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
@@ -228,7 +269,7 @@
             </StackPanel>
             <StackPanel Grid.Column="2" Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="RED SIDE" Classes="overline" Foreground="{DynamicResource Brush.Bad}" VerticalAlignment="Center" />
+                <TextBlock Text="RED SIDE" Classes="overline sidelabel" Foreground="{DynamicResource Brush.Bad}" VerticalAlignment="Center" />
                 <ItemsControl Grid.Column="1" ItemsSource="{Binding RedBans}" ItemTemplate="{StaticResource BanSlot}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
@@ -243,10 +284,10 @@
       <Panel Grid.Row="3">
         <ScrollViewer IsVisible="{Binding HasGroups}">
           <StackPanel Spacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="6" Margin="2,0,0,0">
-              <c:LucideIcon Kind="crosshair" Width="12" Height="12" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding LaneText}" Classes="caption" TextWrapping="Wrap" Name="DraftLane" />
-            </StackPanel>
+            <Grid ColumnDefinitions="Auto,*" Margin="2,0,0,0">
+              <c:LucideIcon Kind="crosshair" Width="12" Height="12" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Top" Margin="0,2,6,0" />
+              <TextBlock Grid.Column="1" Text="{Binding LaneText}" Classes="caption" TextWrapping="Wrap" Name="DraftLane" />
+            </Grid>
             <WrapPanel ItemSpacing="16" Margin="2,0,0,0">
               <TextBlock Text="{Binding YourPickText}" Classes="caption" Foreground="{DynamicResource Brush.Gold}" IsVisible="{Binding HasYourPick}" />
               <TextBlock Text="{Binding AllyMixText}" Classes="caption" />
@@ -332,13 +373,15 @@
         </Border>
       </Panel>
     </Grid>
+    </ScrollViewer>
 
     <!-- Champion picker -->
-    <Border Grid.Column="2" Classes="card" Padding="0">
+    <Border Name="PickerPane" Grid.Row="1" Classes="card" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*">
         <StackPanel Margin="14,12,14,8" Spacing="2">
           <TextBlock Text="BAN OR PICK" Classes="overline" />
-          <TextBlock Text="Click to fill the highlighted slot, or drag onto any slot" Classes="caption" />
+          <TextBlock Text="Click to fill the highlighted slot, or drag onto any slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+          <TextBlock Text="Tap to fill the highlighted slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
         </StackPanel>
         <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" PlaceholderText="Search… (Enter adds)" Text="{Binding Picker.Search}" c:InputHelpers.EnterCommand="{Binding AddFirstCommand}" />
         <v:RoleFilterBar Grid.Row="2" DataContext="{Binding Picker}" Margin="12,0,12,8" />

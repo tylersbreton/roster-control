@@ -40,6 +40,8 @@ public interface IDropTarget
 /// <item><c>Dnd.Item</c> on items inside a zone (for insert-before/after)</item>
 /// <item><c>Dnd.IsLayer</c> on a top-level, non-hit-testable Canvas that hosts the ghost</item>
 /// </list>
+/// Touch (as on iOS): press and hold lifts an element; moving then drags it, letting go opens its context menu. A swipe
+/// scrolls instead; a tap runs the click command, or opens the context menu when <c>Dnd.TapOpensMenu</c> is set.
 /// </summary>
 public static class Dnd
 {
@@ -49,6 +51,7 @@ public static class Dnd
     public static readonly AttachedProperty<Orientation> OrientationProperty = AvaloniaProperty.RegisterAttached<Control, Orientation>("Orientation", typeof(Dnd), Orientation.Vertical);
     public static readonly AttachedProperty<ICommand?> ClickCommandProperty = AvaloniaProperty.RegisterAttached<Control, ICommand?>("ClickCommand", typeof(Dnd));
     public static readonly AttachedProperty<bool> IsLayerProperty = AvaloniaProperty.RegisterAttached<Canvas, bool>("IsLayer", typeof(Dnd));
+    public static readonly AttachedProperty<bool> TapOpensMenuProperty = AvaloniaProperty.RegisterAttached<Control, bool>("TapOpensMenu", typeof(Dnd));
 
     public static IDragPayload? GetPayload(Control c) => c.GetValue(PayloadProperty);
     public static void SetPayload(Control c, IDragPayload? v) => c.SetValue(PayloadProperty, v);
@@ -62,8 +65,16 @@ public static class Dnd
     public static void SetClickCommand(Control c, ICommand? v) => c.SetValue(ClickCommandProperty, v);
     public static bool GetIsLayer(Canvas c) => c.GetValue(IsLayerProperty);
     public static void SetIsLayer(Canvas c, bool v) => c.SetValue(IsLayerProperty, v);
+    public static bool GetTapOpensMenu(Control c) => c.GetValue(TapOpensMenuProperty);
+    public static void SetTapOpensMenu(Control c, bool v) => c.SetValue(TapOpensMenuProperty, v);
 
     private const double DragThreshold = 6;
+
+    /// <summary>Touch: how long a finger rests before it picks the element up (moving sooner scrolls instead).</summary>
+    private static readonly TimeSpan HoldToDrag = TimeSpan.FromMilliseconds(320);
+
+    /// <summary>Touch: a finger rests this far from the start before it counts as a swipe.</summary>
+    private const double TouchSlop = 10;
     private static readonly List<WeakReference<Control>> Targets = [];
     private static readonly ConditionalWeakTable<TopLevel, Canvas> Layers = new();
     private static Session? _session;
@@ -72,6 +83,9 @@ public static class Dnd
 
     /// <summary>Keys held during the click that ran the current <c>ClickCommand</c> (Ctrl/Shift-click to select).</summary>
     public static KeyModifiers LastClickModifiers { get; private set; }
+
+    /// <summary>Touch, pen or mouse for the click that ran the current <c>ClickCommand</c> (a tap selects instead of opening).</summary>
+    public static PointerType LastClickPointerType { get; private set; } = PointerType.Mouse;
 
     /// <summary>Recent drag events (diagnostics for tests).</summary>
     internal static readonly List<string> Diagnostics = [];
@@ -119,6 +133,8 @@ public static class Dnd
 
     private static void Hook(Control c)
     {
+        // Holding is ours (pick up to drag): no long-press context menu on draggable elements.
+        c.SetValue(InputElement.IsHoldingEnabledProperty, false);
         c.AddHandler(InputElement.PointerPressedEvent, OnPressed, RoutingStrategies.Bubble, handledEventsToo: true);
         c.AddHandler(InputElement.PointerMovedEvent, OnMoved, RoutingStrategies.Bubble, handledEventsToo: true);
         c.AddHandler(InputElement.PointerReleasedEvent, OnReleased, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -142,7 +158,19 @@ public static class Dnd
         Note($"pressed on {source.GetType().Name} (source {e.Source?.GetType().Name}) left={left}");
         if (!left || IsInteractive(e.Source, source)) return;
         if (TopLevel.GetTopLevel(source) is not { } root) return;
-        _session = new Session(source, GetPayload(source), e.GetPosition(root), e.Pointer, root) { PressEvent = e };
+        var session = new Session(source, GetPayload(source), e.GetPosition(root), e.Pointer, root) { PressEvent = e };
+        _session = session;
+        if (session.IsTouch && session.Payload is not null)
+        {
+            session.HoldTimer = new DispatcherTimer(HoldToDrag, DispatcherPriority.Input, (_, _) =>
+            {
+                session.HoldTimer?.Stop();
+                if (!ReferenceEquals(_session, session) || session.Active) return;
+                session.Lifted = true;
+                session.Source.Classes.Add("dnd-lifted");
+            });
+            session.HoldTimer.Start();
+        }
     }
 
     private static void OnMoved(object? sender, PointerEventArgs e)
@@ -153,10 +181,31 @@ public static class Dnd
         if (!s.Active) Note($"moved to {pos} (start {s.Start})");
         if (!s.Active)
         {
-            if (s.Payload is null) return;
-            if (Math.Abs(pos.X - s.Start.X) < DragThreshold && Math.Abs(pos.Y - s.Start.Y) < DragThreshold) return;
-            Start(s, e);
+            if (s.IsTouch)
+            {
+                var moved = Math.Abs(pos.X - s.Start.X) >= TouchSlop || Math.Abs(pos.Y - s.Start.Y) >= TouchSlop;
+                if (!s.Lifted)
+                {
+                    // A finger that moves before the hold completes is scrolling: let the scroll area have it.
+                    if (moved)
+                    {
+                        s.HoldTimer?.Stop();
+                        _session = null;
+                    }
+                    return;
+                }
+                e.PreventGestureRecognition();
+                if (!moved) return;
+                Start(s); // lifted, then moved: drag
+            }
+            else
+            {
+                if (s.Payload is null) return;
+                if (Math.Abs(pos.X - s.Start.X) < DragThreshold && Math.Abs(pos.Y - s.Start.Y) < DragThreshold) return;
+                Start(s);
+            }
         }
+        if (s.IsTouch) e.PreventGestureRecognition(); // dragging, not scrolling
         s.LastPosition = pos;
         s.Copy = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         Update(s);
@@ -192,10 +241,16 @@ public static class Dnd
         else
         {
             End(s);
-            if (e.InitialPressMouseButton == MouseButton.Left && GetClickCommand(s.Source) is { } command)
+            if (s.IsTouch && (s.Lifted || GetTapOpensMenu(s.Source)) && s.Source.ContextMenu is { } menu)
+            {
+                menu.Open(s.Source);
+                e.Handled = true;
+            }
+            else if ((e.InitialPressMouseButton == MouseButton.Left || s.IsTouch) && GetClickCommand(s.Source) is { } command)
             {
                 var parameter = s.Source.DataContext;
                 LastClickModifiers = e.KeyModifiers;
+                LastClickPointerType = e.Pointer.Type;
                 try
                 {
                     if (command.CanExecute(parameter)) command.Execute(parameter);
@@ -203,6 +258,7 @@ public static class Dnd
                 finally
                 {
                     LastClickModifiers = KeyModifiers.None;
+                    LastClickPointerType = PointerType.Mouse;
                 }
             }
         }
@@ -243,10 +299,11 @@ public static class Dnd
         }
     }
 
-    private static void Start(Session s, PointerEventArgs e)
+    private static void Start(Session s)
     {
         s.Active = true;
-        e.Pointer.Capture(s.Source);
+        s.HoldTimer?.Stop();
+        s.Pointer.Capture(s.Source);
         HideCursor(s);
         Layers.TryGetValue(s.Root, out var layer);
         s.Layer = layer;
@@ -370,8 +427,10 @@ public static class Dnd
         if (s.Ghost is not null)
         {
             // The cursor is hidden while dragging: the champion icon itself sits under the pointer.
-            Canvas.SetLeft(s.Ghost, layerPos.X - GhostAnchor.X);
-            Canvas.SetTop(s.Ghost, layerPos.Y - GhostAnchor.Y);
+            // A finger would hide the ghost: on touch it floats above the finger instead.
+            var anchor = s.IsTouch ? TouchGhostAnchor : GhostAnchor;
+            Canvas.SetLeft(s.Ghost, layerPos.X - anchor.X);
+            Canvas.SetTop(s.Ghost, layerPos.Y - anchor.Y);
             s.Ghost.Opacity = target is null ? 0.7 : 1;
         }
         if (s.HintText is not null)
@@ -452,6 +511,8 @@ public static class Dnd
     {
         Note($"end (active={s.Active})");
         _session = null;
+        s.HoldTimer?.Stop();
+        s.Source.Classes.Remove("dnd-lifted");
         if (!s.Active) return;
         s.Active = false;
         s.ScrollTimer?.Stop();
@@ -470,6 +531,8 @@ public static class Dnd
 
     /// <summary>Centre of the ghost's champion icon (padding 6 + half of the 36 px image).</summary>
     private static readonly Point GhostAnchor = new(6 + 18, 6 + 18);
+
+    private static readonly Point TouchGhostAnchor = new(6 + 18, 6 + 18 + 56);
 
     private static readonly Cursor NoCursor = new(StandardCursorType.None);
 
@@ -504,6 +567,10 @@ public static class Dnd
         public IPointer Pointer { get; } = pointer;
         public TopLevel Root { get; } = root;
         public bool Active { get; set; }
+        public bool IsTouch { get; } = pointer.Type is PointerType.Touch or PointerType.Pen;
+        public DispatcherTimer? HoldTimer { get; set; }
+        /// <summary>Touch: held long enough to drag (or, let go without moving, to open the context menu).</summary>
+        public bool Lifted { get; set; }
         public PointerPressedEventArgs? PressEvent { get; init; }
         public Point LastPosition { get; set; }
         public bool Copy { get; set; }

@@ -6,7 +6,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="Roster Control"
         Icon="avares://RosterControl/Assets/roster.ico"
-        Width="1600" Height="960" MinWidth="1100" MinHeight="680"
+        Width="1600" Height="960" MinWidth="420" MinHeight="520"
         FontFamily="{StaticResource Font.UI}"
         Background="{DynamicResource Brush.AppBackground}"
         ExtendClientAreaToDecorationsHint="True"

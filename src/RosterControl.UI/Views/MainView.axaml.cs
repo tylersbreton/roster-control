@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -16,10 +17,15 @@ namespace RosterControl.UI.Views;
 public partial class MainView : UserControl
 {
     private TopLevel? _topLevel;
+    private IInsetsManager? _insets;
+    private MainWindowViewModel? _vm;
 
     public MainView()
     {
         InitializeComponent();
+        Classes.Set("touch", DeviceInfo.IsTouch);
+        // The safe area is handled here (ApplySafeArea): backgrounds reach the screen edges, content stays inside it.
+        TopLevel.SetAutoSafeAreaPadding(this, false);
         ExitFullScreenButton.Click += (_, _) => ExitFullScreenRequested?.Invoke(this, EventArgs.Empty);
         TitleBar.PointerPressed += (_, e) => TitleBarPressed?.Invoke(this, e);
     }
@@ -59,6 +65,14 @@ public partial class MainView : UserControl
         // Tunnel: global shortcuts are seen before text boxes or lists consume the keys.
         _topLevel.AddHandler(KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
         _topLevel.AddHandler(KeyDownEvent, OnKeyDownBubble, RoutingStrategies.Bubble);
+        // Phones and tablets: draw under the status bar and home indicator, and keep content inside the safe area.
+        _insets = _topLevel.InsetsManager;
+        if (_insets is not null)
+        {
+            _insets.DisplayEdgeToEdgePreference = true;
+            _insets.SafeAreaChanged += OnSafeAreaChanged;
+        }
+        ApplySafeArea();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -68,6 +82,8 @@ public partial class MainView : UserControl
             _topLevel.RemoveHandler(KeyDownEvent, OnShortcutKeyDown);
             _topLevel.RemoveHandler(KeyDownEvent, OnKeyDownBubble);
         }
+        if (_insets is not null) _insets.SafeAreaChanged -= OnSafeAreaChanged;
+        _insets = null;
         _topLevel = null;
         base.OnDetachedFromVisualTree(e);
     }
@@ -75,7 +91,11 @@ public partial class MainView : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (DataContext is not MainWindowViewModel vm) return;
+        if (_vm is not null) _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        _vm = DataContext as MainWindowViewModel;
+        if (_vm is not { } vm) return;
+        vm.PropertyChanged += OnViewModelPropertyChanged;
+        UpdateLayoutMode();
         vm.AttachTopLevel(() => TopLevel.GetTopLevel(this));
         vm.PagesReset += (_, _) => Pages.Clear();
         vm.Palette.PropertyChanged += (_, args) =>
@@ -83,6 +103,46 @@ public partial class MainView : UserControl
             if (args.PropertyName == nameof(CommandPaletteViewModel.IsOpen) && vm.Palette.IsOpen)
                 Dispatcher.UIThread.Post(() => PaletteBox.Focus(), DispatcherPriority.Input);
         };
+    }
+
+    // ── Layout and safe area ───────────────────────────────────────────────────────────────────────
+
+    /// <summary>The screen's safe area (notch, status bar, home indicator); none on desktop.</summary>
+    public Thickness SafeArea { get; private set; }
+
+    private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) => ApplySafeArea();
+
+    private void ApplySafeArea()
+    {
+        var safe = _insets?.SafeAreaPadding ?? default;
+        SafeArea = safe;
+        Scaled.Margin = safe;
+        BottomInsetFill.Height = safe.Bottom;
+        UpdateLayoutMode();
+    }
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        UpdateLayoutMode();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.UiScale)) UpdateLayoutMode();
+    }
+
+    /// <summary>Phone, tablet or desktop layout from the width the app has (after the safe area and zoom).</summary>
+    private void UpdateLayoutMode()
+    {
+        if (_vm is null || Bounds.Width <= 0) return;
+        var width = (Bounds.Width - SafeArea.Left - SafeArea.Right) / Math.Max(_vm.UiScale, 0.1);
+        _vm.Layout = MainWindowViewModel.LayoutFor(width, DeviceInfo.IsTouch);
+    }
+
+    private void OnMoreBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is not null) _vm.IsMoreOpen = false;
     }
 
     private void OnShortcutKeyDown(object? sender, KeyEventArgs e)
@@ -141,6 +201,11 @@ public partial class MainView : UserControl
         if (vm?.Dialog is { } dialog && e.Key == Key.Escape)
         {
             dialog.CancelCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (vm is { IsMoreOpen: true } && e.Key == Key.Escape)
+        {
+            vm.IsMoreOpen = false;
             e.Handled = true;
         }
         else if (vm?.WhatsNew is { } whatsNew && e.Key == Key.Escape)

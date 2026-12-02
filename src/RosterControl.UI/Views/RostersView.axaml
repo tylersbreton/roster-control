@@ -4,12 +4,60 @@
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:v="using:RosterControl.UI.Views"
              xmlns:m="using:RosterControl.Core.Model"
+             xmlns:s="using:RosterControl.UI.Services"
              x:Class="RosterControl.UI.Views.RostersView"
-             x:DataType="vm:RostersViewModel">
-  <Grid ColumnDefinitions="314,14,*">
+             x:DataType="vm:RostersViewModel"
+             c:Responsive.NarrowBelow="720">
+  <UserControl.Styles>
+    <!-- Wide: pool | groups side by side; buttons right of the title -->
+    <Style Selector="v|RostersView Grid#GroupsArea">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="v|RostersView StackPanel#HeaderActions">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <!-- Narrow (phones, the folded Duo, split screen): groups or the pool, chosen with the switch at the top -->
+    <Style Selector="v|RostersView Grid#ViewSwitch">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|RostersView.narrow Grid#ViewSwitch">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="v|RostersView.narrow Border#PoolCard">
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <Style Selector="v|RostersView.narrow Grid#GroupsArea">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <Style Selector="v|RostersView.narrow StackPanel#HeaderActions">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+      <Setter Property="Margin" Value="0,10,0,0" />
+    </Style>
+    <Style Selector="v|RostersView.narrow StackPanel#HeaderExtras">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="314,14,*" RowDefinitions="Auto,*">
+    <!-- ── Narrow screens: switch between the groups and the champion pool ─────────────────── -->
+    <Grid Name="ViewSwitch" Grid.ColumnSpan="3" Margin="0,0,0,10">
+      <Border Classes="elevated" Padding="3" CornerRadius="8">
+        <UniformGrid Rows="1">
+          <RadioButton Classes="segment wide" GroupName="rosterView" IsChecked="{Binding !ShowPool, Mode=OneWay}" Command="{Binding ShowViewCommand}" CommandParameter="groups" Name="ShowGroupsButton">
+            <TextBlock Text="{Binding RosterName}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Classes="segment wide" GroupName="rosterView" IsChecked="{Binding ShowPool, Mode=OneWay}" Command="{Binding ShowViewCommand}" CommandParameter="pool" Name="ShowPoolButton">
+            <TextBlock Text="Add champions" />
+          </RadioButton>
+        </UniformGrid>
+      </Border>
+    </Grid>
 
     <!-- ── Champion pool (also a drop zone: drop a roster card here to remove it) ───────────── -->
-    <Border Grid.Column="0" Classes="card dropzone" c:Dnd.Target="{Binding}" Padding="0">
+    <Border Name="PoolCard" Grid.Row="1" Grid.Column="0" Classes="card dropzone" c:Dnd.Target="{Binding}" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,14,16,10">
           <StackPanel Spacing="2">
@@ -53,7 +101,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ChampionTileViewModel">
                 <Border Classes="tile" Width="70" Padding="4,6" Margin="1" ToolTip.Tip="{Binding Tooltip}"
-                        c:Dnd.Payload="{Binding DragData}"
+                        c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="True"
                         c:Dnd.ClickCommand="{Binding $parent[UserControl].((vm:RostersViewModel)DataContext).OpenChampionCommand}">
                   <Border.ContextMenu>
                     <ContextMenu Opening="OnPoolTileMenuOpening" />
@@ -84,14 +132,15 @@
         <Border Grid.Row="4" Classes="divider" VerticalAlignment="Top" />
         <Grid Grid.Row="4" ColumnDefinitions="Auto,*" Margin="16,10,16,12">
           <c:LucideIcon Kind="hand-metal" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Top" Margin="0,1,7,0" />
-          <TextBlock Grid.Column="1" Text="Click to open · right-click to add · drag a card back here to remove it" Classes="caption" TextWrapping="Wrap" />
+          <TextBlock Grid.Column="1" Text="Click to open · right-click to add · drag a card back here to remove it" Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+          <TextBlock Grid.Column="1" Text="Tap a champion to add it to a group · hold one to drag it" Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
         </Grid>
       </Grid>
     </Border>
 
     <!-- ── Roster groups ─────────────────────────────────────────────────────────────────── -->
-    <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*">
-      <Grid Name="HeaderGrid" ColumnDefinitions="Auto,*,Auto" Margin="2,2,0,12">
+    <Grid Name="GroupsArea" Grid.Row="1" RowDefinitions="Auto,Auto,*">
+      <Grid Name="HeaderGrid" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
         <StackPanel Name="HeaderTitle" Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
           <Button Name="RosterSwitcher" Classes="plain" ToolTip.Tip="Switch, create, rename or delete rosters (e.g. Solo/Duo, Flex, ARAM)">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -185,9 +234,9 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <Border Width="1" Height="16" Background="{DynamicResource Brush.Border}" Margin="0,0,8,0" />
-          <TextBlock Text="Ctrl+click selects · Ctrl + drop copies" Classes="caption" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <TextBlock Text="Ctrl+click selects · Ctrl + drop copies" Classes="caption" VerticalAlignment="Center" Margin="0,0,6,0" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
         </StackPanel>
-        <StackPanel Name="HeaderActions" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <StackPanel Name="HeaderActions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button Name="ExportImageButton" Classes="ghost icon" Width="32" Height="32" Click="OnExportImageClick" ToolTip.Tip="Save this roster as an image (PNG) to share">
             <c:LucideIcon Kind="image" Width="16" Height="16" />
           </Button>
@@ -231,6 +280,9 @@
             <c:LucideIcon Kind="check-check" Width="15" Height="15" Foreground="{DynamicResource Brush.Gold}" />
             <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.GoldLight}" VerticalAlignment="Center" />
           </StackPanel>
+          <Button Classes="small primary" Command="{Binding OpenSelectionCommand}" IsVisible="{Binding HasSingleSelection}" ToolTip.Tip="Open this champion's builds and matchups">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:LucideIcon Kind="book-open" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" /><TextBlock Text="Open" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" /></StackPanel>
+          </Button>
           <Button Classes="small" ToolTip.Tip="Move the selected champions to another group">
             <StackPanel Orientation="Horizontal" Spacing="6"><c:LucideIcon Kind="move" Width="13" Height="13" /><TextBlock Text="Move to" FontSize="12" /><c:LucideIcon Kind="chevron-down" Width="12" Height="12" /></StackPanel>
             <Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedLeft" Opening="OnMoveSelectionMenuOpening" /></Button.Flyout>
@@ -277,12 +329,18 @@
           <c:LucideIcon Kind="sparkles" Width="20" Height="20" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Top" Margin="0,2,14,0" />
           <StackPanel Grid.Column="1" Spacing="5">
             <TextBlock Text="Getting started" Classes="title" Foreground="{DynamicResource Brush.GoldLight}" />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5"
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
                        Text="• Drag champions from the pool into a group — or right-click a champion and choose a group." />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5"
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
+                       Text="• Open Add champions and tap a champion to put it in a group." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
                        Text="• Drag cards between groups to move them (hold Ctrl to copy); drag a card back onto the pool to remove it." />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5"
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
+                       Text="• Tap champions in your groups to select them, then move, rate or remove them — or hold one to drag it." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
                        Text="• Click a champion to save rune pages, item sets and matchups. Hover a card and press 1–5 to rate it. Ctrl+K searches everything." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
+                       Text="• Open a champion to save rune pages, item sets and matchups. The search button at the top finds anything." />
           </StackPanel>
           <Button Grid.Column="2" Classes="small" VerticalAlignment="Top" Command="{Binding DismissTipsCommand}" Content="Got it" />
         </Grid>
@@ -350,8 +408,8 @@
                           <MenuItem Header="Sort by win rate (OP.GG)" Command="{Binding SortByWinRateCommand}" IsVisible="{Binding HasRoleIcon}"><MenuItem.Icon><c:LucideIcon Kind="chart-line" /></MenuItem.Icon></MenuItem>
                           <MenuItem Header="Check pool…" Command="{Binding CheckPoolCommand}" IsVisible="{Binding HasRoleIcon}"><MenuItem.Icon><c:LucideIcon Kind="shield-check" /></MenuItem.Icon></MenuItem>
                           <Separator />
-                          <MenuItem Header="Move left" Command="{Binding MoveLeftCommand}"><MenuItem.Icon><c:LucideIcon Kind="chevron-left" /></MenuItem.Icon></MenuItem>
-                          <MenuItem Header="Move right" Command="{Binding MoveRightCommand}"><MenuItem.Icon><c:LucideIcon Kind="chevron-right" /></MenuItem.Icon></MenuItem>
+                          <MenuItem Header="{Binding MoveEarlierText}" Command="{Binding MoveLeftCommand}"><MenuItem.Icon><c:LucideIcon Kind="chevron-left" /></MenuItem.Icon></MenuItem>
+                          <MenuItem Header="{Binding MoveLaterText}" Command="{Binding MoveRightCommand}"><MenuItem.Icon><c:LucideIcon Kind="chevron-right" /></MenuItem.Icon></MenuItem>
                           <Separator />
                           <MenuItem Header="Delete group…" Command="{Binding DeleteCommand}"><MenuItem.Icon><c:LucideIcon Kind="trash-2" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
                         </MenuFlyout>
@@ -497,7 +555,8 @@
                       <Border Height="64" CornerRadius="8" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Background="{DynamicResource Brush.SurfaceDeep}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
                           <c:LucideIcon Kind="plus" Width="18" Height="18" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" />
-                          <TextBlock Text="Drop champions here" Classes="caption" HorizontalAlignment="Center" />
+                          <TextBlock Text="Drop champions here" Classes="caption" HorizontalAlignment="Center" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+                          <TextBlock Text="Add champions to fill this group" Classes="caption" HorizontalAlignment="Center" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
                         </StackPanel>
                       </Border>
                     </StackPanel>
@@ -511,9 +570,9 @@
     </Grid>
 
     <!-- Pool check: enemies in a group's role that none of its champions beat -->
-    <Panel Grid.ColumnSpan="3" IsVisible="{Binding PoolCheck, Converter={x:Static ObjectConverters.IsNotNull}}">
+    <Panel Grid.RowSpan="2" Grid.ColumnSpan="3" IsVisible="{Binding PoolCheck, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" CornerRadius="10" PointerPressed="OnPoolCheckBackdropPressed" />
-      <Border Classes="card" Width="640" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+      <Border Classes="card" MaxWidth="640" MaxHeight="620" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="10" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
               DataContext="{Binding PoolCheck}" x:DataType="vm:PoolCheckViewModel" Name="PoolCheckDialog">
         <Grid RowDefinitions="Auto,*,Auto">
           <StackPanel Spacing="8" Margin="22,18,22,10">
@@ -574,9 +633,9 @@
     </Panel>
 
     <!-- Share a roster as a file / add a shared roster -->
-    <Panel Grid.ColumnSpan="3" IsVisible="{Binding ShareDialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+    <Panel Grid.RowSpan="2" Grid.ColumnSpan="3" IsVisible="{Binding ShareDialog, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" CornerRadius="10" />
-      <Border Classes="card" Width="500" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,20" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+      <Border Classes="card" MaxWidth="500" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="10" Padding="22,20" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
               DataContext="{Binding ShareDialog}" x:DataType="vm:RosterShareViewModel" Name="RosterShareDialog">
         <StackPanel Spacing="14">
           <StackPanel Orientation="Horizontal" Spacing="10">
@@ -624,7 +683,7 @@
     </Panel>
 
     <!-- Off-screen host: the roster image is laid out here (clipped away) so portraits load before capture -->
-    <Canvas Name="ExportHost" Grid.ColumnSpan="3" Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False"
+    <Canvas Name="ExportHost" Grid.RowSpan="2" Grid.ColumnSpan="3" Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False"
             HorizontalAlignment="Left" VerticalAlignment="Top" />
   </Grid>
 </UserControl>

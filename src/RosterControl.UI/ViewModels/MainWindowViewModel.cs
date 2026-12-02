@@ -160,7 +160,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private bool _isSaving;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SidebarWidth))]
+    [NotifyPropertyChangedFor(nameof(SidebarWidth), nameof(ShowSidebarLabels))]
     private bool _sidebarCollapsed;
 
     [ObservableProperty]
@@ -177,7 +177,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public ObservableCollection<ToastViewModel> Toasts { get; } = [];
 
     public bool HasError => LoadError is not null;
-    public double SidebarWidth => SidebarCollapsed ? 64 : 212;
+    public double SidebarWidth => ShowSidebarLabels ? 212 : 64;
     public bool IsRostersSection => CurrentSection == Section.Rosters;
     public bool IsChampionsSection => CurrentSection is Section.Champions;
     public bool IsItemsSection => CurrentSection == Section.Items;

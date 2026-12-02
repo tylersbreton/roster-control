@@ -2,8 +2,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
              x:Class="RosterControl.UI.Views.MetaView"
-             x:DataType="vm:MetaViewModel">
+             x:DataType="vm:MetaViewModel"
+             c:Responsive.NarrowBelow="560">
   <UserControl.Resources>
     <!-- One lane opponent: portrait, name, head-to-head bar, win rate and games. Click charts it over the days; the arrow
          opens that champion. -->
@@ -29,6 +31,11 @@
     </DataTemplate>
   </UserControl.Resources>
 
+  <UserControl.Styles>
+    <Style Selector="v|MetaView.narrow c|WinRateBar">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
   <ScrollViewer>
     <StackPanel Spacing="10" MaxWidth="1100" HorizontalAlignment="Left" Margin="0,0,8,8">
 
@@ -64,7 +71,7 @@
         <!-- Win rate over the last 30 days -->
         <Border Classes="card" Padding="16,14" Name="MetaWinRate">
           <StackPanel Spacing="10">
-            <Grid ColumnDefinitions="*,Auto">
+            <Grid ColumnDefinitions="*,Auto" c:Responsive.StackBelow="620">
               <StackPanel Spacing="2">
                 <TextBlock Text="WIN RATE" Classes="overline" />
                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Name, StringFormat='{}{0} in Emerald+ ranked games, by day.'}" />
@@ -121,12 +128,12 @@
         </Border>
 
         <!-- The champion's record against every lane opponent OP.GG has data for -->
-        <Grid ColumnDefinitions="*,Auto,Auto" Margin="4,4,0,0">
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="4,4,0,0" c:Responsive.StackBelow="620">
           <StackPanel Spacing="2" VerticalAlignment="Center">
             <TextBlock Text="LANE MATCHUPS" Classes="overline" />
             <TextBlock Text="{Binding MatchupSummary}" Classes="caption" TextWrapping="Wrap" Name="MetaMatchupSummary" />
           </StackPanel>
-          <TextBox Grid.Column="1" Text="{Binding MatchupSearch}" PlaceholderText="Find an opponent" Width="190" VerticalAlignment="Center" Margin="12,0,10,0" Name="MetaSearch" />
+          <TextBox Grid.Column="1" Text="{Binding MatchupSearch}" PlaceholderText="Find an opponent" MinWidth="190" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,10,0" Name="MetaSearch" />
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
             <RadioButton Classes="segment" GroupName="metaSort" Content="Win rate" IsChecked="{Binding SortByWinRate, Mode=OneWay}"
                          Command="{Binding SortMatchupsCommand}" CommandParameter="winrate" ToolTip.Tip="Best and worst matchups first" />
@@ -134,7 +141,7 @@
                          Command="{Binding SortMatchupsCommand}" CommandParameter="games" ToolTip.Tip="The opponents you'll meet most first" />
           </StackPanel>
         </Grid>
-        <Grid ColumnDefinitions="*,10,*">
+        <Grid ColumnDefinitions="*,10,*" c:Responsive.StackBelow="640">
           <Border Classes="card" Padding="12,12">
             <StackPanel Spacing="8">
               <StackPanel Orientation="Horizontal" Spacing="8" Margin="4,0">
@@ -158,7 +165,7 @@
         </Grid>
 
         <!-- Credit -->
-        <Grid ColumnDefinitions="*,Auto,Auto" Margin="4,0">
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="4,0" c:Responsive.StackBelow="560">
           <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
             <TextBlock Text="Data from OP.GG" Classes="caption" FontWeight="SemiBold" />
             <TextBlock Text="·" Classes="caption" />

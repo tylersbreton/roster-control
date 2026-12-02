@@ -3,8 +3,30 @@
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:v="using:RosterControl.UI.Views"
+             xmlns:s="using:RosterControl.UI.Services"
              x:Class="RosterControl.UI.Views.MatchupsView"
-             x:DataType="vm:MatchupsViewModel">
+             x:DataType="vm:MatchupsViewModel"
+             c:Responsive.NarrowBelow="720">
+  <UserControl.Styles>
+    <Style Selector="v|MatchupsView Border#PickerPane">
+      <Setter Property="Grid.Column" Value="4" />
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.RowSpan" Value="3" />
+    </Style>
+    <Style Selector="v|MatchupsView.narrow Border#PickerPane">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="5" />
+      <Setter Property="Grid.Row" Value="2" />
+      <Setter Property="Grid.RowSpan" Value="1" />
+      <Setter Property="Height" Value="560" />
+    </Style>
+    <Style Selector="v|MatchupsView :is(Control).spanall">
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <Style Selector="v|MatchupsView.narrow :is(Control).spanall">
+      <Setter Property="Grid.ColumnSpan" Value="5" />
+    </Style>
+  </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:MatchupColumnViewModel">
       <Border Classes="card dropzone" c:Dnd.Target="{Binding}" c:Dnd.Orientation="Vertical" Padding="0">
@@ -105,9 +127,16 @@
     </DataTemplate>
   </UserControl.DataTemplates>
 
-  <Grid ColumnDefinitions="*,12,*,12,330" RowDefinitions="Auto,*,Auto">
+  <Grid ColumnDefinitions="*,12,*,12,330" RowDefinitions="Auto,Auto,*,Auto">
+    <Border Grid.ColumnSpan="5" Classes="elevated paneswitch">
+      <UniformGrid Rows="1">
+        <RadioButton Classes="segment wide" GroupName="matchupPane" IsChecked="True" Name="ShowMatchups" Content="Matchups" />
+        <RadioButton Classes="segment wide" GroupName="matchupPane" Name="ShowPicker" Content="Add champions" />
+      </UniformGrid>
+    </Border>
+
     <!-- Role being recorded / viewed -->
-    <Grid Grid.ColumnSpan="3" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,10">
+    <Grid Grid.Row="1" Classes="spanall" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,10" c:Responsive.StackBelow="480">
       <TextBlock Text="ROLE" Classes="overline muted" VerticalAlignment="Center" Margin="2,0,10,0" />
       <ItemsControl Grid.Column="1" ItemsSource="{Binding RoleOptions}" VerticalAlignment="Center">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -126,15 +155,18 @@
       <TextBlock Grid.Column="2" Text="{Binding RoleHint}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0,0,0" />
     </Grid>
 
-    <ContentControl Grid.Row="1" Grid.Column="0" Content="{Binding Good}" />
-    <ContentControl Grid.Row="1" Grid.Column="2" Content="{Binding Weak}" />
+    <Grid Name="Columns" Grid.Row="2" Classes="spanall" ColumnDefinitions="*,12,*" c:Responsive.StackBelow="560">
+      <ContentControl Content="{Binding Good}" />
+      <ContentControl Grid.Column="2" Content="{Binding Weak}" />
+    </Grid>
 
     <!-- Champion picker -->
-    <Border Grid.Column="4" Grid.RowSpan="3" Classes="card" Padding="0">
+    <Border Name="PickerPane" Classes="card" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*">
         <StackPanel Margin="14,12,14,8" Spacing="2">
           <TextBlock Text="CHAMPIONS" Classes="overline" />
-          <TextBlock Text="Drag into a column, or right-click to add" Classes="caption" />
+          <TextBlock Text="Drag into a column, or right-click to add" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+          <TextBlock Text="Tap a champion to add it as good or weak against" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" TextWrapping="Wrap" />
         </StackPanel>
         <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" PlaceholderText="Search…" Text="{Binding Picker.Search}" />
         <v:RoleFilterBar Grid.Row="2" DataContext="{Binding Picker}" Margin="12,0,12,8" />
@@ -143,7 +175,7 @@
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ChampionTileViewModel">
-                <Border Classes="tile" Width="62" Padding="4,5" Margin="1" ToolTip.Tip="{Binding Name}" c:Dnd.Payload="{Binding DragData}" Opacity="{Binding IsSelected, Converter={x:Static c:Converters.UsedOpacity}}">
+                <Border Classes="tile" Width="62" Padding="4,5" Margin="1" ToolTip.Tip="{Binding Name}" c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="True" Opacity="{Binding IsSelected, Converter={x:Static c:Converters.UsedOpacity}}">
                   <Border.ContextMenu>
                     <ContextMenu>
                       <MenuItem Header="Good against" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).AddGoodCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="thumbs-up" Foreground="{DynamicResource Brush.Good}" /></MenuItem.Icon></MenuItem>
@@ -171,7 +203,7 @@
     </Border>
 
     <!-- Matchups recorded from the other side -->
-    <Border Grid.Row="2" Grid.ColumnSpan="3" Classes="card" Padding="14,10" Margin="0,12,0,0" IsVisible="{Binding HasInverse}">
+    <Border Name="Inverse" Grid.Row="3" Classes="card spanall" Padding="14,10" Margin="0,12,0,0" IsVisible="{Binding HasInverse}">
       <StackPanel Spacing="8">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <TextBlock Text="NOTED FROM THE OTHER SIDE" Classes="overline" />

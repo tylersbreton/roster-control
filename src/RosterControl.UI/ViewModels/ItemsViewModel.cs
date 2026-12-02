@@ -166,6 +166,10 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
     [RelayCommand]
     private void Select(ItemTileViewModel tile) => Selected = tile;
 
+    /// <summary>Back to the list (narrow screens show the details instead of the list).</summary>
+    [RelayCommand]
+    private void ClearSelection() => Selected = null;
+
     [RelayCommand]
     private void SelectFirst()
     {

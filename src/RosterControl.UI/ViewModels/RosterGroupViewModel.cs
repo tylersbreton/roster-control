@@ -114,6 +114,16 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
     [RelayCommand]
     private Task DeleteAsync() => _owner.DeleteGroupAsync(this);
 
+    /// <summary>Groups sit side by side, or stack top to bottom on narrow screens.</summary>
+    public string MoveEarlierText => _owner.IsNarrow ? "Move up" : "Move left";
+    public string MoveLaterText => _owner.IsNarrow ? "Move down" : "Move right";
+
+    internal void NotifyLayoutChanged()
+    {
+        OnPropertyChanged(nameof(MoveEarlierText));
+        OnPropertyChanged(nameof(MoveLaterText));
+    }
+
     [RelayCommand]
     private Task MoveLeftAsync() => _owner.MoveGroupAsync(this, -1);
 

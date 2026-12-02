@@ -172,6 +172,10 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
     [RelayCommand]
     private void Select(RuneTileViewModel tile) => Selected = tile;
 
+    /// <summary>Back to the list (narrow screens show the details instead of the list).</summary>
+    [RelayCommand]
+    private void ClearSelection() => Selected = null;
+
     [RelayCommand]
     private void SelectFirst()
     {

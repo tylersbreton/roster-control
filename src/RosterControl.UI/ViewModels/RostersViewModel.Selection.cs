@@ -16,10 +16,11 @@ public sealed partial class RostersViewModel
     private RosterEntryViewModel? _selectionAnchor;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(SelectionText), nameof(ShowTips))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasSingleSelection), nameof(SelectionText), nameof(ShowTips))]
     private int _selectionCount;
 
     public bool HasSelection => SelectionCount > 0;
+    public bool HasSingleSelection => SelectionCount == 1;
     public string SelectionText => $"{SelectionCount} selected";
 
     /// <summary>All cards in board order (groups left to right, cards top to bottom).</summary>
@@ -28,7 +29,7 @@ public sealed partial class RostersViewModel
 
     internal void UpdateSelection() => SelectionCount = AllEntries.Count(e => e.IsSelected);
 
-    /// <summary>Click opens the champion; Ctrl+click toggles a card; Shift+click selects a range.</summary>
+    /// <summary>Click opens the champion; Ctrl+click (or a tap on a touchscreen) toggles a card; Shift+click selects a range.</summary>
     [RelayCommand]
     private void CardClick(RosterEntryViewModel entry)
     {
@@ -43,7 +44,7 @@ public sealed partial class RostersViewModel
             UpdateSelection();
             return;
         }
-        if (mods.HasFlag(Avalonia.Input.KeyModifiers.Control))
+        if (mods.HasFlag(Avalonia.Input.KeyModifiers.Control) || Dnd.LastClickPointerType is Avalonia.Input.PointerType.Touch or Avalonia.Input.PointerType.Pen)
         {
             entry.IsSelected = !entry.IsSelected;
             _selectionAnchor = entry;
@@ -52,6 +53,17 @@ public sealed partial class RostersViewModel
         }
         ClearSelection();
         entry.OpenCommand.Execute(null);
+    }
+
+    /// <summary>Opens the one selected champion (touch: a tap selects, then Open).</summary>
+    [RelayCommand]
+    private void OpenSelection()
+    {
+        if (SelectedEntries is [var entry])
+        {
+            ClearSelection();
+            entry.OpenCommand.Execute(null);
+        }
     }
 
     [RelayCommand]

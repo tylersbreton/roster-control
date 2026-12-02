@@ -5,8 +5,33 @@
              xmlns:v="using:RosterControl.UI.Views"
              xmlns:r="using:RosterControl.Core.Rules"
              x:Class="RosterControl.UI.Views.ItemSetView"
-             x:DataType="vm:ItemSetViewModel">
-  <Grid ColumnDefinitions="*,14,456">
+             x:DataType="vm:ItemSetViewModel"
+             c:Responsive.NarrowBelow="780">
+  <UserControl.Styles>
+    <Style Selector="v|ItemSetView.narrow Border#Shop">
+      <Setter Property="Height" Value="560" />
+    </Style>
+    <Style Selector="v|ItemSetView Border#ShopFilters">
+      <Setter Property="Grid.Column" Value="0" />
+    </Style>
+    <Style Selector="v|ItemSetView.narrow Border#ShopFilters">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|ItemSetView Border#ShopItems">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="v|ItemSetView.narrow Border#ShopItems">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="v|ItemSetView Button#ShopFiltersButton">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|ItemSetView.narrow Button#ShopFiltersButton">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="*,14,456" c:Responsive.StackBelow="780">
 
     <!-- ── Item set blocks ────────────────────────────────────────────────────────────── -->
     <Grid RowDefinitions="Auto,*">
@@ -137,11 +162,31 @@
     </Grid>
 
     <!-- ── Item shop (drop items here to remove them) ─────────────────────────────────── -->
-    <Border Grid.Column="2" Classes="dropzone" c:Dnd.Target="{Binding}" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Brush.GoldDeep}" Background="{DynamicResource Brush.SurfaceDeep}">
+    <Border Name="Shop" Grid.Column="2" Classes="dropzone" c:Dnd.Target="{Binding}" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Brush.GoldDeep}" Background="{DynamicResource Brush.SurfaceDeep}">
       <Grid RowDefinitions="Auto,*" DataContext="{Binding Shop}" x:DataType="vm:ItemShopViewModel">
-        <Grid ColumnDefinitions="*,Auto" Margin="12,12,12,10">
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,12,12,10">
           <TextBox Classes="search" PlaceholderText="Search items (e.g. ie, bork) · Enter adds" Text="{Binding Search}" c:InputHelpers.EnterCommand="{Binding AddFirstCommand}" />
-          <Border Grid.Column="1" Classes="elevated" Padding="2" Margin="8,0,0,0" CornerRadius="7">
+          <Button Grid.Column="1" Name="ShopFiltersButton" Classes="ghost icon" Margin="6,0,0,0" ToolTip.Tip="Filter by stat">
+            <c:LucideIcon Kind="sliders-horizontal" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel MinWidth="200" Spacing="0">
+                  <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,4">
+                    <TextBlock Text="FILTERS" Classes="overline muted" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="ghost small" Padding="4,1" Content="Clear" FontSize="11" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Categories}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:CategoryOptionViewModel">
+                        <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" MinHeight="30" Padding="6,0,0,0" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Border Grid.Column="2" Classes="elevated" Padding="2" Margin="8,0,0,0" CornerRadius="7">
             <StackPanel Orientation="Horizontal">
               <RadioButton Classes="segment" Content="Rift" GroupName="shopMap" IsChecked="{Binding IsRift}" ToolTip.Tip="Summoner's Rift items" />
               <RadioButton Classes="segment" Content="ARAM" GroupName="shopMap" IsChecked="{Binding IsAram}" ToolTip.Tip="Howling Abyss items" />
@@ -150,7 +195,7 @@
         </Grid>
         <Grid Grid.Row="1" ColumnDefinitions="158,*">
           <!-- Stat filters (like the client's item set editor) -->
-          <Border BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,1,0">
+          <Border Name="ShopFilters" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,1,0">
             <ScrollViewer>
               <StackPanel Margin="10,8,6,8" Spacing="0">
                 <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,4">
@@ -168,7 +213,7 @@
             </ScrollViewer>
           </Border>
           <!-- Items by tier -->
-          <Border Grid.Column="1" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
+          <Border Name="ShopItems" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
             <Panel>
               <ScrollViewer>
                 <ItemsControl Margin="10,6,6,10" ItemsSource="{Binding Sections}">

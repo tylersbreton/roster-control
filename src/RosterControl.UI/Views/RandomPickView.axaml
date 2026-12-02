@@ -2,9 +2,26 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
              x:Class="RosterControl.UI.Views.RandomPickView"
-             x:DataType="vm:RandomPickViewModel">
+             x:DataType="vm:RandomPickViewModel"
+             c:Responsive.NarrowBelow="720">
   <UserControl.Styles>
+    <!-- Wide: options | result. Narrow: one at a time (switch above) -->
+    <Style Selector="v|RandomPickView Grid#ResultPane">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="v|RandomPickView Border#OptionsPane">
+      <Setter Property="Margin" Value="0,0,12,0" />
+    </Style>
+    <Style Selector="v|RandomPickView.narrow Grid#ResultPane">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="v|RandomPickView.narrow Border#OptionsPane">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
     <Style Selector="Border.reelslot">
       <Setter Property="Width" Value="84" />
       <Setter Property="Height" Value="84" />
@@ -40,20 +57,27 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,*">
-    <Grid ColumnDefinitions="*,Auto" Margin="2,2,0,12">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
         <TextBlock Text="RANDOM PICK" Classes="heading" />
         <TextBlock Text="Can't decide? Roll one champion from the groups you tick (from any roster) or from every champion, or roll a whole team. Press R to roll again." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
-      <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">
+      <Border Classes="headeractions pill" VerticalAlignment="Center">
         <TextBlock Text="{Binding CandidateText}" FontSize="11" Classes="secondary num" Name="PickCount" />
       </Border>
     </Grid>
 
-    <Grid Grid.Row="1" ColumnDefinitions="300,*">
+    <Border Grid.Row="1" Classes="elevated paneswitch">
+      <UniformGrid Rows="1">
+        <RadioButton Classes="segment wide" GroupName="randomPane" IsChecked="True" Name="ShowResult" Content="Roll" />
+        <RadioButton Classes="segment wide" GroupName="randomPane" Name="ShowOptions" Content="What to roll" />
+      </UniformGrid>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="300,*">
       <!-- ── What to roll ──────────────────────────────────────────────────── -->
-      <Border Classes="card" Padding="14,12" Margin="0,0,12,0" VerticalAlignment="Stretch">
+      <Border Name="OptionsPane" Classes="card" Padding="14,12" VerticalAlignment="Stretch">
         <Grid RowDefinitions="Auto,*,Auto">
           <StackPanel Spacing="0">
             <TextBlock Text="ROLL" Classes="overline" Margin="0,0,0,8" />
@@ -207,7 +231,7 @@
       </Border>
 
       <!-- ── Reel and result ───────────────────────────────────────────────── -->
-      <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+      <Grid Name="ResultPane" RowDefinitions="Auto,*,Auto">
         <Border Classes="card" Padding="12,14,12,14">
           <StackPanel Spacing="12">
             <Panel Height="104" IsVisible="{Binding IsSingleMode}">
@@ -413,7 +437,7 @@
     </Grid>
 
     <!-- Off-screen host: share images are laid out here (clipped away) so the art loads before capture -->
-    <Canvas Name="ExportHost" Grid.RowSpan="2" Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False"
+    <Canvas Name="ExportHost" Grid.RowSpan="3" Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False"
             HorizontalAlignment="Left" VerticalAlignment="Top" />
   </Grid>
 </UserControl>

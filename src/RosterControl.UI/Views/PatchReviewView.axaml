@@ -3,15 +3,25 @@
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
              x:Class="RosterControl.UI.Views.PatchReviewView"
-             x:DataType="vm:PatchReviewViewModel">
+             x:DataType="vm:PatchReviewViewModel"
+             c:Responsive.NarrowBelow="720">
+  <UserControl.Styles>
+    <!-- Same width cards on wide screens; as wide as the screen on narrow ones -->
+    <Style Selector="Border.reviewcard">
+      <Setter Property="MinWidth" Value="760" />
+    </Style>
+    <Style Selector=".narrow Border.reviewcard">
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+  </UserControl.Styles>
   <Grid RowDefinitions="Auto,*">
-    <Grid ColumnDefinitions="*,Auto" Margin="2,2,0,12">
+    <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
         <TextBlock Text="PATCH REVIEW" Classes="heading" />
         <TextBlock Classes="caption" TextWrapping="Wrap"
                    Text="Builds saved on an older patch whose items changed or were removed, or whose runes no longer exist. Open a build to update it (any edit marks it reviewed), or mark it reviewed as it is." />
       </StackPanel>
-      <Button Grid.Column="1" Classes="small" VerticalAlignment="Center" Margin="12,0,0,0" Command="{Binding MarkAllReviewedCommand}" IsVisible="{Binding State.HasEntries}">
+      <Button Classes="headeractions small" VerticalAlignment="Center" Command="{Binding MarkAllReviewedCommand}" IsVisible="{Binding State.HasEntries}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:LucideIcon Kind="check-check" Width="13" Height="13" />
           <TextBlock Text="Mark all reviewed" FontSize="12" />
@@ -24,8 +34,8 @@
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:ReviewEntry">
-            <Border Classes="card" Padding="14,12" MinWidth="760">
-              <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="card reviewcard" Padding="14,12">
+              <Grid ColumnDefinitions="Auto,*,Auto" c:Responsive.StackBelow="520">
                 <c:AssetImage Source="{Binding PortraitUrl}" Width="44" Height="44" CornerRadius="7" Zoom="1.08" Ring="{DynamicResource Brush.GoldDark}" RingThickness="1" VerticalAlignment="Top" />
                 <StackPanel Grid.Column="1" Margin="14,0,12,0" Spacing="6">
                   <StackPanel Spacing="1">

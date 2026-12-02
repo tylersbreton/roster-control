@@ -22,7 +22,12 @@ public partial class RandomPickView : UserControl
         InitializeComponent();
         ReelViewport.SizeChanged += (_, _) => CenterStrip();
         ReelStrip.SizeChanged += (_, _) => CenterStrip();
+        SizeChanged += (_, _) => ApplyLayout();
+        ShowOptions.IsCheckedChanged += (_, _) => ApplyLayout();
     }
+
+    /// <summary>Narrow screens: the roll, or what to roll from (switch at the top).</summary>
+    private void ApplyLayout() => Controls.Responsive.ApplyPanes(this, ShowOptions.IsChecked == true, ResultPane, OptionsPane);
 
     protected override void OnDataContextChanged(EventArgs e)
     {
