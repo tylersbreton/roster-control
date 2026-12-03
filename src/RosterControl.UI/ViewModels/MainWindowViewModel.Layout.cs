@@ -33,6 +33,21 @@ public sealed partial class MainWindowViewModel
         : touch || width >= ExpandedFrom ? ShellLayout.Expanded
         : ShellLayout.Medium;
 
+    /// <summary>Compact screens at least this wide for their height put the tabs in the corner (the folded iPhone Duo).</summary>
+    public const double CornerTabsAspect = 0.6;
+
+    /// <summary>
+    /// The folded iPhone Duo is wider than other phones, and iOS puts its controls in a column on the right: the status
+    /// bar at the top, and tabs in a capsule in the bottom-right corner that follows the screen's rounded corner. Phones of
+    /// the usual shape keep the tab bar along the bottom.
+    /// </summary>
+    public static bool UsesCornerTabs(double width, double height, ShellLayout layout, bool touch) =>
+        touch && layout == ShellLayout.Compact && height > 0 && width / height >= CornerTabsAspect;
+
+    /// <summary>The tabs are a capsule in the bottom-right corner instead of a bar (see <see cref="UsesCornerTabs"/>).</summary>
+    [ObservableProperty]
+    private bool _cornerTabs;
+
     /// <summary>Keyboard shortcut hints (Ctrl K): only with a mouse and room for them.</summary>
     public bool ShowShortcutHints => IsExpanded && Services.DeviceInfo.IsMouse;
 

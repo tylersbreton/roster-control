@@ -13,7 +13,7 @@ namespace RosterControl.UI;
 public static class AppHost
 {
     /// <param name="configure">
-    /// The platform's services (<see cref="IAppUpdater"/>, <see cref="ISystemLauncher"/>) and test overrides; anything not
+    /// The platform's services (<see cref="IAppUpdater"/>, <see cref="ISystemLauncher"/>, <see cref="IFileSharer"/>) and test overrides; anything not
     /// registered falls back to a version that does nothing.
     /// </param>
     public static IHost Build(IAppPaths paths, Action<IServiceCollection>? configure = null)
@@ -30,6 +30,7 @@ public static class AppHost
         configure?.Invoke(builder.Services);
         builder.Services.TryAddSingleton<IAppUpdater, NoAppUpdater>();
         builder.Services.TryAddSingleton<ISystemLauncher, NoSystemLauncher>();
+        builder.Services.TryAddSingleton<IFileSharer, NoFileSharer>();
         return builder.Build();
     }
 }

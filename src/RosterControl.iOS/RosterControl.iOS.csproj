@@ -13,6 +13,7 @@
     <ApplicationId>com.tylersbreton.rostercontrol</ApplicationId>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
+    <AppIcon>AppIcon</AppIcon>
     <!--
       iOS has no JIT. EF Core (and System.Text.Json's reflection) generate code at runtime, which needs the interpreter.
       On devices "-all" keeps every assembly ahead-of-time compiled and interprets only code generated at runtime

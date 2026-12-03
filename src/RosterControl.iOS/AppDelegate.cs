@@ -33,8 +33,15 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
     {
         if (_host is not null) return;
         // Library/Application Support: private to the app, kept by iCloud and device backups, not shown in Files.
+        // Backups go in Documents, which the Files app shows (On My iPhone → Roster Control), so they can be copied off.
         var support = NSFileManager.DefaultManager.GetUrls(NSSearchPathDirectory.ApplicationSupportDirectory, NSSearchPathDomain.User)[0].Path!;
-        var paths = new AppPaths(Path.Combine(support, AppPaths.ApplicationFolderName));
+        var documents = NSFileManager.DefaultManager.GetUrls(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomain.User)[0].Path!;
+        var root = Path.Combine(support, AppPaths.ApplicationFolderName);
+        var paths = new AppPaths(root, Path.Combine(documents, "Backups"));
+        MoveOldBackups(Path.Combine(root, "backups"), paths.BackupDirectory);
+        DeviceInfo.InboxDirectory = Path.Combine(documents, "Inbox");
+        ClearInbox(DeviceInfo.InboxDirectory);
+        DeviceInfo.FilesLocation = UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Pad ? "On My iPad" : "On My iPhone";
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
@@ -47,22 +54,44 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
         TaskScheduler.UnobservedTaskException += (_, e) => Log.Error(e.Exception, "Unobserved task exception");
 
-        _host = AppHost.Build(paths, services => services.AddSingleton<ISystemLauncher, IosLauncher>());
+        _host = AppHost.Build(paths, services =>
+        {
+            services.AddSingleton<ISystemLauncher, IosLauncher>();
+            services.AddSingleton<IFileSharer, IosFileSharer>();
+        });
         App.Host = _host;
         _host.Start();
     }
-}
 
-/// <summary>Opens links in Safari. Files and folders aren't opened directly on iOS (the share sheet comes later).</summary>
-public sealed class IosLauncher : ISystemLauncher
-{
-    public void OpenUrl(string url)
+    /// <summary>Copies of files opened in earlier sessions (already copied into the app when they were opened).</summary>
+    private static void ClearInbox(string inbox)
     {
-        if (NSUrl.FromString(url) is { } nsUrl)
-            UIApplication.SharedApplication.OpenUrl(nsUrl, new UIApplicationOpenUrlOptions(), null);
+        try
+        {
+            if (Directory.Exists(inbox)) Directory.Delete(inbox, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Information(ex, "Couldn't clear {Inbox}", inbox);
+        }
     }
 
-    public void OpenFile(string path) => Log.Information("Opening files isn't supported on iOS yet: {Path}", path);
-    public void OpenFolder(string path) => Log.Information("Opening folders isn't supported on iOS: {Path}", path);
-    public void RevealFile(string path) => Log.Information("Showing files isn't supported on iOS yet: {Path}", path);
+    /// <summary>Builds before backups moved to Documents kept them inside the app: move them where Files shows them.</summary>
+    private static void MoveOldBackups(string oldDir, string newDir)
+    {
+        try
+        {
+            if (!Directory.Exists(oldDir)) return;
+            foreach (var file in Directory.EnumerateFiles(oldDir, "*.json"))
+            {
+                var target = Path.Combine(newDir, Path.GetFileName(file));
+                if (!File.Exists(target)) File.Move(file, target);
+            }
+            if (!Directory.EnumerateFileSystemEntries(oldDir).Any()) Directory.Delete(oldDir);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning(ex, "Couldn't move the old backups to {Dir}", newDir);
+        }
+    }
 }

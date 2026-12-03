@@ -2287,7 +2287,11 @@ public class AppScreenTests
             {
                 UiTestHost.Settle(5);
                 Assert.That(Vm.Layout, Is.EqualTo(device.Layout), device.Name);
-                Assert.That(view.FindControl<Border>("BottomBar")!.IsVisible, Is.EqualTo(device.Layout == ShellLayout.Compact), device.Name + ": tab bar on phones only");
+                // The folded Duo is wider than other phones: its tabs go in the bottom-right corner, as in iOS's own apps.
+                var corner = device.Name == "duo-folded";
+                Assert.That(Vm.CornerTabs, Is.EqualTo(corner), device.Name + ": corner tabs");
+                Assert.That(view.FindControl<Border>("BottomBar")!.IsVisible, Is.EqualTo(device.Layout == ShellLayout.Compact && !corner), device.Name + ": tab bar on phones only");
+                Assert.That(view.FindControl<Border>("CornerTabs")!.IsVisible, Is.EqualTo(corner), device.Name + ": corner tabs on the folded Duo only");
                 foreach (var (name, open) in pages)
                 {
                     open(window);
@@ -2300,7 +2304,7 @@ public class AppScreenTests
                 {
                     // "More" holds the pages that aren't on the tab bar; choosing one closes it.
                     UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
-                    view.FindControl<RadioButton>("MoreTab")!.Command!.Execute(null);
+                    view.FindControl<RadioButton>(corner ? "CornerMoreTab" : "MoreTab")!.Command!.Execute(null);
                     UiTestHost.Settle(3);
                     Assert.That(Vm.IsMoreOpen, Is.True);
                     window.CaptureRenderedFrame()?.Save(Path.Combine(dir, $"{device.Name}-more.png"));
@@ -2334,6 +2338,10 @@ public class AppScreenTests
         Assert.That(MainWindowViewModel.LayoutFor(1100), Is.EqualTo(ShellLayout.Expanded), "desktop");
         Assert.That(MainWindowViewModel.LayoutFor(599, touch: true), Is.EqualTo(ShellLayout.Compact), "compact width: tab bar");
         Assert.That(MainWindowViewModel.LayoutFor(744, touch: true), Is.EqualTo(ShellLayout.Expanded), "iPad mini: regular width, sidebar");
+        Assert.That(MainWindowViewModel.UsesCornerTabs(466, 678, ShellLayout.Compact, touch: true), Is.True, "folded Duo: tabs in the corner");
+        Assert.That(MainWindowViewModel.UsesCornerTabs(402, 874, ShellLayout.Compact, touch: true), Is.False, "iPhone: tab bar");
+        Assert.That(MainWindowViewModel.UsesCornerTabs(466, 678, ShellLayout.Compact, touch: false), Is.False, "narrow desktop window: tab bar");
+        Assert.That(MainWindowViewModel.UsesCornerTabs(744, 1133, ShellLayout.Expanded, touch: true), Is.False, "iPad: sidebar");
 
         // A side column (*,24,360) stacks under the main one below the breakpoint, and comes back when wide again.
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,24,360"), RowDefinitions = new RowDefinitions("Auto,Auto") };

@@ -28,6 +28,11 @@ public partial class MainView : UserControl
         TopLevel.SetAutoSafeAreaPadding(this, false);
         ExitFullScreenButton.Click += (_, _) => ExitFullScreenRequested?.Invoke(this, EventArgs.Empty);
         TitleBar.PointerPressed += (_, e) => TitleBarPressed?.Invoke(this, e);
+        // Remembered for popovers that point at what was tapped (the share sheet on iPad).
+        AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            if (_topLevel is not null) DeviceInfo.LastPressPosition = e.GetPosition(_topLevel);
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     /// <summary>The "Exit full screen" button in the title bar was clicked.</summary>
@@ -114,12 +119,12 @@ public partial class MainView : UserControl
 
     private void ApplySafeArea()
     {
-        var safe = _insets?.SafeAreaPadding ?? default;
-        SafeArea = safe;
-        Scaled.Margin = safe;
-        BottomInsetFill.Height = safe.Bottom;
+        SafeArea = _insets?.SafeAreaPadding ?? default;
         UpdateLayoutMode();
     }
+
+    /// <summary>Width of the corner tab capsule (folded iPhone Duo): 44 pt targets plus padding.</summary>
+    private const double CornerTabsWidth = 56;
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
@@ -135,9 +140,23 @@ public partial class MainView : UserControl
     /// <summary>Phone, tablet or desktop layout from the width the app has (after the safe area and zoom).</summary>
     private void UpdateLayoutMode()
     {
+        var safe = SafeArea;
+        Scaled.Margin = safe;
+        BottomInsetFill.Height = safe.Bottom;
         if (_vm is null || Bounds.Width <= 0) return;
-        var width = (Bounds.Width - SafeArea.Left - SafeArea.Right) / Math.Max(_vm.UiScale, 0.1);
+        var width = (Bounds.Width - safe.Left - safe.Right) / Math.Max(_vm.UiScale, 0.1);
         _vm.Layout = MainWindowViewModel.LayoutFor(width, DeviceInfo.IsTouch);
+
+        var corner = MainWindowViewModel.UsesCornerTabs(Bounds.Width, Bounds.Height, _vm.Layout, DeviceInfo.IsTouch);
+        _vm.CornerTabs = corner;
+        Classes.Set("cornertabs", corner);
+        if (!corner) return;
+        // Centred in the right-hand column iOS keeps for its controls, and as far from the bottom edge as from the right
+        // one, so the capsule follows the screen's rounded corner.
+        var inset = Math.Max(8, (safe.Right - CornerTabsWidth) / 2);
+        CornerTabs.Margin = new Thickness(0, 0, inset, inset);
+        var column = CornerTabsWidth + 2 * inset;
+        if (safe.Right < column) Scaled.Margin = new Thickness(safe.Left, safe.Top, column, safe.Bottom);
     }
 
     private void OnMoreBackdropPressed(object? sender, PointerPressedEventArgs e)

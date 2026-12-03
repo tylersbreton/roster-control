@@ -80,6 +80,39 @@
       <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
     </Style>
 
+    <!-- Folded iPhone Duo: tabs in a capsule in the bottom-right corner -->
+    <Style Selector="RadioButton.cornertab">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Width="46" Height="46" CornerRadius="23" Background="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.cornertab:checked /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.GoldSoft}" />
+    </Style>
+    <Style Selector="RadioButton.cornertab:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
+    </Style>
+    <Style Selector="RadioButton.cornertab c|LucideIcon">
+      <Setter Property="Width" Value="21" />
+      <Setter Property="Height" Value="21" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
+    </Style>
+    <Style Selector="v|MainView.cornertabs ItemsControl#ToastList">
+      <Setter Property="Margin" Value="12,0,12,12" />
+    </Style>
+    <Style Selector="v|MainView.cornertabs Border#MoreSheet">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Width" Value="260" />
+    </Style>
+    <Style Selector="v|MainView.cornertabs Border#BottomInsetFill">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
     <!-- "More" sheet rows (phones) -->
     <Style Selector="RadioButton.morerow">
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
@@ -141,7 +174,14 @@
     </Border>
 
     <!-- Under the home indicator the tab bar's background continues to the screen edge (height set in code) -->
-    <Border Name="BottomInsetFill" VerticalAlignment="Bottom" Height="0" Background="{DynamicResource Brush.SurfaceDeep}" IsVisible="{Binding IsCompact}" />
+    <Border Name="BottomInsetFill" VerticalAlignment="Bottom" Height="0" Background="{DynamicResource Brush.SurfaceDeep}">
+      <Border.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="IsCompact" />
+          <Binding Path="!CornerTabs" />
+        </MultiBinding>
+      </Border.IsVisible>
+    </Border>
 
     <!-- Margin = the screen's safe area (notch, status bar, home indicator), set in code -->
     <LayoutTransformControl Name="Scaled" LayoutTransform="{Binding ScaleTransform}">
@@ -352,6 +392,7 @@
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                   <Binding Path="!IsLoading" />
                   <Binding Path="IsCompact" />
+                  <Binding Path="!CornerTabs" />
                 </MultiBinding>
               </Border.IsVisible>
         <UniformGrid Rows="1">
@@ -506,6 +547,41 @@
     </Panel>
     </Panel>
     </LayoutTransformControl>
+
+    <!-- ── Folded iPhone Duo: the tabs in the bottom-right corner, beside the content (margin set in code) ── -->
+    <Border Name="CornerTabs" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="56" CornerRadius="28" Padding="0,5"
+            Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="1" BoxShadow="{DynamicResource Shadow.Popup}">
+      <Border.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="!IsLoading" />
+          <Binding Path="IsCompact" />
+          <Binding Path="CornerTabs" />
+        </MultiBinding>
+      </Border.IsVisible>
+      <StackPanel Spacing="4" HorizontalAlignment="Center">
+        <RadioButton Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="Rosters" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
+          <c:LucideIcon Kind="layout-grid" />
+        </RadioButton>
+        <RadioButton Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="Champions" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
+          <c:LucideIcon Kind="library-big" />
+        </RadioButton>
+        <RadioButton Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="Items" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
+          <c:LucideIcon Kind="shopping-bag" />
+        </RadioButton>
+        <RadioButton Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="Runes" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
+          <c:LucideIcon Kind="sparkles" />
+        </RadioButton>
+        <RadioButton Name="CornerMoreTab" Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="More" Command="{Binding ToggleMoreCommand}">
+          <RadioButton.IsChecked>
+            <MultiBinding Converter="{x:Static BoolConverters.Or}" Mode="OneWay">
+              <Binding Path="IsMoreSection" />
+              <Binding Path="IsMoreOpen" />
+            </MultiBinding>
+          </RadioButton.IsChecked>
+          <c:LucideIcon Kind="ellipsis" />
+        </RadioButton>
+      </StackPanel>
+    </Border>
 
     <!-- ── Drag & drop ghost layer (topmost, not hit-testable) ───────────────────────────── -->
     <Canvas c:Dnd.IsLayer="True" />

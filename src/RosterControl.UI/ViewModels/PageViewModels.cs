@@ -428,6 +428,18 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     [RelayCommand]
     private void OpenBackupsFolder() => _main.Launcher.OpenFolder(_paths.BackupDirectory);
 
+    public bool CanOpenBackupsFolder => _main.Launcher.CanOpenFolders;
+
+    /// <summary>The theme that follows the system: iOS calls it Automatic.</summary>
+    public string SystemThemeText => OperatingSystem.IsIOS() ? "Automatic" : OperatingSystem.IsWindows() ? "Match Windows" : "Match system";
+
+    /// <summary>"Open backups folder" on desktop, "Show in Files" on iOS.</summary>
+    public string OpenBackupsFolderText => Services.DeviceInfo.FilesLocation is null ? "Open backups folder" : "Show in Files";
+
+    public string BackupHelpText => Services.DeviceInfo.FilesLocation is { } location
+        ? $"Export everything (groups, proficiencies, builds, matchups, notes, tags) as a backup file: choose Save to Files, AirDrop, Mail or another app. Import one to replace your current data. A backup is also saved automatically once a day (the last 10 are kept) in Files → {location} → Roster Control → Backups."
+        : "Export everything (groups, proficiencies, builds, matchups, notes, tags) to a JSON file, or import one to replace your current data. An automatic backup is written once a day (the last 10 are kept).";
+
     [RelayCommand]
     private async Task RefreshGameDataAsync()
     {
@@ -437,14 +449,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     [RelayCommand]
     private async Task ExportAsync()
     {
-        var path = await _main.PickSaveFileAsync("Export roster backup", $"roster-control-{DateTime.Now:yyyyMMdd}.json");
-        if (path is null) return;
         IsBusy = true;
         try
         {
             await _main.Saves.FlushAsync();
-            await _backups.ExportToFileAsync(path, _main.Game.Version);
-            _main.ShowToast($"Exported to {Path.GetFileName(path)}", ToastKind.Success);
+            var saved = await _main.SaveFileAsync("Export roster backup", $"roster-control-{DateTime.Now:yyyyMMdd}.json", "json", "Roster Control backup",
+                path => _backups.ExportToFileAsync(path, _main.Game.Version), _paths.BackupDirectory);
+            if (saved is not null) _main.ShowToast($"Exported {saved.Name}", ToastKind.Success);
         }
         catch (Exception ex)
         {
@@ -461,8 +472,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     [RelayCommand]
     private async Task ImportAsync()
     {
-        var path = await _main.PickOpenFileAsync("Import roster backup");
-        if (path is null) return;
+        var path = await _main.PickOpenFileAsync("Import roster backup", "json", "Roster Control backup", _paths.BackupDirectory);
+        if (path is not null) await ImportFromFileAsync(path);
+    }
+
+    /// <summary>Reads a backup, says what's in it and, if confirmed, replaces everything with it.</summary>
+    public async Task ImportFromFileAsync(string path)
+    {
         RosterBackup backup;
         try
         {

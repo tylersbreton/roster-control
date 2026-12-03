@@ -97,14 +97,20 @@ public partial class RostersView : UserControl
             ExportImageButton.IsEnabled = false;
             using var bitmap = await Controls.RosterImage.RenderAsync(Controls.RosterImage.Build(vm), ExportHost, TimeSpan.FromSeconds(4));
             var safeName = string.Concat(vm.RosterName.Split(Path.GetInvalidFileNameChars()));
-            var path = await vm.Shell.PickSaveFileAsync("Save roster image", $"Roster - {safeName}.png", "png", "PNG image");
-            if (path is null) return;
-            bitmap.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
-            vm.Shell.ShowToast($"Saved {Path.GetFileName(path)}", ToastKind.Success, "Open", () =>
+            var saved = await vm.Shell.SaveFileAsync("Save roster image", $"Roster - {safeName}.png", "png", "PNG image", path =>
             {
-                vm.Shell.Launcher.OpenFile(path);
+                bitmap.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
                 return Task.CompletedTask;
             });
+            if (saved is null) return;
+            if (saved.Path is { } savedPath)
+                vm.Shell.ShowToast($"Saved {saved.Name}", ToastKind.Success, "Open", () =>
+                {
+                    vm.Shell.Launcher.OpenFile(savedPath);
+                    return Task.CompletedTask;
+                });
+            else
+                vm.Shell.ShowToast($"Shared {saved.Name}", ToastKind.Success);
         }
         catch (Exception ex)
         {

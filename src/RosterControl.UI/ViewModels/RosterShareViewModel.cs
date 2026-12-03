@@ -57,19 +57,25 @@ public sealed partial class RosterShareViewModel : ObservableObject
     private async Task SaveAsync()
     {
         var safeName = string.Concat(_owner.RosterName.Split(Path.GetInvalidFileNameChars())).Trim();
-        var path = await _shell.PickSaveFileAsync("Share roster", $"{(safeName.Length == 0 ? "Roster" : safeName)}.{SharedRosterFile.Extension}",
-            SharedRosterFile.Extension, "Roster Control roster");
-        if (path is not null) await SaveToAsync(path);
+        var file = await CreateFileAsync();
+        SavedFile? saved;
+        try
+        {
+            saved = await _shell.SaveFileAsync("Share roster", $"{(safeName.Length == 0 ? "Roster" : safeName)}.{SharedRosterFile.Extension}",
+                SharedRosterFile.Extension, "Roster Control roster", path => File.WriteAllTextAsync(path, file.Serialize()));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _shell.ShowToast("Couldn't save the file: " + ex.Message, ToastKind.Error);
+            return;
+        }
+        if (saved is not null) Saved(file, saved);
     }
 
-    /// <summary>Writes the roster file to <paramref name="path"/> with the chosen options.</summary>
+    /// <summary>Writes the roster file to <paramref name="path"/> with the chosen options (tests).</summary>
     internal async Task SaveToAsync(string path)
     {
-        await _shell.Saves.FlushAsync();
-        var groups = await _shell.Repository.GetGroupsAsync(_owner.ActiveRosterId);
-        var builds = IncludeBuilds && CanIncludeBuilds ? await _shell.Repository.GetAllBuildsAsync() : null;
-        var version = typeof(RosterShareViewModel).Assembly.GetName().Version?.ToString(3);
-        var file = SharedRosterFile.Create(_owner.RosterName, groups, IncludeRatings, builds, version, _shell.Game.Version);
+        var file = await CreateFileAsync();
         try
         {
             await File.WriteAllTextAsync(path, file.Serialize());
@@ -79,13 +85,30 @@ public sealed partial class RosterShareViewModel : ObservableObject
             _shell.ShowToast("Couldn't save the file: " + ex.Message, ToastKind.Error);
             return;
         }
+        Saved(file, new SavedFile(Path.GetFileName(path), path));
+    }
+
+    private async Task<SharedRosterFile> CreateFileAsync()
+    {
+        await _shell.Saves.FlushAsync();
+        var groups = await _shell.Repository.GetGroupsAsync(_owner.ActiveRosterId);
+        var builds = IncludeBuilds && CanIncludeBuilds ? await _shell.Repository.GetAllBuildsAsync() : null;
+        var version = typeof(RosterShareViewModel).Assembly.GetName().Version?.ToString(3);
+        return SharedRosterFile.Create(_owner.RosterName, groups, IncludeRatings, builds, version, _shell.Game.Version);
+    }
+
+    private void Saved(SharedRosterFile file, SavedFile saved)
+    {
         _owner.ShareDialog = null;
         var what = file.Builds.Count > 0 ? $" with {file.Builds.Count} build{S(file.Builds.Count)}" : "";
-        _shell.ShowToast($"Saved {Path.GetFileName(path)}{what}. Send it to anyone with Roster Control.", ToastKind.Success, "Show", () =>
-        {
-            _shell.Launcher.RevealFile(path);
-            return Task.CompletedTask;
-        });
+        if (saved.Path is { } path)
+            _shell.ShowToast($"Saved {saved.Name}{what}. Send it to anyone with Roster Control.", ToastKind.Success, "Show", () =>
+            {
+                _shell.Launcher.RevealFile(path);
+                return Task.CompletedTask;
+            });
+        else
+            _shell.ShowToast($"Shared {saved.Name}{what}. Anyone with Roster Control can add it.", ToastKind.Success);
     }
 
     // ── Import ────────────────────────────────────────────────────────────────────────────────────

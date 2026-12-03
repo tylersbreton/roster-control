@@ -33,7 +33,8 @@ sync() {
 
 build() {
     sync
-    remote "dotnet build src/RosterControl.iOS -c Debug -r iossimulator-arm64 -nologo -v quiet"
+    # Synced files keep their Windows times, which can look older than the last build: always regenerate Info.plist.
+    remote "rm -f src/RosterControl.iOS/obj/Debug/net10.0-ios/iossimulator-arm64/AppManifest.plist; dotnet build src/RosterControl.iOS -c Debug -r iossimulator-arm64 -nologo -v quiet"
 }
 
 app_path() {

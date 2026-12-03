@@ -49,10 +49,17 @@ public sealed class App : Application
             // Phones and tablets: there's no exit. The system can end the app any time after it leaves the screen, so
             // pending edits and preferences are written as soon as it goes to the background.
             if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+            {
                 activatable.Deactivated += (_, e) =>
                 {
                     if (e.Kind == ActivationKind.Background) _ = FlushAsync(services);
                 };
+                // A backup or shared roster opened from Files, Mail, AirDrop or another app's share sheet.
+                activatable.Activated += (_, e) =>
+                {
+                    if (e is FileActivatedEventArgs files) _ = vm.ReceiveFilesAsync(files.Files);
+                };
+            }
             _ = vm.InitializeAsync();
         }
         base.OnFrameworkInitializationCompleted();

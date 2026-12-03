@@ -90,11 +90,15 @@ public interface IShell
     /// <summary>Brings the main window to the front (e.g. "Open in app" from the quick-look window).</summary>
     void BringToFront();
 
-    /// <returns>The chosen path, or null when cancelled.</returns>
-    Task<string?> PickSaveFileAsync(string title, string suggestedName, string extension, string typeName);
+    /// <summary>
+    /// Saves a file: a save dialog on desktop, the share sheet (with Save to Files) on iOS. <paramref name="write"/>
+    /// writes it to the path it's given; its exceptions are the caller's to report.
+    /// </summary>
+    /// <returns>Where it went, or null when cancelled.</returns>
+    Task<SavedFile?> SaveFileAsync(string title, string suggestedName, string extension, string typeName, Func<string, Task> write, string? startFolder = null);
 
-    /// <returns>The chosen file, or null when cancelled.</returns>
-    Task<string?> PickOpenFileAsync(string title, string extension, string typeName);
+    /// <returns>A path the app can read (a copy on phones), or null when cancelled.</returns>
+    Task<string?> PickOpenFileAsync(string title, string extension, string typeName, string? startFolder = null);
 
     /// <summary>
     /// Reads a build share code from the clipboard and saves it. When it's for a different champion than

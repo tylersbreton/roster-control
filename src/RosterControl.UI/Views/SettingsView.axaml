@@ -54,7 +54,7 @@
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Name="ThemeChoices">
                 <RadioButton Classes="segment" GroupName="theme" IsChecked="{Binding Shell.IsDarkTheme, Mode=OneWay}" Command="{Binding Shell.SetThemeCommand}" CommandParameter="{x:Static svc:ThemeMode.Dark}" Content="Dark" />
                 <RadioButton Classes="segment" GroupName="theme" IsChecked="{Binding Shell.IsLightTheme, Mode=OneWay}" Command="{Binding Shell.SetThemeCommand}" CommandParameter="{x:Static svc:ThemeMode.Light}" Content="Light" />
-                <RadioButton Classes="segment" GroupName="theme" IsChecked="{Binding Shell.IsSystemTheme, Mode=OneWay}" Command="{Binding Shell.SetThemeCommand}" CommandParameter="{x:Static svc:ThemeMode.System}" Content="Match Windows" />
+                <RadioButton Classes="segment" GroupName="theme" IsChecked="{Binding Shell.IsSystemTheme, Mode=OneWay}" Command="{Binding Shell.SetThemeCommand}" CommandParameter="{x:Static svc:ThemeMode.System}" Content="{Binding SystemThemeText}" />
               </StackPanel>
               <TextBlock Grid.Row="1" Text="Accent" Classes="secondary" VerticalAlignment="Center" Width="52" />
               <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="8" LineSpacing="6">
@@ -144,7 +144,7 @@
           </Border>
           <StackPanel Grid.Column="1" Spacing="8">
             <TextBlock Text="Backup &amp; restore" Classes="title" />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" Text="Export everything (groups, proficiencies, builds, matchups, notes, tags) to a JSON file, or import one to replace your current data. An automatic backup is written once a day (the last 10 are kept)." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding BackupHelpText}" />
             <TextBlock Text="{Binding BackupStatus}" Classes="caption" />
             <WrapPanel ItemSpacing="8" LineSpacing="6">
               <Button Classes="primary small" Command="{Binding ExportCommand}" IsEnabled="{Binding !IsBusy}">
@@ -159,10 +159,10 @@
                   <TextBlock Text="Import…" FontSize="12" />
                 </StackPanel>
               </Button>
-              <Button Classes="ghost small" Command="{Binding OpenBackupsFolderCommand}">
+              <Button Classes="ghost small" Command="{Binding OpenBackupsFolderCommand}" IsVisible="{Binding CanOpenBackupsFolder}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="folder-open" Width="13" Height="13" />
-                  <TextBlock Text="Open backups folder" FontSize="12" Classes="secondary" />
+                  <TextBlock Text="{Binding OpenBackupsFolderText}" FontSize="12" Classes="secondary" />
                 </StackPanel>
               </Button>
             </WrapPanel>

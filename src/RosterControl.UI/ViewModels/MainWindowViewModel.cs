@@ -53,7 +53,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private Func<TopLevel?>? _topLevel;
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
-        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IMetaStatsService meta, ILogger<MainWindowViewModel> logger)
+        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, ILogger<MainWindowViewModel> logger)
     {
         _gameData = gameData;
         Meta = meta;
@@ -64,6 +64,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         _paths = paths;
         _updates = updates;
         Launcher = launcher;
+        _sharer = sharer;
         _logger = logger;
         _saves.SavingChanged += (_, saving) => Dispatcher.UIThread.Post(() =>
         {
@@ -371,33 +372,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         await page.OnNavigatedToAsync();
     }
 
-    public async Task<string?> PickSaveFileAsync(string title, string suggestedName, string extension, string typeName)
-    {
-        if (_topLevel?.Invoke()?.StorageProvider is not { } storage) return null;
-        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = title,
-            SuggestedFileName = suggestedName,
-            DefaultExtension = extension,
-            FileTypeChoices = [new FilePickerFileType(typeName) { Patterns = [$"*.{extension}"] }],
-            SuggestedStartLocation = await storage.TryGetWellKnownFolderAsync(extension == "png" ? WellKnownFolder.Pictures : WellKnownFolder.Documents),
-        });
-        return file?.TryGetLocalPath();
-    }
-
-    public async Task<string?> PickOpenFileAsync(string title, string extension, string typeName)
-    {
-        if (_topLevel?.Invoke()?.StorageProvider is not { } storage) return null;
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = title,
-            AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType(typeName) { Patterns = [$"*.{extension}"] }],
-            SuggestedStartLocation = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Downloads),
-        });
-        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
-    }
-
     // ── Startup ────────────────────────────────────────────────────────────────────────────────────
 
     public async Task InitializeAsync()
@@ -418,8 +392,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             CreatePages();
             IsLoading = false;
             await RestoreLastPageAsync();
+            await OpenPendingFilesAsync();
             ShowWhatsNewAfterUpdate();
             _ = Task.Run(() => _backups.RunAutomaticBackupAsync(_game.Version));
+            _ = Task.Run(CleanExchangeFolder);
             foreach (var warning in _gameData.Status?.Warnings ?? []) ShowToast(warning, ToastKind.Warning);
             if (_game.NewChampionIds.Count > 0)
                 ShowToast($"New this patch: {string.Join(", ", _game.NewChampionIds.Select(id => _game.Champion(id)?.Name ?? id))}", ToastKind.Success);

@@ -7,20 +7,22 @@ namespace RosterControl.UI.ViewModels;
 /// <summary>Spreadsheet (CSV) exports: the stats table, the items, every roster placement and every matchup.</summary>
 public static class CsvExports
 {
-    /// <summary>Asks where to save <paramref name="csv"/>, saves it, and offers to open it.</summary>
+    /// <summary>Asks where to save <paramref name="csv"/> (or shares it on iOS), saves it, and offers to open it.</summary>
     public static async Task SaveAsync(IShell shell, string title, string suggestedName, string csv)
     {
         var safe = string.Concat(suggestedName.Split(Path.GetInvalidFileNameChars()));
-        var path = await shell.PickSaveFileAsync(title, $"{safe}.{Csv.Extension}", Csv.Extension, "CSV spreadsheet");
-        if (path is null) return;
         try
         {
-            await Csv.SaveAsync(path, csv);
-            shell.ShowToast($"Saved {Path.GetFileName(path)}", ToastKind.Success, "Open", () =>
-            {
-                shell.Launcher.OpenFile(path);
-                return Task.CompletedTask;
-            });
+            var saved = await shell.SaveFileAsync(title, $"{safe}.{Csv.Extension}", Csv.Extension, "CSV spreadsheet", path => Csv.SaveAsync(path, csv));
+            if (saved is null) return;
+            if (saved.Path is { } path)
+                shell.ShowToast($"Saved {saved.Name}", ToastKind.Success, "Open", () =>
+                {
+                    shell.Launcher.OpenFile(path);
+                    return Task.CompletedTask;
+                });
+            else
+                shell.ShowToast($"Exported {saved.Name}", ToastKind.Success);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

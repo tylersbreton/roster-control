@@ -80,6 +80,9 @@ public sealed class NoAppUpdater : IAppUpdater
 /// <summary>Opens links, files and folders with the system's apps.</summary>
 public interface ISystemLauncher
 {
+    /// <summary>False where folders can't be shown (Settings hides "Open backups folder").</summary>
+    bool CanOpenFolders => true;
+
     void OpenUrl(string url);
 
     /// <summary>Opens a file the app just saved (a CSV, an image) in its default app.</summary>
@@ -94,10 +97,30 @@ public interface ISystemLauncher
 /// <summary>Used when the platform registers no launcher: logs and does nothing.</summary>
 public sealed class NoSystemLauncher : ISystemLauncher
 {
+    public bool CanOpenFolders => false;
     public void OpenUrl(string url) => Serilog.Log.Warning("Can't open {Url} on this platform", url);
     public void OpenFile(string path) => Serilog.Log.Warning("Can't open {Path} on this platform", path);
     public void OpenFolder(string path) => Serilog.Log.Warning("Can't open {Path} on this platform", path);
     public void RevealFile(string path) => Serilog.Log.Warning("Can't show {Path} on this platform", path);
+}
+
+/// <summary>
+/// Hands a file the app made to the user where there's no save dialog. iOS: the share sheet, which also offers Save to
+/// Files, AirDrop and other apps. Desktop has save dialogs and uses <see cref="NoFileSharer"/>.
+/// </summary>
+public interface IFileSharer
+{
+    bool IsSupported { get; }
+
+    /// <returns>True when the file was saved or sent somewhere; false when the user cancelled.</returns>
+    Task<bool> ShareFileAsync(string path, string title);
+}
+
+/// <summary>Platforms with save dialogs.</summary>
+public sealed class NoFileSharer : IFileSharer
+{
+    public bool IsSupported => false;
+    public Task<bool> ShareFileAsync(string path, string title) => Task.FromResult(false);
 }
 
 /// <summary>

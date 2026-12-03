@@ -129,31 +129,4 @@ public sealed partial class MainWindowViewModel
         RunToastActionCommand.Execute(toast);
         return true;
     }
-
-    public async Task<string?> PickSaveFileAsync(string title, string suggestedName)
-    {
-        if (_topLevel?.Invoke()?.StorageProvider is not { } storage) return null;
-        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = title,
-            SuggestedFileName = suggestedName,
-            DefaultExtension = "json",
-            FileTypeChoices = [new FilePickerFileType("Roster Control backup") { Patterns = ["*.json"] }],
-            SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(_paths.BackupDirectory),
-        });
-        return file?.TryGetLocalPath();
-    }
-
-    public async Task<string?> PickOpenFileAsync(string title)
-    {
-        if (_topLevel?.Invoke()?.StorageProvider is not { } storage) return null;
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = title,
-            AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Roster Control backup") { Patterns = ["*.json"] }],
-            SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(_paths.BackupDirectory),
-        });
-        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
-    }
 }
