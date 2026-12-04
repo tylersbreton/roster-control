@@ -16,28 +16,45 @@ public partial class RostersView : UserControl
     private const double ColumnGap = 12;
     private RostersViewModel? _vm;
 
+    public static readonly DirectProperty<RostersView, bool> IsNarrowLayoutProperty =
+        AvaloniaProperty.RegisterDirect<RostersView, bool>(nameof(IsNarrowLayout), o => o.IsNarrowLayout);
+
+    private bool _isNarrowLayout;
+
+    /// <summary>The groups fill the page and the pool is a sheet ("Add champions"); view options are in a menu.</summary>
+    public bool IsNarrowLayout { get => _isNarrowLayout; private set => SetAndRaise(IsNarrowLayoutProperty, ref _isNarrowLayout, value); }
+
+    /// <summary>The roster image: saved on desktop, shared (share sheet) on phones and tablets.</summary>
+    public static string ImageMenuText => Services.DeviceInfo.IsTouch ? "Share as image" : "Save as image…";
+
     public RostersView()
     {
         InitializeComponent();
         GroupsScroller.SizeChanged += (_, _) => UpdateColumnWidth();
         HeaderGrid.SizeChanged += (_, _) => UpdateHeaderExtras();
         SizeChanged += (_, _) => ApplyNarrow();
+        PoolSheet.Dismissed += (_, _) =>
+        {
+            if (_vm is not null) _vm.ShowPool = false;
+        };
     }
 
     private bool? _narrow;
 
     /// <summary>
-    /// Narrow screens: one panel at a time (groups or the pool, from the switch at the top) and the groups stacked top to
-    /// bottom, each as wide as the screen, scrolling vertically.
+    /// Narrow screens: the groups stacked top to bottom, each as wide as the screen, scrolling vertically; the pool opens
+    /// in a sheet ("Add champions": a bottom sheet on phones, a card on tablets).
     /// </summary>
     private void ApplyNarrow()
     {
         var narrow = Controls.Responsive.IsNarrow(this);
+        IsNarrowLayout = narrow;
+        NewGroupButton.Classes.Set("primary", !narrow);
+        PoolSheet.Collapsed = narrow;
         if (_vm is not null)
         {
             _vm.IsNarrow = narrow;
-            PoolCard.IsVisible = !narrow || _vm.ShowPool;
-            GroupsArea.IsVisible = !narrow || !_vm.ShowPool;
+            PoolSheet.IsOpen = narrow && _vm.ShowPool;
         }
         if (_narrow == narrow) return;
         _narrow = narrow;

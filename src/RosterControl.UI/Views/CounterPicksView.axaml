@@ -8,13 +8,27 @@
              x:DataType="vm:CounterPicksViewModel"
              c:Responsive.NarrowBelow="720">
   <UserControl.Styles>
-    <!-- Wide: suggestions | enemy picker. Narrow: one at a time (switch above); reasons under the champion -->
-    <Style Selector="v|CounterPicksView Border#PickerPane">
+    <!-- Wide: suggestions | enemy picker. Narrow: the suggestions, with the picker in a sheet ("Add enemy");
+         reasons under the champion -->
+    <Style Selector="v|CounterPicksView c|Sheet#PickerSheet">
       <Setter Property="Grid.Column" Value="2" />
     </Style>
-    <Style Selector="v|CounterPicksView.narrow Border#PickerPane">
-      <Setter Property="Grid.Column" Value="0" />
-      <Setter Property="Grid.ColumnSpan" Value="3" />
+    <Style Selector="v|CounterPicksView Button#AddEnemyButton">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|CounterPicksView.narrow Button#AddEnemyButton">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- In the sheet its title says what it is -->
+    <Style Selector="v|CounterPicksView Border#PickerPane.insheet StackPanel#PickerIntro">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- Phones: the title bar names the page -->
+    <Style Selector=".compact v|CounterPicksView StackPanel#IntroHeader">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|CounterPicksView.narrow TextBlock#BansCaption">
+      <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="v|CounterPicksView.narrow :is(Control)#MainPane">
       <Setter Property="Grid.ColumnSpan" Value="3" />
@@ -93,16 +107,10 @@
   </UserControl.DataTemplates>
 
   <Grid ColumnDefinitions="*,14,340" RowDefinitions="Auto,*">
-    <Border Grid.ColumnSpan="3" Classes="elevated paneswitch">
-      <UniformGrid Rows="1">
-        <RadioButton Classes="segment wide" GroupName="counterPane" IsChecked="True" Name="ShowSuggestions" Content="Your picks" />
-        <RadioButton Classes="segment wide" GroupName="counterPane" Name="ShowPicker" Content="Add enemies" />
-      </UniformGrid>
-    </Border>
     <!-- Narrow: the whole panel scrolls (wide: only the list at the bottom does) -->
     <ScrollViewer Name="MainPane" Grid.Row="1" Classes="narrowscroll">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
-      <StackPanel Spacing="3" Margin="2,2,0,12">
+      <StackPanel Name="IntroHeader" Spacing="3" Margin="2,2,0,12">
         <TextBlock Text="COUNTER PICKS" Classes="heading" />
         <TextBlock Text="Add the enemy picks — your champions are ranked by the matchups you've recorded and, where you have none, OP.GG's win rates." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
@@ -115,7 +123,7 @@
               <c:LucideIcon Kind="circle-x" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" />
               <TextBlock Text="SUGGESTED BANS" Classes="overline" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBlock Grid.Column="1" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+            <TextBlock Grid.Column="1" Name="BansCaption" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                        Text="Champions that counter the most of your champions in this scope (your notes, then OP.GG) — Mains count most. Hover for details." />
           </Grid>
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Bans}" Margin="0,10,0,0" IsVisible="{Binding HasBans}">
@@ -180,7 +188,16 @@
       <!-- Enemy team (drop zone) -->
       <Border Grid.Row="2" Classes="card dropzone" c:Dnd.Target="{Binding}" c:Dnd.Orientation="Horizontal" Padding="16,12" Margin="0,0,0,12">
         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
-          <TextBlock Text="ENEMY TEAM" Classes="overline" Foreground="{DynamicResource Brush.Bad}" Margin="0,0,0,10" />
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <TextBlock Text="ENEMY TEAM" Classes="overline" Foreground="{DynamicResource Brush.Bad}" VerticalAlignment="Center" />
+            <!-- Narrow: the picker opens in a sheet -->
+            <Button Grid.Column="1" Name="AddEnemyButton" Classes="small primary" Click="OnAddEnemyClick" Margin="0,-6,0,-6">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="plus" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" />
+                <TextBlock Text="Add enemy" FontSize="12.5" Foreground="{Binding $parent[Button].Foreground}" />
+              </StackPanel>
+            </Button>
+          </Grid>
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Enemies}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
@@ -262,7 +279,7 @@
           <StackPanel Spacing="10" HorizontalAlignment="Center" MaxWidth="460">
             <c:LucideIcon Kind="crosshair" Width="36" Height="36" Foreground="{DynamicResource Brush.GoldDark}" HorizontalAlignment="Center" />
             <TextBlock Text="WHO ARE YOU PLAYING AGAINST?" Classes="heading" HorizontalAlignment="Center" />
-            <TextBlock Text="Click or drag enemy champions from the list on the right. Your roster is ranked using the Good against / Weak against matchups recorded on each champion's page — including ones you noted from the enemy's side — and, for matchups you haven't noted, OP.GG's Emerald+ win rates." Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" />
+            <TextBlock Text="Add the enemy champions (click or drag them from the list, or tap Add enemy). Your roster is ranked using the Good against / Weak against matchups recorded on each champion's page — including ones you noted from the enemy's side — and, for matchups you haven't noted, OP.GG's Emerald+ win rates." Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" />
             <StackPanel Spacing="8" IsVisible="{Binding ShowNoDataTip}">
               <TextBlock Text="Tip: you haven't recorded any matchups yet. Open a champion and use the Matchups tab." Classes="caption" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" TextAlignment="Center" />
               <Button Classes="small" HorizontalAlignment="Center" Command="{Binding GoToChampionsCommand}">
@@ -275,10 +292,11 @@
     </Grid>
     </ScrollViewer>
 
-    <!-- Enemy picker -->
-    <Border Name="PickerPane" Grid.Row="1" Classes="card" Padding="0">
+    <!-- Enemy picker (a sheet on narrow screens) -->
+    <c:Sheet Name="PickerSheet" Grid.Row="1" Title="Add enemy" StartLarge="True" Scrolls="False">
+    <Border Name="PickerPane" Classes="card" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*">
-        <StackPanel Margin="14,12,14,8" Spacing="2">
+        <StackPanel Name="PickerIntro" Margin="14,12,14,8" Spacing="2">
           <TextBlock Text="ADD ENEMY" Classes="overline" Foreground="{DynamicResource Brush.Bad}" />
           <TextBlock Text="Click to add, or drag onto a slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
           <TextBlock Text="Tap to add" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
@@ -311,5 +329,6 @@
         </StackPanel>
       </Grid>
     </Border>
+    </c:Sheet>
   </Grid>
 </UserControl>

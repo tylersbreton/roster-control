@@ -23,11 +23,17 @@ public partial class RandomPickView : UserControl
         ReelViewport.SizeChanged += (_, _) => CenterStrip();
         ReelStrip.SizeChanged += (_, _) => CenterStrip();
         SizeChanged += (_, _) => ApplyLayout();
-        ShowOptions.IsCheckedChanged += (_, _) => ApplyLayout();
     }
 
-    /// <summary>Narrow screens: the roll, or what to roll from (switch at the top).</summary>
-    private void ApplyLayout() => Controls.Responsive.ApplyPanes(this, ShowOptions.IsChecked == true, ResultPane, OptionsPane);
+    /// <summary>Narrow screens: the roll fills the page and what to roll opens in a sheet (the Options button).</summary>
+    private void ApplyLayout()
+    {
+        var narrow = Controls.Responsive.IsNarrow(this);
+        OptionsSheet.Collapsed = narrow;
+        OptionsButton.IsVisible = narrow;
+    }
+
+    private void OnOptionsClick(object? sender, RoutedEventArgs e) => OptionsSheet.IsOpen = true;
 
     protected override void OnDataContextChanged(EventArgs e)
     {

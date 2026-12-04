@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace RosterControl.UI.Views;
 
@@ -8,9 +9,10 @@ public partial class CounterPicksView : UserControl
     {
         InitializeComponent();
         SizeChanged += (_, _) => ApplyLayout();
-        ShowPicker.IsCheckedChanged += (_, _) => ApplyLayout();
     }
 
-    /// <summary>Narrow screens: your ranked picks, or the enemy picker (switch at the top).</summary>
-    private void ApplyLayout() => Controls.Responsive.ApplyPanes(this, ShowPicker.IsChecked == true, MainPane, PickerPane);
+    /// <summary>Narrow screens: your ranked picks fill the page; the enemy picker opens in a sheet ("Add enemy").</summary>
+    private void ApplyLayout() => PickerSheet.Collapsed = Controls.Responsive.IsNarrow(this);
+
+    private void OnAddEnemyClick(object? sender, RoutedEventArgs e) => PickerSheet.IsOpen = true;
 }

@@ -76,7 +76,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
 
     /// <summary>The slot the next champion you click goes into (null when the draft is complete).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBanPhase), nameof(IsYourTurn), nameof(StatusText), nameof(CanSkipBans))]
+    [NotifyPropertyChangedFor(nameof(IsBanPhase), nameof(IsYourTurn), nameof(IsComplete), nameof(StatusText), nameof(CanSkipBans))]
     private DraftSlotViewModel? _currentSlot;
 
     [ObservableProperty]
@@ -121,6 +121,9 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
     public Position? Role => SelectedGroup?.Role;
     public bool IsBanPhase => CurrentSlot?.IsBan == true;
     public bool IsYourTurn => CurrentSlot?.IsYou == true;
+
+    /// <summary>Every slot is filled (or skipped): nothing to put a champion into.</summary>
+    public bool IsComplete => CurrentSlot is null;
     public bool CanSkipBans => IsBanPhase;
     public bool HasOptions => Options.Count > 0;
     public bool HasOutside => Outside.Count > 0;
@@ -134,7 +137,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
     public string StatusText => CurrentSlot switch
     {
         null => "Draft complete",
-        { IsBan: true } s => $"Bans · {Slots.Count(x => x.IsBan && x.HasChampion)} of 10 · click a champion for {(s.IsAlly ? "your team's" : "the enemy's")} ban {s.Index + 1}",
+        { IsBan: true } s => $"Bans · {Slots.Count(x => x.IsBan && x.HasChampion)} of 10 · {Services.DeviceInfo.Click} a champion for {(s.IsAlly ? "your team's" : "the enemy's")} ban {s.Index + 1}",
         { IsYou: true } s => $"Your pick! ({s.Label})",
         { IsAlly: true } s => $"Next: your team's pick {s.Label}",
         var s => $"Next: enemy pick {s.Label}",
@@ -247,7 +250,14 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         slot.ManualRole = null;
         if (slot == CurrentSlot) CurrentSlot = NextEmpty(slot);
         Recompute();
+        Placed?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>A slot was tapped or clicked to fill it (phones open the champion picker).</summary>
+    public event EventHandler? SlotChosen;
+
+    /// <summary>A champion went into a slot.</summary>
+    public event EventHandler? Placed;
 
     /// <summary>The first empty slot after <paramref name="from"/> in draft order, else the first empty one.</summary>
     private DraftSlotViewModel? NextEmpty(DraftSlotViewModel? from)
@@ -257,7 +267,11 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         return order.Skip(start).FirstOrDefault(s => !s.HasChampion) ?? order.FirstOrDefault(s => !s.HasChampion);
     }
 
-    internal void Select(DraftSlotViewModel slot) => CurrentSlot = slot;
+    internal void Select(DraftSlotViewModel slot)
+    {
+        CurrentSlot = slot;
+        SlotChosen?.Invoke(this, EventArgs.Empty);
+    }
 
     internal void Cleared(DraftSlotViewModel slot)
     {

@@ -72,6 +72,51 @@
     <Setter Property="CornerRadius" Value="{StaticResource Radius.Card}" />
     <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Card}" />
   </Style>
+  <!-- Sheets (Controls/Sheet.cs): bottom sheets on phones, centred cards on tablets -->
+  <Style Selector="Border.sheetbackdrop">
+    <Setter Property="Background" Value="{DynamicResource Brush.Overlay}" />
+  </Style>
+  <Style Selector="Border.sheetcard">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.GoldDark}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Popup}" />
+  </Style>
+  <Style Selector="Border.sheetcard.bottom">
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="BorderThickness" Value="1,1,1,0" />
+    <Setter Property="CornerRadius" Value="16,16,0,0" />
+  </Style>
+  <Style Selector="Border.sheetcard.centred">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+  <Style Selector="Border.card.insheet">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="Border.sheetgrabber">
+    <Setter Property="Width" Value="38" />
+    <Setter Property="Height" Value="5" />
+    <Setter Property="CornerRadius" Value="2.5" />
+    <Setter Property="Margin" Value="0,7,0,0" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Border}" />
+  </Style>
+  <Style Selector="Grid.sheetheader">
+    <Setter Property="Margin" Value="18,4,10,6" />
+    <Setter Property="MinHeight" Value="44" />
+  </Style>
+  <Style Selector="TextBlock.sheettitle">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+  </Style>
+
   <Style Selector="Border.elevated">
     <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
@@ -169,6 +214,54 @@
   <Style Selector="Button.small">
     <Setter Property="Padding" Value="9,3" />
     <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+  </Style>
+  <!-- Phones: the Filters button beside search, and the filters in use as chips (Views/PhoneFilterBar) -->
+  <Style Selector="Button.filterbutton">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="36" />
+  </Style>
+  <Style Selector="Button.filterbutton.active">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.GoldDark}" />
+  </Style>
+  <Style Selector="Border.countbadge">
+    <Setter Property="Background" Value="{DynamicResource Brush.Gold}" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="MinWidth" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Padding" Value="5,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.countbadge TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.AppBackground}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.filterchip">
+    <Setter Property="Background" Value="{DynamicResource Brush.GoldSelected}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.GoldDark}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <!-- Filter sheets: a label above each control, controls full width -->
+  <Style Selector="StackPanel.filterform">
+    <Setter Property="Spacing" Value="14" />
+    <Setter Property="Margin" Value="18,0,18,18" />
+  </Style>
+  <Style Selector="StackPanel.filterform ComboBox">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="40" />
+  </Style>
+  <Style Selector="StackPanel.filterform TextBlock.overline">
+    <Setter Property="Margin" Value="0,0,0,6" />
   </Style>
   <!-- A borderless clickable area (runes, spells, cells) -->
   <Style Selector="Button.plain">
@@ -389,9 +482,13 @@
   <Style Selector=".compact Grid.pageheader TextBlock.heading">
     <Setter Property="IsVisible" Value="False" />
   </Style>
+  <!-- A page's title and introduction outside a page header: phones don't show it (the title bar names the page) -->
+  <Style Selector=".compact StackPanel.pageintro">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <!-- Phones: no introductions (iOS apps don't explain themselves above the content); the actions stay -->
   <Style Selector=".compact Grid.pageheader TextBlock.caption">
-    <Setter Property="MaxLines" Value="3" />
-    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="IsVisible" Value="False" />
   </Style>
 
   <!-- A panel that scrolls as a whole only on narrow pages (wide, its own lists scroll) -->

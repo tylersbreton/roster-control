@@ -364,7 +364,7 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         var favourable = _allMatchups.Count(r => r.WinRate >= 0.5);
         MatchupSummary = _allMatchups.Count == 0
             ? "OP.GG lists no lane matchups for this role."
-            : $"{_allMatchups.Count} opponents · {favourable} favourable · {_allMatchups.Count - favourable} unfavourable. Click one to chart it.";
+            : $"{_allMatchups.Count} opponents · {favourable} favourable · {_allMatchups.Count - favourable} unfavourable. {Services.DeviceInfo.ClickCap} one to chart it.";
         if (SelectedOpponentId is { } keep && _allMatchups.All(r => r.ChampionId != keep)) SelectedOpponentId = null;
         ApplyMatchups();
         UpdateOpponent();

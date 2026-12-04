@@ -42,6 +42,10 @@
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="Margin" Value="0,12,0,0" />
     </Style>
+    <!-- Narrow: Compare is just its icon, leaving the tabs room -->
+    <Style Selector="v|ChampionView.narrow TextBlock#CompareText">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
     <Style Selector="v|ChampionView.narrow Grid#HeroGrid">
       <Setter Property="Margin" Value="16,40,16,14" />
     </Style>
@@ -207,10 +211,10 @@
           <TextBlock Text="Quick look" FontSize="12" />
         </StackPanel>
       </Button>
-      <Button Classes="small" Command="{Binding CompareCommand}" ToolTip.Tip="Compare this champion with another, side by side">
+      <Button Classes="small" Command="{Binding CompareCommand}" ToolTip.Tip="Compare this champion with another, side by side" AutomationProperties.Name="Compare">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:LucideIcon Kind="columns-2" Width="13" Height="13" />
-          <TextBlock Text="Compare" FontSize="12" />
+          <TextBlock Name="CompareText" Text="Compare" FontSize="12" />
         </StackPanel>
       </Button>
     </StackPanel>

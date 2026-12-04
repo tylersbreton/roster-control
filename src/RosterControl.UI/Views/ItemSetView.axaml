@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:svc="using:RosterControl.UI.Services"
              xmlns:v="using:RosterControl.UI.Views"
              xmlns:r="using:RosterControl.Core.Rules"
              x:Class="RosterControl.UI.Views.ItemSetView"
@@ -38,7 +39,8 @@
       <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,10">
         <StackPanel Spacing="2">
           <TextBlock Text="ITEM SET" Classes="overline" />
-          <TextBlock Text="Drag items from the shop into a block, or click an item to add it to the selected block. Right-click an item to remove it." Classes="caption" TextWrapping="Wrap" />
+          <TextBlock Text="Drag items from the shop into a block, or click an item to add it to the selected block. Right-click an item to remove it." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static svc:DeviceInfo.IsMouse}" />
+          <TextBlock Text="Tap an item in the shop to add it to the selected block, or hold it to drag it into any block." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static svc:DeviceInfo.IsTouch}" />
           <!-- Items change most patches: flag what changed since this build was saved -->
           <Border IsVisible="{Binding HasPatchChanges}" Background="{DynamicResource Brush.WarningSoft}" BorderBrush="{DynamicResource Brush.WarningBorder}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,6,0,0">
             <Grid ColumnDefinitions="Auto,*">

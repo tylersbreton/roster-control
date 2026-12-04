@@ -14,7 +14,16 @@ public partial class ItemsView : UserControl
         InitializeComponent();
         SizeChanged += (_, _) => ApplyLayout();
         MoreFilters.IsCheckedChanged += (_, _) => ApplyLayout();
+        DetailSheet.Dismissed += (_, _) => _vm?.ClearSelectionCommand.Execute(null);
     }
+
+    protected override void OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ShellInfo.IsCompactProperty) ApplyLayout();
+    }
+
+    private void OnFiltersRequested(object? sender, EventArgs e) => FiltersSheet.IsOpen = true;
 
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -30,10 +39,14 @@ public partial class ItemsView : UserControl
         if (e.PropertyName == nameof(ItemsViewModel.HasSelection)) ApplyLayout();
     }
 
-    /// <summary>Narrow screens: the list, or the selected item's details with a back button.</summary>
+    /// <summary>Narrow screens: the list, with the selected item's details in a sheet. Phones: filters in a sheet too.</summary>
     private void ApplyLayout()
     {
-        Responsive.ApplyListDetail(this, _vm?.HasSelection == true, DetailPane, ListPane, FilterCard);
+        var compact = ShellInfo.GetIsCompact(this);
+        FilterCard.IsVisible = !compact;
+        PhoneFilters.IsVisible = compact;
+        DetailSheet.Collapsed = Responsive.IsNarrow(this);
+        DetailSheet.IsOpen = _vm?.HasSelection == true;
         // Narrow: the stat filters only when "Stats" is on (or one of them is in use).
         StatChips.IsVisible = !Responsive.IsNarrow(this) || MoreFilters.IsChecked == true || _vm?.StatFilters.Any(f => f.IsOn) == true;
     }

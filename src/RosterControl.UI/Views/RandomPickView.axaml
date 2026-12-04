@@ -3,24 +3,49 @@
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:v="using:RosterControl.UI.Views"
+             xmlns:s="using:RosterControl.UI.Services"
              x:Class="RosterControl.UI.Views.RandomPickView"
              x:DataType="vm:RandomPickViewModel"
              c:Responsive.NarrowBelow="720">
   <UserControl.Styles>
-    <!-- Wide: options | result. Narrow: one at a time (switch above) -->
+    <!-- Wide: options | result. Narrow: the result, with the options in a sheet (the Options button by Roll) -->
     <Style Selector="v|RandomPickView Grid#ResultPane">
       <Setter Property="Grid.Column" Value="1" />
     </Style>
     <Style Selector="v|RandomPickView Border#OptionsPane">
       <Setter Property="Margin" Value="0,0,12,0" />
     </Style>
+    <Style Selector="v|RandomPickView Border#OptionsPane.insheet">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="18,0,18,14" />
+    </Style>
     <Style Selector="v|RandomPickView.narrow Grid#ResultPane">
       <Setter Property="Grid.Column" Value="0" />
       <Setter Property="Grid.ColumnSpan" Value="2" />
     </Style>
-    <Style Selector="v|RandomPickView.narrow Border#OptionsPane">
-      <Setter Property="Grid.ColumnSpan" Value="2" />
-      <Setter Property="Margin" Value="0" />
+    <Style Selector="v|RandomPickView StackPanel#ResultActions">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <!-- Narrow result: the buttons go under the name, which gets the whole width -->
+    <Style Selector="v|RandomPickView.narrow StackPanel#ResultActions">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="0,14,0,0" />
+    </Style>
+    <Style Selector="v|RandomPickView.narrow TextBlock#ResultName">
+      <Setter Property="FontSize" Value="26" />
+    </Style>
+    <!-- Narrow team: the five seats scroll sideways -->
+    <Style Selector="v|RandomPickView ScrollViewer#TeamScroll">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="v|RandomPickView.narrow ScrollViewer#TeamScroll">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style Selector="v|RandomPickView.narrow Border.seat">
+      <Setter Property="Width" Value="156" />
+      <Setter Property="MinHeight" Value="250" />
     </Style>
     <Style Selector="Border.reelslot">
       <Setter Property="Width" Value="84" />
@@ -68,15 +93,9 @@
       </Border>
     </Grid>
 
-    <Border Grid.Row="1" Classes="elevated paneswitch">
-      <UniformGrid Rows="1">
-        <RadioButton Classes="segment wide" GroupName="randomPane" IsChecked="True" Name="ShowResult" Content="Roll" />
-        <RadioButton Classes="segment wide" GroupName="randomPane" Name="ShowOptions" Content="What to roll" />
-      </UniformGrid>
-    </Border>
-
     <Grid Grid.Row="2" ColumnDefinitions="300,*">
-      <!-- ── What to roll ──────────────────────────────────────────────────── -->
+      <!-- ── What to roll (a sheet on narrow screens) ───────────────────────── -->
+      <c:Sheet Name="OptionsSheet" Title="What to roll" Scrolls="False" StartLarge="True">
       <Border Name="OptionsPane" Classes="card" Padding="14,12" VerticalAlignment="Stretch">
         <Grid RowDefinitions="Auto,*,Auto">
           <StackPanel Spacing="0">
@@ -229,6 +248,7 @@
           </StackPanel>
         </Grid>
       </Border>
+      </c:Sheet>
 
       <!-- ── Reel and result ───────────────────────────────────────────────── -->
       <Grid Name="ResultPane" RowDefinitions="Auto,*,Auto">
@@ -266,15 +286,23 @@
                 <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
               </Border>
             </Panel>
-            <Grid ColumnDefinitions="*,Auto,*">
-              <Button Grid.Column="1" Classes="primary" Command="{Binding RollCommand}" Name="RollButton" MinWidth="170" Padding="18,9"
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+              <Button Classes="primary" Command="{Binding RollCommand}" Name="RollButton" MinWidth="170" Padding="18,9"
                       ToolTip.Tip="Roll (R)">
                 <StackPanel Orientation="Horizontal" Spacing="9" HorizontalAlignment="Center">
                   <c:LucideIcon Kind="dices" Width="17" Height="17" Foreground="{Binding $parent[Button].Foreground}" />
                   <TextBlock Text="{Binding RollText}" FontSize="14" FontWeight="SemiBold" Foreground="{Binding $parent[Button].Foreground}" />
                 </StackPanel>
               </Button>
-            </Grid>
+              <!-- Narrow: what to roll opens in a sheet -->
+              <Button Name="OptionsButton" Classes="ghost" IsVisible="False"
+                      Click="OnOptionsClick" ToolTip.Tip="What to roll" AutomationProperties.Name="What to roll">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:LucideIcon Kind="sliders-horizontal" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" />
+                  <TextBlock Text="Options" Foreground="{Binding $parent[Button].Foreground}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
           </StackPanel>
         </Border>
 
@@ -287,19 +315,28 @@
               <Border Background="{DynamicResource Brush.HeroFade}" CornerRadius="12" />
               <!-- Share -->
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0">
-                <Button Classes="ghost small" Click="OnCopyImageClick" Name="CopyPickImage" ToolTip.Tip="Copy this pick as an image, to paste in Discord">
+                <Button Classes="ghost small" Click="OnCopyImageClick" Name="CopyPickImage" ToolTip.Tip="Copy this pick as an image, to paste in Discord"
+                        IsVisible="{x:Static s:DeviceInfo.IsMouse}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <c:LucideIcon Kind="copy" Width="13" Height="13" />
                     <TextBlock Text="Copy image" FontSize="12" />
                   </StackPanel>
                 </Button>
-                <Button Classes="ghost icon" Width="30" Height="30" Click="OnSaveImageClick" ToolTip.Tip="Save this pick as an image (PNG)">
+                <Button Classes="ghost icon" Width="30" Height="30" Click="OnSaveImageClick" ToolTip.Tip="Save this pick as an image (PNG)"
+                        IsVisible="{x:Static s:DeviceInfo.IsMouse}">
                   <c:LucideIcon Kind="download" Width="14" Height="14" />
                 </Button>
+                <!-- Touch: the share sheet (Messages, Discord, Save Image, Save to Files…) -->
+                <Button Classes="ghost small" Click="OnSaveImageClick" Name="SharePickImage" IsVisible="{x:Static s:DeviceInfo.IsTouch}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="share-2" Width="14" Height="14" />
+                    <TextBlock Text="Share" FontSize="12.5" />
+                  </StackPanel>
+                </Button>
               </StackPanel>
-              <Grid ColumnDefinitions="*,Auto" Margin="22,0,18,18" VerticalAlignment="Bottom">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="22,0,18,18" VerticalAlignment="Bottom">
                 <StackPanel Spacing="4" VerticalAlignment="Bottom">
-                  <TextBlock Text="{Binding Name}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource Brush.TextPrimary}" Name="ResultName" />
+                  <TextBlock Text="{Binding Name}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource Brush.TextPrimary}" Name="ResultName" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{Binding ChampionTitle}" FontSize="14" Classes="secondary" />
                   <TextBlock Text="{Binding ClassText}" Classes="caption" />
                   <ItemsControl ItemsSource="{Binding Placements}" IsVisible="{Binding HasPlacements}" Margin="0,6,0,0">
@@ -321,7 +358,7 @@
                   </ItemsControl>
                   <TextBlock Text="{Binding ChanceText}" Classes="caption" Margin="0,4,0,0" Name="ResultChance" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                <StackPanel Name="ResultActions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
                   <Button Classes="ghost" Command="{Binding QuickLookCommand}" ToolTip.Tip="Open the default build in the always-on-top quick look">
                     <StackPanel Orientation="Horizontal" Spacing="7">
                       <c:LucideIcon Kind="minimize-2" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
@@ -344,18 +381,27 @@
             <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,8">
               <TextBlock Text="YOUR TEAM" Classes="overline" VerticalAlignment="Center" />
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                <Button Classes="ghost small" Click="OnCopyImageClick" Name="CopyTeamImage" ToolTip.Tip="Copy the team as an image, to paste in Discord">
+                <Button Classes="ghost small" Click="OnCopyImageClick" Name="CopyTeamImage" ToolTip.Tip="Copy the team as an image, to paste in Discord"
+                        IsVisible="{x:Static s:DeviceInfo.IsMouse}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <c:LucideIcon Kind="copy" Width="13" Height="13" />
                     <TextBlock Text="Copy image" FontSize="12" />
                   </StackPanel>
                 </Button>
-                <Button Classes="ghost icon" Width="30" Height="30" Click="OnSaveImageClick" ToolTip.Tip="Save the team as an image (PNG)">
+                <Button Classes="ghost icon" Width="30" Height="30" Click="OnSaveImageClick" ToolTip.Tip="Save the team as an image (PNG)"
+                        IsVisible="{x:Static s:DeviceInfo.IsMouse}">
                   <c:LucideIcon Kind="download" Width="14" Height="14" />
+                </Button>
+                <Button Classes="ghost small" Click="OnSaveImageClick" Name="ShareTeamImage" IsVisible="{x:Static s:DeviceInfo.IsTouch}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="share-2" Width="14" Height="14" />
+                    <TextBlock Text="Share" FontSize="12.5" />
+                  </StackPanel>
                 </Button>
               </StackPanel>
             </Grid>
-            <ItemsControl Grid.Row="1" ItemsSource="{Binding Seats}" Name="TeamSeats" Margin="0,0,2,0">
+            <ScrollViewer Grid.Row="1" Name="TeamScroll" VerticalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Seats}" Name="TeamSeats" Margin="0,0,2,0">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:TeamSeatViewModel">
@@ -403,6 +449,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </ScrollViewer>
           </Grid>
 
           <Border Classes="card" IsVisible="{Binding ShowPlaceholder}" MinHeight="250">
@@ -420,7 +467,8 @@
         <Border Grid.Row="2" Classes="card" Padding="12,8" Margin="0,12,0,0" IsVisible="{Binding ShowHistory}">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <TextBlock Text="EARLIER PICKS" Classes="overline" VerticalAlignment="Center" Margin="0,0,12,0" />
-            <ItemsControl Grid.Column="1" ItemsSource="{Binding History}" Name="PickHistory" VerticalAlignment="Center">
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center">
+            <ItemsControl ItemsSource="{Binding History}" Name="PickHistory" VerticalAlignment="Center">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PickHistoryItem">
@@ -430,6 +478,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </ScrollViewer>
             <Button Grid.Column="2" Classes="ghost small" Content="Clear" Command="{Binding ClearHistoryCommand}" VerticalAlignment="Center" />
           </Grid>
         </Border>

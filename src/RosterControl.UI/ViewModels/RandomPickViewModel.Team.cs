@@ -42,7 +42,7 @@ public sealed partial class RandomPickViewModel
     public bool ShowHistory => IsSingleMode && HasHistory;
     public bool CanAddFriend => Players.Count(p => !p.IsYou) < MaxFriends;
     public bool RolesUnavailable => !_shell.Game.PositionsAvailable;
-    public string PlaceholderText => IsTeamMode ? "Press Roll (or R) to roll a team." : "Press Roll (or R) to pick a champion.";
+    public string PlaceholderText => (IsTeamMode ? "Roll a team" : "Roll to pick a champion") + (Services.DeviceInfo.IsMouse ? " (or press R)." : ".");
 
     partial void OnIsTeamModeChanged(bool value)
     {

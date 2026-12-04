@@ -96,6 +96,77 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     public bool IsEmpty => Rows.Count == 0;
     public bool HasActiveFilters => Search.Length > 0 || SelectedRole != AnyRole || SelectedClass != AnyClass || SelectedRange != AnyRange || OnlyRoster;
 
+    // ── Phones: a list showing the stat it's sorted by, a sort picker, filters in a sheet, details in a sheet ──────
+
+    /// <summary>What the phone list can be sorted by: the name, then every column.</summary>
+    public IReadOnlyList<StatSortOption> SortOptions => _sortOptions ??=
+        [new StatSortOption(NameKey, "Name"), .. StatColumn.All.Select(c => new StatSortOption(c.Key, c.Header))];
+
+    private IReadOnlyList<StatSortOption>? _sortOptions;
+
+    public StatSortOption SelectedSortOption
+    {
+        get => SortOptions.FirstOrDefault(o => o.Key == SortKey) ?? SortOptions[0];
+        set
+        {
+            if (value is null || value.Key == SortKey) return;
+            SortBy(value.Key);
+        }
+    }
+
+    /// <summary>The column the phone list shows beside each champion: the one it's sorted by (Health when by name).</summary>
+    public string ShownHeader => StatColumn.All[ShownIndex].Header;
+
+    private int ShownIndex => Math.Max(0, StatColumn.All.ToList().FindIndex(c => c.Key == SortKey));
+
+    public string DirectionGlyph => Descending ? "arrow-down-wide-narrow" : "arrow-up-down";
+    public string DirectionText => Descending ? (SortKey == NameKey ? "Z–A" : "Highest") : (SortKey == NameKey ? "A–Z" : "Lowest");
+
+    [RelayCommand]
+    private void ToggleDirection()
+    {
+        _restoring = true;
+        Descending = !Descending;
+        _restoring = false;
+        Refresh();
+    }
+
+    /// <summary>The filters in use (not the search), as chips that remove them (phones).</summary>
+    [ObservableProperty]
+    private IReadOnlyList<FilterChip> _filterChips = [];
+
+    private List<FilterChip> BuildFilterChips()
+    {
+        var chips = new List<FilterChip>();
+        if (SelectedRole != AnyRole) chips.Add(new FilterChip(SelectedRole, () => SelectedRole = AnyRole));
+        if (SelectedClass != AnyClass) chips.Add(new FilterChip(SelectedClass, () => SelectedClass = AnyClass));
+        if (SelectedRange != AnyRange) chips.Add(new FilterChip(SelectedRange, () => SelectedRange = AnyRange));
+        if (OnlyRoster) chips.Add(new FilterChip("In my roster", () => OnlyRoster = false));
+        return chips;
+    }
+
+    /// <summary>The champion whose stats are shown in a sheet (phones: tapping a row).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDetail), nameof(DetailStats))]
+    private ChampionStatRow? _detail;
+
+    public bool HasDetail => Detail is not null;
+
+    public IReadOnlyList<StatDetailRow> DetailStats => Detail is { } row
+        ? StatColumn.All.Select((c, i) => new StatDetailRow(c.Header, row.Cells[i])).ToList()
+        : [];
+
+    [RelayCommand]
+    private void ShowDetail(ChampionStatRow row) => Detail = row;
+
+    [RelayCommand]
+    private void OpenDetail()
+    {
+        if (Detail is not { } row) return;
+        Detail = null;
+        Open(row);
+    }
+
     partial void OnSearchChanged(string value) => Refresh();
     partial void OnLevelChanged(int value) => Refresh();
     partial void OnSelectedRoleChanged(string value) => Refresh();
@@ -193,9 +264,16 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
                 ? rows.OrderBy(r => r.Cells[index].Value is null).ThenByDescending(r => r.Cells[index].Value).ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
                 : rows.OrderBy(r => r.Cells[index].Value is null).ThenBy(r => r.Cells[index].Value).ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase);
         }
-        Rows = sorted.ToList();
+        var shown = ShownIndex;
+        Rows = sorted.Select(r => r with { ShownIndex = shown }).ToList();
         foreach (var h in Columns) h.SetSort(SortKey == h.Column.Key, Descending);
         OnPropertyChanged(nameof(HasActiveFilters));
+        OnPropertyChanged(nameof(SelectedSortOption));
+        OnPropertyChanged(nameof(ShownHeader));
+        OnPropertyChanged(nameof(DirectionGlyph));
+        OnPropertyChanged(nameof(DirectionText));
+        FilterChips = BuildFilterChips();
+        if (Detail is { } detail) Detail = Rows.FirstOrDefault(r => r.Champion.Id == detail.Champion.Id); // the new level's numbers
         _shell.Preferences.Set(PrefsKey, new StatsPrefs
         {
             Level = Level, Role = SelectedRole, Class = SelectedClass, Range = SelectedRange, OnlyRoster = OnlyRoster, Sort = SortKey, Descending = Descending,
@@ -332,8 +410,22 @@ public sealed record StatCell(double? Value, string Text, int Tone, string Tip)
 
 public sealed record ChampionStatRow(ChampionInfo Champion, string IconUrl, bool IsInRoster, IReadOnlyList<StatCell> Cells)
 {
+    /// <summary>The column a phone list shows (the one it's sorted by).</summary>
+    public int ShownIndex { get; init; }
+
+    public StatCell ShownCell => Cells[ShownIndex];
+
     public string Name => Champion.Name;
     public string ClassText => string.Join(" · ", Champion.Tags);
     public string RangeText => Champion.Stats!.IsRanged ? "Ranged" : "Melee";
     public string Tip => $"{Name}{(IsInRoster ? " (in your roster)" : "")} — open the Abilities tab";
 }
+
+/// <summary>A sort choice on phones (a picker rather than column headers).</summary>
+public sealed record StatSortOption(string Key, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>One of a champion's stats in the details sheet (phones).</summary>
+public sealed record StatDetailRow(string Label, StatCell Cell);

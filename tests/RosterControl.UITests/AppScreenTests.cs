@@ -2207,8 +2207,8 @@ public class AppScreenTests
     [
         ("iphone", 402, 874, ShellLayout.Compact),
         ("duo-folded", 466, 678, ShellLayout.Compact),
-        ("duo-open", 669, 951, ShellLayout.Expanded),
-        ("ipad-mini", 744, 1133, ShellLayout.Expanded),
+        ("duo-open", 669, 951, ShellLayout.Tabs),
+        ("ipad-mini", 744, 1133, ShellLayout.Tabs),
         ("windows-narrow", 1000, 820, ShellLayout.Medium),
         ("ipad-pro-landscape", 1376, 1032, ShellLayout.Expanded),
     ];
@@ -2225,9 +2225,15 @@ public class AppScreenTests
         _window = null;
         var dir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
         Directory.CreateDirectory(dir);
-        // Narrow pages' switches (Groups | Add champions, Draft | Ban or pick…) live in the views.
-        void Check(Window window, string name) =>
-            window.GetVisualDescendants().OfType<RadioButton>().Where(r => r.Name == name).ToList().ForEach(r => r.IsChecked = true);
+        // Narrow pages' switches and sheets (Add champions, What to roll…) live in the views. A sheet only opens where it
+        // is one (inline on wide pages, where it's always shown).
+        void Check(Window window, string name)
+        {
+            var controls = window.GetLogicalDescendants().OfType<Control>().Where(c => c.Name == name && c.IsEffectivelyVisible).ToList();
+            controls.OfType<RadioButton>().ToList().ForEach(r => r.IsChecked = true);
+            controls.OfType<Sheet>().ToList().ForEach(s => s.IsOpen = true);
+        }
+        void CloseSheets() { while (Sheet.DismissTop()) { } }
         var pages = new (string Name, Action<Window> Open)[]
         {
             ("rosters", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters))),
@@ -2237,6 +2243,7 @@ public class AppScreenTests
                 Vm.Rosters!.ShowPool = false;
                 UiTestHost.Run(() => Vm.NavigateAsync(Section.Champions));
             }),
+            ("champions-filters", w => Check(w, "FiltersSheet")),
             ("champion", _ => Vm.OpenChampion("Ahri", ChampionTab.Builds)),
             ("champion-items", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).SelectedBuild!.IsItemsTab = true),
             ("champion-spells", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).SelectedBuild!.IsSpellsTab = true),
@@ -2249,6 +2256,7 @@ public class AppScreenTests
             ("champion-notes", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).IsNotesTab = true),
             ("champion-abilities", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).IsAbilitiesTab = true),
             ("champion-meta", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).IsMetaTab = true),
+            ("quick-look", _ => Vm.OpenQuickLook("Ahri")),
             ("compare", _ =>
             {
                 ((ChampionDetailViewModel)Vm.CurrentPage!).IsBuildsTab = true;
@@ -2260,6 +2268,7 @@ public class AppScreenTests
                 UiTestHost.Run(() => Vm.NavigateAsync(Section.Items));
                 Vm.Items!.ClearSelectionCommand.Execute(null);
             }),
+            ("items-filters", w => Check(w, "FiltersSheet")),
             ("items-detail", _ => Vm.Items!.SelectFirstCommand.Execute(null)),
             ("runes", _ =>
             {
@@ -2267,13 +2276,32 @@ public class AppScreenTests
                 Vm.Runes!.ClearSelectionCommand.Execute(null);
             }),
             ("runes-detail", _ => Vm.Runes!.SelectFirstCommand.Execute(null)),
-            ("stats", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Stats))),
-            ("random", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Random))),
-            ("random-options", w => Check(w, "ShowOptions")),
+            ("stats", _ =>
+            {
+                Vm.Items!.ClearSelectionCommand.Execute(null);
+                Vm.Runes!.ClearSelectionCommand.Execute(null);
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Stats));
+            }),
+            ("stats-detail", _ => Vm.Stats!.ShowDetailCommand.Execute(Vm.Stats.Rows[0])),
+            ("random", _ =>
+            {
+                Vm.Stats!.Detail = null;
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Random));
+            }),
+            ("random-result", _ =>
+            {
+                var pick = Vm.RandomPick!;
+                pick.SpeedScale = 0.05;
+                pick.UseSingleCommand.Execute(null);
+                pick.UseAllChampionsCommand.Execute(null);
+                pick.Random = new Random(3);
+                UiTestHost.Run(() => pick.RollCommand.ExecuteAsync(null));
+            }),
+            ("random-options", w => Check(w, "OptionsSheet")),
             ("counters", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Counters))),
-            ("counters-picker", w => Check(w, "ShowPicker")),
+            ("counters-picker", w => Check(w, "PickerSheet")),
             ("draft", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft))),
-            ("draft-picker", w => Check(w, "ShowPicker")),
+            ("draft-picker", w => Check(w, "PickerSheet")),
             ("settings", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings))),
         };
         Vm.Toasts.Clear();
@@ -2292,6 +2320,7 @@ public class AppScreenTests
                 Assert.That(Vm.CornerTabs, Is.EqualTo(corner), device.Name + ": corner tabs");
                 Assert.That(view.FindControl<Border>("BottomBar")!.IsVisible, Is.EqualTo(device.Layout == ShellLayout.Compact && !corner), device.Name + ": tab bar on phones only");
                 Assert.That(view.FindControl<Border>("CornerTabs")!.IsVisible, Is.EqualTo(corner), device.Name + ": corner tabs on the folded Duo only");
+                Assert.That(view.FindControl<Border>("TopTabs")!.IsVisible, Is.EqualTo(device.Layout == ShellLayout.Tabs), device.Name + ": top tabs on portrait tablets");
                 foreach (var (name, open) in pages)
                 {
                     open(window);
@@ -2299,12 +2328,14 @@ public class AppScreenTests
                     WaitForImages(12);
                     window.CaptureRenderedFrame()?.Save(Path.Combine(dir, $"{device.Name}-{name}.png"));
                     Vm.Toasts.Clear();
+                    CloseSheets();
                 }
-                if (device.Layout == ShellLayout.Compact)
+                if (device.Layout is ShellLayout.Compact or ShellLayout.Tabs)
                 {
                     // "More" holds the pages that aren't on the tab bar; choosing one closes it.
                     UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
-                    view.FindControl<RadioButton>(corner ? "CornerMoreTab" : "MoreTab")!.Command!.Execute(null);
+                    var more = device.Layout == ShellLayout.Tabs ? "TopMoreTab" : corner ? "CornerMoreTab" : "MoreTab";
+                    view.FindControl<RadioButton>(more)!.Command!.Execute(null);
                     UiTestHost.Settle(3);
                     Assert.That(Vm.IsMoreOpen, Is.True);
                     window.CaptureRenderedFrame()?.Save(Path.Combine(dir, $"{device.Name}-more.png"));
@@ -2338,6 +2369,10 @@ public class AppScreenTests
         Assert.That(MainWindowViewModel.LayoutFor(1100), Is.EqualTo(ShellLayout.Expanded), "desktop");
         Assert.That(MainWindowViewModel.LayoutFor(599, touch: true), Is.EqualTo(ShellLayout.Compact), "compact width: tab bar");
         Assert.That(MainWindowViewModel.LayoutFor(744, touch: true), Is.EqualTo(ShellLayout.Expanded), "iPad mini: regular width, sidebar");
+        Assert.That(MainWindowViewModel.LayoutFor(744, touch: true, height: 1133), Is.EqualTo(ShellLayout.Tabs), "portrait iPad: tabs at the top");
+        Assert.That(MainWindowViewModel.LayoutFor(744, touch: true, height: 1133, portraitSidebar: true), Is.EqualTo(ShellLayout.Expanded), "the sidebar, when chosen");
+        Assert.That(MainWindowViewModel.LayoutFor(1133, touch: true, height: 744), Is.EqualTo(ShellLayout.Expanded), "landscape iPad: sidebar");
+        Assert.That(MainWindowViewModel.LayoutFor(744, touch: false, height: 1133), Is.EqualTo(ShellLayout.Medium), "tall desktop windows keep the rail");
         Assert.That(MainWindowViewModel.UsesCornerTabs(466, 678, ShellLayout.Compact, touch: true), Is.True, "folded Duo: tabs in the corner");
         Assert.That(MainWindowViewModel.UsesCornerTabs(402, 874, ShellLayout.Compact, touch: true), Is.False, "iPhone: tab bar");
         Assert.That(MainWindowViewModel.UsesCornerTabs(466, 678, ShellLayout.Compact, touch: false), Is.False, "narrow desktop window: tab bar");

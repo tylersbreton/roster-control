@@ -39,11 +39,7 @@ public partial class QuickLookWindow : Window
         if (DataContext is QuickLookViewModel vm) vm.FocusSearchRequested += (_, _) => FocusSearch();
     }
 
-    public void FocusSearch() => Dispatcher.UIThread.Post(() =>
-    {
-        SearchBox.Focus();
-        SearchBox.SelectAll();
-    }, DispatcherPriority.Input);
+    public void FocusSearch() => View.FocusSearch();
 
     protected override void OnKeyDown(KeyEventArgs e)
     {

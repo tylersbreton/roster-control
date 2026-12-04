@@ -24,6 +24,8 @@ public partial class MainView : UserControl
     {
         InitializeComponent();
         Classes.Set("touch", DeviceInfo.IsTouch);
+        Controls.ShellInfo.SetSheetLayer(this, SheetLayer);
+        Controls.Sheet.OpenChanged += (_, _) => Classes.Set("sheetopen", Controls.Sheet.AnyOpen);
         // The safe area is handled here (ApplySafeArea): backgrounds reach the screen edges, content stays inside it.
         TopLevel.SetAutoSafeAreaPadding(this, false);
         ExitFullScreenButton.Click += (_, _) => ExitFullScreenRequested?.Invoke(this, EventArgs.Empty);
@@ -134,7 +136,7 @@ public partial class MainView : UserControl
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainWindowViewModel.UiScale)) UpdateLayoutMode();
+        if (e.PropertyName is nameof(MainWindowViewModel.UiScale) or nameof(MainWindowViewModel.PortraitSidebar)) UpdateLayoutMode();
     }
 
     /// <summary>Phone, tablet or desktop layout from the width the app has (after the safe area and zoom).</summary>
@@ -142,10 +144,18 @@ public partial class MainView : UserControl
     {
         var safe = SafeArea;
         Scaled.Margin = safe;
+        SyncSheetLayer();
         BottomInsetFill.Height = safe.Bottom;
+        Controls.ShellInfo.SetSafeArea(this, safe);
         if (_vm is null || Bounds.Width <= 0) return;
-        var width = (Bounds.Width - safe.Left - safe.Right) / Math.Max(_vm.UiScale, 0.1);
-        _vm.Layout = MainWindowViewModel.LayoutFor(width, DeviceInfo.IsTouch);
+        Controls.ShellInfo.SetScale(this, _vm.UiScale);
+        var scale = Math.Max(_vm.UiScale, 0.1);
+        var width = (Bounds.Width - safe.Left - safe.Right) / scale;
+        var height = (Bounds.Height - safe.Top - safe.Bottom) / scale;
+        _vm.IsPortraitTablet = DeviceInfo.IsTouch && width >= MainWindowViewModel.CompactBelow && height > width;
+        _vm.Layout = MainWindowViewModel.LayoutFor(width, DeviceInfo.IsTouch, height, _vm.PortraitSidebar);
+        Controls.ShellInfo.SetIsCompact(this, _vm.Layout == ShellLayout.Compact);
+        Classes.Set("toptabs", _vm.Layout == ShellLayout.Tabs);
 
         var corner = MainWindowViewModel.UsesCornerTabs(Bounds.Width, Bounds.Height, _vm.Layout, DeviceInfo.IsTouch);
         _vm.CornerTabs = corner;
@@ -157,6 +167,15 @@ public partial class MainView : UserControl
         CornerTabs.Margin = new Thickness(0, 0, inset, inset);
         var column = CornerTabsWidth + 2 * inset;
         if (safe.Right < column) Scaled.Margin = new Thickness(safe.Left, safe.Top, column, safe.Bottom);
+        SyncSheetLayer();
+    }
+
+    /// <summary>Sheets cover the whole screen (under the status bar, home indicator and corner tabs), inside the zoom.</summary>
+    private void SyncSheetLayer()
+    {
+        var m = Scaled.Margin;
+        var zoom = Math.Max(_vm?.UiScale ?? 1, 0.1);
+        SheetLayer.Margin = new Thickness(-m.Left / zoom, -m.Top / zoom, -m.Right / zoom, -m.Bottom / zoom);
     }
 
     private void OnMoreBackdropPressed(object? sender, PointerPressedEventArgs e)
@@ -217,7 +236,11 @@ public partial class MainView : UserControl
         if (e.Handled) return;
         var vm = DataContext as MainWindowViewModel;
         var fullScreen = Host?.IsFullScreen == true;
-        if (vm?.Dialog is { } dialog && e.Key == Key.Escape)
+        if (e.Key == Key.Escape && Controls.Sheet.DismissTop())
+        {
+            e.Handled = true;
+        }
+        else if (vm?.Dialog is { } dialog && e.Key == Key.Escape)
         {
             dialog.CancelCommand.Execute(null);
             e.Handled = true;

@@ -11,6 +11,12 @@ public static class DeviceInfo
 
     public static bool IsMouse => !IsTouch;
 
+    /// <summary>"click" with a mouse, "tap" on a touchscreen, for instructions in the interface.</summary>
+    public static string Click => IsTouch ? "tap" : "click";
+
+    /// <summary>"Click" or "Tap", to start a sentence.</summary>
+    public static string ClickCap => IsTouch ? "Tap" : "Click";
+
     /// <summary>
     /// Where the Files app shows the app's documents ("On My iPhone", "On My iPad"); set by the iOS app. Null where
     /// the backups folder isn't in Files.

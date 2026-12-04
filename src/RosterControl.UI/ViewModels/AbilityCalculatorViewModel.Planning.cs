@@ -48,8 +48,8 @@ public sealed partial class AbilityCalculatorViewModel
     public string ChoicesTitle => SwapFrom is { } s ? $"INSTEAD OF {s.Name.ToUpperInvariant()}" : "BEST NEXT ITEM";
 
     public string ChoicesHint => FocusMetric is not { } m ? ""
-        : SwapFrom is { } s ? $"Items that could replace {s.Name}, ranked by {m.Label} at level {Level}. Click one to see everything it changes."
-        : $"Finished items you don't have yet, ranked by how much they add to {m.Label} at level {Level}. Click one to see everything it changes.";
+        : SwapFrom is { } s ? $"Items that could replace {s.Name}, ranked by {m.Label} at level {Level}. {Services.DeviceInfo.ClickCap} one to see everything it changes."
+        : $"Finished items you don't have yet, ranked by how much they add to {m.Label} at level {Level}. {Services.DeviceInfo.ClickCap} one to see everything it changes.";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasChoices))]

@@ -36,6 +36,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         var prefs = shell.Preferences.Get(PrefsKey, new RandomPickPrefs());
         _restoring = true;
         _allChampions = prefs.AllChampions;
+        _autoAllChampions = prefs.AutoAllChampions;
         _weighted = prefs.Weighted;
         _isTeamMode = prefs.TeamMode;
         _teamFromFriends = prefs.TeamFromFriends;
@@ -44,6 +45,12 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         _savedFriends = prefs.Friends;
         FillReel(_champions.Values.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).Take(ReelLength).Select(c => c.Id).ToList());
     }
+
+    /// <summary>
+    /// "All champions" was chosen for the user because their groups had no champions (a new roster): it goes back to their
+    /// groups once they have champions, unless they pick a mode themselves.
+    /// </summary>
+    private bool _autoAllChampions;
 
     /// <summary>Group ids ticked last time; null = never chosen (then the active roster's groups are ticked).</summary>
     private HashSet<int>? _savedGroupIds;
@@ -148,6 +155,18 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         Rosters.Clear();
         foreach (var s in sections) Rosters.Add(s);
         RefreshPlayers(rosters.FirstOrDefault(r => r.Id == activeId), activeGroups, _savedFriends);
+        // Nothing in any group (a new roster): roll from every champion rather than offer a Roll that can't work.
+        var rosterChampions = sections.Sum(s => s.Groups.Sum(g => g.Count));
+        if (rosterChampions == 0 && !AllChampions)
+        {
+            _autoAllChampions = true;
+            AllChampions = true;
+        }
+        else if (rosterChampions > 0 && _autoAllChampions && AllChampions)
+        {
+            _autoAllChampions = false;
+            AllChampions = false;
+        }
         _restoring = false;
         OnPropertyChanged(nameof(HasNoGroups));
         OnPropertyChanged(nameof(ShowRosterNames));
@@ -162,10 +181,18 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     }
 
     [RelayCommand]
-    private void UseGroups() => AllChampions = false;
+    private void UseGroups()
+    {
+        _autoAllChampions = false;
+        AllChampions = false;
+    }
 
     [RelayCommand]
-    private void UseAllChampions() => AllChampions = true;
+    private void UseAllChampions()
+    {
+        _autoAllChampions = false;
+        AllChampions = true;
+    }
 
     internal void GroupToggled()
     {
@@ -204,6 +231,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
         _shell.Preferences.Set(PrefsKey, new RandomPickPrefs
         {
             AllChampions = AllChampions,
+            AutoAllChampions = _autoAllChampions,
             Weighted = Weighted,
             GroupIds = _savedGroupIds?.Order().ToList(),
             TeamMode = IsTeamMode,
@@ -354,6 +382,8 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     public sealed class RandomPickPrefs
     {
         public bool AllChampions { get; set; }
+        /// <summary>All champions was chosen automatically because the groups were empty (1.12).</summary>
+        public bool AutoAllChampions { get; set; }
         public bool Weighted { get; set; }
         /// <summary>Ticked group ids; null = never chosen.</summary>
         public List<int>? GroupIds { get; set; }
@@ -404,6 +434,7 @@ public sealed partial class RosterPickSection(Roster roster, bool isActive, Rand
 public sealed partial class PickGroupOption(RosterGroup group, int count, bool isChecked, RandomPickViewModel owner) : ObservableObject
 {
     public RosterGroup Group { get; } = group;
+    public int Count => count;
     public string Name => Group.Name;
     public string CountText => count.ToString();
     public string? RoleIconUrl => Group.Role is { } r ? AssetUrls.PositionIcon(r) : null;

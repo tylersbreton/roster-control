@@ -8,7 +8,7 @@
              x:DataType="vm:SettingsViewModel">
   <ScrollViewer>
     <StackPanel Spacing="12" MaxWidth="900" HorizontalAlignment="Left" Margin="2,2,0,0">
-      <StackPanel Spacing="3" Margin="0,0,0,4">
+      <StackPanel Classes="pageintro" Spacing="3" Margin="0,0,0,4">
         <TextBlock Text="SETTINGS" Classes="heading" />
         <TextBlock Text="Your data, game data, display and backups." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>

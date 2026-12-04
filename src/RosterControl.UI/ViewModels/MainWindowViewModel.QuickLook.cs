@@ -36,9 +36,14 @@ public sealed partial class MainWindowViewModel
     /// <summary>Raised to show (or toggle) the quick-look window; the main window owns it.</summary>
     public event EventHandler<QuickLookRequest>? QuickLookRequested;
 
+    /// <summary>Quick look as a sheet: platforms without windows (phones and tablets) show it over the app.</summary>
+    [ObservableProperty]
+    private bool _isQuickLookSheetOpen;
+
     public void OpenQuickLook(string? championId = null, Position? role = null, int? buildId = null)
     {
-        QuickLookRequested?.Invoke(this, new QuickLookRequest(false, championId is null));
+        if (QuickLookRequested is { } requested) requested(this, new QuickLookRequest(false, championId is null));
+        else IsQuickLookSheetOpen = true;
         _ = championId is null ? QuickLook.RestoreLastAsync() : QuickLook.ShowChampionAsync(championId, role, buildId);
     }
 
@@ -51,6 +56,7 @@ public sealed partial class MainWindowViewModel
 
     public void BringToFront()
     {
+        IsQuickLookSheetOpen = false; // "Open in app" from the quick look sheet
         if (_topLevel?.Invoke() is not Window window) return;
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();

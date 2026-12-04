@@ -16,14 +16,61 @@
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
         <TextBlock Text="CHAMPIONS" Classes="heading" />
-        <TextBlock Text="Every champion, with your builds, matchups and notes. Click a champion to open it." Classes="caption" TextWrapping="Wrap" />
+        <TextBlock Text="Every champion, with your builds, matchups and notes. Select a champion to open it." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
       <Border Classes="headeractions pill" VerticalAlignment="Center">
         <TextBlock Text="{Binding Browser.CountText}" FontSize="11" Classes="secondary num" />
       </Border>
     </Grid>
 
-    <Border Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
+    <!-- Phones: search, Filters (the sheet below) and the filters in use -->
+    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Browser.Search}" Placeholder="Search champions"
+                      EnterCommand="{Binding OpenFirstCommand}" Chips="{Binding Browser.FilterChips}" FiltersRequested="OnFiltersRequested" />
+    <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" Title="Filters">
+      <c:Sheet.HeaderContent>
+        <Button Classes="ghost small" Content="Clear" Command="{Binding Browser.ClearFiltersCommand}" IsVisible="{Binding Browser.HasActiveFilters}" />
+      </c:Sheet.HeaderContent>
+      <StackPanel Classes="filterform">
+        <StackPanel IsVisible="{Binding Browser.PositionsAvailable}">
+          <TextBlock Text="ROLE" Classes="overline" />
+          <v:RoleFilterBar DataContext="{Binding Browser}" HorizontalAlignment="Left" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="CLASS" Classes="overline" />
+          <ComboBox ItemsSource="{Binding Browser.ClassOptions}" SelectedItem="{Binding Browser.SelectedClass}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="SORT BY" Classes="overline" />
+          <ComboBox ItemsSource="{Binding Browser.SortOptions}" SelectedItem="{Binding Browser.Sort}" />
+        </StackPanel>
+        <StackPanel IsVisible="{Binding HasTags}">
+          <TextBlock Text="YOUR TAG" Classes="overline" />
+          <ComboBox ItemsSource="{Binding TagOptions}" SelectedItem="{Binding SelectedTag}" />
+        </StackPanel>
+        <WrapPanel ItemSpacing="8" LineSpacing="8">
+          <ToggleButton Classes="chip" IsChecked="{Binding OnlyRoster}" Height="34" Padding="12,0">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="layout-grid" Width="14" Height="14" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+              <TextBlock Text="In my roster" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton Classes="chip" IsChecked="{Binding NotInRoster}" Height="34" Padding="12,0">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="eye-off" Width="14" Height="14" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+              <TextBlock Text="Not in roster" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton Classes="chip" IsChecked="{Binding OnlyWithBuilds}" Height="34" Padding="12,0">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="book-marked" Width="14" Height="14" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+              <TextBlock Text="Has builds" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            </StackPanel>
+          </ToggleButton>
+        </WrapPanel>
+      </StackPanel>
+    </c:Sheet>
+
+    <Border Name="FilterCard" Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
       <WrapPanel ItemSpacing="10" LineSpacing="8">
         <TextBox Classes="search" Width="260" PlaceholderText="Search champions… (Enter opens)" Text="{Binding Browser.Search}" c:InputHelpers.EnterCommand="{Binding OpenFirstCommand}" />
         <v:RoleFilterBar DataContext="{Binding Browser}" VerticalAlignment="Center" />

@@ -112,6 +112,20 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
 
     public bool HasActiveFilters => Search.Length > 0 || SelectedTier != AllTiers || SelectedMap != SummonersRift || OnlyInBuilds || StatFilters.Any(f => f.IsOn);
 
+    /// <summary>The filters in use (not the search), as chips that remove them (phones).</summary>
+    [ObservableProperty]
+    private IReadOnlyList<FilterChip> _filterChips = [];
+
+    private List<FilterChip> BuildFilterChips()
+    {
+        var chips = new List<FilterChip>();
+        if (SelectedTier != AllTiers) chips.Add(new FilterChip(SelectedTier, () => SelectedTier = AllTiers));
+        if (SelectedMap != SummonersRift) chips.Add(new FilterChip(SelectedMap, () => SelectedMap = SummonersRift));
+        if (OnlyInBuilds) chips.Add(new FilterChip("In my builds", () => OnlyInBuilds = false));
+        foreach (var f in StatFilters.Where(f => f.IsOn)) chips.Add(new FilterChip(f.Label, () => f.IsOn = false));
+        return chips;
+    }
+
     partial void OnSearchChanged(string value) => Refresh();
     partial void OnSelectedTierChanged(string value) => Refresh();
     partial void OnSelectedMapChanged(string value) => Refresh();
@@ -212,6 +226,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         };
         Tiles = list.ToList();
         OnPropertyChanged(nameof(HasActiveFilters));
+        FilterChips = BuildFilterChips();
         _shell.Preferences.Set(PrefsKey, new ItemFilterPrefs
         {
             Tier = SelectedTier,

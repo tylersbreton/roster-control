@@ -28,6 +28,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IPage
         _notInRoster = !_onlyRoster && shell.Preferences.Get("library.notInRoster", false);
         _onlyWithBuilds = shell.Preferences.Get("library.onlyWithBuilds", false);
         _selectedTag = shell.Preferences.Get("library.tag", "Any tag");
+        Browser.ExtraChips = ExtraChips;
         Browser.Remember(shell.Preferences, "library.browser");
     }
 
@@ -76,6 +77,14 @@ public sealed partial class LibraryViewModel : ObservableObject, IPage
     {
         if (value is not null) _shell.Preferences.Set("library.tag", value);
         Browser.Refilter();
+    }
+
+    private IEnumerable<FilterChip> ExtraChips()
+    {
+        if (SelectedTag is { } tag && tag != "Any tag") yield return new FilterChip(tag, () => SelectedTag = "Any tag");
+        if (OnlyRoster) yield return new FilterChip("In my roster", () => OnlyRoster = false);
+        if (NotInRoster) yield return new FilterChip("Not in roster", () => NotInRoster = false);
+        if (OnlyWithBuilds) yield return new FilterChip("Has builds", () => OnlyWithBuilds = false);
     }
 
     /// <summary>Enter in the search box: open the best match.</summary>

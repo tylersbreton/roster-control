@@ -84,6 +84,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         _returningUser = preferences.Get<Section?>("ui.section", null) is not null;
         _updates.Changed += (_, _) => Dispatcher.UIThread.Post(OnUpdateStateChanged);
         _sidebarCollapsed = preferences.Get("ui.sidebarCollapsed", false);
+        _portraitSidebar = preferences.Get("ui.portraitSidebar", false);
         _uiScale = Math.Clamp(preferences.Get(ScaleKey, 1.0), ScaleSteps[0], ScaleSteps[^1]);
         _recentChampions.AddRange(preferences.Get<List<string>>("ui.recentChampions", []).Take(6));
         LoadTheme();
@@ -230,7 +231,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         if (newer is null || newer == NewPatchVersion) return;
         _logger.LogInformation("New patch {Version} available", newer);
         NewPatchVersion = newer;
-        ShowToast($"Patch {newer} is out — click “Update” in the title bar to load the new champions, items and runes.", ToastKind.Info);
+        ShowToast($"Patch {newer} is out — {Services.DeviceInfo.Click} “Update” in the title bar to load the new champions, items and runes.", ToastKind.Info);
     }
 
     [RelayCommand]
@@ -575,8 +576,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         if (page is IPage p) await p.OnNavigatedToAsync();
     }
 
+    /// <summary>The sidebar button: on a portrait tablet it swaps the top tab bar for the sidebar; elsewhere it collapses it.</summary>
     [RelayCommand]
-    private void ToggleSidebar() => SidebarCollapsed = !SidebarCollapsed;
+    private void ToggleSidebar()
+    {
+        if (IsPortraitTablet) PortraitSidebar = !PortraitSidebar;
+        else SidebarCollapsed = !SidebarCollapsed;
+    }
 
     [RelayCommand]
     private void OpenPalette()

@@ -296,6 +296,23 @@ public sealed partial class ChampionBrowserViewModel : ObservableObject
     public Func<bool>? ExtraFiltersActive { get; set; }
     public Action? ResetExtraFilters { get; set; }
 
+    /// <summary>The page's own filters in use, as chips (phones; see <see cref="FilterChips"/>).</summary>
+    public Func<IEnumerable<FilterChip>>? ExtraChips { get; set; }
+
+    /// <summary>The filters in use (not the search), as chips that remove them (phones, where the filters are in a sheet).</summary>
+    [ObservableProperty]
+    private IReadOnlyList<FilterChip> _filterChips = [];
+
+    private List<FilterChip> BuildFilterChips()
+    {
+        var chips = new List<FilterChip>();
+        if (Role is not null && RoleOptions.FirstOrDefault(o => o.IsSelected) is { } role) chips.Add(new FilterChip(role.Label, () => Role = null));
+        if (SelectedClass != ClassOptions[0]) chips.Add(new FilterChip(SelectedClass, () => SelectedClass = ClassOptions[0]));
+        if (ExtraChips is not null) chips.AddRange(ExtraChips());
+        return chips;
+    }
+
+
     [ObservableProperty]
     private string _search = "";
 
@@ -375,6 +392,7 @@ public sealed partial class ChampionBrowserViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(HasActiveFilters));
         OnPropertyChanged(nameof(FirstTile));
+        FilterChips = BuildFilterChips();
     }
 
     private void Changed()
@@ -525,4 +543,14 @@ public static class ItemSetClipboard
         shell.ShowToast($"Item set \"{Core.Rules.ItemSetExport.Title(champion, build)}\" copied. In the League client, open Collection → Items, then import the item set from the clipboard.{missing}",
             ToastKind.Success);
     }
+}
+
+/// <summary>
+/// A filter in use, shown as a removable chip under the search field on phones (where the filters themselves are in a
+/// sheet behind the Filters button).
+/// </summary>
+public sealed class FilterChip(string label, Action clear)
+{
+    public string Label { get; } = label;
+    public IRelayCommand ClearCommand { get; } = new RelayCommand(clear);
 }

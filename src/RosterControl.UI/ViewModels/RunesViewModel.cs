@@ -90,6 +90,19 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
     public bool IsEmpty => Sections.Count == 0;
     public bool HasActiveFilters => Search.Length > 0 || SelectedPath != AllPaths || SelectedSlot != AllSlots || OnlyInBuilds;
 
+    /// <summary>The filters in use (not the search), as chips that remove them (phones).</summary>
+    [ObservableProperty]
+    private IReadOnlyList<FilterChip> _filterChips = [];
+
+    private List<FilterChip> BuildFilterChips()
+    {
+        var chips = new List<FilterChip>();
+        if (SelectedPath != AllPaths) chips.Add(new FilterChip(SelectedPath, () => SelectedPath = AllPaths));
+        if (SelectedSlot != AllSlots) chips.Add(new FilterChip(SelectedSlot, () => SelectedSlot = AllSlots));
+        if (OnlyInBuilds) chips.Add(new FilterChip("In my builds", () => OnlyInBuilds = false));
+        return chips;
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     private RuneTileViewModel? _selected;
@@ -228,6 +241,7 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
         var count = sections.Sum(s => s.Rows.Sum(r => r.Tiles.Count));
         CountText = $"{count} rune{(count == 1 ? "" : "s")}";
         OnPropertyChanged(nameof(HasActiveFilters));
+        FilterChips = BuildFilterChips();
         _shell.Preferences.Set(PrefsKey, new RuneFilterPrefs { Path = SelectedPath, Slot = SelectedSlot, OnlyInBuilds = OnlyInBuilds });
     }
 

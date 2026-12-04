@@ -8,13 +8,18 @@
              x:DataType="vm:DraftViewModel"
              c:Responsive.NarrowBelow="720">
   <UserControl.Styles>
-    <!-- Wide: draft | picker. Narrow: one at a time (switch above); a pick's reasons under its name -->
-    <Style Selector="v|DraftView Border#PickerPane">
+    <!-- Wide: draft | picker. Narrow: the draft, with the picker in a sheet (tap a slot); a pick's reasons under its name -->
+    <Style Selector="v|DraftView c|Sheet#PickerSheet">
       <Setter Property="Grid.Column" Value="2" />
     </Style>
-    <Style Selector="v|DraftView.narrow Border#PickerPane">
-      <Setter Property="Grid.Column" Value="0" />
-      <Setter Property="Grid.ColumnSpan" Value="3" />
+    <Style Selector="v|DraftView Button#OpenPickerButton">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|DraftView.narrow Button#OpenPickerButton">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="v|DraftView Border#PickerPane.insheet StackPanel#PickerIntro">
+      <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="v|DraftView.narrow :is(Control)#MainPane">
       <Setter Property="Grid.ColumnSpan" Value="3" />
@@ -192,12 +197,6 @@
   </UserControl.Resources>
 
   <Grid ColumnDefinitions="*,14,340" RowDefinitions="Auto,*">
-    <Border Grid.ColumnSpan="3" Classes="elevated paneswitch">
-      <UniformGrid Rows="1">
-        <RadioButton Classes="segment wide" GroupName="draftPane" IsChecked="True" Name="ShowDraft" Content="Draft" />
-        <RadioButton Classes="segment wide" GroupName="draftPane" Name="ShowPicker" Content="Ban or pick" />
-      </UniformGrid>
-    </Border>
     <!-- Narrow: the whole panel scrolls (wide: only the list at the bottom does) -->
     <ScrollViewer Name="MainPane" Grid.Row="1" Classes="narrowscroll">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
@@ -245,11 +244,18 @@
       <!-- The board -->
       <Border Grid.Row="2" Classes="card dropzone" c:Dnd.Target="{Binding}" Padding="16,10" Margin="0,0,0,10">
         <Grid RowDefinitions="Auto,Auto">
-          <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,10">
+            <!-- Narrow: the champion picker opens in a sheet (so does tapping a slot) -->
+            <Button Grid.Column="3" Name="OpenPickerButton" Classes="small primary" Margin="8,-4,0,-4" Click="OnOpenPickerClick" IsEnabled="{Binding !IsComplete}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="plus" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" />
+                <TextBlock Text="Champion" FontSize="12.5" Foreground="{Binding $parent[Button].Foreground}" />
+              </StackPanel>
+            </Button>
             <Border CornerRadius="999" Padding="10,3" Background="{DynamicResource Brush.Gold}" IsVisible="{Binding IsYourTurn}" Margin="0,0,8,0" VerticalAlignment="Center">
               <TextBlock Text="YOUR TURN" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="{DynamicResource Brush.SurfaceDeep}" />
             </Border>
-            <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="secondary" VerticalAlignment="Center" Name="DraftStatus" />
+            <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="secondary" VerticalAlignment="Center" Name="DraftStatus" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
             <Button Grid.Column="2" Classes="ghost small" Command="{Binding SkipBansCommand}" IsVisible="{Binding CanSkipBans}" ToolTip.Tip="Leave the rest of the bans empty and enter the picks">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <TextBlock Text="Skip to picks" FontSize="12" Classes="secondary" />
@@ -305,7 +311,7 @@
               <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,4,0,0">
                 <c:LucideIcon Kind="circle-x" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" />
                 <TextBlock Text="BAN SUGGESTIONS FOR YOUR POOL" Classes="overline" Foreground="{DynamicResource Brush.Warning}" />
-                <TextBlock Text="click one to ban it" Classes="caption" VerticalAlignment="Center" />
+                <TextBlock Classes="caption" VerticalAlignment="Center"><Run Text="{x:Static s:DeviceInfo.Click}" /><Run Text=" one to ban it" /></TextBlock>
               </StackPanel>
               <ItemsControl ItemsSource="{Binding Bans}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -376,9 +382,10 @@
     </ScrollViewer>
 
     <!-- Champion picker -->
-    <Border Name="PickerPane" Grid.Row="1" Classes="card" Padding="0">
+    <c:Sheet Name="PickerSheet" Grid.Row="1" Title="{Binding StatusText}" StartLarge="True" Scrolls="False">
+    <Border Name="PickerPane" Classes="card" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*">
-        <StackPanel Margin="14,12,14,8" Spacing="2">
+        <StackPanel Name="PickerIntro" Margin="14,12,14,8" Spacing="2">
           <TextBlock Text="BAN OR PICK" Classes="overline" />
           <TextBlock Text="Click to fill the highlighted slot, or drag onto any slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
           <TextBlock Text="Tap to fill the highlighted slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
@@ -411,5 +418,6 @@
         </StackPanel>
       </Grid>
     </Border>
+    </c:Sheet>
   </Grid>
 </UserControl>

@@ -12,8 +12,14 @@ public enum ShellLayout
     /// <summary>Narrow desktop windows: an icon rail.</summary>
     Medium,
 
-    /// <summary>The desktop layout, and iPads and the unfolded Duo (regular width): the full sidebar (collapsible).</summary>
+    /// <summary>The desktop layout, and iPads in landscape (regular width): the full sidebar (collapsible).</summary>
     Expanded,
+
+    /// <summary>
+    /// iPads in portrait and the unfolded Duo: a tab bar at the top, as in iPadOS, which the sidebar button turns into the
+    /// sidebar (and back).
+    /// </summary>
+    Tabs,
 }
 
 public sealed partial class MainWindowViewModel
@@ -25,13 +31,33 @@ public sealed partial class MainWindowViewModel
     public const double ExpandedFrom = 1100;
 
     /// <summary>
-    /// Touchscreens follow Apple's size classes: compact width (iPhone, the folded Duo, iPad Slide Over) gets a tab bar,
-    /// regular width (iPad, the unfolded Duo) a sidebar with labels. Desktop windows get an icon rail in between.
+    /// Touchscreens follow Apple's size classes: compact width (iPhone, the folded Duo, iPad Slide Over) gets a tab bar at
+    /// the bottom; regular width gets a sidebar with labels in landscape and a tab bar at the top in portrait (iPad, the
+    /// unfolded Duo), unless the sidebar was chosen there. Desktop windows get an icon rail in between.
     /// </summary>
-    public static ShellLayout LayoutFor(double width, bool touch = false) =>
+    public static ShellLayout LayoutFor(double width, bool touch = false, double height = 0, bool portraitSidebar = false) =>
         width < CompactBelow ? ShellLayout.Compact
+        : touch && height > width && !portraitSidebar ? ShellLayout.Tabs
         : touch || width >= ExpandedFrom ? ShellLayout.Expanded
         : ShellLayout.Medium;
+
+    /// <summary>A touchscreen in portrait at regular width, where the sidebar button switches between tabs and sidebar.</summary>
+    [ObservableProperty]
+    private bool _isPortraitTablet;
+
+    /// <summary>Show the sidebar instead of the top tab bar on a portrait tablet (the sidebar button; remembered).</summary>
+    [ObservableProperty]
+    private bool _portraitSidebar;
+
+    partial void OnPortraitSidebarChanged(bool value) => _preferences.Set("ui.portraitSidebar", value);
+
+    public bool IsTabs => Layout == ShellLayout.Tabs;
+
+    /// <summary>The app's name and the wide title bar (search box, patch, "Saved"): the sidebar layouts.</summary>
+    public bool ShowTitleDetails => Layout is ShellLayout.Medium or ShellLayout.Expanded;
+
+    /// <summary>The sidebar button: collapses the sidebar, or on a portrait tablet switches between tabs and sidebar.</summary>
+    public bool ShowSidebarButton => Layout == ShellLayout.Tabs || (Layout == ShellLayout.Expanded);
 
     /// <summary>Compact screens at least this wide for their height put the tabs in the corner (the folded iPhone Duo).</summary>
     public const double CornerTabsAspect = 0.6;
@@ -52,7 +78,8 @@ public sealed partial class MainWindowViewModel
     public bool ShowShortcutHints => IsExpanded && Services.DeviceInfo.IsMouse;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsCompact), nameof(IsExpanded), nameof(ShowSidebar), nameof(ShowSidebarLabels), nameof(SidebarWidth), nameof(ShowShortcutHints))]
+    [NotifyPropertyChangedFor(nameof(IsCompact), nameof(IsExpanded), nameof(IsTabs), nameof(ShowSidebar), nameof(ShowSidebarLabels),
+        nameof(SidebarWidth), nameof(ShowShortcutHints), nameof(ShowTitleDetails), nameof(ShowSidebarButton))]
     private ShellLayout _layout = ShellLayout.Expanded;
 
     /// <summary>The phone "More" sheet (pages that aren't on the bottom tab bar).</summary>
@@ -61,7 +88,7 @@ public sealed partial class MainWindowViewModel
 
     public bool IsCompact => Layout == ShellLayout.Compact;
     public bool IsExpanded => Layout == ShellLayout.Expanded;
-    public bool ShowSidebar => Layout != ShellLayout.Compact;
+    public bool ShowSidebar => Layout is ShellLayout.Medium or ShellLayout.Expanded;
 
     /// <summary>Labels next to the sidebar icons: only the full sidebar, when it isn't collapsed.</summary>
     public bool ShowSidebarLabels => Layout == ShellLayout.Expanded && !SidebarCollapsed;
@@ -71,12 +98,24 @@ public sealed partial class MainWindowViewModel
 
     partial void OnLayoutChanged(ShellLayout value)
     {
-        if (value != ShellLayout.Compact) IsMoreOpen = false;
+        if (value is not (ShellLayout.Compact or ShellLayout.Tabs)) IsMoreOpen = false;
     }
+
+    /// <summary>The top tab bar's last tab: the More page that's open, else "More".</summary>
+    public string MoreTabText => CurrentSection switch
+    {
+        Section.Draft => "Draft",
+        Section.Counters => "Counter Picks",
+        Section.Stats => "Stats",
+        Section.Random => "Random",
+        Section.Settings => "Settings",
+        _ => "More",
+    };
 
     partial void OnCurrentSectionChanged(Section value)
     {
         OnPropertyChanged(nameof(IsMoreSection));
+        OnPropertyChanged(nameof(MoreTabText));
         IsMoreOpen = false;
     }
 

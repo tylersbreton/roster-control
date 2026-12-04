@@ -16,15 +16,22 @@
     <Style Selector="v|RostersView StackPanel#HeaderActions">
       <Setter Property="Grid.Column" Value="2" />
     </Style>
-    <!-- Narrow (phones, the folded Duo, split screen): groups or the pool, chosen with the switch at the top -->
-    <Style Selector="v|RostersView Grid#ViewSwitch">
+    <!-- Narrow (phones, the folded Duo, split screen): the groups, with the pool in a sheet ("Add champions") -->
+    <Style Selector="v|RostersView StackPanel#NarrowActions">
       <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="v|RostersView.narrow Grid#ViewSwitch">
+    <Style Selector="v|RostersView.narrow StackPanel#NarrowActions">
       <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="v|RostersView.narrow Border#PoolCard">
-      <Setter Property="Grid.ColumnSpan" Value="3" />
+    <Style Selector="v|RostersView.narrow StackPanel#WideActions">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|RostersView Border#PoolCard.insheet">
+      <Setter Property="Padding" Value="0,0,0,8" />
+    </Style>
+    <!-- In the sheet its title says what it is -->
+    <Style Selector="v|RostersView Border#PoolCard.insheet StackPanel#PoolTitle">
+      <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="v|RostersView.narrow Grid#GroupsArea">
       <Setter Property="Grid.Column" Value="0" />
@@ -42,25 +49,12 @@
   </UserControl.Styles>
 
   <Grid ColumnDefinitions="314,14,*" RowDefinitions="Auto,*">
-    <!-- ── Narrow screens: switch between the groups and the champion pool ─────────────────── -->
-    <Grid Name="ViewSwitch" Grid.ColumnSpan="3" Margin="0,0,0,10">
-      <Border Classes="elevated" Padding="3" CornerRadius="8">
-        <UniformGrid Rows="1">
-          <RadioButton Classes="segment wide" GroupName="rosterView" IsChecked="{Binding !ShowPool, Mode=OneWay}" Command="{Binding ShowViewCommand}" CommandParameter="groups" Name="ShowGroupsButton">
-            <TextBlock Text="{Binding RosterName}" TextTrimming="CharacterEllipsis" />
-          </RadioButton>
-          <RadioButton Classes="segment wide" GroupName="rosterView" IsChecked="{Binding ShowPool, Mode=OneWay}" Command="{Binding ShowViewCommand}" CommandParameter="pool" Name="ShowPoolButton">
-            <TextBlock Text="Add champions" />
-          </RadioButton>
-        </UniformGrid>
-      </Border>
-    </Grid>
-
-    <!-- ── Champion pool (also a drop zone: drop a roster card here to remove it) ───────────── -->
-    <Border Name="PoolCard" Grid.Row="1" Grid.Column="0" Classes="card dropzone" c:Dnd.Target="{Binding}" Padding="0">
+    <!-- ── Champion pool (also a drop zone: drop a roster card here to remove it); a sheet on narrow screens ── -->
+    <c:Sheet Name="PoolSheet" Grid.Row="1" Grid.Column="0" Title="Add champions" StartLarge="True" Scrolls="False">
+    <Border Name="PoolCard" Classes="card dropzone" c:Dnd.Target="{Binding}" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,14,16,10">
-          <StackPanel Spacing="2">
+          <StackPanel Name="PoolTitle" Spacing="2">
             <TextBlock Text="CHAMPION POOL" Classes="overline" />
             <TextBlock Text="Drag champions into your groups" Classes="caption" />
           </StackPanel>
@@ -137,6 +131,7 @@
         </Grid>
       </Grid>
     </Border>
+    </c:Sheet>
 
     <!-- ── Roster groups ─────────────────────────────────────────────────────────────────── -->
     <Grid Name="GroupsArea" Grid.Row="1" RowDefinitions="Auto,Auto,*">
@@ -237,6 +232,16 @@
           <TextBlock Text="Ctrl+click selects · Ctrl + drop copies" Classes="caption" VerticalAlignment="Center" Margin="0,0,6,0" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
         </StackPanel>
         <StackPanel Name="HeaderActions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <!-- Narrow: add champions (the pool, in a sheet), and the view options in a menu -->
+          <StackPanel Name="NarrowActions" Orientation="Horizontal" Spacing="8">
+            <Button Name="AddChampionsButton" Classes="primary" Command="{Binding ShowViewCommand}" CommandParameter="pool">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:LucideIcon Kind="plus" Width="15" Height="15" Foreground="{DynamicResource Brush.GoldLight}" />
+                <TextBlock Text="Add champions" Foreground="{DynamicResource Brush.GoldLight}" FontWeight="SemiBold" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <StackPanel Name="WideActions" Orientation="Horizontal" Spacing="8">
           <Button Name="ExportImageButton" Classes="ghost icon" Width="32" Height="32" Click="OnExportImageClick" ToolTip.Tip="Save this roster as an image (PNG) to share">
             <c:LucideIcon Kind="image" Width="16" Height="16" />
           </Button>
@@ -253,11 +258,26 @@
               <TextBlock Text="Compact" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
             </StackPanel>
           </ToggleButton>
-          <Button Classes="primary" Command="{Binding AddGroupCommand}">
+          </StackPanel>
+          <Button Name="NewGroupButton" Classes="primary" Command="{Binding AddGroupCommand}">
             <StackPanel Orientation="Horizontal" Spacing="7">
-              <c:LucideIcon Kind="plus" Width="15" Height="15" Foreground="{DynamicResource Brush.GoldLight}" />
-              <TextBlock Text="New group" Foreground="{DynamicResource Brush.GoldLight}" FontWeight="SemiBold" />
+              <c:LucideIcon Kind="layers" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" IsVisible="{Binding $parent[v:RostersView].IsNarrowLayout}" />
+              <c:LucideIcon Kind="plus" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" IsVisible="{Binding !$parent[v:RostersView].IsNarrowLayout}" />
+              <TextBlock Text="New group" Foreground="{Binding $parent[Button].Foreground}" FontWeight="SemiBold" />
             </StackPanel>
+          </Button>
+          <Button Name="ViewOptionsButton" Classes="ghost icon" Width="36" Height="36" IsVisible="{Binding $parent[v:RostersView].IsNarrowLayout}"
+                  AutomationProperties.Name="View options">
+            <c:LucideIcon Kind="ellipsis" Width="18" Height="18" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{x:Static v:RostersView.ImageMenuText}" Click="OnExportImageClick">
+                  <MenuItem.Icon><c:LucideIcon Kind="image" Width="14" Height="14" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Show win rates" ToggleType="CheckBox" IsChecked="{Binding ShowWinRates, Mode=TwoWay}" IsVisible="{Binding HasMeta}" />
+                <MenuItem Header="Compact cards" ToggleType="CheckBox" IsChecked="{Binding Compact, Mode=TwoWay}" />
+              </MenuFlyout>
+            </Button.Flyout>
           </Button>
         </StackPanel>
       </Grid>

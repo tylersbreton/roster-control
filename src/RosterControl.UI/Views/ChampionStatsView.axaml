@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
              x:Class="RosterControl.UI.Views.ChampionStatsView"
              x:DataType="vm:ChampionStatsViewModel"
              c:Responsive.NarrowBelow="720">
@@ -29,7 +30,7 @@
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
         <TextBlock Text="CHAMPION STATS" Classes="heading" />
-        <TextBlock Text="Every champion's base stats at a level, without items, and OP.GG's Emerald+ win, pick and ban rates (in the role you filter by, else the champion's main role). Click a column to sort; the top tenth of each column is green. Click a champion to open its abilities." Classes="caption" TextWrapping="Wrap" />
+        <TextBlock Text="Every champion's base stats at a level, without items, and OP.GG's Emerald+ win, pick and ban rates (in the role you filter by, else the champion's main role). Sort by any column; the top tenth of each column is green. Select a champion to open its abilities." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
       <StackPanel Classes="headeractions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
         <Button Classes="ghost small" Command="{Binding ExportCsvCommand}" Name="StatsExportCsv" ToolTip.Tip="Save the table as shown (filters, sort and level) as a CSV file for Excel or Google Sheets">
@@ -44,7 +45,133 @@
       </StackPanel>
     </Grid>
 
-    <Border Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
+    <!-- Phones: search, Filters (the sheet below) and the filters in use -->
+    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Search}" Placeholder="Search champions"
+                      Chips="{Binding FilterChips}" FiltersRequested="OnFiltersRequested" />
+    <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" Title="Filters">
+      <c:Sheet.HeaderContent>
+        <Button Classes="ghost small" Content="Clear" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
+      </c:Sheet.HeaderContent>
+      <StackPanel Classes="filterform">
+        <StackPanel>
+          <TextBlock Text="ROLE" Classes="overline" />
+          <ComboBox ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding SelectedRole}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="CLASS" Classes="overline" />
+          <ComboBox ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding SelectedClass}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="RANGE" Classes="overline" />
+          <ComboBox ItemsSource="{Binding RangeOptions}" SelectedItem="{Binding SelectedRange}" />
+        </StackPanel>
+        <ToggleButton Classes="chip" IsChecked="{Binding OnlyRoster}" HorizontalAlignment="Left" Height="34" Padding="12,0">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="layout-grid" Width="14" Height="14" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            <TextBlock Text="Only champions in my roster" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+          </StackPanel>
+        </ToggleButton>
+      </StackPanel>
+    </c:Sheet>
+
+    <!-- Phones: one stat per champion (the one sorted by), level and sort above; a row opens all its stats -->
+    <Grid Name="PhoneList" Grid.Row="2" RowDefinitions="Auto,*" IsVisible="False">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,10">
+        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Classes="ghost icon" Width="36" Height="36" Command="{Binding LevelDownCommand}" AutomationProperties.Name="One level down">
+            <c:LucideIcon Kind="minus" Width="15" Height="15" />
+          </Button>
+          <TextBlock Text="{Binding LevelText}" Classes="num" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="58" TextAlignment="Center" />
+          <Button Classes="ghost icon" Width="36" Height="36" Command="{Binding LevelUpCommand}" AutomationProperties.Name="One level up">
+            <c:LucideIcon Kind="plus" Width="15" Height="15" />
+          </Button>
+        </StackPanel>
+        <ComboBox Grid.Column="2" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}" MinWidth="130" MinHeight="36"
+                  VerticalAlignment="Center" AutomationProperties.Name="Sort by" Name="PhoneSort" />
+        <Button Grid.Column="3" Classes="ghost" Margin="4,0,0,0" MinHeight="36" Command="{Binding ToggleDirectionCommand}" AutomationProperties.Name="Sort order">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <c:LucideIcon Kind="{Binding DirectionGlyph}" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" />
+            <TextBlock Text="{Binding DirectionText}" FontSize="12.5" Foreground="{Binding $parent[Button].Foreground}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <Border Grid.Row="1" Classes="card" Padding="6,4">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="10,6,12,4">
+            <TextBlock Text="CHAMPION" Classes="overline muted" />
+            <TextBlock Grid.Column="1" Text="{Binding ShownHeader}" Classes="overline" />
+          </Grid>
+          <ScrollViewer Grid.Row="1">
+            <Panel>
+              <ItemsControl ItemsSource="{Binding Rows}" Name="PhoneRows">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ChampionStatRow">
+                    <Button Classes="listrow" Padding="8,6" MinHeight="48"
+                            Command="{Binding $parent[v:ChampionStatsView].((vm:ChampionStatsViewModel)DataContext).ShowDetailCommand}" CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <c:AssetImage Source="{Binding IconUrl}" Width="34" Height="34" CornerRadius="6" Zoom="1.08" />
+                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextPrimary}" />
+                          <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding RangeText}" /><Run Text=" · " /><Run Text="{Binding ClassText}" />
+                          </TextBlock>
+                        </StackPanel>
+                        <c:LucideIcon Grid.Column="2" Kind="layout-grid" Width="11" Height="11" Foreground="{DynamicResource Brush.Gold}" Margin="0,0,10,0"
+                                      VerticalAlignment="Center" IsVisible="{Binding IsInRoster}" />
+                        <TextBlock Grid.Column="3" Text="{Binding ShownCell.Text}" Classes="statcell" Classes.high="{Binding ShownCell.IsHigh}" Classes.low="{Binding ShownCell.IsLow}"
+                                   FontSize="14" MinWidth="64" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0" Spacing="10">
+                <TextBlock Text="No champions match these filters." Classes="secondary" HorizontalAlignment="Center" />
+                <Button Classes="small" Content="Clear filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Panel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Phones: every stat of the champion tapped -->
+    <c:Sheet Name="DetailSheet" Grid.Row="2" PhoneOnly="True" Title="{Binding Detail.Name}">
+      <StackPanel Margin="18,0,18,18" Spacing="12" DataContext="{Binding Detail}" x:DataType="vm:ChampionStatRow">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:AssetImage Source="{Binding IconUrl}" Width="52" Height="52" CornerRadius="8" Zoom="1.08" />
+          <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
+            <TextBlock Classes="secondary">
+              <Run Text="{Binding RangeText}" /><Run Text=" · " /><Run Text="{Binding ClassText}" />
+            </TextBlock>
+            <TextBlock Text="{Binding $parent[v:ChampionStatsView].((vm:ChampionStatsViewModel)DataContext).LevelText}" Classes="caption" />
+          </StackPanel>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding $parent[v:ChampionStatsView].((vm:ChampionStatsViewModel)DataContext).DetailStats}" Name="DetailStats">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StatDetailRow">
+              <Border BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,0,1" Padding="0,9">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Label}" Classes="secondary" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Cell.Text}" Classes="statcell" Classes.high="{Binding Cell.IsHigh}" Classes.low="{Binding Cell.IsLow}" FontSize="14" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="44"
+                Command="{Binding $parent[v:ChampionStatsView].((vm:ChampionStatsViewModel)DataContext).OpenDetailCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:LucideIcon Kind="external-link" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" />
+            <TextBlock Text="Open champion" Foreground="{Binding $parent[Button].Foreground}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </c:Sheet>
+
+    <Border Name="FilterCard" Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
       <WrapPanel ItemSpacing="10" LineSpacing="8">
         <TextBox Classes="search" Width="220" PlaceholderText="Search champions…" Text="{Binding Search}" Name="StatsSearch" />
         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
@@ -70,7 +197,7 @@
       </WrapPanel>
     </Border>
 
-    <Border Grid.Row="2" Classes="card" Padding="8,6,8,8">
+    <Border Name="TableCard" Grid.Row="2" Classes="card" Padding="8,6,8,8">
       <!-- Narrow screens: the table scrolls sideways (the champion column scrolls with it) -->
       <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Name="StatsTableScroller">
       <Grid RowDefinitions="Auto,Auto,*">
@@ -98,7 +225,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ChampionStatRow">
                   <Button Classes="listrow" Padding="6,3" ToolTip.Tip="{Binding Tip}"
-                          Command="{Binding $parent[UserControl].((vm:ChampionStatsViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}">
+                          Command="{Binding $parent[v:ChampionStatsView].((vm:ChampionStatsViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}">
                     <Grid ColumnDefinitions="210,*">
                       <Grid ColumnDefinitions="Auto,*,Auto">
                         <c:AssetImage Source="{Binding IconUrl}" Width="28" Height="28" CornerRadius="5" Zoom="1.08" />
