@@ -29,7 +29,7 @@ public sealed class DayChart : Control
     public static readonly StyledProperty<double> ReferenceProperty =
         AvaloniaProperty.Register<DayChart, double>(nameof(Reference), double.NaN);
 
-    /// <summary>Smallest range shown on the value axis, so day-to-day noise doesn't look like a cliff.</summary>
+    /// <summary>Range shown on the value axis when the values barely move (see <see cref="ValueRange"/>).</summary>
     public static readonly StyledProperty<double> MinSpanProperty =
         AvaloniaProperty.Register<DayChart, double>(nameof(MinSpan), 0.04);
 
@@ -140,7 +140,40 @@ public sealed class DayChart : Control
     private static FormattedText Text(string text, double size, IBrush brush, FontWeight weight = FontWeight.Normal) =>
         new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, FontStyle.Normal, weight), size, brush);
 
-    private static string Percent(double v) => (v * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+    private static string Percent(double v) => (v * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+
+    /// <summary>Values that move less than this (0.05 points) are flat: shown on the wide <see cref="MinSpan"/> scale.</summary>
+    public const double FlatBelow = 0.0005;
+
+    /// <summary>The narrowest the value axis zooms in to (0.3 points), so rounding noise doesn't look like a cliff.</summary>
+    public const double MinZoomSpan = 0.003;
+
+    /// <summary>
+    /// The value axis for values from <paramref name="low"/> to <paramref name="high"/>. Win rates move by tenths of a
+    /// point, so values that move are zoomed in on: their range plus a quarter each side, at least
+    /// <see cref="MinZoomSpan"/>, with the reference line only if it falls inside. Flat values get the wide scale:
+    /// <paramref name="minSpan"/> centred on them, stretched to the reference line when it's near.
+    /// </summary>
+    public static (double Min, double Max, double Step) ValueRange(double low, double high, double reference, double minSpan)
+    {
+        if (high - low >= FlatBelow)
+        {
+            var pad = Math.Max((high - low) * 0.25, (MinZoomSpan - (high - low)) / 2);
+            return LevelChart.NiceRange(low - pad, high + pad);
+        }
+        if (double.IsFinite(reference) && Math.Abs(reference - (low + high) / 2) < minSpan * 1.5)
+        {
+            low = Math.Min(low, reference);
+            high = Math.Max(high, reference);
+        }
+        if (high - low < minSpan)
+        {
+            var mid = (low + high) / 2;
+            low = mid - minSpan / 2;
+            high = mid + minSpan / 2;
+        }
+        return LevelChart.NiceRange(low, high);
+    }
 
     public override void Render(DrawingContext context)
     {
@@ -156,21 +189,7 @@ public sealed class DayChart : Control
             return;
         }
 
-        // Value axis: at least MinSpan wide, centred on the data, including the reference line when it's near.
-        var low = all.Min(p => p.Value);
-        var high = all.Max(p => p.Value);
-        if (double.IsFinite(Reference) && Math.Abs(Reference - (low + high) / 2) < MinSpan * 1.5)
-        {
-            low = Math.Min(low, Reference);
-            high = Math.Max(high, Reference);
-        }
-        if (high - low < MinSpan)
-        {
-            var mid = (low + high) / 2;
-            low = mid - MinSpan / 2;
-            high = mid + MinSpan / 2;
-        }
-        var (min, max, step) = LevelChart.NiceRange(low, high);
+        var (min, max, step) = ValueRange(all.Min(p => p.Value), all.Max(p => p.Value), Reference, MinSpan);
         double Y(double v) => Top + PlotHeight - (v - min) / (max - min) * PlotHeight;
 
         var grid = new Pen(Brush("Brush.BorderSubtle", "#2A2E35"), 1);
@@ -195,7 +214,8 @@ public sealed class DayChart : Control
             var day = first.AddDays(n);
             var label = Text(day.ToString("MMM d", CultureInfo.CurrentCulture), 10.5, muted);
             var x = X(day, first, span);
-            context.DrawText(label, new Point(Math.Clamp(x - label.Width / 2, 0, Bounds.Width - label.Width), Top + PlotHeight + 6));
+            // Kept right of the value axis's labels (the first day's would sit under the bottom percentage).
+            context.DrawText(label, new Point(Math.Clamp(x - label.Width / 2, Left - 2, Bounds.Width - label.Width), Top + PlotHeight + 6));
         }
 
         if (_hover is { } hoverDay && hoverDay >= first && hoverDay <= first.AddDays(span))

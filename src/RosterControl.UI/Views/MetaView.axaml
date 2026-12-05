@@ -104,9 +104,13 @@
               </Border>
               <StackPanel VerticalAlignment="Center" Spacing="2">
                 <TextBlock Text="{Binding GamesText}" Classes="secondary num" />
-                <TextBlock Text="{Binding ChangeText}" Classes="num" FontSize="12" IsVisible="{Binding HasChange}"
-                           Foreground="{DynamicResource Brush.Good}" Classes.down="{Binding !ChangeIsUp}">
+                <!-- Colour from the styles only (a local Foreground would win over them): up, down, or muted when unchanged -->
+                <TextBlock Name="WinRateChange" Text="{Binding ChangeText}" Classes="num muted" FontSize="12" IsVisible="{Binding HasChange}"
+                           Classes.up="{Binding ChangeIsUp}" Classes.down="{Binding ChangeIsDown}">
                   <TextBlock.Styles>
+                    <Style Selector="TextBlock.up">
+                      <Setter Property="Foreground" Value="{DynamicResource Brush.Good}" />
+                    </Style>
                     <Style Selector="TextBlock.down">
                       <Setter Property="Foreground" Value="{DynamicResource Brush.Bad}" />
                     </Style>

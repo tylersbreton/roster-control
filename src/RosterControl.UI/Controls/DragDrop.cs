@@ -243,7 +243,11 @@ public static class Dnd
             End(s);
             if (s.IsTouch && (s.Lifted || GetTapOpensMenu(s.Source)) && s.Source.ContextMenu is { } menu)
             {
-                menu.Open(s.Source);
+                // A context request rather than menu.Open: only a request raises the menu's Opening event, where menus
+                // built on demand fill in their items (e.g. "Add to <group>"); opened directly, they'd be empty.
+                var request = new ContextRequestedEventArgs(e) { RoutedEvent = Control.ContextRequestedEvent, Source = s.Source };
+                s.Source.RaiseEvent(request);
+                if (!request.Handled && !menu.IsOpen) menu.Open(s.Source);
                 e.Handled = true;
             }
             else if ((e.InitialPressMouseButton == MouseButton.Left || s.IsTouch) && GetClickCommand(s.Source) is { } command)

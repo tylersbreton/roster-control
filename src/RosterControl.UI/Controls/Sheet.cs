@@ -13,7 +13,7 @@ namespace RosterControl.UI.Controls;
 /// <summary>Facts about the shell that pages and sheets read; set on <see cref="Views.MainView"/> and inherited.</summary>
 public static class ShellInfo
 {
-    /// <summary>The phone layout (bottom or corner tabs): side panels and details open as bottom sheets.</summary>
+    /// <summary>The phone layout (bottom tab bar or capsules): side panels and details open as bottom sheets.</summary>
     public static readonly AttachedProperty<bool> IsCompactProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>("IsCompact", typeof(ShellInfo), false, inherits: true);
 
@@ -213,7 +213,7 @@ public sealed class Sheet : Control
         LogicalChildren.Add(_overlay);
     }
 
-    /// <summary>A sheet opened or closed (the shell hides the corner tabs under an open sheet).</summary>
+    /// <summary>A sheet opened or closed (the shell hides the navigation capsules under an open sheet).</summary>
     public static event EventHandler? OpenChanged;
 
     /// <summary>Closes the newest open sheet (Escape, the back button); false when none is open.</summary>

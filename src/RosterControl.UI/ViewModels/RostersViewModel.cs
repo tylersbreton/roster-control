@@ -52,12 +52,55 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
     [ObservableProperty]
     private bool _compact;
 
-    /// <summary>Narrow screens show either the groups or the champion pool (a switch at the top); true = the pool.</summary>
+    /// <summary>Narrow screens: the champion pool is open (a sheet, from "Add champions" or an empty group).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PoolTitle))]
     private bool _showPool;
 
     [RelayCommand]
     private void ShowView(string view) => ShowPool = view == "pool";
+
+    /// <summary>
+    /// The group the pool was opened for (an empty group's "Add champions" on touch): tapping a champion adds it there
+    /// straight away, instead of asking which group.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PoolTitle), nameof(TapOpensPoolMenu))]
+    private RosterGroupViewModel? _poolTarget;
+
+    public string PoolTitle => PoolTarget is { } g ? $"Add to {g.Name}" : "Add champions";
+
+    /// <summary>Touch: tapping a pool champion asks which group to add it to, unless the pool was opened for one.</summary>
+    public bool TapOpensPoolMenu => PoolTarget is null;
+
+    partial void OnShowPoolChanged(bool value)
+    {
+        if (!value) PoolTarget = null;
+    }
+
+    [RelayCommand]
+    private void AddChampionsTo(RosterGroupViewModel group)
+    {
+        PoolTarget = group;
+        ShowPool = true;
+    }
+
+    /// <summary>A pool champion tapped or clicked: added to the group the pool was opened for, else opened.</summary>
+    [RelayCommand]
+    private void PoolTileClicked(ChampionTileViewModel tile)
+    {
+        if (PoolTarget is { } group)
+        {
+            if (group.Entries.Any(x => x.ChampionId == tile.Id))
+            {
+                _shell.ShowToast($"{tile.Name} is already in {group.Name}.", ToastKind.Info);
+                return;
+            }
+            AddToGroup(tile.Champion, group);
+            return;
+        }
+        OpenChampion(tile);
+    }
 
     /// <summary>The page is narrow (set by the view): groups stack top to bottom.</summary>
     [ObservableProperty]

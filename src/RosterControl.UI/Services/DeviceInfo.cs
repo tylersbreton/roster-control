@@ -11,6 +11,18 @@ public static class DeviceInfo
 
     public static bool IsMouse => !IsTouch;
 
+    /// <summary>
+    /// An iPhone, including the iPhone Duo unfolded (set by the iOS app; settable for tests). Wide iPhone screens keep
+    /// phone navigation (floating capsules) instead of an iPad's sidebar or top tab bar.
+    /// </summary>
+    public static bool IsPhone { get; set; }
+
+    /// <summary>
+    /// Whether iOS reports a compact vertical size class (an iPhone turned sideways): set by the iOS app, null where
+    /// unknown (the shell then goes by height, <see cref="ViewModels.MainWindowViewModel.CompactHeightBelow"/>).
+    /// </summary>
+    public static Func<bool?>? IsCompactHeight { get; set; }
+
     /// <summary>"click" with a mouse, "tap" on a touchscreen, for instructions in the interface.</summary>
     public static string Click => IsTouch ? "tap" : "click";
 

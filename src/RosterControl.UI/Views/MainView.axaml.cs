@@ -125,8 +125,11 @@ public partial class MainView : UserControl
         UpdateLayoutMode();
     }
 
-    /// <summary>Width of the corner tab capsule (folded iPhone Duo): 44 pt targets plus padding.</summary>
-    private const double CornerTabsWidth = 56;
+    /// <summary>Width of the capsules down the right side: 46 pt targets plus padding.</summary>
+    private const double RightCapsuleWidth = 56;
+
+    /// <summary>Height of the capsules along the bottom: 50 pt targets with labels, plus padding.</summary>
+    private const double BottomCapsuleHeight = 62;
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
@@ -152,25 +155,38 @@ public partial class MainView : UserControl
         var scale = Math.Max(_vm.UiScale, 0.1);
         var width = (Bounds.Width - safe.Left - safe.Right) / scale;
         var height = (Bounds.Height - safe.Top - safe.Bottom) / scale;
-        _vm.IsPortraitTablet = DeviceInfo.IsTouch && width >= MainWindowViewModel.CompactBelow && height > width;
-        _vm.Layout = MainWindowViewModel.LayoutFor(width, DeviceInfo.IsTouch, height, _vm.PortraitSidebar);
+        _vm.IsPortraitTablet = DeviceInfo.IsTouch && !DeviceInfo.IsPhone && width >= MainWindowViewModel.CompactBelow && height > width;
+        var compactHeight = DeviceInfo.IsCompactHeight?.Invoke() ?? Bounds.Height < MainWindowViewModel.CompactHeightBelow;
+        _vm.Layout = MainWindowViewModel.LayoutFor(width, DeviceInfo.IsTouch, height, _vm.PortraitSidebar, DeviceInfo.IsPhone, compactHeight);
         Controls.ShellInfo.SetIsCompact(this, _vm.Layout == ShellLayout.Compact);
         Classes.Set("toptabs", _vm.Layout == ShellLayout.Tabs);
+        Classes.Set("floating", _vm.Layout == ShellLayout.Floating);
 
-        var corner = MainWindowViewModel.UsesCornerTabs(Bounds.Width, Bounds.Height, _vm.Layout, DeviceInfo.IsTouch);
-        _vm.CornerTabs = corner;
-        Classes.Set("cornertabs", corner);
-        if (!corner) return;
-        // Centred in the right-hand column iOS keeps for its controls, and as far from the bottom edge as from the right
-        // one, so the capsule follows the screen's rounded corner.
-        var inset = Math.Max(8, (safe.Right - CornerTabsWidth) / 2);
-        CornerTabs.Margin = new Thickness(0, 0, inset, inset);
-        var column = CornerTabsWidth + 2 * inset;
-        if (safe.Right < column) Scaled.Margin = new Thickness(safe.Left, safe.Top, column, safe.Bottom);
+        var capsules = MainWindowViewModel.CapsulesFor(Bounds.Width, Bounds.Height, _vm.Layout, DeviceInfo.IsTouch);
+        _vm.Capsules = capsules;
+        Classes.Set("rightcapsules", capsules == NavCapsules.Right);
+        Classes.Set("bottomcapsules", capsules == NavCapsules.Bottom);
+        if (capsules == NavCapsules.Right)
+        {
+            // Centred in the right-hand column iOS keeps for its controls, and as far from the bottom edge as from the
+            // right one, so the tabs follow the screen's rounded corner (clear of the home indicator).
+            var inset = Math.Max(8, (safe.Right - RightCapsuleWidth) / 2);
+            CapsuleNav.Margin = new Thickness(0, 0, inset, Math.Max(inset, safe.Bottom - 8));
+            var column = RightCapsuleWidth + 2 * inset;
+            if (safe.Right < column) Scaled.Margin = new Thickness(safe.Left, safe.Top, column, safe.Bottom);
+        }
+        else if (capsules == NavCapsules.Bottom)
+        {
+            // Floating just above the home indicator, as iOS's tab bar does; the pages end above the capsules.
+            var bottom = Math.Max(8, safe.Bottom - 8);
+            CapsuleNav.Margin = new Thickness(0, 0, 0, bottom);
+            var row = BottomCapsuleHeight + bottom + 8;
+            if (safe.Bottom < row) Scaled.Margin = new Thickness(safe.Left, safe.Top, safe.Right, row);
+        }
         SyncSheetLayer();
     }
 
-    /// <summary>Sheets cover the whole screen (under the status bar, home indicator and corner tabs), inside the zoom.</summary>
+    /// <summary>Sheets cover the whole screen (under the status bar, home indicator and capsules), inside the zoom.</summary>
     private void SyncSheetLayer()
     {
         var m = Scaled.Margin;

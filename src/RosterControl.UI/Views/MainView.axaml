@@ -15,10 +15,14 @@
     The whole app below the window frame, shared by every platform. The desktop window (RosterControl.Desktop) hosts it
     and adds the caption buttons, full screen and the quick look window.
 
-    Three layouts by width (MainWindowViewModel.Layout; classes compact / expanded on this control):
+    Layouts by width and device (MainWindowViewModel.Layout; classes compact / expanded / toptabs / floating here):
       compact  (phones, the folded iPhone Duo): bottom tab bar with a "More" sheet, icon-only search.
-      medium   (tablets in portrait, the unfolded Duo, narrow windows): icon rail.
-      expanded (desktop): the full sidebar, which can be collapsed.
+      medium   (narrow desktop windows): icon rail.
+      expanded (desktop, iPads in landscape): the full sidebar, which can be collapsed.
+      tabs     (iPads in portrait): a tab bar at the top.
+      floating (the unfolded iPhone Duo): no sidebar or tab bar. iPhones on their side (compact height) stay compact.
+    The iPhone Duo's navigation floats in capsules (classes rightcapsules / bottomcapsules): tabs, and back and search in a
+    second capsule, down the right side when folded or in landscape, along the bottom when unfolded in portrait.
   -->
 
   <UserControl.Styles>
@@ -90,8 +94,19 @@
       <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
     </Style>
 
-    <!-- Folded iPhone Duo: tabs in a capsule in the bottom-right corner -->
-    <Style Selector="RadioButton.cornertab">
+    <!-- The iPhone Duo: floating capsules, down the right side (icons) or along the bottom (icons and labels) -->
+    <Style Selector="Border.capsule">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceDeep}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Popup}" />
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="Padding" Value="4" />
+    </Style>
+    <Style Selector="StackPanel.capsulestack">
+      <Setter Property="Spacing" Value="4" />
+    </Style>
+    <Style Selector="RadioButton.capsuletab">
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
       <Setter Property="Template">
         <ControlTemplate>
@@ -101,30 +116,99 @@
         </ControlTemplate>
       </Setter>
     </Style>
-    <Style Selector="RadioButton.cornertab:checked /template/ Border#bg">
+    <Style Selector="RadioButton.capsuletab:checked /template/ Border#bg">
       <Setter Property="Background" Value="{DynamicResource Brush.GoldSoft}" />
     </Style>
-    <Style Selector="RadioButton.cornertab:checked">
+    <Style Selector="RadioButton.capsuletab:checked">
       <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
     </Style>
-    <Style Selector="RadioButton.cornertab c|LucideIcon">
+    <Style Selector="RadioButton.capsuletab c|LucideIcon">
       <Setter Property="Width" Value="21" />
       <Setter Property="Height" Value="21" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
     </Style>
-    <Style Selector="v|MainView.cornertabs ItemsControl#ToastList">
-      <Setter Property="Margin" Value="12,0,12,12" />
+    <Style Selector="RadioButton.capsuletab TextBlock">
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
     </Style>
-    <Style Selector="v|MainView.cornertabs Border#MoreSheet">
+    <Style Selector="Button.capsulebutton">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Width="46" Height="46" CornerRadius="23" Background="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.capsulebutton:pressed /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+    </Style>
+    <Style Selector="Button.capsulebutton c|LucideIcon">
+      <Setter Property="Width" Value="21" />
+      <Setter Property="Height" Value="21" />
+      <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <!-- Down the right side: back and search above the tabs -->
+    <Style Selector="DockPanel#CapsuleNav">
       <Setter Property="HorizontalAlignment" Value="Right" />
-      <Setter Property="Width" Value="260" />
     </Style>
-    <Style Selector="v|MainView.sheetopen Border#CornerTabs">
+    <Style Selector="Border#NavActions">
+      <Setter Property="DockPanel.Dock" Value="Top" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+    <!-- Along the bottom: one row, back and search after the tabs; tabs show their names, as iOS's tab bar does -->
+    <Style Selector="v|MainView.bottomcapsules DockPanel#CapsuleNav">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules Border#NavActions">
+      <Setter Property="DockPanel.Dock" Value="Right" />
+      <Setter Property="Margin" Value="10,0,0,0" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules Border.capsule">
+      <Setter Property="CornerRadius" Value="31" />
+      <Setter Property="Padding" Value="5" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules StackPanel.capsulestack">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="2" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules RadioButton.capsuletab /template/ Border#bg">
+      <Setter Property="Width" Value="70" />
+      <Setter Property="Height" Value="50" />
+      <Setter Property="CornerRadius" Value="25" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules RadioButton.capsuletab TextBlock">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules Button.capsulebutton /template/ Border#bg">
+      <Setter Property="Width" Value="50" />
+      <Setter Property="Height" Value="50" />
+      <Setter Property="CornerRadius" Value="25" />
+    </Style>
+    <Style Selector="v|MainView.sheetopen DockPanel#CapsuleNav">
       <Setter Property="Opacity" Value="0" />
       <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
-    <Style Selector="v|MainView.cornertabs Border#BottomInsetFill">
-      <Setter Property="IsVisible" Value="False" />
+    <Style Selector="v|MainView.rightcapsules ItemsControl#ToastList, v|MainView.bottomcapsules ItemsControl#ToastList">
+      <Setter Property="Margin" Value="12,0,12,12" />
+    </Style>
+    <Style Selector="v|MainView.rightcapsules Border#MoreSheet">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Width" Value="260" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules Border#MoreSheet">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Width" Value="280" />
+    </Style>
+
+    <!-- The unfolded Duo: no sidebar, so the page needs its own left margin -->
+    <Style Selector="v|MainView.floating c|PageHost#Pages">
+      <Setter Property="Margin" Value="16,4,16,14" />
     </Style>
 
     <!-- Portrait iPads and the unfolded Duo: tabs in a capsule at the top (iPadOS), More drops down below them -->
@@ -224,14 +308,7 @@
     </Border>
 
     <!-- Under the home indicator the tab bar's background continues to the screen edge (height set in code) -->
-    <Border Name="BottomInsetFill" VerticalAlignment="Bottom" Height="0" Background="{DynamicResource Brush.SurfaceDeep}">
-      <Border.IsVisible>
-        <MultiBinding Converter="{x:Static BoolConverters.And}">
-          <Binding Path="IsCompact" />
-          <Binding Path="!CornerTabs" />
-        </MultiBinding>
-      </Border.IsVisible>
-    </Border>
+    <Border Name="BottomInsetFill" VerticalAlignment="Bottom" Height="0" Background="{DynamicResource Brush.SurfaceDeep}" IsVisible="{Binding ShowBottomBar}" />
 
     <!-- Margin = the screen's safe area (notch, status bar, home indicator), set in code -->
     <LayoutTransformControl Name="Scaled" LayoutTransform="{Binding ScaleTransform}" ClipToBounds="False">
@@ -250,7 +327,13 @@
             <TextBlock Text="ROSTER CONTROL" FontWeight="Bold" FontSize="12.5" LetterSpacing="2" Foreground="{DynamicResource Brush.GoldLight}" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-            <Button Classes="ghost icon" WindowDecorationProperties.ElementRole="User" Command="{Binding GoBackCommand}" IsVisible="{Binding CanGoBack}" ToolTip.Tip="Back">
+            <Button Classes="ghost icon" WindowDecorationProperties.ElementRole="User" Command="{Binding GoBackCommand}" ToolTip.Tip="Back">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="CanGoBack" />
+                  <Binding Path="!HasCapsules" />
+                </MultiBinding>
+              </Button.IsVisible>
               <Panel>
                 <c:LucideIcon Kind="arrow-left" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
                 <c:LucideIcon Kind="chevron-left" IsVisible="{x:Static s:DeviceInfo.IsTouch}" StrokeWidth="2.4" />
@@ -292,6 +375,7 @@
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                   <Binding Path="!IsLoading" />
                   <Binding Path="!ShowTitleDetails" />
+                  <Binding Path="!HasCapsules" />
                 </MultiBinding>
               </Button.IsVisible>
               <c:LucideIcon Kind="search" />
@@ -478,12 +562,11 @@
       <!-- ── Phones: bottom tab bar ────────────────────────────────────────────────────────── -->
       <Border Grid.Row="2" Name="BottomBar" Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
         <Border.IsVisible>
-                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                  <Binding Path="!IsLoading" />
-                  <Binding Path="IsCompact" />
-                  <Binding Path="!CornerTabs" />
-                </MultiBinding>
-              </Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="!IsLoading" />
+            <Binding Path="ShowBottomBar" />
+          </MultiBinding>
+        </Border.IsVisible>
         <UniformGrid Rows="1">
           <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
             <StackPanel Spacing="3"><c:LucideIcon Kind="layout-grid" /><TextBlock Text="Rosters" /></StackPanel>
@@ -646,40 +729,51 @@
     </Panel>
     </LayoutTransformControl>
 
-    <!-- ── Folded iPhone Duo: the tabs in the bottom-right corner, beside the content (margin set in code) ── -->
-    <Border Name="CornerTabs" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="56" CornerRadius="28" Padding="0,5"
-            Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="1" BoxShadow="{DynamicResource Shadow.Popup}">
-      <Border.IsVisible>
+    <!-- ── The iPhone Duo: tabs, and back and search, in floating capsules beside the content (margins set in code).
+         Down the right side, back and search above the tabs; along the bottom, after them (see the styles). ── -->
+    <DockPanel Name="CapsuleNav" VerticalAlignment="Bottom">
+      <DockPanel.IsVisible>
         <MultiBinding Converter="{x:Static BoolConverters.And}">
           <Binding Path="!IsLoading" />
-          <Binding Path="IsCompact" />
-          <Binding Path="CornerTabs" />
+          <Binding Path="HasCapsules" />
         </MultiBinding>
-      </Border.IsVisible>
-      <StackPanel Spacing="4" HorizontalAlignment="Center">
-        <RadioButton Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="Rosters" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
-          <c:LucideIcon Kind="layout-grid" />
-        </RadioButton>
-        <RadioButton Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="Champions" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
-          <c:LucideIcon Kind="library-big" />
-        </RadioButton>
-        <RadioButton Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="Items" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
-          <c:LucideIcon Kind="shopping-bag" />
-        </RadioButton>
-        <RadioButton Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="Runes" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
-          <c:LucideIcon Kind="sparkles" />
-        </RadioButton>
-        <RadioButton Name="CornerMoreTab" Classes="cornertab" GroupName="cornertabs" AutomationProperties.Name="More" Command="{Binding ToggleMoreCommand}">
-          <RadioButton.IsChecked>
-            <MultiBinding Converter="{x:Static BoolConverters.Or}" Mode="OneWay">
-              <Binding Path="IsMoreSection" />
-              <Binding Path="IsMoreOpen" />
-            </MultiBinding>
-          </RadioButton.IsChecked>
-          <c:LucideIcon Kind="ellipsis" />
-        </RadioButton>
-      </StackPanel>
-    </Border>
+      </DockPanel.IsVisible>
+      <Border Name="NavActions" Classes="capsule">
+        <StackPanel Classes="capsulestack">
+          <Button Name="CapsuleBackButton" Classes="capsulebutton" AutomationProperties.Name="Back" Command="{Binding GoBackCommand}" IsVisible="{Binding CanGoBack}">
+            <c:LucideIcon Kind="chevron-left" StrokeWidth="2.4" />
+          </Button>
+          <Button Name="CapsuleSearchButton" Classes="capsulebutton" AutomationProperties.Name="Search" Command="{Binding OpenPaletteCommand}">
+            <c:LucideIcon Kind="search" />
+          </Button>
+        </StackPanel>
+      </Border>
+      <Border Name="TabCapsule" Classes="capsule">
+        <StackPanel Classes="capsulestack">
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="Rosters" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
+            <StackPanel Spacing="2"><c:LucideIcon Kind="layout-grid" /><TextBlock Text="Rosters" /></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="Champions" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
+            <StackPanel Spacing="2"><c:LucideIcon Kind="library-big" /><TextBlock Text="Champions" /></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="Items" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
+            <StackPanel Spacing="2"><c:LucideIcon Kind="shopping-bag" /><TextBlock Text="Items" /></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="Runes" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
+            <StackPanel Spacing="2"><c:LucideIcon Kind="sparkles" /><TextBlock Text="Runes" /></StackPanel>
+          </RadioButton>
+          <RadioButton Name="CapsuleMoreTab" Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="More" Command="{Binding ToggleMoreCommand}">
+            <RadioButton.IsChecked>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}" Mode="OneWay">
+                <Binding Path="IsMoreSection" />
+                <Binding Path="IsMoreOpen" />
+              </MultiBinding>
+            </RadioButton.IsChecked>
+            <StackPanel Spacing="2"><c:LucideIcon Kind="ellipsis" /><TextBlock Text="More" /></StackPanel>
+          </RadioButton>
+        </StackPanel>
+      </Border>
+    </DockPanel>
 
     <!-- ── Drag & drop ghost layer (topmost, not hit-testable) ───────────────────────────── -->
     <Canvas c:Dnd.IsLayer="True" />

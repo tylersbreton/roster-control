@@ -135,6 +135,7 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
     [ObservableProperty] private string _gamesText = "";
     [ObservableProperty] private string _changeText = "";
     [ObservableProperty] private bool _changeIsUp;
+    [ObservableProperty] private bool _changeIsDown;
     [ObservableProperty] private bool _hasChange;
     [ObservableProperty] private string _chartCaption = "";
     [ObservableProperty] private string _sourceText = "";
@@ -304,6 +305,9 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
     private bool IsMine(MetaStat s) => IsMine(s.Champion);
     private bool IsMine(string id) => string.Equals(id, champion.Id, StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>The win rate's change is measured over at most this many days (the chart's span).</summary>
+    public const int MaxChangeDays = 30;
+
     private void Update()
     {
         if (SelectedRole is not { } role)
@@ -337,9 +341,16 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         HasChange = points.Count >= 2;
         if (HasChange)
         {
-            var delta = (points[^1].Value - points[^2].Value) * 100;
-            ChangeIsUp = delta >= 0;
-            ChangeText = $"{(delta >= 0 ? "+" : "−")}{Math.Abs(delta).ToString("0.0", CultureInfo.CurrentCulture)} pts since {points[^2].Day.ToString("MMM d", CultureInfo.CurrentCulture)}";
+            // Since the earliest day there is, up to 30 days back: OP.GG's numbers cover the patch so far, so they barely
+            // move from one day to the next. Rounded first, so a change too small to show reads "no change" (not "−0.0").
+            var start = points.First(p => p.Day >= points[^1].Day.AddDays(-(MaxChangeDays - 1)));
+            var delta = Math.Round((points[^1].Value - start.Value) * 100, 1);
+            var since = start.Day.ToString("MMM d", CultureInfo.CurrentCulture);
+            ChangeIsUp = delta > 0;
+            ChangeIsDown = delta < 0;
+            ChangeText = delta == 0
+                ? $"No change since {since}"
+                : $"{(delta > 0 ? "+" : "−")}{Math.Abs(delta).ToString("0.0", CultureInfo.CurrentCulture)} pts since {since}";
         }
         ChartCaption = points.Count switch
         {

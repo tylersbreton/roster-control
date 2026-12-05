@@ -41,6 +41,16 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
         MoveOldBackups(Path.Combine(root, "backups"), paths.BackupDirectory);
         DeviceInfo.InboxDirectory = Path.Combine(documents, "Inbox");
         ClearInbox(DeviceInfo.InboxDirectory);
+        DeviceInfo.IsPhone = UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Phone;
+        // Size classes, as UIKit apps use them: an iPhone on its side has a compact height (tab bar stays at the bottom),
+        // a large screen in landscape doesn't. Read from the window's scene each time the layout changes.
+        DeviceInfo.IsCompactHeight = () =>
+            UIApplication.SharedApplication.ConnectedScenes.ToArray().OfType<UIWindowScene>().FirstOrDefault()?.TraitCollection.VerticalSizeClass switch
+            {
+                UIUserInterfaceSizeClass.Compact => true,
+                UIUserInterfaceSizeClass.Regular => false,
+                _ => null,
+            };
         DeviceInfo.FilesLocation = UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Pad ? "On My iPad" : "On My iPhone";
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()

@@ -33,6 +33,11 @@
     <Style Selector="v|RostersView Border#PoolCard.insheet StackPanel#PoolTitle">
       <Setter Property="IsVisible" Value="False" />
     </Style>
+    <Style Selector="v|RostersView Border#PoolCard.insheet Border#PoolTargetBar">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Height" Value="0" />
+    </Style>
     <Style Selector="v|RostersView.narrow Grid#GroupsArea">
       <Setter Property="Grid.Column" Value="0" />
       <Setter Property="Grid.ColumnSpan" Value="3" />
@@ -46,11 +51,22 @@
     <Style Selector="v|RostersView.narrow StackPanel#HeaderExtras">
       <Setter Property="IsVisible" Value="False" />
     </Style>
+    <Style Selector="v|RostersView Border#SelectionBar">
+      <Setter Property="Grid.Row" Value="2" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="v|RostersView.touch Border#SelectionBar">
+      <Setter Property="Grid.Row" Value="3" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="ZIndex" Value="1" />
+      <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Popup}" />
+    </Style>
   </UserControl.Styles>
 
   <Grid ColumnDefinitions="314,14,*" RowDefinitions="Auto,*">
     <!-- ── Champion pool (also a drop zone: drop a roster card here to remove it); a sheet on narrow screens ── -->
-    <c:Sheet Name="PoolSheet" Grid.Row="1" Grid.Column="0" Title="Add champions" StartLarge="True" Scrolls="False">
+    <c:Sheet Name="PoolSheet" Grid.Row="1" Grid.Column="0" Title="{Binding PoolTitle}" StartLarge="True" Scrolls="False">
     <Border Name="PoolCard" Classes="card dropzone" c:Dnd.Target="{Binding}" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,14,16,10">
@@ -76,6 +92,15 @@
             <TextBlock Text="{Binding Pool.CountText}" FontSize="11" Classes="secondary num" />
           </Border>
           </StackPanel>
+          <!-- Opened for one group (inline pool on wide screens; a sheet's title says it instead) -->
+          <Border Name="PoolTargetBar" Grid.ColumnSpan="2" VerticalAlignment="Center" Padding="10,4" CornerRadius="8"
+                  Background="{DynamicResource Brush.SurfaceElevated}" BorderBrush="{DynamicResource Brush.GoldDark}" BorderThickness="1"
+                  IsVisible="{Binding PoolTarget, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding PoolTitle}" Foreground="{DynamicResource Brush.GoldLight}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="1" Classes="ghost small" Content="Done" Command="{Binding ShowViewCommand}" CommandParameter="groups" />
+            </Grid>
+          </Border>
         </Grid>
         <TextBox Grid.Row="1" Classes="search" Margin="14,0,14,10" PlaceholderText="Search champions…" ToolTip.Tip="Enter opens the first match" Text="{Binding Pool.Search}" c:InputHelpers.EnterCommand="{Binding OpenFirstCommand}" />
         <StackPanel Grid.Row="2" Margin="14,0,14,8" Spacing="8">
@@ -95,8 +120,8 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ChampionTileViewModel">
                 <Border Classes="tile" Width="70" Padding="4,6" Margin="1" ToolTip.Tip="{Binding Tooltip}"
-                        c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="True"
-                        c:Dnd.ClickCommand="{Binding $parent[UserControl].((vm:RostersViewModel)DataContext).OpenChampionCommand}">
+                        c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="{Binding $parent[v:RostersView].((vm:RostersViewModel)DataContext).TapOpensPoolMenu}"
+                        c:Dnd.ClickCommand="{Binding $parent[v:RostersView].((vm:RostersViewModel)DataContext).PoolTileClickedCommand}">
                   <Border.ContextMenu>
                     <ContextMenu Opening="OnPoolTileMenuOpening" />
                   </Border.ContextMenu>
@@ -134,7 +159,7 @@
     </c:Sheet>
 
     <!-- ── Roster groups ─────────────────────────────────────────────────────────────────── -->
-    <Grid Name="GroupsArea" Grid.Row="1" RowDefinitions="Auto,Auto,*">
+    <Grid Name="GroupsArea" Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*">
       <Grid Name="HeaderGrid" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
         <StackPanel Name="HeaderTitle" Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
           <Button Name="RosterSwitcher" Classes="plain" ToolTip.Tip="Switch, create, rename or delete rosters (e.g. Solo/Duo, Flex, ARAM)">
@@ -293,8 +318,32 @@
         </Grid>
       </Border>
 
-      <!-- Multi-selection actions (Ctrl/Shift-click cards) -->
-      <Border Grid.Row="1" Classes="card" Padding="12,8" Margin="0,0,0,12" IsVisible="{Binding HasSelection}" BorderBrush="{DynamicResource Brush.GoldDark}">
+      <Border Grid.Row="1" Classes="card" Padding="16,12" Margin="0,0,0,12" IsVisible="{Binding ShowTips}" BorderBrush="{DynamicResource Brush.GoldDark}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:LucideIcon Kind="sparkles" Width="20" Height="20" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Top" Margin="0,2,14,0" />
+          <StackPanel Grid.Column="1" Spacing="5">
+            <TextBlock Text="Getting started" Classes="title" Foreground="{DynamicResource Brush.GoldLight}" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
+                       Text="• Drag champions from the pool into a group — or right-click a champion and choose a group." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
+                       Text="• Open Add champions and tap a champion to put it in a group." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
+                       Text="• Drag cards between groups to move them (hold Ctrl to copy); drag a card back onto the pool to remove it." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
+                       Text="• Tap champions in your groups to select them, then move, rate or remove them — or hold one to drag it." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
+                       Text="• Click a champion to save rune pages, item sets and matchups. Hover a card and press 1–5 to rate it. Ctrl+K searches everything." />
+            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
+                       Text="• Open a champion to save rune pages, item sets and matchups. The search button at the top finds anything." />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="small" VerticalAlignment="Top" Command="{Binding DismissTipsCommand}" Content="Got it" />
+        </Grid>
+      </Border>
+      </StackPanel>
+
+      <!-- Multi-selection actions (Ctrl/Shift-click cards, or taps). On touch it floats over the bottom of the groups, as
+           iOS's selection toolbar does, so the cards don't move between taps (a second tap must hit the same card). -->
+      <Border Name="SelectionBar" Classes="card" Padding="12,8" IsVisible="{Binding HasSelection}" BorderBrush="{DynamicResource Brush.GoldDark}">
         <WrapPanel ItemSpacing="8" LineSpacing="6">
           <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="2,0,6,0">
             <c:LucideIcon Kind="check-check" Width="15" Height="15" Foreground="{DynamicResource Brush.Gold}" />
@@ -344,30 +393,7 @@
         </WrapPanel>
       </Border>
 
-      <Border Grid.Row="1" Classes="card" Padding="16,12" Margin="0,0,0,12" IsVisible="{Binding ShowTips}" BorderBrush="{DynamicResource Brush.GoldDark}">
-        <Grid ColumnDefinitions="Auto,*,Auto">
-          <c:LucideIcon Kind="sparkles" Width="20" Height="20" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Top" Margin="0,2,14,0" />
-          <StackPanel Grid.Column="1" Spacing="5">
-            <TextBlock Text="Getting started" Classes="title" Foreground="{DynamicResource Brush.GoldLight}" />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
-                       Text="• Drag champions from the pool into a group — or right-click a champion and choose a group." />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
-                       Text="• Open Add champions and tap a champion to put it in a group." />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
-                       Text="• Drag cards between groups to move them (hold Ctrl to copy); drag a card back onto the pool to remove it." />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
-                       Text="• Tap champions in your groups to select them, then move, rate or remove them — or hold one to drag it." />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
-                       Text="• Click a champion to save rune pages, item sets and matchups. Hover a card and press 1–5 to rate it. Ctrl+K searches everything." />
-            <TextBlock Classes="secondary" TextWrapping="Wrap" FontSize="12.5" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
-                       Text="• Open a champion to save rune pages, item sets and matchups. The search button at the top finds anything." />
-          </StackPanel>
-          <Button Grid.Column="2" Classes="small" VerticalAlignment="Top" Command="{Binding DismissTipsCommand}" Content="Got it" />
-        </Grid>
-      </Border>
-      </StackPanel>
-
-      <ScrollViewer Grid.Row="2" Name="GroupsScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+      <ScrollViewer Grid.Row="3" Name="GroupsScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
         <ItemsControl ItemsSource="{Binding Groups}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -571,14 +597,23 @@
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
                     </ScrollViewer>
-                    <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Top" Margin="14,24,14,0" Spacing="10" IsHitTestVisible="False">
-                      <Border Height="64" CornerRadius="8" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Background="{DynamicResource Brush.SurfaceDeep}">
+                    <!-- Mouse: a drop target; touch: a button that opens the pool for this group -->
+                    <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Top" Margin="14,24,14,0" Spacing="10">
+                      <Border Height="64" CornerRadius="8" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Background="{DynamicResource Brush.SurfaceDeep}"
+                              IsHitTestVisible="False" IsVisible="{x:Static s:DeviceInfo.IsMouse}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
                           <c:LucideIcon Kind="plus" Width="18" Height="18" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" />
-                          <TextBlock Text="Drop champions here" Classes="caption" HorizontalAlignment="Center" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
-                          <TextBlock Text="Add champions to fill this group" Classes="caption" HorizontalAlignment="Center" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
+                          <TextBlock Text="Drop champions here" Classes="caption" HorizontalAlignment="Center" />
                         </StackPanel>
                       </Border>
+                      <Button Name="AddToEmptyGroup" Height="64" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                              IsVisible="{x:Static s:DeviceInfo.IsTouch}" Background="{DynamicResource Brush.SurfaceDeep}"
+                              Command="{Binding $parent[v:RostersView].((vm:RostersViewModel)DataContext).AddChampionsToCommand}" CommandParameter="{Binding}">
+                        <StackPanel Spacing="4">
+                          <c:LucideIcon Kind="plus" Width="18" Height="18" Foreground="{DynamicResource Brush.Gold}" HorizontalAlignment="Center" />
+                          <TextBlock Text="Add champions" FontSize="12.5" Foreground="{DynamicResource Brush.GoldLight}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
                     </StackPanel>
                   </Panel>
                 </Grid>

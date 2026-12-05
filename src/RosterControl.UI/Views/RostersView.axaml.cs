@@ -5,6 +5,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using RosterControl.UI.Services;
 using RosterControl.UI.ViewModels;
 
 namespace RosterControl.UI.Views;
@@ -30,6 +32,13 @@ public partial class RostersView : UserControl
     public RostersView()
     {
         InitializeComponent();
+        // Touch: the selection bar floats over the groups' bottom edge; the groups end above it instead of moving down.
+        Classes.Set("touch", DeviceInfo.IsTouch);
+        SelectionBar.SizeChanged += (_, _) => KeepClearOfSelectionBar();
+        SelectionBar.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty) KeepClearOfSelectionBar();
+        };
         GroupsScroller.SizeChanged += (_, _) => UpdateColumnWidth();
         HeaderGrid.SizeChanged += (_, _) => UpdateHeaderExtras();
         SizeChanged += (_, _) => ApplyNarrow();
@@ -37,7 +46,26 @@ public partial class RostersView : UserControl
         {
             if (_vm is not null) _vm.ShowPool = false;
         };
+        // A context menu gets its data context only once it's open, but its items are built while it opens: note which
+        // champion the menu is for as the request starts (tunnelling, before the menu's own handler opens it).
+        AddHandler(ContextRequestedEvent, (_, e) =>
+        {
+            var owner = (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().FirstOrDefault(c => c.ContextMenu is not null);
+            _menuContext = owner?.DataContext;
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
     }
+
+    private void KeepClearOfSelectionBar()
+    {
+        if (!DeviceInfo.IsTouch) return;
+        var bottom = SelectionBar.IsVisible ? SelectionBar.Bounds.Height + 8 : 0;
+        if (Math.Abs(GroupsScroller.Margin.Bottom - bottom) > 0.5) GroupsScroller.Margin = new Thickness(0, 0, 0, bottom);
+    }
+
+    /// <summary>What the context menu being opened is for (see the constructor).</summary>
+    private object? _menuContext;
+
+    private object? MenuContext(ContextMenu menu) => menu.DataContext ?? _menuContext;
 
     private bool? _narrow;
 
@@ -186,7 +214,7 @@ public partial class RostersView : UserControl
 
     private void OnPoolTileMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (sender is not ContextMenu menu || menu.DataContext is not ChampionTileViewModel tile || _vm is not { } vm) return;
+        if (sender is not ContextMenu menu || MenuContext(menu) is not ChampionTileViewModel tile || _vm is not { } vm) return;
         var items = new List<Control>
         {
             MenuItem("Open", "book-open", () => vm.OpenChampionCommand.Execute(tile)),
@@ -204,7 +232,7 @@ public partial class RostersView : UserControl
 
     private void OnCardMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (sender is not ContextMenu menu || menu.DataContext is not RosterEntryViewModel entry || _vm is not { } vm) return;
+        if (sender is not ContextMenu menu || MenuContext(menu) is not RosterEntryViewModel entry || _vm is not { } vm) return;
         // Remove the submenus added last time, then rebuild them for the current groups.
         foreach (var old in menu.Items.OfType<Control>().Where(c => Equals(c.Tag, "dynamic")).ToList()) menu.Items.Remove(old);
         var others = vm.Groups.Where(g => !ReferenceEquals(g, entry.Group)).ToList();

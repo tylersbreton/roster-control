@@ -105,14 +105,10 @@ device() {
     echo "Launched on the device ($config)"
 }
 
-# The build number is the UTC date and time (each upload needs a higher one); the version is the app's (Directory.Build.props).
+# The same as a release's iOS job (tools/ios-testflight.sh), for the working tree; the version is Directory.Build.props's.
 testflight() {
-    local build ipa=src/RosterControl.iOS/bin/Release/net10.0-ios/ios-arm64/publish/RosterControl.ipa
-    build="$(date -u +%y%m%d.%H%M)"
     sync
-    remote "$SIGNED && rm -rf src/RosterControl.iOS/obj/Release/net10.0-ios/ios-arm64/AppManifest.plist src/RosterControl.iOS/bin/Release/net10.0-ios/ios-arm64/publish && dotnet publish src/RosterControl.iOS -c Release -r ios-arm64 -nologo -v quiet -p:ApplicationVersion=$build -p:CodesignKey=\"\$DIST_IDENTITY\" -p:CodesignProvision=\"\$DIST_PROFILE\" -p:CodesignKeychain=\"\$SIGNING_KEYCHAIN\""
-    remote "xcrun altool --upload-app -f $ipa -t ios --apiKey \"\$ASC_KEY_ID\" --apiIssuer \"\$ASC_ISSUER_ID\""
-    echo "Uploaded build $build. App Store Connect emails when it's processed (usually 5–30 minutes); then it's in TestFlight."
+    remote "bash tools/ios-testflight.sh"
 }
 
 case "${1:-}" in
