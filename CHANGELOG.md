@@ -2,6 +2,11 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.12.2
+
+- **Add champions to a group** — clicking a champion that's already in the group takes it out again, so you can fix a misclick in the picker. Champions already in the group are highlighted.
+- A roster card's right-click menu shows a check next to its current priority.
+
 ## 1.12.1
 
 - The change under the Meta tab's win rate shows hundredths of a point, like the chart: a rise of 0.03 points no longer reads "No change".
