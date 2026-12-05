@@ -2,6 +2,11 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.13.0
+
+- **Share with a code** — *Share…* in the roster menu now has **Get a code**: a code like `K7QM-4XPA` (and a QR code) that a friend, or you on another computer, enters with *Enter a share code…* in the roster menu to add the roster. A code works once, for 30 minutes. What it carries is encrypted on your computer with the code as the key, so the server never sees the code or anything it can read. Sharing a file still works as before.
+- **Move everything to another device** — *Settings → Backup → Send with a code…* sends all your data the same way. Entering the code on the other device asks before replacing its data, and saves a safety backup first.
+
 ## 1.12.2
 
 - **Add champions to a group** — clicking a champion that's already in the group takes it out again, so you can fix a misclick in the picker. Champions already in the group are highlighted.
