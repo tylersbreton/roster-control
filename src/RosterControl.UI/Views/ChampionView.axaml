@@ -244,7 +244,8 @@
                 <DataTemplate x:DataType="vm:BuildViewModel">
                   <Border Classes="tile" Classes.selectedbuild="{Binding IsSelected}" Padding="10,9" Margin="0,0,0,4" BorderThickness="1" BorderBrush="Transparent"
                           c:Dnd.Payload="{Binding DragData}" c:Dnd.Item="{Binding}"
-                          c:Dnd.ClickCommand="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).SelectBuildCommand}">
+                          c:Dnd.ClickCommand="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).SelectBuildCommand}"
+                          c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Subtitle="{Binding RuneSummary}" c:ActionSheet.Image="{Binding KeystoneIconUrl}">
                     <Border.ContextMenu>
                       <ContextMenu>
                         <MenuItem Header="{Binding DefaultMenuText}" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).ToggleDefaultCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="star" /></MenuItem.Icon></MenuItem>

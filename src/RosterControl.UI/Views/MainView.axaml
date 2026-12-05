@@ -658,10 +658,11 @@
       <Border Classes="card" MaxWidth="620" MaxHeight="640" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
               DataContext="{Binding WhatsNew}" x:DataType="vm:WhatsNewViewModel">
         <Grid RowDefinitions="Auto,*,Auto">
-          <StackPanel Orientation="Horizontal" Spacing="10" Margin="22,18,22,10">
-            <c:LucideIcon Kind="sparkles" Width="20" Height="20" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Title}" Classes="heading" FontSize="16" VerticalAlignment="Center" />
-          </StackPanel>
+          <!-- The title wraps on narrow screens (a horizontal stack would let it run past the card) -->
+          <Grid ColumnDefinitions="Auto,*" Margin="22,18,22,10">
+            <c:LucideIcon Kind="sparkles" Width="20" Height="20" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Top" Margin="0,1,10,0" />
+            <TextBlock Name="WhatsNewTitle" Grid.Column="1" Text="{Binding Title}" Classes="heading" FontSize="16" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </Grid>
           <ScrollViewer Grid.Row="1" Padding="22,0,18,0">
             <ItemsControl ItemsSource="{Binding Entries}" Margin="0,0,4,0">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -783,6 +784,9 @@
         </StackPanel>
       </Border>
     </DockPanel>
+
+    <!-- ── Touch: a long press's menu as an action sheet (over the navigation capsules too) ── -->
+    <v:ActionSheetView Name="ActionSheetHost" />
 
     <!-- ── Drag & drop ghost layer (topmost, not hit-testable) ───────────────────────────── -->
     <Canvas c:Dnd.IsLayer="True" />

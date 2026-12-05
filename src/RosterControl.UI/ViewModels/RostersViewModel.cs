@@ -85,22 +85,25 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
         ShowPool = true;
     }
 
-    /// <summary>A pool champion tapped or clicked: added to the group the pool was opened for, else opened.</summary>
+    /// <summary>
+    /// A pool champion tapped or clicked: when the pool was opened for a group, it toggles the champion in that group (a
+    /// second tap takes it out again, like a picker); otherwise it opens the champion.
+    /// </summary>
     [RelayCommand]
-    private void PoolTileClicked(ChampionTileViewModel tile)
+    private async Task PoolTileClickedAsync(ChampionTileViewModel tile)
     {
         if (PoolTarget is { } group)
         {
-            if (group.Entries.Any(x => x.ChampionId == tile.Id))
-            {
-                _shell.ShowToast($"{tile.Name} is already in {group.Name}.", ToastKind.Info);
-                return;
-            }
-            AddToGroup(tile.Champion, group);
+            if (group.Entries.FirstOrDefault(x => string.Equals(x.ChampionId, tile.Id, StringComparison.OrdinalIgnoreCase)) is { } entry)
+                await group.RemoveAsync(entry, toast: false);
+            else
+                AddToGroup(tile.Champion, group);
             return;
         }
         OpenChampion(tile);
     }
+
+    partial void OnPoolTargetChanged(RosterGroupViewModel? value) => UpdateMembership();
 
     /// <summary>The page is narrow (set by the view): groups stack top to bottom.</summary>
     [ObservableProperty]
@@ -177,7 +180,12 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
     {
         var membership = Groups.SelectMany(g => g.Entries).GroupBy(e => e.ChampionId, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
-        foreach (var t in Pool.All) t.GroupCount = membership.TryGetValue(t.Id, out var n) ? n : 0;
+        var target = PoolTarget?.Entries.Select(e => e.ChampionId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var t in Pool.All)
+        {
+            t.GroupCount = membership.TryGetValue(t.Id, out var n) ? n : 0;
+            t.IsSelected = target?.Contains(t.Id) == true; // in the group the pool was opened for
+        }
         var champions = membership.Count;
         Summary = $"{champions} champion{(champions == 1 ? "" : "s")} across {Groups.Count} group{(Groups.Count == 1 ? "" : "s")}";
         if (Rosters.FirstOrDefault(r => r.IsActive) is { } active && active.ChampionCount != champions)

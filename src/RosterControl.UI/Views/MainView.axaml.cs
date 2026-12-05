@@ -35,6 +35,54 @@ public partial class MainView : UserControl
         {
             if (_topLevel is not null) DeviceInfo.LastPressPosition = e.GetPosition(_topLevel);
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        // Touch: a long press's context menu opens as an action sheet (as iOS shows one), not a desktop popup menu.
+        AddHandler(ContextRequestedEvent, OnContextRequestedForSheet, RoutingStrategies.Tunnel, handledEventsToo: true);
+        // Once the sheet has it, the request is done: nothing else may open the popup instead (a cancelled opening leaves
+        // the request unhandled, and the drag code would then open the menu directly).
+        AddHandler(ContextRequestedEvent, (_, e) =>
+        {
+            if (DeviceInfo.IsTouch && ActionSheetHost.IsVisible) e.Handled = true;
+        }, RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    // ── Context menus as action sheets on touch ─────────────────────────────────────────────────────
+
+    private readonly HashSet<ContextMenu> _sheetMenus = [];
+
+    /// <summary>The control whose menu was asked for last (the sheet's header comes from it).</summary>
+    private (ContextMenu Menu, Control Owner)? _sheetOwner;
+
+    /// <summary>
+    /// Before a context menu opens (the request tunnels down to the control that has it), watch its Opening: the page's
+    /// own Opening handlers fill in its items first, then <see cref="OnMenuOpeningForSheet"/> shows them as a sheet and
+    /// cancels the popup.
+    /// </summary>
+    private void OnContextRequestedForSheet(object? sender, ContextRequestedEventArgs e)
+    {
+        if (!DeviceInfo.IsTouch) return;
+        for (var v = e.Source as Avalonia.Visual; v is not null; v = Avalonia.VisualTree.VisualExtensions.GetVisualParent(v))
+        {
+            if (v is not Control { ContextMenu: { } menu } owner) continue;
+            if (_sheetMenus.Add(menu))
+            {
+                menu.Opening += OnMenuOpeningForSheet;
+                // A menu gets what it's for (its data context) only as its popup opens, which a sheet never does; the
+                // page's Opening handlers and the items' bindings need it before. (Pages in a sheet aren't on the
+                // request's route, so they can't note it themselves.)
+                menu.Bind(DataContextProperty, owner.GetObservable(DataContextProperty));
+            }
+            _sheetOwner = (menu, owner);
+            return;
+        }
+    }
+
+    private void OnMenuOpeningForSheet(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (!DeviceInfo.IsTouch || sender is not ContextMenu menu) return;
+        e.Cancel = true;
+        if (ActionSheetHost.IsVisible && ReferenceEquals(ActionSheetHost.Menu, menu)) return; // asked twice for one press
+        var owner = _sheetOwner is { } o && ReferenceEquals(o.Menu, menu) ? o.Owner : menu.Parent as Control;
+        ActionSheetHost.Show(Controls.ActionSheet.FromMenu(menu, owner), menu);
     }
 
     /// <summary>The "Exit full screen" button in the title bar was clicked.</summary>
@@ -150,6 +198,7 @@ public partial class MainView : UserControl
         SyncSheetLayer();
         BottomInsetFill.Height = safe.Bottom;
         Controls.ShellInfo.SetSafeArea(this, safe);
+        ActionSheetHost.SetSafeArea(safe);
         if (_vm is null || Bounds.Width <= 0) return;
         Controls.ShellInfo.SetScale(this, _vm.UiScale);
         var scale = Math.Max(_vm.UiScale, 0.1);

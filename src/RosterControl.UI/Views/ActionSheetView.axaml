@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.ActionSheetView"
+             x:DataType="c:ActionSheetModel">
+  <!--
+    A long press's menu on touch screens, as iOS shows one: a card from the bottom with what it's for (picture, name,
+    detail), the main action as a button beside the close button, and the other actions as rows in rounded groups. A row
+    with more choices (Move to) opens them in the card, with a row to go back. See Controls/ActionSheet.cs.
+  -->
+  <UserControl.Styles>
+    <Style Selector="Button.sheetrow">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Background="Transparent" MinHeight="52" Padding="18,0">
+            <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" HorizontalContentAlignment="Stretch" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.sheetrow:pressed /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
+    </Style>
+    <Style Selector="Button.sheetrow:disabled">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="Button.sheetrow.destructive">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Bad}" />
+    </Style>
+    <Style Selector="Button.sheetrow TextBlock">
+      <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="Button.sheetround">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Background="{DynamicResource Brush.SurfaceHover}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="1"
+                  CornerRadius="23" MinWidth="46" Height="46" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.sheetround:pressed /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <Border Name="Backdrop" Background="{DynamicResource Brush.Overlay}" PointerPressed="OnBackdropPressed" />
+    <Border Name="Card" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" MaxWidth="440" CornerRadius="30" ClipToBounds="True"
+            Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="1"
+            BoxShadow="{DynamicResource Shadow.Popup}" Padding="0,0,0,14">
+      <Grid RowDefinitions="Auto,*">
+        <!-- Header: what it's for, the main action, close -->
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="20,18,14,14">
+          <c:AssetImage Source="{Binding Image}" IsVisible="{Binding HasImage}" Width="44" Height="44" CornerRadius="10" Zoom="1.08" Margin="0,0,12,0" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Name="SheetTitle" Text="{Binding Title}" IsVisible="{Binding HasTitle}" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextPrimary}" />
+            <TextBlock Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" FontSize="13" TextTrimming="CharacterEllipsis" Classes="secondary" />
+          </StackPanel>
+          <Button Name="PrimaryAction" Grid.Column="2" Classes="sheetround" Padding="18,0" Margin="10,0,0,0" IsVisible="{Binding HasPrimary}"
+                  Command="{Binding ChooseCommand}" CommandParameter="{Binding Primary}">
+            <TextBlock Text="{Binding Primary.Header, FallbackValue=''}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Brush.GoldLight}" />
+          </Button>
+          <Button Name="CloseSheet" Grid.Column="3" Classes="sheetround" Margin="10,0,0,0" AutomationProperties.Name="Close" Command="{Binding CloseCommand}">
+            <c:LucideIcon Kind="x" Width="20" Height="20" Foreground="{DynamicResource Brush.TextPrimary}" />
+          </Button>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" Padding="14,0">
+          <StackPanel Spacing="10">
+            <!-- In a sub-list (Move to): back to the menu -->
+            <Border CornerRadius="20" Background="{DynamicResource Brush.SurfaceHover}" ClipToBounds="True" IsVisible="{Binding InSubList}">
+              <Button Name="SheetBack" Classes="sheetrow" Command="{Binding BackCommand}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:LucideIcon Kind="chevron-left" Width="22" Height="22" Foreground="{DynamicResource Brush.Gold}" Margin="0,0,14,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding SubListTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+            </Border>
+            <ItemsControl Name="SheetGroups" ItemsSource="{Binding Groups}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="c:ActionSheetGroup">
+                  <Border CornerRadius="20" Background="{DynamicResource Brush.SurfaceHover}" ClipToBounds="True">
+                    <ItemsControl ItemsSource="{Binding Actions}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="c:ActionSheetAction">
+                          <Button Classes="sheetrow" Classes.destructive="{Binding IsDestructive}" IsEnabled="{Binding IsEnabled}"
+                                  AutomationProperties.Name="{Binding Header}"
+                                  Command="{Binding $parent[ItemsControl;1].((c:ActionSheetModel)DataContext).ChooseCommand}" CommandParameter="{Binding}">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                              <Panel Width="24" Margin="0,0,14,0" IsVisible="{Binding HasIcon}">
+                                <!-- The icon's own colour (green/red thumbs), else the row's -->
+                                <c:LucideIcon Kind="{Binding IconKind}" Width="22" Height="22" HorizontalAlignment="Center" IsVisible="{Binding !HasIconBrush}"
+                                              Foreground="{Binding $parent[Button].Foreground}" />
+                                <c:LucideIcon Kind="{Binding IconKind}" Width="22" Height="22" HorizontalAlignment="Center" IsVisible="{Binding HasIconBrush}"
+                                              Foreground="{Binding IconBrush}" />
+                              </Panel>
+                              <TextBlock Grid.Column="1" Text="{Binding Header}" FontSize="16" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                              <c:LucideIcon Grid.Column="2" Kind="chevron-right" Width="18" Height="18" IsVisible="{Binding HasChildren}" Foreground="{DynamicResource Brush.TextMuted}" Margin="10,0,0,0" />
+                            </Grid>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

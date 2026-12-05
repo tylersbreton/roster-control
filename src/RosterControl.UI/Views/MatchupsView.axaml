@@ -175,13 +175,14 @@
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ChampionTileViewModel">
-                <Border Classes="tile" Width="62" Padding="4,5" Margin="1" ToolTip.Tip="{Binding Name}" c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="True" Opacity="{Binding IsSelected, Converter={x:Static c:Converters.UsedOpacity}}">
+                <Border Classes="tile" Width="62" Padding="4,5" Margin="1" ToolTip.Tip="{Binding Name}" c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="True" Opacity="{Binding IsSelected, Converter={x:Static c:Converters.UsedOpacity}}"
+                        c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Subtitle="{Binding Champion.Title}" c:ActionSheet.Image="{Binding IconUrl}">
                   <Border.ContextMenu>
                     <ContextMenu>
                       <MenuItem Header="Good against" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).AddGoodCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="thumbs-up" Foreground="{DynamicResource Brush.Good}" /></MenuItem.Icon></MenuItem>
                       <MenuItem Header="Weak against" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).AddWeakCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="thumbs-down" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
                       <Separator />
-                      <MenuItem Header="Open champion" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).OpenChampionCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="external-link" /></MenuItem.Icon></MenuItem>
+                      <MenuItem Header="Open champion" Classes="primary" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).OpenChampionCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="external-link" /></MenuItem.Icon></MenuItem>
                     </ContextMenu>
                   </Border.ContextMenu>
                   <StackPanel Spacing="3">

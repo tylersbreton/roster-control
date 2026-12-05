@@ -104,10 +104,11 @@
                       <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:ItemSlotViewModel">
-                          <Border Classes="tile" Padding="3" Margin="0,0,4,4" c:Dnd.Payload="{Binding DragData}" c:Dnd.Item="{Binding}">
+                          <Border Classes="tile" Padding="3" Margin="0,0,4,4" c:Dnd.Payload="{Binding DragData}" c:Dnd.Item="{Binding}"
+                                  c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Image="{Binding IconUrl}">
                             <Border.ContextMenu>
                               <ContextMenu>
-                                <MenuItem Header="Remove" Command="{Binding Block.RemoveItemCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="x" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Header="Remove" Classes="destructive" Command="{Binding Block.RemoveItemCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="x" /></MenuItem.Icon></MenuItem>
                               </ContextMenu>
                             </Border.ContextMenu>
                             <ToolTip.Tip>

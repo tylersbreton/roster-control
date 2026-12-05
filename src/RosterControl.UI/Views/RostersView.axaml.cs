@@ -228,7 +228,7 @@ public partial class RostersView : UserControl
         if (sender is not ContextMenu menu || MenuContext(menu) is not ChampionTileViewModel tile || _vm is not { } vm) return;
         var items = new List<Control>
         {
-            MenuItem("Open", "book-open", () => vm.OpenChampionCommand.Execute(tile)),
+            Primary(MenuItem("Open", "book-open", () => vm.OpenChampionCommand.Execute(tile))),
             new Separator(),
         };
         foreach (var group in vm.Groups)
@@ -244,6 +244,14 @@ public partial class RostersView : UserControl
     private void OnCardMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         if (sender is not ContextMenu menu || MenuContext(menu) is not RosterEntryViewModel entry || _vm is not { } vm) return;
+        // The current priority is checked; quick look is a sheet on touch screens, not an always-on-top window.
+        foreach (var item in menu.Items.OfType<MenuItem>())
+        {
+            if (item.CommandParameter is Core.Model.ChampionPriority priority)
+                item.Icon = priority == entry.Priority ? Icon("check") : null;
+            else if (ReferenceEquals(item.Command, entry.QuickLookCommand))
+                item.Header = DeviceInfo.IsTouch ? "Quick look" : "Quick look (always on top)";
+        }
         // Remove the submenus added last time, then rebuild them for the current groups.
         foreach (var old in menu.Items.OfType<Control>().Where(c => Equals(c.Tag, "dynamic")).ToList()) menu.Items.Remove(old);
         var others = vm.Groups.Where(g => !ReferenceEquals(g, entry.Group)).ToList();
@@ -259,6 +267,13 @@ public partial class RostersView : UserControl
         menu.Items.Insert(index, new Separator { Tag = "dynamic" });
         menu.Items.Insert(index, copy);
         menu.Items.Insert(index, move);
+    }
+
+    /// <summary>The menu's main action: the button in a touch screen's action sheet header.</summary>
+    private static MenuItem Primary(MenuItem item)
+    {
+        item.Classes.Add("primary");
+        return item;
     }
 
     private static MenuItem MenuItem(string header, string? icon, Action action) => new()

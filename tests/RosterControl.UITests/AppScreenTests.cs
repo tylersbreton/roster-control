@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
@@ -2472,8 +2473,8 @@ public class AppScreenTests
     }
 
     /// <summary>
-    /// Touch: an empty group's "Add champions" opens the pool for that group, where tapping a champion adds it there; a
-    /// tap without a group opens the "Add to…" menu, filled in like a long press's (not an empty menu).
+    /// Touch: an empty group's "Add champions" opens the pool for that group, where tapping a champion adds it there and
+    /// tapping it again takes it out; a tap without a group opens the "Add to…" menu, filled in like a long press's (not an empty menu).
     /// </summary>
     [AvaloniaTest, Order(56)]
     public void The_pool_opened_for_a_group_adds_to_it_and_a_tap_fills_the_menu()
@@ -2490,7 +2491,16 @@ public class AppScreenTests
         rosters.PoolTileClickedCommand.Execute(tile);
         UiTestHost.Settle(5);
         Assert.That(group.Entries.Any(e => e.ChampionId == tile.Id), Is.True, "added to the group the pool was opened for");
+        Assert.That(tile.IsSelected, Is.True, "marked as in the group");
+        // A second tap takes it out again (a picker, not "already in"), and a third puts it back.
+        rosters.PoolTileClickedCommand.Execute(tile);
+        UiTestHost.Settle(5);
+        Assert.That((group.Entries.Any(e => e.ChampionId == tile.Id), tile.IsSelected), Is.EqualTo((false, false)), "a second tap removes it");
+        rosters.PoolTileClickedCommand.Execute(tile);
+        UiTestHost.Settle(5);
+        Assert.That((group.Entries.Any(e => e.ChampionId == tile.Id), tile.IsSelected), Is.EqualTo((true, true)), "a third adds it back");
         rosters.ShowViewCommand.Execute("groups");
+        Assert.That(tile.IsSelected, Is.False, "no group, no marks");
         Assert.That((rosters.PoolTarget, rosters.TapOpensPoolMenu, rosters.PoolTitle), Is.EqualTo(((RosterGroupViewModel?)null, true, "Add champions")));
 
         // A tap on a pool tile (touch) raises a context request, so the menu builds its "Add to <group>" items.
@@ -2666,6 +2676,129 @@ public class AppScreenTests
         {
             window.Close();
             DeviceInfo.IsTouch = false;
+            Vm.SyncSelectionInNavigation();
+        }
+    }
+
+    /// <summary>
+    /// Touch: a long press shows the context menu as an iOS-style action sheet (header with the champion, the main action
+    /// beside close, rows in groups), not a desktop popup; "Move to" opens its groups in the sheet, and choosing one
+    /// moves the champion. A pool champion's sheet lists "Add to" each group. The What's new title wraps on the Duo.
+    /// </summary>
+    [AvaloniaTest, Order(59)]
+    public void A_long_press_shows_an_action_sheet_on_touch()
+    {
+        Window();
+        _window?.Close();
+        _window = null;
+        DeviceInfo.IsTouch = true;
+        DeviceInfo.IsPhone = true;
+        var view = new MainView { DataContext = Vm };
+        var window = new Window { Content = view, Width = 402, Height = 874 };
+        window.Show();
+        try
+        {
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+            UiTestHost.Settle(20);
+            var rosters = Vm.Rosters!;
+            var host = view.FindControl<ActionSheetView>("ActionSheetHost")!;
+            Point Centre(Control c) => c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), window)!.Value;
+            void Press(Point at, bool hold)
+            {
+                using var touch = window.TouchBegin(at);
+                Dispatcher.UIThread.RunJobs();
+                if (hold)
+                {
+                    // Past the hold delay (320 ms): timers only fire while the dispatcher's loop runs.
+                    using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+                    Dispatcher.UIThread.MainLoop(cts.Token);
+                }
+                window.TouchEnd(touch, at);
+                UiTestHost.Settle(4);
+            }
+            Button Row(string name) => host.GetVisualDescendants().OfType<Button>()
+                .First(b => AutomationProperties.GetName(b) == name && b.IsEffectivelyVisible);
+
+            var group = rosters.Groups.First(g => g.Entries.Count > 0);
+            var entry = group.Entries[0];
+            var card = view.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("rostercard") && ReferenceEquals(b.DataContext, entry) && b.IsEffectivelyVisible);
+            Press(Centre(card), hold: true);
+            Assert.That(host.IsVisible, Is.True, "a long press opens the sheet");
+            Assert.That(card.ContextMenu!.IsOpen, Is.False, "not the desktop popup");
+            var model = host.Model!;
+            Assert.That((model.Title, model.Subtitle, model.Primary?.Header), Is.EqualTo((entry.Name, group.Name, "Open builds")));
+            var rows = model.Groups.SelectMany(g => g.Actions).Select(a => a.Header).ToList();
+            Assert.That(rows, Is.SupersetOf(new[] { "Open matchups", "Quick look", "Main", "Move to", "Copy to", "Remove from group" }));
+            Assert.That(model.Groups.SelectMany(g => g.Actions).Single(a => a.Header == entry.Priority.ToString()).IconKind, Is.EqualTo("check"), "the current priority is checked");
+            Assert.That(model.Groups.SelectMany(g => g.Actions).Single(a => a.Header == "Remove from group").IsDestructive, Is.True);
+            Assert.That(model.Groups.Count, Is.GreaterThanOrEqualTo(3), "separators start new groups");
+            Assert.That(entry.IsSelected, Is.False, "a long press doesn't select");
+            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-action-sheet.png"));
+
+            // Move to → a group: the sheet shows the groups, then closes and moves the champion.
+            Press(Centre(Row("Move to")), hold: false);
+            Assert.That(model.InSubList, Is.True);
+            var target = rosters.Groups.First(g => !ReferenceEquals(g, group) && g.Entries.All(e => e.ChampionId != entry.ChampionId));
+            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-action-sheet-move.png"));
+            Press(Centre(Row(target.Name)), hold: false);
+            UiTestHost.Settle(5);
+            Assert.That(host.IsVisible, Is.False, "choosing closes the sheet");
+            Assert.That((target.Entries.Any(e => e.ChampionId == entry.ChampionId), group.Entries.Any(e => e.ChampionId == entry.ChampionId)), Is.EqualTo((true, false)), "moved");
+            // And back, so later tests see the roster as it was.
+            UiTestHost.Run(async () =>
+            {
+                rosters.MoveOrCopy(target.Entries.First(e => e.ChampionId == entry.ChampionId), group, copy: false);
+                await Task.Delay(50);
+            });
+            UiTestHost.Settle(5);
+
+            // The close button and the backdrop close it.
+            card = view.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("rostercard") && b.IsEffectivelyVisible);
+            Press(Centre(card), hold: true);
+            Assert.That(host.IsVisible, Is.True);
+            Press(Centre(host.FindControl<Button>("CloseSheet")!), hold: false);
+            Assert.That(host.IsVisible, Is.False, "close");
+
+            // A pool champion (pool not opened for a group): a tap opens the sheet with "Add to" each group.
+            rosters.ShowPool = true;
+            UiTestHost.Settle(10);
+            var tile = view.GetVisualDescendants().OfType<Border>().First(b => b.DataContext is ChampionTileViewModel && b.ContextMenu is not null && b.IsEffectivelyVisible);
+            Press(Centre(tile), hold: false);
+            Assert.That(host.IsVisible, Is.True, "a tap on a pool champion opens its sheet");
+            Assert.That(host.Model!.Primary?.Header, Is.EqualTo("Open"));
+            Assert.That(host.Model.Groups.SelectMany(g => g.Actions).Select(a => a.Header), Has.Some.StartsWith("Add to").Or.Some.StartsWith("Already in"));
+            host.Model.Close();
+            rosters.ShowPool = false;
+            UiTestHost.Settle(5);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        // What's new after an update: the long title wraps inside the card on the folded Duo.
+        var duo = new MainView { DataContext = Vm };
+        var duoWindow = new Window { Content = duo, Width = 466, Height = 678 };
+        duoWindow.Show();
+        try
+        {
+            UiTestHost.Settle(10);
+            Vm.WhatsNew = new WhatsNewViewModel(Vm, "What's new in Roster Control 1.12.1",
+                RosterControl.Core.Rules.Changelog.Parse("## 1.12.1\n\n- The change under the Meta tab's win rate shows hundredths of a point.\n"));
+            UiTestHost.Settle(5);
+            var title = duo.FindControl<TextBlock>("WhatsNewTitle")!;
+            var titleCard = title.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
+            var right = title.TranslatePoint(new Point(title.Bounds.Width, 0), titleCard)!.Value.X;
+            Assert.That(right, Is.LessThanOrEqualTo(titleCard.Bounds.Width), "the title stays inside the card");
+            Assert.That(title.Bounds.Height, Is.GreaterThan(30), "it wraps");
+            duoWindow.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "duo-folded-whats-new.png"));
+            Vm.WhatsNew = null;
+        }
+        finally
+        {
+            duoWindow.Close();
+            DeviceInfo.IsTouch = false;
+            DeviceInfo.IsPhone = false;
             Vm.SyncSelectionInNavigation();
         }
     }

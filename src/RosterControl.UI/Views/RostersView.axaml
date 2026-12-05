@@ -119,9 +119,10 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ChampionTileViewModel">
-                <Border Classes="tile" Width="70" Padding="4,6" Margin="1" ToolTip.Tip="{Binding Tooltip}"
+                <Border Classes="tile" Classes.selectedbuild="{Binding IsSelected}" Width="70" Padding="4,6" Margin="1" ToolTip.Tip="{Binding Tooltip}"
                         c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="{Binding $parent[v:RostersView].((vm:RostersViewModel)DataContext).TapOpensPoolMenu}"
-                        c:Dnd.ClickCommand="{Binding $parent[v:RostersView].((vm:RostersViewModel)DataContext).PoolTileClickedCommand}">
+                        c:Dnd.ClickCommand="{Binding $parent[v:RostersView].((vm:RostersViewModel)DataContext).PoolTileClickedCommand}"
+                        c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Subtitle="{Binding Champion.Title}" c:ActionSheet.Image="{Binding IconUrl}">
                   <Border.ContextMenu>
                     <ContextMenu Opening="OnPoolTileMenuOpening" />
                   </Border.ContextMenu>
@@ -474,6 +475,7 @@
                             <Border Classes="rostercard" Classes.compact="{Binding $parent[UserControl].((vm:RostersViewModel)DataContext).Compact}" Classes.selected="{Binding IsSelected}"
                                     c:Dnd.Payload="{Binding DragData}" c:Dnd.Item="{Binding}" c:Dnd.ClickCommand="{Binding $parent[UserControl].((vm:RostersViewModel)DataContext).CardClickCommand}"
                                     PointerEntered="OnCardPointerEntered" PointerExited="OnCardPointerExited"
+                                    c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Subtitle="{Binding Group.Name}" c:ActionSheet.Image="{Binding IconUrl}"
                                     ToolTip.Placement="Right" ToolTip.ShowDelay="550" ToolTip.VerticalOffset="0">
                               <ToolTip.Tip>
                                 <Panel MinWidth="230" MaxWidth="300">
@@ -517,7 +519,7 @@
                               </ToolTip.Tip>
                               <Border.ContextMenu>
                                 <ContextMenu Opening="OnCardMenuOpening">
-                                  <MenuItem Header="Open builds" Command="{Binding OpenCommand}"><MenuItem.Icon><c:LucideIcon Kind="book-open" /></MenuItem.Icon></MenuItem>
+                                  <MenuItem Header="Open builds" Classes="primary" Command="{Binding OpenCommand}"><MenuItem.Icon><c:LucideIcon Kind="book-open" /></MenuItem.Icon></MenuItem>
                                   <MenuItem Header="Open matchups" Command="{Binding OpenMatchupsCommand}"><MenuItem.Icon><c:LucideIcon Kind="swords" /></MenuItem.Icon></MenuItem>
                                   <MenuItem Header="Quick look (always on top)" Command="{Binding QuickLookCommand}"><MenuItem.Icon><c:LucideIcon Kind="eye" /></MenuItem.Icon></MenuItem>
                                   <Separator />
@@ -526,7 +528,7 @@
                                   <MenuItem Header="Pocket" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Pocket}" />
                                   <MenuItem Header="Learning" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Learning}" />
                                   <Separator />
-                                  <MenuItem Header="Remove from group" Command="{Binding RemoveCommand}"><MenuItem.Icon><c:LucideIcon Kind="x" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
+                                  <MenuItem Header="Remove from group" Classes="destructive" Command="{Binding RemoveCommand}"><MenuItem.Icon><c:LucideIcon Kind="x" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
                                 </ContextMenu>
                               </Border.ContextMenu>
                               <Panel>
