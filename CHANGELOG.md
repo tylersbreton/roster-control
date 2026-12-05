@@ -2,6 +2,10 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.12.1
+
+- The change under the Meta tab's win rate shows hundredths of a point, like the chart: a rise of 0.03 points no longer reads "No change".
+
 ## 1.12.0
 
 - **Narrow windows** — the window can now be made as small as 420 × 520, to sit beside the game or in a corner of the screen. Pages rearrange to fit: below 1100 pixels wide the sidebar becomes a row of icons, and below 600 the tabs move to the bottom, columns stack and side panels open from the bottom of the window.
