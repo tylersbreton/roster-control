@@ -5,6 +5,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using RosterControl.Core.GameData;
@@ -1881,11 +1882,16 @@ public class AppScreenTests
         Assert.That(meta.HasChange, Is.True);
         // Since the earliest day (30 days here), rounded before it's shown: never "−0.0" or "+0.0", and the colour
         // follows the sign shown.
-        var shownDelta = Math.Round((meta.WinRatePoints[^1].Value - meta.WinRatePoints[0].Value) * 100, 1);
-        Assert.That(meta.ChangeText, Does.Not.Contain("0.0 pts"));
+        var shownDelta = Math.Round((meta.WinRatePoints[^1].Value - meta.WinRatePoints[0].Value) * 100, 2);
+        Assert.That(meta.ChangeText, Does.Not.Match(@"^[+−]0\.0 pts"));
         Assert.That(meta.ChangeText, Does.EndWith("since " + meta.WinRatePoints[0].Day.ToString("MMM d")));
         Assert.That((meta.ChangeIsUp, meta.ChangeIsDown), Is.EqualTo((shownDelta > 0, shownDelta < 0)));
         if (shownDelta == 0) Assert.That(meta.ChangeText, Does.StartWith("No change"));
+        // Hundredths show, like the chart (a +0.03 rise isn't "no change"); smaller than that is.
+        Assert.That(MetaViewModel.DescribeChange(0.5100, 0.5103, "Nov 30"), Is.EqualTo(("+0.03 pts since Nov 30", 1)));
+        Assert.That(MetaViewModel.DescribeChange(0.5100, 0.5000, "Nov 30"), Is.EqualTo(("−1.0 pts since Nov 30", -1)));
+        Assert.That(MetaViewModel.DescribeChange(0.5100, 0.5113, "Nov 30"), Is.EqualTo(("+0.13 pts since Nov 30", 1)));
+        Assert.That(MetaViewModel.DescribeChange(0.5100, 0.510004, "Nov 30"), Is.EqualTo(("No change since Nov 30", 0)));
         // Every opponent OP.GG has data for, not just its top 3 each way.
         var favourable = FakeMetaStats.AhriMid.Count(m => (double)m.Wins / m.Games >= 0.5);
         Assert.That(meta.StrongAgainst.Count + meta.WeakAgainst.Count, Is.EqualTo(52));
@@ -2504,11 +2510,12 @@ public class AppScreenTests
     }
 
     /// <summary>
-    /// Touch: selecting a card (a tap) shows the selection actions floating over the bottom of the groups, so the cards
-    /// stay where they were and a second tap on the same spot unselects the same card.
+    /// Touch: a tap selects a card and a second tap on the same spot unselects it, for every card on screen, on each
+    /// phone shape. The selection's actions take the navigation's place at the same size (iOS's selection toolbar), so
+    /// nothing on the page moves or is covered (they used to float over the bottom cards, catching the second tap).
     /// </summary>
     [AvaloniaTest, Order(57)]
-    public void A_tap_selection_does_not_move_the_cards()
+    public void A_second_tap_unselects_every_card_on_phones()
     {
         // One view of the roster at a time: the shared desktop window's would size the groups for its own width.
         Window();
@@ -2516,50 +2523,150 @@ public class AppScreenTests
         _window = null;
         DeviceInfo.IsTouch = true;
         DeviceInfo.IsPhone = true;
+        try
+        {
+            foreach (var (name, w, h, inCapsule) in new[]
+                     {
+                         ("iphone", 402, 874, false), ("iphone-landscape", 874, 402, false), ("duo-folded", 466, 678, true),
+                         ("duo-open", 669, 951, true), ("duo-open-landscape", 951, 669, true),
+                     })
+            {
+                var view = new MainView { DataContext = Vm };
+                var window = new Window { Content = view, Width = w, Height = h };
+                window.Show();
+                try
+                {
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+                    UiTestHost.Settle(20);
+                    var rosters = Vm.Rosters!;
+                    rosters.ClearSelectionCommand.Execute(null);
+                    UiTestHost.Settle(5);
+                    Assert.That(Vm.SelectionInNavigation, Is.True, name);
+                    Control Nav() => inCapsule ? view.FindControl<Border>("TabCapsule")! : view.FindControl<Avalonia.Controls.Primitives.UniformGrid>("BottomTabs")!;
+                    Control Tools() => inCapsule ? view.FindControl<Border>("SelectionCapsule")! : view.FindControl<SelectionToolbar>("BarSelectionTools")!;
+                    var navTop = Nav().TranslatePoint(default, view)!.Value.Y;
+                    var navHeight = Nav().Bounds.Height;
+
+                    Border? CardFor(RosterEntryViewModel entry) => view.GetVisualDescendants().OfType<Border>()
+                        .FirstOrDefault(b => b.Classes.Contains("rostercard") && ReferenceEquals(b.DataContext, entry) && b.IsEffectivelyVisible);
+                    Point Centre(Border card) => card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value;
+                    void Tap(Point at)
+                    {
+                        using var touch = window.TouchBegin(at);
+                        Dispatcher.UIThread.RunJobs();
+                        window.TouchEnd(touch, at);
+                        UiTestHost.Settle(4);
+                    }
+
+                    var tapped = 0;
+                    foreach (var entry in rosters.AllEntries.ToList())
+                    {
+                        if (CardFor(entry) is not { } card) continue;
+                        var at = Centre(card);
+                        // Cards whose middle is on screen (cards scrolled out of view, or clipped by their group, can't be tapped).
+                        if (at.Y < 0 || at.Y >= navTop || at.X < 0 || at.X >= w) continue;
+                        if (window.InputHitTest(at) is not Visual hit || !hit.GetSelfAndVisualAncestors().Contains(card)) continue;
+                        Tap(at);
+                        Assert.That(entry.IsSelected, Is.True, $"{name}: a tap selects {entry.Name}");
+                        Assert.That(Centre(CardFor(entry)!), Is.EqualTo(at), $"{name}: {entry.Name} stays put");
+                        Assert.That((Tools().IsEffectivelyVisible, Nav().IsEffectivelyVisible), Is.EqualTo((true, false)), $"{name}: the actions replace the tabs");
+                        if (tapped == 0)
+                            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", $"{name}-rosters-selected.png"));
+                        Tap(at);
+                        Assert.That(entry.IsSelected, Is.False, $"{name}: a second tap unselects {entry.Name}");
+                        Assert.That((Tools().IsEffectivelyVisible, Nav().IsEffectivelyVisible), Is.EqualTo((false, true)), $"{name}: the tabs come back");
+                        tapped++;
+                    }
+                    Assert.That(tapped, Is.GreaterThanOrEqualTo(2), $"{name}: cards to tap");
+
+                    // Same place and size as the tabs: nothing on the page is covered.
+                    var first = rosters.AllEntries.First(e => CardFor(e) is { } c && window.InputHitTest(Centre(c)) is Visual v && v.GetSelfAndVisualAncestors().Contains(c));
+                    Tap(Centre(CardFor(first)!));
+                    var tools = Tools();
+                    if (inCapsule)
+                    {
+                        var page = view.FindControl<PageHost>("Pages")!;
+                        var pageBounds = new Rect(page.TranslatePoint(default, view)!.Value, page.Bounds.Size);
+                        var toolBounds = new Rect(tools.TranslatePoint(default, view)!.Value, tools.Bounds.Size);
+                        Assert.That(pageBounds.Intersects(toolBounds), Is.False, $"{name}: the capsule is beside the page");
+                    }
+                    else
+                    {
+                        Assert.That(tools.TranslatePoint(default, view)!.Value.Y, Is.EqualTo(navTop).Within(0.5), $"{name}: where the tabs were");
+                        Assert.That(tools.Bounds.Height, Is.EqualTo(navHeight).Within(0.5), $"{name}: the tabs' height");
+                    }
+                    Assert.That(view.FindControl<Border>("SelectionBar") is null || !rosters.ShowSelectionBar, Is.True, $"{name}: no bar over the cards");
+                    rosters.ClearSelectionCommand.Execute(null);
+                    UiTestHost.Settle(3);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }
+        }
+        finally
+        {
+            DeviceInfo.IsTouch = false;
+            DeviceInfo.IsPhone = false;
+            Vm.SyncSelectionInNavigation();
+        }
+    }
+
+    /// <summary>
+    /// Touch screens whose navigation isn't along the bottom (iPads): the selection bar floats over the bottom of the
+    /// groups, so the cards don't move between taps, and a card it would cover scrolls clear of it.
+    /// </summary>
+    [AvaloniaTest, Order(58)]
+    public void A_tablet_selection_bar_keeps_the_tapped_card_clear()
+    {
+        Window();
+        _window?.Close();
+        _window = null;
+        DeviceInfo.IsTouch = true;
         var view = new MainView { DataContext = Vm };
-        var window = new Window { Content = view, Width = 402, Height = 874 };
+        var window = new Window { Content = view, Width = 1024, Height = 640 };
         window.Show();
         try
         {
             UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
-            UiTestHost.Settle(5);
+            UiTestHost.Settle(20);
             var rosters = Vm.Rosters!;
-            var group = rosters.Groups.First(g => g.Entries.Count > 0);
-            Border Card() => window.GetVisualDescendants().OfType<Border>()
-                .First(b => b.Classes.Contains("rostercard") && b.DataContext == group.Entries[0] && b.IsEffectivelyVisible);
-            // Wait for the page to finish sliding in before measuring.
-            Point Settled()
-            {
-                var last = Card().TranslatePoint(default, view)!.Value;
-                for (var i = 0; i < 20; i++)
-                {
-                    UiTestHost.Settle(2);
-                    var now = Card().TranslatePoint(default, view)!.Value;
-                    if (now == last) return now;
-                    last = now;
-                }
-                return last;
-            }
-            var before = Settled();
-
-            rosters.SelectGroupCommand.Execute(group);
-            UiTestHost.Settle(5);
-            var bar = window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "SelectionBar");
-            Assert.That(bar.IsEffectivelyVisible, Is.True);
-            Assert.That(Settled(), Is.EqualTo(before), "the cards stay put");
-            var scroller = window.GetVisualDescendants().OfType<ScrollViewer>().First(v => v.Name == "GroupsScroller");
-            var scrollerBottom = scroller.TranslatePoint(new Point(0, scroller.Bounds.Height), view)!.Value.Y;
-            Assert.That(bar.TranslatePoint(default, view)!.Value.Y, Is.GreaterThanOrEqualTo(scrollerBottom), "the groups end above the bar");
-            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-rosters-selected.png"));
-
             rosters.ClearSelectionCommand.Execute(null);
-            Assert.That(Settled(), Is.EqualTo(before));
+            Assert.That(Vm.SelectionInNavigation, Is.False);
+            var bar = view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "SelectionBar");
+            Border? CardFor(RosterEntryViewModel entry) => view.GetVisualDescendants().OfType<Border>()
+                .FirstOrDefault(b => b.Classes.Contains("rostercard") && ReferenceEquals(b.DataContext, entry) && b.IsEffectivelyVisible);
+            Point Centre(Border card) => card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value;
+            // The lowest card on screen: the bar appears over it.
+            var lowest = rosters.AllEntries.Select(e => (e, c: CardFor(e))).Where(x => x.c is not null && Centre(x.c).Y < 640)
+                .OrderByDescending(x => Centre(x.c!).Y).First();
+            var at = Centre(lowest.c!);
+            using (var touch = window.TouchBegin(at))
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.TouchEnd(touch, at);
+            }
+            UiTestHost.Settle(10);
+            Assert.That(lowest.e.IsSelected, Is.True);
+            Assert.That(bar.IsEffectivelyVisible, Is.True);
+            var card = CardFor(lowest.e)!;
+            var cardBottom = card.TranslatePoint(new Point(0, card.Bounds.Height), view)!.Value.Y;
+            Assert.That(cardBottom, Is.LessThanOrEqualTo(bar.TranslatePoint(default, view)!.Value.Y + 0.5), "the tapped card is clear of the bar");
+            var again = Centre(card);
+            using (var touch = window.TouchBegin(again))
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.TouchEnd(touch, again);
+            }
+            UiTestHost.Settle(5);
+            Assert.That(lowest.e.IsSelected, Is.False, "a second tap on it unselects");
         }
         finally
         {
             window.Close();
             DeviceInfo.IsTouch = false;
-            DeviceInfo.IsPhone = false;
+            Vm.SyncSelectionInNavigation();
         }
     }
 }

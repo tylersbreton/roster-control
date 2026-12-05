@@ -59,7 +59,17 @@ public partial class RostersView : UserControl
     {
         if (!DeviceInfo.IsTouch) return;
         var bottom = SelectionBar.IsVisible ? SelectionBar.Bounds.Height + 8 : 0;
-        if (Math.Abs(GroupsScroller.Margin.Bottom - bottom) > 0.5) GroupsScroller.Margin = new Thickness(0, 0, 0, bottom);
+        if (Math.Abs(GroupsScroller.Margin.Bottom - bottom) <= 0.5) return;
+        GroupsScroller.Margin = new Thickness(0, 0, 0, bottom);
+        // The bar now covers the bottom of the groups: if the card just tapped is under it, scroll it clear so the next
+        // tap reaches it (after this layout pass, once the groups have their new height).
+        if (bottom > 0 && _vm?.SelectionAnchor is { } anchor)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                var card = GroupsScroller.GetVisualDescendants().OfType<Border>()
+                    .FirstOrDefault(b => b.Classes.Contains("rostercard") && ReferenceEquals(b.DataContext, anchor) && b.IsEffectivelyVisible);
+                card?.BringIntoView();
+            }, Avalonia.Threading.DispatcherPriority.Background);
     }
 
     /// <summary>What the context menu being opened is for (see the constructor).</summary>
@@ -174,13 +184,14 @@ public partial class RostersView : UserControl
 
     // ── Selection bar menus (one entry per group) ──────────────────────────────────────────────────
 
-    private void OnMoveSelectionMenuOpening(object? sender, EventArgs e) => FillGroupMenu(sender as MenuFlyout, copy: false);
+    private void OnMoveSelectionMenuOpening(object? sender, EventArgs e) => FillGroupMenu(sender as MenuFlyout, _vm, copy: false);
 
-    private void OnCopySelectionMenuOpening(object? sender, EventArgs e) => FillGroupMenu(sender as MenuFlyout, copy: true);
+    private void OnCopySelectionMenuOpening(object? sender, EventArgs e) => FillGroupMenu(sender as MenuFlyout, _vm, copy: true);
 
-    private void FillGroupMenu(MenuFlyout? menu, bool copy)
+    /// <summary>Fills a "Move to" or "Copy to" menu with the groups (also used by the selection toolbar).</summary>
+    internal static void FillGroupMenu(MenuFlyout? menu, RostersViewModel? vm, bool copy)
     {
-        if (menu is null || _vm is not { } vm) return;
+        if (menu is null || vm is null) return;
         var items = vm.Groups.Select(group => (object)MenuItem(group.Name, null, () =>
         {
             if (copy) vm.CopySelectionCommand.Execute(group);

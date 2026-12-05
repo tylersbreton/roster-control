@@ -16,10 +16,24 @@ public sealed partial class RostersViewModel
     private RosterEntryViewModel? _selectionAnchor;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasSingleSelection), nameof(SelectionText), nameof(ShowTips))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(HasSingleSelection), nameof(SelectionText), nameof(ShowTips), nameof(ShowSelectionBar))]
     private int _selectionCount;
 
     public bool HasSelection => SelectionCount > 0;
+
+    /// <summary>
+    /// The selection's actions take the place of the app's navigation (the phone tab bar or the Duo's capsules, as
+    /// iOS's selection toolbars do), so this page doesn't show its own bar. Set by the shell.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSelectionBar))]
+    private bool _selectionInNavigation;
+
+    /// <summary>The page's own selection bar: when something's selected and the navigation isn't showing the actions.</summary>
+    public bool ShowSelectionBar => HasSelection && !SelectionInNavigation;
+
+    /// <summary>The card last selected or unselected by itself (kept in view when the selection bar appears over the cards).</summary>
+    public RosterEntryViewModel? SelectionAnchor => _selectionAnchor;
     public bool HasSingleSelection => SelectionCount == 1;
     public string SelectionText => $"{SelectionCount} selected";
 

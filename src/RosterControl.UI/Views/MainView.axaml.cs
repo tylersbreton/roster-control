@@ -164,6 +164,8 @@ public partial class MainView : UserControl
 
         var capsules = MainWindowViewModel.CapsulesFor(Bounds.Width, Bounds.Height, _vm.Layout, DeviceInfo.IsTouch);
         _vm.Capsules = capsules;
+        _vm.SyncSelectionInNavigation(); // touch can be set after the view model is made (tests)
+        CapsuleSelectionTools.Mode = capsules == NavCapsules.Right ? SelectionToolbarMode.Right : SelectionToolbarMode.Bottom;
         Classes.Set("rightcapsules", capsules == NavCapsules.Right);
         Classes.Set("bottomcapsules", capsules == NavCapsules.Bottom);
         if (capsules == NavCapsules.Right)

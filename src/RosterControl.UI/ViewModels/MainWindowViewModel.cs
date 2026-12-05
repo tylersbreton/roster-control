@@ -430,6 +430,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private void CreatePages()
     {
         Rosters = new RostersViewModel(this);
+        Rosters.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(RostersViewModel.HasSelection)) OnPropertyChanged(nameof(ShowSelectionTools));
+        };
+        SyncSelectionInNavigation();
         Library = new LibraryViewModel(this);
         Items = new ItemsViewModel(this);
         Runes = new RunesViewModel(this);

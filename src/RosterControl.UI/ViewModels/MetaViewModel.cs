@@ -308,6 +308,18 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
     /// <summary>The win rate's change is measured over at most this many days (the chart's span).</summary>
     public const int MaxChangeDays = 30;
 
+    /// <summary>
+    /// The win rate's change in points, to the hundredth like the chart (changes are often a few hundredths over a
+    /// patch). Rounded before the sign is taken, so a change too small to show reads "No change" (never "−0.00").
+    /// </summary>
+    public static (string Text, int Sign) DescribeChange(double fromRate, double toRate, string since)
+    {
+        var delta = Math.Round((toRate - fromRate) * 100, 2);
+        return delta == 0
+            ? ($"No change since {since}", 0)
+            : ($"{(delta > 0 ? "+" : "−")}{Math.Abs(delta).ToString("0.0#", CultureInfo.CurrentCulture)} pts since {since}", Math.Sign(delta));
+    }
+
     private void Update()
     {
         if (SelectedRole is not { } role)
@@ -342,15 +354,11 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         if (HasChange)
         {
             // Since the earliest day there is, up to 30 days back: OP.GG's numbers cover the patch so far, so they barely
-            // move from one day to the next. Rounded first, so a change too small to show reads "no change" (not "−0.0").
+            // move from one day to the next.
             var start = points.First(p => p.Day >= points[^1].Day.AddDays(-(MaxChangeDays - 1)));
-            var delta = Math.Round((points[^1].Value - start.Value) * 100, 1);
-            var since = start.Day.ToString("MMM d", CultureInfo.CurrentCulture);
-            ChangeIsUp = delta > 0;
-            ChangeIsDown = delta < 0;
-            ChangeText = delta == 0
-                ? $"No change since {since}"
-                : $"{(delta > 0 ? "+" : "−")}{Math.Abs(delta).ToString("0.0", CultureInfo.CurrentCulture)} pts since {since}";
+            (ChangeText, var sign) = DescribeChange(start.Value, points[^1].Value, start.Day.ToString("MMM d", CultureInfo.CurrentCulture));
+            ChangeIsUp = sign > 0;
+            ChangeIsDown = sign < 0;
         }
         ChartCaption = points.Count switch
         {

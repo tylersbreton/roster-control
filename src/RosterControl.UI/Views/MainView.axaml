@@ -567,7 +567,11 @@
             <Binding Path="ShowBottomBar" />
           </MultiBinding>
         </Border.IsVisible>
-        <UniformGrid Rows="1">
+        <Panel>
+        <!-- Selecting roster cards swaps the tabs for the selection's actions, at the same size (iOS's selection toolbar) -->
+        <v:SelectionToolbar Name="BarSelectionTools" Mode="Bar" DataContext="{Binding Rosters}"
+                            IsVisible="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).ShowSelectionTools, FallbackValue=False}" />
+        <UniformGrid Name="BottomTabs" Rows="1" IsVisible="{Binding !ShowSelectionTools}">
           <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
             <StackPanel Spacing="3"><c:LucideIcon Kind="layout-grid" /><TextBlock Text="Rosters" /></StackPanel>
           </RadioButton>
@@ -590,6 +594,7 @@
             <StackPanel Spacing="3"><c:LucideIcon Kind="ellipsis" /><TextBlock Text="More" /></StackPanel>
           </RadioButton>
         </UniformGrid>
+        </Panel>
       </Border>
 
       <!-- ── Loading / error ─────────────────────────────────────────────────────────────── -->
@@ -738,7 +743,7 @@
           <Binding Path="HasCapsules" />
         </MultiBinding>
       </DockPanel.IsVisible>
-      <Border Name="NavActions" Classes="capsule">
+      <Border Name="NavActions" Classes="capsule" IsVisible="{Binding !ShowSelectionTools}">
         <StackPanel Classes="capsulestack">
           <Button Name="CapsuleBackButton" Classes="capsulebutton" AutomationProperties.Name="Back" Command="{Binding GoBackCommand}" IsVisible="{Binding CanGoBack}">
             <c:LucideIcon Kind="chevron-left" StrokeWidth="2.4" />
@@ -748,7 +753,11 @@
           </Button>
         </StackPanel>
       </Border>
-      <Border Name="TabCapsule" Classes="capsule">
+      <!-- Selecting roster cards: the selection's actions in the tabs' place (back and search hide meanwhile) -->
+      <Border Name="SelectionCapsule" Classes="capsule" DockPanel.Dock="Bottom" IsVisible="{Binding ShowSelectionTools}">
+        <v:SelectionToolbar Name="CapsuleSelectionTools" DataContext="{Binding Rosters}" />
+      </Border>
+      <Border Name="TabCapsule" Classes="capsule" IsVisible="{Binding !ShowSelectionTools}">
         <StackPanel Classes="capsulestack">
           <RadioButton Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="Rosters" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
             <StackPanel Spacing="2"><c:LucideIcon Kind="layout-grid" /><TextBlock Text="Rosters" /></StackPanel>
