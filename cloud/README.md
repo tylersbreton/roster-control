@@ -14,7 +14,8 @@ OP.GG MCP server ──(nightly GitHub Action, collect/)──► D1 database �
 |---|---|
 | `collect/` | The collector: OP.GG MCP client and parser, SQL upserts keyed by the New York date. Per champion and role it calls `lol_get_champion_analysis` (Emerald+ stats) and `lol_get_lane_matchup_guide` (the full list of opponents; ~45 each) |
 | `migrations/` | D1 schema (applied by the workflow) |
-| `src/worker.js` | Read-only API: `GET /v1/days`, `GET /v1/day/YYYY-MM-DD` |
+| `collect/downloads.mjs` | Release downloads: each GitHub release file's all-time download count, a snapshot a night (table `release_downloads`) |
+| `src/worker.js` | Read-only API: `GET /v1/days`, `GET /v1/day/YYYY-MM-DD`, `GET /v1/downloads` |
 | `test/` | `node --test test/cloud.test.mjs` (Node 24): parser, collector, SQL against SQLite, Worker |
 | `../.github/workflows/meta-stats.yml` | Nightly + manual collection, Worker deploy, migrations |
 
@@ -95,3 +96,11 @@ From then on it runs every night by itself.
   `node collect/collect.mjs --out stats.sql --limit 10`, then
   `npx wrangler@4.160.1 d1 execute roster-control-meta --local --file stats.sql`, then
   `npx wrangler@4.160.1 dev --local`. Then start the app with `ROSTERCONTROL_META_URL=http://127.0.0.1:8787`.
+
+## Release downloads
+
+The same nightly run records how often each file of the app's GitHub releases has been downloaded
+(`collect/downloads.mjs`). GitHub keeps only all-time totals, so these daily snapshots are the history; it starts the
+first night the step ran. `GET /v1/downloads` serves the totals by day and kind (install, update_full, update_delta,
+other) and the newest counts per release. `node tools/downloads.mjs` (from the repository root) charts them.
+

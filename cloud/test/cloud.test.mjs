@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { parse, OpggClient } from "../collect/opgg.mjs";
 import { championLookup, championRoles, toRows, toSql, newYorkDay, collect, guideName, guideCounters, missingRoles, estimatedRows, signature, TIER } from "../collect/collect.mjs";
 import worker, { handle } from "../src/worker.js";
+import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/downloads.mjs";
 
 // Every migration in order, as wrangler applies them.
 const migrations = readdirSync(new URL("../migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
@@ -292,3 +293,57 @@ test("the estimated-roles migration keeps a database created by 1.9.0", () => {
   for (const m of migrations.slice(1)) db.exec(m);
   assert.deepEqual({ ...db.prepare("SELECT champion, games, estimated FROM champion_stats").get() }, { champion: "Ahri", games: 10, estimated: 0 });
 });
+
+// ── Release downloads ─────────────────────────────────────────────────────────────────────────────
+
+const RELEASES = [
+  { tag_name: "v1.11.0", draft: false, assets: [
+    { name: "RosterControl-win-Portable.zip", download_count: 3 },
+    { name: "RosterControl-1.11.0-full.nupkg", download_count: 2 },
+    { name: "RosterControl-1.11.0-delta.nupkg", download_count: 5 },
+    { name: "RELEASES", download_count: 40 },
+  ] },
+  { tag_name: "v1.12.0", draft: true, assets: [{ name: "RosterControl-win-Portable.zip", download_count: 0 }] },
+  { tag_name: "v1.10.0", draft: false, assets: [{ name: "RosterControl-win-Portable.zip", download_count: 1 }] },
+];
+
+test("release files are sorted into installs, full and delta updates", () => {
+  assert.equal(kindOf("RosterControl-win-Portable.zip"), "install");
+  assert.equal(kindOf("RosterControl-1.11.0-full.nupkg"), "update_full");
+  assert.equal(kindOf("RosterControl-1.11.0-delta.nupkg"), "update_delta");
+  assert.equal(kindOf("RELEASES"), "other");
+  const rows = toDownloadRows(RELEASES, "2026-12-05");
+  assert.equal(rows.length, 5, "drafts are skipped");
+  assert.deepEqual(rows[0], { day: "2026-12-05", tag: "v1.11.0", asset: "RosterControl-win-Portable.zip", kind: "install", downloads: 3 });
+});
+
+test("a day's download snapshot is replaced by a re-run, and the worker serves totals by day and release", async () => {
+  const db = database();
+  db.exec(downloadsSql(toDownloadRows(RELEASES, "2026-12-05"), "2026-12-05T05:02:00Z"));
+  const later = structuredClone(RELEASES);
+  later[0].assets[0].download_count = 4;
+  db.exec(downloadsSql(toDownloadRows(later, "2026-12-05"), "2026-12-05T08:02:00Z"));
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM release_downloads").get().n, 5, "the same day is updated, not added");
+  later[2].assets[0].download_count = 2;
+  db.exec(downloadsSql(toDownloadRows(later, "2026-12-06"), "2026-12-06T05:02:00Z"));
+  assert.equal(downloadsSql([], "x"), "", "no releases, no SQL");
+
+  const r = await handle(new Request("https://meta.example/v1/downloads"), { DB: d1(db) });
+  assert.equal(r.status, 200);
+  const body = await r.json();
+  assert.deepEqual(body.days.map(d => [d.day, d.install, d.update_full, d.update_delta, d.other, d.total]),
+    [["2026-12-05", 5, 2, 5, 40, 52], ["2026-12-06", 6, 2, 5, 40, 53]]);
+  assert.equal(body.days[0].updatedAt, "2026-12-05T08:02:00Z");
+  assert.deepEqual(body.releases.map(t => [t.tag, t.install, t.total]), [["v1.10.0", 2, 2], ["v1.11.0", 4, 51]]);
+});
+
+test("releases are read page by page from GitHub", async () => {
+  const pages = [Array.from({ length: 100 }, (_, i) => ({ tag_name: `v0.${i}`, assets: [] })), [{ tag_name: "v1.0.0", assets: [] }]];
+  const urls = [];
+  const fetchFn = async url => { urls.push(url); return new Response(JSON.stringify(pages[urls.length - 1])); };
+  const releases = await fetchReleases("owner/repo", { token: "", fetchFn });
+  assert.equal(releases.length, 101);
+  assert.match(urls[1], /page=2/);
+  await assert.rejects(fetchReleases("owner/repo", { fetchFn: async () => new Response("", { status: 403 }) }), /403/);
+});
+

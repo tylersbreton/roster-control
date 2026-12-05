@@ -1,4 +1,5 @@
-# Nightly OP.GG stats → Cloudflare D1, served to the app by a read-only Cloudflare Worker (cloud/).
+# Nightly OP.GG stats → Cloudflare D1, served to the app by a read-only Cloudflare Worker (cloud/). The same run records
+# the app's GitHub release download counts.
 #
 # Runs at 00:07 New York time (GitHub cron is UTC, so two schedules cover winter and summer time; the one that isn't
 # 00:07 Eastern skips itself). Not on the hour: GitHub delays or drops scheduled runs most at the top of the hour. A
@@ -116,6 +117,16 @@ jobs:
       - name: Write to D1
         if: steps.secrets.outputs.go == 'true' && steps.when.outputs.collect == 'true'
         run: $WRANGLER d1 execute "$DATABASE" --remote --file stats.sql --yes
+
+      # The app's GitHub release download counts, a snapshot a day (GitHub keeps only all-time totals). Also when the
+      # stats failed. Served at $WORKER_URL/v1/downloads; tools/downloads.mjs charts them.
+      - name: Record release downloads
+        if: "!cancelled() && steps.secrets.outputs.go == 'true' && steps.when.outputs.collect == 'true'"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node collect/downloads.mjs --out downloads.sql
+          $WRANGLER d1 execute "$DATABASE" --remote --file downloads.sql --yes
 
   # GitHub turns off scheduled workflows in a public repository after 60 days without activity (commits). Enabling this
   # workflow through the API counts as activity without a commit (the approach of the keepalive-workflow action), so
