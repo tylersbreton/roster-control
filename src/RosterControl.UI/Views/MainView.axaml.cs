@@ -1,0 +1,295 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Platform;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using RosterControl.UI.Services;
+using RosterControl.UI.ViewModels;
+
+namespace RosterControl.UI.Views;
+
+/// <summary>
+/// The whole app: title bar, navigation, pages, toasts, dialogs and the search palette. Hosted by a desktop window, or
+/// shown directly by platforms without windows. Keyboard handling is attached to the top level so shortcuts work
+/// wherever focus is (including nowhere).
+/// </summary>
+public partial class MainView : UserControl
+{
+    private TopLevel? _topLevel;
+    private IInsetsManager? _insets;
+    private MainWindowViewModel? _vm;
+
+    public MainView()
+    {
+        InitializeComponent();
+        Classes.Set("touch", DeviceInfo.IsTouch);
+        Controls.ShellInfo.SetSheetLayer(this, SheetLayer);
+        Controls.Sheet.OpenChanged += (_, _) => Classes.Set("sheetopen", Controls.Sheet.AnyOpen);
+        // The safe area is handled here (ApplySafeArea): backgrounds reach the screen edges, content stays inside it.
+        TopLevel.SetAutoSafeAreaPadding(this, false);
+        ExitFullScreenButton.Click += (_, _) => ExitFullScreenRequested?.Invoke(this, EventArgs.Empty);
+        TitleBar.PointerPressed += (_, e) => TitleBarPressed?.Invoke(this, e);
+        // Remembered for popovers that point at what was tapped (the share sheet on iPad).
+        AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            if (_topLevel is not null) DeviceInfo.LastPressPosition = e.GetPosition(_topLevel);
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    /// <summary>The "Exit full screen" button in the title bar was clicked.</summary>
+    public event EventHandler? ExitFullScreenRequested;
+
+    /// <summary>The title bar was pressed (a desktop window starts a move or maximises on double click).</summary>
+    public event EventHandler<PointerPressedEventArgs>? TitleBarPressed;
+
+    /// <summary>Width kept clear at the title bar's right edge for a window's caption buttons (0 when there are none).</summary>
+    public double CaptionReserve
+    {
+        get => TitleGrid.ColumnDefinitions[5].Width.Value;
+        set
+        {
+            var column = TitleGrid.ColumnDefinitions[5];
+            if (Math.Abs(column.Width.Value - value) > 0.5) column.Width = new GridLength(value);
+        }
+    }
+
+    public bool ShowExitFullScreen
+    {
+        get => ExitFullScreenButton.IsVisible;
+        set => ExitFullScreenButton.IsVisible = value;
+    }
+
+    private IMainViewHost? Host => _topLevel as IMainViewHost;
+
+    private bool IsTyping => _topLevel?.FocusManager?.GetFocusedElement() is TextBox;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _topLevel = TopLevel.GetTopLevel(this);
+        if (_topLevel is null) return;
+        // Tunnel: global shortcuts are seen before text boxes or lists consume the keys.
+        _topLevel.AddHandler(KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
+        _topLevel.AddHandler(KeyDownEvent, OnKeyDownBubble, RoutingStrategies.Bubble);
+        // Phones and tablets: draw under the status bar and home indicator, and keep content inside the safe area.
+        _insets = _topLevel.InsetsManager;
+        if (_insets is not null)
+        {
+            _insets.DisplayEdgeToEdgePreference = true;
+            _insets.SafeAreaChanged += OnSafeAreaChanged;
+        }
+        ApplySafeArea();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (_topLevel is not null)
+        {
+            _topLevel.RemoveHandler(KeyDownEvent, OnShortcutKeyDown);
+            _topLevel.RemoveHandler(KeyDownEvent, OnKeyDownBubble);
+        }
+        if (_insets is not null) _insets.SafeAreaChanged -= OnSafeAreaChanged;
+        _insets = null;
+        _topLevel = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (_vm is not null) _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        _vm = DataContext as MainWindowViewModel;
+        if (_vm is not { } vm) return;
+        vm.PropertyChanged += OnViewModelPropertyChanged;
+        UpdateLayoutMode();
+        vm.AttachTopLevel(() => TopLevel.GetTopLevel(this));
+        vm.PagesReset += (_, _) => Pages.Clear();
+        vm.Palette.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(CommandPaletteViewModel.IsOpen) && vm.Palette.IsOpen)
+                Dispatcher.UIThread.Post(() => PaletteBox.Focus(), DispatcherPriority.Input);
+        };
+    }
+
+    // ── Layout and safe area ───────────────────────────────────────────────────────────────────────
+
+    /// <summary>The screen's safe area (notch, status bar, home indicator); none on desktop.</summary>
+    public Thickness SafeArea { get; private set; }
+
+    private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) => ApplySafeArea();
+
+    private void ApplySafeArea()
+    {
+        SafeArea = _insets?.SafeAreaPadding ?? default;
+        UpdateLayoutMode();
+    }
+
+    /// <summary>Width of the capsules down the right side: 46 pt targets plus padding.</summary>
+    private const double RightCapsuleWidth = 56;
+
+    /// <summary>Height of the capsules along the bottom: 50 pt targets with labels, plus padding.</summary>
+    private const double BottomCapsuleHeight = 62;
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        UpdateLayoutMode();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.UiScale) or nameof(MainWindowViewModel.PortraitSidebar)) UpdateLayoutMode();
+    }
+
+    /// <summary>Phone, tablet or desktop layout from the width the app has (after the safe area and zoom).</summary>
+    private void UpdateLayoutMode()
+    {
+        var safe = SafeArea;
+        Scaled.Margin = safe;
+        SyncSheetLayer();
+        BottomInsetFill.Height = safe.Bottom;
+        Controls.ShellInfo.SetSafeArea(this, safe);
+        if (_vm is null || Bounds.Width <= 0) return;
+        Controls.ShellInfo.SetScale(this, _vm.UiScale);
+        var scale = Math.Max(_vm.UiScale, 0.1);
+        var width = (Bounds.Width - safe.Left - safe.Right) / scale;
+        var height = (Bounds.Height - safe.Top - safe.Bottom) / scale;
+        _vm.IsPortraitTablet = DeviceInfo.IsTouch && !DeviceInfo.IsPhone && width >= MainWindowViewModel.CompactBelow && height > width;
+        var compactHeight = DeviceInfo.IsCompactHeight?.Invoke() ?? Bounds.Height < MainWindowViewModel.CompactHeightBelow;
+        _vm.Layout = MainWindowViewModel.LayoutFor(width, DeviceInfo.IsTouch, height, _vm.PortraitSidebar, DeviceInfo.IsPhone, compactHeight);
+        Controls.ShellInfo.SetIsCompact(this, _vm.Layout == ShellLayout.Compact);
+        Classes.Set("toptabs", _vm.Layout == ShellLayout.Tabs);
+        Classes.Set("floating", _vm.Layout == ShellLayout.Floating);
+
+        var capsules = MainWindowViewModel.CapsulesFor(Bounds.Width, Bounds.Height, _vm.Layout, DeviceInfo.IsTouch);
+        _vm.Capsules = capsules;
+        Classes.Set("rightcapsules", capsules == NavCapsules.Right);
+        Classes.Set("bottomcapsules", capsules == NavCapsules.Bottom);
+        if (capsules == NavCapsules.Right)
+        {
+            // Centred in the right-hand column iOS keeps for its controls, and as far from the bottom edge as from the
+            // right one, so the tabs follow the screen's rounded corner (clear of the home indicator).
+            var inset = Math.Max(8, (safe.Right - RightCapsuleWidth) / 2);
+            CapsuleNav.Margin = new Thickness(0, 0, inset, Math.Max(inset, safe.Bottom - 8));
+            var column = RightCapsuleWidth + 2 * inset;
+            if (safe.Right < column) Scaled.Margin = new Thickness(safe.Left, safe.Top, column, safe.Bottom);
+        }
+        else if (capsules == NavCapsules.Bottom)
+        {
+            // Floating just above the home indicator, as iOS's tab bar does; the pages end above the capsules.
+            var bottom = Math.Max(8, safe.Bottom - 8);
+            CapsuleNav.Margin = new Thickness(0, 0, 0, bottom);
+            var row = BottomCapsuleHeight + bottom + 8;
+            if (safe.Bottom < row) Scaled.Margin = new Thickness(safe.Left, safe.Top, safe.Right, row);
+        }
+        SyncSheetLayer();
+    }
+
+    /// <summary>Sheets cover the whole screen (under the status bar, home indicator and capsules), inside the zoom.</summary>
+    private void SyncSheetLayer()
+    {
+        var m = Scaled.Margin;
+        var zoom = Math.Max(_vm?.UiScale ?? 1, 0.1);
+        SheetLayer.Margin = new Thickness(-m.Left / zoom, -m.Top / zoom, -m.Right / zoom, -m.Bottom / zoom);
+    }
+
+    private void OnMoreBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_vm is not null) _vm.IsMoreOpen = false;
+    }
+
+    private void OnShortcutKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        if (vm.IsRecordingHotkey)
+        {
+            vm.RecordHotkeyKey(e.Key, e.KeyModifiers); // Settings → quick look shortcut: the next key combination
+            e.Handled = true;
+            return;
+        }
+        if (vm.Palette.IsOpen)
+        {
+            OnPaletteKeyDown(e);
+            return;
+        }
+        if (e.Key is Key.F11 or Key.Escape) return; // handled in OnKeyDownBubble (full screen, dialogs)
+        if (vm.HandleShortcut(e.Key, e.KeyModifiers, IsTyping)) e.Handled = true;
+    }
+
+    private void OnPaletteKeyDown(KeyEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        switch (e.Key)
+        {
+            case Key.Down:
+                vm.Palette.MoveSelection(1);
+                e.Handled = true;
+                break;
+            case Key.Up:
+                vm.Palette.MoveSelection(-1);
+                e.Handled = true;
+                break;
+            case Key.Enter:
+                vm.Palette.ExecuteCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                vm.Palette.Close();
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void OnPaletteBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm) vm.Palette.Close();
+    }
+
+    /// <summary>Keys nothing else handled: Escape closes dialogs or reaches the page, then the window's keys, then back.</summary>
+    private void OnKeyDownBubble(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled) return;
+        var vm = DataContext as MainWindowViewModel;
+        var fullScreen = Host?.IsFullScreen == true;
+        if (e.Key == Key.Escape && Controls.Sheet.DismissTop())
+        {
+            e.Handled = true;
+        }
+        else if (vm?.Dialog is { } dialog && e.Key == Key.Escape)
+        {
+            dialog.CancelCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (vm is { IsMoreOpen: true } && e.Key == Key.Escape)
+        {
+            vm.IsMoreOpen = false;
+            e.Handled = true;
+        }
+        else if (vm?.WhatsNew is { } whatsNew && e.Key == Key.Escape)
+        {
+            whatsNew.CloseCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && !fullScreen && vm?.CurrentPage is IKeyboardPage page && page.HandleKey(Key.Escape, e.KeyModifiers, IsTyping))
+        {
+            e.Handled = true; // e.g. clears the roster selection
+        }
+        else if (Host?.HandleWindowKey(e.Key, e.KeyModifiers) == true)
+        {
+            e.Handled = true; // F11, or Escape leaving full screen
+        }
+        else if (vm is not null && ((e.Key == Key.Back && e.KeyModifiers == KeyModifiers.Alt) || e.Key == Key.BrowserBack))
+        {
+            vm.GoBackCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.XButton1Pressed && DataContext is MainWindowViewModel vm)
+            vm.GoBackCommand.Execute(null);
+    }
+}

@@ -1,0 +1,49 @@
+namespace RosterControl.UI.Services;
+
+/// <summary>What kind of device the app runs on (for wording and touch behaviour that can't be inferred from width).</summary>
+public static class DeviceInfo
+{
+    /// <summary>
+    /// Phones and tablets: taps instead of clicks, no hover, no right-click or keyboard shortcuts. Settable so tests can
+    /// show the touch wording.
+    /// </summary>
+    public static bool IsTouch { get; set; } = OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
+
+    public static bool IsMouse => !IsTouch;
+
+    /// <summary>
+    /// An iPhone, including the iPhone Duo unfolded (set by the iOS app; settable for tests). Wide iPhone screens keep
+    /// phone navigation (floating capsules) instead of an iPad's sidebar or top tab bar.
+    /// </summary>
+    public static bool IsPhone { get; set; }
+
+    /// <summary>
+    /// Whether iOS reports a compact vertical size class (an iPhone turned sideways): set by the iOS app, null where
+    /// unknown (the shell then goes by height, <see cref="ViewModels.MainWindowViewModel.CompactHeightBelow"/>).
+    /// </summary>
+    public static Func<bool?>? IsCompactHeight { get; set; }
+
+    /// <summary>"click" with a mouse, "tap" on a touchscreen, for instructions in the interface.</summary>
+    public static string Click => IsTouch ? "tap" : "click";
+
+    /// <summary>"Click" or "Tap", to start a sentence.</summary>
+    public static string ClickCap => IsTouch ? "Tap" : "Click";
+
+    /// <summary>
+    /// Where the Files app shows the app's documents ("On My iPhone", "On My iPad"); set by the iOS app. Null where
+    /// the backups folder isn't in Files.
+    /// </summary>
+    public static string? FilesLocation { get; set; }
+
+    /// <summary>
+    /// Where iOS puts copies of files other apps hand over (Documents/Inbox, which Files shows): the app deletes them
+    /// once it has read them.
+    /// </summary>
+    public static string? InboxDirectory { get; set; }
+
+    /// <summary>
+    /// Where the last press was, in the top level's coordinates: the share sheet's popover points there on iPad (it's
+    /// opened by the button just tapped).
+    /// </summary>
+    public static Avalonia.Point? LastPressPosition { get; set; }
+}

@@ -1,0 +1,196 @@
+using Avalonia.Input;
+
+namespace RosterControl.UI.Services;
+
+/// <summary>The project's links (Settings → About, share images).</summary>
+public static class AppLinks
+{
+    public const string RepositoryUrl = "https://github.com/tylersbreton/roster-control";
+    /// <summary>The project's website (GitHub Pages), shown on share images.</summary>
+    public const string WebsiteUrl = "https://tylersbreton.github.io/roster-control/";
+}
+
+public enum AppUpdateState
+{
+    /// <summary>Running from a development build (not a release): updates are unavailable.</summary>
+    NotSupported,
+    Idle,
+    Checking,
+    Downloading,
+    /// <summary>An update has been downloaded and is applied by restarting.</summary>
+    ReadyToRestart,
+    UpToDate,
+    Failed,
+}
+
+/// <summary>
+/// Updates the app itself. Desktop: GitHub releases via Velopack. Platforms whose store updates the app use
+/// <see cref="NoAppUpdater"/>.
+/// </summary>
+public interface IAppUpdater
+{
+    /// <summary>How often a running app checks for a new version.</summary>
+    static readonly TimeSpan CheckInterval = TimeSpan.FromHours(4);
+
+    event EventHandler? Changed;
+
+    AppUpdateState State { get; }
+    bool IsSupported { get; }
+    string? AvailableVersion { get; }
+    int DownloadProgress { get; }
+    DateTimeOffset? LastChecked { get; }
+    string? LastError { get; }
+
+    /// <summary>The running version.</summary>
+    string CurrentVersion { get; }
+
+    /// <summary>Checks for a newer version and, if there is one, downloads it. Safe to call repeatedly.</summary>
+    Task CheckAndDownloadAsync(CancellationToken ct = default);
+
+    /// <summary>Exits, applies the downloaded update and starts the new version.</summary>
+    void RestartToUpdate();
+}
+
+/// <summary>For platforms where the app isn't updated by the app itself.</summary>
+public sealed class NoAppUpdater : IAppUpdater
+{
+    public event EventHandler? Changed
+    {
+        add { }
+        remove { }
+    }
+
+    public AppUpdateState State => AppUpdateState.NotSupported;
+    public bool IsSupported => false;
+    public string? AvailableVersion => null;
+    public int DownloadProgress => 0;
+    public DateTimeOffset? LastChecked => null;
+    public string? LastError => null;
+
+    public string CurrentVersion =>
+        typeof(NoAppUpdater).Assembly.GetName().Version?.ToString(3) ?? "dev";
+
+    public Task CheckAndDownloadAsync(CancellationToken ct = default) => Task.CompletedTask;
+
+    public void RestartToUpdate()
+    {
+    }
+}
+
+/// <summary>Opens links, files and folders with the system's apps.</summary>
+public interface ISystemLauncher
+{
+    /// <summary>False where folders can't be shown (Settings hides "Open backups folder").</summary>
+    bool CanOpenFolders => true;
+
+    void OpenUrl(string url);
+
+    /// <summary>Opens a file the app just saved (a CSV, an image) in its default app.</summary>
+    void OpenFile(string path);
+
+    void OpenFolder(string path);
+
+    /// <summary>Shows a saved file in its folder, selected.</summary>
+    void RevealFile(string path);
+}
+
+/// <summary>Used when the platform registers no launcher: logs and does nothing.</summary>
+public sealed class NoSystemLauncher : ISystemLauncher
+{
+    public bool CanOpenFolders => false;
+    public void OpenUrl(string url) => Serilog.Log.Warning("Can't open {Url} on this platform", url);
+    public void OpenFile(string path) => Serilog.Log.Warning("Can't open {Path} on this platform", path);
+    public void OpenFolder(string path) => Serilog.Log.Warning("Can't open {Path} on this platform", path);
+    public void RevealFile(string path) => Serilog.Log.Warning("Can't show {Path} on this platform", path);
+}
+
+/// <summary>
+/// Hands a file the app made to the user where there's no save dialog. iOS: the share sheet, which also offers Save to
+/// Files, AirDrop and other apps. Desktop has save dialogs and uses <see cref="NoFileSharer"/>.
+/// </summary>
+public interface IFileSharer
+{
+    bool IsSupported { get; }
+
+    /// <returns>True when the file was saved or sent somewhere; false when the user cancelled.</returns>
+    Task<bool> ShareFileAsync(string path, string title);
+}
+
+/// <summary>Platforms with save dialogs.</summary>
+public sealed class NoFileSharer : IFileSharer
+{
+    public bool IsSupported => false;
+    public Task<bool> ShareFileAsync(string path, string title) => Task.FromResult(false);
+}
+
+/// <summary>
+/// The quick look shortcut as text ("Ctrl+Shift+Space"): parsing, validation and display. Registering it with the
+/// system is platform code (Windows: GlobalHotkey in the desktop app).
+/// </summary>
+public static class HotkeyText
+{
+    /// <summary>Needs Ctrl, Alt or Win plus a letter, digit, F-key, Space or another supported key.</summary>
+    public static bool IsValid(KeyGesture gesture) =>
+        VirtualKey(gesture.Key) != 0 && (gesture.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) != 0;
+
+    public static bool TryParse(string? text, out KeyGesture gesture)
+    {
+        gesture = null!;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        try
+        {
+            gesture = KeyGesture.Parse(text);
+            return IsValid(gesture);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>"Ctrl+Shift+Space" (as stored and shown).</summary>
+    public static string Format(KeyGesture gesture)
+    {
+        var parts = new List<string>();
+        if (gesture.KeyModifiers.HasFlag(KeyModifiers.Control)) parts.Add("Ctrl");
+        if (gesture.KeyModifiers.HasFlag(KeyModifiers.Alt)) parts.Add("Alt");
+        if (gesture.KeyModifiers.HasFlag(KeyModifiers.Shift)) parts.Add("Shift");
+        if (gesture.KeyModifiers.HasFlag(KeyModifiers.Meta)) parts.Add("Win");
+        parts.Add(gesture.Key switch
+        {
+            >= Key.D0 and <= Key.D9 => ((int)(gesture.Key - Key.D0)).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Key.OemTilde => "`",
+            _ => gesture.Key.ToString(),
+        });
+        return string.Join("+", parts);
+    }
+
+    /// <summary>Windows virtual-key code, which also defines the supported keys; 0 when the key isn't supported.</summary>
+    public static uint VirtualKey(Key key) => key switch
+    {
+        >= Key.A and <= Key.Z => 0x41u + (uint)(key - Key.A),
+        >= Key.D0 and <= Key.D9 => 0x30u + (uint)(key - Key.D0),
+        >= Key.F1 and <= Key.F24 => 0x70u + (uint)(key - Key.F1),
+        >= Key.NumPad0 and <= Key.NumPad9 => 0x60u + (uint)(key - Key.NumPad0),
+        Key.Space => 0x20,
+        Key.OemTilde => 0xC0,
+        Key.Insert => 0x2D,
+        Key.Home => 0x24,
+        Key.End => 0x23,
+        Key.PageUp => 0x21,
+        Key.PageDown => 0x22,
+        _ => 0,
+    };
+}
+
+/// <summary>
+/// Implemented by a desktop window that hosts <see cref="Views.MainView"/>: the window's own keys (full screen) are
+/// handled in the same order as before the view was split from the window.
+/// </summary>
+public interface IMainViewHost
+{
+    bool IsFullScreen { get; }
+
+    /// <summary>F11, or Escape in full screen. True when handled.</summary>
+    bool HandleWindowKey(Key key, KeyModifiers modifiers);
+}

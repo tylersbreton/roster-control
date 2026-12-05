@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
+             x:Class="RosterControl.UI.Views.PhoneFilterBar"
+             x:Name="Bar">
+  <!--
+    Phones: search, a Filters button (with how many are in use) that opens the page's filter sheet, and the filters in
+    use as chips that remove them. Wider layouts show the page's own filter bar instead.
+  -->
+  <StackPanel Spacing="8">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBox Name="SearchBox" Classes="search" Text="{Binding #Bar.Search}" PlaceholderText="{Binding #Bar.Placeholder}"
+               c:InputHelpers.EnterCommand="{Binding #Bar.EnterCommand}" />
+      <Button Grid.Column="1" Name="FiltersButton" Classes="filterbutton" Classes.active="{Binding #Bar.HasChips}" Margin="8,0,0,0"
+              Click="OnFiltersClick" AutomationProperties.Name="Filters">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <c:LucideIcon Kind="sliders-horizontal" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}" />
+          <TextBlock Text="Filters" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+          <Border Classes="countbadge" IsVisible="{Binding #Bar.HasChips}">
+            <TextBlock Text="{Binding #Bar.ChipCount}" />
+          </Border>
+        </StackPanel>
+      </Button>
+    </Grid>
+    <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding #Bar.HasChips}">
+      <ItemsControl ItemsSource="{Binding #Bar.Chips}" Name="ChipList">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FilterChip">
+            <Button Classes="filterchip" Command="{Binding ClearCommand}" AutomationProperties.Name="{Binding Label, StringFormat='Remove {0}'}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{Binding Label}" FontSize="12.5" VerticalAlignment="Center" />
+                <c:LucideIcon Kind="x" Width="12" Height="12" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </StackPanel>
+</UserControl>

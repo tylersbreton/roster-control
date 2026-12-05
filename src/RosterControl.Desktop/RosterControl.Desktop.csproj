@@ -12,30 +12,19 @@
     <TieredPGO>true</TieredPGO>
   </PropertyGroup>
 
+  <!-- The Windows app: the window, quick look, global shortcut, Velopack updates. Everything else is RosterControl.UI. -->
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <!-- Shown in the app as "What's new" after an update -->
-    <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="CHANGELOG.md" Link="CHANGELOG.md" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RosterControl.Core\RosterControl.Core.csproj" />
-    <ProjectReference Include="..\RosterControl.Data\RosterControl.Data.csproj" />
-    <ProjectReference Include="..\RosterControl.Integrations\RosterControl.Integrations.csproj" />
+    <ProjectReference Include="..\RosterControl.UI\RosterControl.UI.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
-    <PackageReference Include="Avalonia.Themes.Fluent" />
-    <PackageReference Include="Avalonia.Controls.ColorPicker" />
-    <PackageReference Include="Avalonia.Fonts.Inter" />
-    <PackageReference Include="SkiaSharp" />
-    <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Velopack" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" />
-    <PackageReference Include="Serilog" />
-    <PackageReference Include="Serilog.Extensions.Hosting" />
     <PackageReference Include="Serilog.Sinks.File" />
     <PackageReference Include="Serilog.Sinks.Debug" />
   </ItemGroup>

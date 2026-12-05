@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RosterControl.Core.Abstractions;
 using RosterControl.Desktop;
+using RosterControl.UI;
 
 [assembly: Avalonia.Headless.AvaloniaTestApplication(typeof(RosterControl.UITests.UiTestHost))]
 
@@ -40,7 +41,11 @@ public static class UiTestHost
             if (File.Exists(path)) File.Delete(path);
         }
         if (Directory.Exists(Path.Combine(Root, "backups"))) Directory.Delete(Path.Combine(Root, "backups"), true);
-        _host = AppHost.Build(new AppPaths(Root), services => services.AddSingleton<IMetaStatsService>(new FakeMetaStats()));
+        _host = AppHost.Build(new AppPaths(Root), services =>
+        {
+            services.AddDesktopPlatform();
+            services.AddSingleton<IMetaStatsService>(new FakeMetaStats());
+        });
         App.Host = _host;
         var log = new StreamWriter(Path.Combine(Root, "avalonia-uitests.log"), append: false) { AutoFlush = true };
         Dispatcher.UIThread.UnhandledException += (_, e) => log.WriteLine("UNHANDLED: " + e.Exception);

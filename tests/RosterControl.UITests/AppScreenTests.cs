@@ -11,10 +11,11 @@ using RosterControl.Core.GameData;
 using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
 using RosterControl.Data;
-using RosterControl.Desktop.Controls;
-using RosterControl.Desktop.Services;
-using RosterControl.Desktop.ViewModels;
 using RosterControl.Desktop.Views;
+using RosterControl.UI.Controls;
+using RosterControl.UI.Services;
+using RosterControl.UI.ViewModels;
+using RosterControl.UI.Views;
 
 // The screens are captured in a deliberate order on one shared session; [Order] is deprecated in NUnit 5 but still works.
 #pragma warning disable CS0618
@@ -46,7 +47,7 @@ public class AppScreenTests
         if (!_initialized)
         {
             _initialized = true;
-            RosterControl.Desktop.App.InitializeServices(UiTestHost.Services);
+            RosterControl.UI.App.InitializeServices(UiTestHost.Services);
             UiTestHost.Run(() => Vm.InitializeAsync());
             Assert.That(Vm.LoadError, Is.Null, Vm.LoadError);
         }
@@ -358,11 +359,11 @@ public class AppScreenTests
         window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
         UiTestHost.Settle(3);
         Assert.That(window.WindowState, Is.EqualTo(WindowState.FullScreen));
-        Assert.That(window.FindControl<Button>("ExitFullScreenButton")!.IsVisible, Is.True, "a visible way out of full screen");
+        Assert.That(window.AppView.FindControl<Button>("ExitFullScreenButton")!.IsVisible, Is.True, "a visible way out of full screen");
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         UiTestHost.Settle(3);
         Assert.That(window.WindowState, Is.EqualTo(WindowState.Maximized), "restores the previous state");
-        Assert.That(window.FindControl<Button>("ExitFullScreenButton")!.IsVisible, Is.False);
+        Assert.That(window.AppView.FindControl<Button>("ExitFullScreenButton")!.IsVisible, Is.False);
         window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
         window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
         UiTestHost.Settle(3);
@@ -388,7 +389,7 @@ public class AppScreenTests
     [AvaloniaTest, Order(14)]
     public void Item_tooltip_shows_build_path()
     {
-        RosterControl.Desktop.App.InitializeServices(UiTestHost.Services);
+        RosterControl.UI.App.InitializeServices(UiTestHost.Services);
         Window();
         var ie = Game.ShopItems.First(i => i.Name == "Infinity Edge");
         var images = UiTestHost.Services.GetRequiredService<AssetImageService>();
@@ -814,7 +815,7 @@ public class AppScreenTests
         Vm.ShowWhatsNew();
         UiTestHost.Settle(5);
         Assert.That(Vm.WhatsNew, Is.Not.Null);
-        Assert.That(Vm.WhatsNew!.Entries.First().Version, Is.EqualTo(typeof(RosterControl.Desktop.App).Assembly.GetName().Version!.ToString(3)), "the newest changelog section is this version");
+        Assert.That(Vm.WhatsNew!.Entries.First().Version, Is.EqualTo(typeof(RosterControl.UI.App).Assembly.GetName().Version!.ToString(3)), "the newest changelog section is this version");
         Capture("16-whats-new");
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         UiTestHost.Settle(3);
@@ -831,9 +832,9 @@ public class AppScreenTests
 
         Vm.ReduceMotion = true;
         UiTestHost.Settle(2);
-        Assert.That(window.Classes, Does.Contain("reducedmotion"));
+        Assert.That(window.AppView.Classes, Does.Contain("reducedmotion"));
         Vm.ReduceMotion = false;
-        Assert.That(window.Classes, Does.Not.Contain("reducedmotion"));
+        Assert.That(window.AppView.Classes, Does.Not.Contain("reducedmotion"));
     }
 
     // ── Hover preview, patch review, edge scrolling ───────────────────────────────────────────────
@@ -1068,13 +1069,13 @@ public class AppScreenTests
         Vm.ResetHotkeyCommand.Execute(null);
         Assert.That(Vm.QuickLookHotkey, Is.EqualTo("Ctrl+Shift+Space"));
 
-        Assert.That(GlobalHotkey.TryParse("Ctrl+Shift+Space", out var gesture), Is.True);
-        Assert.That(GlobalHotkey.Format(gesture), Is.EqualTo("Ctrl+Shift+Space"));
-        Assert.That(GlobalHotkey.TryParse("Q", out _), Is.False);
-        Assert.That(GlobalHotkey.TryParse("nonsense+", out _), Is.False);
-        Assert.That(GlobalHotkey.VirtualKey(Key.A), Is.EqualTo(0x41u));
-        Assert.That(GlobalHotkey.VirtualKey(Key.F1), Is.EqualTo(0x70u));
-        Assert.That(GlobalHotkey.VirtualKey(Key.D5), Is.EqualTo(0x35u));
+        Assert.That(HotkeyText.TryParse("Ctrl+Shift+Space", out var gesture), Is.True);
+        Assert.That(HotkeyText.Format(gesture), Is.EqualTo("Ctrl+Shift+Space"));
+        Assert.That(HotkeyText.TryParse("Q", out _), Is.False);
+        Assert.That(HotkeyText.TryParse("nonsense+", out _), Is.False);
+        Assert.That(HotkeyText.VirtualKey(Key.A), Is.EqualTo(0x41u));
+        Assert.That(HotkeyText.VirtualKey(Key.F1), Is.EqualTo(0x70u));
+        Assert.That(HotkeyText.VirtualKey(Key.D5), Is.EqualTo(0x35u));
 
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
         Capture("36-settings-quick-look");
@@ -1878,6 +1879,13 @@ public class AppScreenTests
         Assert.That(meta.WinRatePoints[^1].Day, Is.EqualTo(FakeMetaStats.Newest));
         Assert.That(meta.WinRateText, Is.EqualTo("51.4%"));
         Assert.That(meta.HasChange, Is.True);
+        // Since the earliest day (30 days here), rounded before it's shown: never "−0.0" or "+0.0", and the colour
+        // follows the sign shown.
+        var shownDelta = Math.Round((meta.WinRatePoints[^1].Value - meta.WinRatePoints[0].Value) * 100, 1);
+        Assert.That(meta.ChangeText, Does.Not.Contain("0.0 pts"));
+        Assert.That(meta.ChangeText, Does.EndWith("since " + meta.WinRatePoints[0].Day.ToString("MMM d")));
+        Assert.That((meta.ChangeIsUp, meta.ChangeIsDown), Is.EqualTo((shownDelta > 0, shownDelta < 0)));
+        if (shownDelta == 0) Assert.That(meta.ChangeText, Does.StartWith("No change"));
         // Every opponent OP.GG has data for, not just its top 3 each way.
         var favourable = FakeMetaStats.AhriMid.Count(m => (double)m.Wins / m.Games >= 0.5);
         Assert.That(meta.StrongAgainst.Count + meta.WeakAgainst.Count, Is.EqualTo(52));
@@ -1922,6 +1930,16 @@ public class AppScreenTests
         var chart = view.GetVisualDescendants().OfType<DayChart>().Single();
         Assert.That(chart.Bounds.Width, Is.GreaterThan(300));
         Assert.That(chart.ComparePoints, Has.Count.EqualTo(30));
+        // The value axis zooms in on win rates that move by tenths of a point; flat ones keep the wide scale with 50%.
+        var (zMin, zMax, zStep) = DayChart.ValueRange(0.4931, 0.4952, 0.5, chart.MinSpan);
+        Assert.That((zMin, zMax), Is.EqualTo((0.492, 0.4965)).Within(0.0011), "0.2 points of movement: about 0.4 points shown");
+        Assert.That(zMax - zMin, Is.LessThan(0.006));
+        Assert.That(zStep, Is.LessThanOrEqualTo(0.001), "gridlines every tenth of a point or finer");
+        var (fMin, fMax, _) = DayChart.ValueRange(0.4940, 0.4942, 0.5, chart.MinSpan);
+        Assert.That(fMax - fMin, Is.GreaterThanOrEqualTo(chart.MinSpan), "flat: the wide scale");
+        Assert.That(fMax, Is.GreaterThanOrEqualTo(0.5), "flat: the 50% line in view");
+        var (bMin, bMax, _) = DayChart.ValueRange(0.47, 0.53, 0.5, chart.MinSpan);
+        Assert.That((bMin <= 0.47, bMax >= 0.53, bMax - bMin <= 0.1 + 1e-9), Is.EqualTo((true, true, true)), "big swings fit");
         Assert.That(view.GetVisualDescendants().OfType<WinRateBar>().Count(), Is.EqualTo(52));
         Capture("51-champion-meta");
 
@@ -2194,5 +2212,354 @@ public class AppScreenTests
         Assert.That(draft.BluePicks[4].HasChampion, Is.False);
         draft.NewDraftCommand.Execute(null);
         Assert.That(draft.Slots.Any(s => s.HasChampion), Is.False);
+    }
+
+    // ── Phones, the iPhone Duo and iPads ────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Screen sizes in points (iOS) or interface units: name, width, height, whether it's an iPhone, and the layout and
+    /// navigation capsules expected. Touchscreens follow Apple's size classes (tab bar when compact, sidebar or top tabs
+    /// when regular), except that iPhones keep phone navigation; only the Windows window gets the icon rail.
+    /// </summary>
+    private static readonly (string Name, int Width, int Height, bool Phone, ShellLayout Layout, NavCapsules Capsules)[] Devices =
+    [
+        ("iphone", 402, 874, true, ShellLayout.Compact, NavCapsules.None),
+        ("iphone-landscape", 874, 402, true, ShellLayout.Compact, NavCapsules.None),
+        ("duo-folded", 466, 678, true, ShellLayout.Compact, NavCapsules.Right),
+        ("duo-open", 669, 951, true, ShellLayout.Floating, NavCapsules.Bottom),
+        ("duo-open-landscape", 951, 669, true, ShellLayout.Floating, NavCapsules.Right),
+        ("ipad-mini", 744, 1133, false, ShellLayout.Tabs, NavCapsules.None),
+        ("windows-narrow", 1000, 820, false, ShellLayout.Medium, NavCapsules.None),
+        ("ipad-pro-landscape", 1376, 1032, false, ShellLayout.Expanded, NavCapsules.None),
+    ];
+
+    /// <summary>
+    /// Every page at phone, folded and unfolded Duo, iPad and narrow-window sizes (artifacts/screenshots/devices), shown
+    /// the way the iOS app shows it: the shared view without a desktop window's caption buttons.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Every_page_adapts_to_phone_duo_and_ipad_sizes()
+    {
+        Window();
+        _window?.Close();
+        _window = null;
+        var dir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
+        Directory.CreateDirectory(dir);
+        // Narrow pages' switches and sheets (Add champions, What to roll…) live in the views. A sheet only opens where it
+        // is one (inline on wide pages, where it's always shown).
+        void Check(Window window, string name)
+        {
+            var controls = window.GetLogicalDescendants().OfType<Control>().Where(c => c.Name == name && c.IsEffectivelyVisible).ToList();
+            controls.OfType<RadioButton>().ToList().ForEach(r => r.IsChecked = true);
+            controls.OfType<Sheet>().ToList().ForEach(s => s.IsOpen = true);
+        }
+        void CloseSheets() { while (Sheet.DismissTop()) { } }
+        var pages = new (string Name, Action<Window> Open)[]
+        {
+            ("rosters", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters))),
+            ("rosters-pool", _ => Vm.Rosters!.ShowPool = true),
+            ("champions", _ =>
+            {
+                Vm.Rosters!.ShowPool = false;
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Champions));
+            }),
+            ("champions-filters", w => Check(w, "FiltersSheet")),
+            ("champion", _ => Vm.OpenChampion("Ahri", ChampionTab.Builds)),
+            ("champion-items", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).SelectedBuild!.IsItemsTab = true),
+            ("champion-spells", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).SelectedBuild!.IsSpellsTab = true),
+            ("champion-matchups", _ =>
+            {
+                var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+                page.SelectedBuild!.IsRunesTab = true;
+                page.IsMatchupsTab = true;
+            }),
+            ("champion-notes", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).IsNotesTab = true),
+            ("champion-abilities", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).IsAbilitiesTab = true),
+            ("champion-meta", _ => ((ChampionDetailViewModel)Vm.CurrentPage!).IsMetaTab = true),
+            ("quick-look", _ => Vm.OpenQuickLook("Ahri")),
+            ("compare", _ =>
+            {
+                ((ChampionDetailViewModel)Vm.CurrentPage!).IsBuildsTab = true;
+                Vm.OpenCompare("Ahri", "Syndra");
+            }),
+            ("patch-review", _ => Vm.OpenPatchReview()),
+            ("items", _ =>
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Items));
+                Vm.Items!.ClearSelectionCommand.Execute(null);
+            }),
+            ("items-filters", w => Check(w, "FiltersSheet")),
+            ("items-detail", _ => Vm.Items!.SelectFirstCommand.Execute(null)),
+            ("runes", _ =>
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Runes));
+                Vm.Runes!.ClearSelectionCommand.Execute(null);
+            }),
+            ("runes-detail", _ => Vm.Runes!.SelectFirstCommand.Execute(null)),
+            ("stats", _ =>
+            {
+                Vm.Items!.ClearSelectionCommand.Execute(null);
+                Vm.Runes!.ClearSelectionCommand.Execute(null);
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Stats));
+            }),
+            ("stats-detail", _ => Vm.Stats!.ShowDetailCommand.Execute(Vm.Stats.Rows[0])),
+            ("random", _ =>
+            {
+                Vm.Stats!.Detail = null;
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Random));
+            }),
+            ("random-result", _ =>
+            {
+                var pick = Vm.RandomPick!;
+                pick.SpeedScale = 0.05;
+                pick.UseSingleCommand.Execute(null);
+                pick.UseAllChampionsCommand.Execute(null);
+                pick.Random = new Random(3);
+                UiTestHost.Run(() => pick.RollCommand.ExecuteAsync(null));
+            }),
+            ("random-options", w => Check(w, "OptionsSheet")),
+            ("counters", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Counters))),
+            ("counters-picker", w => Check(w, "PickerSheet")),
+            ("draft", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft))),
+            ("draft-picker", w => Check(w, "PickerSheet")),
+            ("settings", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings))),
+        };
+        Vm.Toasts.Clear();
+        foreach (var device in Devices)
+        {
+            DeviceInfo.IsTouch = device.Name != "windows-narrow"; // touch wording, read when the views are created
+            DeviceInfo.IsPhone = device.Phone;
+            var view = new MainView { DataContext = Vm };
+            var window = new Window { Content = view, Width = device.Width, Height = device.Height };
+            window.Show();
+            try
+            {
+                UiTestHost.Settle(5);
+                Assert.That(Vm.Layout, Is.EqualTo(device.Layout), device.Name);
+                // The Duo's navigation floats in capsules (right side folded or in landscape, bottom unfolded in portrait),
+                // with back and search in their own capsule instead of the title bar.
+                var capsules = device.Capsules != NavCapsules.None;
+                Assert.That(Vm.Capsules, Is.EqualTo(device.Capsules), device.Name + ": capsules");
+                Assert.That(view.FindControl<Border>("BottomBar")!.IsVisible, Is.EqualTo(device.Layout == ShellLayout.Compact && !capsules), device.Name + ": tab bar on phones only");
+                Assert.That(view.FindControl<DockPanel>("CapsuleNav")!.IsVisible, Is.EqualTo(capsules), device.Name + ": capsules on the Duo only");
+                Assert.That(view.FindControl<Button>("CapsuleSearchButton")!.IsEffectivelyVisible, Is.EqualTo(capsules), device.Name + ": search in the capsule");
+                Assert.That(view.FindControl<Button>("CompactSearchButton")!.IsVisible, Is.EqualTo(!capsules && !Vm.ShowTitleDetails), device.Name + ": search in the title bar");
+                Assert.That(view.FindControl<Border>("TopTabs")!.IsVisible, Is.EqualTo(device.Layout == ShellLayout.Tabs), device.Name + ": top tabs on portrait iPads");
+                Assert.That(Vm.ShowSidebar, Is.EqualTo(device.Layout is ShellLayout.Medium or ShellLayout.Expanded), device.Name + ": sidebar");
+                if (capsules)
+                {
+                    // The capsules sit beside the pages, not over them.
+                    var nav = view.FindControl<DockPanel>("CapsuleNav")!.Bounds;
+                    var pagesHost = view.FindControl<Control>("Pages")!;
+                    var pageBox = new Rect(pagesHost.TranslatePoint(default, view)!.Value, pagesHost.Bounds.Size);
+                    Assert.That(pageBox.Intersects(nav), Is.False, device.Name + ": capsules clear of the page");
+                    if (device.Capsules == NavCapsules.Right) Assert.That(nav.Width, Is.LessThan(70), device.Name + ": one column");
+                    else Assert.That(nav.Height, Is.LessThan(70), device.Name + ": one row");
+                }
+                foreach (var (name, open) in pages)
+                {
+                    open(window);
+                    UiTestHost.Settle(4);
+                    WaitForImages(12);
+                    window.CaptureRenderedFrame()?.Save(Path.Combine(dir, $"{device.Name}-{name}.png"));
+                    Vm.Toasts.Clear();
+                    CloseSheets();
+                }
+                if (device.Layout is ShellLayout.Compact or ShellLayout.Tabs or ShellLayout.Floating)
+                {
+                    // "More" holds the pages that aren't on the tab bar; choosing one closes it.
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+                    var more = device.Layout == ShellLayout.Tabs ? "TopMoreTab" : capsules ? "CapsuleMoreTab" : "MoreTab";
+                    view.FindControl<RadioButton>(more)!.Command!.Execute(null);
+                    UiTestHost.Settle(3);
+                    Assert.That(Vm.IsMoreOpen, Is.True);
+                    window.CaptureRenderedFrame()?.Save(Path.Combine(dir, $"{device.Name}-more.png"));
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
+                    Assert.That(Vm.IsMoreOpen, Is.False);
+                    Assert.That(Vm.IsMoreSection, Is.True, "More stays highlighted on its pages");
+                    if (capsules)
+                    {
+                        // A page opened on top of a section (a champion) puts Back in the capsule with search.
+                        Assert.That(view.FindControl<Button>("CapsuleBackButton")!.IsEffectivelyVisible, Is.False, device.Name + ": no back on a section");
+                        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+                        UiTestHost.Settle(4);
+                        Assert.That(view.FindControl<Button>("CapsuleBackButton")!.IsEffectivelyVisible, Is.True, device.Name + ": back joins search in the capsule");
+                        window.CaptureRenderedFrame()?.Save(Path.Combine(dir, $"{device.Name}-back.png"));
+                        UiTestHost.Run(() => Vm.GoBackCommand.ExecuteAsync(null));
+                    }
+                    Vm.OpenPaletteCommand.Execute(null);
+                    Vm.Palette.Query = "ah";
+                    UiTestHost.Settle(4);
+                    WaitForImages(8);
+                    window.CaptureRenderedFrame()?.Save(Path.Combine(dir, $"{device.Name}-search.png"));
+                    Vm.Palette.Close();
+                }
+            }
+            finally
+            {
+                window.Close();
+                DeviceInfo.IsTouch = false;
+                DeviceInfo.IsPhone = false;
+            }
+        }
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+    }
+
+    [AvaloniaTest, Order(55)]
+    public void Layouts_switch_at_the_breakpoints_and_grids_stack_when_narrow()
+    {
+        Assert.That(MainWindowViewModel.LayoutFor(402), Is.EqualTo(ShellLayout.Compact), "iPhone");
+        Assert.That(MainWindowViewModel.LayoutFor(599), Is.EqualTo(ShellLayout.Compact));
+        Assert.That(MainWindowViewModel.LayoutFor(600), Is.EqualTo(ShellLayout.Medium));
+        Assert.That(MainWindowViewModel.LayoutFor(1099), Is.EqualTo(ShellLayout.Medium));
+        Assert.That(MainWindowViewModel.LayoutFor(1100), Is.EqualTo(ShellLayout.Expanded), "desktop");
+        Assert.That(MainWindowViewModel.LayoutFor(599, touch: true), Is.EqualTo(ShellLayout.Compact), "compact width: tab bar");
+        Assert.That(MainWindowViewModel.LayoutFor(744, touch: true), Is.EqualTo(ShellLayout.Expanded), "iPad mini: regular width, sidebar");
+        Assert.That(MainWindowViewModel.LayoutFor(744, touch: true, height: 1133), Is.EqualTo(ShellLayout.Tabs), "portrait iPad: tabs at the top");
+        Assert.That(MainWindowViewModel.LayoutFor(744, touch: true, height: 1133, portraitSidebar: true), Is.EqualTo(ShellLayout.Expanded), "the sidebar, when chosen");
+        Assert.That(MainWindowViewModel.LayoutFor(1133, touch: true, height: 744), Is.EqualTo(ShellLayout.Expanded), "landscape iPad: sidebar");
+        Assert.That(MainWindowViewModel.LayoutFor(744, touch: false, height: 1133), Is.EqualTo(ShellLayout.Medium), "tall desktop windows keep the rail");
+        Assert.That(MainWindowViewModel.LayoutFor(669, touch: true, height: 951, phone: true), Is.EqualTo(ShellLayout.Floating), "unfolded Duo: no sidebar or top tabs");
+        Assert.That(MainWindowViewModel.LayoutFor(951, touch: true, height: 669, phone: true), Is.EqualTo(ShellLayout.Floating), "unfolded Duo in landscape");
+        Assert.That(MainWindowViewModel.LayoutFor(466, touch: true, height: 678, phone: true), Is.EqualTo(ShellLayout.Compact), "folded Duo");
+        Assert.That(MainWindowViewModel.LayoutFor(750, touch: true, height: 380, phone: true, compactHeight: true), Is.EqualTo(ShellLayout.Compact), "iPhone on its side: tab bar");
+        Assert.That(MainWindowViewModel.CapsulesFor(874, 402, ShellLayout.Compact, touch: true), Is.EqualTo(NavCapsules.None), "iPhone on its side: no capsules");
+        Assert.That(MainWindowViewModel.CapsulesFor(466, 678, ShellLayout.Compact, touch: true), Is.EqualTo(NavCapsules.Right), "folded Duo: capsules on the right");
+        Assert.That(MainWindowViewModel.CapsulesFor(951, 669, ShellLayout.Floating, touch: true), Is.EqualTo(NavCapsules.Right), "unfolded Duo in landscape: on the right");
+        Assert.That(MainWindowViewModel.CapsulesFor(669, 951, ShellLayout.Floating, touch: true), Is.EqualTo(NavCapsules.Bottom), "unfolded Duo in portrait: along the bottom");
+        Assert.That(MainWindowViewModel.CapsulesFor(402, 874, ShellLayout.Compact, touch: true), Is.EqualTo(NavCapsules.None), "iPhone: tab bar");
+        Assert.That(MainWindowViewModel.CapsulesFor(466, 678, ShellLayout.Compact, touch: false), Is.EqualTo(NavCapsules.None), "narrow desktop window: tab bar");
+        Assert.That(MainWindowViewModel.CapsulesFor(744, 1133, ShellLayout.Tabs, touch: true), Is.EqualTo(NavCapsules.None), "iPad: top tabs");
+
+        // A side column (*,24,360) stacks under the main one below the breakpoint, and comes back when wide again.
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,24,360"), RowDefinitions = new RowDefinitions("Auto,Auto") };
+        var main = new Border { Height = 40 };
+        var side = new Border { Height = 30 };
+        var footnote = new Border { Height = 10 };
+        Grid.SetColumn(side, 2);
+        Grid.SetRow(footnote, 1);
+        Grid.SetColumnSpan(footnote, 3);
+        grid.Children.AddRange([main, side, footnote]);
+        Responsive.SetStackBelow(grid, 700);
+        var window = new Window { Content = grid, Width = 500, Height = 400 };
+        window.Show();
+        try
+        {
+            UiTestHost.Settle(4);
+            Assert.That(Responsive.IsStacked(grid), Is.True);
+            Assert.That(grid.ColumnDefinitions, Has.Count.EqualTo(1));
+            Assert.That(new[] { Grid.GetRow(main), Grid.GetRow(side), Grid.GetRow(footnote) }, Is.EqualTo(new[] { 0, 1, 2 }), "reading order");
+            Assert.That(side.Bounds.Width, Is.EqualTo(500).Within(1), "full width");
+
+            window.Width = 1000;
+            UiTestHost.Settle(4);
+            Assert.That(Responsive.IsStacked(grid), Is.False);
+            Assert.That(grid.ColumnDefinitions.Select(c => c.Width.ToString()), Is.EqualTo(new[] { "1*", "24", "360" }));
+            Assert.That(grid.RowDefinitions, Has.Count.EqualTo(2));
+            Assert.That((Grid.GetColumn(side), Grid.GetRow(footnote), Grid.GetColumnSpan(footnote)), Is.EqualTo((2, 1, 3)));
+            Assert.That(side.Bounds.Width, Is.EqualTo(360).Within(1));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    /// Touch: an empty group's "Add champions" opens the pool for that group, where tapping a champion adds it there; a
+    /// tap without a group opens the "Add to…" menu, filled in like a long press's (not an empty menu).
+    /// </summary>
+    [AvaloniaTest, Order(56)]
+    public void The_pool_opened_for_a_group_adds_to_it_and_a_tap_fills_the_menu()
+    {
+        var window = Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        UiTestHost.Settle(5);
+        var rosters = Vm.Rosters!;
+        var group = rosters.Groups[0];
+        var tile = rosters.Pool.All.First(t => group.Entries.All(e => e.ChampionId != t.Id));
+
+        rosters.AddChampionsToCommand.Execute(group);
+        Assert.That((rosters.ShowPool, rosters.PoolTitle, rosters.TapOpensPoolMenu), Is.EqualTo((true, $"Add to {group.Name}", false)));
+        rosters.PoolTileClickedCommand.Execute(tile);
+        UiTestHost.Settle(5);
+        Assert.That(group.Entries.Any(e => e.ChampionId == tile.Id), Is.True, "added to the group the pool was opened for");
+        rosters.ShowViewCommand.Execute("groups");
+        Assert.That((rosters.PoolTarget, rosters.TapOpensPoolMenu, rosters.PoolTitle), Is.EqualTo(((RosterGroupViewModel?)null, true, "Add champions")));
+
+        // A tap on a pool tile (touch) raises a context request, so the menu builds its "Add to <group>" items.
+        var poolTile = window.GetVisualDescendants().OfType<Border>()
+            .First(b => b.ContextMenu is not null && b.DataContext is ChampionTileViewModel && b.IsEffectivelyVisible);
+        var request = new ContextRequestedEventArgs { RoutedEvent = Control.ContextRequestedEvent, Source = poolTile };
+        poolTile.RaiseEvent(request);
+        UiTestHost.Settle(3);
+        var menu = poolTile.ContextMenu!;
+        Assert.That(menu.IsOpen, Is.True);
+        Assert.That(menu.ItemsSource?.Cast<object>().OfType<MenuItem>().Select(i => i.Header as string), Has.Some.StartsWith("Add to"));
+        menu.Close();
+
+        var added = group.Entries.First(e => e.ChampionId == tile.Id);
+        UiTestHost.Run(() => added.RemoveCommand.ExecuteAsync(null));
+        UiTestHost.Settle(3);
+    }
+
+    /// <summary>
+    /// Touch: selecting a card (a tap) shows the selection actions floating over the bottom of the groups, so the cards
+    /// stay where they were and a second tap on the same spot unselects the same card.
+    /// </summary>
+    [AvaloniaTest, Order(57)]
+    public void A_tap_selection_does_not_move_the_cards()
+    {
+        // One view of the roster at a time: the shared desktop window's would size the groups for its own width.
+        Window();
+        _window?.Close();
+        _window = null;
+        DeviceInfo.IsTouch = true;
+        DeviceInfo.IsPhone = true;
+        var view = new MainView { DataContext = Vm };
+        var window = new Window { Content = view, Width = 402, Height = 874 };
+        window.Show();
+        try
+        {
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+            UiTestHost.Settle(5);
+            var rosters = Vm.Rosters!;
+            var group = rosters.Groups.First(g => g.Entries.Count > 0);
+            Border Card() => window.GetVisualDescendants().OfType<Border>()
+                .First(b => b.Classes.Contains("rostercard") && b.DataContext == group.Entries[0] && b.IsEffectivelyVisible);
+            // Wait for the page to finish sliding in before measuring.
+            Point Settled()
+            {
+                var last = Card().TranslatePoint(default, view)!.Value;
+                for (var i = 0; i < 20; i++)
+                {
+                    UiTestHost.Settle(2);
+                    var now = Card().TranslatePoint(default, view)!.Value;
+                    if (now == last) return now;
+                    last = now;
+                }
+                return last;
+            }
+            var before = Settled();
+
+            rosters.SelectGroupCommand.Execute(group);
+            UiTestHost.Settle(5);
+            var bar = window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "SelectionBar");
+            Assert.That(bar.IsEffectivelyVisible, Is.True);
+            Assert.That(Settled(), Is.EqualTo(before), "the cards stay put");
+            var scroller = window.GetVisualDescendants().OfType<ScrollViewer>().First(v => v.Name == "GroupsScroller");
+            var scrollerBottom = scroller.TranslatePoint(new Point(0, scroller.Bounds.Height), view)!.Value.Y;
+            Assert.That(bar.TranslatePoint(default, view)!.Value.Y, Is.GreaterThanOrEqualTo(scrollerBottom), "the groups end above the bar");
+            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-rosters-selected.png"));
+
+            rosters.ClearSelectionCommand.Execute(null);
+            Assert.That(Settled(), Is.EqualTo(before));
+        }
+        finally
+        {
+            window.Close();
+            DeviceInfo.IsTouch = false;
+            DeviceInfo.IsPhone = false;
+        }
     }
 }

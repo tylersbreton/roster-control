@@ -1,0 +1,492 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
+             xmlns:s="using:RosterControl.UI.Services"
+             x:Class="RosterControl.UI.Views.RandomPickView"
+             x:DataType="vm:RandomPickViewModel"
+             c:Responsive.NarrowBelow="720">
+  <UserControl.Styles>
+    <!-- Wide: options | result. Narrow: the result, with the options in a sheet (the Options button by Roll) -->
+    <Style Selector="v|RandomPickView Grid#ResultPane">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="v|RandomPickView Border#OptionsPane">
+      <Setter Property="Margin" Value="0,0,12,0" />
+    </Style>
+    <Style Selector="v|RandomPickView Border#OptionsPane.insheet">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="18,0,18,14" />
+    </Style>
+    <Style Selector="v|RandomPickView.narrow Grid#ResultPane">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="v|RandomPickView StackPanel#ResultActions">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <!-- Narrow result: the buttons go under the name, which gets the whole width -->
+    <Style Selector="v|RandomPickView.narrow StackPanel#ResultActions">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="0,14,0,0" />
+    </Style>
+    <Style Selector="v|RandomPickView.narrow TextBlock#ResultName">
+      <Setter Property="FontSize" Value="26" />
+    </Style>
+    <!-- Narrow team: the five seats scroll sideways -->
+    <Style Selector="v|RandomPickView ScrollViewer#TeamScroll">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="v|RandomPickView.narrow ScrollViewer#TeamScroll">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style Selector="v|RandomPickView.narrow Border.seat">
+      <Setter Property="Width" Value="156" />
+      <Setter Property="MinHeight" Value="250" />
+    </Style>
+    <Style Selector="Border.reelslot">
+      <Setter Property="Width" Value="84" />
+      <Setter Property="Height" Value="84" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" />
+    </Style>
+    <Style Selector="CheckBox.pickgroup">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="8,0,0,0" />
+      <Setter Property="MinHeight" Value="30" />
+    </Style>
+    <!-- A seat flicks through portraits, then settles on its champion's art. -->
+    <Style Selector="Border.seat">
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.25" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.seat.landed">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.GoldDark}" />
+    </Style>
+    <Style Selector="Panel.seatart">
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.35" />
+        </Transitions>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
+      <StackPanel Spacing="3">
+        <TextBlock Text="RANDOM PICK" Classes="heading" />
+        <TextBlock Text="Can't decide? Roll one champion from the groups you tick (from any roster) or from every champion, or roll a whole team. Press R to roll again." Classes="caption" TextWrapping="Wrap" />
+      </StackPanel>
+      <Border Classes="headeractions pill" VerticalAlignment="Center">
+        <TextBlock Text="{Binding CandidateText}" FontSize="11" Classes="secondary num" Name="PickCount" />
+      </Border>
+    </Grid>
+
+    <Grid Grid.Row="2" ColumnDefinitions="300,*">
+      <!-- ── What to roll (a sheet on narrow screens) ───────────────────────── -->
+      <c:Sheet Name="OptionsSheet" Title="What to roll" Scrolls="False" StartLarge="True">
+      <Border Name="OptionsPane" Classes="card" Padding="14,12" VerticalAlignment="Stretch">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Spacing="0">
+            <TextBlock Text="ROLL" Classes="overline" Margin="0,0,0,8" />
+            <Border Classes="elevated" Padding="2" CornerRadius="7" HorizontalAlignment="Left" Margin="0,0,0,14">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton Classes="segment" GroupName="rollKind" IsChecked="{Binding IsSingleMode, Mode=OneWay}" Command="{Binding UseSingleCommand}"
+                             Content="One champion" Name="PickSingleMode" ToolTip.Tip="Roll one champion" />
+                <RadioButton Classes="segment" GroupName="rollKind" IsChecked="{Binding IsTeamMode, Mode=OneWay}" Command="{Binding UseTeamCommand}"
+                             Name="PickTeamMode" ToolTip.Tip="Roll a team: one champion per role, all different">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="users" Width="13" Height="13" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                    <TextBlock Text="Team" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  </StackPanel>
+                </RadioButton>
+              </StackPanel>
+            </Border>
+
+            <!-- One champion: from groups or from everyone -->
+            <StackPanel IsVisible="{Binding IsSingleMode}">
+              <TextBlock Text="PICK FROM" Classes="overline" Margin="0,0,0,8" />
+              <Border Classes="elevated" Padding="2" CornerRadius="7" HorizontalAlignment="Left" Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Classes="segment" GroupName="pickFrom" IsChecked="{Binding IsGroupMode, Mode=OneWay}" Command="{Binding UseGroupsCommand}"
+                               Content="My groups" Name="PickGroupsMode" ToolTip.Tip="Champions in the groups you tick below" />
+                  <RadioButton Classes="segment" GroupName="pickFrom" IsChecked="{Binding AllChampions, Mode=OneWay}" Command="{Binding UseAllChampionsCommand}"
+                               Content="All champions" Name="PickAllMode" ToolTip.Tip="Every champion in the game, equally likely" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <!-- Team: every champion by role, or you and friends -->
+            <StackPanel IsVisible="{Binding IsTeamMode}">
+              <TextBlock Text="TEAM FROM" Classes="overline" Margin="0,0,0,8" />
+              <Border Classes="elevated" Padding="2" CornerRadius="7" HorizontalAlignment="Left" Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Classes="segment" GroupName="teamFrom" IsChecked="{Binding TeamFromRoles, Mode=OneWay}" Command="{Binding UseRolesCommand}"
+                               Content="Every champion" Name="TeamRolesMode" ToolTip.Tip="Each role rolls from every champion who usually plays it" />
+                  <RadioButton Classes="segment" GroupName="teamFrom" IsChecked="{Binding TeamFromFriends, Mode=OneWay}" Command="{Binding UseFriendsCommand}"
+                               Content="Me + friends" Name="TeamFriendsMode" ToolTip.Tip="You and friends' shared rosters: each player is dealt a random role" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12">
+              <!-- Groups, by roster -->
+              <ItemsControl ItemsSource="{Binding Rosters}" IsVisible="{Binding ShowGroupPicker}" Name="PickRosters">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="14" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RosterPickSection">
+                    <StackPanel Spacing="2">
+                      <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,2">
+                        <TextBlock Text="{Binding Name}" Classes="overline muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding $parent[UserControl].((vm:RandomPickViewModel)DataContext).ShowRosterNames}" />
+                        <Button Grid.Column="1" Classes="ghost small" Content="All" Command="{Binding SelectAllCommand}" ToolTip.Tip="Tick every group of this roster" />
+                        <Button Grid.Column="2" Classes="ghost small" Content="None" Command="{Binding SelectNoneCommand}" ToolTip.Tip="Untick every group of this roster" />
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding Groups}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:PickGroupOption">
+                            <CheckBox Classes="pickgroup" IsChecked="{Binding IsChecked}" ToolTip.Tip="{Binding Tip}">
+                              <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                <Border Width="3" Height="16" CornerRadius="2" Background="{Binding Accent}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <c:AssetImage Grid.Column="1" Source="{Binding RoleIconUrl}" Width="15" Height="15" CornerRadius="0" ShowPlaceholder="False"
+                                              IsVisible="{Binding HasRoleIcon}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <Border Grid.Column="3" Classes="pill" Padding="6,0" VerticalAlignment="Center" Margin="6,0,0,0">
+                                  <TextBlock Text="{Binding CountText}" FontSize="10.5" Classes="secondary num" />
+                                </Border>
+                              </Grid>
+                            </CheckBox>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         Text="Every champion in the game, each equally likely, whether or not it's in a roster.">
+                <TextBlock.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="IsSingleMode" />
+                    <Binding Path="AllChampions" />
+                  </MultiBinding>
+                </TextBlock.IsVisible>
+              </TextBlock>
+              <TextBlock Classes="caption" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Warning}" Text="{Binding EmptyText}"
+                         IsVisible="{Binding EmptyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Name="PickEmpty" />
+
+              <!-- Team: every champion by role -->
+              <StackPanel Spacing="8">
+                <StackPanel.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="IsTeamMode" />
+                    <Binding Path="TeamFromRoles" />
+                  </MultiBinding>
+                </StackPanel.IsVisible>
+                <TextBlock Classes="caption" TextWrapping="Wrap"
+                           Text="Top, Jungle, Middle, Bottom and Support each roll from every champion who usually plays that role. No champion comes up twice." />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding RolesUnavailable}"
+                           Text="Role data couldn't be loaded, so any champion can come up in any role." />
+              </StackPanel>
+
+              <!-- Team: you and friends -->
+              <StackPanel Spacing="10" IsVisible="{Binding ShowPlayers}">
+                <ItemsControl ItemsSource="{Binding Players}" Name="TeamPlayers">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TeamPlayerOption">
+                      <Border Classes="elevated" CornerRadius="8" Padding="10,7,6,7">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <c:LucideIcon Kind="user" Width="15" Height="15" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Center" Margin="0,0,9,0" />
+                          <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                            <TextBlock Text="You" FontWeight="SemiBold" IsVisible="{Binding IsYou}" />
+                            <TextBox Text="{Binding Name}" IsVisible="{Binding IsFriend}" MinHeight="26" Padding="6,2" FontSize="12.5" MaxLength="40"
+                                     PlaceholderText="Friend's name" ToolTip.Tip="The name shown on the team" />
+                            <TextBlock Text="{Binding Summary}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                          <Button Grid.Column="2" Classes="ghost icon" Width="26" Height="26" Margin="4,0,0,0" Command="{Binding RemoveCommand}"
+                                  IsVisible="{Binding IsFriend}" ToolTip.Tip="Remove this player" VerticalAlignment="Center">
+                            <c:LucideIcon Kind="x" Width="13" Height="13" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="small" Command="{Binding AddFriendCommand}" IsEnabled="{Binding CanAddFriend}" HorizontalAlignment="Left" Name="AddFriendButton"
+                        ToolTip.Tip="Add a friend from a roster file they shared with you (.rcroster). It isn't imported into your rosters.">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="plus" Width="13" Height="13" />
+                    <TextBlock Text="Add a friend's roster file…" FontSize="12" />
+                  </StackPanel>
+                </Button>
+                <TextBlock Classes="caption" TextWrapping="Wrap"
+                           Text="Each player is dealt a random role and gets a champion from their group for it, or any champion for that role if they have none. Friends save their roster with Share as a file on the Rosters page." />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <StackPanel Grid.Row="2" Spacing="4" Margin="0,12,0,0" IsVisible="{Binding ShowWeighting}">
+            <Border Classes="divider" Margin="0,0,0,8" />
+            <CheckBox IsChecked="{Binding Weighted}" Content="Favour Mains and higher stars" Name="PickWeighted" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0"
+                       Text="Off: every champion equally likely. On: Mains 3×, Secondaries 2×, Pockets 1.25×, Learning 1×, plus 10% per star." />
+          </StackPanel>
+        </Grid>
+      </Border>
+      </c:Sheet>
+
+      <!-- ── Reel and result ───────────────────────────────────────────────── -->
+      <Grid Name="ResultPane" RowDefinitions="Auto,*,Auto">
+        <Border Classes="card" Padding="12,14,12,14">
+          <StackPanel Spacing="12">
+            <Panel Height="104" IsVisible="{Binding IsSingleMode}">
+              <!-- The strip of portraits slides left one portrait per step; the edges fade out. -->
+              <Border Name="ReelViewport" ClipToBounds="True">
+                <Border.OpacityMask>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Offset="0" Color="#00000000" />
+                    <GradientStop Offset="0.2" Color="#FF000000" />
+                    <GradientStop Offset="0.8" Color="#FF000000" />
+                    <GradientStop Offset="1" Color="#00000000" />
+                  </LinearGradientBrush>
+                </Border.OpacityMask>
+                <Canvas Name="ReelCanvas">
+                  <ItemsControl ItemsSource="{Binding Reel}" Name="ReelStrip" Canvas.Top="10">
+                    <ItemsControl.RenderTransform><TranslateTransform /></ItemsControl.RenderTransform>
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ReelSlot">
+                        <Border Classes="reelslot" ToolTip.Tip="{Binding Name}">
+                          <c:AssetImage Source="{Binding IconUrl}" Width="84" Height="84" CornerRadius="10" Zoom="1.08" FallbackText="{Binding Name}" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Canvas>
+              </Border>
+              <!-- The pick lands in this frame. -->
+              <Border Name="ReelFrame" Width="96" Height="96" CornerRadius="13" BorderThickness="2.5" BorderBrush="{DynamicResource Brush.Gold}"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" RenderTransformOrigin="50%,50%"
+                      BoxShadow="0 0 18 0 #66C8AA6E">
+                <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+              </Border>
+            </Panel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+              <Button Classes="primary" Command="{Binding RollCommand}" Name="RollButton" MinWidth="170" Padding="18,9"
+                      ToolTip.Tip="Roll (R)">
+                <StackPanel Orientation="Horizontal" Spacing="9" HorizontalAlignment="Center">
+                  <c:LucideIcon Kind="dices" Width="17" Height="17" Foreground="{Binding $parent[Button].Foreground}" />
+                  <TextBlock Text="{Binding RollText}" FontSize="14" FontWeight="SemiBold" Foreground="{Binding $parent[Button].Foreground}" />
+                </StackPanel>
+              </Button>
+              <!-- Narrow: what to roll opens in a sheet -->
+              <Button Name="OptionsButton" Classes="ghost" IsVisible="False"
+                      Click="OnOptionsClick" ToolTip.Tip="What to roll" AutomationProperties.Name="What to roll">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:LucideIcon Kind="sliders-horizontal" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" />
+                  <TextBlock Text="Options" Foreground="{Binding $parent[Button].Foreground}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Result -->
+        <Panel Grid.Row="1" Margin="0,12,0,0">
+          <Border Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding HasResult}" Name="ResultCard" MinHeight="250">
+            <Panel DataContext="{Binding Result}" x:DataType="vm:PickResultViewModel">
+              <c:AssetImage Source="{Binding SplashUrl}" FallbackSource="{Binding SplashFallbackUrl}" DecodeWidth="1600" CornerRadius="12" FocusY="0.3" />
+              <Border Background="{DynamicResource Brush.HeroSideFade}" CornerRadius="12" />
+              <Border Background="{DynamicResource Brush.HeroFade}" CornerRadius="12" />
+              <!-- Share -->
+              <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0">
+                <Button Classes="ghost small" Click="OnCopyImageClick" Name="CopyPickImage" ToolTip.Tip="Copy this pick as an image, to paste in Discord"
+                        IsVisible="{x:Static s:DeviceInfo.IsMouse}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="copy" Width="13" Height="13" />
+                    <TextBlock Text="Copy image" FontSize="12" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ghost icon" Width="30" Height="30" Click="OnSaveImageClick" ToolTip.Tip="Save this pick as an image (PNG)"
+                        IsVisible="{x:Static s:DeviceInfo.IsMouse}">
+                  <c:LucideIcon Kind="download" Width="14" Height="14" />
+                </Button>
+                <!-- Touch: the share sheet (Messages, Discord, Save Image, Save to Files…) -->
+                <Button Classes="ghost small" Click="OnSaveImageClick" Name="SharePickImage" IsVisible="{x:Static s:DeviceInfo.IsTouch}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="share-2" Width="14" Height="14" />
+                    <TextBlock Text="Share" FontSize="12.5" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="22,0,18,18" VerticalAlignment="Bottom">
+                <StackPanel Spacing="4" VerticalAlignment="Bottom">
+                  <TextBlock Text="{Binding Name}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource Brush.TextPrimary}" Name="ResultName" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding ChampionTitle}" FontSize="14" Classes="secondary" />
+                  <TextBlock Text="{Binding ClassText}" Classes="caption" />
+                  <ItemsControl ItemsSource="{Binding Placements}" IsVisible="{Binding HasPlacements}" Margin="0,6,0,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PickPlacementView">
+                        <Border Background="{DynamicResource Brush.Glass}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="9,5">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:AssetImage Source="{Binding RoleIconUrl}" Width="15" Height="15" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasRoleIcon}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding GroupName}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <c:StarRating Value="{Binding Proficiency, Mode=OneWay}" IsReadOnly="True" StarSize="12" VerticalAlignment="Center" />
+                            <Border CornerRadius="4" Background="{Binding PrioritySoftBrush}" Padding="6,2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding PriorityLabel}" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="{Binding PriorityBrush}" />
+                            </Border>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{Binding ChanceText}" Classes="caption" Margin="0,4,0,0" Name="ResultChance" />
+                </StackPanel>
+                <StackPanel Name="ResultActions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                  <Button Classes="ghost" Command="{Binding QuickLookCommand}" ToolTip.Tip="Open the default build in the always-on-top quick look">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <c:LucideIcon Kind="minimize-2" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+                      <TextBlock Text="Quick look" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="primary" Command="{Binding OpenCommand}" Name="ResultOpen" ToolTip.Tip="Open the champion page">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <c:LucideIcon Kind="external-link" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+                      <TextBlock Text="Open champion" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Panel>
+          </Border>
+
+          <!-- Team -->
+          <Grid RowDefinitions="Auto,*" IsVisible="{Binding ShowTeam}" Name="TeamPanel">
+            <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,8">
+              <TextBlock Text="YOUR TEAM" Classes="overline" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <Button Classes="ghost small" Click="OnCopyImageClick" Name="CopyTeamImage" ToolTip.Tip="Copy the team as an image, to paste in Discord"
+                        IsVisible="{x:Static s:DeviceInfo.IsMouse}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="copy" Width="13" Height="13" />
+                    <TextBlock Text="Copy image" FontSize="12" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ghost icon" Width="30" Height="30" Click="OnSaveImageClick" ToolTip.Tip="Save the team as an image (PNG)"
+                        IsVisible="{x:Static s:DeviceInfo.IsMouse}">
+                  <c:LucideIcon Kind="download" Width="14" Height="14" />
+                </Button>
+                <Button Classes="ghost small" Click="OnSaveImageClick" Name="ShareTeamImage" IsVisible="{x:Static s:DeviceInfo.IsTouch}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="share-2" Width="14" Height="14" />
+                    <TextBlock Text="Share" FontSize="12.5" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+            <ScrollViewer Grid.Row="1" Name="TeamScroll" VerticalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Seats}" Name="TeamSeats" Margin="0,0,2,0">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TeamSeatViewModel">
+                  <Border Classes="card seat" Classes.landed="{Binding IsLanded}" Padding="0" ClipToBounds="True" MinHeight="300"
+                          BorderThickness="1">
+                    <Grid RowDefinitions="*,Auto">
+                      <!-- Art: portraits while spinning, the champion's art once landed -->
+                      <Panel MinHeight="170">
+                        <Panel Classes="seatart" Opacity="{Binding IsLanded, Converter={x:Static c:Converters.BoolToOpacity}}">
+                          <c:AssetImage Source="{Binding CenteredUrl}" FallbackSource="{Binding SplashUrl}" DecodeWidth="900" CornerRadius="12,12,0,0" FocusY="0.25" />
+                          <Border Background="{DynamicResource Brush.HeroFade}" CornerRadius="12,12,0,0" />
+                        </Panel>
+                        <c:AssetImage Source="{Binding SpinIconUrl}" Width="88" Height="88" CornerRadius="12" Zoom="1.08" FallbackText="{Binding SpinName}"
+                                      Ring="{DynamicResource Brush.Gold}" RingThickness="2" IsVisible="{Binding IsSpinning}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Background="{DynamicResource Brush.Scrim}" CornerRadius="6" Padding="7,3" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:AssetImage Source="{Binding RoleIconUrl}" Width="14" Height="14" CornerRadius="0" ShowPlaceholder="False" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding RoleName}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Border>
+                      </Panel>
+                      <StackPanel Grid.Row="1" Spacing="3" Margin="12,8,12,12">
+                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPlayer}">
+                          <c:LucideIcon Kind="user" Width="12" Height="12" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding PlayerName}" FontSize="12" Foreground="{DynamicResource Brush.Gold}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding SpinName}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource Brush.TextPrimary}" TextTrimming="CharacterEllipsis"
+                                   Name="SeatChampion" />
+                        <TextBlock Text="{Binding SourceText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsLanded}" MaxLines="2" />
+                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,0" IsEnabled="{Binding IsLanded}">
+                          <Button Classes="small primary" Command="{Binding OpenCommand}" IsEnabled="{Binding HasChampion}" ToolTip.Tip="Open the champion page" Content="Open" />
+                          <Button Classes="ghost icon" Width="28" Height="28" Command="{Binding QuickLookCommand}" IsEnabled="{Binding HasChampion}"
+                                  ToolTip.Tip="Open the default build for this role in quick look">
+                            <c:LucideIcon Kind="minimize-2" Width="13" Height="13" />
+                          </Button>
+                          <Button Classes="ghost icon" Width="28" Height="28" Command="{Binding RerollCommand}" ToolTip.Tip="Roll this seat again, keeping the rest of the team"
+                                  Name="SeatReroll">
+                            <c:LucideIcon Kind="rotate-ccw" Width="13" Height="13" />
+                          </Button>
+                        </StackPanel>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+
+          <Border Classes="card" IsVisible="{Binding ShowPlaceholder}" MinHeight="250">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+              <c:LucideIcon Kind="dices" Width="40" Height="40" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding PlaceholderText}" Classes="secondary" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card" IsVisible="{Binding ShowRollingCard}" MinHeight="250">
+            <TextBlock Text="Rolling…" Classes="secondary" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </Panel>
+
+        <!-- Earlier picks this session -->
+        <Border Grid.Row="2" Classes="card" Padding="12,8" Margin="0,12,0,0" IsVisible="{Binding ShowHistory}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <TextBlock Text="EARLIER PICKS" Classes="overline" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center">
+            <ItemsControl ItemsSource="{Binding History}" Name="PickHistory" VerticalAlignment="Center">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PickHistoryItem">
+                  <Button Classes="plain" Padding="0" Command="{Binding OpenCommand}" ToolTip.Tip="{Binding Tip}">
+                    <c:AssetImage Source="{Binding IconUrl}" Width="34" Height="34" CornerRadius="6" Zoom="1.08" FallbackText="{Binding Name}" />
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </ScrollViewer>
+            <Button Grid.Column="2" Classes="ghost small" Content="Clear" Command="{Binding ClearHistoryCommand}" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- Off-screen host: share images are laid out here (clipped away) so the art loads before capture -->
+    <Canvas Name="ExportHost" Grid.RowSpan="3" Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False"
+            HorizontalAlignment="Left" VerticalAlignment="Top" />
+  </Grid>
+</UserControl>

@@ -1,0 +1,781 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:v="using:RosterControl.UI.Views"
+             xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:s="using:RosterControl.UI.Services"
+             x:Class="RosterControl.UI.Views.MainView"
+             x:DataType="vm:MainWindowViewModel"
+             FontFamily="{StaticResource Font.UI}"
+             Background="{DynamicResource Brush.AppBackground}"
+             Classes.reducedmotion="{Binding ReduceMotion}"
+             Classes.compact="{Binding IsCompact}"
+             Classes.expanded="{Binding IsExpanded}">
+  <!--
+    The whole app below the window frame, shared by every platform. The desktop window (RosterControl.Desktop) hosts it
+    and adds the caption buttons, full screen and the quick look window.
+
+    Layouts by width and device (MainWindowViewModel.Layout; classes compact / expanded / toptabs / floating here):
+      compact  (phones, the folded iPhone Duo): bottom tab bar with a "More" sheet, icon-only search.
+      medium   (narrow desktop windows): icon rail.
+      expanded (desktop, iPads in landscape): the full sidebar, which can be collapsed.
+      tabs     (iPads in portrait): a tab bar at the top.
+      floating (the unfolded iPhone Duo): no sidebar or tab bar. iPhones on their side (compact height) stay compact.
+    The iPhone Duo's navigation floats in capsules (classes rightcapsules / bottomcapsules): tabs, and back and search in a
+    second capsule, down the right side when folded or in landscape, along the bottom when unfolded in portrait.
+  -->
+
+  <UserControl.Styles>
+    <!-- Defaults (desktop and tablets); set here rather than on the elements so the phone styles below can change them -->
+    <Style Selector="v|MainView c|PageHost#Pages">
+      <Setter Property="Margin" Value="0,0,14,14" />
+    </Style>
+    <Style Selector="v|MainView ItemsControl#ToastList">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Margin" Value="0,0,24,24" />
+    </Style>
+    <Style Selector="v|MainView Border#PaletteCard">
+      <Setter Property="Margin" Value="12,90,12,0" />
+    </Style>
+
+    <Style Selector="v|MainView Border#MoreSheet">
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+      <Setter Property="Margin" Value="8,0,8,8" />
+    </Style>
+
+    <!-- Portrait tablets (top tabs): no sidebar, so the page needs its own left margin -->
+    <Style Selector="v|MainView.toptabs c|PageHost#Pages">
+      <Setter Property="Margin" Value="16,4,16,14" />
+    </Style>
+
+    <!-- Phone layout -->
+    <Style Selector="v|MainView.compact c|PageHost#Pages">
+      <Setter Property="Margin" Value="10,0,10,8" />
+    </Style>
+    <Style Selector="v|MainView.compact TextBlock#PageTitleText">
+      <Setter Property="MaxWidth" Value="230" />
+    </Style>
+    <Style Selector="v|MainView.compact ItemsControl#ToastList">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="12,0,12,72" />
+    </Style>
+    <Style Selector="v|MainView.compact Border#PaletteCard">
+      <Setter Property="Margin" Value="10,50,10,0" />
+    </Style>
+    <Style Selector="v|MainView.compact TextBlock#PaletteHint">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- Bottom tab bar (phones) -->
+    <Style Selector="RadioButton.bottomtab">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" Padding="0,7,0,5">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.bottomtab:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
+    </Style>
+    <Style Selector="RadioButton.bottomtab TextBlock">
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
+    </Style>
+    <Style Selector="RadioButton.bottomtab c|LucideIcon">
+      <Setter Property="Width" Value="21" />
+      <Setter Property="Height" Value="21" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
+    </Style>
+
+    <!-- The iPhone Duo: floating capsules, down the right side (icons) or along the bottom (icons and labels) -->
+    <Style Selector="Border.capsule">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceDeep}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Popup}" />
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="Padding" Value="4" />
+    </Style>
+    <Style Selector="StackPanel.capsulestack">
+      <Setter Property="Spacing" Value="4" />
+    </Style>
+    <Style Selector="RadioButton.capsuletab">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Width="46" Height="46" CornerRadius="23" Background="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.capsuletab:checked /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.GoldSoft}" />
+    </Style>
+    <Style Selector="RadioButton.capsuletab:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
+    </Style>
+    <Style Selector="RadioButton.capsuletab c|LucideIcon">
+      <Setter Property="Width" Value="21" />
+      <Setter Property="Height" Value="21" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
+    </Style>
+    <Style Selector="RadioButton.capsuletab TextBlock">
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
+    </Style>
+    <Style Selector="Button.capsulebutton">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Width="46" Height="46" CornerRadius="23" Background="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.capsulebutton:pressed /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+    </Style>
+    <Style Selector="Button.capsulebutton c|LucideIcon">
+      <Setter Property="Width" Value="21" />
+      <Setter Property="Height" Value="21" />
+      <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <!-- Down the right side: back and search above the tabs -->
+    <Style Selector="DockPanel#CapsuleNav">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border#NavActions">
+      <Setter Property="DockPanel.Dock" Value="Top" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+    <!-- Along the bottom: one row, back and search after the tabs; tabs show their names, as iOS's tab bar does -->
+    <Style Selector="v|MainView.bottomcapsules DockPanel#CapsuleNav">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules Border#NavActions">
+      <Setter Property="DockPanel.Dock" Value="Right" />
+      <Setter Property="Margin" Value="10,0,0,0" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules Border.capsule">
+      <Setter Property="CornerRadius" Value="31" />
+      <Setter Property="Padding" Value="5" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules StackPanel.capsulestack">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="2" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules RadioButton.capsuletab /template/ Border#bg">
+      <Setter Property="Width" Value="70" />
+      <Setter Property="Height" Value="50" />
+      <Setter Property="CornerRadius" Value="25" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules RadioButton.capsuletab TextBlock">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules Button.capsulebutton /template/ Border#bg">
+      <Setter Property="Width" Value="50" />
+      <Setter Property="Height" Value="50" />
+      <Setter Property="CornerRadius" Value="25" />
+    </Style>
+    <Style Selector="v|MainView.sheetopen DockPanel#CapsuleNav">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="v|MainView.rightcapsules ItemsControl#ToastList, v|MainView.bottomcapsules ItemsControl#ToastList">
+      <Setter Property="Margin" Value="12,0,12,12" />
+    </Style>
+    <Style Selector="v|MainView.rightcapsules Border#MoreSheet">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Width" Value="260" />
+    </Style>
+    <Style Selector="v|MainView.bottomcapsules Border#MoreSheet">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Width" Value="280" />
+    </Style>
+
+    <!-- The unfolded Duo: no sidebar, so the page needs its own left margin -->
+    <Style Selector="v|MainView.floating c|PageHost#Pages">
+      <Setter Property="Margin" Value="16,4,16,14" />
+    </Style>
+
+    <!-- Portrait iPads and the unfolded Duo: tabs in a capsule at the top (iPadOS), More drops down below them -->
+    <Style Selector="RadioButton.toptab">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" CornerRadius="15" Padding="14,0" Height="30" Background="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.toptab:checked /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.GoldSoft}" />
+    </Style>
+    <Style Selector="RadioButton.toptab:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
+    </Style>
+    <Style Selector="RadioButton.toptab TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
+    </Style>
+    <Style Selector="RadioButton.toptab c|LucideIcon">
+      <Setter Property="Width" Value="13" />
+      <Setter Property="Height" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
+    </Style>
+    <Style Selector="v|MainView.toptabs Border#MoreSheet">
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Width" Value="280" />
+      <Setter Property="Margin" Value="0,2,0,0" />
+    </Style>
+
+    <!-- "More" sheet rows (phones) -->
+    <Style Selector="RadioButton.morerow">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Background="Transparent" CornerRadius="8" Padding="14,12">
+            <ContentPresenter Content="{TemplateBinding Content}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.morerow:pointerover /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+    </Style>
+    <Style Selector="RadioButton.morerow:checked /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.GoldSoft}" />
+    </Style>
+    <Style Selector="RadioButton.morerow:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
+    </Style>
+    <Style Selector="RadioButton.morerow TextBlock">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
+    </Style>
+    <Style Selector="RadioButton.morerow c|LucideIcon">
+      <Setter Property="Width" Value="19" />
+      <Setter Property="Height" Value="19" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:RostersViewModel"><v:RostersView /></DataTemplate>
+    <DataTemplate DataType="vm:LibraryViewModel"><v:LibraryView /></DataTemplate>
+    <DataTemplate DataType="vm:ItemsViewModel"><v:ItemsView /></DataTemplate>
+    <DataTemplate DataType="vm:RunesViewModel"><v:RunesView /></DataTemplate>
+    <DataTemplate DataType="vm:ChampionStatsViewModel"><v:ChampionStatsView /></DataTemplate>
+    <DataTemplate DataType="vm:RandomPickViewModel"><v:RandomPickView /></DataTemplate>
+    <DataTemplate DataType="vm:CounterPicksViewModel"><v:CounterPicksView /></DataTemplate>
+    <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+    <DataTemplate DataType="vm:ChampionDetailViewModel"><v:ChampionView /></DataTemplate>
+    <DataTemplate DataType="vm:CompareViewModel"><v:CompareView /></DataTemplate>
+    <DataTemplate DataType="vm:PatchReviewViewModel"><v:PatchReviewView /></DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Panel>
+    <!-- Subtle hextech glow behind everything (off with Reduce motion) -->
+    <Border IsHitTestVisible="False" IsVisible="{Binding !ReduceMotion}">
+      <Border.Background>
+        <RadialGradientBrush Center="85%,0%" GradientOrigin="85%,0%" RadiusX="70%" RadiusY="60%">
+          <GradientStop Color="#1A0AC8B9" Offset="0" />
+          <GradientStop Color="#00060A11" Offset="1" />
+        </RadialGradientBrush>
+      </Border.Background>
+    </Border>
+
+    <!-- Under the home indicator the tab bar's background continues to the screen edge (height set in code) -->
+    <Border Name="BottomInsetFill" VerticalAlignment="Bottom" Height="0" Background="{DynamicResource Brush.SurfaceDeep}" IsVisible="{Binding ShowBottomBar}" />
+
+    <!-- Margin = the screen's safe area (notch, status bar, home indicator), set in code -->
+    <LayoutTransformControl Name="Scaled" LayoutTransform="{Binding ScaleTransform}" ClipToBounds="False">
+    <Panel>
+    <Grid RowDefinitions="44,*,Auto">
+      <!-- ── Title bar (native caption buttons on the right) ─────────────────────────────── -->
+      <Border Grid.Row="0" Name="TitleBar" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
+        <!-- Last column = space for a desktop window's caption buttons (set by the window: full screen / min / max / close). -->
+        <Grid Name="TitleGrid" ColumnDefinitions="Auto,Auto,Auto,*,Auto,0" Margin="10,0,0,0">
+          <Button Grid.Column="0" Classes="ghost icon" WindowDecorationProperties.ElementRole="User" Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="Collapse / expand navigation" VerticalAlignment="Center" AutomationProperties.Name="Sidebar"
+                  IsVisible="{Binding ShowSidebarButton}">
+            <c:LucideIcon Kind="panel-left" />
+          </Button>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" Margin="10,0,18,0" VerticalAlignment="Center" IsHitTestVisible="False" IsVisible="{Binding ShowTitleDetails}">
+            <Image Source="avares://RosterControl.UI/Assets/roster-256.png" Width="22" Height="22" />
+            <TextBlock Text="ROSTER CONTROL" FontWeight="Bold" FontSize="12.5" LetterSpacing="2" Foreground="{DynamicResource Brush.GoldLight}" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Classes="ghost icon" WindowDecorationProperties.ElementRole="User" Command="{Binding GoBackCommand}" ToolTip.Tip="Back">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="CanGoBack" />
+                  <Binding Path="!HasCapsules" />
+                </MultiBinding>
+              </Button.IsVisible>
+              <Panel>
+                <c:LucideIcon Kind="arrow-left" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+                <c:LucideIcon Kind="chevron-left" IsVisible="{x:Static s:DeviceInfo.IsTouch}" StrokeWidth="2.4" />
+              </Panel>
+            </Button>
+            <Border Width="1" Height="16" Background="{DynamicResource Brush.Border}" Margin="2,0,8,0">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!IsLoading" />
+                  <Binding Path="ShowTitleDetails" />
+                </MultiBinding>
+              </Border.IsVisible>
+            </Border>
+            <!-- With top tabs the tabs fill the middle and the page shows its own title: just the back button here -->
+            <TextBlock Name="PageTitleText" Text="{Binding PageTitle}" Classes="secondary" FontWeight="SemiBold" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"
+                       IsVisible="{Binding !IsTabs}" />
+          </StackPanel>
+
+          <Button Grid.Column="3" Classes="titlesearch" WindowDecorationProperties.ElementRole="User" HorizontalAlignment="Stretch" MaxWidth="300" Margin="12,0"
+                  Command="{Binding OpenPaletteCommand}" ToolTip.Tip="Search champions, pages and actions (Ctrl+K)">
+            <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!IsLoading" />
+                  <Binding Path="ShowTitleDetails" />
+                </MultiBinding>
+              </Button.IsVisible>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <c:LucideIcon Kind="search" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" />
+              <TextBlock Grid.Column="1" Text="Search champions…" Classes="muted" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center" />
+              <Border Grid.Column="2" CornerRadius="4" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="5,0" IsVisible="{Binding ShowShortcutHints}">
+                <TextBlock Text="Ctrl K" FontSize="10.5" Classes="muted" />
+              </Border>
+            </Grid>
+          </Button>
+
+          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,12,0">
+            <Button Name="CompactSearchButton" Classes="ghost icon" Command="{Binding OpenPaletteCommand}" ToolTip.Tip="Search champions, pages and actions">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!IsLoading" />
+                  <Binding Path="!ShowTitleDetails" />
+                  <Binding Path="!HasCapsules" />
+                </MultiBinding>
+              </Button.IsVisible>
+              <c:LucideIcon Kind="search" />
+            </Button>
+            <Button Name="ExitFullScreenButton" Classes="small" WindowDecorationProperties.ElementRole="User" IsVisible="False" ToolTip.Tip="Exit full screen (Esc or F11)">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="minimize-2" Width="13" Height="13" />
+                <TextBlock Text="Exit full screen" FontSize="12" />
+              </StackPanel>
+            </Button>
+            <Button Classes="teal small" WindowDecorationProperties.ElementRole="User" IsVisible="{Binding IsAppUpdateReady}" Command="{Binding RestartToUpdateCommand}"
+                    ToolTip.Tip="A new version of Roster Control has been downloaded. Restart to install it — your data is kept.">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="download" Width="13" Height="13" Foreground="{DynamicResource Brush.TealText}" />
+                <TextBlock Text="{Binding AppUpdateText}" FontSize="12" Foreground="{DynamicResource Brush.TealText}" IsVisible="{Binding ShowTitleDetails}" />
+                <TextBlock Text="· Restart to update" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Brush.Teal}" />
+              </StackPanel>
+            </Button>
+            <Button Classes="primary small" WindowDecorationProperties.ElementRole="User" IsVisible="{Binding HasNewPatch}" Command="{Binding UpdatePatchCommand}"
+                    ToolTip.Tip="Load the new patch's champions, items and runes. Your rosters and builds are kept.">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="sparkles" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" />
+                <TextBlock Text="{Binding NewPatchText}" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" IsVisible="{Binding ShowTitleDetails}" />
+                <TextBlock Text="· Update" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Brush.Gold}" />
+              </StackPanel>
+            </Button>
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsSaving}" IsHitTestVisible="False">
+              <c:LucideIcon Kind="save" Width="13" Height="13" Foreground="{DynamicResource Brush.Teal}" />
+              <TextBlock Text="Saving…" FontSize="11.5" Foreground="{DynamicResource Brush.Teal}" VerticalAlignment="Center" IsVisible="{Binding ShowTitleDetails}" />
+            </StackPanel>
+            <StackPanel Name="SavedIndicator" Orientation="Horizontal" Spacing="5" IsVisible="{Binding ShowSaved}" IsHitTestVisible="False" ToolTip.Tip="Your changes are saved">
+              <c:LucideIcon Kind="check" Width="13" Height="13" Foreground="{DynamicResource Brush.Good}" StrokeWidth="2.6" />
+              <TextBlock Text="Saved" FontSize="11.5" Foreground="{DynamicResource Brush.Good}" VerticalAlignment="Center" IsVisible="{Binding ShowTitleDetails}" />
+            </StackPanel>
+            <Border Classes="pill" IsHitTestVisible="False">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!IsLoading" />
+                  <Binding Path="ShowTitleDetails" />
+                </MultiBinding>
+              </Border.IsVisible>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse Width="6" Height="6" Fill="{DynamicResource Brush.Teal}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding PatchText}" FontSize="11" Classes="secondary num" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- ── Portrait tablets: the tab bar, centred at the top ─────────────────────────────── -->
+      <Border Grid.Row="0" Name="TopTabs" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="18" Padding="3"
+              Background="{DynamicResource Brush.SurfaceElevated}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="!IsLoading" />
+            <Binding Path="IsTabs" />
+          </MultiBinding>
+        </Border.IsVisible>
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
+            <TextBlock Text="Rosters" />
+          </RadioButton>
+          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
+            <TextBlock Text="Champions" />
+          </RadioButton>
+          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
+            <TextBlock Text="Items" />
+          </RadioButton>
+          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
+            <TextBlock Text="Runes" />
+          </RadioButton>
+          <RadioButton Name="TopMoreTab" Classes="toptab" GroupName="toptabs" Command="{Binding ToggleMoreCommand}">
+            <RadioButton.IsChecked>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}" Mode="OneWay">
+                <Binding Path="IsMoreSection" />
+                <Binding Path="IsMoreOpen" />
+              </MultiBinding>
+            </RadioButton.IsChecked>
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="{Binding MoreTabText}" />
+              <c:LucideIcon Kind="chevron-down" />
+            </StackPanel>
+          </RadioButton>
+        </StackPanel>
+      </Border>
+
+      <Grid Grid.Row="1" ColumnDefinitions="Auto,*" IsVisible="{Binding !IsLoading}">
+        <!-- ── Navigation rail (full sidebar or icons only; none on phones) ──────────────────── -->
+        <Border Grid.Column="0" Classes="sidebar" Width="{Binding SidebarWidth}" Padding="10,6,10,12" IsVisible="{Binding ShowSidebar}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Spacing="2">
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsSettingsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Settings}" ToolTip.Tip="Settings, backups and data">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="settings" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock Text="Settings" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Text="MY ROSTER" Classes="overline muted" Margin="11,8,0,8" IsVisible="{Binding ShowSidebarLabels}" />
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}" ToolTip.Tip="Rosters — drag champions into groups">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="layout-grid" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock Text="Rosters" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}" ToolTip.Tip="All champions, builds and notes">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="library-big" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock Text="Champions" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}" ToolTip.Tip="Items — gold efficiency and the builds that use each item">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="shopping-bag" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock Text="Items" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}" ToolTip.Tip="Runes — formulas and the builds that use each rune">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="sparkles" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock Text="Runes" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsStatsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Stats}" ToolTip.Tip="Champion stats — every champion's base stats at a level, sortable">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="table" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock Text="Champion stats" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}" ToolTip.Tip="Random pick — roll a champion from your groups or every champion">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="dices" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock Text="Random pick" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}" ToolTip.Tip="Counter picks — what should I play into this?">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="swords" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock Text="Counter Picks" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}" ToolTip.Tip="Draft — champ select: your best pick at every step (Ctrl+9)">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="list-ordered" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock Text="Draft" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <!-- ── Page ──────────────────────────────────────────────────────────────────────── -->
+        <c:PageHost Name="Pages" Grid.Column="1" Page="{Binding CurrentPage}" />
+      </Grid>
+
+      <!-- ── Phones: the "More" sheet, above the tab bar ───────────────────────────────────── -->
+      <Panel Grid.Row="1" IsVisible="{Binding IsMoreOpen}">
+        <Border Background="{DynamicResource Brush.Overlay}" PointerPressed="OnMoreBackdropPressed" />
+        <Border Name="MoreSheet" Classes="card" Padding="6" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}">
+          <StackPanel Spacing="2">
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="list-ordered" /><TextBlock Text="Draft" /></StackPanel>
+            </RadioButton>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="swords" /><TextBlock Text="Counter Picks" /></StackPanel>
+            </RadioButton>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsStatsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Stats}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="table" /><TextBlock Text="Champion stats" /></StackPanel>
+            </RadioButton>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="dices" /><TextBlock Text="Random pick" /></StackPanel>
+            </RadioButton>
+            <Border Classes="divider" Margin="8,4" />
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsSettingsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Settings}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="settings" /><TextBlock Text="Settings" /></StackPanel>
+            </RadioButton>
+            <TextBlock Text="{Binding PatchText}" Classes="caption num" Margin="14,6,14,4" />
+          </StackPanel>
+        </Border>
+      </Panel>
+
+      <!-- ── Phones: bottom tab bar ────────────────────────────────────────────────────────── -->
+      <Border Grid.Row="2" Name="BottomBar" Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,1,0,0">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="!IsLoading" />
+            <Binding Path="ShowBottomBar" />
+          </MultiBinding>
+        </Border.IsVisible>
+        <UniformGrid Rows="1">
+          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
+            <StackPanel Spacing="3"><c:LucideIcon Kind="layout-grid" /><TextBlock Text="Rosters" /></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
+            <StackPanel Spacing="3"><c:LucideIcon Kind="library-big" /><TextBlock Text="Champions" /></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
+            <StackPanel Spacing="3"><c:LucideIcon Kind="shopping-bag" /><TextBlock Text="Items" /></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
+            <StackPanel Spacing="3"><c:LucideIcon Kind="sparkles" /><TextBlock Text="Runes" /></StackPanel>
+          </RadioButton>
+          <RadioButton Name="MoreTab" Classes="bottomtab" GroupName="tabs" Command="{Binding ToggleMoreCommand}">
+            <RadioButton.IsChecked>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}" Mode="OneWay">
+                <Binding Path="IsMoreSection" />
+                <Binding Path="IsMoreOpen" />
+              </MultiBinding>
+            </RadioButton.IsChecked>
+            <StackPanel Spacing="3"><c:LucideIcon Kind="ellipsis" /><TextBlock Text="More" /></StackPanel>
+          </RadioButton>
+        </UniformGrid>
+      </Border>
+
+      <!-- ── Loading / error ─────────────────────────────────────────────────────────────── -->
+      <StackPanel Grid.Row="0" Grid.RowSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" IsVisible="{Binding IsLoading}" MaxWidth="460" Margin="16,0">
+        <Image Source="avares://RosterControl.UI/Assets/roster-256.png" Width="84" Height="84" HorizontalAlignment="Center" />
+        <TextBlock Text="ROSTER CONTROL" Classes="heading" FontSize="18" LetterSpacing="4" HorizontalAlignment="Center" />
+        <ProgressBar IsIndeterminate="True" Width="220" Height="3" Foreground="{DynamicResource Brush.Gold}" Background="{DynamicResource Brush.SurfaceElevated}" IsVisible="{Binding !HasError}" />
+        <TextBlock Text="{Binding LoadingText}" Classes="secondary" HorizontalAlignment="Center" IsVisible="{Binding !HasError}" />
+        <Border Classes="card" Padding="18,14" IsVisible="{Binding HasError}">
+          <StackPanel Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:LucideIcon Kind="triangle-alert" Foreground="{DynamicResource Brush.Warning}" />
+              <TextBlock Text="Couldn't load game data" Classes="title" />
+            </StackPanel>
+            <TextBlock Text="{Binding LoadError}" Classes="secondary" TextWrapping="Wrap" />
+            <Button Classes="primary" Content="Try again" Command="{Binding RetryCommand}" HorizontalAlignment="Left" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+
+    <!-- ── Sheets (phones: bottom sheets; tablets: cards), over the pages and tab bars, under everything below ── -->
+    <c:SheetLayer Name="SheetLayer" />
+
+    <!-- Quick look where there's no always-on-top window (phones and tablets) -->
+    <c:Sheet Name="QuickLookSheet" Title="Quick look" InlineWhenWide="False" StartLarge="True" Scrolls="False" CardWidth="480"
+             IsOpen="{Binding IsQuickLookSheetOpen}">
+      <v:QuickLookView DataContext="{Binding QuickLook}" />
+    </c:Sheet>
+
+    <!-- ── Toasts ────────────────────────────────────────────────────────────────────────── -->
+    <ItemsControl Name="ToastList" ItemsSource="{Binding Toasts}" VerticalAlignment="Bottom" MaxWidth="420">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="8" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ToastViewModel">
+          <Border Background="{DynamicResource Brush.Toast}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="12,10" BoxShadow="{DynamicResource Shadow.Popup}">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+              <c:LucideIcon Kind="{Binding IconKind}" Foreground="{Binding Accent}" VerticalAlignment="Top" Margin="0,1,10,0" />
+              <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Classes="small teal" Margin="10,-3,0,-3" VerticalAlignment="Center" IsVisible="{Binding HasAction}" ToolTip.Tip="Ctrl+Z"
+                      Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).RunToastActionCommand}" CommandParameter="{Binding}">
+                <TextBlock Text="{Binding ActionText}" FontSize="12" Foreground="{DynamicResource Brush.TealText}" FontWeight="SemiBold" />
+              </Button>
+              <Button Grid.Column="3" Classes="ghost icon" Width="22" Height="22" Margin="6,-2,-4,0" VerticalAlignment="Top"
+                      Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).DismissToastCommand}" CommandParameter="{Binding}">
+                <c:LucideIcon Kind="x" Width="13" Height="13" />
+              </Button>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- ── What's new (after an update, or Settings → About) ──────────────────────────────── -->
+    <Panel IsVisible="{Binding WhatsNew, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource Brush.Overlay}" />
+      <Border Classes="card" MaxWidth="620" MaxHeight="640" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+              DataContext="{Binding WhatsNew}" x:DataType="vm:WhatsNewViewModel">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="22,18,22,10">
+            <c:LucideIcon Kind="sparkles" Width="20" Height="20" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Title}" Classes="heading" FontSize="16" VerticalAlignment="Center" />
+          </StackPanel>
+          <ScrollViewer Grid.Row="1" Padding="22,0,18,0">
+            <ItemsControl ItemsSource="{Binding Entries}" Margin="0,0,4,0">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:WhatsNewEntry">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{Binding Heading}" Classes="overline" />
+                    <c:NotesEditor Text="{Binding Body, Mode=OneWay}" IsReadOnly="True" Compact="True" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Button Grid.Row="2" Classes="primary" Content="Got it" Command="{Binding CloseCommand}" HorizontalAlignment="Right" Margin="22,12,22,18" IsDefault="True" />
+        </Grid>
+      </Border>
+    </Panel>
+
+    <!-- ── Confirmation dialog ───────────────────────────────────────────────────────────── -->
+    <Panel IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource Brush.Overlay}" />
+      <Border Classes="card" MaxWidth="440" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="22,20" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+              DataContext="{Binding Dialog}" x:DataType="vm:ConfirmDialogViewModel">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{Binding Title}" Classes="heading" FontSize="16" LetterSpacing="0.5" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Message}" Classes="secondary" TextWrapping="Wrap" LineHeight="19" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+            <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" Classes.danger="{Binding IsDanger}" Classes.primary="{Binding !IsDanger}" IsDefault="True" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Panel>
+
+    <!-- ── Search palette (Ctrl+K) ───────────────────────────────────────────────────────── -->
+    <Panel IsVisible="{Binding Palette.IsOpen}">
+      <Border Background="{DynamicResource Brush.Overlay}" PointerPressed="OnPaletteBackdropPressed" />
+      <Border Name="PaletteCard" Classes="card" MaxWidth="560" HorizontalAlignment="Stretch" VerticalAlignment="Top" Padding="0"
+              BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}" DataContext="{Binding Palette}" x:DataType="vm:CommandPaletteViewModel">
+        <StackPanel>
+          <TextBox Name="PaletteBox" Classes="search" Text="{Binding Query}" PlaceholderText="Search champions, pages and actions…" Margin="12,12,12,8"
+                   FontSize="14" />
+          <ItemsControl ItemsSource="{Binding Results}" Margin="6,0,6,8" MaxHeight="420">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaletteItem">
+                <Border Classes="paletteitem" Classes.selected="{Binding IsSelected}" CornerRadius="6" Padding="10,6"
+                        c:Dnd.ClickCommand="{Binding $parent[ItemsControl].((vm:CommandPaletteViewModel)DataContext).ExecuteCommand}">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Panel Width="28" Height="28" Margin="0,0,12,0">
+                      <c:AssetImage Source="{Binding IconUrl}" CornerRadius="5" Zoom="1.1" IsVisible="{Binding HasIconUrl}" />
+                      <Border CornerRadius="6" Background="{DynamicResource Brush.SurfaceElevated}" IsVisible="{Binding HasIconKind}">
+                        <c:LucideIcon Kind="{Binding IconKind}" Width="15" Height="15" />
+                      </Border>
+                    </Panel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Subtitle}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="Nothing matches." Classes="secondary" Margin="18,0,18,14" IsVisible="{Binding !HasResults}" />
+          <Border Classes="divider" />
+          <TextBlock Name="PaletteHint" Classes="caption" Margin="14,8,14,10" Text="↑ ↓ to choose · Enter to open · Esc to close" />
+        </StackPanel>
+      </Border>
+    </Panel>
+    </Panel>
+    </LayoutTransformControl>
+
+    <!-- ── The iPhone Duo: tabs, and back and search, in floating capsules beside the content (margins set in code).
+         Down the right side, back and search above the tabs; along the bottom, after them (see the styles). ── -->
+    <DockPanel Name="CapsuleNav" VerticalAlignment="Bottom">
+      <DockPanel.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="!IsLoading" />
+          <Binding Path="HasCapsules" />
+        </MultiBinding>
+      </DockPanel.IsVisible>
+      <Border Name="NavActions" Classes="capsule">
+        <StackPanel Classes="capsulestack">
+          <Button Name="CapsuleBackButton" Classes="capsulebutton" AutomationProperties.Name="Back" Command="{Binding GoBackCommand}" IsVisible="{Binding CanGoBack}">
+            <c:LucideIcon Kind="chevron-left" StrokeWidth="2.4" />
+          </Button>
+          <Button Name="CapsuleSearchButton" Classes="capsulebutton" AutomationProperties.Name="Search" Command="{Binding OpenPaletteCommand}">
+            <c:LucideIcon Kind="search" />
+          </Button>
+        </StackPanel>
+      </Border>
+      <Border Name="TabCapsule" Classes="capsule">
+        <StackPanel Classes="capsulestack">
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="Rosters" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
+            <StackPanel Spacing="2"><c:LucideIcon Kind="layout-grid" /><TextBlock Text="Rosters" /></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="Champions" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
+            <StackPanel Spacing="2"><c:LucideIcon Kind="library-big" /><TextBlock Text="Champions" /></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="Items" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
+            <StackPanel Spacing="2"><c:LucideIcon Kind="shopping-bag" /><TextBlock Text="Items" /></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="Runes" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
+            <StackPanel Spacing="2"><c:LucideIcon Kind="sparkles" /><TextBlock Text="Runes" /></StackPanel>
+          </RadioButton>
+          <RadioButton Name="CapsuleMoreTab" Classes="capsuletab" GroupName="capsuletabs" AutomationProperties.Name="More" Command="{Binding ToggleMoreCommand}">
+            <RadioButton.IsChecked>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}" Mode="OneWay">
+                <Binding Path="IsMoreSection" />
+                <Binding Path="IsMoreOpen" />
+              </MultiBinding>
+            </RadioButton.IsChecked>
+            <StackPanel Spacing="2"><c:LucideIcon Kind="ellipsis" /><TextBlock Text="More" /></StackPanel>
+          </RadioButton>
+        </StackPanel>
+      </Border>
+    </DockPanel>
+
+    <!-- ── Drag & drop ghost layer (topmost, not hit-testable) ───────────────────────────── -->
+    <Canvas c:Dnd.IsLayer="True" />
+  </Panel>
+</UserControl>

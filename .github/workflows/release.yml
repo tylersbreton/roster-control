@@ -1,18 +1,44 @@
-# Builds, tests and publishes a self-updating portable release when a version tag is pushed:
+# Builds, tests and publishes a release on every platform when a version tag is pushed:
 #   git tag v1.2.3 && git push origin v1.2.3
-# Installed copies of Roster Control find the new GitHub release, download it in the background and offer
-# "Restart to update" (Velopack).
+#
+# windows: a self-updating portable release on GitHub. Installed copies of Roster Control find it, download it in the
+#          background and offer "Restart to update" (Velopack).
+# ios:     the App Store build, uploaded to TestFlight (sending it for App Store review stays a manual step in App Store
+#          Connect). Runs on the self-hosted runner "roster-ios" (the Mac Studio, as a login service in ~/actions-runner),
+#          which holds the signing keychain and the App Store Connect key, so no Apple secrets are stored on GitHub. If
+#          the Mac is off, the job waits for it (up to a day); Windows publishes either way.
+#
+# Only tag pushes and manual runs use the Mac: the repository is public, so workflows from pull requests must never target "roster-ios"
+# (fork pull requests need approval before any workflow runs: Settings → Actions → General).
 name: Release
 
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch: # "Run workflow" on the Actions tab: a TestFlight build of the chosen branch only (no release)
 
 permissions:
   contents: write
 
 jobs:
+  ios:
+    if: github.repository == 'tylersbreton/roster-control'
+    runs-on: roster-ios
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    concurrency:
+      group: ios-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build and upload to TestFlight
+        # A tag's version (v1.2.3 → 1.2.3); a manual run keeps Directory.Build.props's.
+        run: bash tools/ios-testflight.sh "${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}"
+
   release:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5

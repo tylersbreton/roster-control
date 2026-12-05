@@ -35,7 +35,10 @@ public sealed class AppPaths : IAppPaths
     public AppPaths() : this(null) { }
 
     /// <param name="rootOverride">Explicit data folder (tests, or the <c>--data</c> command line switch).</param>
-    public AppPaths(string? rootOverride)
+    /// <param name="backupDirectory">
+    /// Where backups go when not <c>&lt;root&gt;\backups</c> (iOS: the app's Documents folder, which the Files app shows).
+    /// </param>
+    public AppPaths(string? rootOverride, string? backupDirectory = null)
     {
         if (rootOverride is not null)
         {
@@ -60,7 +63,7 @@ public sealed class AppPaths : IAppPaths
         }
         CacheDirectory = Path.Combine(Root, "cache");
         LogDirectory = Path.Combine(Root, "logs");
-        BackupDirectory = Path.Combine(Root, "backups");
+        BackupDirectory = backupDirectory is not null ? Path.GetFullPath(backupDirectory) : Path.Combine(Root, "backups");
         DatabasePath = Path.Combine(Root, "roster.db");
         foreach (var dir in new[] { Root, CacheDirectory, LogDirectory, BackupDirectory })
             Directory.CreateDirectory(dir);
