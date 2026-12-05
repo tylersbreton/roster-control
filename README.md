@@ -148,7 +148,8 @@ rolls a random champion or team in your browser, filtered by role, class and the
   opponent's cooldowns at a level you choose (ranks follow a typical skill order for the ability they max first), their
   ability ranges and base stats next to yours, and your matchup notes against them.
 - **Meta** — a tab on each champion with OP.GG's Emerald+ ranked numbers for each role it's played in: the win rate
-  over the last 30 days (with games played and the change since the day before), and the champion's win rate against
+  over the last 30 days (with games played and the change since the earliest day shown; the chart zooms in on changes
+  of tenths of a point), and the champion's win rate against
   **every lane opponent** OP.GG has data for, split into *strong against* and *countered by*, sorted by win rate or
   games, with a search box. Click an opponent to chart that head-to-head win rate over the days next to the overall
   one. OP.GG only publishes stats for a champion's main roles; for champions whose main roles leave over 5% of their
@@ -242,6 +243,8 @@ rolls a random champion or team in your browser, filtered by role, class and the
   `[ ] checkboxes` (tick them without editing) and `**bold**`; Enter continues a list and **Ctrl+B** toggles bold.
 - **Full screen** — F11 or the ⤢ caption button; leave with **Esc**, **F11** or *Exit full screen* in the title bar
   (or hover the top edge for the window's own controls).
+- **Narrow windows** — the window goes down to 420 × 520, to sit beside the game. Below 1100 pixels wide the sidebar
+  becomes a row of icons; below 600 the tabs move to the bottom, columns stack and side panels open from the bottom.
 - **Backup** — export/import all data as JSON; an automatic backup is written daily (last 10 kept).
 - **Quick search** — **Ctrl+K** (or the search box in the title bar) finds champions (with the groups they're in),
   pages and actions; recently opened champions come first. From three letters it also searches the text of your
@@ -346,10 +349,12 @@ src/
   RosterControl.Core/          models, game-data models, rules (rune pages, skill order, item shop, counter picks)
   RosterControl.Integrations/  Data Dragon / Community Dragon / Meraki client, disk cache, image cache, parser
   RosterControl.Data/          EF Core + SQLite (migrations), repository, preferences, backups
-  RosterControl.UI/            shared Avalonia app: App, MainView, pages, view models, drag & drop, styles
+  RosterControl.UI/            shared Avalonia app: App, MainView, pages, view models, drag & drop, styles; phone and tablet layouts
   RosterControl.Desktop/       Windows app (exe "RosterControl"): main window, quick look, global shortcut, Velopack updates
+  RosterControl.iOS/           iPhone and iPad app (TestFlight; builds on a Mac, not in RosterControl.sln: tools/mac-ios.sh)
 tests/  RosterControl.Tests · RosterControl.UITests (Avalonia headless)
 tools/  publish.ps1 · update-readme-screenshots.ps1 · update-website-roles.ps1 · generate_lucide_icons.py · RosterControl.DevTools (icon)
+        mac-ios.sh · ios-testflight.sh · AppleSigning.cs (iOS builds on the Mac) · downloads.mjs (release downloads chart)
 cloud/  nightly OP.GG collector, Cloudflare Worker and D1 schema for the Meta tab (setup: cloud/README.md;
         tests: cd cloud; node --test test/cloud.test.mjs)
 ```
@@ -378,7 +383,9 @@ git push origin v1.0.1
 
 The workflow runs the unit tests, publishes a self-contained win-x64 build, packs it with
 [Velopack](https://velopack.io) (portable zip + full and delta update packages) and creates the GitHub release with
-generated notes. Running copies pick it up automatically. Every push and pull request also builds and runs the unit
+generated notes. Running copies pick it up automatically. At the same time it builds the iPhone and iPad app on a
+self-hosted runner on the Mac (label `roster-ios`, which holds the signing keys) and uploads it to TestFlight; the
+Windows release doesn't wait for it. *Run workflow* on the Actions tab makes a TestFlight-only build of any branch. Every push and pull request also builds and runs the unit
 tests ([ci.yml](.github/workflows/ci.yml)).
 
 `.\tools\publish.ps1 -Version 1.0.0` still produces a plain (non-updating) portable build locally in `artifacts\publish`.

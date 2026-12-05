@@ -14,8 +14,13 @@ When asked about release downloads (how many people downloaded or updated the ap
    give the link. Put the printed summary in the reply.
 
 What the numbers mean:
-- **Installs**: downloads of `RosterControl-win-Portable.zip`, someone downloading the app by hand.
-- **Updates**: the `-full.nupkg` and `-delta.nupkg` packages, installed copies updating themselves (Velopack).
+- **Zip downloads**: `RosterControl-win-Portable.zip`. These are new installs *at most*: every release has had about one
+  download each, which looks like the owner trying it or a crawler that fetches every new release file once. The daily
+  history shows when they happen: on release day every time suggests a bot.
+- **Updates**: the `-full.nupkg` and `-delta.nupkg` packages, installed copies updating themselves (Velopack). The script
+  subtracts our own release job's download: it fetches the previous release's full package once to build the delta.
+- `releases.win.json` (counted as "other", not charted) is read on every update check, from several releases at once, so
+  it can't be turned into a number of people.
 - The counts are all-time totals per file with no dates. They include repeat downloads, the owner's own and bots, so
   treat them as rough. The history starts the first night the step ran, and each day is that night's snapshot.
 - iOS downloads aren't here: TestFlight and App Store figures are in App Store Connect.

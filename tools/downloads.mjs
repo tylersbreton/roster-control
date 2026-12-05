@@ -5,6 +5,12 @@
 //
 // --offline skips the live GitHub counts (only the recorded days). History starts the first night the meta-stats
 // workflow recorded downloads; GitHub itself keeps only all-time totals.
+//
+// What the counts can and can't say:
+// - Zip downloads are new installs at most: they include the owner's own downloads and crawlers that fetch every new
+//   release file once.
+// - Updates leave out our own release job's downloads: to build the small delta update, it downloads the previous
+//   release's full package once, so every release but the newest has one full-package download that's ours.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -28,10 +34,15 @@ try {
   console.warn(`Couldn't reach the Worker (${e.message}); showing live counts only.`);
 }
 
-// Today, live from GitHub (replaces a recorded today, which can be hours old).
+// Today, live from GitHub (replaces a recorded today, which can be hours old). The release dates also tell how many
+// full packages our release job had downloaded by each day.
+let published = null;
 if (!args.offline) {
   const today = newYorkDay(new Date());
-  const rows = toDownloadRows(await fetchReleases(), today);
+  const github = await fetchReleases();
+  published = github.filter(r => !r.draft && r.published_at && (r.assets ?? []).some(a => /-full\.nupkg$/i.test(a.name)))
+    .map(r => newYorkDay(new Date(r.published_at)));
+  const rows = toDownloadRows(github, today);
   const live = { day: today, ...empty(), live: true };
   const byTag = new Map();
   for (const row of rows) {
@@ -46,26 +57,32 @@ if (!args.offline) {
   releases = [...byTag.values()];
 }
 if (days.length === 0) {
+  // Not process.exit(): on Windows it can abort while a connection is still closing.
   console.error("No download data: the Worker has no history yet and --offline skipped GitHub.");
-  process.exit(1);
-}
+  process.exitCode = 1;
+} else {
 
 const version = tag => tag.replace(/^v/, "").split(".").map(Number);
 releases.sort((a, b) => { const x = version(a.tag), y = version(b.tag); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return y[i] - x[i]; return 0; });
-const series = days.map(d => ({ day: d.day, installs: d.install, updates: d.update_full + d.update_delta, live: !!d.live }));
+// Our release job's full-package downloads by <day>: one for each release published by then except the newest.
+const ciDownloads = day => published ? Math.max(0, published.filter(p => p <= day).length - 1) : 0;
+const series = days.map(d => ({ day: d.day, installs: d.install, updates: Math.max(0, d.update_full + d.update_delta - ciDownloads(d.day)), live: !!d.live }));
+const newestTag = releases[0]?.tag;
+for (const r of releases) r.updates = Math.max(0, r.update_full + r.update_delta - (r.tag !== newestTag && r.update_full > 0 ? 1 : 0));
 const last = series.at(-1);
 const weekAgo = [...series].reverse().find(d => d.day <= shift(last.day, -7));
 function shift(day, n) { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 
 // ── Summary (for the terminal or a chat reply) ──
-console.log(`Release downloads as of ${last.day}${last.live ? " (live)" : ""}: ${last.installs} installs (portable zip), ${last.updates} updates (full + delta packages).`);
-if (weekAgo) console.log(`Last 7 days: +${last.installs - weekAgo.installs} installs, +${last.updates - weekAgo.updates} updates.`);
+console.log(`Release downloads as of ${last.day}${last.live ? " (live)" : ""}: ${last.installs} zip downloads (new installs at most), ${last.updates} updates (full + delta packages, without our release job's own).`);
+if (!published) console.log("(--offline: the history's updates still include our release job's downloads; the table doesn't.)");
+if (weekAgo) console.log(`Last 7 days: +${last.installs - weekAgo.installs} zip downloads, +${last.updates - weekAgo.updates} updates.`);
 console.log(`History: ${series.length} day${series.length === 1 ? "" : "s"} (${series[0].day} → ${last.day}).`);
-console.log("\n| Release | Installs | Updates | Total |\n|---|---|---|---|");
-for (const r of releases) console.log(`| ${r.tag} | ${r.install} | ${r.update_full + r.update_delta} | ${r.install + r.update_full + r.update_delta} |`);
+console.log("\n| Release | Zip downloads | Updates | Total |\n|---|---|---|---|");
+for (const r of releases) console.log(`| ${r.tag} | ${r.install} | ${r.updates} | ${r.install + r.updates} |`);
 
 // ── Chart page ──
-const data = JSON.stringify({ series, releases: releases.map(r => ({ tag: r.tag, installs: r.install, updates: r.update_full + r.update_delta })) });
+const data = JSON.stringify({ series, releases: releases.map(r => ({ tag: r.tag, installs: r.install, updates: r.updates })) });
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -117,13 +134,13 @@ const html = `<!doctype html>
   <div class="tiles" id="tiles"></div>
   <section class="card">
     <h2>All-time downloads by day</h2>
-    <div class="legend"><span><i class="swatch" style="background:var(--s1)"></i>Installs (portable zip)</span><span><i class="swatch" style="background:var(--s2)"></i>Updates (full + delta packages)</span></div>
+    <div class="legend"><span><i class="swatch" style="background:var(--s1)"></i>Zip downloads (new installs at most)</span><span><i class="swatch" style="background:var(--s2)"></i>Updates (installed copies updating)</span></div>
     <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
-    <p class="note">GitHub keeps only all-time totals, so each day is a snapshot from the nightly job; the last point is live when marked. Counts include your own downloads and any bots.</p>
+    <p class="note">GitHub keeps only all-time totals, so each day is a snapshot from the nightly job; the last point is live when marked. Zip downloads include your own and crawlers that fetch every new release once, so they're new installs at most. Updates leave out our release job's own download of each previous release's full package.</p>
   </section>
   <section class="card">
     <h2>By release</h2>
-    <table><thead><tr><th>Release</th><th>Installs</th><th>Updates</th><th>Total</th></tr></thead><tbody id="rows"></tbody></table>
+    <table><thead><tr><th>Release</th><th>Zip downloads</th><th>Updates</th><th>Total</th></tr></thead><tbody id="rows"></tbody></table>
   </section>
 </main>
 <script type="module">
@@ -138,7 +155,7 @@ const tile = (label, color, value, delta) => '<div class="tile"><div class="labe
   '</div><div class="value">' + fmt(value) + '</div><div class="delta">' + delta + "</div></div>";
 const since = (now, then) => then ? "+" + fmt(now - then) + " in the last 7 days" : "7-day change once there's a week of history";
 document.getElementById("tiles").innerHTML =
-  tile("Installs", "var(--s1)", last.installs, since(last.installs, week && week.installs)) +
+  tile("Zip downloads", "var(--s1)", last.installs, since(last.installs, week && week.installs)) +
   tile("Updates", "var(--s2)", last.updates, since(last.updates, week && week.updates)) +
   tile("Releases", "", releases.length, "newest " + (releases[0] ? releases[0].tag : "—"));
 document.getElementById("rows").innerHTML = releases.map(r =>
@@ -152,7 +169,7 @@ const top = Math.ceil(max / step) * step;
 const n = series.length;
 const x = i => n === 1 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (n - 1);
 const y = v => T + (H - T - B) * (1 - v / top);
-let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Installs and updates over time">';
+let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Zip downloads and updates over time">';
 for (let v = 0; v <= top; v += step)
   svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(' + (v === 0 ? "--axis" : "--grid") + ')"/>' +
          '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + fmt(v) + "</text>";
@@ -174,7 +191,7 @@ hit.addEventListener("pointermove", e => {
   const i = n === 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round((px - L) / ((W - L - R) / (n - 1)))));
   const d = series[i];
   cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
-  tip.innerHTML = "<b>" + dayLabel(d.day) + (d.live ? " (live)" : "") + '</b><div><i class="swatch" style="background:var(--s1)"></i>Installs ' + fmt(d.installs) +
+  tip.innerHTML = "<b>" + dayLabel(d.day) + (d.live ? " (live)" : "") + '</b><div><i class="swatch" style="background:var(--s1)"></i>Zip downloads ' + fmt(d.installs) +
     '</div><div><i class="swatch" style="background:var(--s2)"></i>Updates ' + fmt(d.updates) + "</div>";
   tip.style.display = "block";
   const left = x(i) * box.width / W;
@@ -189,3 +206,4 @@ hit.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.s
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);
 console.log(`\nChart: ${out}`);
+}

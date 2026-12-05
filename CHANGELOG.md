@@ -2,6 +2,14 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.12.0
+
+- **Narrow windows** — the window can now be made as small as 420 × 520, to sit beside the game or in a corner of the screen. Pages rearrange to fit: below 1100 pixels wide the sidebar becomes a row of icons, and below 600 the tabs move to the bottom, columns stack and side panels open from the bottom of the window.
+- **Meta tab chart zooms in** — win rates usually move by tenths of a point, so the chart now scales to how much they changed and the movement is visible. A win rate that hasn't moved keeps the wider scale with the 50% line.
+- **Change over the whole chart** — the change under the win rate is now since the earliest day shown (up to 30 days), not since yesterday. It reads "No change" when it rounds to zero, and drops are red (they were shown in green).
+- The chart's first date no longer overlaps the bottom percentage.
+- **Random pick** rolls from every champion when none of your groups has champions yet, and switches back once you add some.
+
 ## 1.11.0
 
 - **Draft** — a new page for champ select (Ctrl+9, or the sidebar). Choose your side, your place in the pick order and the role group you're playing, then click the bans and picks in as they happen: each goes into the next slot in ranked order (bans, then B1, R1, R2, B2…), or drag onto any slot. At every step your champions for that role are ranked:
