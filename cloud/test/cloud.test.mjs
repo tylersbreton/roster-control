@@ -6,6 +6,7 @@ import { parse, OpggClient } from "../collect/opgg.mjs";
 import { championLookup, championRoles, toRows, toSql, newYorkDay, collect, guideName, guideCounters, missingRoles, estimatedRows, signature, TIER } from "../collect/collect.mjs";
 import worker, { handle } from "../src/worker.js";
 import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/downloads.mjs";
+import { create as createShare, claim as claimShare, SHARE_LIFETIME_MS, MAX_SHARE_CHARS, LIMITS } from "../src/share.js";
 
 // Every migration in order, as wrangler applies them.
 const migrations = readdirSync(new URL("../migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
@@ -83,6 +84,8 @@ function d1(db) {
     bind: (...a) => stmt(q, a),
     all: async () => ({ results: db.prepare(q).all(...args) }),
     raw: async () => db.prepare(q).all(...args).map(r => Object.values(r)),
+    first: async () => db.prepare(q).get(...args) ?? null,
+    run: async () => ({ meta: { changes: Number(db.prepare(q).run(...args).changes) } }),
   });
   return { prepare: q => stmt(q), batch: async list => Promise.all(list.map(s => s.all())) };
 }
@@ -347,3 +350,71 @@ test("releases are read page by page from GitHub", async () => {
   await assert.rejects(fetchReleases("owner/repo", { fetchFn: async () => new Response("", { status: 403 }) }), /403/);
 });
 
+// ── Share codes ──────────────────────────────────────────────────────────────────────────────────
+
+const shareId = c => c.repeat(64);
+const post = (path, body, ip = "203.0.113.7") => new Request("https://worker.test" + path, {
+  method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip }, body: JSON.stringify(body),
+});
+
+test("a share is claimed once, then it's gone", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const now = Date.parse("2026-12-05T12:00:00Z");
+  const made = await createShare(post("/v1/share", { id: shareId("a"), data: "c2VjcmV0" }), env, now);
+  assert.equal(made.status, 201);
+  assert.equal((await made.json()).expiresAt, new Date(now + SHARE_LIFETIME_MS).toISOString());
+  assert.equal(made.headers.get("Cache-Control"), "no-store");
+
+  const first = await claimShare(post("/v1/share/claim", { id: shareId("a") }), env, now + 1000);
+  assert.equal(first.status, 200);
+  assert.deepEqual(await first.json(), { data: "c2VjcmV0" });
+  const again = await claimShare(post("/v1/share/claim", { id: shareId("a") }), env, now + 2000);
+  assert.equal(again.status, 404, "single use");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM shares").get().n, 0);
+});
+
+test("a share expires after 30 minutes and is cleaned up", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const now = Date.parse("2026-12-05T12:00:00Z");
+  await createShare(post("/v1/share", { id: shareId("b"), data: "eA==" }), env, now);
+  const late = await claimShare(post("/v1/share/claim", { id: shareId("b") }), env, now + SHARE_LIFETIME_MS);
+  assert.equal(late.status, 404);
+  assert.match((await late.json()).error, /expired or was already used/);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM shares").get().n, 0, "expired rows are deleted");
+});
+
+test("shares reject bad ids, bad data, duplicates and anything too big", async () => {
+  const env = { DB: d1(database()) };
+  const now = Date.now();
+  assert.equal((await createShare(post("/v1/share", { id: "ABC", data: "eA==" }), env, now)).status, 400);
+  assert.equal((await createShare(post("/v1/share", { id: shareId("c"), data: "not base64!" }), env, now)).status, 400);
+  assert.equal((await createShare(post("/v1/share", { id: shareId("c"), data: "A".repeat(MAX_SHARE_CHARS + 4) }), env, now)).status, 413);
+  assert.equal((await createShare(post("/v1/share", { id: shareId("c"), data: "eA==" }), env, now)).status, 201);
+  assert.equal((await createShare(post("/v1/share", { id: shareId("c"), data: "eQ==" }), env, now)).status, 409, "an id in use isn't replaced");
+  assert.equal((await claimShare(post("/v1/share/claim", { id: 42 }), env, now)).status, 400);
+});
+
+test("claims and uploads are limited per IP", async () => {
+  const env = { DB: d1(database()) };
+  const now = Date.parse("2026-12-05T12:00:00Z");
+  for (let i = 0; i < LIMITS.claim.max; i++)
+    assert.equal((await claimShare(post("/v1/share/claim", { id: shareId("d") }), env, now)).status, 404);
+  assert.equal((await claimShare(post("/v1/share/claim", { id: shareId("d") }), env, now)).status, 429, "guessing is cut off");
+  assert.equal((await claimShare(post("/v1/share/claim", { id: shareId("d") }, "198.51.100.1"), env, now)).status, 404, "other IPs aren't");
+  assert.equal((await claimShare(post("/v1/share/claim", { id: shareId("d") }), env, now + LIMITS.claim.windowMs)).status, 404, "the next window starts over");
+  for (let i = 0; i < LIMITS.create.max; i++)
+    assert.equal((await createShare(post("/v1/share", { id: (i + 1).toString(16).padStart(64, "0"), data: "eA==" }), env, now)).status, 201);
+  assert.equal((await createShare(post("/v1/share", { id: shareId("e"), data: "eA==" }), env, now)).status, 429);
+});
+
+test("the worker routes share requests", async () => {
+  const env = { DB: d1(database()) };
+  const made = await worker.fetch(post("/v1/share", { id: shareId("f"), data: "eA==" }), env, { waitUntil() {} });
+  assert.equal(made.status, 201);
+  const got = await worker.fetch(post("/v1/share/claim", { id: shareId("f") }), env, { waitUntil() {} });
+  assert.deepEqual(await got.json(), { data: "eA==" });
+  const wrong = await worker.fetch(new Request("https://worker.test/v1/days", { method: "POST" }), env, { waitUntil() {} });
+  assert.equal(wrong.status, 405);
+});

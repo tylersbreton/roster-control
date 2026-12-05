@@ -1,0 +1,92 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using RosterControl.Core.Rules;
+using RosterControl.Data;
+
+namespace RosterControl.UI.ViewModels;
+
+/// <summary>Share codes: sending a roster or backup to another device with a code, and opening one (see <see cref="ShareCodeViewModel"/>).</summary>
+public sealed partial class MainWindowViewModel
+{
+    /// <summary>The share code dialog, when open.</summary>
+    [ObservableProperty]
+    private ShareCodeViewModel? _shareCode;
+
+    partial void OnShareCodeChanged(ShareCodeViewModel? oldValue, ShareCodeViewModel? newValue) => oldValue?.Dispose();
+
+    /// <summary>Opens the dialog and makes a code for <paramref name="content"/> (JSON of the given kind).</summary>
+    public async Task ShareByCodeAsync(string kind, string what, Func<Task<string>> content)
+    {
+        var dialog = ShareCodeViewModel.ForSending(this, _shares, kind, what, content);
+        ShareCode = dialog;
+        await dialog.MakeCodeAsync();
+    }
+
+    /// <summary>Opens the dialog for typing a code; with <paramref name="code"/> (a scanned QR code), gets it straight away.</summary>
+    public async Task EnterShareCodeAsync(string? code = null)
+    {
+        var dialog = ShareCodeViewModel.ForReceiving(this, _shares, code);
+        ShareCode = dialog;
+        if (code is not null && dialog.CanGet) await dialog.GetAsync();
+    }
+
+    /// <summary>A link opened the app (a scanned QR code: <c>rostercontrol://share/CODE</c>). Waits for startup.</summary>
+    public async Task ReceiveLinkAsync(Uri uri)
+    {
+        if (!string.Equals(uri.Scheme, Core.Rules.ShareCode.UrlScheme, StringComparison.OrdinalIgnoreCase)) return;
+        if (Core.Rules.ShareCode.Normalize(uri.ToString()) is not { } code)
+        {
+            ShowToast("That link isn't a Roster Control share code.", ToastKind.Warning);
+            return;
+        }
+        if (_game is null || IsLoading)
+        {
+            _pendingCode = code;
+            return;
+        }
+        await EnterShareCodeAsync(code);
+    }
+
+    private string? _pendingCode;
+
+    private async Task OpenPendingCodeAsync()
+    {
+        if (_pendingCode is not { } code) return;
+        _pendingCode = null;
+        await EnterShareCodeAsync(code);
+    }
+
+    /// <summary>A share that arrived by code: a roster opens the add-roster dialog, a backup asks before replacing everything.</summary>
+    internal async Task OpenSharedContentAsync(string kind, string content, string? appVersion)
+    {
+        switch (kind)
+        {
+            case Core.Rules.ShareCode.RosterKind when Rosters is { } rosters:
+                if (!SharedRosterFile.TryParse(content, out var file, out var error))
+                {
+                    ShowToast(error!, ToastKind.Warning);
+                    return;
+                }
+                await NavigateAsync(Section.Rosters);
+                rosters.ShowSharedRoster(file);
+                break;
+            case Core.Rules.ShareCode.BackupKind when Settings is { } settings:
+                RosterBackup backup;
+                try
+                {
+                    using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content));
+                    backup = await BackupService.ReadAsync(stream);
+                }
+                catch (InvalidDataException ex)
+                {
+                    ShowToast(ex.Message, ToastKind.Error);
+                    return;
+                }
+                await NavigateAsync(Section.Settings);
+                await settings.ImportBackupAsync(backup, "The backup from the share code");
+                break;
+            default:
+                ShowToast($"This share was made by a newer version of Roster Control{(appVersion is null ? "" : $" ({appVersion})")}. Update to open it.", ToastKind.Warning);
+                break;
+        }
+    }
+}

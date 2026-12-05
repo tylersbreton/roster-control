@@ -16,6 +16,8 @@
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Win32" Version="3.119.4" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- QR codes for share codes (MIT; managed only, so it runs on iOS) -->
+    <PackageVersion Include="QRCoder" Version="1.6.0" />
     <!-- Self-updating portable releases from GitHub (MIT) -->
     <PackageVersion Include="Velopack" Version="1.2.161" />
     <!-- Hosting / logging -->

@@ -1,13 +1,16 @@
-// Read-only public API in front of the D1 database. The app calls this; it needs no key or password, and nothing here
-// can change the data (the nightly GitHub Action writes with its own Cloudflare API token).
+// Public API in front of the D1 database. The app calls this; it needs no key or password. The stats are read-only here
+// (the nightly GitHub Action writes them with its own Cloudflare API token); the only writes are share codes (share.js).
 //
 //   GET /v1/days?tier=emerald_plus         the days available, newest first, with when each was last updated
 //   GET /v1/day/2026-11-30?tier=emerald_plus  every champion's stats, and its record against every opponent, that day
 //                                            (matchups are rows of matchupColumns, ~13,000 a day, to keep it small)
 //   GET /v1/downloads                      the app's GitHub release downloads, one snapshot a day: all-time totals by
 //                                            kind (install, update_full, update_delta, other) and the newest per release
+//   POST /v1/share, POST /v1/share/claim   share codes: encrypted rosters and backups for 30 minutes, single use
 //
 // Responses are cached at Cloudflare's edge so repeated requests don't reach the database.
+
+import { create as createShare, claim as claimShare } from "./share.js";
 
 const SOURCE = { name: "OP.GG", url: "https://op.gg/lol/champions" };
 const DEFAULT_TIER = "emerald_plus";
@@ -81,13 +84,15 @@ export async function downloads(db) {
 }
 
 export async function handle(request, env) {
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET" } });
-  if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Only GET is supported." }, 405);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type" } });
   const url = new URL(request.url);
+  if (request.method === "POST" && url.pathname === "/v1/share") return createShare(request, env);
+  if (request.method === "POST" && url.pathname === "/v1/share/claim") return claimShare(request, env);
+  if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Only GET is supported here." }, 405);
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   const m = /^\/v1\/day\/(\d{4}-\d{2}-\d{2})$/.exec(url.pathname);
@@ -109,7 +114,7 @@ export default {
       response = await handle(request, env);
     } catch (e) {
       console.error(e);
-      return json({ error: "The stats database isn't available right now." }, 503);
+      return json({ error: "The service isn't available right now." }, 503);
     }
     if (cache && response.ok && response.headers.get("Cache-Control")?.startsWith("public")) ctx.waitUntil(cache.put(request, response.clone()));
     return response;

@@ -130,8 +130,15 @@ public sealed partial class RostersViewModel
             _shell.ShowToast(error!, ToastKind.Warning);
             return;
         }
-        ShareDialog = RosterShareViewModel.ForImport(this, _shell, file);
+        ShowSharedRoster(file);
     }
+
+    /// <summary>Shows what a shared roster (from a file or a share code) contains before anything is added.</summary>
+    public void ShowSharedRoster(Core.Rules.SharedRosterFile file) => ShareDialog = RosterShareViewModel.ForImport(this, _shell, file);
+
+    /// <summary>A roster or backup someone shared with a code.</summary>
+    [RelayCommand]
+    private Task EnterShareCodeAsync() => _shell.EnterShareCodeAsync();
 
     [RelayCommand]
     private async Task DeleteRosterAsync()

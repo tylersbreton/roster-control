@@ -19,6 +19,18 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<!-- Share codes' QR codes hold rostercontrol://share/CODE: the camera opens the app on the code -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.tylersbreton.rostercontrol.share</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>rostercontrol</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

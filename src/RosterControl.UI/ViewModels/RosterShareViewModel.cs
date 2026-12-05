@@ -5,8 +5,8 @@ using RosterControl.Core.Rules;
 namespace RosterControl.UI.ViewModels;
 
 /// <summary>
-/// The dialog for sharing a roster as a <c>.rcroster</c> file (choose what to include, then save) or adding one someone
-/// shared (preview, then a new roster or merged into the current one).
+/// The dialog for sharing a roster with a share code or as a <c>.rcroster</c> file (choose what to include, then get a
+/// code or save) or adding one someone shared (preview, then a new roster or merged into the current one).
 /// </summary>
 public sealed partial class RosterShareViewModel : ObservableObject
 {
@@ -45,8 +45,9 @@ public sealed partial class RosterShareViewModel : ObservableObject
         var builds = (await shell.Repository.GetAllBuildsAsync()).Count(b => champions.Contains(b.ChampionId));
         return new RosterShareViewModel(owner, shell, null)
         {
-            Title = $"Share \"{owner.RosterName}\" as a file",
-            Summary = $"{owner.Groups.Count} group{S(owner.Groups.Count)} · {champions.Count} champion{S(champions.Count)}. Friends add it with Import roster from file. Notes are never included.",
+            Title = $"Share \"{owner.RosterName}\"",
+            Summary = $"{owner.Groups.Count} group{S(owner.Groups.Count)} · {champions.Count} champion{S(champions.Count)}. Share it with a code (works once, for 30 minutes) " +
+                      "or save a file. Notes are never included.",
             BuildsOptionText = builds == 0 ? "Builds (none for these champions yet)" : $"Builds of these champions ({builds})",
             CanIncludeBuilds = builds > 0,
             IncludeBuilds = builds > 0,
@@ -70,6 +71,16 @@ public sealed partial class RosterShareViewModel : ObservableObject
             return;
         }
         if (saved is not null) Saved(file, saved);
+    }
+
+    /// <summary>Shares the roster with a code instead of a file (the code dialog takes over).</summary>
+    [RelayCommand]
+    private async Task ShareByCodeAsync()
+    {
+        var file = await CreateFileAsync();
+        _owner.ShareDialog = null;
+        await _shell.ShareByCodeAsync(ShareCode.RosterKind, $"the roster \"{file.Name}\"" + (file.Builds.Count > 0 ? $" with {file.Builds.Count} build{S(file.Builds.Count)}" : ""),
+            () => Task.FromResult(file.Serialize()));
     }
 
     /// <summary>Writes the roster file to <paramref name="path"/> with the chosen options (tests).</summary>

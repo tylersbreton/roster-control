@@ -681,6 +681,80 @@
       </Border>
     </Panel>
 
+    <!-- ── Share codes: send a roster or backup with a code, or enter one ────────────────── -->
+    <Panel IsVisible="{Binding ShareCode, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource Brush.Overlay}" />
+      <Border Name="ShareCodeDialog" Classes="card" MaxWidth="440" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="22,18,22,20"
+              BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+              DataContext="{Binding ShareCode}" x:DataType="vm:ShareCodeViewModel">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Panel Width="20" Margin="0,0,10,0" VerticalAlignment="Center">
+              <c:LucideIcon Kind="qr-code" Width="19" Height="19" Foreground="{DynamicResource Brush.Gold}" IsVisible="{Binding IsSending}" />
+              <c:LucideIcon Kind="key-round" Width="19" Height="19" Foreground="{DynamicResource Brush.Gold}" IsVisible="{Binding IsReceiving}" />
+            </Panel>
+            <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="heading" FontSize="16" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Classes="ghost icon" Width="30" Height="30" Margin="8,-4,-8,-4" Command="{Binding CloseCommand}" AutomationProperties.Name="Close" IsCancel="True">
+              <c:LucideIcon Kind="x" Width="15" Height="15" />
+            </Button>
+          </Grid>
+
+          <!-- Sending -->
+          <StackPanel Spacing="14" IsVisible="{Binding IsSending}">
+            <TextBlock Classes="secondary" TextWrapping="Wrap">
+              <Run Text="Sharing " /><Run Text="{Binding What}" FontWeight="SemiBold" /><Run Text="." />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsBusy}" HorizontalAlignment="Center" Margin="0,16">
+              <ProgressBar IsIndeterminate="True" Width="120" Height="3" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Gold}" />
+              <TextBlock Text="Making a code…" Classes="secondary" />
+            </StackPanel>
+            <StackPanel Spacing="12" IsVisible="{Binding ShowCode}">
+              <c:QrCode Name="ShareQr" Text="{Binding Link}" Width="188" Height="188" HorizontalAlignment="Center" />
+              <SelectableTextBlock Name="ShareCodeText" Text="{Binding FormattedCode}" FontSize="34" FontWeight="Bold" LetterSpacing="4" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.GoldLight}" Classes="num" />
+              <TextBlock Text="{Binding RemainingText}" Classes="caption num" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding Instructions}" Classes="caption" TextWrapping="Wrap" TextAlignment="Center" />
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                <Button Command="{Binding CopyCodeCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:LucideIcon Kind="copy" Width="13" Height="13" /><TextBlock Text="Copy code" /></StackPanel>
+                </Button>
+                <Button Classes="primary" Content="Done" Command="{Binding CloseCommand}" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Spacing="10" IsVisible="{Binding IsExpired}">
+              <TextBlock Text="{Binding RemainingText}" Classes="secondary" HorizontalAlignment="Center" />
+              <Button Classes="primary" HorizontalAlignment="Center" Content="Make a new code" Command="{Binding MakeCodeCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Receiving -->
+          <StackPanel Spacing="10" IsVisible="{Binding IsReceiving}">
+            <TextBlock Classes="secondary" TextWrapping="Wrap" Text="Type the code shown on the other device (Share → Get a code, or Settings → Send with a code). It works once, for 30 minutes." />
+            <TextBox Name="ShareCodeInput" Text="{Binding Input}" PlaceholderText="K7QM-4XPA" FontSize="22" FontWeight="SemiBold" LetterSpacing="3" MaxLength="16"
+                     HorizontalContentAlignment="Center" c:InputHelpers.EnterCommand="{Binding GetCommand}" IsEnabled="{Binding !IsBusy}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+              <Button Content="Cancel" Command="{Binding CloseCommand}" />
+              <Button Name="GetShareButton" Classes="primary" Command="{Binding GetCommand}" IsEnabled="{Binding CanGet}" IsDefault="True">
+                <Panel>
+                  <TextBlock Text="Get" IsVisible="{Binding !IsBusy}" />
+                  <TextBlock Text="Getting…" IsVisible="{Binding IsBusy}" />
+                </Panel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Either: what went wrong -->
+          <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasError}">
+            <c:LucideIcon Kind="triangle-alert" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,2,8,0" />
+            <StackPanel Grid.Column="1" Spacing="8">
+              <TextBlock Name="ShareCodeError" Text="{Binding Error}" TextWrapping="Wrap" />
+              <Button Classes="small" Content="Try again" Command="{Binding MakeCodeCommand}" IsVisible="{Binding IsSending}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Panel>
+
     <!-- ── Confirmation dialog ───────────────────────────────────────────────────────────── -->
     <Panel IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" />

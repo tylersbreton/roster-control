@@ -71,3 +71,23 @@ public interface IGameDataService
     /// <summary>Item data of another patch (to show what changed since a build was saved). Null if unavailable.</summary>
     Task<IReadOnlyDictionary<string, ItemInfo>?> GetItemsForVersionAsync(string version, CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// Share codes' server (the project's Cloudflare Worker): keeps an encrypted share 30 minutes, until it's claimed once.
+/// Only ids (hashes of codes) and encrypted data pass through here; see <see cref="Rules.ShareCode"/>.
+/// </summary>
+public interface IShareCodeService
+{
+    /// <summary>Uploads a share; returns when it expires. Throws <see cref="ShareCodeException"/> (e.g. the id is taken).</summary>
+    Task<DateTimeOffset> UploadAsync(string id, string data, CancellationToken cancellationToken = default);
+
+    /// <summary>Claims a share, which deletes it. Throws <see cref="ShareCodeException"/> when it's expired, used or unknown.</summary>
+    Task<string> ClaimAsync(string id, CancellationToken cancellationToken = default);
+}
+
+/// <summary>A share code request failed; the message is for the user.</summary>
+public sealed class ShareCodeException(string message, bool idTaken = false, Exception? inner = null) : Exception(message, inner)
+{
+    /// <summary>Another share has this id (a new code fixes it).</summary>
+    public bool IdTaken { get; } = idTaken;
+}

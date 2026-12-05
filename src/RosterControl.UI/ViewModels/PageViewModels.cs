@@ -446,8 +446,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     public string OpenBackupsFolderText => Services.DeviceInfo.FilesLocation is null ? "Open backups folder" : "Show in Files";
 
     public string BackupHelpText => Services.DeviceInfo.FilesLocation is { } location
-        ? $"Export everything (groups, proficiencies, builds, matchups, notes, tags) as a backup file: choose Save to Files, AirDrop, Mail or another app. Import one to replace your current data. A backup is also saved automatically once a day (the last 10 are kept) in Files → {location} → Roster Control → Backups."
-        : "Export everything (groups, proficiencies, builds, matchups, notes, tags) to a JSON file, or import one to replace your current data. An automatic backup is written once a day (the last 10 are kept).";
+        ? $"Export everything (groups, proficiencies, builds, matchups, notes, tags) as a backup file: choose Save to Files, AirDrop, Mail or another app. Import one to replace your current data. A backup is also saved automatically once a day (the last 10 are kept) in Files → {location} → Roster Control → Backups. To move everything to another device, send it with a code."
+        : "Export everything (groups, proficiencies, builds, matchups, notes, tags) to a JSON file, or import one to replace your current data. An automatic backup is written once a day (the last 10 are kept). To move everything to another device, send it with a code.";
 
     [RelayCommand]
     private async Task RefreshGameDataAsync()
@@ -485,6 +485,20 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         if (path is not null) await ImportFromFileAsync(path);
     }
 
+    /// <summary>Sends everything to another device with a share code (works once, for 30 minutes).</summary>
+    [RelayCommand]
+    private Task SendBackupByCodeAsync() => _main.ShareByCodeAsync(Core.Rules.ShareCode.BackupKind, "everything (a full backup)", async () =>
+    {
+        await _main.Saves.FlushAsync();
+        using var stream = new MemoryStream();
+        await _backups.ExportAsync(stream, _main.Game.Version);
+        return System.Text.Encoding.UTF8.GetString(stream.ToArray());
+    });
+
+    /// <summary>A backup (or a roster) someone shared with a code.</summary>
+    [RelayCommand]
+    private Task EnterShareCodeAsync() => _main.EnterShareCodeAsync();
+
     /// <summary>Reads a backup, says what's in it and, if confirmed, replaces everything with it.</summary>
     public async Task ImportFromFileAsync(string path)
     {
@@ -499,9 +513,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
             _main.ShowToast(ex.Message, ToastKind.Error);
             return;
         }
+        await ImportBackupAsync(backup, $"\"{Path.GetFileName(path)}\"");
+    }
+
+    /// <summary>Says what's in a backup (from a file or a share code) and, if confirmed, replaces everything with it.</summary>
+    /// <param name="source">What it is, for the question ("\"backup.json\"", "The backup from the share code").</param>
+    public async Task ImportBackupAsync(RosterBackup backup, string source)
+    {
         var champions = backup.Groups.Sum(g => g.Entries.Count);
         var ok = await _main.ConfirmAsync("Replace all data?",
-            $"\"{Path.GetFileName(path)}\" contains {backup.Groups.Count} groups, {champions} roster placements, {backup.Builds.Count} builds and {backup.Matchups.Count} matchups (exported {backup.ExportedAt:g}).\n\nYour current data will be replaced. A safety backup is saved first.",
+            $"{source} contains {backup.Groups.Count} groups, {champions} roster placements, {backup.Builds.Count} builds and {backup.Matchups.Count} matchups (exported {backup.ExportedAt:g}).\n\nYour current data will be replaced. A safety backup is saved first.",
             "Replace and import");
         if (!ok) return;
         IsBusy = true;

@@ -64,6 +64,12 @@ public interface IShell
 
     Task<bool> CopyTextAsync(string text);
 
+    /// <summary>Shares <paramref name="content"/> (JSON of a <see cref="Core.Rules.ShareCode"/> kind) with a code: opens the code dialog.</summary>
+    Task ShareByCodeAsync(string kind, string what, Func<Task<string>> content);
+
+    /// <summary>Opens the dialog for entering a share code.</summary>
+    Task EnterShareCodeAsync(string? code = null);
+
     /// <summary>Makes another roster (Solo/Duo, Flex…) the one shown and used everywhere.</summary>
     Task SwitchRosterAsync(int rosterId);
 

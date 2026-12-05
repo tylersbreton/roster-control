@@ -15,7 +15,8 @@ OP.GG MCP server ──(nightly GitHub Action, collect/)──► D1 database �
 | `collect/` | The collector: OP.GG MCP client and parser, SQL upserts keyed by the New York date. Per champion and role it calls `lol_get_champion_analysis` (Emerald+ stats) and `lol_get_lane_matchup_guide` (the full list of opponents; ~45 each) |
 | `migrations/` | D1 schema (applied by the workflow) |
 | `collect/downloads.mjs` | Release downloads: each GitHub release file's all-time download count, a snapshot a night (table `release_downloads`) |
-| `src/worker.js` | Read-only API: `GET /v1/days`, `GET /v1/day/YYYY-MM-DD`, `GET /v1/downloads` |
+| `src/worker.js` | The API: `GET /v1/days`, `GET /v1/day/YYYY-MM-DD`, `GET /v1/downloads` (read-only), and share codes (`src/share.js`) |
+| `src/share.js` | Share codes: `POST /v1/share` and `POST /v1/share/claim` (tables `shares`, `share_limits`) |
 | `test/` | `node --test test/cloud.test.mjs` (Node 24): parser, collector, SQL against SQLite, Worker |
 | `../.github/workflows/meta-stats.yml` | Nightly + manual collection, Worker deploy, migrations |
 
@@ -103,4 +104,13 @@ The same nightly run records how often each file of the app's GitHub releases ha
 (`collect/downloads.mjs`). GitHub keeps only all-time totals, so these daily snapshots are the history; it starts the
 first night the step ran. `GET /v1/downloads` serves the totals by day and kind (install, update_full, update_delta,
 other) and the newest counts per release. `node tools/downloads.mjs` (from the repository root) charts them.
+
+## Share codes
+
+The app's *Share with a code* (a roster, or a whole backup for moving to another device) goes through
+`src/share.js`. The app makes an 8-character code, encrypts the data with keys derived from it (AES-CBC with an
+HMAC-SHA256 tag) and uploads it under a SHA-256 hash of the code: `POST /v1/share {id, data}`. The other device sends the
+same hash to `POST /v1/share/claim {id}`, which deletes the row as it returns it, so a code works once. Rows expire
+after 30 minutes (expired ones are deleted on the next request). Uploads (20 an hour) and claims (30 per 10 minutes) are
+limited per IP, counted under a hash of the IP in `share_limits`. The Worker never sees a code or anything it can read.
 

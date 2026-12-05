@@ -159,6 +159,19 @@
                   <TextBlock Text="Import…" FontSize="12" />
                 </StackPanel>
               </Button>
+              <Button Name="SendBackupByCode" Classes="small" Command="{Binding SendBackupByCodeCommand}" IsEnabled="{Binding !IsBusy}"
+                      ToolTip.Tip="Move everything to your other device: a code that works once, for 30 minutes">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="qr-code" Width="13" Height="13" />
+                  <TextBlock Text="Send with a code…" FontSize="12" />
+                </StackPanel>
+              </Button>
+              <Button Classes="small" Command="{Binding EnterShareCodeCommand}" IsEnabled="{Binding !IsBusy}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="key-round" Width="13" Height="13" />
+                  <TextBlock Text="Enter a share code…" FontSize="12" />
+                </StackPanel>
+              </Button>
               <Button Classes="ghost small" Command="{Binding OpenBackupsFolderCommand}" IsVisible="{Binding CanOpenBackupsFolder}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="folder-open" Width="13" Height="13" />

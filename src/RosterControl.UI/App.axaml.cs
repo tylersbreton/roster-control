@@ -54,10 +54,12 @@ public sealed class App : Application
                 {
                     if (e.Kind == ActivationKind.Background) _ = FlushAsync(services);
                 };
-                // A backup or shared roster opened from Files, Mail, AirDrop or another app's share sheet.
+                // A backup or shared roster opened from Files, Mail, AirDrop or another app's share sheet; or a share code's
+                // QR code scanned with the camera (rostercontrol://share/CODE).
                 activatable.Activated += (_, e) =>
                 {
                     if (e is FileActivatedEventArgs files) _ = vm.ReceiveFilesAsync(files.Files);
+                    else if (e is ProtocolActivatedEventArgs link) _ = vm.ReceiveLinkAsync(link.Uri);
                 };
             }
             _ = vm.InitializeAsync();

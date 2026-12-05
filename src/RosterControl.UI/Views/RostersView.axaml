@@ -194,6 +194,12 @@
                     <Button Classes="small" Command="{Binding NewRosterCommand}" CommandParameter="Empty" Content="Empty" />
                     <Button Classes="small" Command="{Binding NewRosterCommand}" CommandParameter="Copy" Content="Copy of this roster" />
                   </WrapPanel>
+                  <Button Classes="ghost small" HorizontalAlignment="Left" Command="{Binding EnterShareCodeCommand}" ToolTip.Tip="Add a roster (or a backup) someone shared with a code">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:LucideIcon Kind="key-round" Width="13" Height="13" />
+                      <TextBlock Text="Enter a share code…" FontSize="12" />
+                    </StackPanel>
+                  </Button>
                   <Button Classes="ghost small" HorizontalAlignment="Left" Command="{Binding ImportRosterCommand}" ToolTip.Tip="Add a roster someone shared with you (.rcroster file)">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <c:LucideIcon Kind="upload" Width="13" Height="13" />
@@ -206,10 +212,10 @@
                     <TextBox Text="{Binding RenameText}" c:InputHelpers.EnterCommand="{Binding RenameRosterCommand}" />
                     <Button Grid.Column="1" Classes="small" Margin="6,0,0,0" Command="{Binding RenameRosterCommand}" Content="Rename" />
                   </Grid>
-                  <Button Classes="ghost small" HorizontalAlignment="Left" Command="{Binding ShareRosterCommand}" ToolTip.Tip="Save this roster as a file to send to friends or your team">
+                  <Button Classes="ghost small" HorizontalAlignment="Left" Command="{Binding ShareRosterCommand}" ToolTip.Tip="Send this roster to friends, your team or your other device, with a code or as a file">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <c:LucideIcon Kind="share-2" Width="13" Height="13" />
-                      <TextBlock Text="Share as a file…" FontSize="12" />
+                      <TextBlock Text="Share…" FontSize="12" />
                     </StackPanel>
                   </Button>
                   <Button Classes="ghost small" HorizontalAlignment="Left" Command="{Binding ExportRostersCsvCommand}" Name="ExportRostersCsv"
@@ -728,10 +734,16 @@
 
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
             <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
-            <Button Classes="primary" Command="{Binding SaveCommand}" IsVisible="{Binding IsExport}" IsDefault="{Binding IsExport}">
+            <Button Name="SaveRosterFile" Command="{Binding SaveCommand}" IsVisible="{Binding IsExport}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:LucideIcon Kind="save" Width="13" Height="13" />
                 <TextBlock Text="Save file…" />
+              </StackPanel>
+            </Button>
+            <Button Name="ShareRosterByCode" Classes="primary" Command="{Binding ShareByCodeCommand}" IsVisible="{Binding IsExport}" IsDefault="{Binding IsExport}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="qr-code" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" />
+                <TextBlock Text="Get a code" Foreground="{DynamicResource Brush.GoldLight}" />
               </StackPanel>
             </Button>
             <Button Classes="primary" Command="{Binding ImportCommand}" IsVisible="{Binding IsImport}" IsDefault="{Binding IsImport}" Content="Add roster" />

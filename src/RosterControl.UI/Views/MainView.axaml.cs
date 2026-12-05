@@ -303,7 +303,12 @@ public partial class MainView : UserControl
         if (e.Handled) return;
         var vm = DataContext as MainWindowViewModel;
         var fullScreen = Host?.IsFullScreen == true;
-        if (e.Key == Key.Escape && Controls.Sheet.DismissTop())
+        if (e.Key == Key.Escape && ActionSheetHost.Model is { } sheet)
+        {
+            sheet.Close();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && Controls.Sheet.DismissTop())
         {
             e.Handled = true;
         }
@@ -315,6 +320,11 @@ public partial class MainView : UserControl
         else if (vm is { IsMoreOpen: true } && e.Key == Key.Escape)
         {
             vm.IsMoreOpen = false;
+            e.Handled = true;
+        }
+        else if (vm?.ShareCode is { } shareCode && e.Key == Key.Escape)
+        {
+            shareCode.Close();
             e.Handled = true;
         }
         else if (vm?.WhatsNew is { } whatsNew && e.Key == Key.Escape)

@@ -375,6 +375,10 @@ public static class IntegrationsServiceCollectionExtensions
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("meta"),
             sp.GetRequiredService<IAppPaths>(),
             sp.GetRequiredService<ILogger<MetaStatsClient>>()));
+        services.AddHttpClient("share", c => c.DefaultRequestHeaders.UserAgent.ParseAdd("RosterControl/1.0"));
+        services.AddSingleton<IShareCodeService>(sp => new ShareCodeClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
+            sp.GetRequiredService<ILogger<ShareCodeClient>>()));
         return services;
     }
 }

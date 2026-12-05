@@ -2802,4 +2802,80 @@ public class AppScreenTests
             Vm.SyncSelectionInNavigation();
         }
     }
+
+    /// <summary>
+    /// Share codes: a roster gets a code (and QR code) that the other device enters to add it, once; the code expires; a
+    /// whole backup goes the same way and asks before replacing everything; a scanned QR code's link opens the code.
+    /// </summary>
+    [AvaloniaTest, Order(60)]
+    public void Share_codes_send_a_roster_or_backup_once()
+    {
+        var window = Window();
+        var server = (FakeShareCodes)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IShareCodeService>();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        UiTestHost.Settle(5);
+        var rosters = Vm.Rosters!;
+
+        // Send: Share… → Get a code.
+        UiTestHost.Run(() => rosters.ShareRosterCommand.ExecuteAsync(null));
+        UiTestHost.Run(() => rosters.ShareDialog!.ShareByCodeCommand.ExecuteAsync(null));
+        UiTestHost.Settle(5);
+        var sending = Vm.ShareCode!;
+        Assert.That(rosters.ShareDialog, Is.Null, "the code dialog takes over");
+        Assert.That((sending.IsSending, sending.ShowCode, sending.HasError), Is.EqualTo((true, true, false)), sending.Error);
+        Assert.That(sending.FormattedCode, Does.Match("^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$"));
+        Assert.That(sending.What, Does.StartWith($"the roster \"{rosters.RosterName}\""));
+        Assert.That(sending.RemainingText, Does.Match(@"^Expires in (29:5[0-9]|30:00)$"));
+        var qr = window.GetVisualDescendants().OfType<QrCode>().Single(q => q.IsEffectivelyVisible);
+        Assert.That((qr.Text, qr.Modules?.GetLength(0) > 21), Is.EqualTo(($"rostercontrol://share/{sending.Code}", true)));
+        var stored = server.Shares.Values.Single().Data;
+        Assert.That(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(stored)), Does.Not.Contain(rosters.RosterName), "encrypted");
+        Assert.That(server.Shares.Keys.Single(), Does.Not.Contain(sending.Code!.ToLowerInvariant()), "only a hash of the code");
+        Capture("55-share-code");
+        var code = sending.Code!;
+        sending.Close();
+        Assert.That(Vm.ShareCode, Is.Null);
+
+        // Receive: typed any which way, it opens the add-roster dialog; a second time the code is used up.
+        UiTestHost.Run(() => Vm.EnterShareCodeAsync());
+        var receiving = Vm.ShareCode!;
+        receiving.Input = "abc";
+        Assert.That(receiving.CanGet, Is.False);
+        receiving.Input = " " + code[..4].ToLowerInvariant() + " " + code[4..] + " ";
+        Assert.That(receiving.CanGet, Is.True);
+        Capture("56-enter-share-code");
+        UiTestHost.Run(() => receiving.GetAsync());
+        UiTestHost.Settle(5);
+        Assert.That(Vm.ShareCode, Is.Null);
+        Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Rosters));
+        Assert.That((rosters.ShareDialog?.IsImport, rosters.ShareDialog?.Title), Is.EqualTo(((bool?)true, $"Add the roster \"{rosters.RosterName}\"")));
+        rosters.ShareDialog!.CancelCommand.Execute(null);
+        UiTestHost.Run(() => Vm.EnterShareCodeAsync(code));
+        UiTestHost.Settle(3);
+        Assert.That(Vm.ShareCode!.Error, Does.Contain("expired or was already used"), "single use");
+        Vm.ShareCode.Close();
+
+        // Expiry: the countdown ends and offers a new code.
+        UiTestHost.Run(() => Vm.ShareByCodeAsync(RosterControl.Core.Rules.ShareCode.RosterKind, "a test", () => Task.FromResult("{}")));
+        var expiring = Vm.ShareCode!;
+        expiring.Now = () => expiring.ExpiresAt.AddSeconds(1);
+        expiring.UpdateRemaining();
+        Assert.That((expiring.IsExpired, expiring.ShowCode, expiring.RemainingText), Is.EqualTo((true, false, "This code has expired.")));
+        expiring.Close();
+
+        // A backup: sent from Settings, received from a scanned QR code's link, and it asks before replacing everything.
+        UiTestHost.Run(() => Vm.Settings!.SendBackupByCodeCommand.ExecuteAsync(null));
+        var backupCode = Vm.ShareCode!.Code!;
+        Assert.That(Vm.ShareCode.What, Is.EqualTo("everything (a full backup)"));
+        Vm.ShareCode.Close();
+        var receive = Vm.ReceiveLinkAsync(new Uri("rostercontrol://share/" + backupCode));
+        for (var i = 0; i < 100 && Vm.Dialog is null; i++) UiTestHost.Settle(1);
+        Assert.That(Vm.Dialog?.Title, Is.EqualTo("Replace all data?"));
+        Assert.That(Vm.Dialog!.Message, Does.StartWith("The backup from the share code contains"));
+        Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Settings));
+        Vm.Dialog.CancelCommand.Execute(null);
+        for (var i = 0; i < 100 && !receive.IsCompleted; i++) UiTestHost.Settle(1);
+        Assert.That(receive.IsCompletedSuccessfully, Is.True);
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+    }
 }

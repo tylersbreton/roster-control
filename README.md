@@ -83,9 +83,9 @@ It never restarts on its own, and your data is untouched by updates.
 |---|---|
 | ![](docs/images/40-light-rosters.png) | ![](docs/images/40-light-champion.png) |
 
-| Adding a shared roster | |
+| Sharing a roster with a code | Adding a shared roster |
 |---|---|
-| ![](docs/images/39-import-roster.png) | |
+| ![](docs/images/55-share-code.png) | ![](docs/images/39-import-roster.png) |
 
 ## League of Legends randomizer
 
@@ -131,10 +131,15 @@ rolls a random champion or team in your browser, filtered by role, class and the
   together from the selection bar; dragging a selected card moves the whole selection.
 - **Pool sorting** — A–Z, newest first or by class; **Hide rostered** shows only champions not yet in a group.
 - **Save as image** — the whole roster board as a PNG to share.
-- **Share a roster as a file** — *Share as a file…* in the roster menu saves a `.rcroster` file: groups and champions,
-  optionally proficiency/priority and the builds of those champions (notes are never included). *Import roster from
-  file…* previews it, then adds it as a new roster or merges it into the current one (groups matched by name or role;
-  imported builds are added next to yours and identical ones skipped, nothing is replaced).
+- **Share a roster** — *Share…* in the roster menu: groups and champions, optionally proficiency/priority and the builds
+  of those champions (notes are never included), as a **share code** or a `.rcroster` file. *Get a code* shows a code
+  like `K7QM-4XPA` and a QR code; on the other computer or phone, *Enter a share code…* (or scan the QR code with an
+  iPhone's camera) adds it. A code works **once, for 30 minutes**, and what it carries is encrypted on your device with
+  the code as the key: the server never sees the code or anything it can read. *Import roster from file…* opens a
+  file. Either way it's previewed, then added as a new roster or merged into the current one (groups matched by name or
+  role; imported builds are added next to yours and identical ones skipped, nothing is replaced).
+- **Move everything to another device** — *Settings → Backup → Send with a code…* sends a full backup the same way;
+  entering the code on the other device asks before replacing its data (a safety backup is saved first).
 - **Card preview** — hover a roster card to see the build that opens first for that group's role (runes, core items,
   spells).
 - **Edge scrolling** — while dragging, the board and columns scroll near and past their edges, faster the further out.
