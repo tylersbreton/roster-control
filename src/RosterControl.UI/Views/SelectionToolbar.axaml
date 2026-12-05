@@ -1,0 +1,132 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:m="using:RosterControl.Core.Model"
+             xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
+             x:Class="RosterControl.UI.Views.SelectionToolbar"
+             x:DataType="vm:RostersViewModel">
+  <!--
+    The roster selection's actions where the navigation was, as iOS's selection toolbars replace the tab bar: the phone
+    tab bar (Mode "bar": a row of icons with labels, the tab bar's size), or the Duo's tab capsule (Mode "right": a
+    column of icons; "bottom": a row of icons with labels, the capsule's size). Taking the navigation's place, it covers
+    none of the page, so a second tap on a card still reaches it.
+  -->
+  <UserControl.Styles>
+    <Style Selector="UniformGrid#Tools">
+      <Setter Property="Rows" Value="1" />
+    </Style>
+    <Style Selector="v|SelectionToolbar.right UniformGrid#Tools">
+      <Setter Property="Rows" Value="0" />
+      <Setter Property="Columns" Value="1" />
+    </Style>
+
+    <Style Selector="Button.tool">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bg" Background="Transparent" Padding="0,7,0,5">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.tool:pressed /template/ Border#bg">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+    </Style>
+    <Style Selector="Button.tool c|LucideIcon">
+      <Setter Property="Width" Value="21" />
+      <Setter Property="Height" Value="21" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="Button.tool TextBlock">
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="StackPanel#Count TextBlock.label">
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Gold}" />
+    </Style>
+    <Style Selector="Button.tool.done">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.GoldLight}" />
+    </Style>
+
+    <!-- In the Duo's capsules: round buttons, as the tabs were -->
+    <Style Selector="v|SelectionToolbar.right Button.tool /template/ Border#bg">
+      <Setter Property="Width" Value="46" />
+      <Setter Property="Height" Value="46" />
+      <Setter Property="CornerRadius" Value="23" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="v|SelectionToolbar.right Button.tool TextBlock, v|SelectionToolbar.right StackPanel#Count TextBlock.label">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|SelectionToolbar.right StackPanel#Count">
+      <Setter Property="Height" Value="46" />
+    </Style>
+    <Style Selector="v|SelectionToolbar.bottom Button.tool /template/ Border#bg">
+      <Setter Property="Width" Value="64" />
+      <Setter Property="Height" Value="50" />
+      <Setter Property="CornerRadius" Value="25" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="v|SelectionToolbar.bottom StackPanel#Count">
+      <Setter Property="Width" Value="64" />
+    </Style>
+  </UserControl.Styles>
+
+  <UniformGrid Name="Tools">
+    <!-- How many are selected, where the first tab was -->
+    <StackPanel Name="Count" Spacing="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+      <TextBlock Text="{Binding SelectionCount}" Classes="num" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.GoldLight}" />
+      <TextBlock Classes="label" Text="selected" />
+    </StackPanel>
+    <Button Name="OpenTool" Classes="tool" AutomationProperties.Name="Open" Command="{Binding OpenSelectionCommand}" IsVisible="{Binding HasSingleSelection}">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="book-open" /><TextBlock Text="Open" /></StackPanel>
+    </Button>
+    <Button Name="MoveTool" Classes="tool" AutomationProperties.Name="Move to">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="move" /><TextBlock Text="Move" /></StackPanel>
+      <Button.Flyout><MenuFlyout Opening="OnMoveMenuOpening" /></Button.Flyout>
+    </Button>
+    <Button Name="CopyTool" Classes="tool" AutomationProperties.Name="Copy to">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="copy" /><TextBlock Text="Copy" /></StackPanel>
+      <Button.Flyout><MenuFlyout Opening="OnCopyMenuOpening" /></Button.Flyout>
+    </Button>
+    <Button Name="RateTool" Classes="tool" AutomationProperties.Name="Rate">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="star" /><TextBlock Text="Rate" /></StackPanel>
+      <Button.Flyout>
+        <MenuFlyout>
+          <MenuItem Header="★★★★★  5" Command="{Binding RateSelectionCommand}" CommandParameter="5" />
+          <MenuItem Header="★★★★  4" Command="{Binding RateSelectionCommand}" CommandParameter="4" />
+          <MenuItem Header="★★★  3" Command="{Binding RateSelectionCommand}" CommandParameter="3" />
+          <MenuItem Header="★★  2" Command="{Binding RateSelectionCommand}" CommandParameter="2" />
+          <MenuItem Header="★  1" Command="{Binding RateSelectionCommand}" CommandParameter="1" />
+          <MenuItem Header="Not rated" Command="{Binding RateSelectionCommand}" CommandParameter="0" />
+        </MenuFlyout>
+      </Button.Flyout>
+    </Button>
+    <Button Name="PriorityTool" Classes="tool" AutomationProperties.Name="Priority">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="crown" /><TextBlock Text="Priority" /></StackPanel>
+      <Button.Flyout>
+        <MenuFlyout>
+          <MenuItem Header="Main" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Main}" />
+          <MenuItem Header="Secondary" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Secondary}" />
+          <MenuItem Header="Pocket" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Pocket}" />
+          <MenuItem Header="Learning" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Learning}" />
+        </MenuFlyout>
+      </Button.Flyout>
+    </Button>
+    <Button Name="RemoveTool" Classes="tool" AutomationProperties.Name="Remove" Command="{Binding RemoveSelectionCommand}">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="trash-2" Foreground="{DynamicResource Brush.Bad}" /><TextBlock Text="Remove" /></StackPanel>
+    </Button>
+    <Button Name="DoneTool" Classes="tool done" AutomationProperties.Name="Done" Command="{Binding ClearSelectionCommand}">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="check" /><TextBlock Text="Done" /></StackPanel>
+    </Button>
+  </UniformGrid>
+</UserControl>

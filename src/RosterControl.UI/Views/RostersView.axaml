@@ -341,9 +341,10 @@
       </Border>
       </StackPanel>
 
-      <!-- Multi-selection actions (Ctrl/Shift-click cards, or taps). On touch it floats over the bottom of the groups, as
-           iOS's selection toolbar does, so the cards don't move between taps (a second tap must hit the same card). -->
-      <Border Name="SelectionBar" Classes="card" Padding="12,8" IsVisible="{Binding HasSelection}" BorderBrush="{DynamicResource Brush.GoldDark}">
+      <!-- Multi-selection actions (Ctrl/Shift-click cards, or taps). On phones and the Duo they take the navigation's
+           place instead (MainView's SelectionToolbar). On other touch screens (iPads) the bar floats over the bottom of
+           the groups, so the cards don't move between taps; a card it would cover scrolls clear of it. -->
+      <Border Name="SelectionBar" Classes="card" Padding="12,8" IsVisible="{Binding ShowSelectionBar}" BorderBrush="{DynamicResource Brush.GoldDark}">
         <WrapPanel ItemSpacing="8" LineSpacing="6">
           <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="2,0,6,0">
             <c:LucideIcon Kind="check-check" Width="15" Height="15" Foreground="{DynamicResource Brush.Gold}" />

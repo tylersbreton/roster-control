@@ -107,7 +107,7 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Where the navigation capsules are, if the shell uses them (see <see cref="CapsulesFor"/>).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasCapsules), nameof(ShowBottomBar))]
+    [NotifyPropertyChangedFor(nameof(HasCapsules), nameof(ShowBottomBar), nameof(ShowSelectionTools))]
     private NavCapsules _capsules;
 
     /// <summary>Navigation, back and search are in floating capsules (not the title bar or a tab bar).</summary>
@@ -116,12 +116,31 @@ public sealed partial class MainWindowViewModel
     /// <summary>The phone tab bar along the bottom (phones of the usual shape).</summary>
     public bool ShowBottomBar => Layout == ShellLayout.Compact && Capsules == NavCapsules.None;
 
+    /// <summary>
+    /// Touch shells with navigation along the bottom or in capsules: selecting roster cards swaps the navigation for the
+    /// selection's actions (iOS's selection toolbar), in the same place and size, so nothing on the page is covered or
+    /// moves (a second tap on a card must land on the same card to unselect it).
+    /// </summary>
+    public bool SelectionInNavigation => Services.DeviceInfo.IsTouch && (ShowBottomBar || HasCapsules);
+
+    /// <summary>The navigation shows the roster selection's actions now (see <see cref="SelectionInNavigation"/>).</summary>
+    public bool ShowSelectionTools => SelectionInNavigation && CurrentPage is RostersViewModel { HasSelection: true };
+
+    partial void OnCapsulesChanged(NavCapsules value) => SyncSelectionInNavigation();
+
+    /// <summary>Tells the roster page whether to show its own selection bar, and updates the navigation.</summary>
+    internal void SyncSelectionInNavigation()
+    {
+        if (Rosters is { } rosters) rosters.SelectionInNavigation = SelectionInNavigation;
+        OnPropertyChanged(nameof(ShowSelectionTools));
+    }
+
     /// <summary>Keyboard shortcut hints (Ctrl K): only with a mouse and room for them.</summary>
     public bool ShowShortcutHints => IsExpanded && Services.DeviceInfo.IsMouse;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCompact), nameof(IsExpanded), nameof(IsTabs), nameof(ShowSidebar), nameof(ShowSidebarLabels),
-        nameof(SidebarWidth), nameof(ShowShortcutHints), nameof(ShowTitleDetails), nameof(ShowSidebarButton), nameof(ShowBottomBar))]
+        nameof(SidebarWidth), nameof(ShowShortcutHints), nameof(ShowTitleDetails), nameof(ShowSidebarButton), nameof(ShowBottomBar), nameof(ShowSelectionTools))]
     private ShellLayout _layout = ShellLayout.Expanded;
 
     /// <summary>The phone "More" sheet (pages that aren't on the bottom tab bar).</summary>
@@ -141,7 +160,10 @@ public sealed partial class MainWindowViewModel
     partial void OnLayoutChanged(ShellLayout value)
     {
         if (value is not (ShellLayout.Compact or ShellLayout.Tabs or ShellLayout.Floating)) IsMoreOpen = false;
+        SyncSelectionInNavigation();
     }
+
+    partial void OnCurrentPageChanged(object? value) => OnPropertyChanged(nameof(ShowSelectionTools));
 
     /// <summary>The top tab bar's last tab: the More page that's open, else "More".</summary>
     public string MoreTabText => CurrentSection switch
