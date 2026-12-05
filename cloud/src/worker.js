@@ -4,6 +4,8 @@
 //   GET /v1/days?tier=emerald_plus         the days available, newest first, with when each was last updated
 //   GET /v1/day/2026-11-30?tier=emerald_plus  every champion's stats, and its record against every opponent, that day
 //                                            (matchups are rows of matchupColumns, ~13,000 a day, to keep it small)
+//   GET /v1/downloads                      the app's GitHub release downloads, one snapshot a day: all-time totals by
+//                                            kind (install, update_full, update_delta, other) and the newest per release
 //
 // Responses are cached at Cloudflare's edge so repeated requests don't reach the database.
 
@@ -51,6 +53,33 @@ export async function day(db, tier, date) {
   };
 }
 
+const KINDS = ["install", "update_full", "update_delta", "other"];
+
+export async function downloads(db) {
+  const [byDay, newest] = await Promise.all([
+    db.prepare(`SELECT day, kind, SUM(downloads) AS downloads, MAX(updated_at) AS updatedAt
+                FROM release_downloads GROUP BY day, kind ORDER BY day`).all(),
+    db.prepare(`SELECT tag, kind, SUM(downloads) AS downloads FROM release_downloads
+                WHERE day = (SELECT MAX(day) FROM release_downloads) GROUP BY tag, kind ORDER BY tag, kind`).all(),
+  ]);
+  const days = new Map();
+  for (const r of byDay.results) {
+    const d = days.get(r.day) ?? { day: r.day, updatedAt: "", total: 0, ...Object.fromEntries(KINDS.map(k => [k, 0])) };
+    d[r.kind] = r.downloads;
+    d.total += r.downloads;
+    if (r.updatedAt > d.updatedAt) d.updatedAt = r.updatedAt;
+    days.set(r.day, d);
+  }
+  const releases = new Map();
+  for (const r of newest.results) {
+    const t = releases.get(r.tag) ?? { tag: r.tag, total: 0, ...Object.fromEntries(KINDS.map(k => [k, 0])) };
+    t[r.kind] = r.downloads;
+    t.total += r.downloads;
+    releases.set(r.tag, t);
+  }
+  return { kinds: KINDS, days: [...days.values()], releases: [...releases.values()] };
+}
+
 export async function handle(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET" } });
   if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Only GET is supported." }, 405);
@@ -58,7 +87,8 @@ export async function handle(request, env) {
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads"] }, 200, 3600);
+  if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   const m = /^\/v1\/day\/(\d{4}-\d{2}-\d{2})$/.exec(url.pathname);
   if (m) {
