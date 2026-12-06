@@ -1,0 +1,21 @@
+Roster Control est une application gratuite pour les joueurs de League of Legends qui veulent maîtriser un pool de champions au lieu d'improviser à la sélection.
+
+CONSTRUISEZ VOTRE ROSTER
+• Rangez vos champions en groupes, un par rôle ou selon vos envies, et marquez chacun comme Principal, Secondaire, Situationnel ou En apprentissage, avec une note de 1 à 5 étoiles.
+• Enregistrez des builds pour chaque champion : pages de runes, sets d'objets, sorts d'invocateur et ordre des compétences. Roster Control vous prévient quand un nouveau patch modifie l'un d'eux.
+• Gardez des notes et des tags sur les affrontements, et consultez les compétences, objets et runes de n'importe quel champion.
+
+CHOISISSEZ MIEUX
+• Draft : saisissez les bans et les picks au fil de la sélection et voyez vos meilleurs champions pour votre rôle, à l'aveugle ou face à votre adversaire de lane.
+• Contres : ajoutez l'équipe adverse et obtenez vos meilleures réponses, d'après vos notes et les stats quotidiennes des parties classées.
+• Méta : taux de victoire et affrontements quotidiens d'OP.GG en classée Émeraude+, sur un graphique des 30 derniers jours.
+• Choix aléatoire : vous hésitez ? Tirez un champion au hasard, ou une équipe entière avec un champion par rôle.
+
+À VOUS, SUR TOUS VOS APPAREILS
+• Sur iPhone, iPad et Windows. Transférez un roster ou une sauvegarde complète d'un appareil à l'autre avec un code de 8 caractères, un QR code ou un fichier.
+• Tout est enregistré sur votre appareil. Pas de compte, pas de publicité, pas de pistage.
+• En français, anglais, espagnol, portugais, coréen, chinois et japonais.
+
+Roster Control n'utilise que des données publiques du jeu. Il ne lit ni ne modifie jamais le jeu ou son client, et ne demande aucune connexion Riot.
+
+Roster Control n'est pas approuvé par Riot Games et ne reflète pas les points de vue ou opinions de Riot Games ou de toute personne officiellement impliquée dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc.

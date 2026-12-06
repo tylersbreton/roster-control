@@ -203,14 +203,19 @@ public sealed class DayChart : Control
         if (double.IsFinite(Reference) && Reference >= min && Reference <= max)
             context.DrawLine(new Pen(Brush("Brush.BorderStrong", "#5B5A56"), 1, new DashStyle([4, 4], 0)), new Point(Left, Y(Reference)), new Point(Left + PlotWidth, Y(Reference)));
 
-        // Day axis: a label for up to about seven days, always the first and last.
+        // Day axis: a label for up to about seven days, always the first and last, as many as fit side by side (dates are
+        // wider in some languages: "11月27日").
         var (first, span) = Range(all);
         context.DrawLine(new Pen(Brush("Brush.Border", "#3C3C41"), 1), new Point(Left, Top + PlotHeight), new Point(Left + PlotWidth, Top + PlotHeight));
-        var every = Math.Max(1, (int)Math.Ceiling(span / 6.0));
+        var widest = Enumerable.Range(0, span + 1).Max(n => Text(L.MonthDay(first.AddDays(n)), 10.5, muted).Width) + 10;
+        var perDay = span > 0 ? PlotWidth / span : PlotWidth;
+        var every = Math.Max(1, Math.Max((int)Math.Ceiling(span / 6.0), (int)Math.Ceiling(widest / perDay)));
         for (var n = 0; n <= span; n++)
         {
             if (n % every != 0 && n != span) continue;
-            if (n != span && span - n < every / 2.0) continue;
+            if (n != span && (span - n) * perDay < widest) continue;
+            // The first label is moved right to stay clear of the value axis: the next one keeps clear of it.
+            if (n != 0 && n * perDay < widest * 1.5) continue;
             var day = first.AddDays(n);
             var label = Text(L.MonthDay(day), 10.5, muted);
             var x = X(day, first, span);

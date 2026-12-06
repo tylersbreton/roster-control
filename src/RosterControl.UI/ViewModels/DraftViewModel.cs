@@ -512,9 +512,9 @@ public sealed class DraftOptionViewModel
 
         WinRateText = option.ExpectedWinRate is { } e ? MetaFormat.Percent(e) : "—";
         WinRateLabel = option.ExpectedWinRate is null ? L.T("no OP.GG numbers")
-            : blind ? "expected"
+            : blind ? L.T("expected")
             : option.HeadToHead ? L.F("vs {0}", lane?.Name)
-            : "overall";
+            : L.T("overall");
         WinRateTip = option.ExpectedWinRate is null
             ? L.T("OP.GG has no numbers for this champion in this role; only your notes rank it.")
             : blind

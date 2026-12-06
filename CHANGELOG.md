@@ -2,6 +2,11 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.14.1
+
+- **Phones and tablets** — text that ran off the right edge of the screen now wraps (the Draft's damage warning, the Meta tab's games and change, the OP.GG note in Counter Picks and the sponsor line in Settings), and a roster card's priority is shortened instead of running under its win rate. Removing a ban or an enemy no longer hides the champion behind a large × button, the Meta chart's dates no longer overlap in Chinese, Japanese and Korean, and opening a champion on its Meta tab scrolls the tabs to it.
+- **Languages** — a new roster's role groups (Top, Jungle and so on) are named in the app's language, and the Draft's *expected* and *overall* labels are translated.
+
 ## 1.14.0
 
 - **Languages** — Roster Control now speaks English (US and UK), Spanish (Spain and Latin America), Brazilian Portuguese, French, Korean, Simplified and Traditional Chinese, and Japanese. It starts in your device's language (English if it isn't one of these); change it in *Settings → Display → Language*. Champion, item, rune and ability names and descriptions come in the same language from Riot's own translations, and searching by English names and nicknames still works.

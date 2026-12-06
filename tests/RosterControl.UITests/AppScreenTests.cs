@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using RosterControl.Core.GameData;
+using RosterControl.Core.Localization;
 using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
 using RosterControl.Data;
@@ -2994,5 +2995,223 @@ public class AppScreenTests
         Assert.That(Vm.Game.Champion("Ahri")!.Name, Is.EqualTo("Ahri"));
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
         Assert.That(Vm.PageTitle, Is.EqualTo("Rosters"));
+    }
+
+    // ── App Store screenshots ───────────────────────────────────────────────────────────────────────
+
+    /// <summary>App language → App Store Connect's locale (the folder under store/ios and artifacts/app-store).</summary>
+    private static readonly (string Code, string Store)[] StoreLanguages =
+    [
+        ("en-US", "en-US"), ("en-GB", "en-GB"), ("es-ES", "es-ES"), ("es-MX", "es-MX"), ("pt-BR", "pt-BR"),
+        ("fr-FR", "fr-FR"), ("ko-KR", "ko"), ("zh-CN", "zh-Hans"), ("zh-TW", "zh-Hant"), ("ja-JP", "ja"),
+    ];
+
+    /// <summary>
+    /// The sizes App Store Connect asks for: the 6.9" iPhone (440×956 pt at 3×: 1320×2868) and the 13" iPad in landscape
+    /// (1376×1032 pt at 2×: 2752×2064), each with its status bar and home indicator kept clear like on the device.
+    /// </summary>
+    private static readonly (string Name, int Width, int Height, int Scale, bool Phone, Thickness Safe)[] StoreDevices =
+    [
+        ("iphone", 440, 956, 3, true, new Thickness(0, 62, 0, 34)),
+        ("ipad", 1376, 1032, 2, false, new Thickness(0, 24, 0, 20)),
+    ];
+
+    /// <summary>
+    /// The App Store's screenshots, in every language, at the sizes App Store Connect asks for: written to
+    /// artifacts/app-store/&lt;locale&gt;/ and uploaded by tools/AppStoreListing.cs. Slow (every language reloads the game
+    /// data), so it only runs when asked: ROSTER_APP_STORE_SHOTS=1 (or a list of codes, e.g. ko-KR,ja-JP).
+    /// </summary>
+    [AvaloniaTest, Order(63)]
+    public void App_Store_screenshots()
+    {
+        var wanted = Environment.GetEnvironmentVariable("ROSTER_APP_STORE_SHOTS");
+        if (string.IsNullOrEmpty(wanted)) Assert.Ignore("Set ROSTER_APP_STORE_SHOTS=1 to write the App Store screenshots.");
+        var languages = wanted is "1" or "all" ? StoreLanguages : StoreLanguages.Where(l => wanted.Split(',').Contains(l.Code)).ToArray();
+        Window();
+        _window?.Close();
+        _window = null;
+        var root = Path.Combine(UiTestHost.ScreenshotDirectory, "..", "app-store");
+
+        // A fresh install names its roster and role groups in its language: the shots show them that way.
+        var roster = UiTestHost.Run(() => Repo.GetActiveRosterIdAsync());
+        var rosterName = UiTestHost.Run(() => Repo.GetRostersAsync()).Single(r => r.Id == roster).Name;
+        var groups = UiTestHost.Run(() => Repo.GetGroupsAsync()).Where(g => g.Role is not null).ToList();
+        void NameDefaults(bool english)
+        {
+            UiTestHost.Run(() => Repo.RenameRosterAsync(roster, english ? rosterName : L.T("My roster")));
+            foreach (var g in groups)
+                UiTestHost.Run(() => Repo.UpdateGroupAsync(g.Id, english ? g.Name : L.T(g.Role!.Value.ToString()), g.Role, g.Color));
+            UiTestHost.Run(() => Vm.Rosters!.ReloadAsync());
+        }
+
+        var shots = new (string Name, Action Open)[]
+        {
+            ("1-rosters", () =>
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+                Vm.Rosters!.ShowPool = false;
+                Vm.Review.HideCommand.Execute(null); // the test data's patch-review notice isn't what a new user sees
+            }),
+            ("2-champion", () => Vm.OpenChampion("Ahri", ChampionTab.Builds)),
+            ("3-draft", () =>
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
+                var draft = Vm.Draft!;
+                WaitFor(() => draft.HasMeta);
+                draft.NewDraftCommand.Execute(null);
+                draft.IsBlue = true;
+                draft.SeatNumber = 4;
+                draft.SelectedGroup = draft.Groups.First(g => g.Role == Position.Middle);
+                void Add(string id) => draft.AddChampionCommand.Execute(draft.Picker.Find(id)!);
+                Add("Zed");
+                draft.SkipBansCommand.Execute(null);
+                Add("Jinx");
+                Add("LeeSin");
+                draft.RedPicks[0].SetRoleCommand.Execute(Position.Jungle);
+                Add("Jhin");
+                draft.RedPicks[1].SetRoleCommand.Execute(Position.Bottom);
+                Add("Garen");
+                Add("Draven");
+                Add("Katarina");
+                Add("Thresh");
+                draft.RedPicks[3].SetRoleCommand.Execute(Position.Support);
+                Assert.That(draft.IsYourTurn, Is.True);
+            }),
+            ("4-counters", () =>
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Counters));
+                var counters = Vm.Counters!;
+                counters.ClearEnemiesCommand.Execute(null);
+                counters.AddEnemyCommand.Execute(counters.Picker.Find("Katarina")!);
+            }),
+            ("5-meta", () =>
+            {
+                Vm.OpenChampion("Ahri", ChampionTab.Meta);
+                var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+                WaitFor(() => !page.Meta.IsLoading && page.Meta.ShowContent);
+                if (page.Meta.Roles.Count > 0 && !page.Meta.Roles[0].IsSelected) page.Meta.SelectRoleCommand.Execute(page.Meta.Roles[0]);
+                var zed = page.Meta.StrongAgainst.Concat(page.Meta.WeakAgainst).FirstOrDefault(r => r.ChampionId == "Zed");
+                if (zed is { IsSelected: false }) page.Meta.SelectOpponentCommand.Execute(zed);
+            }),
+            ("6-random", () =>
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Random));
+                var pick = Vm.RandomPick!;
+                pick.SpeedScale = 0.05;
+                pick.UseSingleCommand.Execute(null);
+                pick.UseAllChampionsCommand.Execute(null);
+                pick.Random = new Random(3);
+                UiTestHost.Run(() => pick.RollCommand.ExecuteAsync(null));
+            }),
+        };
+
+        try
+        {
+            foreach (var (code, store) in languages)
+            {
+                UiTestHost.Run(() => Vm.ChangeLanguageAsync(code), timeoutSeconds: 300);
+                UiTestHost.Settle(10);
+                Assert.That(Localizer.Instance.Language.Code, Is.EqualTo(code));
+                NameDefaults(english: false);
+                var dir = Path.Combine(root, store);
+                Directory.CreateDirectory(dir);
+                foreach (var device in StoreDevices)
+                {
+                    DeviceInfo.IsTouch = true;
+                    DeviceInfo.IsPhone = device.Phone;
+                    var view = new MainView { DataContext = Vm };
+                    var screen = new Panel { Width = device.Width, Height = device.Height };
+                    screen.Children.Add(view);
+                    screen.Children.Add(StatusBar(device.Phone, device.Safe.Top));
+                    // Laid out at the device's size in points, drawn at its pixel scale (the headless window is 1×).
+                    var scaled = new LayoutTransformControl { LayoutTransform = new ScaleTransform(device.Scale, device.Scale), Child = screen };
+                    var window = new Window { Content = scaled, Width = device.Width * device.Scale, Height = device.Height * device.Scale };
+                    window.Show();
+                    view.SafeAreaOverride = device.Safe;
+                    try
+                    {
+                        UiTestHost.Settle(5);
+                        foreach (var (name, open) in shots)
+                        {
+                            open();
+                            UiTestHost.Settle(6);
+                            WaitForImages(20);
+                            Vm.Toasts.Clear();
+                            UiTestHost.Settle(2);
+                            SaveOpaque(window, Path.Combine(dir, $"{device.Name}-{name}.png"));
+                            while (Sheet.DismissTop()) { }
+                        }
+                    }
+                    finally
+                    {
+                        window.Close();
+                        DeviceInfo.IsTouch = false;
+                        DeviceInfo.IsPhone = false;
+                    }
+                }
+                TestContext.Out.WriteLine($"{store}: {Path.GetFullPath(dir)}");
+            }
+        }
+        finally
+        {
+            UiTestHost.Run(() => Vm.ChangeLanguageAsync(""), timeoutSeconds: 300);
+            UiTestHost.Settle(10);
+            NameDefaults(english: true);
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        }
+    }
+
+    /// <summary>The status bar a device draws over the app's top edge: the time and a full battery.</summary>
+    private static Control StatusBar(bool phone, double height)
+    {
+        var white = Brushes.White;
+        var time = new TextBlock
+        {
+            Text = "9:41", Foreground = white, FontWeight = FontWeight.SemiBold, FontSize = phone ? 17 : 13,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            Margin = new Thickness(phone ? 52 : 20, phone ? 6 : 0, 0, 0),
+        };
+        var battery = new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 1,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            Margin = new Thickness(0, phone ? 6 : 0, phone ? 34 : 20, 0),
+            Children =
+            {
+                new Border
+                {
+                    Width = phone ? 27 : 24, Height = phone ? 13 : 11.5, CornerRadius = new CornerRadius(phone ? 4 : 3.5),
+                    BorderBrush = new SolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF)), BorderThickness = new Thickness(1), Padding = new Thickness(1.5),
+                    Child = new Border { Background = white, CornerRadius = new CornerRadius(phone ? 2.5 : 2) },
+                },
+                new Border
+                {
+                    Width = 1.5, Height = 4.5, Background = new SolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF)),
+                    CornerRadius = new CornerRadius(0, 1, 1, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                },
+            },
+        };
+        return new Grid
+        {
+            Height = height, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, IsHitTestVisible = false,
+            Children = { time, battery },
+        };
+    }
+
+    /// <summary>The window's rendered frame, saved without an alpha channel (App Store Connect turns down screenshots with one).</summary>
+    private static void SaveOpaque(Window window, string path)
+    {
+        using var png = new MemoryStream();
+        window.CaptureRenderedFrame()!.Save(png);
+        png.Position = 0;
+        using var source = SkiaSharp.SKBitmap.Decode(png);
+        using var opaque = new SkiaSharp.SKBitmap(new SkiaSharp.SKImageInfo(source.Width, source.Height, SkiaSharp.SKColorType.Rgb888x, SkiaSharp.SKAlphaType.Opaque));
+        using (var canvas = new SkiaSharp.SKCanvas(opaque))
+        {
+            canvas.Clear(SkiaSharp.SKColors.Black);
+            canvas.DrawBitmap(source, 0, 0);
+        }
+        using var data = opaque.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        File.WriteAllBytes(path, data.ToArray());
     }
 }

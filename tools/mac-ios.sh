@@ -9,6 +9,7 @@
 #   tools/mac-ios.sh signing                   create or refresh certificates and profiles (tools/AppleSigning.cs)
 #   tools/mac-ios.sh device [Debug|Release]    build, install and launch on the iPhone or iPad paired with the Mac
 #   tools/mac-ios.sh testflight                build the App Store .ipa and upload it to TestFlight
+#   tools/mac-ios.sh listing [--dry-run]       fill in the App Store listing and screenshots (tools/AppStoreListing.cs)
 #
 # Needs an ssh host "mac-studio" (key login) with Xcode and the .NET SDK + ios workload in ~/.dotnet that match
 # (Xcode 27.2 ↔ SDK 10.0.404, ios workload 27.2.10000). MAC_HOST and MAC_DIR override the defaults.
@@ -111,6 +112,16 @@ testflight() {
     remote "bash tools/ios-testflight.sh"
 }
 
+# The App Store text in every language (store/ios) and the screenshots the UI test App_Store_screenshots writes to
+# artifacts/app-store, which isn't in git: copied to the Mac with the working tree.
+listing() {
+    [ -d "$ROOT/artifacts/app-store" ] || { echo "No screenshots: run the UI test App_Store_screenshots (ROSTER_APP_STORE_SHOTS=1) first."; exit 1; }
+    sync
+    ssh -o BatchMode=yes "$HOST" "rm -rf \"$DIR/artifacts/app-store\" && mkdir -p \"$DIR/artifacts\""
+    (cd "$ROOT" && tar -cf - artifacts/app-store) | ssh -o BatchMode=yes "$HOST" "tar -xf - -C \"$DIR\""
+    remote "dotnet run tools/AppStoreListing.cs $*"
+}
+
 case "${1:-}" in
     sync) sync ;;
     build) build ;;
@@ -120,5 +131,6 @@ case "${1:-}" in
     signing) signing ;;
     device) device "${2:-Debug}" ;;
     testflight) testflight ;;
-    *) sed -n '2,18p' "$0"; exit 1 ;;
+    listing) shift; listing "$@" ;;
+    *) sed -n '2,19p' "$0"; exit 1 ;;
 esac

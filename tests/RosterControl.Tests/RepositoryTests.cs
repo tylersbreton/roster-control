@@ -45,6 +45,20 @@ public class RepositoryTests
     }
 
     [Test]
+    public async Task New_role_groups_are_named_in_the_apps_language()
+    {
+        var before = RosterControl.Core.Localization.L.Translator;
+        RosterControl.Core.Localization.L.Translator = s => s switch { "Top" => "탑", "Middle" => "미드", _ => s };
+        try
+        {
+            var roster = await _repo.AddRosterAsync("Clash", RosterTemplate.Roles);
+            var groups = await _repo.GetGroupsAsync(roster.Id);
+            Assert.That(groups.Select(g => g.Name).Take(3), Is.EqualTo(new[] { "탑", "Jungle", "미드" }));
+        }
+        finally { RosterControl.Core.Localization.L.Translator = before; }
+    }
+
+    [Test]
     public async Task Default_groups_are_not_recreated_after_the_user_deletes_them()
     {
         foreach (var g in await _repo.GetGroupsAsync()) await _repo.DeleteGroupAsync(g.Id);

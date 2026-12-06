@@ -131,7 +131,7 @@ public sealed class RosterRepository
     {
         var order = 0;
         foreach (var (name, role, color) in DefaultGroups)
-            db.Groups.Add(new RosterGroup { RosterId = rosterId, Name = name, Role = role, Color = color, SortOrder = order++ });
+            db.Groups.Add(new RosterGroup { RosterId = rosterId, Name = L.T(name), Role = role, Color = color, SortOrder = order++ });
     }
 
     // ── Rosters ─────────────────────────────────────────────────────────────────────────────────────

@@ -67,6 +67,20 @@
       <Setter Property="Grid.ColumnSpan" Value="4" />
       <Setter Property="Margin" Value="0,8,0,0" />
     </Style>
+    <Style Selector="Button.enemyclear">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Margin" Value="0,-6,-6,0" />
+    </Style>
+    <!-- Only the (transparent) tap area grows on touch; the circle stays at the corner -->
+    <Style Selector=".touch Button.enemyclear > Border">
+      <Setter Property="Margin" Value="0,14,14,0" />
+    </Style>
+    <Style Selector=".touch Button.enemyclear">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Margin" Value="0,-14,-14,0" />
+    </Style>
   </UserControl.Styles>
   <UserControl.DataTemplates>
     <DataTemplate DataType="vm:CounterResultViewModel">
@@ -208,9 +222,12 @@
                       <c:LucideIcon Kind="plus" Width="18" Height="18" Foreground="{DynamicResource Brush.TextMuted}" />
                     </Border>
                     <c:AssetImage Source="{Binding IconUrl}" CornerRadius="8" Zoom="1.08" Ring="{DynamicResource Brush.Bad}" RingThickness="1.5" IsVisible="{Binding HasChampion}" />
-                    <Button Classes="icon" Width="20" Height="20" CornerRadius="10" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0"
-                            IsVisible="{Binding HasChampion}" Command="{Binding ClearCommand}" c:Tr.Tip="Remove" Background="{DynamicResource Brush.SurfaceElevated}">
-                      <c:LucideIcon Kind="x" Width="11" Height="11" />
+                    <!-- A small round ×; on touch its tap area grows past the corner (transparent), so the champion stays visible -->
+                    <Button Classes="plain enemyclear" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            IsVisible="{Binding HasChampion}" Command="{Binding ClearCommand}" c:Tr.Tip="Remove">
+                      <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource Brush.SurfaceElevated}" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <c:LucideIcon Kind="x" Width="11" Height="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
                     </Button>
                   </Panel>
                   <TextBlock Text="{Binding Name}" FontSize="11" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Classes="secondary" />
@@ -245,10 +262,10 @@
         <ScrollViewer IsVisible="{Binding HasEnemies}">
           <StackPanel Spacing="8">
             <TextBlock Text="{Binding ResultSummary}" Classes="caption" Margin="2,0,0,2" />
-            <StackPanel Orientation="Horizontal" Spacing="6" Margin="2,0,0,2" IsVisible="{Binding HasMeta}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="2,0,0,2" IsVisible="{Binding HasMeta}">
               <c:LucideIcon Kind="chart-line" Width="12" Height="12" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding MetaText}" Classes="caption" TextWrapping="Wrap" Name="CounterMetaText" />
-            </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding MetaText}" Classes="caption" TextWrapping="Wrap" Name="CounterMetaText" />
+            </Grid>
             <StackPanel Spacing="6" IsVisible="{Binding HasStrong}">
               <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,4,0,2">
                 <c:LucideIcon Kind="thumbs-up" Width="14" Height="14" Foreground="{DynamicResource Brush.Good}" />

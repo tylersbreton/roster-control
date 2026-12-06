@@ -1,0 +1,21 @@
+Roster Control es una app gratuita para jugadores de League of Legends que quieren dominar un pool de campeones en lugar de improvisar en la selección.
+
+ARMA TU ROSTER
+• Ordena tus campeones en grupos, uno por rol o los que tú quieras, y marca cada uno como Principal, Secundario, Situacional o En aprendizaje, con una calificación de 1 a 5 estrellas.
+• Guarda builds para cada campeón: páginas de runas, sets de objetos, hechizos de invocador y orden de habilidades. Roster Control te avisa cuando un parche nuevo cambia algo de ellas.
+• Guarda notas y etiquetas de enfrentamientos, y consulta las habilidades, objetos y runas de cualquier campeón.
+
+ELIGE MEJOR
+• Draft: anota los bans y picks a medida que ocurren y ve tus mejores campeones para tu rol, a ciegas o contra tu rival de línea.
+• Counters: agrega al equipo enemigo y recibe tus mejores respuestas, a partir de tus notas y de estadísticas diarias de clasificatorias.
+• Meta: tasas de victoria y enfrentamientos diarios de OP.GG en clasificatorias Esmeralda+, en una gráfica de los últimos 30 días.
+• Selección aleatoria: ¿no te decides? Saca un campeón al azar, o un equipo completo con un campeón por rol.
+
+TUYO, EN CADA DISPOSITIVO
+• Funciona en iPhone, iPad y Windows. Pasa un roster o una copia de seguridad completa entre dispositivos con un código de 8 caracteres, un código QR o un archivo.
+• Todo se guarda en tu dispositivo. Sin cuenta, sin anuncios, sin rastreo.
+• En español, inglés, portugués, francés, coreano, chino y japonés.
+
+Roster Control solo usa datos públicos del juego. Nunca lee ni modifica el juego ni su cliente, y no necesita iniciar sesión con Riot.
+
+Roster Control no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de nadie oficialmente involucrado en la producción o gestión de las propiedades de Riot Games. Riot Games y todas sus propiedades asociadas son marcas comerciales o marcas registradas de Riot Games, Inc.

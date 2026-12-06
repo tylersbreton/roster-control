@@ -2,6 +2,11 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
+## 1.14.1
+
+- **Teléfonos y tabletas** — el texto que se salía por el borde derecho de la pantalla ahora pasa a la línea siguiente (el aviso de daño del Draft, las partidas y el cambio de la pestaña Meta, la nota de OP.GG en Counters y la línea de patrocinio en Configuración), y la prioridad de una tarjeta del roster se acorta en lugar de quedar debajo de su tasa de victoria. Quitar un ban o un enemigo ya no tapa al campeón con un botón × grande, las fechas de la gráfica Meta ya no se superponen en chino, japonés y coreano, y al abrir un campeón en su pestaña Meta las pestañas se desplazan hasta ella.
+- **Idiomas** — los grupos por rol de un roster nuevo (Top, Jungla, etc.) se nombran en el idioma de la app, y las etiquetas *esperado* y *general* del Draft ahora están traducidas.
+
 ## 1.14.0
 
 - **Idiomas** — Roster Control ahora habla inglés (EE. UU. y Reino Unido), español (España y Latinoamérica), portugués de Brasil, francés, coreano, chino simplificado y tradicional, y japonés. Empieza en el idioma de tu dispositivo (en inglés si no es uno de estos); cámbialo en *Configuración → Pantalla → Idioma*. Los nombres y descripciones de campeones, objetos, runas y habilidades llegan en el mismo idioma con las traducciones oficiales de Riot, y buscar por nombres y apodos en inglés sigue funcionando.

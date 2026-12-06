@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隱私政策 | Roster Control</title>
+<meta name="description" content="Roster Control 把你的資料儲存在你的裝置上：沒有賬號、沒有廣告、沒有資料分析、沒有跟蹤。這裡說明應用會下載什麼，以及“傳送意見回饋”和分享代碼會傳送什麼。">
+<link rel="canonical" href="https://tylersbreton.github.io/roster-control/zh-tw/privacy/">
+<!--hreflang-->
+<link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
+<link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/privacy/">
+<link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/privacy/">
+<link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/privacy/">
+<link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/privacy/">
+<link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/privacy/">
+<link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/privacy/">
+<link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/privacy/">
+<link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/privacy/">
+<!--/hreflang-->
+<meta name="theme-color" content="#0a1018">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Roster Control">
+<meta property="og:title" content="Roster Control 隱私政策">
+<meta property="og:description" content="沒有賬號、沒有廣告、沒有資料分析、沒有跟蹤：你的陣容只儲存在你的裝置上。">
+<meta property="og:url" content="https://tylersbreton.github.io/roster-control/zh-tw/privacy/">
+<style>
+  :root {
+    --bg: #0a1018;
+    --bg-2: #0e1622;
+    --surface: #111b28;
+    --border: #22303f;
+    --text: #e8e2d4;
+    --text-2: #a9b1bd;
+    --muted: #7c8794;
+    --gold: #c8aa6e;
+    --gold-light: #f0e6d2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--gold); }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10, 16, 24, 0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 20px; height: 58px; max-width: 1120px; }
+  .brand { font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); text-decoration: none; font-size: 14px; }
+  nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
+  nav a { color: var(--text-2); text-decoration: none; font-size: 14px; }
+  nav a:hover { color: var(--gold-light); }
+
+  .langs { position: relative; }
+  :lang(ja) .brand, :lang(ko) .brand, :lang(zh) .brand { letter-spacing: 0.04em; }
+  h1, h2 { word-break: auto-phrase; }
+  :lang(ko) h1, :lang(ko) h2, :lang(ko) .lead { word-break: keep-all; }
+  .langs summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-2); font-size: 14px; padding: 6px 4px; }
+  .langs summary::-webkit-details-marker { display: none; }
+  .langs summary:hover, .langs[open] summary { color: var(--gold-light); }
+  .langs summary svg { width: 16px; height: 16px; flex: none; }
+  .langs ul { position: absolute; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; min-width: 210px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+  .langs a { display: block; padding: 7px 12px; border-radius: 7px; color: var(--text-2); text-decoration: none; font-size: 14px; }
+  .langs a:hover { background: var(--bg-2); color: var(--gold-light); }
+  .langs a[aria-current] { color: var(--gold-light); font-weight: 600; }
+
+  main { padding: 56px 0 40px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 0 0 16px; color: var(--gold-light); }
+  .lead { font-size: 18px; color: var(--text-2); margin: 0 0 8px; }
+  .updated { color: var(--muted); font-size: 14px; margin: 0 0 40px; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 40px 0 10px; color: var(--gold-light); }
+  p, li { color: var(--text-2); }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin: 0 0 8px; }
+  strong { color: var(--text); }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+  footer p { margin: 0 0 10px; color: var(--muted); }
+
+  @media (max-width: 820px) {
+    nav { display: none; }
+    header.top .langs { margin-left: auto; }
+    main { padding-top: 36px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">Roster Control</a>
+    <nav aria-label="網站">
+      <a href="../">陣容管理器</a>
+      <a href="../randomizer/">隨機選擇器</a>
+      <a href="https://github.com/tylersbreton/roster-control">GitHub</a>
+    </nav>
+    <!--langs--><details class="langs"><summary aria-label="語言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>繁體中文</span></summary><ul><li><a href="../../privacy/" hreflang="en" lang="en">English</a></li><li><a href="../../es-es/privacy/" hreflang="es-ES" lang="es-ES">Español (España)</a></li><li><a href="../../es/privacy/" hreflang="es" lang="es-MX">Español (Latinoamérica)</a></li><li><a href="../../pt-br/privacy/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../../fr/privacy/" hreflang="fr" lang="fr-FR">Français</a></li><li><a href="../../ko/privacy/" hreflang="ko" lang="ko-KR">한국어</a></li><li><a href="../../zh-cn/privacy/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="../../zh-tw/privacy/" hreflang="zh-TW" lang="zh-TW" aria-current="true">繁體中文</a></li><li><a href="../../ja/privacy/" hreflang="ja" lang="ja-JP">日本語</a></li></ul></details><!--/langs-->
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>隱私政策</h1>
+    <p class="lead">Roster Control 把你的資料儲存在你的裝置上。沒有賬號、廣告、資料分析或跟蹤。</p>
+    <p class="updated">最後更新：2026年12月6日。本政策適用於 Windows 應用、iPhone 和 iPad 應用以及本網站。</p>
+
+    <h2>儲存在你裝置上的內容</h2>
+    <p>你的陣容、評分、出裝、筆記、對位資訊和設定只儲存在你的裝置上，位於應用自己的資料夾中。備份是你自己選擇存放位置的檔案。開發者從不會收到其中任何內容。</p>
+
+    <h2>應用會下載什麼</h2>
+    <p>為了顯示遊戲資料，應用會下載公開檔案。這些請求不包含任何關於你的資訊，但和網際網路上的任何請求一樣，響應的伺服器會看到你的 IP 地址：</p>
+    <ul>
+      <li><strong>Riot Games 的 Data Dragon：</strong> 英雄、裝備、符文、召喚師技能及其圖片。</li>
+      <li><strong>Community Dragon：</strong> 技能和符文數值，以及美術圖。</li>
+      <li><strong>Meraki Analytics：</strong> 每個英雄所打的位置。</li>
+      <li><strong>Roster Control 的統計伺服器（位於 Cloudflare）：</strong> “版本”標籤頁使用的 OP.GG 每日排位勝率和對位資料。</li>
+      <li><strong>GitHub：</strong> 檢查和下載更新（僅限 Windows 應用）。</li>
+    </ul>
+
+    <h2>傳送意見回饋</h2>
+    <p>“傳送意見回饋”是唯一會傳送與你有關的資訊的功能，而且只在你按下“傳送”時傳送：</p>
+    <ul>
+      <li>你的標題和描述會成為 GitHub 上的公開 issue，任何人都能閱讀。</li>
+      <li>為了幫助排查問題，會附上應用版本、裝置型號、作業系統、語言、遊戲資料版本和介面佈局。傳送前表單會顯示這些資訊。</li>
+      <li>只有勾選核取方塊時才會附上應用的近期日誌，附上前會先去掉你的使用者名稱和資料夾名稱。</li>
+      <li>電子郵件地址，僅在你填寫時傳送。它從不公開：只會私下儲存，以便開發者回覆你，不會用於其他任何用途。</li>
+    </ul>
+    <p>如需刪除你的電子郵件地址，請透過“傳送意見回饋”提出，並附上你的 issue 編號。</p>
+
+    <h2>分享代碼</h2>
+    <p>分享代碼可以把陣容或備份轉移到另一臺裝置。應用會在你的裝置上用由代碼生成的金鑰加密資料，因此伺服器只儲存它無法讀取的資料，也從不儲存代碼本身。代碼被使用後資料即被刪除；30 分鐘後代碼失效，資料也會被刪除。</p>
+
+    <h2>防濫用限制</h2>
+    <p>為防止濫用，統計伺服器會在一小時內統計每個網路傳送的分享代碼和意見回饋數量。它儲存的是 IP 地址的單向雜湊值，而不是地址本身，並會在幾小時內刪除這些計數。</p>
+
+    <h2>兒童</h2>
+    <p>Roster Control 不會故意收集兒童的資訊。它唯一可能收集的資訊，是有人主動透過“傳送意見回饋”傳送的內容。</p>
+
+    <h2>變更</h2>
+    <p>如果本政策有變更，新版本會連同新日期釋出在本頁面上。所有舊版本都儲存在 GitHub 上的專案歷史中。</p>
+
+    <h2>聯絡方式</h2>
+    <p>如有隱私方面的問題，請使用應用“設定”底部的“傳送意見回饋”，或在 GitHub 上提交 issue。</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub 上的原始碼</a> · <a href="https://github.com/tylersbreton/roster-control/issues">提交 issue</a></p>
+    <p>Roster Control 未獲得 Riot Games 的認可，不代表 Riot Games 或任何正式參與制作或管理 Riot Games 資產的人員的觀點或意見。Riot Games 及所有相關資產均為 Riot Games, Inc. 的商標或註冊商標。</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -3665,6 +3665,12 @@
   ]
  },
  {
+  "key": "expected",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
   "key": "Expires in {0}:{1:00}",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
@@ -6280,6 +6286,12 @@
   "key": "Outlined cells break the usual rank limits (basic abilities: max rank ≤ half your level; ultimate at 6 / 11 / 16).",
   "files": [
    "src/RosterControl.UI/Views/SpellsSkillsView.axaml"
+  ]
+ },
+ {
+  "key": "overall",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {

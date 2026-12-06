@@ -1,6 +1,6 @@
 // Writes the website (docs/) in every language from the English pages.
 //
-// The English pages (docs/index.html, docs/randomizer/index.html) are the source: edit those, then run this. Each
+// The English pages (docs/index.html, docs/randomizer/index.html, docs/privacy/index.html) are the source: edit those, then run this. Each
 // language gets a copy in its folder (docs/ko/, docs/ko/randomizer/…) with every text translated from
 // tools/site/<code>.json, Data Dragon's champion names in that language, hreflang links, a language switcher and the
 // sitemap. It stops if a text has no translation, so a change to an English page can't go out half translated.
@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SITE = "https://tylersbreton.github.io/roster-control/";
-const PAGES = ["index.html", "randomizer/index.html"];
+const PAGES = ["index.html", "randomizer/index.html", "privacy/index.html"];
 
 // Mirrors AppLanguages.cs (WebsitePath). hreflang uses ISO 639-1 plus a region where two copies share a language.
 export const LANGUAGES = [

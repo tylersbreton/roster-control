@@ -32,6 +32,20 @@
       <Setter Property="Width" Value="29" />
       <Setter Property="Height" Value="29" />
     </Style>
+    <Style Selector="Button.banclear">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Margin" Value="0,-5,-5,0" />
+    </Style>
+    <!-- Only the (transparent) tap area grows on touch; the circle stays at the corner -->
+    <Style Selector=".touch Button.banclear > Border">
+      <Setter Property="Margin" Value="0,7,7,0" />
+    </Style>
+    <Style Selector=".touch Button.banclear">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Margin" Value="0,-12,-12,0" />
+    </Style>
     <Style Selector="v|DraftView.narrow TextBlock.sidelabel">
       <Setter Property="IsVisible" Value="False" />
     </Style>
@@ -138,9 +152,12 @@
           <c:LucideIcon Kind="circle-x" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" IsVisible="{Binding !HasChampion}" />
           <c:AssetImage Source="{Binding IconUrl}" CornerRadius="7" Zoom="1.1" Opacity="0.55" IsVisible="{Binding HasChampion}" />
           <Path Data="M4 30 L30 4" Stroke="{DynamicResource Brush.Bad}" StrokeThickness="1.5" IsVisible="{Binding HasChampion}" />
-          <Button Classes="icon" Width="16" Height="16" CornerRadius="8" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-5,0"
-                  IsVisible="{Binding HasChampion}" Command="{Binding ClearCommand}" c:Tr.Tip="Remove" Background="{DynamicResource Brush.SurfaceElevated}">
-            <c:LucideIcon Kind="x" Width="9" Height="9" />
+          <!-- A small round ×; on touch its tap area grows past the slot's corner (transparent), so the ban stays visible -->
+          <Button Classes="plain banclear" HorizontalAlignment="Right" VerticalAlignment="Top"
+                  IsVisible="{Binding HasChampion}" Command="{Binding ClearCommand}" c:Tr.Tip="Remove">
+            <Border Width="16" Height="16" CornerRadius="8" Background="{DynamicResource Brush.SurfaceElevated}" HorizontalAlignment="Right" VerticalAlignment="Top">
+              <c:LucideIcon Kind="x" Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
           </Button>
         </Panel>
       </Border>
@@ -300,10 +317,10 @@
               <TextBlock Text="{Binding EnemyMixText}" Classes="caption" />
             </WrapPanel>
             <Border CornerRadius="8" Padding="10,7" Background="#22E5C35C" BorderBrush="#66E5C35C" BorderThickness="1" IsVisible="{Binding HasMixWarning}">
-              <StackPanel Orientation="Horizontal" Spacing="8">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                 <c:LucideIcon Kind="triangle-alert" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding MixWarning}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Name="DraftMixWarning" />
-              </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding MixWarning}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Name="DraftMixWarning" />
+              </Grid>
             </Border>
 
             <!-- Bans for your pool, during the ban phase -->

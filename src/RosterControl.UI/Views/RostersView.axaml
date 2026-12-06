@@ -568,10 +568,11 @@
                                 </Panel>
                                 <Grid Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="5">
                                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                  <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+                                  <!-- Stars, priority (trimmed when the column is narrow) and the win rate share the row -->
+                                  <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                                     <c:StarRating Value="{Binding Proficiency}" StarSize="10" VerticalAlignment="Center" />
-                                    <Button Classes="plain" VerticalAlignment="Center" c:Tr.Tip="Change priority">
-                                      <TextBlock Text="{Binding PriorityLabel}" FontSize="8.5" FontWeight="Bold" LetterSpacing="0.2" Foreground="{Binding PriorityBrush}" Opacity="0.85" />
+                                    <Button Grid.Column="1" Classes="plain" VerticalAlignment="Center" HorizontalAlignment="Left" c:Tr.Tip="Change priority">
+                                      <TextBlock Text="{Binding PriorityLabel}" FontSize="8.5" FontWeight="Bold" LetterSpacing="0.2" Foreground="{Binding PriorityBrush}" Opacity="0.85" TextTrimming="CharacterEllipsis" />
                                       <Button.Flyout>
                                       <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                         <MenuItem c:Tr.Header="Main — first pick" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Main}" />
@@ -581,13 +582,13 @@
                                       </MenuFlyout>
                                       </Button.Flyout>
                                     </Button>
-                                  </StackPanel>
-                                  <Button Grid.Row="1" Grid.Column="1" Classes="plain" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowWinRate}"
-                                          Command="{Binding OpenMetaCommand}" ToolTip.Tip="{Binding WinRateTip}" Name="CardWinRate">
-                                    <Border CornerRadius="4" Padding="4,0" Background="{DynamicResource Brush.SurfaceDeep}">
-                                      <TextBlock Text="{Binding WinRateText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding WinRateBrush}" Classes="num" />
-                                    </Border>
-                                  </Button>
+                                    <Button Grid.Column="2" Classes="plain" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowWinRate}"
+                                            Command="{Binding OpenMetaCommand}" ToolTip.Tip="{Binding WinRateTip}" Name="CardWinRate">
+                                      <Border CornerRadius="4" Padding="4,0" Background="{DynamicResource Brush.SurfaceDeep}">
+                                        <TextBlock Text="{Binding WinRateText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding WinRateBrush}" Classes="num" />
+                                      </Border>
+                                    </Button>
+                                  </Grid>
                                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0">
                                     <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding HasBuilds}" c:Tr.Tip="Saved builds">
                                       <c:LucideIcon Kind="book-marked" Width="11" Height="11" Foreground="{DynamicResource Brush.Gold}" />
@@ -702,11 +703,11 @@
       <Border Classes="card" MaxWidth="500" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="10" Padding="22,20" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
               DataContext="{Binding ShareDialog}" x:DataType="vm:RosterShareViewModel" Name="RosterShareDialog">
         <StackPanel Spacing="14">
-          <StackPanel Orientation="Horizontal" Spacing="10">
+          <Grid ColumnDefinitions="Auto,*">
             <c:LucideIcon Kind="share-2" Width="18" Height="18" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Center" IsVisible="{Binding IsExport}" />
             <c:LucideIcon Kind="upload" Width="18" Height="18" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Center" IsVisible="{Binding IsImport}" />
-            <TextBlock Text="{Binding Title}" Classes="heading" FontSize="15" TextWrapping="Wrap" VerticalAlignment="Center" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Margin="10,0,0,0" Text="{Binding Title}" Classes="heading" FontSize="15" TextWrapping="Wrap" VerticalAlignment="Center" />
+          </Grid>
           <TextBlock Text="{Binding Summary}" Classes="secondary" TextWrapping="Wrap" />
           <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasWarning}">
             <c:LucideIcon Kind="triangle-alert" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,1,8,0" />

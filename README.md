@@ -286,6 +286,9 @@ rolls a random champion or team in your browser, filtered by role, class and the
   repository (labelled *from app*), with the app version, device and language. Optionally it attaches the app's recent
   log (home folder and user name removed) and an email address for a reply, which is kept private on the server and
   never shown on GitHub (see [cloud/README.md](cloud/README.md#feedback)).
+- **Privacy** — no accounts, ads, analytics or tracking: everything stays on your device. The
+  [privacy policy](https://tylersbreton.github.io/roster-control/privacy/) lists what the app downloads and what Send
+  feedback and share codes send.
 
 ### Keyboard shortcuts
 
@@ -376,7 +379,9 @@ src/
   RosterControl.iOS/           iPhone and iPad app (TestFlight; builds on a Mac, not in RosterControl.sln: tools/mac-ios.sh)
 tests/  RosterControl.Tests · RosterControl.UITests (Avalonia headless)
 tools/  publish.ps1 · update-readme-screenshots.ps1 · update-website-roles.ps1 · generate_lucide_icons.py · RosterControl.DevTools (icon)
-        mac-ios.sh · ios-testflight.sh · AppleSigning.cs (iOS builds on the Mac) · downloads.mjs (release downloads chart)
+        mac-ios.sh · ios-testflight.sh · AppleSigning.cs (iOS builds on the Mac) · AppStoreListing.cs (App Store page)
+        downloads.mjs (release downloads chart)
+store/  ios/<locale>/ the App Store text in every language, and review_notes.txt
 cloud/  nightly OP.GG collector, Cloudflare Worker and D1 schema for the Meta tab (setup: cloud/README.md;
         tests: cd cloud; node --test test/cloud.test.mjs)
 ```
@@ -420,6 +425,13 @@ generated notes. Running copies pick it up automatically. At the same time it bu
 self-hosted runner on the Mac (label `roster-ios`, which holds the signing keys) and uploads it to TestFlight; the
 Windows release doesn't wait for it. *Run workflow* on the Actions tab makes a TestFlight-only build of any branch. Every push and pull request also builds and runs the unit
 tests ([ci.yml](.github/workflows/ci.yml)).
+
+The App Store page (text, screenshots, category, age rating, price, countries and the build to review) comes from
+[store/ios](store/ios): `$env:ROSTER_APP_STORE_SHOTS=1; dotnet test tests/RosterControl.UITests --filter
+Name=App_Store_screenshots` draws the screenshots in every language into `artifacts/app-store`, then
+`tools/mac-ios.sh listing` uploads it all from the Mac (`--dry-run` shows what would change). Submitting for review
+stays a click in App Store Connect, as do the App Privacy answers, which match
+[PrivacyInfo.xcprivacy](src/RosterControl.iOS/Resources/PrivacyInfo.xcprivacy).
 
 `.\tools\publish.ps1 -Version 1.0.0` still produces a plain (non-updating) portable build locally in `artifacts\publish`.
 

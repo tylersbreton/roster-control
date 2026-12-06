@@ -351,15 +351,15 @@
               </StackPanel>
             </Button>
           </WrapPanel>
-          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4,0,0">
             <Button Classes="small" Command="{Binding OpenSponsorCommand}" c:Tr.Tip="Opens GitHub Sponsors in your browser">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:LucideIcon Kind="heart" Width="13" Height="13" Foreground="#E5677D" />
                 <TextBlock c:Tr.Text="Support development" FontSize="12" />
               </StackPanel>
             </Button>
-            <TextBlock c:Tr.Text="Roster Control is free. If it helps you, a sponsorship keeps it going." Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" c:Tr.Text="Roster Control is free. If it helps you, a sponsorship keeps it going." Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </Grid>
         </StackPanel>
       </Border>
     </StackPanel>

@@ -167,9 +167,23 @@ public partial class MainView : UserControl
 
     private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) => ApplySafeArea();
 
+    /// <summary>
+    /// A device's safe area where there's none to read (the App Store screenshots, drawn headless at an iPhone's size):
+    /// used instead of the window's.
+    /// </summary>
+    public Thickness? SafeAreaOverride
+    {
+        get;
+        set
+        {
+            field = value;
+            ApplySafeArea();
+        }
+    }
+
     private void ApplySafeArea()
     {
-        SafeArea = _insets?.SafeAreaPadding ?? default;
+        SafeArea = SafeAreaOverride ?? _insets?.SafeAreaPadding ?? default;
         UpdateLayoutMode();
     }
 

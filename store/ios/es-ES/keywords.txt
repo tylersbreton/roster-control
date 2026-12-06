@@ -1,0 +1,1 @@
+counter,contrapick,runas,builds,enfrentamientos,meta,winrate,aleatorio,moba,objetos,clasificatoria

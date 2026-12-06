@@ -666,6 +666,7 @@
  "everything (a full backup)": "todo (una copia de seguridad completa)",
  "Exit full screen": "Salir de pantalla completa",
  "Exit full screen (Esc or F11)": "Salir de pantalla completa (Esc o F11)",
+ "expected": "esperado",
  "Expires in {0}:{1:00}": "Vence en {0}:{1:00}",
  "Export backup…": "Exportar copia de seguridad…",
  "Export champion stats": "Exportar estadísticas de campeones",
@@ -1090,6 +1091,7 @@
  "or Settings → Backup), or scan the QR code with an iPhone's camera. It works once, for 30 minutes.": "o Configuración → Copia de seguridad), o escanea el código QR con la cámara de un iPhone. Funciona una vez, durante 30 minutos.",
  "Other": "Otro",
  "Outlined cells break the usual rank limits (basic abilities: max rank ≤ half your level; ultimate at 6 / 11 / 16).": "Las celdas marcadas rompen los límites de rango habituales (habilidades básicas: rango máximo ≤ la mitad de tu nivel; definitiva en 6 / 11 / 16).",
+ "overall": "general",
  "Page · {0} builds to review": {
   "one": "Página · {0} build para revisar",
   "other": "Página · {0} builds para revisar"

@@ -1,0 +1,12 @@
+Roster Control is a free, open-source companion app for League of Legends players. It needs no account or sign-in: every feature works straight away.
+
+Game content: champion names, images, items and runes come from Riot Games' public Data Dragon service, which Riot provides for community projects. The app follows Riot's policy for free fan projects ("Legal Jibber Jabber", https://www.riotgames.com/en/legal): it is free, has no ads or purchases, and shows Riot's disclaimer in Settings and at the end of the App Store description. Win rates in the Meta tab come from OP.GG and are credited in the app. The app never reads, changes or automates the game or its client.
+
+To try the main features:
+1. Rosters tab: tap Add champions and add a few to a role group.
+2. Tap a champion: Builds (runes, items, spells), Matchups, Notes, Abilities and Meta (daily win rates).
+3. More > Draft: enter picks as they happen to get suggestions; More > Counter Picks: add enemies.
+4. More > Random pick: roll a champion.
+5. Settings > Send feedback files a public GitHub issue through our server; the optional email is stored privately and never posted.
+
+Source code: https://github.com/tylersbreton/roster-control

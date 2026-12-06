@@ -1,0 +1,1 @@
+counter,contre,runes,builds,affrontements,méta,winrate,aléatoire,moba,objets,classée,tier,rôles
