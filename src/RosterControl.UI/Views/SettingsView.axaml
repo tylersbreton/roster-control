@@ -352,13 +352,13 @@
             </Button>
           </WrapPanel>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4,0,0">
-            <Button Classes="small" Command="{Binding OpenSponsorCommand}" c:Tr.Tip="Opens GitHub Sponsors in your browser">
+            <Button Name="SupportButton" Classes="small" Command="{Binding OpenSponsorCommand}" ToolTip.Tip="{Binding SupportTip}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:LucideIcon Kind="heart" Width="13" Height="13" Foreground="#E5677D" />
                 <TextBlock c:Tr.Text="Support development" FontSize="12" />
               </StackPanel>
             </Button>
-            <TextBlock Grid.Column="1" c:Tr.Text="Roster Control is free. If it helps you, a sponsorship keeps it going." Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{Binding SupportText}" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
           </Grid>
         </StackPanel>
       </Border>

@@ -2,6 +2,10 @@
 
 Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
 
+## 1.15.0
+
+- **Pourboires sur iPhone et iPad** — *Paramètres → Soutenir le développement* propose désormais un petit, moyen ou gros pourboire via l'App Store. Les pourboires ne débloquent rien : tout reste gratuit. Sous Windows, le bouton ouvre toujours GitHub Sponsors.
+
 ## 1.14.1
 
 - **Téléphones et tablettes** — les textes qui dépassaient du bord droit de l'écran passent désormais à la ligne (l'alerte sur les dégâts de la Draft, les parties et l'évolution de l'onglet Méta, la note OP.GG des Contres et la ligne de soutien dans les Paramètres), et la priorité d'une carte du roster est abrégée au lieu de passer sous son taux de victoire. Retirer un ban ou un adversaire ne cache plus le champion derrière un grand bouton ×, les dates du graphique Méta ne se chevauchent plus en chinois, japonais et coréen, et ouvrir un champion sur son onglet Méta fait défiler les onglets jusqu'à lui.

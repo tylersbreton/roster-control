@@ -2,6 +2,10 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.15.0
+
+- **Tips on iPhone and iPad** — *Settings → Support development* now offers a small, medium or large tip through the App Store. Tips unlock nothing: everything stays free. On Windows it still opens GitHub Sponsors.
+
 ## 1.14.1
 
 - **Phones and tablets** — text that ran off the right edge of the screen now wraps (the Draft's damage warning, the Meta tab's games and change, the OP.GG note in Counter Picks and the sponsor line in Settings), and a roster card's priority is shortened instead of running under its win rate. Removing a ban or an enemy no longer hides the champion behind a large × button, the Meta chart's dates no longer overlap in Chinese, Japanese and Korean, and opening a champion on its Meta tab scrolls the tabs to it.

@@ -201,7 +201,9 @@
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "如果本政策有变更，新版本会连同新日期发布在本页面上。所有旧版本都保存在 GitHub 上的项目历史中。",
   "Contact": "联系方式",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "如有隐私方面的问题，请使用应用“设置”底部的“发送反馈”，或在 GitHub 上提交 issue。",
-  "Open an issue": "提交 issue"
+  "Open an issue": "提交 issue",
+  "Tips": "打赏",
+  "Tips in the iPhone and iPad app are paid through Apple. Apple handles the payment: the developer never receives your name, email address or payment details.": "iPhone 和 iPad 应用中的打赏通过 Apple 支付。付款由 Apple 处理：开发者永远不会收到你的姓名、电子邮件地址或付款信息。"
  },
  "i18n": {
   "index.html": {

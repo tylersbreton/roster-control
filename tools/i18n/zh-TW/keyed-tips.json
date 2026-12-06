@@ -1,0 +1,14 @@
+{
+ "entries": {
+  "Couldn't load the tips. Check your connection and try again.": "無法載入贊助選項。請檢查網路連線後再試一次。",
+  "Leave a tip": "贊助",
+  "Leave a tip through the App Store": "透過 App Store 贊助",
+  "Purchases are turned off on this device (Screen Time).": "此裝置已關閉購買（螢幕使用時間）。",
+  "Roster Control is free, with no ads. If it helps you, a tip keeps it going.": "Roster Control 免費且沒有廣告。如果它對你有幫助，你的贊助能讓它繼續下去。",
+  "Support Roster Control": "支持 Roster Control",
+  "Thank you for supporting Roster Control!": "感謝你支持 Roster Control！",
+  "The tip didn't go through.": "贊助未成功。",
+  "Tips don't unlock anything. Payment goes through the App Store.": "贊助不會解鎖任何內容。付款透過 App Store 完成。",
+  "Waiting for approval: the tip goes through once it's approved.": "等待核准：核准後贊助才會完成。"
+ }
+}

@@ -123,6 +123,57 @@ public sealed class NoFileSharer : IFileSharer
     public Task<bool> ShareFileAsync(string path, string title) => Task.FromResult(false);
 }
 
+/// <summary>A tip the store offers: its id, its name and its price in the person's currency, both from the store.</summary>
+public sealed record TipProduct(string Id, string Name, string Price);
+
+public enum TipOutcome
+{
+    /// <summary>Paid: say thank you.</summary>
+    Thanked,
+    /// <summary>The person closed the payment sheet.</summary>
+    Cancelled,
+    /// <summary>Waiting for a parent's approval (Ask to Buy); it goes through later, or not.</summary>
+    Pending,
+    Failed,
+}
+
+/// <summary>
+/// Tips through the platform's store, where payments for an app must go through it (iOS: App Store in-app purchases;
+/// Apple's rules don't allow links to other ways of paying there). Tips unlock nothing. Desktop links to GitHub Sponsors
+/// instead and uses <see cref="NoTipJar"/>.
+/// </summary>
+public interface ITipJar
+{
+    /// <summary>The store's product ids, cheapest first (created in App Store Connect by tools/AppStoreListing.cs).</summary>
+    static readonly string[] ProductIds =
+    [
+        "com.tylersbreton.rostercontrol.tip.small",
+        "com.tylersbreton.rostercontrol.tip.medium",
+        "com.tylersbreton.rostercontrol.tip.large",
+    ];
+
+    /// <summary>True where support goes through the store (then the app shows no other way to pay).</summary>
+    bool IsSupported { get; }
+
+    /// <summary>False when purchases are turned off on the device (Screen Time restrictions).</summary>
+    bool CanPay { get; }
+
+    /// <summary>The tips the store has, cheapest first.</summary>
+    Task<IReadOnlyList<TipProduct>> GetTipsAsync(CancellationToken ct = default);
+
+    /// <summary>Shows the store's payment sheet for one tip and waits for the result.</summary>
+    Task<TipOutcome> TipAsync(string productId);
+}
+
+/// <summary>Platforms without a store tip jar (Windows: Settings links to GitHub Sponsors).</summary>
+public sealed class NoTipJar : ITipJar
+{
+    public bool IsSupported => false;
+    public bool CanPay => false;
+    public Task<IReadOnlyList<TipProduct>> GetTipsAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<TipProduct>>([]);
+    public Task<TipOutcome> TipAsync(string productId) => Task.FromResult(TipOutcome.Failed);
+}
+
 /// <summary>
 /// The quick look shortcut as text ("Ctrl+Shift+Space"): parsing, validation and display. Registering it with the
 /// system is platform code (Windows: GlobalHotkey in the desktop app).

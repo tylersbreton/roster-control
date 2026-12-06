@@ -286,6 +286,9 @@ rolls a random champion or team in your browser, filtered by role, class and the
   repository (labelled *from app*), with the app version, device and language. Optionally it attaches the app's recent
   log (home folder and user name removed) and an email address for a reply, which is kept private on the server and
   never shown on GitHub (see [cloud/README.md](cloud/README.md#feedback)).
+- **Tips (iPhone and iPad)** — *Support development* in Settings offers a $2.99, $4.99 or $9.99 tip through the App
+  Store (Apple's rules don't allow other ways of paying in the app; Windows links to GitHub Sponsors). Tips unlock
+  nothing. They're defined in [store/ios/tips.json](store/ios/tips.json) and created by `tools/mac-ios.sh listing`.
 - **Privacy** — no accounts, ads, analytics or tracking: everything stays on your device. The
   [privacy policy](https://tylersbreton.github.io/roster-control/privacy/) lists what the app downloads and what Send
   feedback and share codes send.

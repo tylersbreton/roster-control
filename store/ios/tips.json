@@ -1,0 +1,147 @@
+{
+ "_comment": "Tips (consumable in-app purchases) created by tools/AppStoreListing.cs. The ids must match ITipJar.ProductIds in src/RosterControl.UI/Services/Platform.cs. Names at most 30 characters, descriptions at most 45. Prices in US dollars; Apple sets the other countries' prices from them.",
+ "reviewNote": "Optional tips that support development. They unlock nothing: every feature of the app is free. Settings > Support development (or the Support Roster Control sheet from the command search) shows the three tips.",
+ "products": [
+  {
+   "id": "com.tylersbreton.rostercontrol.tip.small",
+   "reference": "Tip small (2.99)",
+   "price": "2.99",
+   "localizations": {
+    "en-US": {
+     "name": "Small tip",
+     "description": "A thank-you that supports development"
+    },
+    "en-GB": {
+     "name": "Small tip",
+     "description": "A thank-you that supports development"
+    },
+    "es-ES": {
+     "name": "Propina pequeña",
+     "description": "Un agradecimiento que apoya el desarrollo"
+    },
+    "es-MX": {
+     "name": "Propina pequeña",
+     "description": "Un agradecimiento que apoya el desarrollo"
+    },
+    "pt-BR": {
+     "name": "Gorjeta pequena",
+     "description": "Um agradecimento que apoia o desenvolvimento"
+    },
+    "fr-FR": {
+     "name": "Petit pourboire",
+     "description": "Un merci qui soutient le développement"
+    },
+    "ko": {
+     "name": "작은 팁",
+     "description": "개발을 응원하는 감사의 팁"
+    },
+    "zh-Hans": {
+     "name": "小额打赏",
+     "description": "支持开发的一份心意"
+    },
+    "zh-Hant": {
+     "name": "小額贊助",
+     "description": "支持開發的一份心意"
+    },
+    "ja": {
+     "name": "小さなチップ",
+     "description": "開発を応援する感謝のチップ"
+    }
+   }
+  },
+  {
+   "id": "com.tylersbreton.rostercontrol.tip.medium",
+   "reference": "Tip medium (4.99)",
+   "price": "4.99",
+   "localizations": {
+    "en-US": {
+     "name": "Medium tip",
+     "description": "A thank-you that supports development"
+    },
+    "en-GB": {
+     "name": "Medium tip",
+     "description": "A thank-you that supports development"
+    },
+    "es-ES": {
+     "name": "Propina mediana",
+     "description": "Un agradecimiento que apoya el desarrollo"
+    },
+    "es-MX": {
+     "name": "Propina mediana",
+     "description": "Un agradecimiento que apoya el desarrollo"
+    },
+    "pt-BR": {
+     "name": "Gorjeta média",
+     "description": "Um agradecimento que apoia o desenvolvimento"
+    },
+    "fr-FR": {
+     "name": "Pourboire moyen",
+     "description": "Un merci qui soutient le développement"
+    },
+    "ko": {
+     "name": "중간 팁",
+     "description": "개발을 응원하는 감사의 팁"
+    },
+    "zh-Hans": {
+     "name": "中额打赏",
+     "description": "支持开发的一份心意"
+    },
+    "zh-Hant": {
+     "name": "中額贊助",
+     "description": "支持開發的一份心意"
+    },
+    "ja": {
+     "name": "中くらいのチップ",
+     "description": "開発を応援する感謝のチップ"
+    }
+   }
+  },
+  {
+   "id": "com.tylersbreton.rostercontrol.tip.large",
+   "reference": "Tip large (9.99)",
+   "price": "9.99",
+   "localizations": {
+    "en-US": {
+     "name": "Large tip",
+     "description": "A thank-you that supports development"
+    },
+    "en-GB": {
+     "name": "Large tip",
+     "description": "A thank-you that supports development"
+    },
+    "es-ES": {
+     "name": "Propina grande",
+     "description": "Un agradecimiento que apoya el desarrollo"
+    },
+    "es-MX": {
+     "name": "Propina grande",
+     "description": "Un agradecimiento que apoya el desarrollo"
+    },
+    "pt-BR": {
+     "name": "Gorjeta grande",
+     "description": "Um agradecimento que apoia o desenvolvimento"
+    },
+    "fr-FR": {
+     "name": "Gros pourboire",
+     "description": "Un merci qui soutient le développement"
+    },
+    "ko": {
+     "name": "큰 팁",
+     "description": "개발을 응원하는 감사의 팁"
+    },
+    "zh-Hans": {
+     "name": "大额打赏",
+     "description": "支持开发的一份心意"
+    },
+    "zh-Hant": {
+     "name": "大額贊助",
+     "description": "支持開發的一份心意"
+    },
+    "ja": {
+     "name": "大きなチップ",
+     "description": "開発を応援する感謝のチップ"
+    }
+   }
+  }
+ ]
+}

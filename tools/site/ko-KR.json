@@ -201,7 +201,9 @@
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "이 방침이 바뀌면 새 날짜와 함께 이 페이지에 게시됩니다. 이전 버전은 모두 GitHub의 프로젝트 기록에 있습니다.",
   "Contact": "문의",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "개인정보 관련 문의는 앱 설정 맨 아래의 피드백 보내기를 이용하거나 GitHub에 이슈를 열어 주세요.",
-  "Open an issue": "이슈 열기"
+  "Open an issue": "이슈 열기",
+  "Tips": "팁",
+  "Tips in the iPhone and iPad app are paid through Apple. Apple handles the payment: the developer never receives your name, email address or payment details.": "iPhone 및 iPad 앱의 팁은 Apple을 통해 결제됩니다. 결제는 Apple이 처리하며, 개발자는 이름, 이메일 주소, 결제 정보를 절대 받지 않습니다."
  },
  "i18n": {
   "index.html": {

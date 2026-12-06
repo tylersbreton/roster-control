@@ -1,0 +1,14 @@
+{
+ "entries": {
+  "Couldn't load the tips. Check your connection and try again.": "チップを読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "Leave a tip": "チップを贈る",
+  "Leave a tip through the App Store": "App Storeでチップを贈る",
+  "Purchases are turned off on this device (Screen Time).": "この端末では購入がオフになっています（スクリーンタイム）。",
+  "Roster Control is free, with no ads. If it helps you, a tip keeps it going.": "Roster Controlは無料で広告もありません。お役に立てたら、チップで応援してください。",
+  "Support Roster Control": "Roster Controlを応援",
+  "Thank you for supporting Roster Control!": "Roster Controlを応援していただき、ありがとうございます！",
+  "The tip didn't go through.": "チップの支払いが完了しませんでした。",
+  "Tips don't unlock anything. Payment goes through the App Store.": "チップで解放される機能はありません。お支払いはApp Storeで行われます。",
+  "Waiting for approval: the tip goes through once it's approved.": "承認待ち：承認されるとチップが支払われます。"
+ }
+}

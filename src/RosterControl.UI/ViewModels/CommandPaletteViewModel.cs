@@ -222,7 +222,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
                 _main.ShowToast(L.F("Added build \"{0}\"", build.Name), ToastKind.Success);
             }
         });
-        yield return new PaletteItem(L.T("Support development"), L.T("GitHub Sponsors"), null, "heart", () => _main.Launcher.OpenUrl(SettingsViewModel.SponsorUrl));
+        yield return new PaletteItem(L.T("Support development"), _main.TipsInStore ? L.T("Leave a tip") : L.T("GitHub Sponsors"), null, "heart", _main.SupportDevelopment);
         yield return new PaletteItem(L.T("Zoom in"), L.T("Action · Ctrl+="), null, "plus", () => _main.ZoomInCommand.Execute(null));
         yield return new PaletteItem(L.T("Zoom out"), L.T("Action · Ctrl+-"), null, "minus", () => _main.ZoomOutCommand.Execute(null));
         yield return new PaletteItem(L.T("Reset zoom"), L.T("Action · Ctrl+0"), null, "rotate-ccw", () => _main.ResetZoomCommand.Execute(null));

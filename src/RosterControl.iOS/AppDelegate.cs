@@ -66,10 +66,14 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
         TaskScheduler.UnobservedTaskException += (_, e) => Log.Error(e.Exception, "Unobserved task exception");
 
+        // Tips: the payment queue is watched from launch, as Apple asks (a tip approved later still gets finished).
+        var tips = new IosTipJar();
+        StoreKit.SKPaymentQueue.DefaultQueue.AddTransactionObserver(tips);
         _host = AppHost.Build(paths, services =>
         {
             services.AddSingleton<ISystemLauncher, IosLauncher>();
             services.AddSingleton<IFileSharer, IosFileSharer>();
+            services.AddSingleton<ITipJar>(tips);
         });
         App.Host = _host;
         _host.Start();

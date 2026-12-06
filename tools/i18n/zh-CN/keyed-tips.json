@@ -1,0 +1,14 @@
+{
+ "entries": {
+  "Couldn't load the tips. Check your connection and try again.": "无法加载打赏选项。请检查网络连接后重试。",
+  "Leave a tip": "打赏",
+  "Leave a tip through the App Store": "通过 App Store 打赏",
+  "Purchases are turned off on this device (Screen Time).": "此设备已关闭购买（屏幕使用时间）。",
+  "Roster Control is free, with no ads. If it helps you, a tip keeps it going.": "Roster Control 免费且没有广告。如果它对你有帮助，打赏能让它继续下去。",
+  "Support Roster Control": "支持 Roster Control",
+  "Thank you for supporting Roster Control!": "感谢你支持 Roster Control！",
+  "The tip didn't go through.": "打赏未成功。",
+  "Tips don't unlock anything. Payment goes through the App Store.": "打赏不会解锁任何内容。付款通过 App Store 完成。",
+  "Waiting for approval: the tip goes through once it's approved.": "等待批准：批准后打赏才会完成。"
+ }
+}

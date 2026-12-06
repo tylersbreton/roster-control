@@ -1,0 +1,14 @@
+{
+ "entries": {
+  "Couldn't load the tips. Check your connection and try again.": "팁 목록을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+  "Leave a tip": "팁 보내기",
+  "Leave a tip through the App Store": "App Store로 팁 보내기",
+  "Purchases are turned off on this device (Screen Time).": "이 기기에서 구입이 꺼져 있습니다(스크린 타임).",
+  "Roster Control is free, with no ads. If it helps you, a tip keeps it going.": "Roster Control은 광고 없는 무료 앱입니다. 도움이 되었다면 팁으로 응원해 주세요.",
+  "Support Roster Control": "Roster Control 응원하기",
+  "Thank you for supporting Roster Control!": "Roster Control을 응원해 주셔서 감사합니다!",
+  "The tip didn't go through.": "팁 결제가 완료되지 않았습니다.",
+  "Tips don't unlock anything. Payment goes through the App Store.": "팁으로 잠금 해제되는 기능은 없습니다. 결제는 App Store를 통해 이루어집니다.",
+  "Waiting for approval: the tip goes through once it's approved.": "승인 대기 중: 승인되면 팁이 결제됩니다."
+ }
+}

@@ -15,6 +15,30 @@ public sealed partial class MainWindowViewModel
     [CommunityToolkit.Mvvm.Input.RelayCommand]
     public void OpenFeedback() => Feedback = new FeedbackViewModel(this, _feedbackService, _paths);
 
+    /// <summary>The tip sheet, when open.</summary>
+    [ObservableProperty]
+    private TipJarViewModel? _tipJar;
+
+    /// <summary>True where support goes through the store's tips (iOS); otherwise GitHub Sponsors.</summary>
+    public bool TipsInStore => _tips.IsSupported;
+
+    /// <summary>
+    /// Settings → Support development: the tip sheet where payments must go through the store (iOS, whose rules don't
+    /// allow links to other ways of paying), GitHub Sponsors in the browser elsewhere.
+    /// </summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    public void SupportDevelopment()
+    {
+        if (!_tips.IsSupported)
+        {
+            Launcher.OpenUrl(SettingsViewModel.SponsorUrl);
+            return;
+        }
+        var sheet = new TipJarViewModel(this, _tips);
+        TipJar = sheet;
+        _ = sheet.LoadAsync();
+    }
+
     /// <summary>The share code dialog, when open.</summary>
     [ObservableProperty]
     private ShareCodeViewModel? _shareCode;

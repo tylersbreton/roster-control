@@ -9,15 +9,17 @@
 // plus the category (Reference), age rating answers, content rights (third-party content: Riot's game data), the
 // privacy policy, support and marketing addresses (the website in that language), What's New from the release notes
 // (from the second version on), free pricing, availability
-// everywhere but mainland China (which needs a government ICP filing), and the newest processed build of the version.
+// everywhere but mainland China (which needs a government ICP filing), the newest processed build of the version, and
+// the tips in store/ios/tips.json (in-app purchases).
 //
 // It never submits: App Review stays a person's decision (App Store Connect → the version → Add for Review). The App
 // Privacy answers ("data collected") can only be given on the website; src/RosterControl.iOS/Resources/PrivacyInfo.xcprivacy
 // and docs/privacy/ say what they are.
 //
-//   dotnet run tools/AppStoreListing.cs [--dry-run] [--no-screenshots] [version]
+//   dotnet run tools/AppStoreListing.cs [--dry-run] [--no-screenshots] [--withdraw-review] [version]
 //
 // version: the App Store version (e.g. 1.14.0); defaults to Directory.Build.props. --dry-run reads and reports only.
+// --withdraw-review first takes a version waiting for review back out, so this version (number, build) replaces it.
 // Needs, on the Mac and never in the repo: ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8 and ASC_KEY_ID,
 // ASC_ISSUER_ID (~/.appstoreconnect/rostercontrol.env). App Review's contact details come from REVIEW_FIRST_NAME,
 // REVIEW_LAST_NAME, REVIEW_PHONE and REVIEW_EMAIL in that file when they're set (otherwise fill them in on the website).
@@ -65,6 +67,7 @@ try
     var appId = (string)app["id"]!;
     Console.WriteLine($"{(string?)app["attributes"]!["name"]} ({appId}), version {version}{(dryRun ? " — dry run, nothing is changed" : "")}");
 
+    if (args.Contains("--withdraw-review")) await WithdrawReviewAsync(appId);
     await SetAppAsync(appId, app);
     var appInfoId = await SetAppInfoAsync(appId);
     await SetAgeRatingAsync(appInfoId);
@@ -77,6 +80,7 @@ try
     }
     await SetPriceAsync(appId);
     await SetAvailabilityAsync(appId);
+    await SetTipsAsync(appId);
 
     Console.WriteLine();
     if (problems.Count > 0)
@@ -208,18 +212,31 @@ async Task<string?> EnsureVersionAsync(string appId)
             problems.Add($"Version {version} is {State(done)}: nothing to edit. Bump the version for the next release.");
             return null;
         }
-        if (dryRun) { Console.WriteLine($"would create version {version}"); return null; }
-        var created = await ApiAsync(HttpMethod.Post, "/v1/appStoreVersions", new JsonObject
+        if (versions.FirstOrDefault(v => State(v!) is "WAITING_FOR_REVIEW" or "IN_REVIEW" or "PENDING_DEVELOPER_RELEASE" or "PROCESSING_FOR_DISTRIBUTION") is { } busy)
         {
-            ["data"] = new JsonObject
+            problems.Add($"Version {(string?)busy["attributes"]!["versionString"]} is {State(busy)}: {version} can be added once it's out (release it after approval).");
+            return null;
+        }
+        if (dryRun) { Console.WriteLine($"would create version {version}"); return null; }
+        try
+        {
+            var created = await ApiAsync(HttpMethod.Post, "/v1/appStoreVersions", new JsonObject
             {
-                ["type"] = "appStoreVersions",
-                ["attributes"] = new JsonObject { ["platform"] = "IOS", ["versionString"] = version, ["copyright"] = Copyright, ["releaseType"] = "MANUAL" },
-                ["relationships"] = new JsonObject { ["app"] = new JsonObject { ["data"] = Ref("apps", appId) } },
-            },
-        });
-        Console.WriteLine($"created version {version} (released by hand after approval)");
-        return (string)created["data"]!["id"]!;
+                ["data"] = new JsonObject
+                {
+                    ["type"] = "appStoreVersions",
+                    ["attributes"] = new JsonObject { ["platform"] = "IOS", ["versionString"] = version, ["copyright"] = Copyright, ["releaseType"] = "MANUAL" },
+                    ["relationships"] = new JsonObject { ["app"] = new JsonObject { ["data"] = Ref("apps", appId) } },
+                },
+            });
+            Console.WriteLine($"created version {version} (released by hand after approval)");
+            return (string)created["data"]!["id"]!;
+        }
+        catch (ApiException ex)
+        {
+            problems.Add($"Couldn't add version {version}: {ex.Message}");
+            return null;
+        }
     }
     var id = (string)editing!["id"]!;
     var attributes = editing["attributes"]!;
@@ -293,23 +310,7 @@ async Task SetScreenshotsAsync(string localizationId, string locale)
                     ["relationships"] = new JsonObject { ["appScreenshotSet"] = new JsonObject { ["data"] = Ref("appScreenshotSets", setId) } },
                 },
             }))["data"]!;
-            var screenshotId = (string)reserved["id"]!;
-            foreach (var op in reserved["attributes"]!["uploadOperations"]!.AsArray())
-            {
-                using var request = new HttpRequestMessage(new HttpMethod((string)op!["method"]!), (string)op["url"]!)
-                {
-                    Content = new ByteArrayContent(bytes, (int)op["offset"]!, (int)op["length"]!),
-                };
-                foreach (var header in op["requestHeaders"]?.AsArray() ?? [])
-                {
-                    var (headerName, value) = ((string)header!["name"]!, (string)header["value"]!);
-                    if (!request.Headers.TryAddWithoutValidation(headerName, value)) request.Content.Headers.TryAddWithoutValidation(headerName, value);
-                }
-                using var response = await upload.SendAsync(request);
-                if (!response.IsSuccessStatusCode) throw new ApiException((int)response.StatusCode, $"Uploading {locale}/{name} failed ({(int)response.StatusCode}).");
-            }
-            await ApiAsync(HttpMethod.Patch, $"/v1/appScreenshots/{screenshotId}",
-                Patch("appScreenshots", screenshotId, new JsonObject { ["uploaded"] = true, ["sourceFileChecksum"] = md5 }));
+            await UploadAsync(reserved, "appScreenshots", bytes, md5, $"{locale}/{name}");
         }
         Console.WriteLine($"{locale}: uploaded {wanted.Count} {type} screenshots");
         // App Store Connect checks each image after the upload (size, no transparency): report any it turns down.
@@ -338,7 +339,8 @@ async Task SetReviewDetailAsync(string versionId)
     JsonNode? existing = null;
     try { existing = (await GetAsync($"/v1/appStoreVersions/{versionId}/appStoreReviewDetail"))["data"]; }
     catch (ApiException ex) when (ex.Status == 404) { }
-    await UpsertAsync(existing, "appStoreReviewDetails", wanted, "appStoreVersion", "appStoreVersions", versionId, null, "App Review notes");
+    await UpsertAsync(existing, "appStoreReviewDetails", wanted, "appStoreVersion", "appStoreVersions", versionId, null, "App Review notes",
+        ["contactFirstName", "contactLastName", "contactPhone", "contactEmail"]);
     var contact = existing?["attributes"];
     if (!wanted.ContainsKey("contactEmail") && string.IsNullOrEmpty((string?)contact?["contactEmail"]))
         problems.Add("App Review needs a contact name, phone and email: add REVIEW_* to ~/.appstoreconnect/rostercontrol.env or fill them in on the website.");
@@ -465,6 +467,185 @@ string? WhatsNew(string locale)
     return text.Length > 4000 ? text[..3999] + "…" : text;
 }
 
+/// <summary>
+/// --withdraw-review: takes the version waiting for review back out (App Store Connect's Remove from Review), so a newer
+/// build or version can go in its place. A version already in review can't be withdrawn this way.
+/// </summary>
+async Task WithdrawReviewAsync(string appId)
+{
+    var submissions = (await GetAsync($"/v1/reviewSubmissions?filter[app]={appId}&filter[platform]=IOS&limit=20"))["data"]!.AsArray();
+    var waiting = submissions.Where(s => (string?)s!["attributes"]!["state"] is "WAITING_FOR_REVIEW" or "READY_FOR_REVIEW").ToList();
+    if (waiting.Count == 0) { Console.WriteLine("nothing waiting for review"); return; }
+    foreach (var submission in waiting)
+    {
+        var id = (string)submission!["id"]!;
+        await WriteAsync(HttpMethod.Patch, $"/v1/reviewSubmissions/{id}", Patch("reviewSubmissions", id, new JsonObject { ["canceled"] = true }),
+            "withdrawn from review (the version goes back to being editable)");
+    }
+    // App Store Connect takes a moment to make the version editable again.
+    if (!dryRun) await Task.Delay(TimeSpan.FromSeconds(20));
+}
+
+// ── Tips (consumable in-app purchases) ─────────────────────────────────────────────────────────
+
+/// <summary>
+/// The tips in store/ios/tips.json: each one created if missing, with its names in every language, its price (US dollars;
+/// Apple prices the other countries from it), the same countries as the app, and App Review's screenshot of the tip
+/// sheet (artifacts/app-store/review-tips.png). New tips are reviewed with the next app version: App Store Connect lists
+/// them on the version page to add before submitting.
+/// </summary>
+async Task SetTipsAsync(string appId)
+{
+    var path = Path.Combine("store", "ios", "tips.json");
+    if (!File.Exists(path)) return;
+    var config = JsonNode.Parse(File.ReadAllText(path))!;
+    JsonArray current;
+    try { current = (await GetAsync($"/v1/apps/{appId}/inAppPurchasesV2?limit=200"))["data"]!.AsArray(); }
+    catch (ApiException ex) { problems.Add($"Tips: couldn't list in-app purchases ({ex.Message})."); return; }
+    var existing = current.ToDictionary(p => (string)p!["attributes"]!["productId"]!, p => p!);
+    List<string>? territories = null;
+    foreach (var product in config["products"]!.AsArray())
+    {
+        var productId = (string)product!["id"]!;
+        try
+        {
+            string iapId;
+            if (existing.TryGetValue(productId, out var found))
+            {
+                iapId = (string)found["id"]!;
+                Console.WriteLine($"tip {productId}: {(string?)found["attributes"]!["state"]}");
+            }
+            else
+            {
+                if (dryRun) { Console.WriteLine($"would create the tip {productId} ({(string?)product["price"]} USD)"); continue; }
+                iapId = (string)(await ApiAsync(HttpMethod.Post, "/v2/inAppPurchases", new JsonObject
+                {
+                    ["data"] = new JsonObject
+                    {
+                        ["type"] = "inAppPurchases",
+                        ["attributes"] = new JsonObject
+                        {
+                            ["name"] = (string?)product["reference"],
+                            ["productId"] = productId,
+                            ["inAppPurchaseType"] = "CONSUMABLE",
+                            ["reviewNote"] = (string?)config["reviewNote"],
+                        },
+                        ["relationships"] = new JsonObject { ["app"] = new JsonObject { ["data"] = Ref("apps", appId) } },
+                    },
+                }))["data"]!["id"]!;
+                Console.WriteLine($"created the tip {productId}");
+            }
+
+            var localizations = (await GetAsync($"/v2/inAppPurchases/{iapId}/inAppPurchaseLocalizations?limit=50"))["data"]!.AsArray()
+                .ToDictionary(l => (string)l!["attributes"]!["locale"]!, l => l!);
+            foreach (var (locale, texts) in product["localizations"]!.AsObject())
+                await UpsertAsync(localizations.GetValueOrDefault(locale), "inAppPurchaseLocalizations",
+                    new JsonObject { ["name"] = (string?)texts!["name"], ["description"] = (string?)texts["description"] },
+                    "inAppPurchaseV2", "inAppPurchases", iapId, locale, $"tip {productId} {locale}: name");
+
+            if (await MissingAsync($"/v2/inAppPurchases/{iapId}/iapPriceSchedule"))
+            {
+                var price = decimal.Parse((string)product["price"]!, System.Globalization.CultureInfo.InvariantCulture);
+                var points = (await GetAsync($"/v2/inAppPurchases/{iapId}/pricePoints?filter[territory]=USA&limit=200"))["data"]!.AsArray();
+                var point = points.FirstOrDefault(p => decimal.TryParse((string?)p!["attributes"]!["customerPrice"], System.Globalization.CultureInfo.InvariantCulture, out var v) && v == price)
+                    ?? throw new ApiException(404, $"No {price} USD price point.");
+                await WriteAsync(HttpMethod.Post, "/v1/inAppPurchasePriceSchedules", new JsonObject
+                {
+                    ["data"] = new JsonObject
+                    {
+                        ["type"] = "inAppPurchasePriceSchedules",
+                        ["relationships"] = new JsonObject
+                        {
+                            ["inAppPurchase"] = new JsonObject { ["data"] = Ref("inAppPurchases", iapId) },
+                            ["baseTerritory"] = new JsonObject { ["data"] = Ref("territories", "USA") },
+                            ["manualPrices"] = new JsonObject { ["data"] = new JsonArray(Ref("inAppPurchasePrices", "${price}")) },
+                        },
+                    },
+                    ["included"] = new JsonArray(new JsonObject
+                    {
+                        ["type"] = "inAppPurchasePrices", ["id"] = "${price}",
+                        ["attributes"] = new JsonObject { ["startDate"] = null },
+                        ["relationships"] = new JsonObject
+                        {
+                            ["inAppPurchaseV2"] = new JsonObject { ["data"] = Ref("inAppPurchases", iapId) },
+                            ["inAppPurchasePricePoint"] = new JsonObject { ["data"] = Ref("inAppPurchasePricePoints", (string)point["id"]!) },
+                        },
+                    }),
+                }, $"tip {productId}: {price} USD");
+            }
+
+            if (await MissingAsync($"/v2/inAppPurchases/{iapId}/inAppPurchaseAvailability"))
+            {
+                territories ??= (await GetAsync("/v1/territories?limit=200"))["data"]!.AsArray().Select(t => (string)t!["id"]!).Where(t => t != "CHN").ToList();
+                await WriteAsync(HttpMethod.Post, "/v1/inAppPurchaseAvailabilities", new JsonObject
+                {
+                    ["data"] = new JsonObject
+                    {
+                        ["type"] = "inAppPurchaseAvailabilities",
+                        ["attributes"] = new JsonObject { ["availableInNewTerritories"] = true },
+                        ["relationships"] = new JsonObject
+                        {
+                            ["inAppPurchase"] = new JsonObject { ["data"] = Ref("inAppPurchases", iapId) },
+                            ["availableTerritories"] = new JsonObject { ["data"] = new JsonArray(territories.Select(t => (JsonNode)Ref("territories", t)).ToArray()) },
+                        },
+                    },
+                }, $"tip {productId}: {territories.Count} countries and regions");
+            }
+
+            var review = Path.Combine("artifacts", "app-store", "review-tips.png");
+            if (await MissingAsync($"/v2/inAppPurchases/{iapId}/appStoreReviewScreenshot"))
+            {
+                if (!File.Exists(review)) { problems.Add($"Tip {productId}: no {review} for App Review (run App_Store_screenshots)."); continue; }
+                if (dryRun) { Console.WriteLine($"would add the review screenshot to {productId}"); continue; }
+                var bytes = File.ReadAllBytes(review);
+                var reserved = (await ApiAsync(HttpMethod.Post, "/v1/inAppPurchaseAppStoreReviewScreenshots", new JsonObject
+                {
+                    ["data"] = new JsonObject
+                    {
+                        ["type"] = "inAppPurchaseAppStoreReviewScreenshots",
+                        ["attributes"] = new JsonObject { ["fileName"] = "review-tips.png", ["fileSize"] = bytes.Length },
+                        ["relationships"] = new JsonObject { ["inAppPurchaseV2"] = new JsonObject { ["data"] = Ref("inAppPurchases", iapId) } },
+                    },
+                }))["data"]!;
+                await UploadAsync(reserved, "inAppPurchaseAppStoreReviewScreenshots", bytes, Convert.ToHexStringLower(MD5.HashData(bytes)), "review-tips.png");
+                Console.WriteLine($"tip {productId}: review screenshot");
+            }
+        }
+        catch (ApiException ex)
+        {
+            problems.Add($"Tip {productId}: {ex.Message}");
+        }
+    }
+}
+
+/// <summary>True when a to-one relationship has nothing (App Store Connect answers 404 or a null "data").</summary>
+async Task<bool> MissingAsync(string path)
+{
+    try { return (await GetAsync(path))["data"] is null; }
+    catch (ApiException ex) when (ex.Status == 404) { return true; }
+}
+
+/// <summary>Uploads a reserved asset's bytes as App Store Connect asks, then marks it uploaded.</summary>
+async Task UploadAsync(JsonNode reserved, string type, byte[] bytes, string md5, string what)
+{
+    var id = (string)reserved["id"]!;
+    foreach (var op in reserved["attributes"]!["uploadOperations"]!.AsArray())
+    {
+        using var request = new HttpRequestMessage(new HttpMethod((string)op!["method"]!), (string)op["url"]!)
+        {
+            Content = new ByteArrayContent(bytes, (int)op["offset"]!, (int)op["length"]!),
+        };
+        foreach (var header in op["requestHeaders"]?.AsArray() ?? [])
+        {
+            var (headerName, value) = ((string)header!["name"]!, (string)header["value"]!);
+            if (!request.Headers.TryAddWithoutValidation(headerName, value)) request.Content.Headers.TryAddWithoutValidation(headerName, value);
+        }
+        using var response = await upload.SendAsync(request);
+        if (!response.IsSuccessStatusCode) throw new ApiException((int)response.StatusCode, $"Uploading {what} failed ({(int)response.StatusCode}).");
+    }
+    await ApiAsync(HttpMethod.Patch, $"/v1/{type}/{id}", Patch(type, id, new JsonObject { ["uploaded"] = true, ["sourceFileChecksum"] = md5 }));
+}
+
 // ── Helpers ────────────────────────────────────────────────────────────────────────────────────
 
 string Text(string locale, string field)
@@ -475,7 +656,8 @@ string Text(string locale, string field)
 }
 
 /// <summary>Creates a localization (or review detail) or updates the fields that differ; returns its id.</summary>
-async Task<string?> UpsertAsync(JsonNode? existing, string type, JsonObject wanted, string parentRelation, string parentType, string parentId, string? locale, string what)
+async Task<string?> UpsertAsync(JsonNode? existing, string type, JsonObject wanted, string parentRelation, string parentType, string parentId, string? locale, string what,
+    string[]? sendAlong = null)
 {
     if (existing is null)
     {
@@ -499,6 +681,10 @@ async Task<string?> UpsertAsync(JsonNode? existing, string type, JsonObject want
     var changes = new JsonObject();
     foreach (var (key, value) in wanted)
         if (!JsonNode.DeepEquals(current[key], value)) changes[key] = value?.DeepClone();
+    // Fields App Store Connect wants in every update of this resource (App Review's contact), unchanged.
+    if (changes.Count > 0)
+        foreach (var key in sendAlong ?? [])
+            if (!changes.ContainsKey(key) && (wanted[key] ?? current[key]) is { } value) changes[key] = value.DeepClone();
     if (changes.Count > 0) await WriteAsync(HttpMethod.Patch, $"/v1/{type}/{id}", Patch(type, id, changes), $"{what} ({string.Join(", ", changes.Select(c => c.Key))})");
     return id;
 }

@@ -2,6 +2,10 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
+## 1.15.0
+
+- **Propinas en iPhone y iPad** — *Configuración → Apoyar el desarrollo* ahora ofrece una propina pequeña, mediana o grande a través del App Store. Las propinas no desbloquean nada: todo sigue siendo gratis. En Windows sigue abriendo GitHub Sponsors.
+
 ## 1.14.1
 
 - **Teléfonos y tabletas** — el texto que se salía por el borde derecho de la pantalla ahora pasa a la línea siguiente (el aviso de daño del Draft, las partidas y el cambio de la pestaña Meta, la nota de OP.GG en Counters y la línea de patrocinio en Configuración), y la prioridad de una tarjeta del roster se acorta en lugar de quedar debajo de su tasa de victoria. Quitar un ban o un enemigo ya no tapa al campeón con un botón × grande, las fechas de la gráfica Meta ya no se superponen en chino, japonés y coreano, y al abrir un campeón en su pestaña Meta las pestañas se desplazan hasta ella.

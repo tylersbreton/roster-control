@@ -201,7 +201,9 @@
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "Se esta política mudar, a nova versão será publicada nesta página com uma nova data. Todas as versões anteriores estão no histórico do projeto no GitHub.",
   "Contact": "Contato",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "Para dúvidas sobre privacidade, use Enviar feedback no fim das Configurações do app ou abra uma issue no GitHub.",
-  "Open an issue": "Abrir uma issue"
+  "Open an issue": "Abrir uma issue",
+  "Tips": "Gorjetas",
+  "Tips in the iPhone and iPad app are paid through Apple. Apple handles the payment: the developer never receives your name, email address or payment details.": "As gorjetas no app para iPhone e iPad são pagas pela Apple. A Apple cuida do pagamento: o desenvolvedor nunca recebe seu nome, seu e-mail nem seus dados de pagamento."
  },
  "i18n": {
   "index.html": {

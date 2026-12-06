@@ -215,7 +215,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     private void OpenReleases() => _main.Launcher.OpenUrl(ReleasesUrl);
 
     [RelayCommand]
-    private void OpenSponsor() => _main.Launcher.OpenUrl(SponsorUrl);
+    private void OpenSponsor() => _main.SupportDevelopment();
+
+    /// <summary>Where Support development leads: the store's tips (iOS) or GitHub Sponsors.</summary>
+    public string SupportTip => _main.TipsInStore ? L.T("Leave a tip through the App Store") : L.T("Opens GitHub Sponsors in your browser");
+
+    public string SupportText => _main.TipsInStore
+        ? L.T("Roster Control is free, with no ads. If it helps you, a tip keeps it going.")
+        : L.T("Roster Control is free. If it helps you, a sponsorship keeps it going.");
 
     public void RefreshGameDataStatus()
     {

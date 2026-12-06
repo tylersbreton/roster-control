@@ -336,6 +336,11 @@ public partial class MainView : UserControl
             vm.IsMoreOpen = false;
             e.Handled = true;
         }
+        else if (vm?.TipJar is { } tipJar && e.Key == Key.Escape)
+        {
+            tipJar.Close();
+            e.Handled = true;
+        }
         else if (vm?.Feedback is { } feedback && e.Key == Key.Escape)
         {
             feedback.Close();

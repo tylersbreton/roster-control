@@ -31,6 +31,7 @@ public static class AppHost
         builder.Services.TryAddSingleton<IAppUpdater, NoAppUpdater>();
         builder.Services.TryAddSingleton<ISystemLauncher, NoSystemLauncher>();
         builder.Services.TryAddSingleton<IFileSharer, NoFileSharer>();
+        builder.Services.TryAddSingleton<ITipJar, NoTipJar>();
         return builder.Build();
     }
 }

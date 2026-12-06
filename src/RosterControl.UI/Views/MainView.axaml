@@ -755,6 +755,63 @@
       </Border>
     </Panel>
 
+    <!-- ── Tips: Support development where payments go through the store (iOS in-app purchases) ── -->
+    <Panel IsVisible="{Binding TipJar, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource Brush.Overlay}" />
+      <Border Name="TipJarDialog" Classes="card" MaxWidth="460" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="0"
+              BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+              DataContext="{Binding TipJar}" x:DataType="vm:TipJarViewModel">
+        <StackPanel Margin="22,18,22,20" Spacing="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <c:LucideIcon Kind="heart" Width="19" Height="19" Foreground="#E5677D" Margin="0,0,10,0" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" c:Tr.Text="Support Roster Control" Classes="heading" FontSize="16" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <Button Grid.Column="2" Classes="ghost icon" Width="30" Height="30" Margin="8,-4,-8,-4" Command="{Binding CloseCommand}" c:Tr.Name="Close">
+              <c:LucideIcon Kind="x" Width="15" Height="15" />
+            </Button>
+          </Grid>
+
+          <!-- Choosing a tip -->
+          <StackPanel Spacing="14" IsVisible="{Binding !IsThanked}">
+            <TextBlock c:Tr.Text="Roster Control is free, with no ads. If it helps you, a tip keeps it going." Classes="secondary" TextWrapping="Wrap" />
+            <TextBlock c:Tr.Text="Loading…" Classes="caption" IsVisible="{Binding IsLoading}" />
+            <ItemsControl Name="TipOptions" ItemsSource="{Binding Options}" IsVisible="{Binding ShowOptions}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="10" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TipOptionViewModel">
+                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,12"
+                          Command="{Binding $parent[ItemsControl].((vm:TipJarViewModel)DataContext).TipCommand}" CommandParameter="{Binding}"
+                          IsEnabled="{Binding !$parent[ItemsControl].((vm:TipJarViewModel)DataContext).IsBusy}" AutomationProperties.Name="{Binding Name}">
+                    <StackPanel Spacing="4" HorizontalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" Classes="caption" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Price}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Brush.GoldLight}" HorizontalAlignment="Center" Classes="num" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasError}">
+              <c:LucideIcon Kind="triangle-alert" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,2,8,0" />
+              <TextBlock Name="TipJarError" Grid.Column="1" Text="{Binding Error}" TextWrapping="Wrap" />
+            </Grid>
+            <Button Classes="primary" c:Tr.Content="Try again" Command="{Binding LoadCommand}" IsVisible="{Binding CanRetry}" HorizontalAlignment="Left" />
+            <TextBlock c:Tr.Text="Waiting for approval: the tip goes through once it's approved." TextWrapping="Wrap" IsVisible="{Binding IsPending}" />
+            <TextBlock c:Tr.Text="Tips don't unlock anything. Payment goes through the App Store." Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <!-- Thank you -->
+          <StackPanel Spacing="14" IsVisible="{Binding IsThanked}">
+            <Grid ColumnDefinitions="Auto,*">
+              <c:LucideIcon Kind="heart" Width="18" Height="18" Foreground="#E5677D" VerticalAlignment="Top" Margin="0,1,10,0" />
+              <TextBlock Name="TipJarThanks" Grid.Column="1" c:Tr.Text="Thank you for supporting Roster Control!" TextWrapping="Wrap" />
+            </Grid>
+            <Button Classes="primary" c:Tr.Content="Done" Command="{Binding CloseCommand}" HorizontalAlignment="Right" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Panel>
+
     <!-- ── Feedback: a bug, an idea or anything else, filed as a GitHub issue ────────────── -->
     <Panel IsVisible="{Binding Feedback, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" />

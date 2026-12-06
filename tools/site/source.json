@@ -192,6 +192,8 @@
   "To have your email address deleted, send feedback asking for it, with the number of your issue.",
   "Share codes",
   "A share code moves a roster or a backup to another device. The app encrypts it on your device with a key made from the code, so the server only ever holds data it cannot read, and never the code itself. It is deleted when the code is used, and can't be used after 30 minutes, when it is deleted too.",
+  "Tips",
+  "Tips in the iPhone and iPad app are paid through Apple. Apple handles the payment: the developer never receives your name, email address or payment details.",
   "Limits against abuse",
   "To stop abuse, the stats server counts share codes and feedback reports from each network for an hour. It stores a one-way hash of the IP address, not the address itself, and deletes the counts within a few hours.",
   "Children",

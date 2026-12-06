@@ -2997,6 +2997,90 @@ public class AppScreenTests
         Assert.That(Vm.PageTitle, Is.EqualTo("Rosters"));
     }
 
+    // ── Tips ───────────────────────────────────────────────────────────────────────────────────────
+
+    private static FakeTipJar Tips => (FakeTipJar)UiTestHost.Services.GetRequiredService<RosterControl.UI.Services.ITipJar>();
+
+    /// <summary>
+    /// Support development: Windows links to GitHub Sponsors; where payments must go through the store (iOS), it opens the
+    /// tip sheet instead, with the store's tips and prices. A tip thanks the person; cancelling the store's sheet changes
+    /// nothing; a tip waiting for a parent's approval says so; failures say so; a failed load can be tried again.
+    /// </summary>
+    [AvaloniaTest, Order(63)]
+    public void Tips_go_through_the_store_where_payments_must()
+    {
+        var window = Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        var settings = (SettingsViewModel)Vm.CurrentPage!;
+        Assert.That(Vm.TipsInStore, Is.False, "Windows: GitHub Sponsors");
+        Assert.That(settings.SupportText, Does.Contain("sponsorship"));
+
+        Tips.IsSupported = true;
+        try
+        {
+            Assert.That(settings.SupportText, Does.Contain("tip"));
+            settings.OpenSponsorCommand.Execute(null);
+            var sheet = Vm.TipJar!;
+            Assert.That(sheet, Is.Not.Null, "the tip sheet, not a link");
+            WaitFor(() => !sheet.IsLoading);
+            Assert.That(sheet.Options.Select(o => o.Price), Is.EqualTo(new[] { "$2.99", "$4.99", "$9.99" }));
+            Assert.That(sheet.ShowOptions, Is.True);
+            UiTestHost.Settle(3);
+            Assert.That(window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "TipJarDialog").IsEffectivelyVisible, Is.True);
+            Capture("56-tip-jar");
+
+            Tips.NextOutcome = TipOutcome.Cancelled;
+            UiTestHost.Run(() => sheet.TipCommand.ExecuteAsync(sheet.Options[1]));
+            Assert.That((sheet.IsThanked, sheet.HasError, sheet.IsPending), Is.EqualTo((false, false, false)), "cancelled: nothing changes");
+
+            Tips.NextOutcome = TipOutcome.Pending;
+            UiTestHost.Run(() => sheet.TipCommand.ExecuteAsync(sheet.Options[1]));
+            Assert.That(sheet.IsPending, Is.True, "Ask to Buy");
+
+            Tips.NextOutcome = TipOutcome.Failed;
+            UiTestHost.Run(() => sheet.TipCommand.ExecuteAsync(sheet.Options[1]));
+            Assert.That(sheet.Error, Is.EqualTo("The tip didn't go through."));
+            Assert.That(sheet.CanRetry, Is.False, "the tips are there: just tap one again");
+
+            Tips.NextOutcome = TipOutcome.Thanked;
+            UiTestHost.Run(() => sheet.TipCommand.ExecuteAsync(sheet.Options[2]));
+            Assert.That(sheet.IsThanked, Is.True);
+            Assert.That(sheet.ShowOptions, Is.False);
+            Assert.That(Tips.Tipped, Is.EqualTo(new[] { ITipJar.ProductIds[2] }));
+            UiTestHost.Settle(3);
+            Assert.That(window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "TipJarThanks").IsEffectivelyVisible, Is.True);
+            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            UiTestHost.Settle(2);
+            Assert.That(Vm.TipJar, Is.Null, "Escape closes it");
+
+            // No connection: an error and Try again.
+            Tips.FailLoading = true;
+            Vm.SupportDevelopment();
+            sheet = Vm.TipJar!;
+            WaitFor(() => !sheet.IsLoading);
+            Assert.That(sheet.CanRetry, Is.True);
+            Tips.FailLoading = false;
+            UiTestHost.Run(() => sheet.LoadCommand.ExecuteAsync(null));
+            Assert.That((sheet.HasError, sheet.Options.Count), Is.EqualTo((false, 3)));
+            sheet.Close();
+
+            // Purchases turned off (Screen Time): said straight away.
+            Tips.CanPay = false;
+            Vm.SupportDevelopment();
+            Assert.That(Vm.TipJar!.Error, Does.Contain("turned off"));
+            Assert.That(Vm.TipJar.CanRetry, Is.False);
+            Vm.TipJar.Close();
+        }
+        finally
+        {
+            Tips.IsSupported = false;
+            Tips.CanPay = true;
+            Tips.FailLoading = false;
+            Tips.NextOutcome = TipOutcome.Thanked;
+            Vm.TipJar = null;
+        }
+    }
+
     // ── App Store screenshots ───────────────────────────────────────────────────────────────────────
 
     /// <summary>App language → App Store Connect's locale (the folder under store/ios and artifacts/app-store).</summary>
@@ -3021,7 +3105,7 @@ public class AppScreenTests
     /// artifacts/app-store/&lt;locale&gt;/ and uploaded by tools/AppStoreListing.cs. Slow (every language reloads the game
     /// data), so it only runs when asked: ROSTER_APP_STORE_SHOTS=1 (or a list of codes, e.g. ko-KR,ja-JP).
     /// </summary>
-    [AvaloniaTest, Order(63)]
+    [AvaloniaTest, Order(64)]
     public void App_Store_screenshots()
     {
         var wanted = Environment.GetEnvironmentVariable("ROSTER_APP_STORE_SHOTS");
@@ -3140,6 +3224,24 @@ public class AppScreenTests
                             UiTestHost.Settle(2);
                             SaveOpaque(window, Path.Combine(dir, $"{device.Name}-{name}.png"));
                             while (Sheet.DismissTop()) { }
+                        }
+                        // App Review's screenshot of the tips (one, in English; not a store screenshot: no device prefix).
+                        if (code == "en-US" && device.Phone)
+                        {
+                            Tips.IsSupported = true;
+                            try
+                            {
+                                UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+                                Vm.SupportDevelopment();
+                                WaitFor(() => Vm.TipJar is { IsLoading: false });
+                                UiTestHost.Settle(4);
+                                SaveOpaque(window, Path.Combine(root, "review-tips.png"));
+                            }
+                            finally
+                            {
+                                Vm.TipJar = null;
+                                Tips.IsSupported = false;
+                            }
                         }
                     }
                     finally

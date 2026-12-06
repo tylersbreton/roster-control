@@ -2,6 +2,10 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
+## 1.15.0
+
+- **Gorjetas no iPhone e no iPad** — *Configurações → Apoiar o desenvolvimento* agora oferece uma gorjeta pequena, média ou grande pela App Store. Gorjetas não desbloqueiam nada: tudo continua gratuito. No Windows, continua abrindo o GitHub Sponsors.
+
 ## 1.14.1
 
 - **Celulares e tablets** — textos que passavam da borda direita da tela agora quebram linha (o aviso de dano do Draft, as partidas e a variação da aba Meta, a nota do OP.GG em Counters e a linha de patrocínio nas Configurações), e a prioridade de um card do elenco é abreviada em vez de ficar por baixo da taxa de vitória. Remover um ban ou um inimigo não esconde mais o campeão atrás de um botão × grande, as datas do gráfico Meta não se sobrepõem mais em chinês, japonês e coreano, e abrir um campeão na aba Meta rola as abas até ela.

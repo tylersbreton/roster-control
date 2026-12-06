@@ -2884,6 +2884,12 @@
   ]
  },
  {
+  "key": "Couldn't load the tips. Check your connection and try again.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TipJarViewModel.cs"
+  ]
+ },
+ {
   "key": "Couldn't make a share code: ",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
@@ -4626,6 +4632,18 @@
   ]
  },
  {
+  "key": "Leave a tip",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Leave a tip through the App Store",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
   "key": "Leave the rest of the bans empty and enter the picks",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -4800,6 +4818,7 @@
  {
   "key": "Loading…",
   "files": [
+   "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
@@ -6255,7 +6274,7 @@
  {
   "key": "Opens GitHub Sponsors in your browser",
   "files": [
-   "src/RosterControl.UI/Views/SettingsView.axaml"
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
   ]
  },
  {
@@ -6640,6 +6659,12 @@
   "key": "Proficiency and priority of each placement",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Purchases are turned off on this device (Screen Time).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TipJarViewModel.cs"
   ]
  },
  {
@@ -7218,9 +7243,16 @@
   ]
  },
  {
+  "key": "Roster Control is free, with no ads. If it helps you, a tip keeps it going.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs",
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
   "key": "Roster Control is free. If it helps you, a sponsorship keeps it going.",
   "files": [
-   "src/RosterControl.UI/Views/SettingsView.axaml"
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
   ]
  },
  {
@@ -8198,6 +8230,12 @@
   ]
  },
  {
+  "key": "Support Roster Control",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
   "key": "Supports start with World Atlas, which upgrades as you earn gold.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
@@ -8343,6 +8381,12 @@
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Thank you for supporting Roster Control!",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
@@ -8591,6 +8635,12 @@
   ]
  },
  {
+  "key": "The tip didn't go through.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TipJarViewModel.cs"
+  ]
+ },
+ {
   "key": "Theme",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -8714,6 +8764,12 @@
   "key": "Tip: you haven't recorded any matchups yet. Open a champion and use the Matchups tab.",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
+  ]
+ },
+ {
+  "key": "Tips don't unlock anything. Payment goes through the App Store.",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
@@ -8914,6 +8970,12 @@
   "key": "W",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Waiting for approval: the tip goes through once it's approved.",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
