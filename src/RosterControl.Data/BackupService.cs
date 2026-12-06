@@ -55,12 +55,12 @@ public sealed class BackupService
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException("The file is not a Roster Control backup (invalid JSON).", ex);
+            throw new InvalidDataException(L.T("The file is not a Roster Control backup (invalid JSON)."), ex);
         }
         if (backup is null || backup.SchemaVersion < 1)
-            throw new InvalidDataException("The file is not a Roster Control backup.");
+            throw new InvalidDataException(L.T("The file is not a Roster Control backup."));
         if (backup.SchemaVersion > RosterBackup.CurrentSchemaVersion)
-            throw new InvalidDataException("This backup was made by a newer version of Roster Control.");
+            throw new InvalidDataException(L.T("This backup was made by a newer version of Roster Control."));
         return backup;
     }
 

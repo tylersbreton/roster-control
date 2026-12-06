@@ -12,7 +12,7 @@
       <Border Classes="elevated" CornerRadius="10" Padding="16,14">
         <Grid ColumnDefinitions="Auto,24,*">
           <StackPanel Spacing="10">
-            <TextBlock Text="SUMMONER SPELLS" Classes="overline" />
+            <TextBlock c:Tr.Text="SUMMONER SPELLS" Classes="overline" />
             <StackPanel Orientation="Horizontal" Spacing="10">
               <ItemsControl ItemsSource="{Binding Slots}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -40,11 +40,11 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <Button Classes="ghost icon" Command="{Binding SwapSpellsCommand}" ToolTip.Tip="Swap D and F" VerticalAlignment="Top" Margin="0,17,0,0">
+              <Button Classes="ghost icon" Command="{Binding SwapSpellsCommand}" c:Tr.Tip="Swap D and F" VerticalAlignment="Top" Margin="0,17,0,0">
                 <c:LucideIcon Kind="arrow-up-down" Width="15" Height="15" />
               </Button>
             </StackPanel>
-            <TextBlock Text="Select a slot, then pick a spell." Classes="caption" />
+            <TextBlock c:Tr.Text="Select a slot, then pick a spell." Classes="caption" />
           </StackPanel>
 
           <ItemsControl Grid.Column="2" ItemsSource="{Binding Options}" VerticalAlignment="Center">
@@ -78,12 +78,12 @@
         <StackPanel Spacing="12">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <StackPanel Spacing="2">
-              <TextBlock Text="SKILL ORDER" Classes="overline" />
-              <TextBlock Text="Click a cell to level that ability at that level; click again to clear." Classes="caption" />
+              <TextBlock c:Tr.Text="SKILL ORDER" Classes="overline" />
+              <TextBlock c:Tr.Text="Click a cell to level that ability at that level; click again to clear." Classes="caption" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center"
                         IsVisible="{Binding MaxOrderText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-              <TextBlock Text="MAX" Classes="caption" FontWeight="Bold" LetterSpacing="1" VerticalAlignment="Center" />
+              <TextBlock c:Tr.Text="MAX" Classes="caption" FontWeight="Bold" LetterSpacing="1" VerticalAlignment="Center" />
               <Border CornerRadius="6" Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{DynamicResource Brush.GoldDark}" BorderThickness="1" Padding="10,3">
                 <TextBlock Text="{Binding MaxOrderText}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource Brush.GoldLight}" />
               </Border>
@@ -93,13 +93,13 @@
               <Button Classes="small">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="wand-sparkles" Width="13" Height="13" />
-                  <TextBlock Text="Fill from max order" FontSize="12" />
+                  <TextBlock c:Tr.Text="Fill from max order" FontSize="12" />
                   <c:LucideIcon Kind="chevron-down" Width="12" Height="12" />
                 </StackPanel>
                 <Button.Flyout>
                   <Flyout Placement="BottomEdgeAlignedRight">
                     <StackPanel Spacing="2" MinWidth="170">
-                      <TextBlock Text="R at 6 / 11 / 16, then max:" Classes="caption" Margin="8,2,8,6" />
+                      <TextBlock c:Tr.Text="R at 6 / 11 / 16, then max:" Classes="caption" Margin="8,2,8,6" />
                       <ItemsControl ItemsSource="{Binding FillOptions}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="x:String">
@@ -117,7 +117,7 @@
               <Button Classes="ghost small" Command="{Binding ClearSkillsCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="5">
                   <c:LucideIcon Kind="rotate-ccw" Width="13" Height="13" />
-                  <TextBlock Text="Clear" FontSize="12" Classes="secondary" />
+                  <TextBlock c:Tr.Text="Clear" FontSize="12" Classes="secondary" />
                 </StackPanel>
               </Button>
             </StackPanel>
@@ -186,7 +186,7 @@
 
           <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasInvalid}">
             <c:LucideIcon Kind="triangle-alert" Width="13" Height="13" Foreground="{DynamicResource Brush.Warning}" />
-            <TextBlock Text="Outlined cells break the usual rank limits (basic abilities: max rank ≤ half your level; ultimate at 6 / 11 / 16)." Classes="caption" Foreground="{DynamicResource Brush.Warning}" />
+            <TextBlock c:Tr.Text="Outlined cells break the usual rank limits (basic abilities: max rank ≤ half your level; ultimate at 6 / 11 / 16)." Classes="caption" Foreground="{DynamicResource Brush.Warning}" />
           </StackPanel>
 
           <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasPassive}" Background="Transparent">
@@ -195,7 +195,7 @@
             </ToolTip.Tip>
             <c:AssetImage Source="{Binding PassiveIconUrl}" Width="24" Height="24" CornerRadius="4" />
             <TextBlock Text="{Binding Passive.Name, FallbackValue=''}" VerticalAlignment="Center" FontSize="12" Classes="secondary" />
-            <TextBlock Text="(passive)" VerticalAlignment="Center" Classes="caption" />
+            <TextBlock c:Tr.Text="(passive)" VerticalAlignment="Center" Classes="caption" />
           </StackPanel>
         </StackPanel>
       </Border>

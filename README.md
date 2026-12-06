@@ -13,6 +13,10 @@ champion or a whole team from your roster groups, your friends' rosters or every
 stats for the Meta tab, served by the project's own read-only server (see [cloud/](cloud/README.md)). It does **not**
 read or control the League client, so there's nothing to log into and nothing that touches the game.
 
+**In your language:** English (US and UK), Español (España and Latinoamérica), Português (Brasil), Français, 한국어,
+简体中文, 繁體中文 and 日本語. Champion, item, rune and ability text comes in the same language from Riot's own
+translations. The website is translated too.
+
 ## Download
 
 1. Get **RosterControl-win-Portable.zip** from the [latest release](https://github.com/tylersbreton/roster-control/releases/latest).
@@ -86,6 +90,10 @@ It never restarts on its own, and your data is untouched by updates.
 | Sharing a roster with a code | Adding a shared roster |
 |---|---|
 | ![](docs/images/55-share-code.png) | ![](docs/images/39-import-roster.png) |
+
+| In Korean | In Japanese: the Meta tab |
+|---|---|
+| ![](docs/images/lang-ko-KR-rosters.png) | ![](docs/images/lang-ja-JP-champion.png) |
 
 ## League of Legends randomizer
 
@@ -264,11 +272,20 @@ rolls a random champion or team in your browser, filtered by role, class and the
 - **Zoom** — 80–150 % (**Ctrl+=**, **Ctrl+-**, **Ctrl+0** or *Settings → Display*).
 - **Pick up where you left off** — optionally reopen the last page and champion at startup (*Settings → Display*;
   off by default, so the app starts on Rosters).
-- **What's new** after each update (from [CHANGELOG.md](CHANGELOG.md); also under *Settings → About*).
+- **What's new** after each update (from [CHANGELOG.md](CHANGELOG.md), translated in
+  [src/RosterControl.UI/Strings/Changelog](src/RosterControl.UI/Strings/Changelog); also under *Settings → About*).
+- **Languages** — the app starts in your device's language when it's one of the ten above (else US English);
+  *Settings → Display → Language* changes it. Champion, item, rune and ability names and descriptions switch with it
+  (Riot's Data Dragon and Community Dragon in that language), while searching by English names and nicknames keeps
+  working. On iPhone and iPad, iOS's own *Settings → Roster Control → Language* works too.
 - **Saved ✓** in the title bar after each change; **Reduce motion** in *Settings → Display* (no animations or glow).
 - **Light or dark** — *Settings → Display*: Dark (default), Light or Match Windows, and an accent colour (six presets
   or any colour). The rune page keeps the client's dark art in both.
 - **Troubleshooting** — *Copy diagnostic info* (Windows user name hidden) and *Open logs folder* in Settings.
+- **Send feedback** — *Send feedback…* in Settings reports a bug or suggests an idea: it becomes an issue on this
+  repository (labelled *from app*), with the app version, device and language. Optionally it attaches the app's recent
+  log (home folder and user name removed) and an email address for a reply, which is kept private on the server and
+  never shown on GitHub (see [cloud/README.md](cloud/README.md#feedback)).
 
 ### Keyboard shortcuts
 
@@ -377,7 +394,18 @@ Every release also updates this page:
    (`docs/randomizer/roles.json`, from Meraki Analytics) with `.\tools\update-website-roles.ps1`.
    Keep the website ([docs/index.html](docs/index.html) and [docs/randomizer](docs/randomizer/index.html)) in step with
    new features.
-4. Commit, push, then tag.
+4. Translate (the tests fail until each part is done):
+   - **New app texts**: `node tools/i18n-extract.mjs` lists them in `tools/i18n/strings.json`; add their translations to
+     each language's `tools/i18n/<code>/` as `{"entries": {"English": "translation"}}`, then
+     `PYTHONUTF8=1 python tools/i18n-derive.py` (Spain Spanish from Latin American, Traditional from Simplified
+     Chinese) and `node tools/i18n-merge.mjs`.
+   - **What's new**: the version's CHANGELOG section in each
+     [Strings/Changelog/<code>.md](src/RosterControl.UI/Strings/Changelog) (es-MX, pt-BR, fr-FR, ko-KR, zh-CN, ja-JP by
+     hand; the derive script writes es-ES and zh-TW), with the same bullets.
+   - **Website**: after editing an English page, `node tools/site-i18n.mjs --missing` lists the texts to add to
+     `tools/site/<code>.json`; `node tools/site-i18n.mjs` then writes every language's copy (docs/ko/, docs/ja/…), the
+     language switcher, hreflang links and sitemap.
+5. Commit, push, then tag.
 
 Releases are built by GitHub Actions ([release.yml](.github/workflows/release.yml)) when a version tag is pushed:
 

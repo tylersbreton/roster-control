@@ -58,7 +58,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     /// <summary>Friends' rosters kept from last time (until the players list is first filled).</summary>
     private List<FriendPrefs>? _savedFriends;
 
-    public string Title => "Random pick";
+    public string Title => L.T("Random pick");
 
     public IShell Shell => _shell;
 
@@ -115,7 +115,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     public bool HasNoGroups => Rosters.Count == 0;
     public bool ShowRosterNames => Rosters.Count > 1;
     public bool ReduceMotion => _shell.ReduceMotion;
-    public string RollText => IsRolling ? "Rolling…" : IsTeamMode ? (Seats.Count == 0 ? "Roll a team" : "Roll a new team") : Result is null ? "Roll" : "Roll again";
+    public string RollText => IsRolling ? L.T("Rolling…") : IsTeamMode ? (Seats.Count == 0 ? L.T("Roll a team") : L.T("Roll a new team")) : Result is null ? L.T("Roll") : L.T("Roll again");
 
     partial void OnAllChampionsChanged(bool value) => Update();
     partial void OnWeightedChanged(bool value) => Update();
@@ -218,12 +218,14 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
             : RandomPicker.FromGroups(tickedGroups.Select(g => g.Group), Weighted, known);
         CandidateCount = _candidates.Count;
         CandidateText = IsTeamMode
-            ? TeamFromFriends ? $"Team of {Players.Count}: {(Players.Count == 1 ? "just you" : $"you and {Players.Count - 1} friend{(Players.Count == 2 ? "" : "s")}")}" : "Team of 5: one per role"
-            : CandidateCount == 1 ? "Picking from 1 champion" : $"Picking from {CandidateCount} champions";
+            ? TeamFromFriends
+                ? Players.Count == 1 ? L.T("Team of 1: just you") : L.P("Team of {1}: you and {0} friend", "Team of {1}: you and {0} friends", Players.Count - 1, Players.Count)
+                : L.T("Team of 5: one per role")
+            : L.P("Picking from {0} champion", "Picking from {0} champions", CandidateCount);
         EmptyText = AllChampions || IsTeamMode ? ""
-            : HasNoGroups ? "You have no roster groups yet. Add some on the Rosters page, or pick from all champions."
-            : tickedGroups.Count == 0 ? "Tick one or more groups, or pick from all champions."
-            : CandidateCount == 0 ? "The ticked groups have no champions yet."
+            : HasNoGroups ? L.T("You have no roster groups yet. Add some on the Rosters page, or pick from all champions.")
+            : tickedGroups.Count == 0 ? L.T("Tick one or more groups, or pick from all champions.")
+            : CandidateCount == 0 ? L.T("The ticked groups have no champions yet.")
             : "";
         if (Rosters.Count > 0) _savedGroupIds = Rosters.SelectMany(r => r.Groups).Where(g => g.IsChecked).Select(g => g.Group.Id).ToHashSet();
         if (Players.Count > 0)
@@ -350,8 +352,10 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
             .Select(p => new PickPlacementView(p.Group.Name, p.Group.Role is { } r ? AssetUrls.PositionIcon(r) : null, p.Entry.Priority, p.Entry.Proficiency))
             .ToList();
         var chance = RandomPicker.Chance(pick, candidates);
-        var chanceText = chance >= 0.995 ? "the only champion in the selection"
-            : $"{(chance >= 0.1 ? chance.ToString("P0") : chance.ToString("P1"))} chance{(Weighted && IsGroupMode ? " (weighted)" : "")}";
+        var chanceText = chance >= 0.995 ? L.T("the only champion in the selection")
+            : Weighted && IsGroupMode
+                ? L.F("{0} chance (weighted)", chance >= 0.1 ? chance.ToString("P0") : chance.ToString("P1"))
+                : L.F("{0} chance", chance >= 0.1 ? chance.ToString("P0") : chance.ToString("P1"));
         // The role of the first ticked group it's in: the champion page opens that role's default build.
         var role = pick.Placements.Select(p => p.Group.Role).FirstOrDefault(r => r is not null);
         return new PickResultViewModel(champion, AssetUrls.ChampionCentered(champion.Id), AssetUrls.ChampionSplash(champion.Id),
@@ -367,7 +371,7 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
     }
 
     internal void Open(string championId, Position? role) =>
-        _shell.OpenChampion(championId, null, role is null ? null : new ChampionSequence([championId], "Random pick", role));
+        _shell.OpenChampion(championId, null, role is null ? null : new ChampionSequence([championId], L.T("Random pick"), role));
 
     internal void QuickLook(string championId, Position? role) => _shell.OpenQuickLook(championId, role);
 
@@ -420,7 +424,7 @@ public sealed partial class ReelSlot(bool isCenter) : ObservableObject
 public sealed partial class RosterPickSection(Roster roster, bool isActive, RandomPickViewModel owner) : ObservableObject
 {
     public Roster Roster { get; } = roster;
-    public string Name => Roster.Name + (isActive ? " (active)" : "");
+    public string Name => Roster.Name + (isActive ? L.T(" (active)") : "");
     public ObservableCollection<PickGroupOption> Groups { get; } = [];
 
     [RelayCommand]
@@ -440,7 +444,7 @@ public sealed partial class PickGroupOption(RosterGroup group, int count, bool i
     public string? RoleIconUrl => Group.Role is { } r ? AssetUrls.PositionIcon(r) : null;
     public bool HasRoleIcon => Group.Role is not null;
     public IBrush Accent => Palette.Hex(Group.Color ?? Palette.RoleHex(Group.Role));
-    public string Tip => $"{Group.Name}: {count} champion{(count == 1 ? "" : "s")}";
+    public string Tip => $"{Group.Name}: " + L.P("{0} champion", "{0} champions", count);
 
     [ObservableProperty]
     private bool _isChecked = isChecked;
@@ -451,7 +455,7 @@ public sealed partial class PickGroupOption(RosterGroup group, int count, bool i
 public sealed record PickPlacementView(string GroupName, string? RoleIconUrl, ChampionPriority Priority, int Proficiency)
 {
     public bool HasRoleIcon => RoleIconUrl is not null;
-    public string PriorityLabel => Priority.ToString().ToUpperInvariant();
+    public string PriorityLabel => Priority.Label().ToUpperInvariant();
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
     public IBrush PrioritySoftBrush => Palette.Soft(Palette.PriorityHex(Priority), 0x2A);
 }
@@ -463,7 +467,7 @@ public sealed partial class PickResultViewModel(ChampionInfo champion, string sp
     public ChampionInfo Champion { get; } = champion;
     public string Name => Champion.Name;
     public string ChampionTitle => Champion.Title;
-    public string ClassText => string.Join(" · ", Champion.Tags) + (Champion.Stats is { } s ? (s.IsRanged ? " · Ranged" : " · Melee") : "");
+    public string ClassText => string.Join(" · ", Champion.Tags.Select(L.T)) + (Champion.Stats is { } s ? " · " + (s.IsRanged ? L.T("Ranged") : L.T("Melee")) : "");
     public string SplashUrl { get; } = splashUrl;
     public string SplashFallbackUrl { get; } = splashFallbackUrl;
     public IReadOnlyList<PickPlacementView> Placements { get; } = placements;
@@ -483,7 +487,7 @@ public sealed partial class PickHistoryItem(string championId, string name, stri
     public string ChampionId { get; } = championId;
     public string Name { get; } = name;
     public string? IconUrl { get; } = iconUrl;
-    public string Tip => $"{Name}: open the champion page";
+    public string Tip => L.F("{0}: open the champion page", Name);
 
     [RelayCommand]
     private void Open() => owner.Open(ChampionId, null);

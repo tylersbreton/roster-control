@@ -14,7 +14,21 @@ public sealed record ChampionInfo(
     ChampionStats? Stats = null)
 {
     /// <summary>Lower-case name without punctuation, for forgiving search ("kogmaw" finds "Kog'Maw").</summary>
-    public string SearchKey { get; } = Normalize(Name) + " " + Normalize(Id);
+    public string SearchKey { get; private init; } = Normalize(Name) + " " + Normalize(Id);
+
+    /// <summary>
+    /// The English name when the game data is in another language (null in English): search finds a champion by
+    /// either name, so "Ahri" finds 아리.
+    /// </summary>
+    public string? EnglishName
+    {
+        get;
+        init
+        {
+            field = value;
+            SearchKey = Normalize(Name) + " " + Normalize(Id) + (value is null ? "" : " " + Normalize(value));
+        }
+    }
 
     public static string Normalize(string s) =>
         new(s.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
@@ -52,7 +66,27 @@ public sealed record ItemInfo(
     ItemTier Tier,
     int CombineCost = 0)
 {
-    public string SearchKey { get; } = ChampionInfo.Normalize(Name);
+    public string SearchKey { get; private init; } = ChampionInfo.Normalize(Name);
+
+    /// <summary>
+    /// The English description when the game data is in another language (null in English). Item stats are read from
+    /// it (<see cref="StatsDescription"/>): their names are matched in English, then shown translated.
+    /// </summary>
+    public string? EnglishDescription { get; init; }
+
+    /// <summary>The description item stats are parsed from: always English.</summary>
+    public string StatsDescription => EnglishDescription ?? Description;
+
+    /// <summary>The English name when the game data is in another language (null in English), also searched.</summary>
+    public string? EnglishName
+    {
+        get;
+        init
+        {
+            field = value;
+            SearchKey = ChampionInfo.Normalize(Name) + (value is null ? "" : " " + ChampionInfo.Normalize(value));
+        }
+    }
 }
 
 /// <summary>A champion's base stats and growth per level (Data Dragon <c>stats</c>).</summary>

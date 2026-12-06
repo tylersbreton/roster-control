@@ -1,0 +1,16 @@
+{
+ "entries": {
+  "{0} in Emerald+ ranked games, by day.": "에메랄드+ 랭크 게임의 {0}, 일별.",
+  "CHAMPION{0}": "챔피언{0}",
+  "Chart the win rate against {0} over the days": "{0} 상대 승률을 날짜별 차트로 보기",
+  "Compare {0} with other items": "{0}을(를) 다른 아이템과 비교",
+  "Items with {0} (pick several to combine)": "{0} 포함 아이템 (여러 개를 골라 조합)",
+  "Next: {0} (Ctrl+→)": "다음: {0} (Ctrl+→)",
+  "No builds for {0} yet.": "{0}의 빌드가 아직 없습니다.",
+  "Open {0}": "{0} 열기",
+  "Previous: {0} (Ctrl+←)": "이전: {0} (Ctrl+←)",
+  "Remove {0}": "{0} 제거",
+  "RUNES · {0}": "룬 · {0}",
+  "STATS · {0}": "능력치 · {0}"
+ }
+}

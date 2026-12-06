@@ -1,0 +1,16 @@
+{
+ "entries": {
+  "{0} in Emerald+ ranked games, by day.": "{0} en partidas clasificatorias Esmeralda+, por día.",
+  "CHAMPION{0}": "CAMPEÓN{0}",
+  "Chart the win rate against {0} over the days": "Ver en un gráfico el porcentaje de victorias contra {0} día a día",
+  "Compare {0} with other items": "Comparar {0} con otros objetos",
+  "Items with {0} (pick several to combine)": "Objetos con {0} (elige varios para combinarlos)",
+  "Next: {0} (Ctrl+→)": "Siguiente: {0} (Ctrl+→)",
+  "No builds for {0} yet.": "Todavía no hay builds para {0}.",
+  "Open {0}": "Abrir {0}",
+  "Previous: {0} (Ctrl+←)": "Anterior: {0} (Ctrl+←)",
+  "Remove {0}": "Quitar {0}",
+  "RUNES · {0}": "RUNAS · {0}",
+  "STATS · {0}": "ESTADÍSTICAS · {0}"
+ }
+}

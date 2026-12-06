@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="fr-FR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Randomizer de champions League of Legends – Tirage aléatoire de champion et d'équipe | Roster Control</title>
+<meta name="description" content="Randomizer League of Legends gratuit : tirez un champion au hasard ou une équipe de cinq, un par rôle. Filtrez par rôle et par classe, et tirez seulement parmi les champions que vous possédez. Sans connexion.">
+<link rel="canonical" href="https://tylersbreton.github.io/roster-control/fr/randomizer/">
+<!--hreflang-->
+<link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/">
+<link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/">
+<link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/">
+<link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/">
+<link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/">
+<link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/">
+<link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/">
+<link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/">
+<link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/">
+<link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/">
+<!--/hreflang-->
+<meta name="theme-color" content="#0a1018">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Roster Control">
+<meta property="og:title" content="Tirage de champion aléatoire League of Legends">
+<meta property="og:description" content="Tirez au hasard un champion LoL ou une équipe entière, un par rôle. Filtrez par rôle et par classe, ou seulement les champions que vous possédez. Gratuit, sans connexion.">
+<meta property="og:url" content="https://tylersbreton.github.io/roster-control/fr/randomizer/">
+<meta property="og:image" content="https://tylersbreton.github.io/roster-control/images/48-team-roll.png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="960">
+<meta property="og:image:alt" content="Une équipe League of Legends au hasard : un champion pour Haut, Jungle, Milieu, Bas et Support">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tirage de champion aléatoire League of Legends">
+<meta name="twitter:description" content="Tirez au hasard un champion LoL ou une équipe entière, un par rôle. Gratuit, sans connexion.">
+<meta name="twitter:image" content="https://tylersbreton.github.io/roster-control/images/48-team-roll.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "League of Legends Champion Randomizer",
+  "url": "https://tylersbreton.github.io/roster-control/randomizer/",
+  "description": "Tirez au hasard un champion League of Legends ou une équipe de cinq, un par rôle. Filtrez par rôle et par classe, et tirez seulement parmi les champions que vous possédez.",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Tous (navigateur web)",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Roster Control",
+    "url": "https://tylersbreton.github.io/roster-control/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Chaque champion a-t-il la même chance ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui. Chaque champion qui correspond à vos filtres a la même chance. Le même champion peut sortir deux fois de suite, car chaque tirage est indépendant."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Puis-je tirer une équipe au hasard ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui. Choisissez Équipe de 5 pour tirer un champion pour chaque rôle : Haut, Jungle, Milieu, Bas et Support. Aucun champion ne sort deux fois, et vous pouvez retirer n'importe quel rôle en gardant les autres."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Peut-il tirer seulement les champions que je possède ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui. Activez Seulement mes champions et décochez ceux que vous n'avez pas. La liste n'est enregistrée que dans votre navigateur. Aucune connexion, et rien n'est lu depuis votre compte Riot."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Comment les rôles sont-ils décidés ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Les rôles habituels de chaque champion viennent de Meraki Analytics et sont mis à jour à chaque version de Roster Control. Les champions et leurs illustrations viennent de Data Dragon de Riot : les nouveaux champions apparaissent dès que Riot les publie."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --bg: #0a1018;
+    --bg-2: #0e1622;
+    --surface: #111b28;
+    --surface-2: #16222f;
+    --border: #22303f;
+    --text: #e8e2d4;
+    --text-2: #a9b1bd;
+    --muted: #7c8794;
+    --gold: #c8aa6e;
+    --gold-light: #f0e6d2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--gold); }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  button { font: inherit; color: inherit; }
+
+  header.top { position: sticky; top: 0; z-index: 10; background: rgba(10, 16, 24, 0.9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  header.top .wrap { display: flex; align-items: center; gap: 20px; height: 58px; }
+  .brand { font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); text-decoration: none; font-size: 14px; }
+  nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
+  nav a { color: var(--text-2); text-decoration: none; font-size: 14px; }
+  nav a:hover, nav a[aria-current] { color: var(--gold-light); }
+
+  .langs { position: relative; background: none; border: 0; padding: 0; margin: 0; border-radius: 0; }
+  /* Chinese, Japanese and Korean: no wide tracking, and headings break between phrases, not inside words. */
+  :lang(ja) .eyebrow, :lang(ko) .eyebrow, :lang(zh) .eyebrow, :lang(ja) .label, :lang(ko) .label, :lang(zh) .label, :lang(ja) .brand, :lang(ko) .brand, :lang(zh) .brand { letter-spacing: 0.04em; }
+  h1, h2, h3 { word-break: auto-phrase; }
+  :lang(ko) h1, :lang(ko) h2, :lang(ko) h3, :lang(ko) .lead { word-break: keep-all; }
+  .langs summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-2); font-size: 14px; font-weight: 400; padding: 6px 4px; }
+  .langs summary::-webkit-details-marker { display: none; }
+  .langs summary:hover, .langs[open] summary { color: var(--gold-light); }
+  .langs summary svg { width: 16px; height: 16px; flex: none; }
+  .langs ul { position: absolute; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; min-width: 210px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+  .langs a { display: block; padding: 7px 12px; border-radius: 7px; color: var(--text-2); text-decoration: none; font-size: 14px; }
+  .langs a:hover { background: var(--bg-2); color: var(--gold-light); }
+  .langs a[aria-current] { color: var(--gold-light); font-weight: 600; }
+
+  .hero { padding: 48px 0 8px; background: radial-gradient(1000px 420px at 70% -10%, rgba(200, 170, 110, 0.16), transparent 70%), var(--bg); }
+  .eyebrow { color: var(--gold); font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 10px; }
+  h1 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.1; margin: 0 0 14px; color: var(--gold-light); }
+  .lead { font-size: 18px; color: var(--text-2); max-width: 760px; margin: 0 0 24px; }
+  h2 { font-size: clamp(24px, 3.2vw, 32px); line-height: 1.2; margin: 0 0 14px; color: var(--gold-light); }
+  h3 { margin: 0 0 6px; font-size: 18px; color: var(--gold-light); }
+  section { padding: 56px 0; }
+  section.alt { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .section-lead { color: var(--text-2); max-width: 760px; margin: 0 0 28px; font-size: 17px; }
+  kbd { font: 13px Consolas, "Cascadia Mono", monospace; background: var(--surface); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--gold-light); }
+
+  /* ── The tool ─────────────────────────────────────────────────────────── */
+  .tool { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 8px; }
+  .controls { display: grid; gap: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+  .label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); min-width: 64px; }
+  .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 7px 14px; border-radius: 7px; cursor: pointer; color: var(--text-2); font-size: 14px; }
+  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--gold-light); box-shadow: inset 0 0 0 1px rgba(200, 170, 110, 0.5); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text-2); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 14px; }
+  .chip img { width: 16px; height: 16px; }
+  .chip[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-light); background: rgba(200, 170, 110, 0.12); }
+  .chip:disabled { opacity: 0.4; cursor: default; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-2); font-size: 14px; }
+  .switch input { accent-color: var(--gold); width: 16px; height: 16px; }
+  .linkbtn { background: none; border: 0; color: var(--gold); cursor: pointer; padding: 0; font-size: 14px; text-decoration: underline; }
+  .count { margin-left: auto; color: var(--muted); font-size: 14px; }
+
+  .stage { margin-top: 18px; }
+  .rollbar { display: flex; justify-content: center; margin: 16px 0 4px; }
+  .roll {
+    display: inline-flex; align-items: center; gap: 10px; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 16px;
+    background: linear-gradient(180deg, #c8aa6e, #a5874f); color: #10161f; border: 1px solid #c8aa6e; min-width: 200px; justify-content: center;
+  }
+  .roll:hover { filter: brightness(1.08); }
+  .roll:disabled { filter: grayscale(0.5) brightness(0.8); cursor: default; }
+  .roll svg { width: 18px; height: 18px; }
+
+  .reel { position: relative; height: 112px; overflow: hidden; border-radius: 12px; background: var(--bg);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+  .strip { position: absolute; top: 14px; left: 50%; display: flex; gap: 10px; will-change: transform; }
+  .strip img { width: 84px; height: 84px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); flex: none; }
+  .frame { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 2.5px solid var(--gold); border-radius: 13px; box-shadow: 0 0 18px rgba(200, 170, 110, 0.4); pointer-events: none; }
+  .frame.pop { animation: pop 0.42s cubic-bezier(.2, .8, .3, 1); }
+  @keyframes pop { 35% { transform: scale(1.16); } }
+
+  .result { position: relative; min-height: 300px; border-radius: 12px; overflow: hidden; margin-top: 16px; border: 1px solid var(--border); background: var(--bg) center 25% / cover no-repeat; display: flex; align-items: flex-end; }
+  .result::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6, 10, 17, 0.92), rgba(6, 10, 17, 0.55) 45%, transparent 80%), linear-gradient(180deg, transparent 40%, rgba(6, 10, 17, 0.95)); }
+  .result .text { position: relative; padding: 22px 24px; }
+  .result .name { font-size: clamp(30px, 5vw, 42px); font-weight: 700; color: var(--gold-light); line-height: 1.1; margin: 0; }
+  .result .title { color: #cdbe91; font-size: 16px; margin: 2px 0 4px; }
+  .result .meta { color: var(--text-2); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .result .meta img { width: 15px; height: 15px; display: inline-block; vertical-align: -2px; margin-right: 4px; }
+  .result.fade { animation: fade 0.32s ease-out; }
+  @keyframes fade { from { opacity: 0; } }
+  .placeholder { display: grid; place-items: center; min-height: 220px; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; margin-top: 16px; text-align: center; padding: 20px; }
+
+  .team { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 16px; }
+  .seat { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); min-height: 330px; display: flex; flex-direction: column; justify-content: flex-end; transition: border-color 0.25s; }
+  .seat.landed { border-color: rgba(200, 170, 110, 0.55); }
+  .seat .art { position: absolute; inset: 0; background: center 25% / cover no-repeat; opacity: 0; transition: opacity 0.35s; }
+  .seat.landed .art { opacity: 1; }
+  .seat .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(6, 10, 17, 0.96)); }
+  .seat .spin { position: absolute; left: 50%; top: 42%; width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 12px; border: 2px solid var(--gold); }
+  .seat.landed .spin { display: none; }
+  .seat .role { position: absolute; top: 10px; left: 10px; display: inline-flex; gap: 6px; align-items: center; background: rgba(6, 10, 17, 0.75); border-radius: 6px; padding: 3px 8px; font-size: 13px; font-weight: 600; }
+  .seat .role img { width: 15px; height: 15px; }
+  .seat .info { position: relative; padding: 12px; }
+  .seat .champ { font-size: 19px; font-weight: 700; color: var(--gold-light); margin: 0; line-height: 1.2; }
+  .seat .again { margin-top: 8px; background: rgba(6, 10, 17, 0.6); border: 1px solid var(--border); color: var(--text-2); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+  .seat .again:hover { color: var(--gold-light); border-color: var(--gold); }
+  .seat.empty .champ { color: var(--muted); font-size: 15px; font-weight: 600; }
+
+  .owned { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+  .owned[hidden] { display: none; }
+  .owned .tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+  .owned input[type="search"] { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 7px 10px; font: inherit; font-size: 14px; width: 220px; max-width: 100%; }
+  .portraits { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; max-height: 320px; overflow: auto; padding: 2px; }
+  .portraits button { border: 0; padding: 0; background: none; cursor: pointer; border-radius: 8px; position: relative; }
+  .portraits img { width: 100%; aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--gold); }
+  .portraits button[aria-pressed="false"] img { filter: grayscale(1) brightness(0.45); border-color: var(--border); }
+  .portraits span { display: block; font-size: 10.5px; color: var(--text-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status { color: var(--muted); font-size: 14px; text-align: center; margin: 10px 0 0; min-height: 1.4em; }
+  .error { color: #ee8a8a; }
+
+  .split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; }
+  .shot { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+  ul.ticks { list-style: none; padding: 0; margin: 0 0 22px; }
+  ul.ticks li { position: relative; padding-left: 28px; margin: 0 0 12px; color: var(--text-2); }
+  ul.ticks li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 9px; height: 9px; border-radius: 2px; background: var(--gold); transform: rotate(45deg); }
+  ul.ticks strong { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--gold); color: var(--gold-light); }
+  .btn.primary { background: linear-gradient(180deg, #c8aa6e, #a5874f); color: #10161f; }
+  .btn:hover { filter: brightness(1.08); }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 18px; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .step p { margin: 0; color: var(--text-2); font-size: 15px; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 0 0 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--gold-light); }
+  details p { color: var(--text-2); margin: 10px 0 0; }
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+  footer p { margin: 0 0 10px; max-width: 860px; }
+
+  @media (max-width: 900px) {
+    .team { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .seat { min-height: 240px; }
+  }
+  @media (max-width: 820px) {
+    .split { grid-template-columns: 1fr; }
+    nav { display: none; }
+    header.top .langs { margin-left: auto; }
+    .count { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .frame.pop, .result.fade { animation: none; }
+    .seat, .seat .art { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">Roster Control</a>
+    <nav aria-label="Site">
+      <a href="../">Gestionnaire de rosters</a>
+      <a href="./" aria-current="page">Randomizer</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/tylersbreton/roster-control">GitHub</a>
+    </nav>
+    <!--langs--><details class="langs"><summary aria-label="Langue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>Français</span></summary><ul><li><a href="../../randomizer/" hreflang="en" lang="en">English</a></li><li><a href="../../es-es/randomizer/" hreflang="es-ES" lang="es-ES">Español (España)</a></li><li><a href="../../es/randomizer/" hreflang="es" lang="es-MX">Español (Latinoamérica)</a></li><li><a href="../../pt-br/randomizer/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../../fr/randomizer/" hreflang="fr" lang="fr-FR" aria-current="true">Français</a></li><li><a href="../../ko/randomizer/" hreflang="ko" lang="ko-KR">한국어</a></li><li><a href="../../zh-cn/randomizer/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="../../zh-tw/randomizer/" hreflang="zh-TW" lang="zh-TW">繁體中文</a></li><li><a href="../../ja/randomizer/" hreflang="ja" lang="ja-JP">日本語</a></li></ul></details><!--/langs-->
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Gratuit · sans connexion · tous les champions</p>
+      <h1>Tirage de champion aléatoire League of Legends</h1>
+      <p class="lead">
+        Tirez un champion au hasard, ou une équipe au hasard avec un champion pour chaque rôle. Affinez par rôle et par classe, ou tirez seulement parmi les champions que vous possédez. Appuyez sur <kbd>R</kbd> pour retirer.
+      </p>
+
+      <div class="tool" id="tool">
+        <div class="controls">
+          <div class="row">
+            <span class="label">Tirer</span>
+            <div class="seg" role="group" aria-label="Que tirer">
+              <button type="button" id="modeOne" aria-pressed="true">Un champion</button>
+              <button type="button" id="modeTeam" aria-pressed="false">Équipe de 5</button>
+            </div>
+            <span class="count" id="count" aria-live="polite"></span>
+          </div>
+          <div class="row" id="roleRow">
+            <span class="label">Rôle</span>
+            <div class="row" id="roles" role="group" aria-label="Rôle"></div>
+          </div>
+          <div class="row">
+            <span class="label">Classe</span>
+            <div class="row" id="classes" role="group" aria-label="Classe (toutes si aucune n'est choisie)"></div>
+          </div>
+          <div class="row">
+            <span class="label">Pool</span>
+            <label class="switch"><input type="checkbox" id="ownedOnly"> Seulement mes champions</label>
+            <button type="button" class="linkbtn" id="editOwned" aria-expanded="false" aria-controls="owned">Choisir les champions</button>
+          </div>
+        </div>
+
+        <div class="owned" id="owned" hidden>
+          <div class="tools">
+            <input type="search" id="ownedSearch" placeholder="Chercher un champion…" aria-label="Chercher un champion">
+            <button type="button" class="linkbtn" id="ownAll">Tout cocher</button>
+            <button type="button" class="linkbtn" id="ownNone">Tout décocher</button>
+            <span class="count" id="ownedCount"></span>
+          </div>
+          <div class="portraits" id="portraits" role="group" aria-label="Les champions que vous possédez"></div>
+          <p class="status">Enregistré dans ce navigateur uniquement.</p>
+        </div>
+
+        <div class="stage">
+          <div id="single">
+            <div class="reel" aria-hidden="true"><div class="strip" id="strip"></div><div class="frame" id="frame"></div></div>
+          </div>
+          <div class="rollbar">
+            <button type="button" class="roll" id="roll" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg>
+              <span id="rollText">Chargement des champions…</span>
+            </button>
+          </div>
+          <div id="out" aria-live="polite">
+            <div class="placeholder">Appuyez sur Tirer (ou R) pour tirer un champion au hasard.</div>
+          </div>
+          <p class="status" id="status"></p>
+          <noscript><p class="status error">Le randomizer a besoin de JavaScript.</p></noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Comment fonctionne le randomizer LoL</h2>
+      <p class="section-lead">Chaque tirage est indépendant et chaque champion qui correspond à vos filtres a la même chance.</p>
+      <div class="steps">
+        <div class="step">
+          <h3>Un champion au hasard</h3>
+          <p>Choisissez un rôle et des classes (Assassin, Combattant, Mage, Tireur, Support, Tank), ou laissez-les ouverts, et tirez. Le défilé tourne et s'arrête sur un champion au hasard.</p>
+        </div>
+        <div class="step">
+          <h3>Une équipe de cinq au hasard</h3>
+          <p>Équipe de 5 tire un champion pour Haut, Jungle, Milieu, Bas et Support, jamais deux fois le même. Retirez un rôle avec son bouton et gardez les autres.</p>
+        </div>
+        <div class="step">
+          <h3>Seulement les champions que vous possédez</h3>
+          <p>Décochez les champions que vous n'avez pas, puis activez Seulement mes champions. Votre liste reste dans ce navigateur ; aucune connexion.</p>
+        </div>
+        <div class="step">
+          <h3>Toujours à jour</h3>
+          <p>Les champions et leurs illustrations viennent de Data Dragon de Riot : les nouveaux champions apparaissent tout de suite. Les rôles viennent de Meraki Analytics.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap split">
+      <div class="shot">
+        <img src="../../images/48-team-roll.png" width="1600" height="960" loading="lazy"
+             alt="La page Choix aléatoire de Roster Control tirant une équipe : un champion pour Haut, Jungle, Milieu, Bas et Support">
+      </div>
+      <div>
+        <h2>Tirez dans votre propre pool de champions</h2>
+        <p class="section-lead" style="margin-bottom: 20px">
+          Roster Control, l'application Windows gratuite d'où vient ce randomizer, peut tirer parmi les champions que vous jouez vraiment.
+        </p>
+        <ul class="ticks">
+          <li><strong>Vos groupes de roster.</strong> Tirez seulement parmi les groupes que vous cochez, comme votre pool Milieu ou votre roster ARAM, et favorisez vos Principaux si vous le souhaitez.</li>
+          <li><strong>Tirages d'équipe entre amis.</strong> Chargez les rosters partagés de vos amis : chaque joueur reçoit un rôle au hasard et un champion de son propre pool pour ce rôle.</li>
+          <li><strong>Directement à la build.</strong> Ouvrez le champion avec vos runes, objets et ordre de compétences pour ce rôle.</li>
+          <li><strong>Partagez le résultat.</strong> Copiez le champion ou l'équipe en image pour la coller dans Discord.</li>
+        </ul>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest">Télécharger pour Windows</a>
+          <a class="btn" href="../">En savoir plus sur Roster Control</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details open>
+        <summary>Chaque champion a-t-il la même chance ?</summary>
+        <p>Oui. Chaque champion qui correspond à vos filtres a la même chance. Le même champion peut sortir deux fois de suite, car chaque tirage est indépendant.</p>
+      </details>
+      <details>
+        <summary>Puis-je tirer une équipe au hasard ?</summary>
+        <p>Oui. Choisissez Équipe de 5 pour tirer un champion pour chaque rôle : Haut, Jungle, Milieu, Bas et Support. Aucun champion ne sort deux fois, et vous pouvez retirer n'importe quel rôle en gardant les autres.</p>
+      </details>
+      <details>
+        <summary>Peut-il tirer seulement les champions que je possède ?</summary>
+        <p>Oui. Activez Seulement mes champions et décochez ceux que vous n'avez pas. La liste n'est enregistrée que dans votre navigateur. Aucune connexion, et rien n'est lu depuis votre compte Riot.</p>
+      </details>
+      <details>
+        <summary>Comment les rôles sont-ils décidés ?</summary>
+        <p>Les rôles habituels de chaque champion viennent de <a href="https://www.merakianalytics.com/">Meraki Analytics</a> et sont mis à jour à chaque version de Roster Control. Les champions et leurs illustrations viennent de Data Dragon de Riot : les nouveaux champions apparaissent dès que Riot les publie.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">Code source sur GitHub</a> · <a href="https://github.com/sponsors/tylersbreton">Sponsor sur GitHub</a></p>
+    <p>Roster Control n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  // The page's language: tools/site-i18n.mjs writes these for each translated copy of this page.
+  const LOCALE = "fr_FR";
+  const I18N = {
+    "any": "Tous",
+    "roles": {
+      "TOP": "Haut",
+      "JUNGLE": "Jungle",
+      "MIDDLE": "Milieu",
+      "BOTTOM": "Bas",
+      "SUPPORT": "Support"
+    },
+    "classes": {
+      "Assassin": "Assassin",
+      "Fighter": "Combattant",
+      "Mage": "Mage",
+      "Marksman": "Tireur",
+      "Support": "Support",
+      "Tank": "Tank"
+    },
+    "rollingFromOne": "Tirage parmi {0} champion",
+    "rollingFrom": "Tirage parmi {0} champions",
+    "teamCount": "Équipe de 5 · {0}+ champions par rôle",
+    "notEnough": "Pas assez de champions pour chaque rôle",
+    "rolling": "Tirage…",
+    "rollNewTeam": "Tirer une nouvelle équipe",
+    "rollTeam": "Tirer une équipe",
+    "rollAgain": "Retirer",
+    "roll": "Tirer",
+    "ticked": "{0} sur {1} cochés",
+    "oneIn": "1 sur {0}",
+    "rollRoleAgain": "Retirer {0}",
+    "noneLeft": "Plus aucun champion",
+    "placeholderTeam": "Appuyez sur Tirer (ou R) pour tirer une équipe : un champion par rôle.",
+    "placeholderOne": "Appuyez sur Tirer (ou R) pour tirer un champion au hasard.",
+    "noRoles": "Les rôles n'ont pas pu être chargés : n'importe quel champion peut sortir dans n'importe quel rôle.",
+    "loadFailed": "Impossible de charger la liste des champions depuis Data Dragon de Riot. Vérifiez votre connexion et rechargez la page.",
+    "unavailable": "Indisponible"
+  }; // end I18N
+  const f = (text, ...args) => text.replace(/\{(\d)\}/g, (_, i) => args[i]);
+  const DD = "https://ddragon.leagueoflegends.com/";
+  const POS_ICON = "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-";
+  const ROLES = [
+    { key: "TOP", name: I18N.roles.TOP, icon: "top" },
+    { key: "JUNGLE", name: I18N.roles.JUNGLE, icon: "jungle" },
+    { key: "MIDDLE", name: I18N.roles.MIDDLE, icon: "middle" },
+    { key: "BOTTOM", name: I18N.roles.BOTTOM, icon: "bottom" },
+    { key: "SUPPORT", name: I18N.roles.SUPPORT, icon: "utility" },
+  ];
+  // Data Dragon's class tags are English in every language: the keys stay, the labels are translated.
+  const CLASSES = ["Assassin", "Fighter", "Mage", "Marksman", "Support", "Tank"];
+  const className = c => I18N.classes[c] || c;
+  // Searching ignores case, accents, spaces and punctuation, in any script, and also matches the English id.
+  const searchKey = text => text.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const STORE = "rc-randomizer";
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+
+  let version = "", champions = [], byId = new Map(), roles = null;
+  let rolling = false, rollId = 0, team = [];
+  const saved = load();
+  const state = {
+    mode: saved.mode === "team" ? "team" : "one",
+    role: ROLES.some(r => r.key === saved.role) ? saved.role : "",
+    classes: new Set((saved.classes || []).filter(c => CLASSES.includes(c))),
+    ownedOnly: !!saved.ownedOnly,
+    notOwned: new Set(saved.notOwned || []),
+  };
+
+  function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } }
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ mode: state.mode, role: state.role, classes: [...state.classes], ownedOnly: state.ownedOnly, notOwned: [...state.notOwned] }));
+    } catch { /* private mode: not remembered */ }
+  }
+  function el(tag, props, ...children) {
+    const e = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+    }
+    for (const c of children) if (c != null) e.append(c);
+    return e;
+  }
+  const square = c => `${DD}cdn/${version}/img/champion/${c.image.full}`;
+  const centered = c => `${DD}cdn/img/champion/centered/${c.id}_0.jpg`;
+  const splash = c => `${DD}cdn/img/champion/splash/${c.id}_0.jpg`;
+  const pickRandom = list => list[Math.floor(Math.random() * list.length)];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function preload(urls) { for (const u of urls) { const i = new Image(); i.src = u; } }
+
+  // ── Filters ──────────────────────────────────────────────────────────────
+  function matches(c, role) {
+    if (state.ownedOnly && state.notOwned.has(c.id)) return false;
+    if (state.classes.size && !c.tags.some(t => state.classes.has(t))) return false;
+    if (role && roles && !(roles[c.id] || []).includes(role)) return false;
+    return true;
+  }
+  const pool = () => champions.filter(c => matches(c, state.mode === "one" ? state.role : ""));
+  const rolePool = (role, taken) => champions.filter(c => matches(c, role) && !taken.has(c.id));
+
+  function renderFilters() {
+    $("modeOne").setAttribute("aria-pressed", state.mode === "one");
+    $("modeTeam").setAttribute("aria-pressed", state.mode === "team");
+    $("single").hidden = state.mode !== "one";
+    const roleBox = $("roles");
+    roleBox.replaceChildren(
+      chip(I18N.any, !state.role, () => { state.role = ""; changed(); }),
+      ...ROLES.map(r => chip(r.name, state.role === r.key, () => { state.role = state.role === r.key ? "" : r.key; changed(); }, POS_ICON + r.icon + ".png")));
+    $("roleRow").hidden = state.mode !== "one" || !roles;
+    $("classes").replaceChildren(
+      chip(I18N.any, state.classes.size === 0, () => { state.classes.clear(); changed(); }),
+      ...CLASSES.map(c => chip(className(c), state.classes.has(c), () => { state.classes.has(c) ? state.classes.delete(c) : state.classes.add(c); changed(); })));
+    $("ownedOnly").checked = state.ownedOnly;
+    updateCount();
+  }
+  function chip(text, on, click, icon) {
+    const b = el("button", { type: "button", class: "chip", "aria-pressed": on ? "true" : "false", onclick: click });
+    if (icon) b.append(el("img", { src: icon, alt: "" }));
+    b.append(text);
+    return b;
+  }
+  function updateCount() {
+    if (!champions.length) return;
+    let text, ok;
+    if (state.mode === "one") {
+      const n = pool().length;
+      text = f(n === 1 ? I18N.rollingFromOne : I18N.rollingFrom, n);
+      ok = n > 0;
+    } else {
+      const counts = ROLES.map(r => rolePool(r.key, new Set()).length);
+      ok = counts.every(n => n > 0);
+      text = ok ? f(I18N.teamCount, Math.min(...counts)) : I18N.notEnough;
+    }
+    $("count").textContent = text;
+    $("roll").disabled = rolling || !ok;
+    $("rollText").textContent = rolling ? I18N.rolling : state.mode === "team" ? (team.length ? I18N.rollNewTeam : I18N.rollTeam) : ($("out").querySelector(".result") ? I18N.rollAgain : I18N.roll);
+    $("ownedCount").textContent = f(I18N.ticked, champions.length - [...state.notOwned].filter(id => byId.has(id)).length, champions.length);
+  }
+  function changed() { save(); renderFilters(); }
+
+  // ── Champions I own ──────────────────────────────────────────────────────
+  function renderOwned() {
+    const q = searchKey($("ownedSearch").value);
+    const list = champions.filter(c => !q || c.key_.includes(q));
+    $("portraits").replaceChildren(...list.map(c => {
+      const b = el("button", { type: "button", title: c.name, "aria-pressed": state.notOwned.has(c.id) ? "false" : "true", "aria-label": c.name },
+        el("img", { src: square(c), alt: "", loading: "lazy", width: "58", height: "58" }), el("span", { text: c.name }));
+      b.addEventListener("click", () => {
+        state.notOwned.has(c.id) ? state.notOwned.delete(c.id) : state.notOwned.add(c.id);
+        b.setAttribute("aria-pressed", state.notOwned.has(c.id) ? "false" : "true");
+        save(); updateCount();
+      });
+      return b;
+    }));
+  }
+
+  // ── One champion: the reel ───────────────────────────────────────────────
+  const SLOT = 94; // 84px portrait + 10px gap
+  function fillStrip(ids, offset) {
+    const strip = $("strip");
+    strip.style.transition = "none";
+    strip.replaceChildren(...ids.map(id => el("img", { src: square(byId.get(id)), alt: "", width: "84", height: "84" })));
+    strip.style.transform = `translateX(${-(offset * SLOT) - 42}px)`;
+  }
+  /** Shuffled rounds of the pool, so neighbours differ; the pick lands at `at`. */
+  function sequence(ids, pick, length, at) {
+    const seq = [];
+    while (seq.length < length) {
+      const round = ids.slice();
+      for (let i = round.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [round[i], round[j]] = [round[j], round[i]]; }
+      if (round.length > 1 && seq.length && round[0] === seq[seq.length - 1]) [round[0], round[round.length - 1]] = [round[round.length - 1], round[0]];
+      seq.push(...round);
+    }
+    seq.length = length;
+    const near = seq.indexOf(pick, Math.max(0, at - ids.length + 1));
+    if (near >= 0 && Math.abs(near - at) < ids.length) [seq[near], seq[at]] = [seq[at], pick]; else seq[at] = pick;
+    return seq;
+  }
+  async function rollOne() {
+    const list = pool();
+    if (!list.length) return;
+    const pick = pickRandom(list);
+    const id = ++rollId;
+    const steps = 34, length = steps + 8;
+    const seq = sequence(list.map(c => c.id), pick.id, length, steps);
+    preload([splash(pick)]);
+    fillStrip(seq, 0);
+    const strip = $("strip");
+    if (!reduceMotion) {
+      strip.getBoundingClientRect(); // start from the first portrait
+      strip.style.transition = "transform 3.2s cubic-bezier(.1, .55, .1, 1)";
+      strip.style.transform = `translateX(${-(steps * SLOT) - 42}px)`;
+      await wait(3250);
+      if (id !== rollId) return;
+      const frame = $("frame");
+      frame.classList.remove("pop"); frame.getBoundingClientRect(); frame.classList.add("pop");
+    } else fillStrip(seq, steps);
+    showResult(pick, list.length);
+  }
+  function showResult(c, total) {
+    const roleNames = (roles && roles[c.id] || []).map(k => ROLES.find(r => r.key === k)).filter(Boolean);
+    const card = el("div", { class: "result" + (reduceMotion ? "" : " fade") },
+      el("div", { class: "text" },
+        el("p", { class: "name", text: c.name }),
+        el("p", { class: "title", text: c.title }),
+        el("div", { class: "meta" },
+          el("span", { text: c.tags.map(className).join(" · ") }),
+          ...roleNames.map(r => el("span", null, el("img", { src: POS_ICON + r.icon + ".png", alt: "" }), r.name)),
+          el("span", { text: f(I18N.oneIn, total) }))));
+    card.style.backgroundImage = `url("${splash(c)}")`;
+    $("out").replaceChildren(card);
+  }
+
+  // ── Team of 5 ────────────────────────────────────────────────────────────
+  function rollTeam() {
+    const taken = new Set();
+    return ROLES.map(r => {
+      const c = pickRandom(rolePool(r.key, taken)) || null;
+      if (c) taken.add(c.id);
+      return { role: r, champion: c };
+    });
+  }
+  function seatNode(seat, index) {
+    const node = el("div", { class: "seat" + (seat.champion ? "" : " empty") },
+      el("div", { class: "art" }),
+      el("img", { class: "spin", alt: "" }),
+      el("span", { class: "role" }, el("img", { src: POS_ICON + seat.role.icon + ".png", alt: "" }), seat.role.name),
+      el("div", { class: "info" },
+        el("p", { class: "champ" }),
+        el("button", { type: "button", class: "again", onclick: () => rerollSeat(index) }, f(I18N.rollRoleAgain, seat.role.name))));
+    return node;
+  }
+  function setSeat(node, c, landed) {
+    node.querySelector(".champ").textContent = c ? c.name : I18N.noneLeft;
+    if (c) node.querySelector(".spin").src = square(c);
+    if (landed && c) node.querySelector(".art").style.backgroundImage = `url("${centered(c)}")`;
+    node.classList.toggle("landed", landed);
+  }
+  async function spin(nodes, seats, id) {
+    const pools = seats.map(s => rolePool(s.role.key, new Set()));
+    if (reduceMotion) { nodes.forEach((n, i) => setSeat(n, seats[i].champion, true)); return; }
+    const firstStop = 16, stagger = 4, steps = firstStop + stagger * (nodes.length - 1);
+    for (let step = 0; step < steps; step++) {
+      nodes.forEach((n, i) => {
+        if (n.classList.contains("landed")) return;
+        if (step >= firstStop + stagger * i - 1 || !pools[i].length) setSeat(n, seats[i].champion, true);
+        else setSeat(n, pickRandom(pools[i]), false);
+      });
+      await wait(40 + 160 * Math.pow(step / (steps - 1), 2.2));
+      if (id !== rollId) return;
+    }
+    nodes.forEach((n, i) => setSeat(n, seats[i].champion, true));
+  }
+  async function rollTeamAnimated() {
+    const id = ++rollId;
+    team = rollTeam();
+    preload(team.filter(s => s.champion).map(s => centered(s.champion)));
+    const box = el("div", { class: "team" });
+    const nodes = team.map(seatNode);
+    box.append(...nodes);
+    $("out").replaceChildren(box);
+    await spin(nodes, team, id);
+  }
+  async function rerollSeat(index) {
+    if (rolling) return;
+    const taken = new Set(team.filter((s, i) => i !== index && s.champion).map(s => s.champion.id));
+    const seat = team[index];
+    seat.champion = pickRandom(rolePool(seat.role.key, taken)) || null;
+    const node = $("out").querySelectorAll(".seat")[index];
+    if (!node) return;
+    node.classList.remove("landed");
+    if (seat.champion) preload([centered(seat.champion)]);
+    rolling = true; updateCount();
+    const id = ++rollId;
+    try { await spin([node], [seat], id); } finally { if (id === rollId) { rolling = false; updateCount(); } }
+  }
+
+  async function roll() {
+    if (rolling || !champions.length) return;
+    rolling = true; updateCount();
+    const id = rollId + 1;
+    try { state.mode === "team" ? await rollTeamAnimated() : await rollOne(); }
+    finally { if (rollId === id) { rolling = false; updateCount(); } }
+  }
+
+  // ── Wiring ───────────────────────────────────────────────────────────────
+  $("modeOne").addEventListener("click", () => { if (state.mode !== "one") { state.mode = "one"; team = []; resetOut(); changed(); } });
+  $("modeTeam").addEventListener("click", () => { if (state.mode !== "team") { state.mode = "team"; resetOut(); changed(); } });
+  $("ownedOnly").addEventListener("change", e => { state.ownedOnly = e.target.checked; changed(); });
+  $("editOwned").addEventListener("click", () => {
+    const panel = $("owned"), open = panel.hidden;
+    panel.hidden = !open;
+    $("editOwned").setAttribute("aria-expanded", open);
+    if (open) renderOwned();
+  });
+  $("ownedSearch").addEventListener("input", renderOwned);
+  $("ownAll").addEventListener("click", () => { state.notOwned.clear(); save(); renderOwned(); updateCount(); });
+  $("ownNone").addEventListener("click", () => { champions.forEach(c => state.notOwned.add(c.id)); save(); renderOwned(); updateCount(); });
+  $("roll").addEventListener("click", roll);
+  document.addEventListener("keydown", e => {
+    const t = e.target;
+    if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !e.altKey && !(t instanceof HTMLInputElement) && !(t instanceof HTMLTextAreaElement)) {
+      e.preventDefault(); roll();
+    }
+  });
+  function resetOut() {
+    rollId++;
+    rolling = false;
+    $("out").replaceChildren(el("div", { class: "placeholder", text: state.mode === "team" ? I18N.placeholderTeam : I18N.placeholderOne }));
+  }
+
+  async function start() {
+    renderFilters();
+    try {
+      const versions = await (await fetch(DD + "api/versions.json")).json();
+      version = versions[0];
+      const [data, roleData] = await Promise.all([
+        fetch(`${DD}cdn/${version}/data/${LOCALE}/champion.json`).then(r => r.json()),
+        fetch("../../randomizer/roles.json").then(r => r.ok ? r.json() : null).catch(() => null),
+      ]);
+      champions = Object.values(data.data)
+        .map(c => ({ id: c.id, name: c.name, title: c.title, tags: c.tags, image: c.image, key_: searchKey(c.name) + " " + searchKey(c.id) }))
+        .sort((a, b) => a.name.localeCompare(b.name, document.documentElement.lang));
+      byId = new Map(champions.map(c => [c.id, c]));
+      roles = roleData && roleData.roles ? roleData.roles : null;
+      if (!roles) $("status").textContent = I18N.noRoles;
+      // A first strip, so the reel isn't empty.
+      fillStrip(champions.slice(0, 12).map(c => c.id), 4);
+      if (state.mode === "team") resetOut();
+      renderFilters();
+    } catch {
+      $("status").textContent = I18N.loadFailed;
+      $("status").classList.add("error");
+      $("rollText").textContent = I18N.unavailable;
+    }
+  }
+  start();
+})();
+</script>
+</body>
+</html>

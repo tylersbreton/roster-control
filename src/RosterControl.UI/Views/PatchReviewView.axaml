@@ -17,14 +17,14 @@
   <Grid RowDefinitions="Auto,*">
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
-        <TextBlock Text="PATCH REVIEW" Classes="heading" />
+        <TextBlock c:Tr.Text="PATCH REVIEW" Classes="heading" />
         <TextBlock Classes="caption" TextWrapping="Wrap"
-                   Text="Builds saved on an older patch whose items changed or were removed, or whose runes no longer exist. Open a build to update it (any edit marks it reviewed), or mark it reviewed as it is." />
+                   c:Tr.Text="Builds saved on an older patch whose items changed or were removed, or whose runes no longer exist. Open a build to update it (any edit marks it reviewed), or mark it reviewed as it is." />
       </StackPanel>
       <Button Classes="headeractions small" VerticalAlignment="Center" Command="{Binding MarkAllReviewedCommand}" IsVisible="{Binding State.HasEntries}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:LucideIcon Kind="check-check" Width="13" Height="13" />
-          <TextBlock Text="Mark all reviewed" FontSize="12" />
+          <TextBlock c:Tr.Text="Mark all reviewed" FontSize="12" />
         </StackPanel>
       </Button>
     </Grid>
@@ -69,13 +69,13 @@
                   <Button Classes="primary small" Command="{Binding $parent[UserControl].((vm:PatchReviewViewModel)DataContext).OpenBuildCommand}" CommandParameter="{Binding}" HorizontalAlignment="Stretch">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <c:LucideIcon Kind="external-link" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" />
-                      <TextBlock Text="Open build" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" />
+                      <TextBlock c:Tr.Text="Open build" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" />
                     </StackPanel>
                   </Button>
                   <Button Classes="ghost small" Command="{Binding $parent[UserControl].((vm:PatchReviewViewModel)DataContext).MarkReviewedCommand}" CommandParameter="{Binding}" HorizontalAlignment="Stretch">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <c:LucideIcon Kind="check" Width="13" Height="13" />
-                      <TextBlock Text="Mark reviewed" FontSize="12" />
+                      <TextBlock c:Tr.Text="Mark reviewed" FontSize="12" />
                     </StackPanel>
                   </Button>
                 </StackPanel>
@@ -91,7 +91,7 @@
       <StackPanel Spacing="10" HorizontalAlignment="Center">
         <c:LucideIcon Kind="circle-check" Width="34" Height="34" Foreground="{DynamicResource Brush.Good}" HorizontalAlignment="Center" IsVisible="{Binding !IsScanning}" />
         <TextBlock Text="{Binding EmptyText}" Classes="title" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" IsVisible="{Binding !IsScanning}" />
-        <TextBlock Text="Checking your builds against this patch…" Classes="secondary" HorizontalAlignment="Center" IsVisible="{Binding IsScanning}" />
+        <TextBlock c:Tr.Text="Checking your builds against this patch…" Classes="secondary" HorizontalAlignment="Center" IsVisible="{Binding IsScanning}" />
       </StackPanel>
     </Border>
   </Grid>

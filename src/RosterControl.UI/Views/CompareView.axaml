@@ -22,18 +22,18 @@
             <StackPanel Grid.Column="1" Margin="14,0,8,0" VerticalAlignment="Center" Spacing="2">
               <TextBlock Text="{Binding Name}" Classes="heading" FontSize="20" IsVisible="{Binding HasChampion}" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{Binding ChampionTitle}" Classes="caption" FontStyle="Italic" IsVisible="{Binding HasChampion}" />
-              <TextBlock Text="Pick a champion" Classes="title" IsVisible="{Binding !HasChampion}" />
+              <TextBlock c:Tr.Text="Pick a champion" Classes="title" IsVisible="{Binding !HasChampion}" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding HasChampion}">
-              <Button Classes="small" ToolTip.Tip="Pick another champion">
+              <Button Classes="small" c:Tr.Tip="Pick another champion">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="search" Width="13" Height="13" />
-                  <TextBlock Text="Change" FontSize="12" />
+                  <TextBlock c:Tr.Text="Change" FontSize="12" />
                 </StackPanel>
                 <Button.Flyout>
                   <Flyout Placement="BottomEdgeAlignedRight">
                     <StackPanel Width="260" Spacing="8">
-                      <TextBox Classes="search" Text="{Binding Query}" PlaceholderText="Champion name…" />
+                      <TextBox Classes="search" Text="{Binding Query}" c:Tr.Placeholder="Champion name…" />
                       <ItemsControl ItemsSource="{Binding Results}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:CopyTarget">
@@ -51,7 +51,7 @@
                   </Flyout>
                 </Button.Flyout>
               </Button>
-              <Button Classes="ghost icon" Width="30" Height="30" Command="{Binding OpenCommand}" ToolTip.Tip="Open this champion">
+              <Button Classes="ghost icon" Width="30" Height="30" Command="{Binding OpenCommand}" c:Tr.Tip="Open this champion">
                 <c:LucideIcon Kind="external-link" Width="15" Height="15" />
               </Button>
             </StackPanel>
@@ -59,7 +59,7 @@
 
           <!-- Inline picker until a champion is chosen -->
           <StackPanel Spacing="8" IsVisible="{Binding !HasChampion}">
-            <TextBox Classes="search" Text="{Binding Query}" PlaceholderText="Search champions…" />
+            <TextBox Classes="search" Text="{Binding Query}" c:Tr.Placeholder="Search champions…" />
             <ItemsControl ItemsSource="{Binding Results}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:CopyTarget">
@@ -78,8 +78,8 @@
           <StackPanel Spacing="14" IsVisible="{Binding HasChampion}">
             <!-- Roster placements -->
             <StackPanel Spacing="6">
-              <TextBlock Text="IN YOUR ROSTER" Classes="overline muted" />
-              <TextBlock Text="Not in this roster." Classes="caption" IsVisible="{Binding !HasPlacements}" />
+              <TextBlock c:Tr.Text="IN YOUR ROSTER" Classes="overline muted" />
+              <TextBlock c:Tr.Text="Not in this roster." Classes="caption" IsVisible="{Binding !HasPlacements}" />
               <ItemsControl ItemsSource="{Binding Placements}" IsVisible="{Binding HasPlacements}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -102,7 +102,7 @@
             <!-- Build -->
             <StackPanel Spacing="10">
               <Grid ColumnDefinitions="Auto,*">
-                <TextBlock Text="BUILD" Classes="overline" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <TextBlock c:Tr.Text="BUILD" Classes="overline" VerticalAlignment="Center" Margin="0,0,12,0" />
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Builds}" SelectedItem="{Binding SelectedBuild}" HorizontalAlignment="Stretch" IsVisible="{Binding HasBuild}">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="m:Build">
@@ -113,7 +113,7 @@
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock Grid.Column="1" Text="No builds saved for this champion yet." Classes="caption" VerticalAlignment="Center" IsVisible="{Binding HasNoBuilds}" />
+                <TextBlock Grid.Column="1" c:Tr.Text="No builds saved for this champion yet." Classes="caption" VerticalAlignment="Center" IsVisible="{Binding HasNoBuilds}" />
               </Grid>
 
               <StackPanel Spacing="12" IsVisible="{Binding HasBuild}">
@@ -174,7 +174,7 @@
 
                 <TextBlock Text="{Binding CoreTotals}" FontSize="12" Foreground="{DynamicResource Brush.Gold}" TextWrapping="Wrap"
                            IsVisible="{Binding CoreTotals, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                           ToolTip.Tip="Gold and stats of the core block, added up from the items' descriptions" />
+                           c:Tr.Tip="Gold and stats of the core block, added up from the items' descriptions" />
 
                 <!-- Spells and skill order -->
                 <StackPanel Orientation="Horizontal" Spacing="10">
@@ -197,9 +197,9 @@
             <StackPanel Spacing="8">
               <StackPanel Orientation="Horizontal" Spacing="7">
                 <c:LucideIcon Kind="thumbs-up" Width="13" Height="13" Foreground="{DynamicResource Brush.Good}" />
-                <TextBlock Text="GOOD AGAINST" Classes="overline" Foreground="{DynamicResource Brush.Good}" />
+                <TextBlock c:Tr.Text="GOOD AGAINST" Classes="overline" Foreground="{DynamicResource Brush.Good}" />
               </StackPanel>
-              <TextBlock Text="None recorded." Classes="caption" IsVisible="{Binding !HasGood}" />
+              <TextBlock c:Tr.Text="None recorded." Classes="caption" IsVisible="{Binding !HasGood}" />
               <ItemsControl ItemsSource="{Binding Good}" IsVisible="{Binding HasGood}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -210,9 +210,9 @@
               </ItemsControl>
               <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,4,0,0">
                 <c:LucideIcon Kind="thumbs-down" Width="13" Height="13" Foreground="{DynamicResource Brush.Bad}" />
-                <TextBlock Text="WEAK AGAINST" Classes="overline" Foreground="{DynamicResource Brush.Bad}" />
+                <TextBlock c:Tr.Text="WEAK AGAINST" Classes="overline" Foreground="{DynamicResource Brush.Bad}" />
               </StackPanel>
-              <TextBlock Text="None recorded." Classes="caption" IsVisible="{Binding !HasWeak}" />
+              <TextBlock c:Tr.Text="None recorded." Classes="caption" IsVisible="{Binding !HasWeak}" />
               <ItemsControl ItemsSource="{Binding Weak}" IsVisible="{Binding HasWeak}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -231,13 +231,13 @@
   <Grid RowDefinitions="Auto,Auto,*">
     <Grid ColumnDefinitions="*,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
-        <TextBlock Text="COMPARE" Classes="heading" />
-        <TextBlock Text="Two champions — or two builds of the same champion — side by side." Classes="caption" TextWrapping="Wrap" />
+        <TextBlock c:Tr.Text="COMPARE" Classes="heading" />
+        <TextBlock c:Tr.Text="Two champions — or two builds of the same champion — side by side." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
-      <Button Grid.Column="1" Classes="small" Command="{Binding SwapCommand}" VerticalAlignment="Center" ToolTip.Tip="Swap the two sides">
+      <Button Grid.Column="1" Classes="small" Command="{Binding SwapCommand}" VerticalAlignment="Center" c:Tr.Tip="Swap the two sides">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:LucideIcon Kind="arrow-left-right" Width="13" Height="13" />
-          <TextBlock Text="Swap" FontSize="12" />
+          <TextBlock c:Tr.Text="Swap" FontSize="12" />
         </StackPanel>
       </Button>
     </Grid>
@@ -245,7 +245,7 @@
     <!-- Head to head: what each champion's matchups say about the other -->
     <Border Grid.Row="1" Classes="card" Padding="14,10" Margin="0,0,0,12" IsVisible="{Binding HasHeadToHead}">
       <StackPanel Spacing="6">
-        <TextBlock Text="HEAD TO HEAD" Classes="overline" />
+        <TextBlock c:Tr.Text="HEAD TO HEAD" Classes="overline" />
         <ItemsControl ItemsSource="{Binding HeadToHead}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
@@ -272,7 +272,7 @@
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="2" VerticalAlignment="Center">
-                <TextBlock Text="POWER CURVE" Classes="overline" />
+                <TextBlock c:Tr.Text="POWER CURVE" Classes="overline" />
                 <StackPanel Orientation="Horizontal" Spacing="16">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <Border Width="14" Height="3" CornerRadius="1.5" VerticalAlignment="Center" Background="{DynamicResource Brush.Gold}" />
@@ -285,7 +285,7 @@
                 </StackPanel>
               </StackPanel>
               <ComboBox Grid.Column="1" ItemsSource="{Binding CurveMetrics}" SelectedItem="{Binding CurveMetric}" MinWidth="260" MaxDropDownHeight="420" VerticalAlignment="Center"
-                        ToolTip.Tip="The number the curve shows (ability numbers when both sides are the same champion)" Name="CompareCurveMetric">
+                        c:Tr.Tip="The number the curve shows (ability numbers when both sides are the same champion)" Name="CompareCurveMetric">
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="core:CalcMetric">
                     <TextBlock Text="{Binding Label}" />

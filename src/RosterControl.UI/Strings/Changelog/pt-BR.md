@@ -1,0 +1,30 @@
+# Novidades
+
+As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
+
+## 1.14.0
+
+- **Idiomas** — o Roster Control agora fala inglês (EUA e Reino Unido), espanhol (Espanha e América Latina), português do Brasil, francês, coreano, chinês simplificado e tradicional, e japonês. Ele começa no idioma do seu dispositivo (em inglês se não for um destes); mude em *Configurações → Exibição → Idioma*. Os nomes e descrições de campeões, itens, runas e habilidades vêm no mesmo idioma, com as traduções oficiais da Riot, e a busca por nomes e apelidos em inglês continua funcionando.
+- **Enviar feedback** — *Enviar feedback…*, no fim das Configurações, relata um bug ou sugere uma ideia. Ele vira uma issue na página do projeto no GitHub que você pode acompanhar, com a versão do app e o dispositivo anexados. Você pode incluir o log recente do app (sem seu nome e suas pastas) e um e-mail para resposta, que fica privado e nunca aparece no GitHub.
+
+## 1.13.0
+
+- **Compartilhe com um código** — *Compartilhar…* no menu do elenco agora tem **Gerar um código**: um código como `K7QM-4XPA` (e um QR code) que um amigo, ou você em outro computador, insere com *Inserir um código de compartilhamento…* no menu do elenco para adicionar o elenco. Um código funciona uma vez, por 30 minutos. O conteúdo é criptografado no seu computador com o código como chave, então o servidor nunca vê o código nem nada que consiga ler. Compartilhar um arquivo continua funcionando como antes.
+- **Leve tudo para outro dispositivo** — *Configurações → Backup e restauração → Enviar com um código…* envia todos os seus dados do mesmo jeito. Ao inserir o código no outro dispositivo, ele pergunta antes de substituir os dados de lá e salva um backup de segurança primeiro.
+
+## 1.12.2
+
+- **Adicionar campeões a um grupo** — clicar em um campeão que já está no grupo o remove de novo, para corrigir um clique errado no seletor. Os campeões que já estão no grupo ficam destacados.
+- O menu de clique direito de um card do elenco mostra uma marca ao lado da prioridade atual.
+
+## 1.12.1
+
+- A variação sob a taxa de vitória da aba Meta mostra centésimos de ponto, como o gráfico: uma alta de 0,03 ponto não aparece mais como "Sem mudança".
+
+## 1.12.0
+
+- **Janelas estreitas** — a janela agora pode ficar tão pequena quanto 420 × 520, para ficar ao lado do jogo ou num canto da tela. As páginas se reorganizam: abaixo de 1100 pixels de largura a barra lateral vira uma fileira de ícones, e abaixo de 600 as abas vão para baixo, as colunas se empilham e os painéis laterais abrem a partir da parte de baixo.
+- **O gráfico da aba Meta aproxima** — as taxas de vitória costumam variar em décimos de ponto, então o gráfico agora se ajusta ao tamanho da mudança e o movimento fica visível. Uma taxa que não mudou mantém a escala mais ampla com a linha de 50%.
+- **Variação no gráfico inteiro** — a variação sob a taxa de vitória agora é desde o primeiro dia mostrado (até 30 dias), não desde ontem. Ela diz "Sem mudança" quando arredonda para zero, e as quedas aparecem em vermelho (antes apareciam em verde).
+- A primeira data do gráfico não se sobrepõe mais à porcentagem de baixo.
+- **Escolha aleatória** sorteia entre todos os campeões quando nenhum dos seus grupos tem campeões ainda, e volta aos grupos assim que você adiciona alguns.

@@ -74,15 +74,15 @@ public sealed class NotesEditor : UserControl
         _toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 0, 6) };
         _toolbar.Children.Add(new TextBlock
         {
-            Text = "**bold**  ·  - bullet  ·  [ ] checkbox",
+            Text = L.T("**bold**  ·  - bullet  ·  [ ] checkbox"),
             FontSize = 11,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0),
         });
         ((Control)_toolbar.Children[^1]).Bind(TextBlock.ForegroundProperty, _toolbar.Children[^1].GetResourceObservable("Brush.TextMuted"));
-        _toolbar.Children.Add(ToolButton("bold", "Bold (Ctrl+B)", () => Apply(e => NoteFormat.ToggleBold(e.Text, e.SelectionStart, e.SelectionEnd))));
-        _toolbar.Children.Add(ToolButton("list", "Bulleted list", () => Apply(e => NoteFormat.ToggleList(e.Text, e.SelectionStart, e.SelectionEnd, NoteLineKind.Bullet))));
-        _toolbar.Children.Add(ToolButton("list-checks", "Checklist", () => Apply(e => NoteFormat.ToggleList(e.Text, e.SelectionStart, e.SelectionEnd, NoteLineKind.Check))));
+        _toolbar.Children.Add(ToolButton("bold", L.T("Bold (Ctrl+B)"), () => Apply(e => NoteFormat.ToggleBold(e.Text, e.SelectionStart, e.SelectionEnd))));
+        _toolbar.Children.Add(ToolButton("list", L.T("Bulleted list"), () => Apply(e => NoteFormat.ToggleList(e.Text, e.SelectionStart, e.SelectionEnd, NoteLineKind.Bullet))));
+        _toolbar.Children.Add(ToolButton("list-checks", L.T("Checklist"), () => Apply(e => NoteFormat.ToggleList(e.Text, e.SelectionStart, e.SelectionEnd, NoteLineKind.Check))));
 
         _root = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         _root.Children.Add(_toolbar);
@@ -264,7 +264,7 @@ public sealed class NotesEditor : UserControl
             Tag = "notecheck",
         };
         button.Classes.Add("plain");
-        ToolTip.SetTip(button, isChecked ? "Mark as not done" : "Mark as done");
+        ToolTip.SetTip(button, isChecked ? L.T("Mark as not done") : L.T("Mark as done"));
         return button;
     }
 

@@ -32,6 +32,7 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
     private static void StartServices()
     {
         if (_host is not null) return;
+        UseIosLanguage();
         // Library/Application Support: private to the app, kept by iCloud and device backups, not shown in Files.
         // Backups go in Documents, which the Files app shows (On My iPhone → Roster Control), so they can be copied off.
         var support = NSFileManager.DefaultManager.GetUrls(NSSearchPathDirectory.ApplicationSupportDirectory, NSSearchPathDomain.User)[0].Path!;
@@ -51,6 +52,7 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
                 UIUserInterfaceSizeClass.Regular => false,
                 _ => null,
             };
+        // English, as the key the Settings text translates (the Files app's own name for it in each language).
         DeviceInfo.FilesLocation = UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Pad ? "On My iPad" : "On My iPhone";
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
@@ -71,6 +73,25 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
         });
         App.Host = _host;
         _host.Start();
+    }
+
+    /// <summary>
+    /// The language iOS chose for this app (Settings → Roster Control → Language, else the device's first language that
+    /// the app lists in CFBundleLocalizations), with the region ("es-MX", "zh-Hant-TW"), as the app's "System default".
+    /// </summary>
+    private static void UseIosLanguage()
+    {
+        if (NSLocale.PreferredLanguages.FirstOrDefault() is not { Length: > 0 } preferred) return;
+        try
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(preferred);
+            System.Globalization.CultureInfo.CurrentUICulture = culture;
+            System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
+        }
+        catch (System.Globalization.CultureNotFoundException)
+        {
+            // An identifier .NET doesn't know: keep the culture the runtime picked.
+        }
     }
 
     /// <summary>Copies of files opened in earlier sessions (already copied into the app when they were opened).</summary>

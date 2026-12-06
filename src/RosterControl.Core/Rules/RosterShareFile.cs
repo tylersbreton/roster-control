@@ -110,13 +110,13 @@ public sealed class SharedRosterFile
             var parsed = JsonSerializer.Deserialize<SharedRosterFile>(text, Json);
             if (parsed is null || !string.Equals(parsed.FileKind, Kind, StringComparison.OrdinalIgnoreCase) || parsed.Groups is null)
             {
-                error = "That isn't a Roster Control roster file.";
+                error = L.T("That isn't a Roster Control roster file.");
                 return false;
             }
-            parsed.Name = Clean(parsed.Name, 60, "Shared roster");
+            parsed.Name = Clean(parsed.Name, 60, L.T("Shared roster"));
             parsed.Groups = parsed.Groups.Where(g => g is not null).Take(30).Select(g => new SharedGroup
             {
-                Name = Clean(g.Name, 80, "Group"),
+                Name = Clean(g.Name, 80, L.T("Group")),
                 Role = g.Role is { } r && Enum.IsDefined(r) ? r : null,
                 Color = g.Color is { Length: 7 or 9 } c && c.StartsWith('#') ? c : null,
                 Entries = (g.Entries ?? []).Where(e => e is not null && !string.IsNullOrWhiteSpace(e.ChampionId)).Take(200).Select(e => new SharedEntry
@@ -131,7 +131,7 @@ public sealed class SharedRosterFile
                 b.Id = 0;
                 b.IsDefault = false;
                 b.ChampionId = b.ChampionId.Trim();
-                b.Name = Clean(b.Name, 80, "Shared build");
+                b.Name = Clean(b.Name, 80, L.T("Shared build"));
                 b.Runes ??= new RunePageData();
                 b.Items ??= new ItemSetData();
                 b.SummonerSpells = [.. (b.SummonerSpells ?? []).Concat(["", ""]).Take(2).Select(s => s ?? "")];
@@ -144,7 +144,7 @@ public sealed class SharedRosterFile
         }
         catch (JsonException)
         {
-            error = "That roster file is damaged or isn't a roster file.";
+            error = L.T("That roster file is damaged or isn't a roster file.");
             return false;
         }
     }

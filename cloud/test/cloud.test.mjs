@@ -7,6 +7,7 @@ import { championLookup, championRoles, toRows, toSql, newYorkDay, collect, guid
 import worker, { handle } from "../src/worker.js";
 import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/downloads.mjs";
 import { create as createShare, claim as claimShare, SHARE_LIFETIME_MS, MAX_SHARE_CHARS, LIMITS } from "../src/share.js";
+import { send as sendFeedback, contact as feedbackContact, issueFor, defuse, FEEDBACK_LIMIT, REPOSITORY } from "../src/feedback.js";
 
 // Every migration in order, as wrangler applies them.
 const migrations = readdirSync(new URL("../migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
@@ -417,4 +418,80 @@ test("the worker routes share requests", async () => {
   assert.deepEqual(await got.json(), { data: "eA==" });
   const wrong = await worker.fetch(new Request("https://worker.test/v1/days", { method: "POST" }), env, { waitUntil() {} });
   assert.equal(wrong.status, 405);
+});
+
+// ── Feedback ─────────────────────────────────────────────────────────────────────────────────────
+
+const report = (extra = {}) => ({
+  kind: "bug", title: "Draft page crashes", body: "Open Draft, pick @someone… it crashes.",
+  diagnostics: { "App version": "1.14.0", OS: "Windows 11", Language: "ko-KR" }, ...extra,
+});
+
+function github() {
+  const calls = [];
+  const fetchFn = async (url, init) => {
+    calls.push({ url, init, body: JSON.parse(init.body) });
+    return new Response(JSON.stringify({ number: 41 + calls.length, html_url: `https://github.com/${REPOSITORY}/issues/${41 + calls.length}` }), { status: 201 });
+  };
+  return { calls, fetchFn };
+}
+
+test("feedback files a GitHub issue with the report, its kind as a label and no way to ping anyone", async () => {
+  const db = database();
+  const env = { DB: d1(db), GITHUB_TOKEN: "ghp_test" };
+  const { calls, fetchFn } = github();
+  const r = await sendFeedback(post("/v1/feedback", report({ log: ["line 1", "```", "line 2"].join("\n") })), env, Date.now(), fetchFn);
+  assert.equal(r.status, 201);
+  assert.deepEqual(await r.json(), { issue: 42, url: `https://github.com/${REPOSITORY}/issues/42` });
+  const { url, init, body } = calls[0];
+  assert.equal(url, `https://api.github.com/repos/${REPOSITORY}/issues`);
+  assert.equal(init.headers.Authorization, "Bearer ghp_test");
+  assert.equal(body.title, "Bug: Draft page crashes");
+  assert.deepEqual(body.labels, ["bug", "from app"]);
+  assert.match(body.body, /pick @​someone/, "mentions are defused");
+  assert.match(body.body, /\| App version \| 1\.14\.0 \|/);
+  assert.match(body.body, /\| Contact \| None \|/);
+  assert.match(body.body, /<details><summary>Recent log<\/summary>/);
+  assert.equal(body.body.split("```").length, 3, "the log can't close its own code block");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM feedback_contacts").get().n, 0);
+});
+
+test("an email stays out of the issue and only the admin key reads it", async () => {
+  const db = database();
+  const env = { DB: d1(db), GITHUB_TOKEN: "t", FEEDBACK_ADMIN_KEY: "s3cret" };
+  const { calls, fetchFn } = github();
+  await sendFeedback(post("/v1/feedback", report({ kind: "idea", email: " player@example.com " })), env, Date.now(), fetchFn);
+  assert.equal(calls[0].body.title, "Idea: Draft page crashes");
+  assert.deepEqual(calls[0].body.labels, ["enhancement", "from app"]);
+  assert.doesNotMatch(calls[0].body.body, /example\.com/);
+  assert.match(calls[0].body.body, /Email left \(kept private\)/);
+  const ask = key => new Request("https://worker.test/v1/feedback/contact/42", { headers: key ? { Authorization: `Bearer ${key}` } : {} });
+  assert.equal((await feedbackContact(ask(null), env, 42)).status, 401);
+  assert.equal((await feedbackContact(ask("wrong"), env, 42)).status, 401);
+  assert.deepEqual(await (await feedbackContact(ask("s3cret"), env, 42)).json(), { issue: 42, email: "player@example.com" });
+  assert.equal((await feedbackContact(ask("s3cret"), env, 7)).status, 404);
+  assert.equal((await feedbackContact(ask("s3cret"), { DB: env.DB }, 42)).status, 401, "no key configured, no access");
+});
+
+test("feedback is checked, limited per IP, and says when it isn't set up", async () => {
+  const env = { DB: d1(database()), GITHUB_TOKEN: "t" };
+  const { calls, fetchFn } = github();
+  const now = Date.parse("2026-12-06T12:00:00Z");
+  for (const [bad, message] of [[{ kind: "rant" }, /bug, idea or other/], [{ title: " " }, /title/], [{ body: "" }, /Describe/],
+    [{ title: "x".repeat(121) }, /under 120/], [{ email: "not an email" }, /email/]]) {
+    const r = await sendFeedback(post("/v1/feedback", report(bad)), env, now, fetchFn);
+    assert.equal(r.status, 400);
+    assert.match((await r.json()).error, message);
+  }
+  assert.equal(calls.length, 0);
+  for (let i = 0; i < FEEDBACK_LIMIT.max; i++) assert.equal((await sendFeedback(post("/v1/feedback", report()), env, now, fetchFn)).status, 201);
+  assert.equal((await sendFeedback(post("/v1/feedback", report()), env, now, fetchFn)).status, 429);
+  assert.equal((await sendFeedback(post("/v1/feedback", report()), { DB: env.DB }, now, fetchFn)).status, 503);
+  const failing = async () => new Response("nope", { status: 500 });
+  assert.equal((await sendFeedback(post("/v1/feedback", report(), "198.51.100.9"), env, now, failing)).status, 502);
+});
+
+test("defuse leaves ordinary text alone", () => {
+  assert.equal(defuse("a@b.com and 5 @ 3"), "a@​b.com and 5 @ 3");
+  assert.equal(issueFor(report(), false).labels[0], "bug");
 });

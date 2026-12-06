@@ -56,13 +56,13 @@ public sealed partial class RostersViewModel
     {
         var kind = Enum.TryParse<RosterTemplate>(template, out var t) ? t : RosterTemplate.Roles;
         var name = (NewRosterName ?? "").Trim();
-        if (name.Length == 0) name = kind == RosterTemplate.Copy ? $"{RosterName} (copy)" : "New roster";
+        if (name.Length == 0) name = kind == RosterTemplate.Copy ? L.F("{0} (copy)", RosterName) : L.T("New roster");
         for (var n = 2; Rosters.Any(r => string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)); n++)
             name = $"{name.TrimEnd(' ', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9')} {n}";
         var roster = await _shell.Repository.AddRosterAsync(name, kind, ActiveRosterId);
         NewRosterName = "";
         await _shell.SwitchRosterAsync(roster.Id);
-        _shell.ShowToast($"Created roster \"{roster.Name}\"", ToastKind.Success);
+        _shell.ShowToast(L.F("Created roster \"{0}\"", roster.Name), ToastKind.Success);
     }
 
     [RelayCommand]
@@ -95,15 +95,15 @@ public sealed partial class RostersViewModel
     internal async Task<string> MatchupsCsvAsync() => CsvExports.Matchups(await _shell.Repository.GetMatchupsAsync(), _shell.Game);
 
     [RelayCommand]
-    private async Task ExportRostersCsvAsync() => await CsvExports.SaveAsync(_shell, "Export rosters", "Rosters", await RostersCsvAsync());
+    private async Task ExportRostersCsvAsync() => await CsvExports.SaveAsync(_shell, L.T("Export rosters"), L.T("Rosters"), await RostersCsvAsync());
 
     [RelayCommand]
-    private async Task ExportMatchupsCsvAsync() => await CsvExports.SaveAsync(_shell, "Export matchups", "Matchups", await MatchupsCsvAsync());
+    private async Task ExportMatchupsCsvAsync() => await CsvExports.SaveAsync(_shell, L.T("Export matchups"), L.T("Matchups"), await MatchupsCsvAsync());
 
     [RelayCommand]
     private async Task ImportRosterAsync()
     {
-        var path = await _shell.PickOpenFileAsync("Add a shared roster", Core.Rules.SharedRosterFile.Extension, "Roster Control roster");
+        var path = await _shell.PickOpenFileAsync(L.T("Add a shared roster"), Core.Rules.SharedRosterFile.Extension, L.T("Roster Control roster"));
         if (path is not null) await OpenSharedRosterFileAsync(path);
     }
 
@@ -115,14 +115,14 @@ public sealed partial class RostersViewModel
         {
             if (new FileInfo(path).Length > Core.Rules.SharedRosterFile.MaxFileBytes)
             {
-                _shell.ShowToast("That file is too large to be a roster file.", ToastKind.Warning);
+                _shell.ShowToast(L.T("That file is too large to be a roster file."), ToastKind.Warning);
                 return;
             }
             text = await File.ReadAllTextAsync(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _shell.ShowToast("Couldn't read the file: " + ex.Message, ToastKind.Error);
+            _shell.ShowToast(L.T("Couldn't read the file: ") + ex.Message, ToastKind.Error);
             return;
         }
         if (!Core.Rules.SharedRosterFile.TryParse(text, out var file, out var error))
@@ -145,14 +145,14 @@ public sealed partial class RostersViewModel
     {
         if (!CanDeleteRoster) return;
         var count = Groups.Sum(g => g.Entries.Count);
-        var ok = await _shell.ConfirmAsync($"Delete the roster \"{RosterName}\"?",
-            $"Its {Groups.Count} group{(Groups.Count == 1 ? "" : "s")} and {count} placement{(count == 1 ? "" : "s")} are removed. Builds, matchups and notes are shared by all rosters and are kept.",
-            "Delete roster");
+        var ok = await _shell.ConfirmAsync(L.F("Delete the roster \"{0}\"?", RosterName),
+            L.F("Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.", L.P("{0} group", "{0} groups", Groups.Count), L.P("{0} placement", "{0} placements", count)),
+            L.T("Delete roster"));
         if (!ok) return;
         var name = RosterName;
         await _shell.Repository.DeleteRosterAsync(ActiveRosterId);
         var next = Rosters.First(r => r.Id != ActiveRosterId);
         await _shell.SwitchRosterAsync(next.Id);
-        _shell.ShowToast($"Deleted roster \"{name}\"");
+        _shell.ShowToast(L.F("Deleted roster \"{0}\"", name));
     }
 }

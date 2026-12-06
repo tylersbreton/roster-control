@@ -193,7 +193,7 @@ public sealed class StarRating : Control
     public StarRating()
     {
         Cursor = new Cursor(StandardCursorType.Hand);
-        ToolTip.SetTip(this, "Proficiency — how good you are on this champion");
+        ToolTip.SetTip(this, L.T("Proficiency — how good you are on this champion"));
     }
 
     public int Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }

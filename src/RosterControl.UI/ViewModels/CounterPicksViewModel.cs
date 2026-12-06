@@ -27,7 +27,7 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
         for (var i = 0; i < 5; i++) Enemies.Add(new EnemySlotViewModel(this, i, shell.Game.Version));
     }
 
-    public string Title => "Counter Picks";
+    public string Title => L.T("Counter Picks");
     public ChampionBrowserViewModel Picker { get; }
     public ObservableCollection<EnemySlotViewModel> Enemies { get; } = [];
     public ObservableCollection<ScopeOption> Scopes { get; } = [];
@@ -96,7 +96,7 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
     private Task GoToChampions() => _shell.NavigateAsync(Section.Champions);
 
     private ChampionSequence ResultSequence() =>
-        new(Strong.Concat(Risky).Concat(Neutral).Select(r => r.Champion.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), "Counter picks");
+        new(Strong.Concat(Risky).Concat(Neutral).Select(r => r.Champion.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), L.T("Counter picks"));
 
     public async Task OnNavigatedToAsync()
     {
@@ -105,7 +105,7 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
         HasMatchupData = _matchups.Count > 0;
         var previous = SelectedScope?.GroupId ?? _shell.Preferences.Get<int?>("counters.scope", null);
         Scopes.Clear();
-        Scopes.Add(new ScopeOption(null, "All my groups", Palette.Gold, null));
+        Scopes.Add(new ScopeOption(null, L.T("All my groups"), Palette.Gold, null));
         foreach (var g in _groups) Scopes.Add(new ScopeOption(g.Id, g.Name, g.Color ?? Palette.RoleHex(g.Role), g.Role));
         SelectedScope = Scopes.FirstOrDefault(s => s.GroupId == previous) ?? Scopes[0];
         Recompute();
@@ -120,12 +120,12 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
         _meta = meta;
         HasMeta = meta is not null;
         MetaText = meta is null ? "" :
-            $"Pairs without a note of yours use OP.GG's Emerald+ win rate: {Percent(MetaIndex.Good)} or more is good, {Percent(MetaIndex.Weak)} or less is weak" +
-            (meta.Day.Patch is { } patch ? $" (patch {patch})." : ".");
+            L.F("Pairs without a note of yours use OP.GG's Emerald+ win rate: {0} or more is good, {1} or less is weak", Percent(MetaIndex.Good), Percent(MetaIndex.Weak)) +
+            (meta.Day.Patch is { } patch ? L.F(" (patch {0}).", patch) : ".");
         Recompute();
     }
 
-    internal static string Percent(double value) => value.ToString("0%", CultureInfo.CurrentCulture);
+    internal static string Percent(double value) => value.ToString("0%", L.Culture);
 
     [RelayCommand]
     private void AddEnemy(ChampionTileViewModel tile) => SetEnemy(tile.Champion, null);
@@ -148,7 +148,7 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
         slot ??= Enemies.FirstOrDefault(e => e.Champion is null);
         if (slot is null)
         {
-            _shell.ShowToast("All five enemy slots are filled — remove one first.", ToastKind.Warning);
+            _shell.ShowToast(L.T("All five enemy slots are filled — remove one first."), ToastKind.Warning);
             return;
         }
         slot.Champion = champion;
@@ -187,8 +187,8 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
             }
         }
         ResultSummary = !HasEnemies ? "" :
-            $"{Strong.Count} strong pick{(Strong.Count == 1 ? "" : "s")} · {Risky.Count} risky · {Neutral.Count} " +
-            (_meta is null ? "without matchup notes" : "even or unknown");
+            L.P("{0} strong pick", "{0} strong picks", Strong.Count) + " · " + L.F("{0} risky", Risky.Count) + " · " +
+            (_meta is null ? L.F("{0} without matchup notes", Neutral.Count) : L.F("{0} even or unknown", Neutral.Count));
         OnPropertyChanged(nameof(HasStrong));
         OnPropertyChanged(nameof(HasRisky));
         OnPropertyChanged(nameof(HasNeutral));
@@ -208,7 +208,7 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
     private void OpenBan(BanSuggestionViewModel ban) => _shell.OpenChampion(ban.Champion.Id, ChampionTab.Matchups);
 
     public bool CanAccept(IDragPayload payload) => payload is ChampionDragData;
-    public string? Describe(IDragPayload payload, bool copy) => payload is ChampionDragData d ? $"Add {d.Champion.Name} to enemy team" : null;
+    public string? Describe(IDragPayload payload, bool copy) => payload is ChampionDragData d ? L.F("Add {0} to enemy team", d.Champion.Name) : null;
 
     public void Drop(IDragPayload payload, object? relativeTo, bool after, bool copy)
     {
@@ -225,7 +225,7 @@ public sealed partial class EnemySlotViewModel(CounterPicksViewModel owner, int 
     private ChampionInfo? _champion;
 
     public string? IconUrl => Champion is { } c ? AssetUrls.ChampionSquare(version, c.ImageFile) : null;
-    public string Name => Champion?.Name ?? $"Enemy {Index + 1}";
+    public string Name => Champion?.Name ?? L.F("Enemy {0}", Index + 1);
     public bool HasChampion => Champion is not null;
 
     [RelayCommand]
@@ -269,12 +269,12 @@ public sealed class CounterResultViewModel
     public IBrush ScoreSoft => Palette.Soft(Candidate.Score > 0 ? Palette.Good : Candidate.Score < 0 ? Palette.Bad : Palette.Muted, 0x24);
     public int Proficiency => Candidate.Entry?.Proficiency ?? 0;
     public bool HasEntry => Candidate.Entry is not null;
-    public string PriorityLabel => Candidate.Entry?.Priority.ToString().ToUpperInvariant() ?? "NOT IN ROSTER";
+    public string PriorityLabel => Candidate.Entry?.Priority.Label().ToUpperInvariant() ?? L.T("NOT IN ROSTER");
     public IBrush PriorityBrush => Candidate.Entry is { } e ? Palette.Hex(Palette.PriorityHex(e.Priority)) : Palette.Hex(Palette.Muted);
-    public string PlacementText => GroupName ?? (Candidate.Reasons.Count > 0 && Candidate.Reasons.All(r => r.FromMeta) ? "Not in your roster · OP.GG" : "Not in your roster");
+    public string PlacementText => GroupName ?? (Candidate.Reasons.Count > 0 && Candidate.Reasons.All(r => r.FromMeta) ? L.T("Not in your roster · OP.GG") : L.T("Not in your roster"));
 
     /// <summary>e.g. "53.1% avg vs these" (OP.GG's win rate against the enemies it has numbers for).</summary>
-    public string MetaText => Candidate.MetaWinRate is { } w ? MetaFormat.Percent(w) + " avg vs these" : "";
+    public string MetaText => Candidate.MetaWinRate is { } w ? MetaFormat.Percent(w) + L.T(" avg vs these") : "";
     public bool HasMetaText => MetaText.Length > 0;
     public string? RoleIconUrl => Candidate.Role is { } r ? AssetUrls.PositionIcon(r) : null;
     public bool HasRole => Candidate.Role is not null;
@@ -286,15 +286,15 @@ public sealed class ReasonViewModel(CounterReason reason, ChampionInfo enemy, st
 {
     public CounterReason Reason { get; } = reason;
     public string EnemyIconUrl { get; } = enemyIconUrl;
-    public string Text => (Reason.Favorable ? "Good vs " : "Weak vs ") + enemy.Name + (Reason.FromMeta && Reason.WinRate is { } w ? " · " + MetaFormat.Percent(w) : "");
+    public string Text => (Reason.Favorable ? L.T("Good vs ") : L.T("Weak vs ")) + enemy.Name + (Reason.FromMeta && Reason.WinRate is { } w ? " · " + MetaFormat.Percent(w) : "");
     public string Note => Reason.Note;
     public bool HasNote => Reason.Note.Length > 0;
     public bool FromMeta => Reason.FromMeta;
     public string Tooltip => Reason.FromMeta
-        ? $"OP.GG Emerald+: {MetaFormat.Percent(Reason.WinRate ?? 0)} over {Reason.Games:N0} {Reason.Role?.DisplayName()} games against {enemy.Name}. You have no note for this matchup."
-        : Text + (Reason.Role is { } r ? $" — {r.DisplayName()} matchup" : "")
-          + (Reason.Inferred ? " (from that champion's matchup notes)" : "") + (HasNote ? "\n" + Note : "")
-          + (Reason.WinRate is { } rate ? $"\nOP.GG: {MetaFormat.Percent(rate)} over {Reason.Games:N0} games" : "");
+        ? L.F("OP.GG Emerald+: {0} over {1:N0} {2} games against {3}. You have no note for this matchup.", MetaFormat.Percent(Reason.WinRate ?? 0), Reason.Games, Reason.Role?.DisplayName(), enemy.Name)
+        : Text + (Reason.Role is { } r ? L.F(" — {0} matchup", r.DisplayName()) : "")
+          + (Reason.Inferred ? L.T(" (from that champion's matchup notes)") : "") + (HasNote ? "\n" + Note : "")
+          + (Reason.WinRate is { } rate ? L.F("\nOP.GG: {0} over {1:N0} games", MetaFormat.Percent(rate), Reason.Games) : "");
     public IBrush Accent => Palette.Hex(Reason.Favorable ? Palette.Good : Palette.Bad);
     public IBrush AccentSoft => Palette.Soft(Reason.Favorable ? Palette.Good : Palette.Bad, 0x22);
     public bool Inferred => Reason.Inferred;
@@ -325,19 +325,18 @@ public sealed class BanSuggestionViewModel
     public bool AlreadyPicked { get; }
     public IReadOnlyList<BanThreatViewModel> Threats { get; }
     public IReadOnlyList<BanThreatViewModel> TopThreats => Threats.Take(4).ToList();
-    public string CountText => Threats.Count == 1 ? "Counters 1 of yours" : $"Counters {Threats.Count} of yours";
+    public string CountText => L.P("Counters {0} of yours", "Counters {0} of yours", Threats.Count);
     public string AnswersText => Suggestion.Answers switch
     {
-        0 => "None of your champions beats it",
-        1 => "1 of your champions beats it",
-        var n => $"{n} of your champions beat it",
+        0 => L.T("None of your champions beats it"),
+        var n => L.P("{0} of your champions beats it", "{0} of your champions beat it", n),
     };
 }
 
 public sealed record BanThreatViewModel(string Name, string? IconUrl, string GroupName, ChampionPriority Priority, string Note, bool Inferred,
     double? WinRate = null, bool FromMeta = false)
 {
-    public string Line => $"{Name} ({GroupName}, {Priority})" + (FromMeta && WinRate is { } w ? $": OP.GG {MetaFormat.Percent(w)}" : "")
-                          + (Note.Length > 0 ? $": {Note}" : "") + (Inferred ? " — from its matchup notes" : "");
+    public string Line => L.F("{0} ({1}, {2})", Name, GroupName, Priority) + (FromMeta && WinRate is { } w ? L.F(": OP.GG {0}", MetaFormat.Percent(w)) : "")
+                          + (Note.Length > 0 ? L.F(": {0}", Note) : "") + (Inferred ? L.T(" — from its matchup notes") : "");
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
 }

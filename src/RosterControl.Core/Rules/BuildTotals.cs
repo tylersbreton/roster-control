@@ -9,10 +9,10 @@ namespace RosterControl.Core.Rules;
 public sealed record StatTotal(string Name, double Value, bool IsPercent)
 {
     public string ValueText => Format(Value) + (IsPercent ? "%" : "");
-    public string Text => $"{ValueText} {Name}";
+    public string Text => $"{ValueText} {L.T(Name)}";
 
     /// <summary>Compact form for small spaces: "95 AD", "35% AS".</summary>
-    public string ShortText => $"{ValueText} {ItemStats.ShortName(Name)}";
+    public string ShortText => $"{ValueText} {L.T(ItemStats.ShortName(Name))}";
 
     internal static string Format(double value) =>
         Math.Abs(value - Math.Round(value)) < 0.05 ? Math.Round(value).ToString("0", CultureInfo.InvariantCulture) : value.ToString("0.#", CultureInfo.InvariantCulture);
@@ -22,7 +22,7 @@ public sealed record StatTotal(string Name, double Value, bool IsPercent)
 /// <param name="MissingItems">Items no longer in the game, so not counted.</param>
 public sealed record BuildTotals(int Gold, int ItemCount, IReadOnlyList<StatTotal> Stats, int MissingItems)
 {
-    public string GoldText => Gold.ToString("N0", CultureInfo.InvariantCulture) + " gold";
+    public string GoldText => L.F("{0:N0} gold", Gold);
     public bool IsEmpty => ItemCount == 0;
 
     /// <summary>One line: "9,100 gold · 95 AD · 20 AH · 300 HP" (the first <paramref name="maxStats"/> stats).</summary>
@@ -36,25 +36,25 @@ public static partial class ItemStats
     /// <summary>Display order; anything else follows alphabetically.</summary>
     private static readonly string[] Order =
     [
-        "Attack Damage", "Ability Power", "Attack Speed", "Critical Strike Chance", "Critical Strike Damage", "Lethality",
-        "Armor Penetration", "Magic Penetration", "Ability Haste", "Health", "Armor", "Magic Resist", "Mana", "Move Speed",
-        "Life Steal", "Omnivamp", "Heal and Shield Power", "Tenacity", "Adaptive Force",
+        L.N("Attack Damage"), L.N("Ability Power"), L.N("Attack Speed"), L.N("Critical Strike Chance"), L.N("Critical Strike Damage"), L.N("Lethality"),
+        L.N("Armor Penetration"), L.N("Magic Penetration"), L.N("Ability Haste"), L.N("Health"), L.N("Armor"), L.N("Magic Resist"), L.N("Mana"), L.N("Move Speed"),
+        L.N("Life Steal"), L.N("Omnivamp"), L.N("Heal and Shield Power"), L.N("Tenacity"), L.N("Adaptive Force"),
     ];
 
     private static readonly Dictionary<string, string> Short = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Attack Damage"] = "AD",
-        ["Ability Power"] = "AP",
-        ["Attack Speed"] = "AS",
-        ["Critical Strike Chance"] = "Crit",
-        ["Critical Strike Damage"] = "Crit Dmg",
-        ["Armor Penetration"] = "Armor Pen",
-        ["Magic Penetration"] = "Magic Pen",
-        ["Ability Haste"] = "AH",
-        ["Health"] = "HP",
-        ["Magic Resist"] = "MR",
-        ["Move Speed"] = "MS",
-        ["Heal and Shield Power"] = "Heal & Shield",
+        ["Attack Damage"] = L.N("AD"),
+        ["Ability Power"] = L.N("AP"),
+        ["Attack Speed"] = L.N("AS"),
+        ["Critical Strike Chance"] = L.N("Crit"),
+        ["Critical Strike Damage"] = L.N("Crit Dmg"),
+        ["Armor Penetration"] = L.N("Armor Pen"),
+        ["Magic Penetration"] = L.N("Magic Pen"),
+        ["Ability Haste"] = L.N("AH"),
+        ["Health"] = L.N("HP"),
+        ["Magic Resist"] = L.N("MR"),
+        ["Move Speed"] = L.N("MS"),
+        ["Heal and Shield Power"] = L.N("Heal & Shield"),
     };
 
     public static string ShortName(string name) => Short.GetValueOrDefault(name, name);
@@ -95,7 +95,7 @@ public static partial class ItemStats
             }
             count++;
             gold += item.TotalGold;
-            foreach (var s in Parse(item.Description))
+            foreach (var s in Parse(item.StatsDescription))
                 sums[(s.Name, s.IsPercent)] = sums.GetValueOrDefault((s.Name, s.IsPercent)) + s.Value;
         }
         var stats = sums.Select(kv => new StatTotal(kv.Key.Name, kv.Value, kv.Key.Percent))

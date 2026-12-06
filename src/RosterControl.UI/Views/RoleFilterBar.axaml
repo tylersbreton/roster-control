@@ -18,7 +18,7 @@
           <Panel>
             <c:AssetImage Source="{Binding IconUrl}" Width="17" Height="17" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIconUrl}" />
             <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding HasIconKind}">
-              <TextBlock Text="All" FontSize="11.5" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+              <TextBlock c:Tr.Text="All" FontSize="11.5" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
             </StackPanel>
           </Panel>
         </Button>

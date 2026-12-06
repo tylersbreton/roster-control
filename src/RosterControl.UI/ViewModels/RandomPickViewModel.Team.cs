@@ -42,7 +42,7 @@ public sealed partial class RandomPickViewModel
     public bool ShowHistory => IsSingleMode && HasHistory;
     public bool CanAddFriend => Players.Count(p => !p.IsYou) < MaxFriends;
     public bool RolesUnavailable => !_shell.Game.PositionsAvailable;
-    public string PlaceholderText => (IsTeamMode ? "Roll a team" : "Roll to pick a champion") + (Services.DeviceInfo.IsMouse ? " (or press R)." : ".");
+    public string PlaceholderText => (IsTeamMode ? L.T("Roll a team") : L.T("Roll to pick a champion")) + (Services.DeviceInfo.IsMouse ? L.T(" (or press R).") : ".");
 
     partial void OnIsTeamModeChanged(bool value)
     {
@@ -69,7 +69,7 @@ public sealed partial class RandomPickViewModel
     private async Task AddFriendAsync()
     {
         if (!CanAddFriend) return;
-        var path = await _shell.PickOpenFileAsync("Add a friend's roster", SharedRosterFile.Extension, "Roster Control roster");
+        var path = await _shell.PickOpenFileAsync(L.T("Add a friend's roster"), SharedRosterFile.Extension, L.T("Roster Control roster"));
         if (path is null) return;
         await AddFriendFromFileAsync(path);
     }
@@ -81,14 +81,14 @@ public sealed partial class RandomPickViewModel
         {
             if (new FileInfo(path).Length > SharedRosterFile.MaxFileBytes)
             {
-                _shell.ShowToast("That file is too large to be a roster file.", ToastKind.Warning);
+                _shell.ShowToast(L.T("That file is too large to be a roster file."), ToastKind.Warning);
                 return;
             }
             text = await File.ReadAllTextAsync(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _shell.ShowToast("Couldn't read that file: " + ex.Message, ToastKind.Error);
+            _shell.ShowToast(L.T("Couldn't read that file: ") + ex.Message, ToastKind.Error);
             return;
         }
         if (!SharedRosterFile.TryParse(text, out var file, out var error))
@@ -99,7 +99,7 @@ public sealed partial class RandomPickViewModel
         var name = Path.GetFileNameWithoutExtension(path).Trim();
         AddFriend(name.Length == 0 ? file.Name : name.Length > 40 ? name[..40] : name, file.Groups);
         if (!file.Groups.Any(g => g.Role is not null && g.Entries.Count > 0))
-            _shell.ShowToast($"{Players[^1].Name}'s roster has no role groups, so they'll get any champion for the role they're dealt.", ToastKind.Info);
+            _shell.ShowToast(L.F("{0}'s roster has no role groups, so they'll get any champion for the role they're dealt.", Players[^1].Name), ToastKind.Info);
     }
 
     private void AddFriend(string name, IReadOnlyList<SharedRosterFile.SharedGroup> groups)
@@ -129,7 +129,7 @@ public sealed partial class RandomPickViewModel
         var friends = Players.Count > 0
             ? Players.Where(p => !p.IsYou).ToList()
             : (savedFriends ?? []).Take(MaxFriends).Select(f => new TeamPlayerOption(f.Name, f.Groups ?? [], isYou: false, this)).ToList();
-        var you = new TeamPlayerOption("You", [], isYou: true, this) { Groups = activeGroups, RosterName = active?.Name ?? "" };
+        var you = new TeamPlayerOption(L.T("You"), [], isYou: true, this) { Groups = activeGroups, RosterName = active?.Name ?? "" };
         Players.Clear();
         Players.Add(you);
         foreach (var f in friends) Players.Add(f);
@@ -261,11 +261,11 @@ public sealed partial class TeamPlayerOption : ObservableObject
             var roles = Groups.Where(g => g.Role is not null && g.Entries.Count > 0).Select(g => g.Role!.Value).Distinct().Count();
             var champions = Groups.SelectMany(g => g.Entries).Select(e => e.ChampionId).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             var from = IsYou ? (RosterName.Length > 0 ? RosterName + " · " : "") : "";
-            return $"{from}{champions} champion{(champions == 1 ? "" : "s")} · {roles} role group{(roles == 1 ? "" : "s")}";
+            return from + L.P("{0} champion", "{0} champions", champions) + " · " + L.P("{0} role group", "{0} role groups", roles);
         }
     }
 
-    public TeamPlayer ToPlayer() => new(string.IsNullOrWhiteSpace(Name) ? (IsYou ? "You" : "Friend") : Name.Trim(), Groups, IsYou);
+    public TeamPlayer ToPlayer() => new(string.IsNullOrWhiteSpace(Name) ? (IsYou ? L.T("You") : L.T("Friend")) : Name.Trim(), Groups, IsYou);
 
     [RelayCommand]
     private void Remove() => _owner.RemovePlayer(this);
@@ -293,19 +293,21 @@ public sealed partial class TeamSeatViewModel : ObservableObject
     public bool HasPlayer => Seat.Player is not null;
     public ChampionInfo? Champion => Seat.Pick is { } p ? _owner.ChampionById(p.ChampionId) : null;
     public bool HasChampion => Champion is not null;
-    public string ChampionName => Champion?.Name ?? "No champion";
+    public string ChampionName => Champion?.Name ?? L.T("No champion");
     public string CenteredUrl => Champion is { } c ? AssetUrls.ChampionCentered(c.Id) : "";
     public string SplashUrl => Champion is { } c ? AssetUrls.ChampionSplash(c.Id) : "";
     public IBrush Accent => Palette.Hex(Palette.RoleHex(Seat.Role));
 
     public string SourceText => Seat.Source switch
     {
-        SeatSource.Groups => Seat.Pick?.Placements.FirstOrDefault() is { } p ? $"From {(Seat.Player?.IsYou == true ? "your" : PlayerName + "'s")} {p.Group.Name} group" : "",
+        SeatSource.Groups => Seat.Pick?.Placements.FirstOrDefault() is { } p
+            ? Seat.Player?.IsYou == true ? L.F("From your {0} group", p.Group.Name) : L.F("From {0}'s {1} group", PlayerName, p.Group.Name)
+            : "",
         SeatSource.RolePool when Seat.Player is { } player && player.Groups.Any(g => g.Role == Seat.Role && g.Entries.Count > 0)
-            => $"Any {RoleName} champion ({(player.IsYou ? "yours were" : "theirs were")} taken)",
-        SeatSource.RolePool when Seat.Player is not null => $"No {RoleName} group: any {RoleName} champion",
-        SeatSource.RolePool => $"Any {RoleName} champion",
-        _ => "Any champion (no role data)",
+            => player.IsYou ? L.F("Any {0} champion (yours were taken)", RoleName) : L.F("Any {0} champion (theirs were taken)", RoleName),
+        SeatSource.RolePool when Seat.Player is not null => L.F("No {0} group: any {1} champion", RoleName, RoleName),
+        SeatSource.RolePool => L.F("Any {0} champion", RoleName),
+        _ => L.T("Any champion (no role data)"),
     };
 
     /// <summary>Flicking through portraits.</summary>

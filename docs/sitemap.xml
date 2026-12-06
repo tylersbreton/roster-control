@@ -1,9 +1,237 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tylersbreton.github.io/roster-control/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/es-es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/pt-br/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/zh-cn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/zh-tw/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/"/>
   </url>
   <url>
     <loc>https://tylersbreton.github.io/roster-control/randomizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/es-es/randomizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/es/randomizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/pt-br/randomizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/fr/randomizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/ko/randomizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/zh-cn/randomizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/zh-tw/randomizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+  </url>
+  <url>
+    <loc>https://tylersbreton.github.io/roster-control/ja/randomizer/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/randomizer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/"/>
   </url>
 </urlset>

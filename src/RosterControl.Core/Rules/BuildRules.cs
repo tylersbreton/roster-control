@@ -7,6 +7,14 @@ namespace RosterControl.Core.Rules;
 public static class BuildSelection
 {
     /// <summary>
+    /// The core block: its name has "core" in it, in English or in the app's language (the default blocks are named in
+    /// the language they were made in: "Core Build", "핵심 빌드"…).
+    /// </summary>
+    public static bool IsCoreBlock(string? name) =>
+        name is not null && (name.Contains("core", StringComparison.OrdinalIgnoreCase) || name.Contains(L.T("core"), StringComparison.OrdinalIgnoreCase)
+                             || name.Contains(L.T("Core Build"), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
     /// The default for <paramref name="role"/>, then the any-role default, then the first build for that role,
     /// then (with no role) any default, then the first build.
     /// </summary>
@@ -24,7 +32,7 @@ public static class BuildSelection
 
     /// <summary>The block shown as a build's summary: the one named "core", else the first with items.</summary>
     public static ItemBlockData? CoreBlock(Build build) =>
-        build.Items.Blocks.FirstOrDefault(b => b.Name.Contains("core", StringComparison.OrdinalIgnoreCase) && b.Items.Count > 0)
+        build.Items.Blocks.FirstOrDefault(b => BuildSelection.IsCoreBlock(b.Name) && b.Items.Count > 0)
         ?? build.Items.Blocks.FirstOrDefault(b => b.Items.Count > 0);
 }
 
@@ -52,7 +60,7 @@ public static class PatchReview
             var before = baseline?.GetValueOrDefault(id);
             if (now is null)
             {
-                changes.Add(new BuildChange(BuildChangeKind.ItemRemoved, id, $"{before?.Name ?? "Item " + id} was removed from the game"));
+                changes.Add(new BuildChange(BuildChangeKind.ItemRemoved, id, L.F("{0} was removed from the game", before?.Name ?? L.F("Item {0}", id))));
                 continue;
             }
             if (baseline is null) continue;
@@ -62,15 +70,15 @@ public static class PatchReview
 
         var runes = build.Runes;
         if (runes.PrimaryStyleId is { } primary && game.Tree(primary) is null)
-            changes.Add(new BuildChange(BuildChangeKind.RuneRemoved, null, "The primary rune path no longer exists"));
+            changes.Add(new BuildChange(BuildChangeKind.RuneRemoved, null, L.T("The primary rune path no longer exists")));
         if (runes.SubStyleId is { } sub && game.Tree(sub) is null)
-            changes.Add(new BuildChange(BuildChangeKind.RuneRemoved, null, "The secondary rune path no longer exists"));
+            changes.Add(new BuildChange(BuildChangeKind.RuneRemoved, null, L.T("The secondary rune path no longer exists")));
         var missingRunes = runes.PrimaryPerks.Concat(runes.SubPerks).Count(id => id != 0 && game.Rune(id) is null);
         if (missingRunes > 0)
-            changes.Add(new BuildChange(BuildChangeKind.RuneRemoved, null, $"{missingRunes} rune{(missingRunes == 1 ? " was" : "s were")} removed from the game"));
+            changes.Add(new BuildChange(BuildChangeKind.RuneRemoved, null, L.P("{0} rune was removed from the game", "{0} runes were removed from the game", missingRunes)));
         var missingShards = runes.Shards.Count(id => id != 0 && game.Shard(id) is null);
         if (missingShards > 0)
-            changes.Add(new BuildChange(BuildChangeKind.RuneRemoved, null, $"{missingShards} stat shard{(missingShards == 1 ? " was" : "s were")} changed"));
+            changes.Add(new BuildChange(BuildChangeKind.RuneRemoved, null, L.P("{0} stat shard was changed", "{0} stat shards were changed", missingShards)));
         return changes;
     }
 }

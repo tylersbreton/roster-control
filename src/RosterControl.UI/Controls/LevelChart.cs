@@ -117,7 +117,7 @@ public sealed class LevelChart : Control
         var values = series.SelectMany(s => s.Values).Where(v => !double.IsNaN(v) && !double.IsInfinity(v)).ToList();
         if (values.Count == 0)
         {
-            var empty = Text("Nothing to draw for this number.", 12, muted);
+            var empty = Text(L.T("Nothing to draw for this number."), 12, muted);
             context.DrawText(empty, new Point((Bounds.Width - empty.Width) / 2, (Bounds.Height - empty.Height) / 2));
             return;
         }

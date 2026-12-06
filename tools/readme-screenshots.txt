@@ -30,3 +30,5 @@
 15-compare
 39-import-roster
 55-share-code
+lang-ko-KR-rosters
+lang-ja-JP-champion

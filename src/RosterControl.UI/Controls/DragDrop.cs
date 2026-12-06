@@ -440,7 +440,7 @@ public static class Dnd
         if (s.HintText is not null)
         {
             var hint = target?.Describe(s.Payload!, s.Copy);
-            s.HintText.Text = hint ?? "Drop on a highlighted area";
+            s.HintText.Text = hint ?? L.T("Drop on a highlighted area");
             s.HintText.Foreground = target is null ? new SolidColorBrush(Color.Parse("#7D7A70")) : new SolidColorBrush(Color.Parse("#0AC8B9"));
         }
     }

@@ -85,21 +85,21 @@
     <!-- How many are selected, where the first tab was -->
     <StackPanel Name="Count" Spacing="1" VerticalAlignment="Center" HorizontalAlignment="Center">
       <TextBlock Text="{Binding SelectionCount}" Classes="num" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.GoldLight}" />
-      <TextBlock Classes="label" Text="selected" />
+      <TextBlock Classes="label" c:Tr.Text="selected" />
     </StackPanel>
-    <Button Name="OpenTool" Classes="tool" AutomationProperties.Name="Open" Command="{Binding OpenSelectionCommand}" IsVisible="{Binding HasSingleSelection}">
-      <StackPanel Spacing="3"><c:LucideIcon Kind="book-open" /><TextBlock Text="Open" /></StackPanel>
+    <Button Name="OpenTool" Classes="tool" c:Tr.Name="Open" Command="{Binding OpenSelectionCommand}" IsVisible="{Binding HasSingleSelection}">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="book-open" /><TextBlock c:Tr.Text="Open" /></StackPanel>
     </Button>
-    <Button Name="MoveTool" Classes="tool" AutomationProperties.Name="Move to">
-      <StackPanel Spacing="3"><c:LucideIcon Kind="move" /><TextBlock Text="Move" /></StackPanel>
+    <Button Name="MoveTool" Classes="tool" c:Tr.Name="Move to">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="move" /><TextBlock c:Tr.Text="Move" /></StackPanel>
       <Button.Flyout><MenuFlyout Opening="OnMoveMenuOpening" /></Button.Flyout>
     </Button>
-    <Button Name="CopyTool" Classes="tool" AutomationProperties.Name="Copy to">
-      <StackPanel Spacing="3"><c:LucideIcon Kind="copy" /><TextBlock Text="Copy" /></StackPanel>
+    <Button Name="CopyTool" Classes="tool" c:Tr.Name="Copy to">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="copy" /><TextBlock c:Tr.Text="Copy" /></StackPanel>
       <Button.Flyout><MenuFlyout Opening="OnCopyMenuOpening" /></Button.Flyout>
     </Button>
-    <Button Name="RateTool" Classes="tool" AutomationProperties.Name="Rate">
-      <StackPanel Spacing="3"><c:LucideIcon Kind="star" /><TextBlock Text="Rate" /></StackPanel>
+    <Button Name="RateTool" Classes="tool" c:Tr.Name="Rate">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="star" /><TextBlock c:Tr.Text="Rate" /></StackPanel>
       <Button.Flyout>
         <MenuFlyout>
           <MenuItem Header="★★★★★  5" Command="{Binding RateSelectionCommand}" CommandParameter="5" />
@@ -107,26 +107,26 @@
           <MenuItem Header="★★★  3" Command="{Binding RateSelectionCommand}" CommandParameter="3" />
           <MenuItem Header="★★  2" Command="{Binding RateSelectionCommand}" CommandParameter="2" />
           <MenuItem Header="★  1" Command="{Binding RateSelectionCommand}" CommandParameter="1" />
-          <MenuItem Header="Not rated" Command="{Binding RateSelectionCommand}" CommandParameter="0" />
+          <MenuItem c:Tr.Header="Not rated" Command="{Binding RateSelectionCommand}" CommandParameter="0" />
         </MenuFlyout>
       </Button.Flyout>
     </Button>
-    <Button Name="PriorityTool" Classes="tool" AutomationProperties.Name="Priority">
-      <StackPanel Spacing="3"><c:LucideIcon Kind="crown" /><TextBlock Text="Priority" /></StackPanel>
+    <Button Name="PriorityTool" Classes="tool" c:Tr.Name="Priority">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="crown" /><TextBlock c:Tr.Text="Priority" /></StackPanel>
       <Button.Flyout>
         <MenuFlyout>
-          <MenuItem Header="Main" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Main}" />
-          <MenuItem Header="Secondary" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Secondary}" />
-          <MenuItem Header="Pocket" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Pocket}" />
-          <MenuItem Header="Learning" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Learning}" />
+          <MenuItem c:Tr.Header="Main" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Main}" />
+          <MenuItem c:Tr.Header="Secondary" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Secondary}" />
+          <MenuItem c:Tr.Header="Pocket" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Pocket}" />
+          <MenuItem c:Tr.Header="Learning" Command="{Binding PrioritizeSelectionCommand}" CommandParameter="{x:Static m:ChampionPriority.Learning}" />
         </MenuFlyout>
       </Button.Flyout>
     </Button>
-    <Button Name="RemoveTool" Classes="tool" AutomationProperties.Name="Remove" Command="{Binding RemoveSelectionCommand}">
-      <StackPanel Spacing="3"><c:LucideIcon Kind="trash-2" Foreground="{DynamicResource Brush.Bad}" /><TextBlock Text="Remove" /></StackPanel>
+    <Button Name="RemoveTool" Classes="tool" c:Tr.Name="Remove" Command="{Binding RemoveSelectionCommand}">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="trash-2" Foreground="{DynamicResource Brush.Bad}" /><TextBlock c:Tr.Text="Remove" /></StackPanel>
     </Button>
-    <Button Name="DoneTool" Classes="tool done" AutomationProperties.Name="Done" Command="{Binding ClearSelectionCommand}">
-      <StackPanel Spacing="3"><c:LucideIcon Kind="check" /><TextBlock Text="Done" /></StackPanel>
+    <Button Name="DoneTool" Classes="tool done" c:Tr.Name="Done" Command="{Binding ClearSelectionCommand}">
+      <StackPanel Spacing="3"><c:LucideIcon Kind="check" /><TextBlock c:Tr.Text="Done" /></StackPanel>
     </Button>
   </UniformGrid>
 </UserControl>

@@ -12,6 +12,11 @@
     <AvaloniaResource Include="Assets\**" />
     <!-- Shown in the app as "What's new" after an update -->
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="CHANGELOG.md" Link="CHANGELOG.md" />
+    <!-- Translations: Strings/<code>.json, looked up by their English text (Services/Localizer.cs) -->
+    <EmbeddedResource Include="Strings\*.json" LogicalName="RosterControl.UI.Strings.%(Filename).json" />
+    <!-- What's new in other languages: Strings/Changelog/<code>.md, same ## x.y.z sections as CHANGELOG.md (a version
+         missing there shows in English) -->
+    <EmbeddedResource Include="Strings\Changelog\*.md" LogicalName="RosterControl.UI.Changelog.%(Filename).md" />
   </ItemGroup>
 
   <ItemGroup>

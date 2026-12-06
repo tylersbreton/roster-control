@@ -28,7 +28,7 @@ public sealed partial class PatchReviewState(Action open) : ObservableObject
     public int Count => Entries.Count;
     public bool HasEntries => Count > 0;
     public bool ShowBanner => Count > 0 && !HiddenThisSession;
-    public string BannerText => $"{Count} build{(Count == 1 ? " needs" : "s need")} a look after patch changes (now {Patch})";
+    public string BannerText => L.P("{0} build needs a look after patch changes (now {1})", "{0} builds need a look after patch changes (now {1})", Count, Patch);
 
     [RelayCommand]
     private void Open() => open();
@@ -64,7 +64,7 @@ public sealed class ReviewEntry(GameDataSnapshot game, Build build, IReadOnlyLis
     public string ChampionName => _champion.Name;
     public string PortraitUrl { get; } = AssetUrls.ChampionSquare(game.Version, game.Champion(build.ChampionId)!.ImageFile);
     public string BuildName => Build.Name;
-    public string SavedOnText => $"Saved on patch {Build.GameVersion}" + (comparedItems ? "" : " · couldn't download that patch's items, so only removals are listed");
+    public string SavedOnText => L.F("Saved on patch {0}", Build.GameVersion) + (comparedItems ? "" : L.T(" · couldn't download that patch's items, so only removals are listed"));
     public IReadOnlyList<ReviewChangeLine> Changes { get; } = changes.Select(c => new ReviewChangeLine(game, build, c)).ToList();
 }
 
@@ -85,9 +85,9 @@ public sealed class ReviewChangeLine(GameDataSnapshot game, Build build, BuildCh
 /// <summary>The Patch review page: every affected build, with Open and Mark reviewed.</summary>
 public sealed partial class PatchReviewViewModel(IShell shell) : ObservableObject, IPage
 {
-    public string Title => "Patch review";
+    public string Title => L.T("Patch review");
     public PatchReviewState State => shell.Review;
-    public string EmptyText => $"Every build is up to date with patch {shell.Game.Version}.";
+    public string EmptyText => L.F("Every build is up to date with patch {0}.", shell.Game.Version);
 
     [ObservableProperty]
     private bool _isScanning;
@@ -126,7 +126,7 @@ public sealed partial class PatchReviewViewModel(IShell shell) : ObservableObjec
         // By id: a rescan may have replaced the entry objects since this one was shown.
         State.Entries = State.Entries.Where(e => !previous.ContainsKey(e.Build.Id)).ToList();
         shell.MarkDirty();
-        shell.ShowToast(entries.Count == 1 ? $"Marked \"{entries[0].BuildName}\" as reviewed" : $"Marked {entries.Count} builds as reviewed",
+        shell.ShowToast(entries.Count == 1 ? L.F("Marked \"{0}\" as reviewed", entries[0].BuildName) : L.P("Marked {0} build as reviewed", "Marked {0} builds as reviewed", entries.Count),
             ToastKind.Success, "Undo", async () =>
             {
                 await shell.Repository.SetBuildPatchesAsync(previous);

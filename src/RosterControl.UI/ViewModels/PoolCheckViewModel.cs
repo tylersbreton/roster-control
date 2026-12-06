@@ -33,7 +33,7 @@ public sealed partial class PoolCheckViewModel : ObservableObject
     }
 
     public Position Role { get; }
-    public string Title => $"Pool check · {_group.Name}";
+    public string Title => L.F("Pool check · {0}", _group.Name);
     public string SourceText => MetaFormat.Source(_meta) + $" · {Role.DisplayName()}";
 
     /// <summary>Count Pocket and Learning champions too (by default only Mains and Secondaries).</summary>
@@ -49,8 +49,8 @@ public sealed partial class PoolCheckViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<PoolCheckRowViewModel> _covered = [];
     public bool HasGaps => Gaps.Count > 0;
     public bool HasCovered => Covered.Count > 0;
-    public string CoveredTitle => $"BEATEN BY YOUR POOL  {Covered.Count}";
-    public string GapsTitle => $"NO ANSWER  {Gaps.Count}";
+    public string CoveredTitle => L.F("BEATEN BY YOUR POOL  {0}", Covered.Count);
+    public string GapsTitle => L.F("NO ANSWER  {0}", Gaps.Count);
 
     partial void OnGapsChanged(IReadOnlyList<PoolCheckRowViewModel> value)
     {
@@ -77,11 +77,11 @@ public sealed partial class PoolCheckViewModel : ObservableObject
             .ToList();
         Gaps = rows.Where(r => !r.Row.Covered).ToList();
         Covered = rows.Where(r => r.Row.Covered).ToList();
-        var who = IncludeAll ? "Your champions" : "Your Mains and Secondaries";
+        var who = IncludeAll ? L.T("Your champions") : L.T("Your Mains and Secondaries");
         Summary = entries.Count == 0
-            ? "This group has no champions to check yet."
-            : $"{who} in {_group.Name} beat {Covered.Count} of the {rows.Count} champions OP.GG publishes {Role.DisplayName()} stats for" +
-              (Gaps.Count == 0 ? " — every one." : $"; {Gaps.Count} have no answer. Most picked first.");
+            ? L.T("This group has no champions to check yet.")
+            : L.F("{0} in {1} beat {2} of the {3} champions OP.GG publishes {4} stats for", who, _group.Name, Covered.Count, rows.Count, Role.DisplayName()) +
+              (Gaps.Count == 0 ? L.T(" — every one.") : L.F("; {0} have no answer. Most picked first.", Gaps.Count));
     }
 
     /// <summary>The champions with the best record against the enemy in the role (from its list: its worst matchups).</summary>
@@ -120,16 +120,16 @@ public sealed class PoolCheckRowViewModel
         {
             BestIconUrl = AssetUrls.ChampionSquare(game.Version, answer.ImageFile);
             BestText = answer.Name + (best.Note is { } note
-                ? note.Favorable ? " · your note: good" : " · your note: weak"
+                ? note.Favorable ? L.T(" · your note: good") : L.T(" · your note: weak")
                 : best.WinRate is { } w ? " " + MetaFormat.Percent(w) : "");
             BestBrush = best.Note is { } n ? Palette.Hex(n.Favorable ? Palette.Good : Palette.Bad) : MetaFormat.Brush(best.WinRate ?? 0.5);
         }
         else
         {
-            BestText = "No numbers for your champions";
+            BestText = L.T("No numbers for your champions");
             BestBrush = Palette.Hex(Palette.Muted);
         }
-        BeatenByText = beatenBy.Count > 0 ? "Beaten by " + string.Join(", ", beatenBy) : "";
+        BeatenByText = beatenBy.Count > 0 ? L.T("Beaten by ") + string.Join(", ", beatenBy) : "";
         PickText = row.Enemy.PickRate is { } p ? MetaFormat.Percent(p) + " pick" : "";
     }
 
@@ -144,5 +144,5 @@ public sealed class PoolCheckRowViewModel
     public string BeatenByText { get; }
     public bool HasBeatenBy => BeatenByText.Length > 0;
     public string PickText { get; }
-    public string Tooltip => $"{EnemyName}: {PickText}" + (HasBeatenBy ? $"\n{BeatenByText} (OP.GG)" : "") + $"\nYour best answer: {BestText}\nClick to open {EnemyName}'s Meta tab.";
+    public string Tooltip => L.F("{0}: {1}", EnemyName, PickText) + (HasBeatenBy ? L.F("\n{0} (OP.GG)", BeatenByText) : "") + L.F("\nYour best answer: {0}\nClick to open {1}'s Meta tab.", BestText, EnemyName);
 }

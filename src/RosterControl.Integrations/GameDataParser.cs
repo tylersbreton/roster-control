@@ -206,7 +206,7 @@ public static class GameDataParser
                     options.Add(new StatShardInfo(id, Str(perk, "name") ?? id.ToString(CultureInfo.InvariantCulture),
                         AssetUrls.CommunityDragon(Str(perk, "iconPath") ?? ""), Str(perk, "shortDesc") ?? ""));
                 }
-                rows.Add(new StatShardRow(Str(slot, "slotLabel") is { Length: > 0 } label ? label : $"Row {rows.Count + 1}", options));
+                rows.Add(new StatShardRow(Str(slot, "slotLabel") is { Length: > 0 } label ? label : L.F("Row {0}", rows.Count + 1), options));
             }
             if (rows.Count > 0) return rows; // every style carries the same shard rows
         }
@@ -273,11 +273,11 @@ public static class GameDataParser
         var resource = (Str(spell, "resource") ?? "").Trim();
         var name = string.IsNullOrWhiteSpace(resourceName) || resourceName == "None" ? "" : resourceName.Trim();
         if (resource.Length == 0) return burn == "0" ? "" : $"{burn} {name}".Trim();
-        if (resource.Equals("No Cost", StringComparison.OrdinalIgnoreCase)) return "No cost";
+        if (resource.Equals("No Cost", StringComparison.OrdinalIgnoreCase)) return L.T("No cost");
         var text = resource.Replace("{{ cost }}", burn, StringComparison.Ordinal).Replace("{{ abilityresourcename }}", name, StringComparison.Ordinal).Trim();
         if (text.Contains("{{", StringComparison.Ordinal))
             text = burn == "0" ? "" : $"{burn} {name}".Trim(); // other placeholders (e.g. mana per second) aren't published
-        return text == "0" || text.StartsWith("0 ", StringComparison.Ordinal) && burn == "0" ? "No cost" : text;
+        return text == "0" || text.StartsWith("0 ", StringComparison.Ordinal) && burn == "0" ? L.T("No cost") : text;
     }
 
     internal static string RangeText(string? burn)

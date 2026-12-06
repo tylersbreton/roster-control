@@ -22,7 +22,8 @@ public sealed class RosterRepository
         ("Support", Position.Support, "#5FD3C9"),
     ];
 
-    public const string DefaultRosterName = "My roster";
+    /// <summary>The first roster's name, in the app's language when it's made.</summary>
+    public static string DefaultRosterName => L.T("My roster");
 
     private readonly IDbContextFactory<RosterDbContext> _factory;
     private readonly ILogger<RosterRepository> _logger;
@@ -228,7 +229,7 @@ public sealed class RosterRepository
     {
         var rosterId = await ResolveRosterIdAsync(db, null, ct).ConfigureAwait(false);
         var max = await db.Groups.Where(g => g.RosterId == rosterId).Select(g => (int?)g.SortOrder).MaxAsync(ct).ConfigureAwait(false) ?? -1;
-        var group = new RosterGroup { RosterId = rosterId, Name = Clean(name, 80, "New group"), Role = role, Color = color, SortOrder = max + 1 };
+        var group = new RosterGroup { RosterId = rosterId, Name = Clean(name, 80, L.T("New group")), Role = role, Color = color, SortOrder = max + 1 };
         db.Groups.Add(group);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return group;
@@ -581,7 +582,7 @@ public sealed class RosterRepository
         else
         {
             var maxRoster = await db.Rosters.Select(r => (int?)r.SortOrder).MaxAsync(ct).ConfigureAwait(false) ?? -1;
-            var roster = new Roster { Name = Clean(newName, 60, "Shared roster"), SortOrder = maxRoster + 1 };
+            var roster = new Roster { Name = Clean(newName, 60, L.T("Shared roster")), SortOrder = maxRoster + 1 };
             db.Rosters.Add(roster);
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             rosterId = roster.Id;
@@ -643,7 +644,7 @@ public sealed class RosterRepository
                 build.Id = 0;
                 build.ChampionId = championId;
                 build.IsDefault = false;
-                build.Name = Clean(build.Name, 80, "Shared build");
+                build.Name = Clean(build.Name, 80, L.T("Shared build"));
                 build.UpdatedAt = DateTimeOffset.UtcNow;
                 if (!signatures.Add(BuildSignature(build)))
                 {

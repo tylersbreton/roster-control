@@ -8,7 +8,7 @@ public sealed record StatGoldValue(string Name, bool IsPercent, double GoldPerPo
     /// <summary>The reference item's price.</summary>
     public int Gold { get; init; }
 
-    public string Text => $"{ItemStats.ShortName(Name)} {ChampionMath.Number(GoldPerPoint, GoldPerPoint >= 10 ? 1 : 2)}g ({ReferenceItem})";
+    public string Text => $"{L.T(ItemStats.ShortName(Name))} {ChampionMath.Number(GoldPerPoint, GoldPerPoint >= 10 ? 1 : 2)}g ({ReferenceItem})";
 }
 
 /// <summary>One stat of an item with what it's worth in gold.</summary>
@@ -32,7 +32,7 @@ public static class GoldEfficiency
         foreach (var item in game.ShopItems)
         {
             if (item.Tier is not (ItemTier.Basic or ItemTier.Boots) || item.TotalGold <= 0 || !item.OnSummonersRift) continue;
-            var stats = ItemStats.Parse(item.Description);
+            var stats = ItemStats.Parse(item.StatsDescription);
             if (stats.Count != 1 || stats[0].Value <= 0) continue;
             var s = stats[0];
             var perPoint = item.TotalGold / s.Value;
@@ -47,7 +47,7 @@ public static class GoldEfficiency
     public static ItemEfficiency? Of(ItemInfo item, IReadOnlyDictionary<(string Name, bool IsPercent), StatGoldValue> references)
     {
         if (item.TotalGold <= 0) return null;
-        var stats = ItemStats.Parse(item.Description);
+        var stats = ItemStats.Parse(item.StatsDescription);
         if (stats.Count == 0) return null;
         var parts = new List<StatWorth>();
         var unvalued = new List<StatTotal>();

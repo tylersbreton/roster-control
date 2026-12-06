@@ -184,7 +184,7 @@ public sealed class DayChart : Control
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
         if (all.Count == 0)
         {
-            var empty = Text("No numbers yet.", 12, muted);
+            var empty = Text(L.T("No numbers yet."), 12, muted);
             context.DrawText(empty, new Point((Bounds.Width - empty.Width) / 2, (Bounds.Height - empty.Height) / 2));
             return;
         }
@@ -212,7 +212,7 @@ public sealed class DayChart : Control
             if (n % every != 0 && n != span) continue;
             if (n != span && span - n < every / 2.0) continue;
             var day = first.AddDays(n);
-            var label = Text(day.ToString("MMM d", CultureInfo.CurrentCulture), 10.5, muted);
+            var label = Text(L.MonthDay(day), 10.5, muted);
             var x = X(day, first, span);
             // Kept right of the value axis's labels (the first day's would sit under the bottom percentage).
             context.DrawText(label, new Point(Math.Clamp(x - label.Width / 2, Left - 2, Bounds.Width - label.Width), Top + PlotHeight + 6));
@@ -263,7 +263,7 @@ public sealed class DayChart : Control
 
     private void DrawHover(DrawingContext context, DateOnly day, List<DayPoint> main, List<DayPoint> compare, double x, IBrush gold, IBrush teal, IBrush muted)
     {
-        var lines = new List<FormattedText> { Text(day.ToString("ddd, MMM d", CultureInfo.CurrentCulture), 11.5, Brush("Brush.TextPrimary", "#F0E6D2"), FontWeight.SemiBold) };
+        var lines = new List<FormattedText> { Text(L.Culture.TwoLetterISOLanguageName is "ja" or "zh" or "ko" ? $"{L.MonthDay(day)} ({day.ToString("ddd", L.Culture)})" : $"{day.ToString("ddd", L.Culture)}, {L.MonthDay(day)}", 11.5, Brush("Brush.TextPrimary", "#F0E6D2"), FontWeight.SemiBold) };
         void Add(List<DayPoint> points, string? label, IBrush brush)
         {
             if (points.FirstOrDefault(p => p.Day == day) is not { } p) return;

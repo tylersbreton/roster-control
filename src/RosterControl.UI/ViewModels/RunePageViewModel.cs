@@ -31,7 +31,7 @@ public sealed partial class RunePageViewModel : ObservableObject
 
     public IReadOnlyList<string> Issues { get; }
     public bool HasIssues => Issues.Count > 0;
-    public string IssuesText => "Updated for this patch: " + string.Join("; ", Issues);
+    public string IssuesText => L.T("Updated for this patch: ") + string.Join("; ", Issues);
 
     public IReadOnlyList<TreeOptionViewModel> PrimaryTrees { get; }
     public ObservableCollection<TreeOptionViewModel> SecondaryTrees { get; } = [];
@@ -44,22 +44,22 @@ public sealed partial class RunePageViewModel : ObservableObject
     public RuneTreeInfo? SubTree => _game.Tree(_page.SubStyleId);
     public bool HasPrimary => PrimaryTree is not null;
     public bool HasSecondary => SubTree is not null;
-    public string PrimaryName => PrimaryTree?.Name.ToUpperInvariant() ?? "CHOOSE A PATH";
-    public string PrimaryTagline => PrimaryTree?.Tagline ?? "Select your primary path to begin.";
+    public string PrimaryName => PrimaryTree?.Name.ToUpperInvariant() ?? L.T("CHOOSE A PATH");
+    public string PrimaryTagline => PrimaryTree?.Tagline ?? L.T("Select your primary path to begin.");
     public string? PrimaryIconUrl => PrimaryTree is { } t ? AssetUrls.Rune(t.IconPath) : null;
     public IBrush PrimaryAccent => Palette.Hex(PrimaryTree?.Color ?? Palette.Gold);
     public IBrush PrimaryAccentSoft => Palette.Soft(PrimaryTree?.Color ?? Palette.Gold, 0x40);
     public string SecondaryName => SubTree?.Name.ToUpperInvariant() ?? "SECONDARY";
-    public string SecondaryTagline => SubTree?.Tagline ?? (HasPrimary ? "Pick a secondary path." : "");
+    public string SecondaryTagline => SubTree?.Tagline ?? (HasPrimary ? L.T("Pick a secondary path.") : "");
     public string? SecondaryIconUrl => SubTree is { } t ? AssetUrls.Rune(t.IconPath) : null;
     public IBrush SecondaryAccent => Palette.Hex(SubTree?.Color ?? Palette.Gold);
     public string? BackgroundUrl => PrimaryTree?.BackgroundUrl(_page.SubStyleId, _page.PrimaryPerks.ElementAtOrDefault(0));
 
     public int SelectedCount => RunePageRules.SelectedCount(_page);
     public bool IsComplete => RunePageRules.IsComplete(_page);
-    public string ProgressText => IsComplete ? "Complete" : $"{SelectedCount} / 9 selected";
+    public string ProgressText => IsComplete ? L.T("Complete") : L.F("{0} / 9 selected", SelectedCount);
     public string? KeystoneIconUrl => _game.Rune(_page.PrimaryPerks.ElementAtOrDefault(0)) is { } r ? AssetUrls.Rune(r.IconPath) : PrimaryIconUrl;
-    public string KeystoneName => _game.Rune(_page.PrimaryPerks.ElementAtOrDefault(0))?.Name ?? PrimaryTree?.Name ?? "No runes";
+    public string KeystoneName => _game.Rune(_page.PrimaryPerks.ElementAtOrDefault(0))?.Name ?? PrimaryTree?.Name ?? L.T("No runes");
 
     [RelayCommand]
     private void SelectPrimaryTree(TreeOptionViewModel option)

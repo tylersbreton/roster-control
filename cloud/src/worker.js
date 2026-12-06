@@ -7,10 +7,12 @@
 //   GET /v1/downloads                      the app's GitHub release downloads, one snapshot a day: all-time totals by
 //                                            kind (install, update_full, update_delta, other) and the newest per release
 //   POST /v1/share, POST /v1/share/claim   share codes: encrypted rosters and backups for 30 minutes, single use
+//   POST /v1/feedback                      the app's feedback form: files a GitHub issue (feedback.js)
 //
 // Responses are cached at Cloudflare's edge so repeated requests don't reach the database.
 
 import { create as createShare, claim as claimShare } from "./share.js";
+import { send as sendFeedback, contact as feedbackContact } from "./feedback.js";
 
 const SOURCE = { name: "OP.GG", url: "https://op.gg/lol/champions" };
 const DEFAULT_TIER = "emerald_plus";
@@ -88,11 +90,14 @@ export async function handle(request, env) {
   const url = new URL(request.url);
   if (request.method === "POST" && url.pathname === "/v1/share") return createShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/share/claim") return claimShare(request, env);
+  if (request.method === "POST" && url.pathname === "/v1/feedback") return sendFeedback(request, env);
+  const contact = /^\/v1\/feedback\/contact\/(\d{1,9})$/.exec(url.pathname);
+  if (request.method === "GET" && contact) return feedbackContact(request, env, Number(contact[1]));
   if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Only GET is supported here." }, 405);
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   const m = /^\/v1\/day\/(\d{4}-\d{2}-\d{2})$/.exec(url.pathname);

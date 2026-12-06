@@ -168,12 +168,12 @@ public sealed partial class MainWindowViewModel
     /// <summary>The top tab bar's last tab: the More page that's open, else "More".</summary>
     public string MoreTabText => CurrentSection switch
     {
-        Section.Draft => "Draft",
-        Section.Counters => "Counter Picks",
-        Section.Stats => "Stats",
-        Section.Random => "Random",
-        Section.Settings => "Settings",
-        _ => "More",
+        Section.Draft => L.T("Draft"),
+        Section.Counters => L.T("Counter Picks"),
+        Section.Stats => L.T("Stats"),
+        Section.Random => L.T("Random"),
+        Section.Settings => L.T("Settings"),
+        _ => L.T("More"),
     };
 
     partial void OnCurrentSectionChanged(Section value)

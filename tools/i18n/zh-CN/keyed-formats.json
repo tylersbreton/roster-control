@@ -1,0 +1,16 @@
+{
+ "entries": {
+  "{0} in Emerald+ ranked games, by day.": "{0} 在翡翠+排位中的表现，按天统计。",
+  "CHAMPION{0}": "英雄{0}",
+  "Chart the win rate against {0} over the days": "按天查看对 {0} 的胜率图表",
+  "Compare {0} with other items": "将 {0} 与其他装备对比",
+  "Items with {0} (pick several to combine)": "含 {0} 的装备（可多选组合）",
+  "Next: {0} (Ctrl+→)": "下一个：{0}（Ctrl+→）",
+  "No builds for {0} yet.": "{0} 还没有出装。",
+  "Open {0}": "打开 {0}",
+  "Previous: {0} (Ctrl+←)": "上一个：{0}（Ctrl+←）",
+  "Remove {0}": "移除 {0}",
+  "RUNES · {0}": "符文 · {0}",
+  "STATS · {0}": "属性 · {0}"
+ }
+}

@@ -110,6 +110,17 @@ jobs:
         if: steps.secrets.outputs.go == 'true'
         run: $WRANGLER deploy
 
+      # The feedback form's secrets, copied into the Worker when the repository has them (see cloud/README.md):
+      # FEEDBACK_GITHUB_TOKEN files the issues, FEEDBACK_ADMIN_KEY guards the emails people leave.
+      - name: Feedback secrets
+        if: steps.secrets.outputs.go == 'true'
+        env:
+          FEEDBACK_GITHUB_TOKEN: ${{ secrets.FEEDBACK_GITHUB_TOKEN }}
+          FEEDBACK_ADMIN_KEY: ${{ secrets.FEEDBACK_ADMIN_KEY }}
+        run: |
+          if [ -n "$FEEDBACK_GITHUB_TOKEN" ]; then printf '%s' "$FEEDBACK_GITHUB_TOKEN" | $WRANGLER secret put GITHUB_TOKEN; else echo "::notice::No FEEDBACK_GITHUB_TOKEN secret: the feedback form says it isn't set up."; fi
+          if [ -n "$FEEDBACK_ADMIN_KEY" ]; then printf '%s' "$FEEDBACK_ADMIN_KEY" | $WRANGLER secret put FEEDBACK_ADMIN_KEY; fi
+
       - name: Collect from OP.GG
         if: steps.secrets.outputs.go == 'true' && steps.when.outputs.collect == 'true'
         run: node collect/collect.mjs --out stats.sql

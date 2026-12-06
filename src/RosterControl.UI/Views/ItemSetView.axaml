@@ -38,9 +38,9 @@
     <Grid RowDefinitions="Auto,*">
       <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,10">
         <StackPanel Spacing="2">
-          <TextBlock Text="ITEM SET" Classes="overline" />
-          <TextBlock Text="Drag items from the shop into a block, or click an item to add it to the selected block. Right-click an item to remove it." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static svc:DeviceInfo.IsMouse}" />
-          <TextBlock Text="Tap an item in the shop to add it to the selected block, or hold it to drag it into any block." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static svc:DeviceInfo.IsTouch}" />
+          <TextBlock c:Tr.Text="ITEM SET" Classes="overline" />
+          <TextBlock c:Tr.Text="Drag items from the shop into a block, or click an item to add it to the selected block. Right-click an item to remove it." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static svc:DeviceInfo.IsMouse}" />
+          <TextBlock c:Tr.Text="Tap an item in the shop to add it to the selected block, or hold it to drag it into any block." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static svc:DeviceInfo.IsTouch}" />
           <!-- Items change most patches: flag what changed since this build was saved -->
           <Border IsVisible="{Binding HasPatchChanges}" Background="{DynamicResource Brush.WarningSoft}" BorderBrush="{DynamicResource Brush.WarningBorder}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,6,0,0">
             <Grid ColumnDefinitions="Auto,*">
@@ -53,15 +53,15 @@
           <Button Classes="small" Command="{Binding AddBlockCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:LucideIcon Kind="plus" Width="13" Height="13" />
-              <TextBlock Text="Add block" FontSize="12" />
+              <TextBlock c:Tr.Text="Add block" FontSize="12" />
             </StackPanel>
           </Button>
-          <Button Classes="ghost icon" Width="30" Height="30" ToolTip.Tip="Item set options">
+          <Button Classes="ghost icon" Width="30" Height="30" c:Tr.Tip="Item set options">
             <c:LucideIcon Kind="ellipsis" Width="15" Height="15" />
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedRight">
-                <MenuItem Header="Clear all items" Command="{Binding ClearAllCommand}"><MenuItem.Icon><c:LucideIcon Kind="rotate-ccw" /></MenuItem.Icon></MenuItem>
-                <MenuItem Header="Reset to default blocks" Command="{Binding ResetBlocksCommand}"><MenuItem.Icon><c:LucideIcon Kind="list" /></MenuItem.Icon></MenuItem>
+                <MenuItem c:Tr.Header="Clear all items" Command="{Binding ClearAllCommand}"><MenuItem.Icon><c:LucideIcon Kind="rotate-ccw" /></MenuItem.Icon></MenuItem>
+                <MenuItem c:Tr.Header="Reset to default blocks" Command="{Binding ResetBlocksCommand}"><MenuItem.Icon><c:LucideIcon Kind="list" /></MenuItem.Icon></MenuItem>
               </MenuFlyout>
             </Button.Flyout>
           </Button>
@@ -78,23 +78,23 @@
                   <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                     <TextBox Classes="inline" Text="{Binding Name}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource Brush.GoldLight}" MaxWidth="320" HorizontalAlignment="Left" Margin="-6,0,0,0" />
                     <Border Grid.Column="1" Classes="pill" IsVisible="{Binding IsCore}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="6,0,0,0" Padding="6,1"
-                            ToolTip.Tip="The core block: its items are shown in previews, and its stats are added up below">
-                      <TextBlock Text="CORE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Gold}" />
+                            c:Tr.Tip="The core block: its items are shown in previews, and its stats are added up below">
+                      <TextBlock c:Tr.Text="CORE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.Gold}" />
                     </Border>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="8,0" ToolTip.Tip="Total cost of this block">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="8,0" c:Tr.Tip="Total cost of this block">
                       <c:LucideIcon Kind="coins" Width="13" Height="13" Foreground="{DynamicResource Brush.Gold}" />
                       <TextBlock Text="{Binding TotalGoldText}" FontSize="12" Foreground="{DynamicResource Brush.Gold}" Classes="num" />
                     </StackPanel>
-                    <Button Grid.Column="3" Classes="ghost icon" Width="24" Height="24" ToolTip.Tip="Block options">
+                    <Button Grid.Column="3" Classes="ghost icon" Width="24" Height="24" c:Tr.Tip="Block options">
                       <c:LucideIcon Kind="ellipsis" Width="15" Height="15" />
                       <Button.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedRight">
-                          <MenuItem Header="Move up" Command="{Binding $parent[UserControl].((vm:ItemSetViewModel)DataContext).MoveBlockUpCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-up" /></MenuItem.Icon></MenuItem>
-                          <MenuItem Header="Move down" Command="{Binding $parent[UserControl].((vm:ItemSetViewModel)DataContext).MoveBlockDownCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-down" /></MenuItem.Icon></MenuItem>
-                          <MenuItem Header="Duplicate block" Command="{Binding $parent[UserControl].((vm:ItemSetViewModel)DataContext).DuplicateBlockCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="copy" /></MenuItem.Icon></MenuItem>
-                          <MenuItem Header="Clear items" Command="{Binding ClearCommand}"><MenuItem.Icon><c:LucideIcon Kind="rotate-ccw" /></MenuItem.Icon></MenuItem>
+                          <MenuItem c:Tr.Header="Move up" Command="{Binding $parent[UserControl].((vm:ItemSetViewModel)DataContext).MoveBlockUpCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-up" /></MenuItem.Icon></MenuItem>
+                          <MenuItem c:Tr.Header="Move down" Command="{Binding $parent[UserControl].((vm:ItemSetViewModel)DataContext).MoveBlockDownCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-down" /></MenuItem.Icon></MenuItem>
+                          <MenuItem c:Tr.Header="Duplicate block" Command="{Binding $parent[UserControl].((vm:ItemSetViewModel)DataContext).DuplicateBlockCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="copy" /></MenuItem.Icon></MenuItem>
+                          <MenuItem c:Tr.Header="Clear items" Command="{Binding ClearCommand}"><MenuItem.Icon><c:LucideIcon Kind="rotate-ccw" /></MenuItem.Icon></MenuItem>
                           <Separator />
-                          <MenuItem Header="Delete block" Command="{Binding $parent[UserControl].((vm:ItemSetViewModel)DataContext).RemoveBlockCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="trash-2" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
+                          <MenuItem c:Tr.Header="Delete block" Command="{Binding $parent[UserControl].((vm:ItemSetViewModel)DataContext).RemoveBlockCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="trash-2" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
                         </MenuFlyout>
                       </Button.Flyout>
                     </Button>
@@ -108,7 +108,7 @@
                                   c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Image="{Binding IconUrl}">
                             <Border.ContextMenu>
                               <ContextMenu>
-                                <MenuItem Header="Remove" Classes="destructive" Command="{Binding Block.RemoveItemCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="x" /></MenuItem.Icon></MenuItem>
+                                <MenuItem c:Tr.Header="Remove" Classes="destructive" Command="{Binding Block.RemoveItemCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="x" /></MenuItem.Icon></MenuItem>
                               </ContextMenu>
                             </Border.ContextMenu>
                             <ToolTip.Tip>
@@ -138,12 +138,12 @@
                     <Border IsVisible="{Binding IsEmpty}" Height="50" CornerRadius="6" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1" Background="{DynamicResource Brush.SurfaceDeep}" IsHitTestVisible="False">
                       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <c:LucideIcon Kind="shopping-bag" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" />
-                        <TextBlock Text="Drag items here" Classes="caption" VerticalAlignment="Center" />
+                        <TextBlock c:Tr.Text="Drag items here" Classes="caption" VerticalAlignment="Center" />
                       </StackPanel>
                     </Border>
                   </Panel>
                   <!-- Combined stats of the core block -->
-                  <ItemsControl ItemsSource="{Binding CoreStats}" IsVisible="{Binding HasCoreStats}" ToolTip.Tip="Stats added up from the items' descriptions (item passives not included)">
+                  <ItemsControl ItemsSource="{Binding CoreStats}" IsVisible="{Binding HasCoreStats}" c:Tr.Tip="Stats added up from the items' descriptions (item passives not included)">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="r:StatTotal">
@@ -168,15 +168,15 @@
     <Border Name="Shop" Grid.Column="2" Classes="dropzone" c:Dnd.Target="{Binding}" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Brush.GoldDeep}" Background="{DynamicResource Brush.SurfaceDeep}">
       <Grid RowDefinitions="Auto,*" DataContext="{Binding Shop}" x:DataType="vm:ItemShopViewModel">
         <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,12,12,10">
-          <TextBox Classes="search" PlaceholderText="Search items (e.g. ie, bork) · Enter adds" Text="{Binding Search}" c:InputHelpers.EnterCommand="{Binding AddFirstCommand}" />
-          <Button Grid.Column="1" Name="ShopFiltersButton" Classes="ghost icon" Margin="6,0,0,0" ToolTip.Tip="Filter by stat">
+          <TextBox Classes="search" c:Tr.Placeholder="Search items (e.g. ie, bork) · Enter adds" Text="{Binding Search}" c:InputHelpers.EnterCommand="{Binding AddFirstCommand}" />
+          <Button Grid.Column="1" Name="ShopFiltersButton" Classes="ghost icon" Margin="6,0,0,0" c:Tr.Tip="Filter by stat">
             <c:LucideIcon Kind="sliders-horizontal" />
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedRight">
                 <StackPanel MinWidth="200" Spacing="0">
                   <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,4">
-                    <TextBlock Text="FILTERS" Classes="overline muted" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Classes="ghost small" Padding="4,1" Content="Clear" FontSize="11" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
+                    <TextBlock c:Tr.Text="FILTERS" Classes="overline muted" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="ghost small" Padding="4,1" c:Tr.Content="Clear" FontSize="11" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
                   </Grid>
                   <ItemsControl ItemsSource="{Binding Categories}">
                     <ItemsControl.ItemTemplate>
@@ -191,8 +191,8 @@
           </Button>
           <Border Grid.Column="2" Classes="elevated" Padding="2" Margin="8,0,0,0" CornerRadius="7">
             <StackPanel Orientation="Horizontal">
-              <RadioButton Classes="segment" Content="Rift" GroupName="shopMap" IsChecked="{Binding IsRift}" ToolTip.Tip="Summoner's Rift items" />
-              <RadioButton Classes="segment" Content="ARAM" GroupName="shopMap" IsChecked="{Binding IsAram}" ToolTip.Tip="Howling Abyss items" />
+              <RadioButton Classes="segment" c:Tr.Content="Rift" GroupName="shopMap" IsChecked="{Binding IsRift}" c:Tr.Tip="Summoner's Rift items" />
+              <RadioButton Classes="segment" c:Tr.Content="ARAM" GroupName="shopMap" IsChecked="{Binding IsAram}" c:Tr.Tip="Howling Abyss items" />
             </StackPanel>
           </Border>
         </Grid>
@@ -202,8 +202,8 @@
             <ScrollViewer>
               <StackPanel Margin="10,8,6,8" Spacing="0">
                 <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,4">
-                  <TextBlock Text="FILTERS" Classes="overline muted" VerticalAlignment="Center" />
-                  <Button Grid.Column="1" Classes="ghost small" Padding="4,1" Content="Clear" FontSize="11" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
+                  <TextBlock c:Tr.Text="FILTERS" Classes="overline muted" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="ghost small" Padding="4,1" c:Tr.Content="Clear" FontSize="11" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Categories}">
                   <ItemsControl.ItemTemplate>
@@ -250,9 +250,9 @@
                 </ItemsControl>
               </ScrollViewer>
               <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}">
-                <TextBlock Text="No items match these filters." Classes="secondary" HorizontalAlignment="Center" />
+                <TextBlock c:Tr.Text="No items match these filters." Classes="secondary" HorizontalAlignment="Center" />
                 <Button Classes="small" HorizontalAlignment="Center" Command="{Binding ClearFiltersCommand}">
-                  <TextBlock Text="Clear filters" FontSize="12" />
+                  <TextBlock c:Tr.Text="Clear filters" FontSize="12" />
                 </Button>
               </StackPanel>
             </Panel>

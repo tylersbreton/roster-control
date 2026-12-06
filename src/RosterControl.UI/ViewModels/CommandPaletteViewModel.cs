@@ -104,7 +104,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
         if (query.Length == 0)
         {
             foreach (var id in _main.RecentChampions)
-                if (game.Champion(id) is { } c) Results.Add(ChampionItem(game, c, "Recent"));
+                if (game.Champion(id) is { } c) Results.Add(ChampionItem(game, c, L.T("Recent")));
             foreach (var item in Actions()) Results.Add(item);
         }
         else
@@ -125,7 +125,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
                 foreach (var i in items)
                 {
                     var id = i.Id;
-                    Results.Add(new PaletteItem(i.Name, $"Item · {i.TotalGold:N0} gold", AssetUrls.Item(game.Version, id), null, () => _ = _main.OpenItemAsync(id)));
+                    Results.Add(new PaletteItem(i.Name, L.F("Item · {0:N0} gold", i.TotalGold), AssetUrls.Item(game.Version, id), null, () => _ = _main.OpenItemAsync(id)));
                 }
                 var runes = game.Runes.Values
                     .Where(r => ChampionInfo.Normalize(r.Name).Contains(query, StringComparison.Ordinal))
@@ -135,8 +135,8 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
                 foreach (var r in runes)
                 {
                     var id = r.Id;
-                    var path = game.Tree(r.TreeId)?.Name ?? "Rune";
-                    Results.Add(new PaletteItem(r.Name, $"Rune · {path}{(r.IsKeystone ? " keystone" : "")}", AssetUrls.Rune(r.IconPath), null, () => _ = _main.OpenRuneAsync(id)));
+                    var path = game.Tree(r.TreeId)?.Name ?? L.T("Rune");
+                    Results.Add(new PaletteItem(r.Name, r.IsKeystone ? L.F("Rune · {0} keystone", path) : L.F("Rune · {0}", path), AssetUrls.Rune(r.IconPath), null, () => _ = _main.OpenRuneAsync(id)));
                 }
             }
             foreach (var item in NoteResults(game, Query.Trim())) Results.Add(item);
@@ -152,7 +152,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
     {
         var groups = _main.Rosters?.Groups.Where(g => g.Entries.Any(e => string.Equals(e.ChampionId, champion.Id, StringComparison.OrdinalIgnoreCase)))
             .Select(g => g.Name).ToList() ?? [];
-        var subtitle = groups.Count > 0 ? "In " + string.Join(", ", groups) : champion.Title;
+        var subtitle = groups.Count > 0 ? L.F("In {0}", string.Join(", ", groups)) : champion.Title;
         if (prefix is not null) subtitle = prefix + " · " + subtitle;
         return new PaletteItem(champion.Name, subtitle, AssetUrls.ChampionSquare(game.Version, champion.ImageFile), null, () => _main.OpenChampion(champion.Id));
     }
@@ -168,14 +168,14 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
             var icon = AssetUrls.ChampionSquare(game.Version, champion.ImageFile);
             var (where, run) = note.Kind switch
             {
-                NoteKind.Build => ($"{champion.Name} · {note.Context} build notes", (Action)(() =>
+                NoteKind.Build => (L.F("{0} · {1} build notes", champion.Name, note.Context), (Action)(() =>
                 {
                     _main.Preferences.Set("build.editorTab", 3); // the build's Notes tab
                     _main.OpenChampion(champion.Id, ChampionTab.Builds, buildId: note.BuildId);
                 })),
-                NoteKind.Matchup => ($"{champion.Name} vs {game.Champion(note.Context ?? "")?.Name ?? note.Context} · matchup note",
+                NoteKind.Matchup => (L.F("{0} vs {1} · matchup note", champion.Name, game.Champion(note.Context ?? "")?.Name ?? note.Context),
                     () => _main.OpenChampion(champion.Id, ChampionTab.Matchups)),
-                _ => ($"{champion.Name} · champion notes", (Action)(() => _main.OpenChampion(champion.Id, ChampionTab.Notes))),
+                _ => (L.F("{0} · champion notes", champion.Name), (Action)(() => _main.OpenChampion(champion.Id, ChampionTab.Notes))),
             };
             yield return new PaletteItem(snippet, where, icon, null, run);
             if (++count >= MaxNotes) yield break;
@@ -184,48 +184,48 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
 
     private IEnumerable<PaletteItem> Actions()
     {
-        yield return new PaletteItem("Rosters", "Page · Ctrl+1", null, "layout-grid", () => _ = _main.NavigateAsync(Section.Rosters));
-        yield return new PaletteItem("Champions", "Page · Ctrl+2", null, "library-big", () => _ = _main.NavigateAsync(Section.Champions));
-        yield return new PaletteItem("Counter Picks", "Page · Ctrl+3", null, "swords", () => _ = _main.NavigateAsync(Section.Counters));
-        yield return new PaletteItem("Draft", "Page · Ctrl+9 · champ select: bans and picks in order, your best pick so far", null, "list-ordered", () => _ = _main.NavigateAsync(Section.Draft));
-        yield return new PaletteItem("Items", "Page · Ctrl+5 · gold efficiency and your builds per item", null, "shopping-bag", () => _ = _main.NavigateAsync(Section.Items));
-        yield return new PaletteItem("Runes", "Page · Ctrl+6 · formulas and your builds per rune", null, "sparkles", () => _ = _main.NavigateAsync(Section.Runes));
-        yield return new PaletteItem("Champion stats", "Page · Ctrl+7 · base stats of every champion at a level", null, "table", () => _ = _main.NavigateAsync(Section.Stats));
-        yield return new PaletteItem("Random pick", "Page · Ctrl+8 · roll a champion from your groups or every champion", null, "dices", () => _ = _main.NavigateAsync(Section.Random));
-        yield return new PaletteItem("Settings", "Page · Ctrl+4", null, "settings", () => _ = _main.NavigateAsync(Section.Settings));
-        yield return new PaletteItem("New roster group", "Action", null, "plus", async () =>
+        yield return new PaletteItem(L.T("Rosters"), L.T("Page · Ctrl+1"), null, "layout-grid", () => _ = _main.NavigateAsync(Section.Rosters));
+        yield return new PaletteItem(L.T("Champions"), L.T("Page · Ctrl+2"), null, "library-big", () => _ = _main.NavigateAsync(Section.Champions));
+        yield return new PaletteItem(L.T("Counter Picks"), L.T("Page · Ctrl+3"), null, "swords", () => _ = _main.NavigateAsync(Section.Counters));
+        yield return new PaletteItem(L.T("Draft"), L.T("Page · Ctrl+9 · champ select: bans and picks in order, your best pick so far"), null, "list-ordered", () => _ = _main.NavigateAsync(Section.Draft));
+        yield return new PaletteItem(L.T("Items"), L.T("Page · Ctrl+5 · gold efficiency and your builds per item"), null, "shopping-bag", () => _ = _main.NavigateAsync(Section.Items));
+        yield return new PaletteItem(L.T("Runes"), L.T("Page · Ctrl+6 · formulas and your builds per rune"), null, "sparkles", () => _ = _main.NavigateAsync(Section.Runes));
+        yield return new PaletteItem(L.T("Champion stats"), L.T("Page · Ctrl+7 · base stats of every champion at a level"), null, "table", () => _ = _main.NavigateAsync(Section.Stats));
+        yield return new PaletteItem(L.T("Random pick"), L.T("Page · Ctrl+8 · roll a champion from your groups or every champion"), null, "dices", () => _ = _main.NavigateAsync(Section.Random));
+        yield return new PaletteItem(L.T("Settings"), L.T("Page · Ctrl+4"), null, "settings", () => _ = _main.NavigateAsync(Section.Settings));
+        yield return new PaletteItem(L.T("New roster group"), L.T("Action"), null, "plus", async () =>
         {
             await _main.NavigateAsync(Section.Rosters);
             _main.Rosters?.AddGroupCommand.Execute(null);
         });
         foreach (var roster in _main.Rosters?.Rosters.Where(r => !r.IsActive) ?? [])
-            yield return new PaletteItem($"Switch to {roster.Name}", $"Roster · {roster.Detail}", null, "layout-grid", () => _ = _main.SwitchRosterAsync(roster.Id));
-        yield return new PaletteItem("Patch review", _main.Review.Count == 0 ? "Page · builds affected by patch changes" : $"Page · {_main.Review.Count} build(s) to review",
+            yield return new PaletteItem(L.F("Switch to {0}", roster.Name), L.F("Roster · {0}", roster.Detail), null, "layout-grid", () => _ = _main.SwitchRosterAsync(roster.Id));
+        yield return new PaletteItem(L.T("Patch review"), _main.Review.Count == 0 ? L.T("Page · builds affected by patch changes") : L.P("Page · {0} build to review", "Page · {0} builds to review", _main.Review.Count),
             null, "triangle-alert", () => _main.OpenPatchReview());
-        yield return new PaletteItem("Compare champions", "Page · side by side", null, "columns-2", () => _main.OpenCompare(
+        yield return new PaletteItem(L.T("Compare champions"), L.T("Page · side by side"), null, "columns-2", () => _main.OpenCompare(
             (_main.CurrentPage as ChampionDetailViewModel)?.Champion.Id, null));
-        yield return new PaletteItem("Quick look", (_main.QuickLookHotkeyEnabled ? _main.QuickLookHotkey + " · " : "") + "always-on-top build window", null, "eye",
+        yield return new PaletteItem("Quick look", (_main.QuickLookHotkeyEnabled ? _main.QuickLookHotkey + " · " : "") + L.T("always-on-top build window"), null, "eye",
             () => _main.OpenQuickLook((_main.CurrentPage as ChampionDetailViewModel)?.Champion.Id,
                 buildId: (_main.CurrentPage as ChampionDetailViewModel)?.SelectedBuild?.Model.Id));
-        yield return new PaletteItem("What's new", "Changes in recent versions", null, "sparkles", () => _main.ShowWhatsNew());
-        yield return new PaletteItem("Toggle compact roster cards", "Action", null, "list", () =>
+        yield return new PaletteItem(L.T("What's new"), L.T("Changes in recent versions"), null, "sparkles", () => _main.ShowWhatsNew());
+        yield return new PaletteItem(L.T("Toggle compact roster cards"), L.T("Action"), null, "list", () =>
         {
             if (_main.Rosters is { } r) r.Compact = !r.Compact;
         });
-        yield return new PaletteItem("Check for a new patch", "Action · game data", null, "refresh-cw", () => _ = _main.ReloadGameDataAsync(force: false));
-        yield return new PaletteItem("Export backup…", "Action · Settings", null, "download", () => _main.Settings?.ExportCommand.Execute(null));
-        yield return new PaletteItem("Paste build code", "Action · add a shared build from the clipboard", null, "clipboard-paste", async () =>
+        yield return new PaletteItem(L.T("Check for a new patch"), L.T("Action · game data"), null, "refresh-cw", () => _ = _main.ReloadGameDataAsync(force: false));
+        yield return new PaletteItem(L.T("Export backup…"), L.T("Action · Settings"), null, "download", () => _main.Settings?.ExportCommand.Execute(null));
+        yield return new PaletteItem(L.T("Paste build code"), L.T("Action · add a shared build from the clipboard"), null, "clipboard-paste", async () =>
         {
             if (await _main.ImportSharedBuildAsync(null) is { } build)
             {
                 _main.OpenChampion(build.ChampionId, ChampionTab.Builds, buildId: build.Id);
-                _main.ShowToast($"Added build \"{build.Name}\"", ToastKind.Success);
+                _main.ShowToast(L.F("Added build \"{0}\"", build.Name), ToastKind.Success);
             }
         });
-        yield return new PaletteItem("Support development", "GitHub Sponsors", null, "heart", () => _main.Launcher.OpenUrl(SettingsViewModel.SponsorUrl));
-        yield return new PaletteItem("Zoom in", "Action · Ctrl+=", null, "plus", () => _main.ZoomInCommand.Execute(null));
-        yield return new PaletteItem("Zoom out", "Action · Ctrl+-", null, "minus", () => _main.ZoomOutCommand.Execute(null));
-        yield return new PaletteItem("Reset zoom", "Action · Ctrl+0", null, "rotate-ccw", () => _main.ResetZoomCommand.Execute(null));
+        yield return new PaletteItem(L.T("Support development"), L.T("GitHub Sponsors"), null, "heart", () => _main.Launcher.OpenUrl(SettingsViewModel.SponsorUrl));
+        yield return new PaletteItem(L.T("Zoom in"), L.T("Action · Ctrl+="), null, "plus", () => _main.ZoomInCommand.Execute(null));
+        yield return new PaletteItem(L.T("Zoom out"), L.T("Action · Ctrl+-"), null, "minus", () => _main.ZoomOutCommand.Execute(null));
+        yield return new PaletteItem(L.T("Reset zoom"), L.T("Action · Ctrl+0"), null, "rotate-ccw", () => _main.ResetZoomCommand.Execute(null));
     }
 }
 

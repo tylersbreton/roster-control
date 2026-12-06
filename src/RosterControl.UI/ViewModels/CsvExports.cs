@@ -13,20 +13,20 @@ public static class CsvExports
         var safe = string.Concat(suggestedName.Split(Path.GetInvalidFileNameChars()));
         try
         {
-            var saved = await shell.SaveFileAsync(title, $"{safe}.{Csv.Extension}", Csv.Extension, "CSV spreadsheet", path => Csv.SaveAsync(path, csv));
+            var saved = await shell.SaveFileAsync(title, L.F("{0}.{1}", safe, Csv.Extension), Csv.Extension, L.T("CSV spreadsheet"), path => Csv.SaveAsync(path, csv));
             if (saved is null) return;
             if (saved.Path is { } path)
-                shell.ShowToast($"Saved {saved.Name}", ToastKind.Success, "Open", () =>
+                shell.ShowToast(L.F("Saved {0}", saved.Name), ToastKind.Success, L.T("Open"), () =>
                 {
                     shell.Launcher.OpenFile(path);
                     return Task.CompletedTask;
                 });
             else
-                shell.ShowToast($"Exported {saved.Name}", ToastKind.Success);
+                shell.ShowToast(L.F("Exported {0}", saved.Name), ToastKind.Success);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            shell.ShowToast("Couldn't save the file: " + ex.Message, ToastKind.Error);
+            shell.ShowToast(L.T("Couldn't save the file: ") + ex.Message, ToastKind.Error);
         }
     }
 
@@ -42,11 +42,11 @@ public static class CsvExports
                 g.Name,
                 g.Role?.DisplayName() ?? "",
                 game.Champion(e.ChampionId)?.Name ?? e.ChampionId,
-                e.Priority.ToString(),
+                e.Priority.Label(),
                 e.Proficiency,
                 e.AddedAt.ToLocalTime().ToString("yyyy-MM-dd"),
             }));
-        return Csv.Write(["Roster", "Group", "Role", "Champion", "Priority", "Stars", "Added"], rows);
+        return Csv.Write([L.T("Roster"), L.T("Group"), L.T("Role"), L.T("Champion"), L.T("Priority"), L.T("Stars"), L.T("Added")], rows);
     }
 
     /// <summary>Every matchup: champion, opponent, role (blank = all roles), good or weak, and the note.</summary>
@@ -59,29 +59,29 @@ public static class CsvExports
             {
                 Name(m.ChampionId),
                 Name(m.OpponentId),
-                m.Role?.DisplayName() ?? "All roles",
-                m.Kind == MatchupKind.GoodAgainst ? "Good against" : "Weak against",
+                m.Role?.DisplayName() ?? L.T("All roles"),
+                m.Kind == MatchupKind.GoodAgainst ? L.T("Good against") : L.T("Weak against"),
                 m.Note.Trim(),
             });
-        return Csv.Write(["Champion", "Opponent", "Role", "Matchup", "Note"], rows);
+        return Csv.Write([L.T("Champion"), L.T("Opponent"), L.T("Role"), L.T("Matchup"), L.T("Note")], rows);
     }
 
     /// <summary>The stats table as shown (filters and sort), at its level.</summary>
     public static string Stats(IReadOnlyList<ChampionStatRow> rows, int level)
     {
-        var header = new List<string> { "Champion", "Class", "Roles", "Melee or ranged", "In my roster", "Level" };
+        var header = new List<string> { L.T("Champion"), L.T("Class"), L.T("Roles"), L.T("Melee or ranged"), L.T("In my roster"), L.T("Level") };
         header.AddRange(StatColumn.All.Select(c => c.Key switch
         {
-            "ad" => "Attack damage",
-            "as" => "Attack speed",
-            "mr" => "Magic resist",
-            "ms" => "Move speed",
-            "range" => "Attack range",
-            "hpgrowth" => "Health per level",
-            "adgrowth" => "Attack damage per level",
-            "winrate" => "Win rate % (OP.GG)",
-            "pickrate" => "Pick rate % (OP.GG)",
-            "banrate" => "Ban rate % (OP.GG)",
+            "ad" => L.T("Attack damage"),
+            "as" => L.T("Attack speed"),
+            "mr" => L.T("Magic resist"),
+            "ms" => L.T("Move speed"),
+            "range" => L.T("Attack range"),
+            "hpgrowth" => L.T("Health per level"),
+            "adgrowth" => L.T("Attack damage per level"),
+            "winrate" => L.T("Win rate % (OP.GG)"),
+            "pickrate" => L.T("Pick rate % (OP.GG)"),
+            "banrate" => L.T("Ban rate % (OP.GG)"),
             _ => c.Header,
         }));
         return Csv.Write(header, rows.Select(r => new object?[]
@@ -99,7 +99,7 @@ public static class CsvExports
     public static string Items(IReadOnlyList<ItemTileViewModel> tiles, IReadOnlyDictionary<string, List<ItemUsage>> usage)
     {
         var stats = tiles.SelectMany(t => BuildCalculator.StatsOf(t.Item)).Select(s => (s.Name, s.IsPercent)).Distinct().ToList();
-        var header = new List<string> { "Item", "Item id", "Tier", "Cost", "Gold value", "Gold efficiency %", "Summoner's Rift", "ARAM", "Builds using it", "Used in" };
+        var header = new List<string> { L.T("Item"), L.T("Item id"), L.T("Tier"), L.T("Cost"), L.T("Gold value"), L.T("Gold efficiency %"), L.T("Summoner's Rift"), L.T("ARAM"), L.T("Builds using it"), L.T("Used in") };
         header.AddRange(stats.Select(s => s.IsPercent ? s.Name + " %" : s.Name));
         return Csv.Write(header, tiles.Select(t =>
         {

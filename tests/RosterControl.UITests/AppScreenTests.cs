@@ -1898,7 +1898,7 @@ public class AppScreenTests
         Assert.That(meta.StrongAgainst.Count + meta.WeakAgainst.Count, Is.EqualTo(52));
         Assert.That(meta.StrongAgainst, Has.Count.EqualTo(favourable));
         Assert.That(meta.StrongTitle, Is.EqualTo($"STRONG AGAINST  {favourable}"));
-        Assert.That(meta.MatchupSummary, Does.StartWith($"52 opponents · {favourable} favourable"));
+        Assert.That(meta.MatchupSummary, Does.Match($"^52 opponents · {favourable} favou?rable"), "US English spells it favorable");
         Assert.That(meta.StrongAgainst.Take(2).Select(r => r.Name), Is.EqualTo(new[] { "Smolder", "Malphite" }), "best matchup first");
         Assert.That(meta.WeakAgainst[0].Name, Is.EqualTo("Annie"), "worst matchup first");
         Assert.That(meta.WeakAgainst[0].WinRateText, Is.EqualTo((2458.0 / 5096 * 100).ToString("0.0") + "%"));
@@ -2877,5 +2877,122 @@ public class AppScreenTests
         for (var i = 0; i < 100 && !receive.IsCompleted; i++) UiTestHost.Settle(1);
         Assert.That(receive.IsCompletedSuccessfully, Is.True);
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+    }
+
+    /// <summary>
+    /// Feedback: Settings → Send feedback… files a bug, idea or other report (as a GitHub issue, by the Worker) with the
+    /// app version, device and language; the log only when ticked, scrubbed of the user's name; the email separately.
+    /// </summary>
+    [AvaloniaTest, Order(61)]
+    public void Feedback_is_sent_with_diagnostics_and_an_optional_log()
+    {
+        Window();
+        var service = (FakeFeedback)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IFeedbackService>();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        UiTestHost.Settle(3);
+        Vm.Settings!.SendFeedbackCommand.Execute(null);
+        var form = Vm.Feedback!;
+        Assert.That((form.Kind, form.CanSend, form.IsEditing), Is.EqualTo(("bug", false, true)));
+        form.ChooseKindCommand.Execute("idea");
+        form.Title = "Show champion splash art";
+        form.Body = "On the champion page header.";
+        Assert.That(form.CanSend, Is.True);
+        Assert.That(form.DiagnosticsText, Does.Contain("App version: " + typeof(RosterControl.UI.App).Assembly.GetName().Version!.ToString(3)));
+        Capture("57-feedback");
+
+        form.Email = "not an email";
+        UiTestHost.Run(() => form.SendAsync());
+        Assert.That((form.HasError, service.Sent.Count), Is.EqualTo((true, 0)), "a bad email is caught before sending");
+        form.Email = " player@example.com ";
+        UiTestHost.Run(() => form.SendAsync());
+        Assert.That((form.IsSent, form.HasError), Is.EqualTo((true, false)), form.Error);
+        Assert.That(form.SentText, Does.Contain("issue #101"));
+        var sent = service.Sent.Single();
+        Assert.That((sent.Kind, sent.Title, sent.Email, sent.Log), Is.EqualTo(("idea", "Show champion splash art", (string?)"player@example.com", (string?)null)));
+        Assert.That(sent.Diagnostics.Keys, Is.SupersetOf(new[] { "App version", "Device", "OS", "Language" }));
+        form.Close();
+        Assert.That(Vm.Feedback, Is.Null);
+
+        // A bug with the log: its tail, without the user's name or home folder.
+        Vm.OpenFeedback();
+        form = Vm.Feedback!;
+        form.Title = "Crash";
+        form.Body = "It crashed.";
+        // The app's log (the test host doesn't write one): 150 lines, some naming the home folder.
+        var logs = UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IAppPaths>().LogDirectory;
+        Directory.CreateDirectory(logs);
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        File.WriteAllLines(Path.Combine(logs, "roster-feedback-test.log"),
+            Enumerable.Range(1, 150).Select(i => $"2026-12-06 12:00:{i % 60:00} [INF] Line {i}: opened {Path.Combine(home, "Documents", "x.json")}"));
+        form.AttachLog = true;
+        Assert.That(form.LogPreview, Does.Contain("Line 150").And.Not.Contain("Line 50:"), "the preview shows what's sent");
+        UiTestHost.Run(() => form.SendAsync());
+        var log = service.Sent[^1].Log;
+        Assert.That(log, Is.Not.Null.And.Not.Empty);
+        Assert.That(log!.Split('\n'), Has.Length.LessThanOrEqualTo(FeedbackViewModel.LogLines));
+        Assert.That(log, Does.Contain("~" + Path.DirectorySeparatorChar + "Documents"), "the home folder is ~");
+        if (Environment.UserName.Length >= 3) Assert.That(log, Does.Not.Contain(Environment.UserName));
+        form.Close();
+        File.Delete(Path.Combine(logs, "roster-feedback-test.log"));
+
+        // The service's message shows when it can't send.
+        service.FailWith = "Feedback isn't set up on the server yet. Try again later.";
+        Vm.OpenFeedback();
+        form = Vm.Feedback!;
+        form.Title = "x";
+        form.Body = "y";
+        UiTestHost.Run(() => form.SendAsync());
+        Assert.That((form.IsSent, form.Error), Is.EqualTo((false, service.FailWith)));
+        service.FailWith = null;
+        form.Close();
+    }
+
+    /// <summary>
+    /// Languages: switching to Korean translates the app's texts at once and reloads the game data in Riot's Korean
+    /// (아리 for Ahri, with search still finding "ahri"); switching back to the device's language restores English.
+    /// Screenshots of the main pages in each language are written for a look at the layout.
+    /// </summary>
+    [AvaloniaTest, Order(62)]
+    public void Switching_language_translates_the_app_and_the_game_data()
+    {
+        var window = Window();
+        try
+        {
+            foreach (var code in new[] { "ko-KR", "ja-JP", "zh-CN", "fr-FR" })
+            {
+                UiTestHost.Run(() => Vm.ChangeLanguageAsync(code), timeoutSeconds: 300);
+                UiTestHost.Settle(10);
+                Assert.That(Localizer.Instance.Language.Code, Is.EqualTo(code));
+                Assert.That(RosterControl.Integrations.GameDataClient.Locale, Is.EqualTo(code.Replace('-', '_')));
+                var ahri = Vm.Game.Champion("Ahri")!;
+                if (code is "ko-KR" or "ja-JP" or "zh-CN") Assert.That(ahri.Name, Is.Not.EqualTo("Ahri"), $"{code}: Riot's name");
+                Assert.That(ahri.Matches("ahri"), Is.True, $"{code}: English names still find it");
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+                UiTestHost.Settle(5);
+                if (code != "fr-FR") Assert.That(Vm.PageTitle, Is.Not.EqualTo("Rosters"), $"{code}: the page title is translated");
+                Vm.Toasts.Clear(); // the README shows these: no leftover notices
+                UiTestHost.Settle(1);
+                Capture($"lang-{code}-rosters");
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+                UiTestHost.Settle(5);
+                Vm.Toasts.Clear();
+                UiTestHost.Settle(1);
+                Capture($"lang-{code}-settings");
+                Vm.OpenChampion("Ahri");
+                UiTestHost.Settle(20);
+                Vm.Toasts.Clear();
+                UiTestHost.Settle(1);
+                Capture($"lang-{code}-champion");
+            }
+        }
+        finally
+        {
+            UiTestHost.Run(() => Vm.ChangeLanguageAsync(""), timeoutSeconds: 300);
+            UiTestHost.Settle(10);
+        }
+        Assert.That(Localizer.Instance.Language.Code, Is.EqualTo("en-US"));
+        Assert.That(Vm.Game.Champion("Ahri")!.Name, Is.EqualTo("Ahri"));
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        Assert.That(Vm.PageTitle, Is.EqualTo("Rosters"));
     }
 }

@@ -45,11 +45,11 @@ public sealed partial class AbilityCalculatorViewModel
     private CalculatorItem? _swapFrom;
 
     public bool IsSwapping => SwapFrom is not null;
-    public string ChoicesTitle => SwapFrom is { } s ? $"INSTEAD OF {s.Name.ToUpperInvariant()}" : "BEST NEXT ITEM";
+    public string ChoicesTitle => SwapFrom is { } s ? L.F("INSTEAD OF {0}", s.Name.ToUpperInvariant()) : L.T("BEST NEXT ITEM");
 
     public string ChoicesHint => FocusMetric is not { } m ? ""
-        : SwapFrom is { } s ? $"Items that could replace {s.Name}, ranked by {m.Label} at level {Level}. {Services.DeviceInfo.ClickCap} one to see everything it changes."
-        : $"Finished items you don't have yet, ranked by how much they add to {m.Label} at level {Level}. {Services.DeviceInfo.ClickCap} one to see everything it changes.";
+        : SwapFrom is { } s ? L.F("Items that could replace {0}, ranked by {1} at level {2}. {3} one to see everything it changes.", s.Name, m.Label, Level, Services.DeviceInfo.ClickCap)
+        : L.F("Finished items you don't have yet, ranked by how much they add to {0} at level {1}. {2} one to see everything it changes.", m.Label, Level, Services.DeviceInfo.ClickCap);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasChoices))]
@@ -227,9 +227,9 @@ public sealed partial class AbilityCalculatorViewModel
             ? ranked.Where(c => c.Gain > 1e-6).Take(MaxChoices)
             : ranked.Take(MaxSwapChoices);
         Choices = shown.Select(c => new ItemChoiceViewModel(c, game.Version, replacing)).ToList();
-        ChoicesEmptyText = replacing is not null ? "No other items of this kind."
-            : double.IsNaN(Evaluate(metric, _planItems, Level, _planRanks)) ? $"{metric.Label} isn't available at level {Level} (the ability isn't learned yet)."
-            : $"No item's listed stats add to {metric.Label}. Passives and actives aren't counted.";
+        ChoicesEmptyText = replacing is not null ? L.T("No other items of this kind.")
+            : double.IsNaN(Evaluate(metric, _planItems, Level, _planRanks)) ? L.F("{0} isn't available at level {1} (the ability isn't learned yet).", metric.Label, Level)
+            : L.F("No item's listed stats add to {0}. Passives and actives aren't counted.", metric.Label);
         PreviewChoice = keep is null ? null : Choices.FirstOrDefault(c => c.Item.Id == keep);
     }
 
@@ -252,11 +252,11 @@ public sealed partial class AbilityCalculatorViewModel
         List<ItemInfo> after = replacing is null ? [.. _planItems, choice.Item] : [.. BuildCalculator.RemoveOne(_planItems, replacing), choice.Item];
         var afterBlock = BuildCalculator.StatsAt(s, Level, after, _planShards, IncludeShards);
         PreviewRows = BuildCalculator.Changes(Metrics, before, afterBlock, _planRanks).Select(c => new MetricChangeRow(c)).ToList();
-        PreviewTitle = replacing is null ? $"Adding {choice.Item.Name} at level {Level}" : $"{replacing.Name} → {choice.Item.Name} at level {Level}";
+        PreviewTitle = replacing is null ? L.F("Adding {0} at level {1}", choice.Item.Name, Level) : L.F("{0} → {1} at level {2}", replacing.Name, choice.Item.Name, Level);
         var gold = choice.Item.TotalGold - (replacing?.TotalGold ?? 0);
         PreviewGold = replacing is null
             ? $"{choice.Item.TotalGold.ToString("N0", CultureInfo.InvariantCulture)} gold"
-            : gold == 0 ? "Same cost" : $"{(gold > 0 ? "+" : "−")}{Math.Abs(gold).ToString("N0", CultureInfo.InvariantCulture)} gold";
+            : gold == 0 ? L.T("Same cost") : L.F("{0}{1} gold", (gold > 0 ? "+" : "−"), Math.Abs(gold).ToString("N0", CultureInfo.InvariantCulture));
     }
 
     private void LoadTimeline()
@@ -302,7 +302,7 @@ public sealed partial class AbilityCalculatorViewModel
         CurveMarkers = timeline.Select(t => new ChartMarker(t.Level, t.Item1.Name, "Brush.Gold")).ToList();
         var first = values.FirstOrDefault(v => !double.IsNaN(v));
         var last = values[^1];
-        CurveSummary = double.IsNaN(last) ? "" : $"{metric.Label}: {metric.Format(first)} at level {Array.FindIndex(values, v => !double.IsNaN(v)) + 1} → {metric.Format(last)} at 18";
+        CurveSummary = double.IsNaN(last) ? "" : L.F("{0}: {1} at level {2} → {3} at 18", metric.Label, metric.Format(first), Array.FindIndex(values, v => !double.IsNaN(v)) + 1, metric.Format(last));
     }
 }
 
@@ -323,13 +323,13 @@ public sealed partial class ItemChoiceViewModel(ItemChoice choice, string versio
         ? choice.Item.TotalGold.ToString("N0", CultureInfo.InvariantCulture) + " g"
         : (choice.Item.TotalGold - replacing.TotalGold) switch
         {
-            0 => "same cost",
+            0 => L.T("same cost"),
             var d => (d > 0 ? "+" : "−") + Math.Abs(d).ToString("N0", CultureInfo.InvariantCulture) + " g",
         };
 
     /// <summary>Gain per 1,000 gold, for adding an item ("+12 per 1k").</summary>
     public string ValueText { get; } = replacing is null && choice.Item.TotalGold > 0 && choice.Gain > 1e-6
-        ? choice.Metric.FormatDelta((choice.After - choice.Before) * 1000.0 / choice.Item.TotalGold) + " per 1k gold"
+        ? choice.Metric.FormatDelta((choice.After - choice.Before) * 1000.0 / choice.Item.TotalGold) + L.T(" per 1k gold")
         : "";
 
     public bool HasValueText => ValueText.Length > 0;
@@ -364,7 +364,7 @@ public sealed partial class TimelineItemViewModel : ObservableObject
     public string ItemId { get; }
     public string Name { get; }
     public string IconUrl { get; }
-    public string Tip => $"{Name}: finished at level {Level}";
+    public string Tip => L.F("{0}: finished at level {1}", Name, Level);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Tip))]

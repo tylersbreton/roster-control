@@ -147,7 +147,7 @@ public sealed record ChampionDragData(ChampionInfo Champion, string ImageUrl, ob
 
 public sealed record ItemDragData(string ItemId, ItemInfo? Item, string ImageUrl, object? Origin) : IDragPayload
 {
-    public string Label => Item?.Name ?? $"Item {ItemId}";
+    public string Label => Item?.Name ?? L.F("Item {0}", ItemId);
 }
 
 /// <summary>Colours that depend on data (priorities, roles, matchup kinds). Static colours live in Styles/Tokens.axaml.</summary>
@@ -217,7 +217,7 @@ public sealed partial class ChampionTileViewModel : ObservableObject
     public string Id => Champion.Id;
     public string IconUrl { get; }
     public ChampionDragData DragData { get; }
-    public string Tooltip => Champion.Name + " — " + Champion.Title + (Champion.Tags.Count > 0 ? "\n" + string.Join(" · ", Champion.Tags) : "")
+    public string Tooltip => Champion.Name + " — " + Champion.Title + (Champion.Tags.Count > 0 ? "\n" + string.Join(" · ", Champion.Tags.Select(L.T)) : "")
                              + (Champion.Positions.Count > 0 ? "\n" + string.Join(", ", Champion.Positions.Select(p => p.DisplayName())) : "");
 
     /// <summary>Number of roster groups containing the champion.</summary>
@@ -252,13 +252,16 @@ public sealed partial class FilterOption : ObservableObject
 {
     public FilterOption(string label, object? value, string? iconUrl = null, string? iconKind = null)
     {
-        Label = label;
+        _label = label;
         Value = value;
         IconUrl = iconUrl;
         IconKind = iconKind;
     }
 
-    public string Label { get; }
+    private readonly string _label;
+
+    /// <summary>Translated when shown (option lists made in English, e.g. stat names, are translated here).</summary>
+    public string Label => L.T(_label);
     public object? Value { get; }
     public string? IconUrl { get; }
     public string? IconKind { get; }
@@ -282,9 +285,9 @@ public sealed partial class ChampionBrowserViewModel : ObservableObject
         _all = tiles ?? game.Champions.Select(c => new ChampionTileViewModel(c, game.Version, game.NewChampionIds.Contains(c.Id))).ToList();
         PositionsAvailable = game.PositionsAvailable;
         RoleOptions = new ObservableCollection<FilterOption>(
-            new[] { new FilterOption("All roles", null, iconKind: "layout-grid") { IsSelected = true } }
+            new[] { new FilterOption(L.T("All roles"), null, iconKind: "layout-grid") { IsSelected = true } }
                 .Concat(PositionInfo.All.Select(p => new FilterOption(p.DisplayName(), p, AssetUrls.PositionIcon(p)))));
-        ClassOptions = ["All classes", "Assassin", "Fighter", "Mage", "Marksman", "Support", "Tank"];
+        ClassOptions = [L.N("All classes"), L.N("Assassin"), L.N("Fighter"), L.N("Mage"), L.N("Marksman"), L.N("Support"), L.N("Tank")];
         _selectedClass = ClassOptions[0];
         _sort = SortOptions[0];
         Refilter();
@@ -313,7 +316,7 @@ public sealed partial class ChampionBrowserViewModel : ObservableObject
     {
         var chips = new List<FilterChip>();
         if (Role is not null && RoleOptions.FirstOrDefault(o => o.IsSelected) is { } role) chips.Add(new FilterChip(role.Label, () => Role = null));
-        if (SelectedClass != ClassOptions[0]) chips.Add(new FilterChip(SelectedClass, () => SelectedClass = ClassOptions[0]));
+        if (SelectedClass != ClassOptions[0]) chips.Add(new FilterChip(L.T(SelectedClass), () => SelectedClass = ClassOptions[0]));
         if (ExtraChips is not null) chips.AddRange(ExtraChips());
         return chips;
     }
@@ -332,8 +335,9 @@ public sealed partial class ChampionBrowserViewModel : ObservableObject
     /// A–Z, Newest (by Riot's champion key, which follows release order), Class, or OP.GG's win, pick or ban rate (in the
     /// role filter's role, else each champion's main role; champions without numbers last).
     /// </summary>
-    public IReadOnlyList<string> SortOptions { get; } = ["A–Z", "Newest", "Class", WinRateSort, PickRateSort, BanRateSort];
+    public IReadOnlyList<string> SortOptions { get; } = ["A–Z", L.N("Newest"), L.N("Class"), WinRateSort, PickRateSort, BanRateSort];
 
+    // Sort keys, shown translated (ComboBox.tr): L.N("Win rate"), L.N("Pick rate"), L.N("Ban rate")
     public const string WinRateSort = "Win rate";
     public const string PickRateSort = "Pick rate";
     public const string BanRateSort = "Ban rate";
@@ -536,17 +540,17 @@ public static class ItemSetClipboard
     {
         if (build.Items.Blocks.All(b => b.Items.Count == 0))
         {
-            shell.ShowToast($"\"{build.Name}\" has no items yet.", ToastKind.Warning);
+            shell.ShowToast(L.F("\"{0}\" has no items yet.", build.Name), ToastKind.Warning);
             return;
         }
         var json = Core.Rules.ItemSetExport.ToClientJson(build, champion, shell.Game, out var skipped);
         if (!await shell.CopyTextAsync(json))
         {
-            shell.ShowToast("Couldn't access the clipboard.", ToastKind.Error);
+            shell.ShowToast(L.T("Couldn't access the clipboard."), ToastKind.Error);
             return;
         }
-        var missing = skipped > 0 ? $" {skipped} item{(skipped == 1 ? " is" : "s are")} no longer in the game and left out." : "";
-        shell.ShowToast($"Item set \"{Core.Rules.ItemSetExport.Title(champion, build)}\" copied. In the League client, open Collection → Items, then import the item set from the clipboard.{missing}",
+        var missing = skipped > 0 ? " " + L.P("{0} item is no longer in the game and left out.", "{0} items are no longer in the game and left out.", skipped) : "";
+        shell.ShowToast(L.F("Item set \"{0}\" copied. In the League client, open Collection → Items, then import the item set from the clipboard.{1}", Core.Rules.ItemSetExport.Title(champion, build), missing),
             ToastKind.Success);
     }
 }

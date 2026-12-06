@@ -19,8 +19,18 @@ public sealed class GameDataClient
 {
     public static readonly Uri DataDragonBase = new("https://ddragon.leagueoflegends.com/");
     public static readonly Uri CommunityDragonBase = new("https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/");
+
+    /// <summary>Community Dragon's game data folder for <see cref="CommunityDragonLocale"/> ("default" is English).</summary>
+    public static Uri CommunityDragonFor(string locale) => new($"https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/{locale}/v1/");
     public static readonly Uri MerakiChampions = new("https://cdn.merakianalytics.com/riot/lol/resources/latest/en-US/champions.json");
-    public const string Locale = "en_US";
+    /// <summary>
+    /// Data Dragon's language for champion, item, rune and spell text (the app's language; "en_US" by default). Files
+    /// are cached per locale, so switching back and forth doesn't download again.
+    /// </summary>
+    public static string Locale { get; set; } = "en_US";
+
+    /// <summary>Community Dragon's language folder for rune page text ("default" is English).</summary>
+    public static string CommunityDragonLocale { get; set; } = "default";
 
     private static readonly TimeSpan VersionCheckTimeout = TimeSpan.FromSeconds(8);
     private static readonly TimeSpan CommunityDragonMaxAge = TimeSpan.FromDays(1);
@@ -59,16 +69,22 @@ public sealed class GameDataClient
     }
 
     /// <summary>A versioned Data Dragon data file (immutable once published), e.g. "champion.json" or "champion/Ahri.json".</summary>
-    public Task<JsonDocument> GetDataAsync(string version, string file, CancellationToken ct) =>
-        GetCachedAsync(new Uri(DataDragonBase, $"cdn/{version}/data/{Locale}/{file}"), Path.Combine(_cacheRoot, version, Locale, file), maxAge: null, ct);
+    /// <param name="locale">Another language than <see cref="Locale"/> (the English names next to a translation).</param>
+    public Task<JsonDocument> GetDataAsync(string version, string file, CancellationToken ct, string? locale = null)
+    {
+        var l = locale ?? Locale;
+        return GetCachedAsync(new Uri(DataDragonBase, $"cdn/{version}/data/{l}/{file}"), Path.Combine(_cacheRoot, version, l, file), maxAge: null, ct);
+    }
 
     /// <summary>Community Dragon game data (perks.json, perkstyles.json): stat shards and rune page art not in Data Dragon.</summary>
     /// <param name="preferCache">Use the cached copy whatever its age (fast start-up); only download when missing.</param>
     public Task<JsonDocument> GetCommunityDragonAsync(string file, bool forceRefresh, CancellationToken ct, bool preferCache = false)
     {
-        var path = Path.Combine(_cacheRoot, "cdragon", file);
+        // English stays where 1.13 and earlier cached it; other languages get a folder each.
+        var locale = CommunityDragonLocale;
+        var path = locale == "default" ? Path.Combine(_cacheRoot, "cdragon", file) : Path.Combine(_cacheRoot, "cdragon", locale, file);
         var maxAge = forceRefresh ? TimeSpan.Zero : preferCache && File.Exists(path) ? (TimeSpan?)null : CommunityDragonMaxAge;
-        return GetCachedAsync(new Uri(CommunityDragonBase, file), path, maxAge, ct);
+        return GetCachedAsync(new Uri(CommunityDragonFor(locale), file), path, maxAge, ct);
     }
 
     public static readonly Uri CommunityDragonLatest = new("https://raw.communitydragon.org/latest/");
@@ -129,7 +145,7 @@ public sealed class GameDataClient
         }
     }
 
-    public bool IsDataCached(string version, string file) => File.Exists(Path.Combine(_cacheRoot, version, Locale, file));
+    public bool IsDataCached(string version, string file, string? locale = null) => File.Exists(Path.Combine(_cacheRoot, version, locale ?? Locale, file));
 
     public bool IsVersionCached(string version) =>
         new[] { "champion.json", "item.json", "runesReforged.json", "summoner.json" }.All(f => File.Exists(Path.Combine(_cacheRoot, version, Locale, f)));

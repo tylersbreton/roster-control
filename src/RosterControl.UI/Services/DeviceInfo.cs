@@ -24,10 +24,10 @@ public static class DeviceInfo
     public static Func<bool?>? IsCompactHeight { get; set; }
 
     /// <summary>"click" with a mouse, "tap" on a touchscreen, for instructions in the interface.</summary>
-    public static string Click => IsTouch ? "tap" : "click";
+    public static string Click => IsTouch ? L.T("tap") : L.T("click");
 
     /// <summary>"Click" or "Tap", to start a sentence.</summary>
-    public static string ClickCap => IsTouch ? "Tap" : "Click";
+    public static string ClickCap => IsTouch ? L.T("Tap") : L.T("Click");
 
     /// <summary>
     /// Where the Files app shows the app's documents ("On My iPhone", "On My iPad"); set by the iOS app. Null where

@@ -115,8 +115,8 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
     private Task DeleteAsync() => _owner.DeleteGroupAsync(this);
 
     /// <summary>Groups sit side by side, or stack top to bottom on narrow screens.</summary>
-    public string MoveEarlierText => _owner.IsNarrow ? "Move up" : "Move left";
-    public string MoveLaterText => _owner.IsNarrow ? "Move down" : "Move right";
+    public string MoveEarlierText => _owner.IsNarrow ? L.T("Move up") : L.T("Move left");
+    public string MoveLaterText => _owner.IsNarrow ? L.T("Move down") : L.T("Move right");
 
     internal void NotifyLayoutChanged()
     {
@@ -146,7 +146,7 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
         await _owner.LoadMetaAsync();
         if (_owner.MetaIndex is null)
         {
-            _owner.Shell.ShowToast("The OP.GG stats aren't available yet. Check your internet connection, then try again.", ToastKind.Warning);
+            _owner.Shell.ShowToast(L.T("The OP.GG stats aren't available yet. Check your internet connection, then try again."), ToastKind.Warning);
             return;
         }
         await SortAsync(Entries.OrderBy(e => e.WinRate is null).ThenByDescending(e => e.WinRate).ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase));
@@ -178,7 +178,7 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
         _owner.OnRosterChanged();
         if (!toast) return;
         var (champion, proficiency, priority) = (entry.Champion, entry.Proficiency, entry.Priority);
-        _owner.Shell.ShowToast($"Removed {entry.Name} from {Name}", ToastKind.Info, "Undo", async () =>
+        _owner.Shell.ShowToast(L.F("Removed {0} from {1}", entry.Name, Name), ToastKind.Info, L.T("Undo"), async () =>
         {
             if (!_owner.Groups.Contains(this) || Entries.Any(e => e.ChampionId == champion.Id)) return;
             var restored = await _owner.Shell.Repository.AddEntryAsync(Id, champion.Id, proficiency, priority);
@@ -202,14 +202,14 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
     {
         if (payload is not ChampionDragData data) return null;
         if (data.Origin is RosterEntryViewModel { IsSelected: true } && _owner.SelectionCount > 1)
-            return $"{(copy ? "Copy" : "Move")} {_owner.SelectionCount} to {Name}";
+            return copy ? L.F("Copy {0} to {1}", _owner.SelectionCount, Name) : L.F("Move {0} to {1}", _owner.SelectionCount, Name);
         if (data.Origin is RosterEntryViewModel source)
         {
-            if (ReferenceEquals(source.Group, this)) return "Reorder";
-            if (Contains(data.Champion.Id)) return copy ? $"Already in {Name}" : $"Merge into {Name}";
-            return copy ? $"Copy to {Name}" : $"Move to {Name}";
+            if (ReferenceEquals(source.Group, this)) return L.T("Reorder");
+            if (Contains(data.Champion.Id)) return copy ? L.F("Already in {0}", Name) : L.F("Merge into {0}", Name);
+            return copy ? L.F("Copy to {0}", Name) : L.F("Move to {0}", Name);
         }
-        return Contains(data.Champion.Id) ? $"Already in {Name}" : $"Add to {Name}";
+        return Contains(data.Champion.Id) ? L.F("Already in {0}", Name) : L.F("Add to {0}", Name);
     }
 
     public void Drop(IDragPayload payload, object? relativeTo, bool after, bool copy)
@@ -253,11 +253,11 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
                 {
                     if (copy)
                     {
-                        shell.ShowToast($"{data.Champion.Name} is already in {Name}", ToastKind.Warning);
+                        shell.ShowToast(L.F("{0} is already in {1}", data.Champion.Name, Name), ToastKind.Warning);
                         return;
                     }
                     await source.Group.RemoveAsync(source, toast: false);
-                    shell.ShowToast($"{data.Champion.Name} was already in {Name}; removed from {source.Group.Name}");
+                    shell.ShowToast(L.F("{0} was already in {1}; removed from {2}", data.Champion.Name, Name, source.Group.Name));
                     return;
                 }
                 if (copy)
@@ -265,7 +265,7 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
                     var entry = await shell.Repository.AddEntryAsync(Id, data.Champion.Id, source.Proficiency, source.Priority);
                     Entries.Insert(index.Value, new RosterEntryViewModel(this, entry, data.Champion, _owner.Game.Version) { BuildCount = source.BuildCount, MatchupCount = source.MatchupCount });
                     await SaveOrderAsync();
-                    if (!quiet) shell.ShowToast($"Copied {data.Champion.Name} to {Name}", ToastKind.Success);
+                    if (!quiet) shell.ShowToast(L.F("Copied {0} to {1}", data.Champion.Name, Name), ToastKind.Success);
                 }
                 else
                 {
@@ -282,7 +282,7 @@ public sealed partial class RosterGroupViewModel : ObservableObject, IDropTarget
             {
                 if (Contains(data.Champion.Id))
                 {
-                    shell.ShowToast($"{data.Champion.Name} is already in {Name}", ToastKind.Warning);
+                    shell.ShowToast(L.F("{0} is already in {1}", data.Champion.Name, Name), ToastKind.Warning);
                     return;
                 }
                 var priority = Entries.Count == 0 ? ChampionPriority.Main : ChampionPriority.Secondary;

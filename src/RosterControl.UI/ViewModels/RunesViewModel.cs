@@ -11,6 +11,7 @@ namespace RosterControl.UI.ViewModels;
 public sealed partial class RunesViewModel : ObservableObject, IPage
 {
     private const string PrefsKey = "runes.filters";
+    // Option keys, shown translated (ComboBox.tr): L.N("All paths"), L.N("All slots"), L.N("Keystones"), L.N("Stat shards")
     public const string AllPaths = "All paths";
     public const string AllSlots = "All slots";
     public const string Keystones = "Keystones";
@@ -33,7 +34,7 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
         foreach (var tree in game.RuneTrees)
             for (var row = 0; row < tree.Rows.Count; row++)
             {
-                var label = row == 0 ? "KEYSTONES" : $"SLOT {row}";
+                var label = row == 0 ? L.T("KEYSTONES") : L.F("SLOT {0}", row);
                 foreach (var rune in tree.Rows[row])
                 {
                     var tile = new RuneTileViewModel(RuneTileViewModel.RuneKey(rune.Id), rune.Name, AssetUrls.Rune(rune.IconPath), rune.IsKeystone, tree.Name, row)
@@ -63,10 +64,10 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
         Refresh();
     }
 
-    public string Title => "Runes";
+    public string Title => L.T("Runes");
 
     public IReadOnlyList<string> PathOptions { get; }
-    public IReadOnlyList<string> SlotOptions { get; } = [AllSlots, Keystones, "Slot 1", "Slot 2", "Slot 3"];
+    public IReadOnlyList<string> SlotOptions { get; } = [AllSlots, Keystones, L.N("Slot 1"), L.N("Slot 2"), L.N("Slot 3")];
 
     [ObservableProperty]
     private string _search = "";
@@ -99,7 +100,7 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
         var chips = new List<FilterChip>();
         if (SelectedPath != AllPaths) chips.Add(new FilterChip(SelectedPath, () => SelectedPath = AllPaths));
         if (SelectedSlot != AllSlots) chips.Add(new FilterChip(SelectedSlot, () => SelectedSlot = AllSlots));
-        if (OnlyInBuilds) chips.Add(new FilterChip("In my builds", () => OnlyInBuilds = false));
+        if (OnlyInBuilds) chips.Add(new FilterChip(L.T("In my builds"), () => OnlyInBuilds = false));
         return chips;
     }
 
@@ -114,7 +115,7 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
     private IReadOnlyList<RuneUsage> _usageRows = [];
 
     public bool HasUsage => UsageRows.Count > 0;
-    public string UsageTitle => UsageRows.Count == 0 ? "IN YOUR BUILDS" : $"IN YOUR BUILDS · {UsageRows.Count}";
+    public string UsageTitle => UsageRows.Count == 0 ? L.T("IN YOUR BUILDS") : L.F("IN YOUR BUILDS · {0}", UsageRows.Count);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFormulas))]
@@ -152,12 +153,12 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
             if (game.Champion(b.ChampionId) is not { } champion) continue;
             var icon = AssetUrls.ChampionSquare(game.Version, champion.ImageFile);
             foreach (var id in b.Runes.PrimaryPerks.Where(id => id != 0))
-                Add(RuneTileViewModel.RuneKey(id), new RuneUsage(champion.Id, champion.Name, icon, b.Id, b.Name, "Primary"));
+                Add(RuneTileViewModel.RuneKey(id), new RuneUsage(champion.Id, champion.Name, icon, b.Id, b.Name, L.T("Primary")));
             foreach (var id in b.Runes.SubPerks.Where(id => id != 0))
-                Add(RuneTileViewModel.RuneKey(id), new RuneUsage(champion.Id, champion.Name, icon, b.Id, b.Name, "Secondary"));
+                Add(RuneTileViewModel.RuneKey(id), new RuneUsage(champion.Id, champion.Name, icon, b.Id, b.Name, L.T("Secondary")));
             for (var row = 0; row < b.Runes.Shards.Count; row++)
                 if (b.Runes.Shards[row] != 0)
-                    Add(RuneTileViewModel.ShardKey(b.Runes.Shards[row], row), new RuneUsage(champion.Id, champion.Name, icon, b.Id, b.Name, "Stat shard"));
+                    Add(RuneTileViewModel.ShardKey(b.Runes.Shards[row], row), new RuneUsage(champion.Id, champion.Name, icon, b.Id, b.Name, L.T("Stat shard")));
         }
         _usage = usage;
         foreach (var t in _all) t.BuildCount = usage.TryGetValue(t.Key, out var u) ? u.Count : 0;
@@ -235,11 +236,11 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
         {
             var tree = group.First().Tree;
             var rows = group.GroupBy(x => x.RowLabel).Select(r => new RuneRowGroup(r.Key, r.Select(x => x.Tile).ToList())).ToList();
-            sections.Add(new RuneSection(group.Key, tree is null ? null : AssetUrls.Rune(tree.IconPath), tree?.Tagline ?? "Small stat bonuses: one from each row.", tree?.Color, rows));
+            sections.Add(new RuneSection(group.Key, tree is null ? null : AssetUrls.Rune(tree.IconPath), tree?.Tagline ?? L.T("Small stat bonuses: one from each row."), tree?.Color, rows));
         }
         Sections = sections;
         var count = sections.Sum(s => s.Rows.Sum(r => r.Tiles.Count));
-        CountText = $"{count} rune{(count == 1 ? "" : "s")}";
+        CountText = L.P("{0} rune", "{0} runes", count);
         OnPropertyChanged(nameof(HasActiveFilters));
         FilterChips = BuildFilterChips();
         _shell.Preferences.Set(PrefsKey, new RuneFilterPrefs { Path = SelectedPath, Slot = SelectedSlot, OnlyInBuilds = OnlyInBuilds });
@@ -260,12 +261,12 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
             var values = _numbers?[rune.Id] ?? [];
             Formulas = values.Select(v => new RuneFormulaRow(v.Label, v.Text)).ToList();
             FormulaNote = values.Count > 0
-                ? $"From the game files (patch {_numbers!.Patch}, via Community Dragon). The Abilities tab's calculator works these out for a champion, level and items."
+                ? L.F("From the game files (patch {0}, via Community Dragon). The Abilities tab's calculator works these out for a champion, level and items.", _numbers!.Patch)
                 : _numbersState switch
                 {
-                    NumbersState.NotLoaded or NumbersState.Loading => "Loading numbers from the game files…",
-                    NumbersState.Failed => "Rune numbers couldn't be downloaded from the game files. Check your connection and open the page again.",
-                    _ => $"The game files have no formula for {rune.Name}; its description above is all there is.",
+                    NumbersState.NotLoaded or NumbersState.Loading => L.T("Loading numbers from the game files…"),
+                    NumbersState.Failed => L.T("Rune numbers couldn't be downloaded from the game files. Check your connection and open the page again."),
+                    _ => L.F("The game files have no formula for {0}; its description above is all there is.", rune.Name),
                 };
         }
         else
@@ -303,9 +304,9 @@ public sealed partial class RuneTileViewModel(string key, string name, string ic
     public string? ShardRow { get; init; }
 
     public string Description => Rune?.LongDesc ?? Shard?.ShortDesc ?? "";
-    public string KindText => Rune is null ? $"STAT SHARD · {ShardRow?.ToUpperInvariant()}" : IsKeystone ? $"{PathName.ToUpperInvariant()} · KEYSTONE" : $"{PathName.ToUpperInvariant()} · SLOT {Row}";
-    public string Tip => Rune is not null ? $"{Name} — {Kind}" : $"{Name} ({ShardRow})";
-    private string Kind => IsKeystone ? "keystone" : $"slot {Row}";
+    public string KindText => Rune is null ? L.F("STAT SHARD · {0}", ShardRow?.ToUpperInvariant()) : IsKeystone ? L.F("{0} · KEYSTONE", PathName.ToUpperInvariant()) : L.F("{0} · SLOT {1}", PathName.ToUpperInvariant(), Row);
+    public string Tip => Rune is not null ? L.F("{0} — {1}", Name, Kind) : L.F("{0} ({1})", Name, ShardRow);
+    private string Kind => IsKeystone ? L.T("keystone") : L.F("slot {0}", Row);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasBuilds))]
@@ -331,5 +332,5 @@ public sealed record RuneFormulaRow(string Label, string Text);
 /// <summary>A build that uses the selected rune.</summary>
 public sealed record RuneUsage(string ChampionId, string ChampionName, string IconUrl, int BuildId, string BuildName, string Where)
 {
-    public string Text => $"{ChampionName} · {BuildName}";
+    public string Text => L.F("{0} · {1}", ChampionName, BuildName);
 }

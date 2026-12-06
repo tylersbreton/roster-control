@@ -27,7 +27,7 @@ public partial class RostersView : UserControl
     public bool IsNarrowLayout { get => _isNarrowLayout; private set => SetAndRaise(IsNarrowLayoutProperty, ref _isNarrowLayout, value); }
 
     /// <summary>The roster image: saved on desktop, shared (share sheet) on phones and tablets.</summary>
-    public static string ImageMenuText => Services.DeviceInfo.IsTouch ? "Share as image" : "Save as image…";
+    public static string ImageMenuText => Services.DeviceInfo.IsTouch ? L.T("Share as image") : L.T("Save as image…");
 
     public RostersView()
     {
@@ -152,25 +152,25 @@ public partial class RostersView : UserControl
             ExportImageButton.IsEnabled = false;
             using var bitmap = await Controls.RosterImage.RenderAsync(Controls.RosterImage.Build(vm), ExportHost, TimeSpan.FromSeconds(4));
             var safeName = string.Concat(vm.RosterName.Split(Path.GetInvalidFileNameChars()));
-            var saved = await vm.Shell.SaveFileAsync("Save roster image", $"Roster - {safeName}.png", "png", "PNG image", path =>
+            var saved = await vm.Shell.SaveFileAsync(L.T("Save roster image"), L.F("Roster - {0}.png", safeName), "png", L.T("PNG image"), path =>
             {
                 bitmap.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
                 return Task.CompletedTask;
             });
             if (saved is null) return;
             if (saved.Path is { } savedPath)
-                vm.Shell.ShowToast($"Saved {saved.Name}", ToastKind.Success, "Open", () =>
+                vm.Shell.ShowToast(L.F("Saved {0}", saved.Name), ToastKind.Success, L.T("Open"), () =>
                 {
                     vm.Shell.Launcher.OpenFile(savedPath);
                     return Task.CompletedTask;
                 });
             else
-                vm.Shell.ShowToast($"Shared {saved.Name}", ToastKind.Success);
+                vm.Shell.ShowToast(L.F("Shared {0}", saved.Name), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Serilog.Log.Error(ex, "Roster image export failed");
-            vm.Shell.ShowToast("Couldn't save the image: " + ex.Message, ToastKind.Error);
+            vm.Shell.ShowToast(L.T("Couldn't save the image: ") + ex.Message, ToastKind.Error);
         }
         finally
         {
@@ -228,13 +228,13 @@ public partial class RostersView : UserControl
         if (sender is not ContextMenu menu || MenuContext(menu) is not ChampionTileViewModel tile || _vm is not { } vm) return;
         var items = new List<Control>
         {
-            Primary(MenuItem("Open", "book-open", () => vm.OpenChampionCommand.Execute(tile))),
+            Primary(MenuItem(L.T("Open"), "book-open", () => vm.OpenChampionCommand.Execute(tile))),
             new Separator(),
         };
         foreach (var group in vm.Groups)
         {
             var contains = group.Entries.Any(x => x.ChampionId == tile.Id);
-            var item = MenuItem(contains ? $"Already in {group.Name}" : $"Add to {group.Name}", "plus", () => vm.AddToGroup(tile.Champion, group));
+            var item = MenuItem(contains ? L.F("Already in {0}", group.Name) : L.F("Add to {0}", group.Name), "plus", () => vm.AddToGroup(tile.Champion, group));
             item.IsEnabled = !contains;
             items.Add(item);
         }
@@ -250,14 +250,14 @@ public partial class RostersView : UserControl
             if (item.CommandParameter is Core.Model.ChampionPriority priority)
                 item.Icon = priority == entry.Priority ? Icon("check") : null;
             else if (ReferenceEquals(item.Command, entry.QuickLookCommand))
-                item.Header = DeviceInfo.IsTouch ? "Quick look" : "Quick look (always on top)";
+                item.Header = DeviceInfo.IsTouch ? L.T("Quick look") : L.T("Quick look (always on top)");
         }
         // Remove the submenus added last time, then rebuild them for the current groups.
         foreach (var old in menu.Items.OfType<Control>().Where(c => Equals(c.Tag, "dynamic")).ToList()) menu.Items.Remove(old);
         var others = vm.Groups.Where(g => !ReferenceEquals(g, entry.Group)).ToList();
         if (others.Count == 0) return;
-        var move = new MenuItem { Header = "Move to", Tag = "dynamic", Icon = Icon("move") };
-        var copy = new MenuItem { Header = "Copy to", Tag = "dynamic", Icon = Icon("copy") };
+        var move = new MenuItem { Header = L.T("Move to"), Tag = "dynamic", Icon = Icon("move") };
+        var copy = new MenuItem { Header = L.T("Copy to"), Tag = "dynamic", Icon = Icon("copy") };
         foreach (var group in others)
         {
             move.Items.Add(MenuItem(group.Name, null, () => vm.MoveOrCopy(entry, group, copy: false)));

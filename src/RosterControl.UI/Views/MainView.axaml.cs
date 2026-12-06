@@ -322,6 +322,11 @@ public partial class MainView : UserControl
             vm.IsMoreOpen = false;
             e.Handled = true;
         }
+        else if (vm?.Feedback is { } feedback && e.Key == Key.Escape)
+        {
+            feedback.Close();
+            e.Handled = true;
+        }
         else if (vm?.ShareCode is { } shareCode && e.Key == Key.Escape)
         {
             shareCode.Close();

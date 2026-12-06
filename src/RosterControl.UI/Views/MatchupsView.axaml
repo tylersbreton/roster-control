@@ -66,7 +66,7 @@
                                 </Border>
                                 <Border IsVisible="{Binding !HasRole}" CornerRadius="4" Padding="4,1" Background="{Binding ShowAllRolesTag, Converter={x:Static c:Converters.AllRolesTagBackground}}">
                                   <StackPanel Orientation="Horizontal" Spacing="3">
-                                    <TextBlock Text="All roles" FontSize="10" Classes="muted" IsVisible="{Binding ShowAllRolesTag}" />
+                                    <TextBlock c:Tr.Text="All roles" FontSize="10" Classes="muted" IsVisible="{Binding ShowAllRolesTag}" />
                                     <c:LucideIcon Kind="target" Width="11" Height="11" Classes="hoveronlyicon" Foreground="{DynamicResource Brush.TextMuted}" />
                                   </StackPanel>
                                 </Border>
@@ -74,7 +74,7 @@
                               <Button.Flyout>
                                 <Flyout Placement="BottomEdgeAlignedLeft">
                                   <StackPanel Spacing="2" MinWidth="170">
-                                    <TextBlock Text="Applies when playing:" Classes="caption" Margin="8,2,8,6" />
+                                    <TextBlock c:Tr.Text="Applies when playing:" Classes="caption" Margin="8,2,8,6" />
                                     <ItemsControl ItemsSource="{Binding RoleChoices}">
                                       <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:RoleChoice">
@@ -96,16 +96,16 @@
                               </Button.Flyout>
                             </Button>
                           </StackPanel>
-                          <c:NotesEditor Compact="True" Text="{Binding Note}" PlaceholderText="Add a note (e.g. “bait E, all-in at 6”)…" />
+                          <c:NotesEditor Compact="True" Text="{Binding Note}" c:Tr.Placeholder="Add a note (e.g. “bait E, all-in at 6”)…" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" VerticalAlignment="Top" Classes="hoveronly">
                           <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding FlipCommand}" ToolTip.Tip="{Binding FlipText}">
                             <c:LucideIcon Kind="arrow-up-down" Width="13" Height="13" />
                           </Button>
-                          <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding OpenCommand}" ToolTip.Tip="Open this champion">
+                          <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding OpenCommand}" c:Tr.Tip="Open this champion">
                             <c:LucideIcon Kind="external-link" Width="13" Height="13" />
                           </Button>
-                          <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove">
+                          <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding RemoveCommand}" c:Tr.Tip="Remove">
                             <c:LucideIcon Kind="x" Width="13" Height="13" />
                           </Button>
                         </StackPanel>
@@ -118,7 +118,7 @@
             <Border IsVisible="{Binding IsEmpty}" Margin="14,20,14,0" Height="70" VerticalAlignment="Top" CornerRadius="8" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Background="{DynamicResource Brush.SurfaceDeep}" IsHitTestVisible="False">
               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
                 <c:LucideIcon Kind="plus" Width="18" Height="18" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" />
-                <TextBlock Text="Drag champions here" Classes="caption" HorizontalAlignment="Center" />
+                <TextBlock c:Tr.Text="Drag champions here" Classes="caption" HorizontalAlignment="Center" />
               </StackPanel>
             </Border>
           </Panel>
@@ -130,14 +130,14 @@
   <Grid ColumnDefinitions="*,12,*,12,330" RowDefinitions="Auto,Auto,*,Auto">
     <Border Grid.ColumnSpan="5" Classes="elevated paneswitch">
       <UniformGrid Rows="1">
-        <RadioButton Classes="segment wide" GroupName="matchupPane" IsChecked="True" Name="ShowMatchups" Content="Matchups" />
-        <RadioButton Classes="segment wide" GroupName="matchupPane" Name="ShowPicker" Content="Add champions" />
+        <RadioButton Classes="segment wide" GroupName="matchupPane" IsChecked="True" Name="ShowMatchups" c:Tr.Content="Matchups" />
+        <RadioButton Classes="segment wide" GroupName="matchupPane" Name="ShowPicker" c:Tr.Content="Add champions" />
       </UniformGrid>
     </Border>
 
     <!-- Role being recorded / viewed -->
     <Grid Grid.Row="1" Classes="spanall" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,10" c:Responsive.StackBelow="480">
-      <TextBlock Text="ROLE" Classes="overline muted" VerticalAlignment="Center" Margin="2,0,10,0" />
+      <TextBlock c:Tr.Text="ROLE" Classes="overline muted" VerticalAlignment="Center" Margin="2,0,10,0" />
       <ItemsControl Grid.Column="1" ItemsSource="{Binding RoleOptions}" VerticalAlignment="Center">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
@@ -146,7 +146,7 @@
                     Command="{Binding $parent[UserControl].((vm:MatchupsViewModel)DataContext).SelectRoleCommand}" CommandParameter="{Binding}">
               <Panel>
                 <c:AssetImage Source="{Binding IconUrl}" Width="17" Height="17" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIconUrl}" />
-                <TextBlock Text="All roles" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding HasIconKind}" Foreground="{Binding $parent[Button].Foreground}" />
+                <TextBlock c:Tr.Text="All roles" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding HasIconKind}" Foreground="{Binding $parent[Button].Foreground}" />
               </Panel>
             </Button>
           </DataTemplate>
@@ -164,11 +164,11 @@
     <Border Name="PickerPane" Classes="card" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*">
         <StackPanel Margin="14,12,14,8" Spacing="2">
-          <TextBlock Text="CHAMPIONS" Classes="overline" />
-          <TextBlock Text="Drag into a column, or right-click to add" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
-          <TextBlock Text="Tap a champion to add it as good or weak against" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" TextWrapping="Wrap" />
+          <TextBlock c:Tr.Text="CHAMPIONS" Classes="overline" />
+          <TextBlock c:Tr.Text="Drag into a column, or right-click to add" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+          <TextBlock c:Tr.Text="Tap a champion to add it as good or weak against" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" TextWrapping="Wrap" />
         </StackPanel>
-        <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" PlaceholderText="Search…" Text="{Binding Picker.Search}" />
+        <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" c:Tr.Placeholder="Search…" Text="{Binding Picker.Search}" />
         <v:RoleFilterBar Grid.Row="2" DataContext="{Binding Picker}" Margin="12,0,12,8" />
         <ScrollViewer Grid.Row="3">
           <ItemsControl Margin="8,0,6,8" ItemsSource="{Binding Picker.Tiles}">
@@ -179,10 +179,10 @@
                         c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Subtitle="{Binding Champion.Title}" c:ActionSheet.Image="{Binding IconUrl}">
                   <Border.ContextMenu>
                     <ContextMenu>
-                      <MenuItem Header="Good against" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).AddGoodCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="thumbs-up" Foreground="{DynamicResource Brush.Good}" /></MenuItem.Icon></MenuItem>
-                      <MenuItem Header="Weak against" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).AddWeakCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="thumbs-down" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
+                      <MenuItem c:Tr.Header="Good against" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).AddGoodCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="thumbs-up" Foreground="{DynamicResource Brush.Good}" /></MenuItem.Icon></MenuItem>
+                      <MenuItem c:Tr.Header="Weak against" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).AddWeakCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="thumbs-down" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
                       <Separator />
-                      <MenuItem Header="Open champion" Classes="primary" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).OpenChampionCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="external-link" /></MenuItem.Icon></MenuItem>
+                      <MenuItem c:Tr.Header="Open champion" Classes="primary" Command="{Binding $parent[v:MatchupsView].((vm:MatchupsViewModel)DataContext).OpenChampionCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="external-link" /></MenuItem.Icon></MenuItem>
                     </ContextMenu>
                   </Border.ContextMenu>
                   <StackPanel Spacing="3">
@@ -195,9 +195,9 @@
           </ItemsControl>
         </ScrollViewer>
         <StackPanel Grid.Row="3" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,24,12,0" IsVisible="{Binding Picker.IsEmpty}">
-          <TextBlock Text="No champions match." Classes="secondary" HorizontalAlignment="Center" />
+          <TextBlock c:Tr.Text="No champions match." Classes="secondary" HorizontalAlignment="Center" />
           <Button Classes="small" HorizontalAlignment="Center" Command="{Binding Picker.ClearFiltersCommand}">
-            <TextBlock Text="Clear filters" FontSize="12" />
+            <TextBlock c:Tr.Text="Clear filters" FontSize="12" />
           </Button>
         </StackPanel>
       </Grid>
@@ -207,8 +207,8 @@
     <Border Name="Inverse" Grid.Row="3" Classes="card spanall" Padding="14,10" Margin="0,12,0,0" IsVisible="{Binding HasInverse}">
       <StackPanel Spacing="8">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Text="NOTED FROM THE OTHER SIDE" Classes="overline" />
-          <TextBlock Text="Matchups you recorded on other champions that mention this one. They count in Counter Picks too." Classes="caption" VerticalAlignment="Center" />
+          <TextBlock c:Tr.Text="NOTED FROM THE OTHER SIDE" Classes="overline" />
+          <TextBlock c:Tr.Text="Matchups you recorded on other champions that mention this one. They count in Counter Picks too." Classes="caption" VerticalAlignment="Center" />
         </StackPanel>
         <ItemsControl ItemsSource="{Binding Inverse}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>

@@ -14,21 +14,21 @@ public static class NetworkErrors
             switch (e)
             {
                 case HttpRequestException { StatusCode: HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests }:
-                    return $"{service} is limiting requests right now; it will be retried later.";
+                    return L.F("{0} is limiting requests right now; it will be retried later.", service);
                 case HttpRequestException { StatusCode: HttpStatusCode.NotFound }:
-                    return $"{service} doesn't have that file (404).";
+                    return L.F("{0} doesn't have that file (404).", service);
                 case HttpRequestException { StatusCode: { } code } when (int)code >= 500:
-                    return $"{service} is having problems ({(int)code}); try again later.";
+                    return L.F("{0} is having problems ({1}); try again later.", service, (int)code);
                 case HttpRequestException { StatusCode: { } code }:
-                    return $"{service} returned an error ({(int)code}).";
+                    return L.F("{0} returned an error ({1}).", service, (int)code);
                 case SocketException or HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError or HttpRequestError.ConnectionError }:
-                    return $"Can't reach {service}. Check your internet connection.";
+                    return L.F("Can't reach {0}. Check your internet connection.", service);
                 case TaskCanceledException or TimeoutException or OperationCanceledException:
-                    return $"{service} didn't respond in time. Check your internet connection.";
+                    return L.F("{0} didn't respond in time. Check your internet connection.", service);
                 case JsonException:
-                    return $"{service} sent data that couldn't be read; try again later.";
+                    return L.F("{0} sent data that couldn't be read; try again later.", service);
             }
         }
-        return ex is HttpRequestException ? $"Can't reach {service}. Check your internet connection." : ex.Message;
+        return ex is HttpRequestException ? L.F("Can't reach {0}. Check your internet connection.", service) : ex.Message;
     }
 }

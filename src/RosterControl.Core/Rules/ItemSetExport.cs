@@ -36,7 +36,7 @@ public static class ItemSetExport
             if (counts.Count == 0) continue;
             blocks.Add(new JsonObject
             {
-                ["type"] = string.IsNullOrWhiteSpace(block.Name) ? "Items" : block.Name.Trim(),
+                ["type"] = string.IsNullOrWhiteSpace(block.Name) ? L.T("Items") : block.Name.Trim(),
                 ["items"] = new JsonArray(counts.Select(c => (JsonNode)new JsonObject { ["id"] = c.Id, ["count"] = c.Count }).ToArray()),
             });
         }
@@ -60,7 +60,7 @@ public static class ItemSetExport
     /// <summary>"Ahri · Standard", at most 75 characters (the client's limit).</summary>
     public static string Title(ChampionInfo champion, Build build)
     {
-        var title = $"{champion.Name} · {(string.IsNullOrWhiteSpace(build.Name) ? "Build" : build.Name.Trim())}";
+        var title = $"{champion.Name} · {(string.IsNullOrWhiteSpace(build.Name) ? L.T("Build") : build.Name.Trim())}";
         return title.Length > 75 ? title[..75] : title;
     }
 }

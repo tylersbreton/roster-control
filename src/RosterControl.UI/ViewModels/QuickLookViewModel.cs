@@ -204,10 +204,10 @@ public sealed partial class QuickLookViewModel : ObservableObject
             return;
         }
         var runes = build.Runes;
-        CompareIcon Rune(int id) => Game.Rune(id) is { } r ? new CompareIcon(AssetUrls.Rune(r.IconPath), $"{r.Name}\n{r.ShortDesc}") : new CompareIcon(null, "—");
+        CompareIcon Rune(int id) => Game.Rune(id) is { } r ? new CompareIcon(AssetUrls.Rune(r.IconPath), L.F("{0}\n{1}", r.Name, r.ShortDesc)) : new CompareIcon(null, "—");
         var keystone = Game.Rune(runes.PrimaryPerks.ElementAtOrDefault(0));
         KeystoneUrl = keystone is not null ? AssetUrls.Rune(keystone.IconPath) : Game.Tree(runes.PrimaryStyleId) is { } tree ? AssetUrls.Rune(tree.IconPath) : null;
-        KeystoneName = keystone?.Name ?? "No keystone";
+        KeystoneName = keystone?.Name ?? L.T("No keystone");
         RuneTrees = string.Join(" + ", new[] { Game.Tree(runes.PrimaryStyleId)?.Name, Game.Tree(runes.SubStyleId)?.Name }.Where(n => n is not null));
         PrimaryRunes = runes.PrimaryPerks.Skip(1).Where(id => id != 0).Select(Rune).ToList();
         SecondaryRunes = runes.SubPerks.Where(id => id != 0).Select(Rune).ToList();
@@ -217,7 +217,7 @@ public sealed partial class QuickLookViewModel : ObservableObject
         var core = BuildSelection.CoreBlock(build);
         Blocks = build.Items.Blocks.Where(b => b.Items.Count > 0).Select(b => new QuickLookBlock(b.Name, ReferenceEquals(b, core),
             b.Items.Select(id => new CompareIcon(AssetUrls.Item(Game.Item(id) is null ? build.GameVersion ?? Game.Version : Game.Version, id),
-                Game.Item(id) is { } item ? $"{item.Name} · {item.TotalGold:N0} gold" : "Removed item")).ToList())).ToList();
+                Game.Item(id) is { } item ? L.F("{0} · {1:N0} gold", item.Name, item.TotalGold) : L.T("Removed item"))).ToList())).ToList();
         CoreTotals = ItemStats.Core(build, Game)?.Summary(6) ?? "";
         Spells = build.SummonerSpells.Select(Game.Spell).OfType<SummonerSpellInfo>()
             .Select(s => new CompareIcon(AssetUrls.Spell(Game.Version, s.ImageFile), $"{s.Name}\n{s.Description}")).ToList();
@@ -272,7 +272,7 @@ public sealed record QuickLookSkillCell(int Level, char? Slot)
 {
     public bool HasSkill => Slot is not null;
     public string Text => Slot?.ToString() ?? "";
-    public string Tip => Slot is { } s ? $"Level {Level}: {s}" : $"Level {Level}";
+    public string Tip => Slot is { } s ? L.F("Level {0}: {1}", Level, s) : L.F("Level {0}", Level);
     public IBrush Accent => Palette.Hex(Slot switch { 'Q' => "#6FA8F5", 'W' => "#6FCB74", 'E' => "#E5C35C", 'R' => "#EE5A6F", _ => "#2A3546" });
 }
 

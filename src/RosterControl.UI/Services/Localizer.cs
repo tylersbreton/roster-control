@@ -1,0 +1,148 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Text.Json;
+using RosterControl.Core.Localization;
+
+// L (Core.Localization.L) is the short form for code: L.T, L.F, L.P.
+
+namespace RosterControl.UI.Services;
+
+/// <summary>
+/// The app's translations. Every text is looked up by its US English wording (the code and the screens are written in
+/// it), in <c>Strings/&lt;code&gt;.json</c> embedded in this assembly: <c>{"English": "translation"}</c>, or for a
+/// plural <c>{"English other form": {"one": "…", "other": "…"}}</c>. Anything missing falls back to English, so a new
+/// text shows in English until it's translated (a unit test lists what's missing).
+/// <para>
+/// Switching language updates every bound text at once (<see cref="Observe"/>, used by <see cref="Controls.Tr"/>); the
+/// shell rebuilds its pages for texts made in code. Dates and numbers follow the language too (the current culture).
+/// </para>
+/// </summary>
+public sealed class Localizer : INotifyPropertyChanged
+{
+    public static Localizer Instance { get; } = new();
+
+    private Dictionary<string, JsonElement> _strings = [];
+    /// <summary>Bound texts to update on a language change: weak, so screens that are gone can be collected.</summary>
+    private readonly List<WeakReference<Projection.Forward>> _observers = [];
+
+    private Localizer()
+    {
+        L.Translator = Translate;
+        L.Pluralizer = Plural;
+    }
+
+    public AppLanguage Language { get; private set; } = AppLanguages.EnglishUs;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Raised after the language changed (texts made in code need rebuilding).</summary>
+    public event EventHandler? LanguageChanged;
+
+    /// <summary>Loads a language's texts and makes its culture current (dates, numbers) on this and new threads.</summary>
+    public void Use(AppLanguage language)
+    {
+        _strings = Load(language.Code);
+        Language = language;
+        var culture = language.Culture;
+        L.Culture = culture;
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+        Notify();
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
+        LanguageChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>The translation of an English text (the text itself when there's none).</summary>
+    public string this[string english] => Translate(english);
+
+    public string Translate(string english)
+    {
+        if (string.IsNullOrEmpty(english) || !_strings.TryGetValue(english, out var value)) return english;
+        return value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString() ?? english,
+            JsonValueKind.Object when value.TryGetProperty("other", out var other) => other.GetString() ?? english,
+            _ => english,
+        };
+    }
+
+    /// <summary>
+    /// The plural form for <paramref name="count"/>: the language's "one" form when its rules say so, else "other"
+    /// (Korean, Chinese and Japanese have no plural forms; French and Brazilian Portuguese use "one" for 0 and 1).
+    /// </summary>
+    public string Plural(string englishOne, string englishOther, long count)
+    {
+        var one = IsOne(count);
+        if (_strings.TryGetValue(englishOther, out var value))
+        {
+            if (value.ValueKind == JsonValueKind.String) return value.GetString() ?? englishOther;
+            if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty(one ? "one" : "other", out var form) && form.GetString() is { } text) return text;
+        }
+        return count == 1 ? englishOne : englishOther;
+    }
+
+    private bool IsOne(long count) => Language.Code[..2] switch
+    {
+        "ko" or "zh" or "ja" => false,
+        "fr" or "pt" => count is 0 or 1,
+        _ => count == 1,
+    };
+
+    /// <summary>The translation now and after every language change (for bindings).</summary>
+    public IObservable<object?> Observe(string english) => new Projection(this, english);
+
+    private void Notify()
+    {
+        List<Projection.Forward> alive = [];
+        lock (_observers)
+        {
+            _observers.RemoveAll(w => !w.TryGetTarget(out _));
+            foreach (var w in _observers)
+                if (w.TryGetTarget(out var o)) alive.Add(o);
+        }
+        foreach (var o in alive) o.Push();
+    }
+
+    private void Add(Projection.Forward observer)
+    {
+        lock (_observers) _observers.Add(new WeakReference<Projection.Forward>(observer));
+    }
+
+    private void Remove(Projection.Forward observer)
+    {
+        lock (_observers) _observers.RemoveAll(w => !w.TryGetTarget(out var o) || ReferenceEquals(o, observer));
+    }
+
+    /// <summary>The texts embedded for a language, by code ("ko-KR"); empty for US English, the source language.</summary>
+    internal static Dictionary<string, JsonElement> Load(string code)
+    {
+        var stream = typeof(Localizer).Assembly.GetManifestResourceStream($"RosterControl.UI.Strings.{code}.json");
+        if (stream is null) return [];
+        using (stream)
+        {
+            using var doc = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            return doc.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone(), StringComparer.Ordinal);
+        }
+    }
+
+    /// <summary>One English text, observed: the translation on subscribing and after each language change.</summary>
+    private sealed class Projection(Localizer owner, string english) : IObservable<object?>
+    {
+        public IDisposable Subscribe(IObserver<object?> observer)
+        {
+            var forward = new Forward(owner, english, observer);
+            owner.Add(forward);
+            forward.Push();
+            return forward;
+        }
+
+        internal sealed class Forward(Localizer owner, string english, IObserver<object?> observer) : IDisposable
+        {
+            public void Push() => observer.OnNext(owner.Translate(english));
+            public void Dispose() => owner.Remove(this);
+        }
+    }
+}

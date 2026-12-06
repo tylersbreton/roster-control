@@ -1,0 +1,16 @@
+{
+ "entries": {
+  "{0} in Emerald+ ranked games, by day.": "エメラルド+のランク戦での{0}、日ごと。",
+  "CHAMPION{0}": "チャンピオン{0}",
+  "Chart the win rate against {0} over the days": "{0}に対する勝率を日ごとのグラフで見る",
+  "Compare {0} with other items": "{0}を他のアイテムと比較",
+  "Items with {0} (pick several to combine)": "{0}を持つアイテム（複数選んで組み合わせ）",
+  "Next: {0} (Ctrl+→)": "次へ：{0}（Ctrl+→）",
+  "No builds for {0} yet.": "{0}のビルドはまだありません。",
+  "Open {0}": "{0}を開く",
+  "Previous: {0} (Ctrl+←)": "前へ：{0}（Ctrl+←）",
+  "Remove {0}": "{0}を外す",
+  "RUNES · {0}": "ルーン · {0}",
+  "STATS · {0}": "ステータス · {0}"
+ }
+}

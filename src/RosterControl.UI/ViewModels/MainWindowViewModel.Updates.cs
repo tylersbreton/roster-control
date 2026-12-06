@@ -36,9 +36,9 @@ public sealed partial class MainWindowViewModel
     private void OnUpdateStateChanged()
     {
         var ready = _updates.State == AppUpdateState.ReadyToRestart;
-        if (ready && !IsAppUpdateReady) ShowToast($"Roster Control {_updates.AvailableVersion} is ready — click “Restart to update” when convenient.", ToastKind.Success);
+        if (ready && !IsAppUpdateReady) ShowToast(L.F("Roster Control {0} is ready — click “Restart to update” when convenient.", _updates.AvailableVersion), ToastKind.Success);
         IsAppUpdateReady = ready;
-        AppUpdateText = ready ? $"Version {_updates.AvailableVersion} ready" : "";
+        AppUpdateText = ready ? L.F("Version {0} ready", _updates.AvailableVersion) : "";
         Settings?.RefreshUpdateStatus();
     }
 

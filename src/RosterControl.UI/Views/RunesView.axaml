@@ -38,8 +38,8 @@
   <Grid RowDefinitions="Auto,Auto,*">
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
-        <TextBlock Text="RUNES" Classes="heading" />
-        <TextBlock Text="Every rune and stat shard with its formulas from the game files and the builds of yours that use it. Select one for details." Classes="caption" TextWrapping="Wrap" />
+        <TextBlock c:Tr.Text="RUNES" Classes="heading" />
+        <TextBlock c:Tr.Text="Every rune and stat shard with its formulas from the game files and the builds of yours that use it. Select one for details." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
       <Border Classes="headeractions pill" VerticalAlignment="Center">
         <TextBlock Text="{Binding CountText}" FontSize="11" Classes="secondary num" />
@@ -47,25 +47,25 @@
     </Grid>
 
     <!-- Phones: search, Filters (the sheet below) and the filters in use -->
-    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Search}" Placeholder="Search runes"
+    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Search}" c:Tr.Placeholder="Search runes"
                       EnterCommand="{Binding SelectFirstCommand}" Chips="{Binding FilterChips}" FiltersRequested="OnFiltersRequested" />
-    <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" Title="Filters">
+    <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" c:Tr.Title="Filters">
       <c:Sheet.HeaderContent>
-        <Button Classes="ghost small" Content="Clear" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
+        <Button Classes="ghost small" c:Tr.Content="Clear" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
       </c:Sheet.HeaderContent>
       <StackPanel Classes="filterform">
         <StackPanel>
-          <TextBlock Text="PATH" Classes="overline" />
-          <ComboBox ItemsSource="{Binding PathOptions}" SelectedItem="{Binding SelectedPath}" />
+          <TextBlock c:Tr.Text="PATH" Classes="overline" />
+          <ComboBox Classes="tr" ItemsSource="{Binding PathOptions}" SelectedItem="{Binding SelectedPath}" />
         </StackPanel>
         <StackPanel>
-          <TextBlock Text="SLOT" Classes="overline" />
-          <ComboBox ItemsSource="{Binding SlotOptions}" SelectedItem="{Binding SelectedSlot}" />
+          <TextBlock c:Tr.Text="SLOT" Classes="overline" />
+          <ComboBox Classes="tr" ItemsSource="{Binding SlotOptions}" SelectedItem="{Binding SelectedSlot}" />
         </StackPanel>
         <ToggleButton Classes="chip" IsChecked="{Binding OnlyInBuilds}" HorizontalAlignment="Left" Height="34" Padding="12,0">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:LucideIcon Kind="book-marked" Width="14" Height="14" Foreground="{Binding $parent[ToggleButton].Foreground}" />
-            <TextBlock Text="Only runes in my builds" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            <TextBlock c:Tr.Text="Only runes in my builds" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
           </StackPanel>
         </ToggleButton>
       </StackPanel>
@@ -73,16 +73,16 @@
 
     <Border Name="FilterCard" Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
       <WrapPanel ItemSpacing="10" LineSpacing="8">
-        <TextBox Classes="search" Width="260" PlaceholderText="Search runes… (Enter selects)" Text="{Binding Search}" c:InputHelpers.EnterCommand="{Binding SelectFirstCommand}" Name="RuneSearch" />
-        <ComboBox ItemsSource="{Binding PathOptions}" SelectedItem="{Binding SelectedPath}" MinWidth="150" VerticalAlignment="Center" ToolTip.Tip="Rune path" Name="RunePath" />
-        <ComboBox ItemsSource="{Binding SlotOptions}" SelectedItem="{Binding SelectedSlot}" MinWidth="130" VerticalAlignment="Center" ToolTip.Tip="Slot" />
-        <ToggleButton Classes="chip" IsChecked="{Binding OnlyInBuilds}" VerticalAlignment="Center" Height="30" ToolTip.Tip="Only runes used in at least one of your builds">
+        <TextBox Classes="search" Width="260" c:Tr.Placeholder="Search runes… (Enter selects)" Text="{Binding Search}" c:InputHelpers.EnterCommand="{Binding SelectFirstCommand}" Name="RuneSearch" />
+        <ComboBox Classes="tr" ItemsSource="{Binding PathOptions}" SelectedItem="{Binding SelectedPath}" MinWidth="150" VerticalAlignment="Center" c:Tr.Tip="Rune path" Name="RunePath" />
+        <ComboBox Classes="tr" ItemsSource="{Binding SlotOptions}" SelectedItem="{Binding SelectedSlot}" MinWidth="130" VerticalAlignment="Center" c:Tr.Tip="Slot" />
+        <ToggleButton Classes="chip" IsChecked="{Binding OnlyInBuilds}" VerticalAlignment="Center" Height="30" c:Tr.Tip="Only runes used in at least one of your builds">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:LucideIcon Kind="book-marked" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
-            <TextBlock Text="In my builds" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            <TextBlock c:Tr.Text="In my builds" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
           </StackPanel>
         </ToggleButton>
-        <Button Classes="ghost small" Content="Clear filters" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" VerticalAlignment="Center" />
+        <Button Classes="ghost small" c:Tr.Content="Clear filters" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" VerticalAlignment="Center" />
       </WrapPanel>
     </Border>
 
@@ -118,7 +118,7 @@
                                       <Panel Width="54" Height="54">
                                         <c:AssetImage Source="{Binding IconUrl}" Width="{Binding IconSize}" Height="{Binding IconSize}" ShowPlaceholder="False" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         <Border IsVisible="{Binding HasBuilds}" CornerRadius="4" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.GoldDark}" BorderThickness="1" Padding="3,0"
-                                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-12,0" ToolTip.Tip="Used in your builds">
+                                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-12,0" c:Tr.Tip="Used in your builds">
                                           <StackPanel Orientation="Horizontal" Spacing="2">
                                             <c:LucideIcon Kind="book-marked" Width="9" Height="9" Foreground="{DynamicResource Brush.Gold}" />
                                             <TextBlock Text="{Binding BuildCount}" FontSize="9.5" Foreground="{DynamicResource Brush.Gold}" />
@@ -141,8 +141,8 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,60,0,0" Spacing="10">
-            <TextBlock Text="No runes match these filters." Classes="secondary" HorizontalAlignment="Center" />
-            <Button Classes="small" Content="Clear filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
+            <TextBlock c:Tr.Text="No runes match these filters." Classes="secondary" HorizontalAlignment="Center" />
+            <Button Classes="small" c:Tr.Content="Clear filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
           </StackPanel>
         </Panel>
       </ScrollViewer>
@@ -152,7 +152,7 @@
         <Panel>
           <StackPanel IsVisible="{Binding !HasSelection}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
             <c:LucideIcon Kind="sparkles" Width="28" Height="28" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" />
-            <TextBlock Text="Pick a rune to see its description, its formulas from the game files and your builds that use it." Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="260" />
+            <TextBlock c:Tr.Text="Pick a rune to see its description, its formulas from the game files and your builds that use it." Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="260" />
           </StackPanel>
           <ScrollViewer IsVisible="{Binding HasSelection}">
             <StackPanel Spacing="14" Margin="0,0,6,0" DataContext="{Binding Selected}" x:DataType="vm:RuneTileViewModel" Name="RuneDetails">
@@ -166,7 +166,7 @@
               <TextBlock c:RiotText.Markup="{Binding Description}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" LineHeight="17" />
               <StackPanel Spacing="6" DataContext="{Binding $parent[v:RunesView].DataContext}" x:DataType="vm:RunesViewModel" IsVisible="{Binding FormulaNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                 <Border Classes="goldline" />
-                <TextBlock Text="FORMULAS" Classes="overline" FontSize="10" />
+                <TextBlock c:Tr.Text="FORMULAS" Classes="overline" FontSize="10" />
                 <ItemsControl ItemsSource="{Binding Formulas}" IsVisible="{Binding HasFormulas}" Name="RuneFormulas">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
@@ -183,12 +183,12 @@
               <StackPanel Spacing="6" DataContext="{Binding $parent[v:RunesView].DataContext}" x:DataType="vm:RunesViewModel">
                 <Border Classes="goldline" />
                 <TextBlock Text="{Binding UsageTitle}" Classes="overline" FontSize="10" />
-                <TextBlock Text="None of your builds use this." Classes="caption" IsVisible="{Binding !HasUsage}" />
+                <TextBlock c:Tr.Text="None of your builds use this." Classes="caption" IsVisible="{Binding !HasUsage}" />
                 <ItemsControl ItemsSource="{Binding UsageRows}" Name="RuneUsage">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:RuneUsage">
-                      <Button Classes="listrow" ToolTip.Tip="Open this build"
+                      <Button Classes="listrow" c:Tr.Tip="Open this build"
                               Command="{Binding $parent[v:RunesView].((vm:RunesViewModel)DataContext).OpenUsageCommand}" CommandParameter="{Binding}">
                         <Grid ColumnDefinitions="Auto,*,Auto">
                           <c:AssetImage Source="{Binding IconUrl}" Width="26" Height="26" CornerRadius="5" Zoom="1.08" />

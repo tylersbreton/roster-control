@@ -46,6 +46,7 @@ public static class UiTestHost
             services.AddDesktopPlatform();
             services.AddSingleton<IMetaStatsService>(new FakeMetaStats());
             services.AddSingleton<IShareCodeService>(new FakeShareCodes());
+            services.AddSingleton<IFeedbackService>(new FakeFeedback());
         });
         App.Host = _host;
         var log = new StreamWriter(Path.Combine(Root, "avalonia-uitests.log"), append: false) { AutoFlush = true };

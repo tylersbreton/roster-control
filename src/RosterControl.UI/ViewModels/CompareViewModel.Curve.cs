@@ -112,8 +112,8 @@ public sealed partial class CompareViewModel
             var timeline = AbilityCalculatorViewModel.TimelineFor(build, items, prefs);
             var shards = build?.Runes.Shards.Where(id => id != 0).Select(game.Shard).ToList() ?? [];
             var values = BuildCalculator.Curve(stats, timeline, shards, prefs.Shards, build?.SkillOrder, _maxRanks, metric);
-            markers.AddRange(timeline.Select(t => new ChartMarker(t.Level, $"{t.Item.Name} ({champion.Name}{(build is null ? "" : " · " + build.Name)})", colorKey)));
-            var name = left.Id == right.Id ? build?.Name ?? "No build" : champion.Name + (build is null ? " (no build: base stats)" : " · " + build.Name);
+            markers.AddRange(timeline.Select(t => new ChartMarker(t.Level, L.F("{0} ({1}{2})", t.Item.Name, champion.Name, (build is null ? "" : " · " + build.Name)), colorKey)));
+            var name = left.Id == right.Id ? build?.Name ?? L.T("No build") : champion.Name + (build is null ? L.T(" (no build: base stats)") : " · " + build.Name);
             return new ChartSeries(name, values, colorKey, metric.Format);
         }
         CurveSeries =
@@ -122,6 +122,6 @@ public sealed partial class CompareViewModel
             Side(right, rightStats, Right.SelectedBuild, "Brush.Teal"),
         ];
         CurveMarkers = markers;
-        CurveNote = "Each side counts the items ticked for its build in the calculator (or its core items), finished at the levels set on the Abilities tab. Listed stats only, no passives.";
+        CurveNote = L.T("Each side counts the items ticked for its build in the calculator (or its core items), finished at the levels set on the Abilities tab. Listed stats only, no passives.");
     }
 }

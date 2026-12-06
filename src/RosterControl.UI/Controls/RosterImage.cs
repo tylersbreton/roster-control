@@ -28,7 +28,7 @@ public static class RosterImage
         title.Children.Add(new TextBlock { Text = vm.RosterHeading, FontSize = 24, FontWeight = FontWeight.Bold, LetterSpacing = 1.5, Foreground = Brush("#F0E6D2") });
         title.Children.Add(new TextBlock
         {
-            Text = $"{champions} champion{(champions == 1 ? "" : "s")} · {vm.Groups.Count} group{(vm.Groups.Count == 1 ? "" : "s")} · patch {vm.Game.Version} · {DateTime.Now:d MMM yyyy}",
+            Text = L.P("{0} champion", "{0} champions", champions) + " · " + L.P("{0} group", "{0} groups", vm.Groups.Count) + " · " + L.F("patch {0}", vm.Game.Version) + " · " + DateTime.Now.ToString("D", L.Culture),
             FontSize = 12.5,
             Foreground = Brush("#A09B8C"),
         });

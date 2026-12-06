@@ -81,7 +81,7 @@ public sealed class GameDataService : IGameDataService
             var source = GameDataSource.Online;
             string? offlineReason = null;
 
-            progress?.Report("Checking the latest patch…");
+            progress?.Report(L.T("Checking the latest patch…"));
             IReadOnlyList<string> versions;
             try
             {
@@ -90,7 +90,7 @@ public sealed class GameDataService : IGameDataService
                 if (fromCache)
                 {
                     source = GameDataSource.Cache;
-                    warnings.Add("Offline: couldn't check for a new patch; using cached game data.");
+                    warnings.Add(L.T("Offline: couldn't check for a new patch; using cached game data."));
                 }
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException or JsonException && !cancellationToken.IsCancellationRequested)
@@ -101,11 +101,11 @@ public sealed class GameDataService : IGameDataService
             }
 
             var version = versions.FirstOrDefault() ?? NewestCachedVersion() ?? throw new GameDataUnavailableException(
-                $"{offlineReason ?? "Data Dragon could not be reached."} Game data is downloaded once on first start, then cached.");
+                L.F("{0} Game data is downloaded once on first start, then cached.", offlineReason ?? "Data Dragon could not be reached."));
             if (versions.Count == 0)
             {
                 source = GameDataSource.Cache;
-                warnings.Add($"Offline ({offlineReason ?? "Data Dragon unreachable"}); using cached game data.");
+                warnings.Add(L.F("Offline ({0}); using cached game data.", offlineReason ?? "Data Dragon unreachable"));
             }
 
             GameDataSnapshot snapshot;
@@ -118,9 +118,9 @@ public sealed class GameDataService : IGameDataService
                 // A new patch was announced but could not be downloaded: fall back to the newest complete cached patch.
                 var cached = NewestCachedVersion();
                 if (cached is null || cached == version)
-                    throw new GameDataUnavailableException($"Could not download game data. {NetworkErrors.Describe(ex, "Data Dragon")}", ex);
+                    throw new GameDataUnavailableException(L.F("Could not download game data. {0}", NetworkErrors.Describe(ex, "Data Dragon")), ex);
                 _logger.LogWarning(ex, "Could not download {Version}; using cached {Cached}", version, cached);
-                warnings.Add($"Could not download patch {version}; using cached {cached}.");
+                warnings.Add(L.F("Could not download patch {0}; using cached {1}.", version, cached));
                 source = GameDataSource.Cache;
                 snapshot = await LoadVersionAsync(cached, versions, false, warnings, progress, cancellationToken).ConfigureAwait(false);
             }
@@ -143,11 +143,11 @@ public sealed class GameDataService : IGameDataService
     private async Task<GameDataSnapshot> LoadVersionAsync(string version, IReadOnlyList<string> versions, bool forceRefresh, List<string> warnings,
         IProgress<string>? progress, CancellationToken ct, bool preferCache = false)
     {
-        progress?.Report($"Loading champions (patch {version})…");
+        progress?.Report(L.F("Loading champions (patch {0})…", version));
         using var champions = await _client.GetDataAsync(version, "champion.json", ct).ConfigureAwait(false);
-        progress?.Report("Loading items…");
+        progress?.Report(L.T("Loading items…"));
         using var items = await _client.GetDataAsync(version, "item.json", ct).ConfigureAwait(false);
-        progress?.Report("Loading runes…");
+        progress?.Report(L.T("Loading runes…"));
         using var runes = await _client.GetDataAsync(version, "runesReforged.json", ct).ConfigureAwait(false);
         using var spells = await _client.GetDataAsync(version, "summoner.json", ct).ConfigureAwait(false);
         var championIds = ChampionIds(champions);
@@ -156,19 +156,21 @@ public sealed class GameDataService : IGameDataService
         JsonDocument? perkStyles = null, perks = null;
         try
         {
-            progress?.Report("Loading stat shards…");
-            var patchChanged = !preferCache && _client.ReadMarker("cdragon-patch") != version;
+            progress?.Report(L.T("Loading stat shards…"));
+            // Per language: a language's rune text is refreshed when the patch changes since it was last loaded.
+            var marker = GameDataClient.CommunityDragonLocale == "default" ? "cdragon-patch" : "cdragon-patch-" + GameDataClient.CommunityDragonLocale;
+            var patchChanged = !preferCache && _client.ReadMarker(marker) != version;
             perkStyles = await _client.GetCommunityDragonAsync("perkstyles.json", forceRefresh || patchChanged, ct, preferCache).ConfigureAwait(false);
             perks = await _client.GetCommunityDragonAsync("perks.json", forceRefresh || patchChanged, ct, preferCache).ConfigureAwait(false);
-            if (patchChanged) _client.WriteMarker("cdragon-patch", version);
+            if (patchChanged) _client.WriteMarker(marker, version);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException && !ct.IsCancellationRequested)
         {
             _logger.LogWarning("Community Dragon unavailable: {Message}", ex.Message);
-            warnings.Add($"Stat shards unavailable: {NetworkErrors.Describe(ex, "Community Dragon")}");
+            warnings.Add(L.F("Stat shards unavailable: {0}", NetworkErrors.Describe(ex, "Community Dragon")));
         }
 
-        progress?.Report("Loading champion positions…");
+        progress?.Report(L.T("Loading champion positions…"));
         var positions = await _client.GetPositionsAsync(forceRefresh, championIds, ct, preferCache).ConfigureAwait(false);
         if (preferCache && positions.Count > 0 && !_client.HasAttackDamageGrowth)
         {
@@ -176,16 +178,25 @@ public sealed class GameDataService : IGameDataService
             // than delay startup with the 13 MB download.
             _ = Task.Run(() => _client.GetPositionsAsync(false, championIds, CancellationToken.None));
         }
-        if (positions.Count == 0) warnings.Add("Champion positions unavailable; role filters are disabled.");
+        if (positions.Count == 0) warnings.Add(L.T("Champion positions unavailable; role filters are disabled."));
 
         var newChampions = await NewChampionsAsync(version, versions, championIds, ct, preferCache).ConfigureAwait(false);
+
+        // In another language, the English names too: search finds champions and items by either name.
+        var (englishChampions, englishItems) = await EnglishNamesAsync(version, ct, preferCache).ConfigureAwait(false);
 
         try
         {
             var (itemList, shopIds) = GameDataParser.ParseItems(items.RootElement);
+            var championList = GameDataParser.ParseChampions(champions.RootElement, positions, _client.ReadAttackDamageGrowth());
+            if (englishChampions.Count > 0)
+                championList = championList.Select(c => englishChampions.TryGetValue(c.Id, out var en) && en != c.Name ? c with { EnglishName = en } : c).ToList();
+            if (englishItems.Count > 0)
+                itemList = itemList.Select(i => englishItems.TryGetValue(i.Id, out var en)
+                    ? i with { EnglishName = en.Name != i.Name ? en.Name : null, EnglishDescription = en.Description } : i).ToList();
             return new GameDataSnapshot(
                 version,
-                GameDataParser.ParseChampions(champions.RootElement, positions, _client.ReadAttackDamageGrowth()),
+                championList,
                 itemList,
                 shopIds,
                 GameDataParser.ParseRuneTrees(runes.RootElement, perkStyles?.RootElement),
@@ -198,6 +209,31 @@ public sealed class GameDataService : IGameDataService
         {
             perkStyles?.Dispose();
             perks?.Dispose();
+        }
+    }
+
+    /// <summary>Champion and item names in English by id, when the game data is in another language (else empty).</summary>
+    private async Task<(Dictionary<string, string> Champions, Dictionary<string, (string Name, string Description)> Items)> EnglishNamesAsync(string version, CancellationToken ct, bool cachedOnly)
+    {
+        const string english = "en_US";
+        if (GameDataClient.Locale == english) return ([], []);
+        if (cachedOnly && !(_client.IsDataCached(version, "champion.json", english) && _client.IsDataCached(version, "item.json", english))) return ([], []);
+        try
+        {
+            using var champions = await _client.GetDataAsync(version, "champion.json", ct, english).ConfigureAwait(false);
+            using var items = await _client.GetDataAsync(version, "item.json", ct, english).ConfigureAwait(false);
+            static Dictionary<string, (string Name, string Description)> Read(JsonDocument doc) =>
+                doc.RootElement.TryGetProperty("data", out var data)
+                    ? data.EnumerateObject().Where(p => p.Value.TryGetProperty("name", out _)).ToDictionary(p => p.Name,
+                        p => (p.Value.GetProperty("name").GetString() ?? "", p.Value.TryGetProperty("description", out var d) ? d.GetString() ?? "" : ""),
+                        StringComparer.OrdinalIgnoreCase)
+                    : [];
+            return (Read(champions).ToDictionary(p => p.Key, p => p.Value.Name, StringComparer.OrdinalIgnoreCase), Read(items));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or IOException && !ct.IsCancellationRequested)
+        {
+            _logger.LogInformation("English names unavailable: {Message}", ex.Message);
+            return ([], []);
         }
     }
 
@@ -379,6 +415,9 @@ public static class IntegrationsServiceCollectionExtensions
         services.AddSingleton<IShareCodeService>(sp => new ShareCodeClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<ShareCodeClient>>()));
+        services.AddSingleton<IFeedbackService>(sp => new FeedbackClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
+            sp.GetRequiredService<ILogger<FeedbackClient>>()));
         return services;
     }
 }

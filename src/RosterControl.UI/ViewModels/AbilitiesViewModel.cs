@@ -25,7 +25,7 @@ public sealed partial class AbilityDetailViewModel : ObservableObject
     public AbilityInfo Info { get; }
     public char Slot => Info.Slot;
     public string Key => Slot == 'P' ? "P" : Slot.ToString();
-    public string KeyLabel => Slot == 'P' ? "PASSIVE" : Slot.ToString();
+    public string KeyLabel => Slot == 'P' ? L.T("PASSIVE") : Slot.ToString();
     public string Name => Info.Name;
     public string Description => Info.Description;
     public string IconUrl => Info.ImageUrl;
@@ -61,9 +61,9 @@ public sealed partial class AbilityDetailViewModel : ObservableObject
 
     private List<AbilityStat> BaseStats() => new[]
     {
-        new AbilityStat("Cooldown", Info.CooldownText),
-        new AbilityStat("Cost", Info.CostText),
-        new AbilityStat("Range", Info.RangeText),
+        new AbilityStat(L.T("Cooldown"), Info.CooldownText),
+        new AbilityStat(L.T("Cost"), Info.CostText),
+        new AbilityStat(L.T("Range"), Info.RangeText),
     }.Where(s => s.Value.Length > 0).ToList();
 
     /// <summary>Shows the numbers for <paramref name="rank"/> at <paramref name="level"/> with <paramref name="stats"/>; null resets to per-rank text only.</summary>
@@ -80,7 +80,7 @@ public sealed partial class AbilityDetailViewModel : ObservableObject
         var passive = Slot == 'P';
         IsNotLearned = !passive && rank <= 0;
         var maxRank = Math.Max(1, Info.MaxRank);
-        RankText = passive ? $"Level {level}" : rank <= 0 ? $"Not learned yet at level {level}" : $"Rank {rank} of {maxRank} at level {level}";
+        RankText = passive ? L.F("Level {0}", level) : rank <= 0 ? L.F("Not learned yet at level {0}", level) : L.F("Rank {0} of {1} at level {2}", rank, maxRank, level);
         var shownRank = Math.Max(1, rank);
         Rows = Values.Select(v => new AbilityValueRow(v.Label,
             v.Formula is { } f && !IsNotLearned ? ChampionMath.Format(f, ChampionMath.Evaluate(f, shownRank, level, stats)) : "",
@@ -91,13 +91,13 @@ public sealed partial class AbilityDetailViewModel : ObservableObject
         if (cooldowns.Count > 0 && !passive)
         {
             var cd = cooldowns[Math.Min(shownRank, cooldowns.Count) - 1] * stats.CooldownMultiplier;
-            var haste = stats.AbilityHaste > 0 ? $" with {ChampionMath.Number(stats.AbilityHaste, 0)} haste" : "";
+            var haste = stats.AbilityHaste > 0 ? L.F(" with {0} haste", ChampionMath.Number(stats.AbilityHaste, 0)) : "";
             var series = cooldowns.Distinct().Count() > 1 || stats.AbilityHaste > 0 ? $"  ({Info.CooldownText})" : "";
-            list.Add(new AbilityStat("Cooldown", IsNotLearned ? Info.CooldownText : $"{ChampionMath.Number(cd, cd >= 10 ? 1 : 2)}s{haste}{series}"));
+            list.Add(new AbilityStat(L.T("Cooldown"), IsNotLearned ? Info.CooldownText : L.F("{0}s{1}{2}", ChampionMath.Number(cd, cd >= 10 ? 1 : 2), haste, series)));
         }
-        else if (Info.CooldownText.Length > 0) list.Add(new AbilityStat("Cooldown", Info.CooldownText));
-        if (Info.CostText.Length > 0) list.Add(new AbilityStat("Cost", Info.CostText));
-        if (Info.RangeText.Length > 0) list.Add(new AbilityStat("Range", Info.RangeText));
+        else if (Info.CooldownText.Length > 0) list.Add(new AbilityStat(L.T("Cooldown"), Info.CooldownText));
+        if (Info.CostText.Length > 0) list.Add(new AbilityStat(L.T("Cost"), Info.CostText));
+        if (Info.RangeText.Length > 0) list.Add(new AbilityStat(L.T("Range"), Info.RangeText));
         Stats = list;
     }
 }
@@ -159,7 +159,7 @@ public sealed partial class AbilitiesViewModel : ObservableObject
             if (abilities is null)
             {
                 IsUnavailable = true;
-                Note = "Abilities couldn't be downloaded. Check your connection and open the champion again.";
+                Note = L.T("Abilities couldn't be downloaded. Check your connection and open the champion again.");
                 return;
             }
             Abilities = abilities.Abilities.Select(a => new AbilityDetailViewModel(a)).ToList();
@@ -169,8 +169,8 @@ public sealed partial class AbilitiesViewModel : ObservableObject
             AttackDamageGrowth = numbers?.AttackDamagePerLevel;
             Apply(Abilities, numbers);
             Note = numbers is null
-                ? "Damage numbers couldn't be downloaded from the game files; cooldowns, costs and ranges are from Data Dragon."
-                : $"Numbers from the game files (patch {numbers.Patch}, via Community Dragon). Ratios like +50% AP add that share of the stat; \"by level\" values grow from champion level 1 to 18.";
+                ? L.T("Damage numbers couldn't be downloaded from the game files; cooldowns, costs and ranges are from Data Dragon.")
+                : L.F("Numbers from the game files (patch {0}, via Community Dragon). Ratios like +50% AP add that share of the stat; \"by level\" values grow from champion level 1 to 18.", numbers.Patch);
             Calculator?.Recalculate();
             if (Calculator is not null)
             {
@@ -203,7 +203,7 @@ public sealed partial class CalculatorItem(string itemId, string name, string ic
     public string ItemId { get; } = itemId;
     public string Name { get; } = name;
     public string IconUrl { get; } = iconUrl;
-    public string Tip => $"{Name} ({gold:N0} gold) — click to count it or not";
+    public string Tip => L.F("{0} ({1:N0} gold) — click to count it or not", Name, gold);
 
     [ObservableProperty]
     private bool _isOn;
@@ -226,7 +226,7 @@ public sealed record CalculatorRune(string Name, string IconUrl, bool IsKeystone
 {
     public bool HasRows => Rows.Count > 0;
     public bool HasNote => Note.Length > 0;
-    public string KindText => IsKeystone ? "KEYSTONE" : "RUNE";
+    public string KindText => IsKeystone ? L.T("KEYSTONE") : L.T("RUNE");
 }
 
 /// <summary>
@@ -305,7 +305,7 @@ public sealed partial class AbilityCalculatorViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(LevelText))]
     private int _level;
 
-    public string LevelText => $"Level {Level}";
+    public string LevelText => L.F("Level {0}", Level);
 
     [ObservableProperty]
     private bool _includeShards;
@@ -394,8 +394,8 @@ public sealed partial class AbilityCalculatorViewModel : ObservableObject
     {
         var builds = _builds();
         var keep = SelectedChoice?.BuildId;
-        var choices = builds.Select(b => new CalculatorBuildChoice(b.Model.Id, string.IsNullOrWhiteSpace(b.Name) ? "Build" : b.Name, b)).ToList();
-        choices.Add(new CalculatorBuildChoice(null, "No build (base stats)", null));
+        var choices = builds.Select(b => new CalculatorBuildChoice(b.Model.Id, string.IsNullOrWhiteSpace(b.Name) ? L.T("Build") : b.Name, b)).ToList();
+        choices.Add(new CalculatorBuildChoice(null, L.T("No build (base stats)"), null));
         _suspend = true;
         BuildChoices = choices;
         SelectedChoice = (keep is { } id ? choices.FirstOrDefault(c => c.BuildId == id) : null)
@@ -452,19 +452,19 @@ public sealed partial class AbilityCalculatorViewModel : ObservableObject
         var ticked = Items.Where(i => i.IsOn).ToList();
         var bonuses = new List<StatTotal>();
         foreach (var i in ticked)
-            if (game.Item(i.ItemId) is { } item) bonuses.AddRange(ItemStats.Parse(item.Description));
+            if (game.Item(i.ItemId) is { } item) bonuses.AddRange(ItemStats.Parse(item.StatsDescription));
 
         var shards = build?.Runes.Shards.Where(id => id != 0).Select(game.Shard).ToList() ?? [];
         HasShards = shards.Any(s => s is not null);
         var shardStats = ChampionMath.ShardStats(shards, Level);
         ShardsText = HasShards
-            ? "Stat shards: " + string.Join(", ", shardStats.Select(s => s.Text))
-            : build is null ? "" : "This build has no stat shards chosen.";
+            ? L.T("Stat shards: ") + string.Join(", ", shardStats.Select(s => s.Text))
+            : build is null ? "" : L.T("This build has no stat shards chosen.");
         if (IncludeShards) bonuses.AddRange(shardStats);
 
         var stats = ChampionMath.Compute(baseStats, Level, bonuses);
         var gold = ticked.Sum(i => game.Item(i.ItemId)?.TotalGold ?? 0);
-        ItemsText = ticked.Count == 0 ? "No items counted" : $"{ticked.Count} item{(ticked.Count == 1 ? "" : "s")} counted · {gold:N0} gold";
+        ItemsText = ticked.Count == 0 ? L.T("No items counted") : L.P("{0} item counted · {1:N0} gold", "{0} items counted · {1:N0} gold", ticked.Count, gold);
 
         // Ability ranks at this level from the build's skill order.
         var maxRanks = _owner.Abilities.Where(a => a.Slot != 'P').ToDictionary(a => a.Slot, a => Math.Max(1, a.Info.MaxRank));
@@ -472,43 +472,43 @@ public sealed partial class AbilityCalculatorViewModel : ObservableObject
         var order = build?.SkillOrder;
         var ranks = ChampionMath.RanksAt(order, Level, maxRanks);
         RanksText = SkillOrderRules.IsEmpty(order)
-            ? build is null ? "Every ability at max rank (no build chosen)." : "This build has no skill order, so every ability is at max rank."
-            : $"Ranks at level {Level} from the skill order: " + string.Join(" · ", ranks.Select(r => $"{r.Key} {r.Value}"));
+            ? build is null ? L.T("Every ability at max rank (no build chosen).") : L.T("This build has no skill order, so every ability is at max rank.")
+            : L.F("Ranks at level {0} from the skill order: ", Level) + string.Join(" · ", ranks.Select(r => L.F("{0} {1}", r.Key, r.Value)));
         foreach (var a in _owner.Abilities)
             a.Calculate(stats, a.Slot == 'P' ? 1 : ranks.GetValueOrDefault(a.Slot), Level);
 
         Stats = StatRows(stats);
         Runes = RuneRows(build, stats);
         UpdatePlanning(baseStats, stats, ranks, maxRanks, shards, ticked.Select(i => game.Item(i.ItemId)).OfType<ItemInfo>().ToList());
-        var notCounted = stats.NotCounted.Count > 0 ? $" Not counted: {string.Join(", ", stats.NotCounted)}." : "";
-        Footnote = "Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist." + notCounted;
+        var notCounted = stats.NotCounted.Count > 0 ? L.F(" Not counted: {0}.", string.Join(", ", stats.NotCounted)) : "";
+        Footnote = L.T("Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist.") + notCounted;
     }
 
     private static IReadOnlyList<CalculatorStat> StatRows(ChampionStatBlock s)
     {
         string N(double v, int digits = 0) => ChampionMath.Number(v, digits);
-        string Split(double baseValue, double bonus) => bonus > 0.05 ? $"{N(baseValue)} base + {N(bonus)}" : "";
+        string Split(double baseValue, double bonus) => bonus > 0.05 ? L.F("{0} base + {1}", N(baseValue), N(bonus)) : "";
         var rows = new List<CalculatorStat>
         {
-            new("Health", N(s.Health), Split(s.BaseHealth, s.BonusHealth)),
+            new(L.T("Health"), N(s.Health), Split(s.BaseHealth, s.BonusHealth)),
         };
         if (s.Resource.Length > 0 && s.Mana > 0) rows.Add(new(s.Resource, N(s.Mana), Split(s.BaseMana, s.BonusMana)));
-        rows.Add(new("Attack damage", N(s.AttackDamage), Split(s.BaseAttackDamage, s.BonusAttackDamage)));
-        rows.Add(new("Ability power", N(s.AbilityPower), ""));
-        rows.Add(new("Armor", N(s.Armor), Split(s.BaseArmor, s.BonusArmor)));
-        rows.Add(new("Magic resist", N(s.MagicResist), Split(s.BaseMagicResist, s.BonusMagicResist)));
-        rows.Add(new("Attack speed", N(s.AttackSpeed, 3), s.BonusAttackSpeed > 0.0005 ? $"+{N(s.BonusAttackSpeed * 100, 1)}% bonus" : ""));
-        rows.Add(new("Ability haste", N(s.AbilityHaste), s.AbilityHaste > 0 ? $"cooldowns −{N((1 - s.CooldownMultiplier) * 100, 1)}%" : ""));
-        if (s.CritChance > 0) rows.Add(new("Crit chance", N(s.CritChance * 100) + "%", s.BonusCritDamage > 0 ? $"crits deal {N(s.CritDamage * 100)}%" : ""));
-        rows.Add(new("Move speed", N(s.MoveSpeed), ""));
-        if (s.Lethality > 0) rows.Add(new("Lethality", N(s.Lethality), ""));
-        if (s.ArmorPenetration > 0) rows.Add(new("Armor pen", N(s.ArmorPenetration * 100) + "%", ""));
+        rows.Add(new(L.T("Attack damage"), N(s.AttackDamage), Split(s.BaseAttackDamage, s.BonusAttackDamage)));
+        rows.Add(new(L.T("Ability power"), N(s.AbilityPower), ""));
+        rows.Add(new(L.T("Armor"), N(s.Armor), Split(s.BaseArmor, s.BonusArmor)));
+        rows.Add(new(L.T("Magic resist"), N(s.MagicResist), Split(s.BaseMagicResist, s.BonusMagicResist)));
+        rows.Add(new(L.T("Attack speed"), N(s.AttackSpeed, 3), s.BonusAttackSpeed > 0.0005 ? L.F("+{0}% bonus", N(s.BonusAttackSpeed * 100, 1)) : ""));
+        rows.Add(new(L.T("Ability haste"), N(s.AbilityHaste), s.AbilityHaste > 0 ? L.F("cooldowns −{0}%", N((1 - s.CooldownMultiplier) * 100, 1)) : ""));
+        if (s.CritChance > 0) rows.Add(new(L.T("Crit chance"), N(s.CritChance * 100) + "%", s.BonusCritDamage > 0 ? L.F("crits deal {0}%", N(s.CritDamage * 100)) : ""));
+        rows.Add(new(L.T("Move speed"), N(s.MoveSpeed), ""));
+        if (s.Lethality > 0) rows.Add(new(L.T("Lethality"), N(s.Lethality), ""));
+        if (s.ArmorPenetration > 0) rows.Add(new(L.T("Armor pen"), N(s.ArmorPenetration * 100) + "%", ""));
         if (s.MagicPenetration > 0 || s.PercentMagicPenetration > 0)
-            rows.Add(new("Magic pen", string.Join(" + ", new[] { s.MagicPenetration > 0 ? N(s.MagicPenetration) : "", s.PercentMagicPenetration > 0 ? N(s.PercentMagicPenetration * 100) + "%" : "" }.Where(x => x.Length > 0)), ""));
-        if (s.LifeSteal > 0) rows.Add(new("Life steal", N(s.LifeSteal * 100) + "%", ""));
-        if (s.Omnivamp > 0) rows.Add(new("Omnivamp", N(s.Omnivamp * 100) + "%", ""));
-        if (s.HealShieldPower > 0) rows.Add(new("Heal & shield power", N(s.HealShieldPower * 100) + "%", ""));
-        rows.Add(new("Range", N(s.AttackRange), s.IsRanged ? "ranged" : "melee"));
+            rows.Add(new(L.T("Magic pen"), string.Join(" + ", new[] { s.MagicPenetration > 0 ? N(s.MagicPenetration) : "", s.PercentMagicPenetration > 0 ? N(s.PercentMagicPenetration * 100) + "%" : "" }.Where(x => x.Length > 0)), ""));
+        if (s.LifeSteal > 0) rows.Add(new(L.T("Life steal"), N(s.LifeSteal * 100) + "%", ""));
+        if (s.Omnivamp > 0) rows.Add(new(L.T("Omnivamp"), N(s.Omnivamp * 100) + "%", ""));
+        if (s.HealShieldPower > 0) rows.Add(new(L.T("Heal & shield power"), N(s.HealShieldPower * 100) + "%", ""));
+        rows.Add(new(L.T("Range"), N(s.AttackRange), s.IsRanged ? "ranged" : "melee"));
         return rows;
     }
 
@@ -526,8 +526,8 @@ public sealed partial class AbilityCalculatorViewModel : ObservableObject
                 v.Formula is { } f ? ChampionMath.Format(f, ChampionMath.Evaluate(f, 1, Level, stats)) : "", v.Text)).ToList();
             if (rows.Count == 0 && !rune.IsKeystone) continue;
             var note = rows.Count > 0 ? ""
-                : numbers is null ? "Rune numbers couldn't be downloaded from the game files, so this keystone isn't calculated."
-                : $"Not calculated: the game files have no formula for {rune.Name}. Its description: {RiotTextPlain(rune.LongDesc)}";
+                : numbers is null ? L.T("Rune numbers couldn't be downloaded from the game files, so this keystone isn't calculated.")
+                : L.F("Not calculated: the game files have no formula for {0}. Its description: {1}", rune.Name, RiotTextPlain(rune.LongDesc));
             list.Add(new CalculatorRune(rune.Name, AssetUrls.Rune(rune.IconPath), rune.IsKeystone, rows, note));
         }
         return list;

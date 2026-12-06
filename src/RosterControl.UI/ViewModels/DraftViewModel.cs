@@ -43,7 +43,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         _currentSlot.IsCurrent = true;
     }
 
-    public string Title => "Draft";
+    public string Title => L.T("Draft");
     public ChampionBrowserViewModel Picker { get; }
     public ObservableCollection<DraftSlotViewModel> BlueBans { get; } = [];
     public ObservableCollection<DraftSlotViewModel> RedBans { get; } = [];
@@ -116,7 +116,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         set => Seat = Math.Clamp(value - 1, 0, 4);
     }
 
-    public string YourTeamText => Side == DraftSide.Blue ? "You're on blue side" : "You're on red side";
+    public string YourTeamText => Side == DraftSide.Blue ? L.T("You're on blue side") : L.T("You're on red side");
     public bool HasGroups => Groups.Count > 0;
     public Position? Role => SelectedGroup?.Role;
     public bool IsBanPhase => CurrentSlot?.IsBan == true;
@@ -136,11 +136,13 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
 
     public string StatusText => CurrentSlot switch
     {
-        null => "Draft complete",
-        { IsBan: true } s => $"Bans · {Slots.Count(x => x.IsBan && x.HasChampion)} of 10 · {Services.DeviceInfo.Click} a champion for {(s.IsAlly ? "your team's" : "the enemy's")} ban {s.Index + 1}",
-        { IsYou: true } s => $"Your pick! ({s.Label})",
-        { IsAlly: true } s => $"Next: your team's pick {s.Label}",
-        var s => $"Next: enemy pick {s.Label}",
+        null => L.T("Draft complete"),
+        { IsBan: true } s => s.IsAlly
+            ? L.F("Bans · {0} of 10 · {1} a champion for your team's ban {2}", Slots.Count(x => x.IsBan && x.HasChampion), Services.DeviceInfo.Click, s.Index + 1)
+            : L.F("Bans · {0} of 10 · {1} a champion for the enemy's ban {2}", Slots.Count(x => x.IsBan && x.HasChampion), Services.DeviceInfo.Click, s.Index + 1),
+        { IsYou: true } s => L.F("Your pick! ({0})", s.Label),
+        { IsAlly: true } s => L.F("Next: your team's pick {0}", s.Label),
+        var s => L.F("Next: enemy pick {0}", s.Label),
     };
 
     partial void OnSideChanged(DraftSide value)
@@ -237,13 +239,13 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         slot ??= CurrentSlot;
         if (slot is null)
         {
-            _shell.ShowToast("The draft is complete. Clear a slot to change it, or start a new draft.", ToastKind.Warning);
+            _shell.ShowToast(L.T("The draft is complete. Clear a slot to change it, or start a new draft."), ToastKind.Warning);
             return;
         }
         var existing = Slots.FirstOrDefault(s => s != slot && string.Equals(s.Champion?.Id, champion.Id, StringComparison.OrdinalIgnoreCase));
         if (existing is not null)
         {
-            _shell.ShowToast($"{champion.Name} is already in this draft ({existing.Describe()}).", ToastKind.Warning);
+            _shell.ShowToast(L.F("{0} is already in this draft ({1}).", champion.Name, existing.Describe()), ToastKind.Warning);
             return;
         }
         slot.Champion = champion;
@@ -319,7 +321,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
 
     public bool CanAccept(IDragPayload payload) => payload is ChampionDragData;
 
-    public string? Describe(IDragPayload payload, bool copy) => payload is ChampionDragData d ? $"Add {d.Champion.Name} to the draft" : null;
+    public string? Describe(IDragPayload payload, bool copy) => payload is ChampionDragData d ? L.F("Add {0} to the draft", d.Champion.Name) : null;
 
     public void Drop(IDragPayload payload, object? relativeTo, bool after, bool copy)
     {
@@ -345,12 +347,12 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         var team = you.Champion is { } mine ? allies.Append(mine).ToList() : allies;
         var mix = DamageMix.Of(team);
         var enemyMix = DamageMix.Of(enemySlots.Select(s => s.Champion!));
-        AllyMixText = team.Count == 0 ? "" : $"Your team: {Mix(mix)}";
-        EnemyMixText = enemyMix.Count == 0 ? "" : $"Enemy team: {Mix(enemyMix)}";
+        AllyMixText = team.Count == 0 ? "" : L.F("Your team: {0}", Mix(mix));
+        EnemyMixText = enemyMix.Count == 0 ? "" : L.F("Enemy team: {0}", Mix(enemyMix));
         MixWarning = mix.Missing switch
         {
-            DamageKind.Magic => $"Your team is all physical damage so far ({mix.Count} picks): a magic damage pick makes you harder to itemize against.",
-            DamageKind.Physical => $"Your team is all magic damage so far ({mix.Count} picks): a physical damage pick makes you harder to itemize against.",
+            DamageKind.Magic => L.F("Your team is all physical damage so far ({0} picks): a magic damage pick makes you harder to itemize against.", mix.Count),
+            DamageKind.Physical => L.F("Your team is all magic damage so far ({0} picks): a physical damage pick makes you harder to itemize against.", mix.Count),
             _ => "",
         };
         // The kind of damage your pick could add (only before you've locked in).
@@ -359,7 +361,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         Options.Clear();
         Outside.Clear();
         Bans.Clear();
-        YourPickText = you.Champion is { } locked ? $"Your pick: {locked.Name}" : "";
+        YourPickText = you.Champion is { } locked ? L.F("Your pick: {0}", locked.Name) : "";
         if (Role is not { } role || SelectedGroup?.GroupId is not { } groupId)
         {
             LaneText = "";
@@ -377,10 +379,10 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         var lane = state.LaneOpponent is { } laneId ? game.Champion(laneId) : null;
         var laneSlot = enemySlots.FirstOrDefault(s => s.Role == role);
         LaneText = lane is not null
-            ? $"Lane opponent: {lane.Name}" + (laneSlot?.ManualRole is null ? $" (guessed from the enemy picks; set the roles on the enemy picks if that's wrong)" : "") + "."
+            ? L.F("Lane opponent: {0}", lane.Name) + (laneSlot?.ManualRole is null ? L.T(" (guessed from the enemy picks; set the roles on the enemy picks if that's wrong)") : "") + "."
             : _meta is null
-                ? $"Your {role.DisplayName()} opponent isn't picked yet. Without OP.GG's numbers, only your matchup notes rank your champions."
-                : $"Blind pick: your {role.DisplayName()} opponent isn't picked yet, so your champions are ranked against the {advice.LikelyOpponents.Count} champions who could still play {role.DisplayName()}, weighted by how often OP.GG sees them picked.";
+                ? L.F("Your {0} opponent isn't picked yet. Without OP.GG's numbers, only your matchup notes rank your champions.", role.DisplayName())
+                : L.F("Blind pick: your {0} opponent isn't picked yet, so your champions are ranked against the {1} champions who could still play {2}, weighted by how often OP.GG sees them picked.", role.DisplayName(), advice.LikelyOpponents.Count, role.DisplayName());
 
         var groupsById = _groups.ToDictionary(g => g.Id);
         var best = advice.Pool.FirstOrDefault();
@@ -410,7 +412,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         OnPropertyChanged(nameof(StatusText));
     }
 
-    private static string Mix(DamageMix mix) => $"{mix.Physical} physical · {mix.Magic} magic";
+    private static string Mix(DamageMix mix) => L.F("{0} physical · {1} magic", mix.Physical, mix.Magic);
 }
 
 /// <summary>A ban or pick slot on the draft board.</summary>
@@ -424,8 +426,9 @@ public sealed partial class DraftSlotViewModel(DraftViewModel owner, DraftSide s
     public string Label => IsBan ? "" : (Side == DraftSide.Blue ? "B" : "R") + (Index + 1);
     public int Number => IsBan ? 0 : DraftOrder.Number(Side, Index);
     public string Tooltip => IsBan
-        ? $"{(IsAlly ? "Your team's" : "Enemy")} ban {Index + 1}" + (Champion is { } b ? $": {b.Name}" : "") + " · click to select, then click a champion"
-        : $"{(IsYou ? "Your pick" : IsAlly ? "Your team's pick" : "Enemy pick")} {Label}, pick {Number} of 10" + (Champion is { } c ? $": {c.Name}" : "");
+        ? (IsAlly ? L.F("Your team's ban {0}", Index + 1) : L.F("Enemy ban {0}", Index + 1)) + (Champion is { } b ? $": {b.Name}" : "") + L.T(" · click to select, then click a champion")
+        : (IsYou ? L.F("Your pick {0}, pick {1} of 10", Label, Number) : IsAlly ? L.F("Your team's pick {0}, pick {1} of 10", Label, Number) : L.F("Enemy pick {0}, pick {1} of 10", Label, Number))
+          + (Champion is { } c ? L.F(": {0}", c.Name) : "");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IconUrl), nameof(Name), nameof(HasChampion), nameof(Tooltip), nameof(ShowRole))]
@@ -457,17 +460,17 @@ public sealed partial class DraftSlotViewModel(DraftViewModel owner, DraftSide s
     private Position? _manualRole;
 
     public string? IconUrl => Champion is { } c ? AssetUrls.ChampionSquare(version, c.ImageFile) : null;
-    public string Name => Champion?.Name ?? (IsYou ? "You" : "");
+    public string Name => Champion?.Name ?? (IsYou ? L.T("You") : "");
     public bool HasChampion => Champion is not null;
     public IBrush Accent => Palette.Hex(Side == DraftSide.Blue ? DraftViewModel.BlueHex : Palette.Bad);
     public bool ShowRole => !IsBan && !IsAlly && HasChampion;
     public string? RoleIconUrl => Role is { } r ? AssetUrls.PositionIcon(r) : null;
-    public string RoleText => Role is not { } r ? "Role unknown · click to set" : ManualRole is null ? $"{r.DisplayName()} (guess) · click to set" : $"{r.DisplayName()} · click to change";
+    public string RoleText => Role is not { } r ? L.T("Role unknown · click to set") : ManualRole is null ? L.F("{0} (guess) · click to set", r.DisplayName()) : L.F("{0} · click to change", r.DisplayName());
     public string? YourRoleIconUrl => YourRole is { } r ? AssetUrls.PositionIcon(r) : null;
     public bool HasYourRole => YourRole is not null;
     public IReadOnlyList<DraftRoleChoice> RoleChoices { get; } = PositionInfo.All.Select(p => new DraftRoleChoice(p, AssetUrls.PositionIcon(p), p.DisplayName())).ToList();
 
-    public string Describe() => IsBan ? (IsAlly ? "your team's ban" : "an enemy ban") : IsYou ? "your pick" : (IsAlly ? "your team's pick " : "enemy pick ") + Label;
+    public string Describe() => IsBan ? (IsAlly ? L.T("your team's ban") : L.T("an enemy ban")) : IsYou ? L.T("your pick") : IsAlly ? L.F("your team's pick {0}", Label) : L.F("enemy pick {0}", Label);
 
     [RelayCommand]
     private void Select() => owner.Select(this);
@@ -498,7 +501,7 @@ public sealed class DraftOptionViewModel
         Option = option;
         IconUrl = AssetUrls.ChampionSquare(game.Version, champion.ImageFile);
         IsLockedIn = string.Equals(yourPick, champion.Id, StringComparison.OrdinalIgnoreCase);
-        DamageText = wanted is { } w && DamageMix.Of(champion) == w ? (w == DamageKind.Magic ? "Adds magic damage" : "Adds physical damage") : "";
+        DamageText = wanted is { } w && DamageMix.Of(champion) == w ? (w == DamageKind.Magic ? L.T("Adds magic damage") : L.T("Adds physical damage")) : "";
         Reasons = option.Reasons
             .Select(r => game.Champion(r.EnemyId) is { } enemy ? new ReasonViewModel(r, enemy, AssetUrls.ChampionSquare(game.Version, enemy.ImageFile)) : null)
             .OfType<ReasonViewModel>()
@@ -508,26 +511,26 @@ public sealed class DraftOptionViewModel
             .OfType<DraftThreatViewModel>().ToList();
 
         WinRateText = option.ExpectedWinRate is { } e ? MetaFormat.Percent(e) : "—";
-        WinRateLabel = option.ExpectedWinRate is null ? "no OP.GG numbers"
+        WinRateLabel = option.ExpectedWinRate is null ? L.T("no OP.GG numbers")
             : blind ? "expected"
-            : option.HeadToHead ? $"vs {lane?.Name}"
+            : option.HeadToHead ? L.F("vs {0}", lane?.Name)
             : "overall";
         WinRateTip = option.ExpectedWinRate is null
-            ? "OP.GG has no numbers for this champion in this role; only your notes rank it."
+            ? L.T("OP.GG has no numbers for this champion in this role; only your notes rank it.")
             : blind
-                ? $"Average win rate against the champions who could still be your lane opponent, weighted by how often each is picked (OP.GG Emerald+; {MetaFormat.Percent(option.Coverage)} of them have head-to-head numbers, the rest count at its overall win rate)."
+                ? L.F("Average win rate against the champions who could still be your lane opponent, weighted by how often each is picked (OP.GG Emerald+; {0} of them have head-to-head numbers, the rest count at its overall win rate).", MetaFormat.Percent(option.Coverage))
                 : option.HeadToHead
-                    ? $"OP.GG Emerald+ win rate against {lane?.Name} in this lane."
-                    : $"OP.GG has no numbers for this pair; this is its overall win rate in the role.";
+                    ? L.F("OP.GG Emerald+ win rate against {0} in this lane.", lane?.Name)
+                    : L.T("OP.GG has no numbers for this pair; this is its overall win rate in the role.");
         RiskText = !blind || option.ExpectedWinRate is null ? ""
-            : option.Risk <= 0 ? "No common counters left"
-            : $"Countered by {MetaFormat.Percent(option.Risk)} of likely opponents";
+            : option.Risk <= 0 ? L.T("No common counters left")
+            : L.F("Countered by {0} of likely opponents", MetaFormat.Percent(option.Risk));
         if (best is { } b)
         {
             var gain = option.ExpectedWinRate is { } mine && b.Option.ExpectedWinRate is { } theirs ? mine - theirs : (double?)null;
-            DeltaText = option.Verdict > b.Option.Verdict ? $"Good here, unlike {b.Name}"
-                : gain is > 0 ? $"+{(gain.Value * 100).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)} over {b.Name}"
-                : $"Ranks above {b.Name}";
+            DeltaText = option.Verdict > b.Option.Verdict ? L.F("Good here, unlike {0}", b.Name)
+                : gain is > 0 ? L.F("+{0} over {1}", (gain.Value * 100).ToString("0.0", L.Culture), b.Name)
+                : L.F("Ranks above {0}", b.Name);
         }
     }
 
@@ -537,7 +540,7 @@ public sealed class DraftOptionViewModel
     public string IconUrl { get; }
     public bool IsLockedIn { get; }
     public bool InPool => Option.InPool;
-    public string PriorityLabel => Option.Entry?.Priority.ToString().ToUpperInvariant() ?? "NOT IN YOUR POOL";
+    public string PriorityLabel => Option.Entry?.Priority.Label().ToUpperInvariant() ?? L.T("NOT IN YOUR POOL");
     public IBrush PriorityBrush => Option.Entry is { } e ? Palette.Hex(Palette.PriorityHex(e.Priority)) : Palette.Hex(Palette.Muted);
     public int Proficiency => Option.Entry?.Proficiency ?? 0;
     public string WinRateText { get; }
@@ -563,7 +566,7 @@ public sealed class DraftThreatViewModel(DraftThreat threat, ChampionInfo champi
 {
     public string IconUrl { get; } = iconUrl;
     public string Text => champion.Name + (threat.WinRate is { } w ? " " + MetaFormat.Percent(w) : "");
-    public string Tooltip => $"{champion.Name}: {MetaFormat.Percent(threat.Share)} of the likely lane opponents' picks" +
-                             (threat.FromNote ? " · your note says you're weak against it" : "") +
-                             (threat.WinRate is { } w ? $" · OP.GG: {MetaFormat.Percent(w)} for you" : "");
+    public string Tooltip => L.F("{0}: {1} of the likely lane opponents' picks", champion.Name, MetaFormat.Percent(threat.Share)) +
+                             (threat.FromNote ? L.T(" · your note says you're weak against it") : "") +
+                             (threat.WinRate is { } w ? L.F(" · OP.GG: {0} for you", MetaFormat.Percent(w)) : "");
 }

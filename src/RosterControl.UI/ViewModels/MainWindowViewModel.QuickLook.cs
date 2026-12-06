@@ -81,8 +81,8 @@ public sealed partial class MainWindowViewModel
     private string _hotkeyStatus = "";
 
     public bool HasHotkeyStatus => HotkeyStatus.Length > 0;
-    public string HotkeyButtonText => IsRecordingHotkey ? "Press a shortcut… (Esc cancels)" : QuickLookHotkey;
-    public string QuickLookShortcutHint => QuickLookHotkeyEnabled ? $"{QuickLookHotkey} shows or hides this window from anywhere" : "";
+    public string HotkeyButtonText => IsRecordingHotkey ? L.T("Press a shortcut… (Esc cancels)") : QuickLookHotkey;
+    public string QuickLookShortcutHint => QuickLookHotkeyEnabled ? L.F("{0} shows or hides this window from anywhere", QuickLookHotkey) : "";
 
     partial void OnQuickLookHotkeyEnabledChanged(bool value)
     {
@@ -116,7 +116,7 @@ public sealed partial class MainWindowViewModel
             return;
         }
         var ok = _registerHotkey(QuickLookHotkey);
-        HotkeyStatus = ok ? "" : $"{QuickLookHotkey} is already used by another app. Choose a different shortcut.";
+        HotkeyStatus = ok ? "" : L.F("{0} is already used by another app. Choose a different shortcut.", QuickLookHotkey);
         if (!ok) _logger.LogWarning("Could not register the quick look shortcut {Shortcut}", QuickLookHotkey);
     }
 
@@ -148,7 +148,7 @@ public sealed partial class MainWindowViewModel
         var gesture = new KeyGesture(key, modifiers);
         if (!HotkeyText.IsValid(gesture))
         {
-            HotkeyStatus = "Use Ctrl, Alt or Win together with a letter, number, F-key or Space.";
+            HotkeyStatus = L.T("Use Ctrl, Alt or Win together with a letter, number, F-key or Space.");
             return;
         }
         HotkeyStatus = "";

@@ -26,12 +26,12 @@ public static class AppTheme
 
     public static readonly IReadOnlyList<AccentPreset> Presets =
     [
-        new("Hextech gold", DefaultAccent),
-        new("Arcane blue", "#5B9BF0"),
-        new("Hextech teal", "#22B8AA"),
-        new("Crimson", "#E05263"),
-        new("Void purple", "#A07CF0"),
-        new("Jade", "#56B866"),
+        new(L.N("Hextech gold"), DefaultAccent),
+        new(L.N("Arcane blue"), "#5B9BF0"),
+        new(L.N("Hextech teal"), "#22B8AA"),
+        new(L.N("Crimson"), "#E05263"),
+        new(L.N("Void purple"), "#A07CF0"),
+        new(L.N("Jade"), "#56B866"),
     ];
 
     public static ThemeMode Mode { get; private set; } = ThemeMode.Dark;

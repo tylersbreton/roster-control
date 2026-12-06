@@ -55,19 +55,19 @@ public sealed partial class MainWindowViewModel
         var text = await ReadTextAsync();
         if (!Core.Rules.BuildShareCode.TryDecode(text, out var build, out var error))
         {
-            ShowToast(string.IsNullOrWhiteSpace(text) ? "Copy a build code (it starts with RC1:) first, then paste it here." : error!, ToastKind.Warning);
+            ShowToast(string.IsNullOrWhiteSpace(text) ? L.T("Copy a build code (it starts with RC1:) first, then paste it here.") : error!, ToastKind.Warning);
             return null;
         }
         if (_game?.Champion(build.ChampionId) is not { } champion)
         {
-            ShowToast($"That build is for a champion that isn't in patch {_game?.Version} yet.", ToastKind.Warning);
+            ShowToast(L.F("That build is for a champion that isn't in patch {0} yet.", _game?.Version), ToastKind.Warning);
             return null;
         }
         build.ChampionId = champion.Id;
         if (targetChampionId is not null && !string.Equals(targetChampionId, champion.Id, StringComparison.OrdinalIgnoreCase))
         {
             var here = _game.Champion(targetChampionId)?.Name ?? targetChampionId;
-            if (!await ConfirmAsync($"Add to {champion.Name}?", $"This code is a {champion.Name} build, not a {here} build. It will be added to {champion.Name}'s builds.", $"Add to {champion.Name}", danger: false))
+            if (!await ConfirmAsync(L.F("Add to {0}?", champion.Name), L.F("This code is a {0} build, not a {1} build. It will be added to {2}'s builds.", champion.Name, here, champion.Name), L.F("Add to {0}", champion.Name), danger: false))
                 return null;
         }
         build.GameVersion ??= _game.Version;
@@ -117,7 +117,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex)
         {
             _logger.LogError(ex, "Toast action failed");
-            ShowToast("That couldn't be undone: " + ex.Message, ToastKind.Error);
+            ShowToast(L.T("That couldn't be undone: ") + ex.Message, ToastKind.Error);
         }
     }
 

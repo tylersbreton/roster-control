@@ -63,11 +63,11 @@
         <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,18,0" CornerRadius="8" Background="{DynamicResource Brush.Glass}"
                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="4,3" IsVisible="{Binding HasSequence}">
           <StackPanel Orientation="Horizontal" Spacing="4">
-            <Button Classes="ghost icon" Width="26" Height="26" Command="{Binding PreviousCommand}" ToolTip.Tip="{Binding PreviousName, StringFormat='Previous: {0} (Ctrl+←)'}">
+            <Button Classes="ghost icon" Width="26" Height="26" Command="{Binding PreviousCommand}" ToolTip.Tip="{Binding PreviousName, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='Previous: {0} (Ctrl+←)'}">
               <c:LucideIcon Kind="chevron-left" Width="15" Height="15" />
             </Button>
             <TextBlock Text="{Binding SequenceText}" Classes="secondary num" FontSize="12" VerticalAlignment="Center" Margin="4,0" />
-            <Button Classes="ghost icon" Width="26" Height="26" Command="{Binding NextCommand}" ToolTip.Tip="{Binding NextName, StringFormat='Next: {0} (Ctrl+→)'}">
+            <Button Classes="ghost icon" Width="26" Height="26" Command="{Binding NextCommand}" ToolTip.Tip="{Binding NextName, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='Next: {0} (Ctrl+→)'}">
               <c:LucideIcon Kind="chevron-right" Width="15" Height="15" />
             </Button>
           </StackPanel>
@@ -103,7 +103,7 @@
 
           <!-- Roster placements (proficiency & priority per group) -->
           <StackPanel Name="HeroPlacements" VerticalAlignment="Bottom" Spacing="6" HorizontalAlignment="Right">
-            <TextBlock Text="IN YOUR ROSTER" Classes="overline" HorizontalAlignment="Right" IsVisible="{Binding HasPlacements}" />
+            <TextBlock c:Tr.Text="IN YOUR ROSTER" Classes="overline" HorizontalAlignment="Right" IsVisible="{Binding HasPlacements}" />
             <ItemsControl ItemsSource="{Binding Placements}">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
@@ -114,7 +114,7 @@
                       <c:AssetImage Source="{Binding RoleIconUrl}" Width="16" Height="16" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasRoleIcon}" VerticalAlignment="Center" />
                       <TextBlock Text="{Binding GroupName}" FontWeight="SemiBold" MinWidth="64" VerticalAlignment="Center" />
                       <c:StarRating Value="{Binding Proficiency}" StarSize="13" VerticalAlignment="Center" />
-                      <Button Classes="plain" VerticalAlignment="Center" ToolTip.Tip="Priority">
+                      <Button Classes="plain" VerticalAlignment="Center" c:Tr.Tip="Priority">
                         <Border CornerRadius="4" Background="{Binding PrioritySoftBrush}" Padding="7,3" MinWidth="78">
                           <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
                             <TextBlock Text="{Binding PriorityLabel}" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="{Binding PriorityBrush}" />
@@ -123,14 +123,14 @@
                         </Border>
                         <Button.Flyout>
                           <MenuFlyout>
-                            <MenuItem Header="Main — first pick" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Main}" />
-                            <MenuItem Header="Secondary — reliable alternative" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Secondary}" />
-                            <MenuItem Header="Pocket — situational / counter" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Pocket}" />
-                            <MenuItem Header="Learning — still practising" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Learning}" />
+                            <MenuItem c:Tr.Header="Main — first pick" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Main}" />
+                            <MenuItem c:Tr.Header="Secondary — reliable alternative" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Secondary}" />
+                            <MenuItem c:Tr.Header="Pocket — situational / counter" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Pocket}" />
+                            <MenuItem c:Tr.Header="Learning — still practising" Command="{Binding SetPriorityCommand}" CommandParameter="{x:Static m:ChampionPriority.Learning}" />
                           </MenuFlyout>
                         </Button.Flyout>
                       </Button>
-                      <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove from this group">
+                      <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding RemoveCommand}" c:Tr.Tip="Remove from this group">
                         <c:LucideIcon Kind="x" Width="13" Height="13" />
                       </Button>
                     </StackPanel>
@@ -141,7 +141,7 @@
             <Button Classes="small" HorizontalAlignment="Right" IsVisible="{Binding CanAddToGroup}" Background="{DynamicResource Brush.Glass}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:LucideIcon Kind="plus" Width="13" Height="13" />
-                <TextBlock Text="Add to group" FontSize="12" />
+                <TextBlock c:Tr.Text="Add to group" FontSize="12" />
               </StackPanel>
               <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedRight">
@@ -180,41 +180,41 @@
       <RadioButton Classes="tab" GroupName="championTabs" IsChecked="{Binding IsMatchupsTab}">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <c:LucideIcon Kind="swords" Width="14" Height="14" Foreground="{Binding $parent[RadioButton].Foreground}" />
-          <TextBlock Text="MATCHUPS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+          <TextBlock c:Tr.Text="MATCHUPS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
         </StackPanel>
       </RadioButton>
       <RadioButton Classes="tab" GroupName="championTabs" IsChecked="{Binding IsNotesTab}">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <c:LucideIcon Kind="notebook-pen" Width="14" Height="14" Foreground="{Binding $parent[RadioButton].Foreground}" />
-          <TextBlock Text="NOTES &amp; TAGS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+          <TextBlock c:Tr.Text="NOTES &amp; TAGS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
         </StackPanel>
       </RadioButton>
       <RadioButton Classes="tab" GroupName="championTabs" IsChecked="{Binding IsAbilitiesTab}">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <c:LucideIcon Kind="zap" Width="14" Height="14" Foreground="{Binding $parent[RadioButton].Foreground}" />
-          <TextBlock Text="ABILITIES" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+          <TextBlock c:Tr.Text="ABILITIES" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
         </StackPanel>
       </RadioButton>
       <RadioButton Classes="tab" GroupName="championTabs" IsChecked="{Binding IsMetaTab}" Name="MetaTab"
-                   ToolTip.Tip="OP.GG ranked win rate over the last 30 days and lane matchups">
+                   c:Tr.Tip="OP.GG ranked win rate over the last 30 days and lane matchups">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <c:LucideIcon Kind="chart-line" Width="14" Height="14" Foreground="{Binding $parent[RadioButton].Foreground}" />
-          <TextBlock Text="META" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+          <TextBlock c:Tr.Text="META" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
         </StackPanel>
       </RadioButton>
     </StackPanel>
     </ScrollViewer>
     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-      <Button Classes="small" Command="{Binding QuickLookCommand}" IsVisible="{x:Static s:DeviceInfo.IsMouse}" ToolTip.Tip="Show this build in a small always-on-top window (e.g. next to champ select)">
+      <Button Classes="small" Command="{Binding QuickLookCommand}" IsVisible="{x:Static s:DeviceInfo.IsMouse}" c:Tr.Tip="Show this build in a small always-on-top window (e.g. next to champ select)">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:LucideIcon Kind="eye" Width="13" Height="13" />
-          <TextBlock Text="Quick look" FontSize="12" />
+          <TextBlock c:Tr.Text="Quick look" FontSize="12" />
         </StackPanel>
       </Button>
-      <Button Classes="small" Command="{Binding CompareCommand}" ToolTip.Tip="Compare this champion with another, side by side" AutomationProperties.Name="Compare">
+      <Button Classes="small" Command="{Binding CompareCommand}" c:Tr.Tip="Compare this champion with another, side by side" c:Tr.Name="Compare">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:LucideIcon Kind="columns-2" Width="13" Height="13" />
-          <TextBlock Name="CompareText" Text="Compare" FontSize="12" />
+          <TextBlock Name="CompareText" c:Tr.Text="Compare" FontSize="12" />
         </StackPanel>
       </Button>
     </StackPanel>
@@ -225,15 +225,15 @@
       <Border Classes="card" Padding="0">
         <Grid RowDefinitions="Auto,*">
           <Grid ColumnDefinitions="*,Auto" Margin="14,12,10,8">
-            <TextBlock Text="SAVED BUILDS" Classes="overline" VerticalAlignment="Center" />
+            <TextBlock c:Tr.Text="SAVED BUILDS" Classes="overline" VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
-              <Button Classes="ghost icon" Width="28" Height="28" Command="{Binding PasteShareCodeCommand}" ToolTip.Tip="Paste build code: add a build someone shared with you (copy their RC1: code first)">
+              <Button Classes="ghost icon" Width="28" Height="28" Command="{Binding PasteShareCodeCommand}" c:Tr.Tip="Paste build code: add a build someone shared with you (copy their RC1: code first)">
                 <c:LucideIcon Kind="clipboard-paste" Width="14" Height="14" />
               </Button>
-              <Button Classes="ghost small" Command="{Binding AddBuildCommand}" ToolTip.Tip="New build (Ctrl+N)">
+              <Button Classes="ghost small" Command="{Binding AddBuildCommand}" c:Tr.Tip="New build (Ctrl+N)">
                 <StackPanel Orientation="Horizontal" Spacing="5">
                   <c:LucideIcon Kind="plus" Width="14" Height="14" Foreground="{DynamicResource Brush.Gold}" />
-                  <TextBlock Text="New" FontSize="12" Foreground="{DynamicResource Brush.Gold}" FontWeight="SemiBold" />
+                  <TextBlock c:Tr.Text="New" FontSize="12" Foreground="{DynamicResource Brush.Gold}" FontWeight="SemiBold" />
                 </StackPanel>
               </Button>
             </StackPanel>
@@ -249,14 +249,14 @@
                     <Border.ContextMenu>
                       <ContextMenu>
                         <MenuItem Header="{Binding DefaultMenuText}" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).ToggleDefaultCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="star" /></MenuItem.Icon></MenuItem>
-                        <MenuItem Header="Copy share code" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).CopyShareCodeCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="share-2" /></MenuItem.Icon></MenuItem>
-                        <MenuItem Header="Copy as League item set" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).CopyItemSetCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="shopping-bag" /></MenuItem.Icon></MenuItem>
+                        <MenuItem c:Tr.Header="Copy share code" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).CopyShareCodeCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="share-2" /></MenuItem.Icon></MenuItem>
+                        <MenuItem c:Tr.Header="Copy as League item set" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).CopyItemSetCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="shopping-bag" /></MenuItem.Icon></MenuItem>
                         <Separator />
-                        <MenuItem Header="Duplicate" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).DuplicateBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="copy" /></MenuItem.Icon></MenuItem>
-                        <MenuItem Header="Move up" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).MoveBuildUpCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-up" /></MenuItem.Icon></MenuItem>
-                        <MenuItem Header="Move down" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).MoveBuildDownCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-down" /></MenuItem.Icon></MenuItem>
+                        <MenuItem c:Tr.Header="Duplicate" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).DuplicateBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="copy" /></MenuItem.Icon></MenuItem>
+                        <MenuItem c:Tr.Header="Move up" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).MoveBuildUpCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-up" /></MenuItem.Icon></MenuItem>
+                        <MenuItem c:Tr.Header="Move down" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).MoveBuildDownCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-down" /></MenuItem.Icon></MenuItem>
                         <Separator />
-                        <MenuItem Header="Delete build…" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).DeleteBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="trash-2" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
+                        <MenuItem c:Tr.Header="Delete build…" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).DeleteBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="trash-2" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
                       </ContextMenu>
                     </Border.ContextMenu>
                     <StackPanel Spacing="7">
@@ -294,7 +294,7 @@
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
                       </StackPanel>
-                      <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsFromOlderPatch}" ToolTip.Tip="Items and runes may have changed since. Open the Items tab to see what changed; saving any edit marks the build as up to date.">
+                      <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsFromOlderPatch}" c:Tr.Tip="Items and runes may have changed since. Open the Items tab to see what changed; saving any edit marks the build as up to date.">
                         <Ellipse Width="6" Height="6" Fill="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding SavedOnPatchText}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" />
                       </StackPanel>
@@ -313,12 +313,12 @@
       <Border Grid.Column="2" Classes="card" IsVisible="{Binding !HasBuilds}">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="380">
           <c:LucideIcon Kind="book-marked" Width="38" Height="38" Foreground="{DynamicResource Brush.GoldDark}" HorizontalAlignment="Center" />
-          <TextBlock Text="NO BUILDS YET" Classes="heading" HorizontalAlignment="Center" />
-          <TextBlock Text="Save rune pages, item sets, summoner spells and a skill order — make one per role or matchup (e.g. Standard, vs AP, Aggressive)." Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" />
+          <TextBlock c:Tr.Text="NO BUILDS YET" Classes="heading" HorizontalAlignment="Center" />
+          <TextBlock c:Tr.Text="Save rune pages, item sets, summoner spells and a skill order — make one per role or matchup (e.g. Standard, vs AP, Aggressive)." Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" />
           <Button Classes="primary" HorizontalAlignment="Center" Command="{Binding AddBuildCommand}" Margin="0,6,0,0">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <c:LucideIcon Kind="plus" Width="15" Height="15" Foreground="{DynamicResource Brush.GoldLight}" />
-              <TextBlock Text="Create first build" Foreground="{DynamicResource Brush.GoldLight}" FontWeight="SemiBold" />
+              <TextBlock c:Tr.Text="Create first build" Foreground="{DynamicResource Brush.GoldLight}" FontWeight="SemiBold" />
             </StackPanel>
           </Button>
         </StackPanel>
@@ -334,18 +334,18 @@
     <!-- ── Abilities ────────────────────────────────────────────────────────────────────── -->
     <ScrollViewer Grid.Row="2" IsVisible="{Binding IsAbilitiesTab}">
       <StackPanel DataContext="{Binding Abilities}" x:DataType="vm:AbilitiesViewModel" Spacing="10" MaxWidth="1100" HorizontalAlignment="Left" Margin="0,0,8,8">
-        <TextBlock Text="Loading abilities…" Classes="secondary" IsVisible="{Binding IsLoading}" Margin="4,4" />
+        <TextBlock c:Tr.Text="Loading abilities…" Classes="secondary" IsVisible="{Binding IsLoading}" Margin="4,4" />
         <!-- Calculator: stats and numbers at a level with the items you tick -->
         <Panel IsVisible="{Binding HasCalculator}">
           <Border Classes="card" Padding="16,14" DataContext="{Binding Calculator}" x:DataType="vm:AbilityCalculatorViewModel" Name="AbilityCalculator">
             <Grid ColumnDefinitions="*,24,360" RowDefinitions="Auto,Auto" c:Responsive.StackBelow="680">
               <StackPanel Spacing="12">
                 <StackPanel Spacing="2">
-                  <TextBlock Text="CALCULATOR" Classes="overline" />
-                  <TextBlock Text="Your stats and every ability's numbers at a level, with the items you tick. Ranks follow the build's skill order." Classes="caption" TextWrapping="Wrap" />
+                  <TextBlock c:Tr.Text="CALCULATOR" Classes="overline" />
+                  <TextBlock c:Tr.Text="Your stats and every ability's numbers at a level, with the items you tick. Ranks follow the build's skill order." Classes="caption" TextWrapping="Wrap" />
                 </StackPanel>
                 <Grid ColumnDefinitions="Auto,*">
-                  <TextBlock Text="Build" Classes="secondary" VerticalAlignment="Center" Width="52" />
+                  <TextBlock c:Tr.Text="Build" Classes="secondary" VerticalAlignment="Center" Width="52" />
                   <ComboBox Grid.Column="1" ItemsSource="{Binding BuildChoices}" SelectedItem="{Binding SelectedChoice}" MinWidth="240" HorizontalAlignment="Left" Name="CalculatorBuild">
                     <ComboBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:CalculatorBuildChoice">
@@ -356,22 +356,22 @@
                 </Grid>
                 <Grid ColumnDefinitions="Auto,Auto,*,Auto">
                   <TextBlock Text="{Binding LevelText}" Classes="title num" VerticalAlignment="Center" Width="72" />
-                  <Button Grid.Column="1" Classes="ghost icon" Command="{Binding LevelDownCommand}" ToolTip.Tip="One level down" VerticalAlignment="Center">
+                  <Button Grid.Column="1" Classes="ghost icon" Command="{Binding LevelDownCommand}" c:Tr.Tip="One level down" VerticalAlignment="Center">
                     <c:LucideIcon Kind="minus" Width="14" Height="14" />
                   </Button>
                   <Slider Grid.Column="2" Minimum="1" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="3"
                           Value="{Binding Level}" Margin="8,0" VerticalAlignment="Center" Name="CalculatorLevel" />
-                  <Button Grid.Column="3" Classes="ghost icon" Command="{Binding LevelUpCommand}" ToolTip.Tip="One level up" VerticalAlignment="Center">
+                  <Button Grid.Column="3" Classes="ghost icon" Command="{Binding LevelUpCommand}" c:Tr.Tip="One level up" VerticalAlignment="Center">
                     <c:LucideIcon Kind="plus" Width="14" Height="14" />
                   </Button>
                 </Grid>
                 <TextBlock Text="{Binding RanksText}" Classes="caption" TextWrapping="Wrap" />
                 <StackPanel Spacing="6" IsVisible="{Binding HasBuild}">
                   <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                    <TextBlock Text="ITEMS" Classes="overline" VerticalAlignment="Center" />
+                    <TextBlock c:Tr.Text="ITEMS" Classes="overline" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{Binding ItemsText}" Classes="caption num" VerticalAlignment="Center" Margin="10,0,0,0" />
-                    <Button Grid.Column="2" Classes="ghost small" Content="All" Command="{Binding AllItemsCommand}" IsVisible="{Binding HasItems}" />
-                    <Button Grid.Column="3" Classes="ghost small" Content="None" Command="{Binding NoItemsCommand}" IsVisible="{Binding HasItems}" />
+                    <Button Grid.Column="2" Classes="ghost small" c:Tr.Content="All" Command="{Binding AllItemsCommand}" IsVisible="{Binding HasItems}" />
+                    <Button Grid.Column="3" Classes="ghost small" c:Tr.Content="None" Command="{Binding NoItemsCommand}" IsVisible="{Binding HasItems}" />
                   </Grid>
                   <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding HasItems}">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -385,7 +385,7 @@
                             </Panel>
                           </ToggleButton>
                           <ToggleButton Classes="chip" IsChecked="{Binding IsSwapSource, Mode=OneWay}" IsEnabled="{Binding IsOn}" Height="20" Padding="0" HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Center" ToolTip.Tip="{Binding Name, StringFormat='Compare {0} with other items'}"
+                                        HorizontalContentAlignment="Center" ToolTip.Tip="{Binding Name, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='Compare {0} with other items'}"
                                         Command="{Binding $parent[ItemsControl].((vm:AbilityCalculatorViewModel)DataContext).SwapCommand}" CommandParameter="{Binding}">
                             <c:LucideIcon Kind="arrow-left-right" Width="11" Height="11" Foreground="{Binding $parent[ToggleButton].Foreground}" />
                           </ToggleButton>
@@ -393,7 +393,7 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBlock Text="This build has no items yet." Classes="caption" IsVisible="{Binding !HasItems}" />
+                  <TextBlock c:Tr.Text="This build has no items yet." Classes="caption" IsVisible="{Binding !HasItems}" />
                   <CheckBox IsChecked="{Binding IncludeShards}" IsVisible="{Binding HasShards}">
                     <TextBlock Text="{Binding ShardsText}" TextWrapping="Wrap" FontSize="12" />
                   </CheckBox>
@@ -401,7 +401,7 @@
                 </StackPanel>
               </StackPanel>
               <StackPanel Grid.Column="2" Spacing="6">
-                <TextBlock Text="{Binding LevelText, StringFormat='STATS · {0}'}" Classes="overline" />
+                <TextBlock Text="{Binding LevelText, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='STATS · {0}'}" Classes="overline" />
                 <ItemsControl ItemsSource="{Binding Stats}" Name="CalculatorStats">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
@@ -426,12 +426,12 @@
               <StackPanel Spacing="10">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Text="{Binding ChoicesTitle}" Classes="overline" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  <Button Grid.Column="1" Classes="ghost small" Command="{Binding EndSwapCommand}" IsVisible="{Binding IsSwapping}" Content="Back to best next item" />
+                  <Button Grid.Column="1" Classes="ghost small" Command="{Binding EndSwapCommand}" IsVisible="{Binding IsSwapping}" c:Tr.Content="Back to best next item" />
                 </Grid>
                 <Grid ColumnDefinitions="Auto,*">
-                  <TextBlock Text="Rank by" Classes="secondary" VerticalAlignment="Center" Width="62" />
+                  <TextBlock c:Tr.Text="Rank by" Classes="secondary" VerticalAlignment="Center" Width="62" />
                   <ComboBox Grid.Column="1" ItemsSource="{Binding Metrics}" SelectedItem="{Binding FocusMetric}" MinWidth="260" MaxDropDownHeight="420" HorizontalAlignment="Left" Name="CalculatorFocus"
-                            ToolTip.Tip="The number items are ranked by">
+                            c:Tr.Tip="The number items are ranked by">
                     <ComboBox.ItemTemplate>
                       <DataTemplate x:DataType="core:CalcMetric">
                         <TextBlock Text="{Binding Label}" />
@@ -440,14 +440,14 @@
                   </ComboBox>
                 </Grid>
                 <TextBlock Text="{Binding ChoicesHint}" Classes="caption" TextWrapping="Wrap" />
-                <TextBlock Text="Use the ⇄ button under an item above to compare it with other items." Classes="caption" IsVisible="{Binding !IsSwapping}" TextWrapping="Wrap" />
+                <TextBlock c:Tr.Text="Use the ⇄ button under an item above to compare it with other items." Classes="caption" IsVisible="{Binding !IsSwapping}" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Choices}" IsVisible="{Binding HasChoices}" Name="CalculatorChoiceList">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ItemChoiceViewModel">
                       <Button Classes="listrow" Classes.selected="{Binding IsSelected}"
                               Command="{Binding $parent[ItemsControl].((vm:AbilityCalculatorViewModel)DataContext).PreviewItemCommand}" CommandParameter="{Binding}"
-                              ToolTip.Tip="Show everything this item changes">
+                              c:Tr.Tip="Show everything this item changes">
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
                           <Border Classes="itemframe">
                             <c:AssetImage Source="{Binding IconUrl}" Width="28" Height="28" CornerRadius="2" />
@@ -470,12 +470,12 @@
                 <Panel>
                   <StackPanel IsVisible="{Binding !HasPreview}" Spacing="6" Margin="0,6">
                     <c:LucideIcon Kind="arrow-left-right" Width="22" Height="22" Foreground="{DynamicResource Brush.TextMuted}" HorizontalAlignment="Center" />
-                    <TextBlock Text="Pick an item on the left to see every stat and ability number it changes at this level." Classes="caption" TextWrapping="Wrap" TextAlignment="Center" />
+                    <TextBlock c:Tr.Text="Pick an item on the left to see every stat and ability number it changes at this level." Classes="caption" TextWrapping="Wrap" TextAlignment="Center" />
                   </StackPanel>
                   <StackPanel IsVisible="{Binding HasPreview}" Spacing="6">
                     <Grid ColumnDefinitions="*,Auto">
                       <TextBlock Text="{Binding PreviewTitle}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap" />
-                      <Button Grid.Column="1" Classes="ghost icon" Command="{Binding ClosePreviewCommand}" ToolTip.Tip="Close" VerticalAlignment="Top">
+                      <Button Grid.Column="1" Classes="ghost icon" Command="{Binding ClosePreviewCommand}" c:Tr.Tip="Close" VerticalAlignment="Top">
                         <c:LucideIcon Kind="x" Width="13" Height="13" />
                       </Button>
                     </Grid>
@@ -492,8 +492,8 @@
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="Nothing the calculator counts changes (the item's value is in its passive or active)." Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasPreviewRows}" />
-                    <TextBlock Text="Listed stats only: passives and actives aren't counted." Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasPreviewRows}" />
+                    <TextBlock c:Tr.Text="Nothing the calculator counts changes (the item's value is in its passive or active)." Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasPreviewRows}" />
+                    <TextBlock c:Tr.Text="Listed stats only: passives and actives aren't counted." Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasPreviewRows}" />
                   </StackPanel>
                 </Panel>
               </Border>
@@ -506,11 +506,11 @@
             <StackPanel Spacing="10">
               <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Spacing="2" VerticalAlignment="Center">
-                  <TextBlock Text="POWER CURVE" Classes="overline" />
+                  <TextBlock c:Tr.Text="POWER CURVE" Classes="overline" />
                   <TextBlock Text="{Binding CurveSummary}" Classes="caption num" />
                 </StackPanel>
                 <ComboBox Grid.Column="2" ItemsSource="{Binding Metrics}" SelectedItem="{Binding CurveMetric}" MinWidth="260" MaxDropDownHeight="420" Name="CurveMetricPicker"
-                          ToolTip.Tip="The number the curve shows">
+                          c:Tr.Tip="The number the curve shows">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="core:CalcMetric">
                       <TextBlock Text="{Binding Label}" />
@@ -521,9 +521,9 @@
               <c:LevelChart Series="{Binding CurveSeries}" Markers="{Binding CurveMarkers}" HighlightLevel="{Binding Level}" Height="220" Name="CurveChart" />
               <StackPanel Spacing="6" IsVisible="{Binding HasTimeline}">
                 <Grid ColumnDefinitions="Auto,*,Auto">
-                  <TextBlock Text="FINISHED AT LEVEL" Classes="overline" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="Set when you usually finish each item; starter items count from level 1." Classes="caption" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" />
-                  <Button Grid.Column="2" Classes="ghost small" Content="Reset to the default spread" Command="{Binding ResetTimelineCommand}" IsVisible="{Binding TimelineIsCustom}" />
+                  <TextBlock c:Tr.Text="FINISHED AT LEVEL" Classes="overline" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" c:Tr.Text="Set when you usually finish each item; starter items count from level 1." Classes="caption" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" />
+                  <Button Grid.Column="2" Classes="ghost small" c:Tr.Content="Reset to the default spread" Command="{Binding ResetTimelineCommand}" IsVisible="{Binding TimelineIsCustom}" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Timeline}" Name="CurveTimeline">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -534,11 +534,11 @@
                           <c:AssetImage Source="{Binding IconUrl}" Width="34" Height="34" CornerRadius="2" />
                         </Border>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                          <Button Classes="ghost icon" Padding="2" Command="{Binding EarlierCommand}" ToolTip.Tip="One level earlier">
+                          <Button Classes="ghost icon" Padding="2" Command="{Binding EarlierCommand}" c:Tr.Tip="One level earlier">
                             <c:LucideIcon Kind="chevron-left" Width="11" Height="11" />
                           </Button>
                           <TextBlock Text="{Binding Level}" Classes="num" FontWeight="SemiBold" FontSize="12" MinWidth="18" TextAlignment="Center" VerticalAlignment="Center" />
-                          <Button Classes="ghost icon" Padding="2" Command="{Binding LaterCommand}" ToolTip.Tip="One level later">
+                          <Button Classes="ghost icon" Padding="2" Command="{Binding LaterCommand}" c:Tr.Tip="One level later">
                             <c:LucideIcon Kind="chevron-right" Width="11" Height="11" />
                           </Button>
                         </StackPanel>
@@ -547,7 +547,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </StackPanel>
-              <TextBlock Text="Tick items in the calculator to add them to the curve." Classes="caption" IsVisible="{Binding !HasTimeline}" />
+              <TextBlock c:Tr.Text="Tick items in the calculator to add them to the curve." Classes="caption" IsVisible="{Binding !HasTimeline}" />
             </StackPanel>
           </Border>
         </Panel>
@@ -568,7 +568,7 @@
         <Panel IsVisible="{Binding HasCalculator}">
           <Border Classes="card" Padding="16,14" DataContext="{Binding Calculator}" x:DataType="vm:AbilityCalculatorViewModel" IsVisible="{Binding HasRunes}" Name="CalculatorRunes">
             <StackPanel Spacing="10">
-              <TextBlock Text="{Binding LevelText, StringFormat='RUNES · {0}'}" Classes="overline" />
+              <TextBlock Text="{Binding LevelText, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='RUNES · {0}'}" Classes="overline" />
               <ItemsControl ItemsSource="{Binding Runes}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -616,17 +616,17 @@
       <Border Classes="card" Padding="16,14">
         <Grid RowDefinitions="Auto,*">
           <StackPanel Spacing="2" Margin="0,0,0,10">
-            <TextBlock Text="CHAMPION NOTES" Classes="overline" />
-            <TextBlock Text="Power spikes, combos, wave management, reminders — anything you want to remember. Saved automatically." Classes="caption" />
+            <TextBlock c:Tr.Text="CHAMPION NOTES" Classes="overline" />
+            <TextBlock c:Tr.Text="Power spikes, combos, wave management, reminders — anything you want to remember. Saved automatically." Classes="caption" />
           </StackPanel>
-          <c:NotesEditor Grid.Row="1" MinHeight="220" Text="{Binding Notes}" PlaceholderText="Write your notes for this champion… (- bullets, [ ] checkboxes, **bold**)" />
+          <c:NotesEditor Grid.Row="1" MinHeight="220" Text="{Binding Notes}" c:Tr.Placeholder="Write your notes for this champion… (- bullets, [ ] checkboxes, **bold**)" />
         </Grid>
       </Border>
       <Border Grid.Column="2" Classes="card" Padding="16,14" VerticalAlignment="Top">
         <StackPanel Spacing="12">
           <StackPanel Spacing="2">
-            <TextBlock Text="TAGS" Classes="overline" />
-            <TextBlock Text="Your own labels, e.g. “Blind pick”, “Teamfight”, “One-trick”. Filter by tag on the Champions page." Classes="caption" TextWrapping="Wrap" />
+            <TextBlock c:Tr.Text="TAGS" Classes="overline" />
+            <TextBlock c:Tr.Text="Your own labels, e.g. “Blind pick”, “Teamfight”, “One-trick”. Filter by tag on the Champions page." Classes="caption" TextWrapping="Wrap" />
           </StackPanel>
           <ItemsControl ItemsSource="{Binding UserTags}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -644,7 +644,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <Grid ColumnDefinitions="*,Auto">
-            <TextBox Text="{Binding NewTag}" PlaceholderText="Add a tag…" KeyDown="OnTagKeyDown" />
+            <TextBox Text="{Binding NewTag}" c:Tr.Placeholder="Add a tag…" KeyDown="OnTagKeyDown" />
             <Button Grid.Column="1" Margin="6,0,0,0" Command="{Binding AddTagCommand}" Classes="primary">
               <c:LucideIcon Kind="plus" Width="15" Height="15" Foreground="{DynamicResource Brush.GoldLight}" />
             </Button>

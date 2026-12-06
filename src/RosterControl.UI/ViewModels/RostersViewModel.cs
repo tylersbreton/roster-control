@@ -28,7 +28,7 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
         Pool.Remember(shell.Preferences, "rosters.pool");
     }
 
-    public string Title => "Rosters";
+    public string Title => L.T("Rosters");
     public IShell Shell => _shell;
     public GameDataSnapshot Game => _shell.Game;
     public ChampionBrowserViewModel Pool { get; }
@@ -68,7 +68,7 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
     [NotifyPropertyChangedFor(nameof(PoolTitle), nameof(TapOpensPoolMenu))]
     private RosterGroupViewModel? _poolTarget;
 
-    public string PoolTitle => PoolTarget is { } g ? $"Add to {g.Name}" : "Add champions";
+    public string PoolTitle => PoolTarget is { } g ? L.F("Add to {0}", g.Name) : L.T("Add champions");
 
     /// <summary>Touch: tapping a pool champion asks which group to add it to, unless the pool was opened for one.</summary>
     public bool TapOpensPoolMenu => PoolTarget is null;
@@ -187,7 +187,7 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
             t.IsSelected = target?.Contains(t.Id) == true; // in the group the pool was opened for
         }
         var champions = membership.Count;
-        Summary = $"{champions} champion{(champions == 1 ? "" : "s")} across {Groups.Count} group{(Groups.Count == 1 ? "" : "s")}";
+        Summary = L.F("{0} across {1}", L.P("{0} champion", "{0} champions", champions), L.P("{0} group", "{0} groups", Groups.Count));
         if (Rosters.FirstOrDefault(r => r.IsActive) is { } active && active.ChampionCount != champions)
             Rosters[Rosters.IndexOf(active)] = active with { ChampionCount = champions };
         IsEmpty = champions == 0;
@@ -207,7 +207,7 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
         switch (item)
         {
             case ChampionTileViewModel t:
-                _shell.OpenChampion(t.Id, null, Pool.Sequence("Champion pool"));
+                _shell.OpenChampion(t.Id, null, Pool.Sequence(L.T("Champion pool")));
                 break;
             case RosterEntryViewModel e:
                 e.OpenCommand.Execute(null);
@@ -220,8 +220,8 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
     {
         var used = Groups.Select(g => g.ColorHex).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var color = Palette.GroupColors.FirstOrDefault(c => !used.Contains(c)) ?? Palette.GroupColors[Groups.Count % Palette.GroupColors.Count];
-        var name = "New group";
-        for (var n = 2; Groups.Any(g => string.Equals(g.Name, name, StringComparison.OrdinalIgnoreCase)); n++) name = $"New group {n}";
+        var name = L.T("New group");
+        for (var n = 2; Groups.Any(g => string.Equals(g.Name, name, StringComparison.OrdinalIgnoreCase)); n++) name = L.F("New group {0}", n);
         var group = await _shell.Repository.AddGroupAsync(name, null, color);
         var vm = new RosterGroupViewModel(this, group);
         Groups.Add(vm);
@@ -241,11 +241,11 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
     internal async Task DeleteGroupAsync(RosterGroupViewModel group)
     {
         var count = group.Entries.Count;
-        var ok = await _shell.ConfirmAsync($"Delete \"{group.Name}\"?",
+        var ok = await _shell.ConfirmAsync(L.F("Delete \"{0}\"?", group.Name),
             count == 0
-                ? "The group is empty."
-                : $"The group's {count} champion placement{(count == 1 ? "" : "s")} will be removed. Builds, matchups and notes are kept.",
-            "Delete group");
+                ? L.T("The group is empty.")
+                : L.P("The group's {0} champion placement will be removed. Builds, matchups and notes are kept.", "The group's {0} champion placements will be removed. Builds, matchups and notes are kept.", count),
+            L.T("Delete group"));
         if (!ok) return;
         var index = Groups.IndexOf(group);
         var snapshot = (group.Name, group.Role, group.ColorHex,
@@ -253,7 +253,7 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
         await _shell.Repository.DeleteGroupAsync(group.Id);
         Groups.Remove(group);
         OnRosterChanged();
-        _shell.ShowToast($"Deleted \"{group.Name}\"", ToastKind.Info, "Undo", async () =>
+        _shell.ShowToast(L.F("Deleted \"{0}\"", group.Name), ToastKind.Info, L.T("Undo"), async () =>
         {
             var restored = await _shell.Repository.AddGroupAsync(snapshot.Name, snapshot.Role, snapshot.ColorHex);
             foreach (var (championId, proficiency, priority) in snapshot.Entries)
@@ -262,7 +262,7 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
             ids.Insert(Math.Clamp(index, 0, ids.Count), restored.Id);
             await _shell.Repository.ReorderGroupsAsync(ids);
             await ReloadAsync();
-            _shell.ShowToast($"Restored \"{snapshot.Name}\"", ToastKind.Success);
+            _shell.ShowToast(L.F("Restored \"{0}\"", snapshot.Name), ToastKind.Success);
         });
     }
 
@@ -272,8 +272,8 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
 
     public string? Describe(IDragPayload payload, bool copy) => payload switch
     {
-        ChampionDragData { Origin: RosterEntryViewModel { IsSelected: true } } when SelectionCount > 1 => $"Remove {SelectionCount} from the roster",
-        ChampionDragData { Origin: RosterEntryViewModel e } => $"Remove from {e.Group.Name}",
+        ChampionDragData { Origin: RosterEntryViewModel { IsSelected: true } } when SelectionCount > 1 => L.F("Remove {0} from the roster", SelectionCount),
+        ChampionDragData { Origin: RosterEntryViewModel e } => L.F("Remove from {0}", e.Group.Name),
         _ => null,
     };
 

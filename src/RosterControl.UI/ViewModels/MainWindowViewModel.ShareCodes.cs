@@ -7,6 +7,14 @@ namespace RosterControl.UI.ViewModels;
 /// <summary>Share codes: sending a roster or backup to another device with a code, and opening one (see <see cref="ShareCodeViewModel"/>).</summary>
 public sealed partial class MainWindowViewModel
 {
+    /// <summary>The feedback form, when open.</summary>
+    [ObservableProperty]
+    private FeedbackViewModel? _feedback;
+
+    /// <summary>Opens the feedback form (a bug, an idea or anything else; filed as a GitHub issue).</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    public void OpenFeedback() => Feedback = new FeedbackViewModel(this, _feedbackService, _paths);
+
     /// <summary>The share code dialog, when open.</summary>
     [ObservableProperty]
     private ShareCodeViewModel? _shareCode;
@@ -35,7 +43,7 @@ public sealed partial class MainWindowViewModel
         if (!string.Equals(uri.Scheme, Core.Rules.ShareCode.UrlScheme, StringComparison.OrdinalIgnoreCase)) return;
         if (Core.Rules.ShareCode.Normalize(uri.ToString()) is not { } code)
         {
-            ShowToast("That link isn't a Roster Control share code.", ToastKind.Warning);
+            ShowToast(L.T("That link isn't a Roster Control share code."), ToastKind.Warning);
             return;
         }
         if (_game is null || IsLoading)
@@ -82,10 +90,10 @@ public sealed partial class MainWindowViewModel
                     return;
                 }
                 await NavigateAsync(Section.Settings);
-                await settings.ImportBackupAsync(backup, "The backup from the share code");
+                await settings.ImportBackupAsync(backup, L.T("The backup from the share code"));
                 break;
             default:
-                ShowToast($"This share was made by a newer version of Roster Control{(appVersion is null ? "" : $" ({appVersion})")}. Update to open it.", ToastKind.Warning);
+                ShowToast(L.F("This share was made by a newer version of Roster Control{0}. Update to open it.", (appVersion is null ? "" : $" ({appVersion})")), ToastKind.Warning);
                 break;
         }
     }

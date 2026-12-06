@@ -43,7 +43,7 @@ public sealed partial class ShareCodeViewModel : ObservableObject, IDisposable
     /// <summary>What's being shared ("the roster \"Solo/Duo\"", "everything (a full backup)").</summary>
     public string What { get; }
 
-    public string Title => IsSending ? "Share with a code" : "Enter a share code";
+    public string Title => IsSending ? L.T("Share with a code") : L.T("Enter a share code");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanGet), nameof(ShowCode))]
@@ -80,8 +80,8 @@ public sealed partial class ShareCodeViewModel : ObservableObject, IDisposable
     /// <summary>For tests: the time used for the countdown.</summary>
     internal Func<DateTimeOffset> Now { get; set; } = () => DateTimeOffset.UtcNow;
 
-    public string Instructions => $"On the other device, open Roster Control and choose Enter a share code (in the roster menu on Rosters, " +
-                                  $"or Settings → Backup), or scan the QR code with an iPhone's camera. It works once, for 30 minutes.";
+    public string Instructions => L.T("On the other device, open Roster Control and choose Enter a share code (in the roster menu on Rosters, ") +
+                                  L.T("or Settings → Backup), or scan the QR code with an iPhone's camera. It works once, for 30 minutes.");
 
     /// <summary>Makes the code: packs and encrypts the content, uploads it and starts the countdown.</summary>
     [RelayCommand]
@@ -102,7 +102,7 @@ public sealed partial class ShareCodeViewModel : ObservableObject, IDisposable
                 var data = await Task.Run(() => ShareCode.Seal(code, _kind, content, version));
                 if (data.Length > MaxShareChars)
                 {
-                    Error = $"That's too big to share with a code ({data.Length * 3 / 4 / 1024.0 / 1024:0.0} MB once compressed; the limit is 1 MB). Use a file instead.";
+                    Error = L.F("That's too big to share with a code ({0:0.0} MB once compressed; the limit is 1 MB). Use a file instead.", data.Length * 3 / 4 / 1024.0 / 1024);
                     return;
                 }
                 try
@@ -125,7 +125,7 @@ public sealed partial class ShareCodeViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Serilog.Log.Error(ex, "Making a share code failed");
-            Error = "Couldn't make a share code: " + ex.Message;
+            Error = L.T("Couldn't make a share code: ") + ex.Message;
         }
         finally
         {
@@ -147,18 +147,18 @@ public sealed partial class ShareCodeViewModel : ObservableObject, IDisposable
         if (left <= TimeSpan.Zero)
         {
             IsExpired = true;
-            RemainingText = "This code has expired.";
+            RemainingText = L.T("This code has expired.");
             _timer?.Stop();
             return;
         }
-        RemainingText = $"Expires in {(int)left.TotalMinutes}:{left.Seconds:00}";
+        RemainingText = L.F("Expires in {0}:{1:00}", (int)left.TotalMinutes, left.Seconds);
     }
 
     [RelayCommand]
     private async Task CopyCodeAsync()
     {
         if (Code is null) return;
-        if (await _shell.CopyTextAsync(FormattedCode)) _shell.ShowToast($"Copied {FormattedCode}", ToastKind.Success);
+        if (await _shell.CopyTextAsync(FormattedCode)) _shell.ShowToast(L.F("Copied {0}", FormattedCode), ToastKind.Success);
     }
 
     // ── Receiving ─────────────────────────────────────────────────────────────────────────────────
@@ -187,7 +187,7 @@ public sealed partial class ShareCodeViewModel : ObservableObject, IDisposable
     {
         if (ShareCode.Normalize(Input) is not { } code)
         {
-            Error = "A code is 8 letters and numbers, like K7QM-4XPA (no 0, 1, I, L or O).";
+            Error = L.T("A code is 8 letters and numbers, like K7QM-4XPA (no 0, 1, I, L or O).");
             return;
         }
         Error = "";

@@ -53,7 +53,7 @@ public sealed partial class RostersViewModel
         await LoadMetaAsync();
         if (MetaIndex is not { } meta)
         {
-            _shell.ShowToast("The OP.GG stats aren't available yet. Check your internet connection, then try again.", ToastKind.Warning);
+            _shell.ShowToast(L.T("The OP.GG stats aren't available yet. Check your internet connection, then try again."), ToastKind.Warning);
             return;
         }
         var matchups = await _shell.Repository.GetMatchupsAsync();

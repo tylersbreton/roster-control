@@ -13,7 +13,7 @@ namespace RosterControl.UI.ViewModels;
 public sealed partial class ItemsViewModel : ObservableObject, IPage
 {
     private const string PrefsKey = "items.filters";
-    public const string AllTiers = "All tiers";
+    public const string AllTiers = "All tiers"; // shown translated (ComboBox.tr); L.N("All tiers"), L.N("Any map")
     public const string AnyMap = "Any map";
     public const string SummonersRift = "Summoner's Rift";
     public const string Aram = "ARAM";
@@ -32,7 +32,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         _all = game.ShopItems.Select(i => new ItemTileViewModel(i, game.Version, GoldEfficiency.Of(i, _references))).ToList();
         var present = _all.SelectMany(t => t.StatNames).ToHashSet(StringComparer.OrdinalIgnoreCase);
         StatFilters = StatOrder.Where(present.Contains).Select(n => new ItemStatFilter(n, ItemStats.ShortName(n), Refresh)).ToList();
-        ReferenceText = "Gold values from basic items: " + string.Join(", ", _references.Values
+        ReferenceText = L.T("Gold values from basic items: ") + string.Join(", ", _references.Values
             .OrderBy(r => Array.IndexOf(StatOrder, r.Name) is var i && i >= 0 ? i : 99).Select(r => r.Text)) + ".";
 
         _restoring = true;
@@ -46,17 +46,17 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         Refresh();
     }
 
-    public string Title => "Items";
+    public string Title => L.T("Items");
 
     private static readonly string[] StatOrder =
     [
-        "Attack Damage", "Ability Power", "Attack Speed", "Critical Strike Chance", "Lethality", "Armor Penetration", "Magic Penetration",
-        "Ability Haste", "Health", "Armor", "Magic Resist", "Mana", "Move Speed", "Life Steal", "Omnivamp", "Heal and Shield Power", "Tenacity",
+        L.N("Attack Damage"), L.N("Ability Power"), L.N("Attack Speed"), L.N("Critical Strike Chance"), L.N("Lethality"), L.N("Armor Penetration"), L.N("Magic Penetration"),
+        L.N("Ability Haste"), L.N("Health"), L.N("Armor"), L.N("Magic Resist"), L.N("Mana"), L.N("Move Speed"), L.N("Life Steal"), L.N("Omnivamp"), L.N("Heal and Shield Power"), L.N("Tenacity"),
     ];
 
-    public IReadOnlyList<string> TierOptions { get; } = [AllTiers, "Legendary", "Epic", "Basic", "Boots", "Starter", "Consumables"];
+    public IReadOnlyList<string> TierOptions { get; } = [AllTiers, L.N("Legendary"), L.N("Epic"), L.N("Basic"), L.N("Boots"), L.N("Starter"), L.N("Consumables")];
     public IReadOnlyList<string> MapOptions { get; } = [SummonersRift, Aram, AnyMap];
-    public IReadOnlyList<string> SortOptions { get; } = ["Cost", "Name", "Gold efficiency", "Used in builds"];
+    public IReadOnlyList<string> SortOptions { get; } = [L.N("Cost"), L.N("Name"), L.N("Gold efficiency"), L.N("Used in builds")];
     public IReadOnlyList<ItemStatFilter> StatFilters { get; }
     public string ReferenceText { get; }
 
@@ -79,7 +79,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
     [NotifyPropertyChangedFor(nameof(CountText), nameof(IsEmpty))]
     private IReadOnlyList<ItemTileViewModel> _tiles = [];
 
-    public string CountText => $"{Tiles.Count} item{(Tiles.Count == 1 ? "" : "s")}";
+    public string CountText => L.P("{0} item", "{0} items", Tiles.Count);
     public bool IsEmpty => Tiles.Count == 0;
 
     [ObservableProperty]
@@ -108,7 +108,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
     private IReadOnlyList<ItemUsage> _usageRows = [];
 
     public bool HasUsage => UsageRows.Count > 0;
-    public string UsageTitle => UsageRows.Count == 0 ? "IN YOUR BUILDS" : $"IN YOUR BUILDS · {UsageRows.Count}";
+    public string UsageTitle => UsageRows.Count == 0 ? L.T("IN YOUR BUILDS") : L.F("IN YOUR BUILDS · {0}", UsageRows.Count);
 
     public bool HasActiveFilters => Search.Length > 0 || SelectedTier != AllTiers || SelectedMap != SummonersRift || OnlyInBuilds || StatFilters.Any(f => f.IsOn);
 
@@ -121,7 +121,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         var chips = new List<FilterChip>();
         if (SelectedTier != AllTiers) chips.Add(new FilterChip(SelectedTier, () => SelectedTier = AllTiers));
         if (SelectedMap != SummonersRift) chips.Add(new FilterChip(SelectedMap, () => SelectedMap = SummonersRift));
-        if (OnlyInBuilds) chips.Add(new FilterChip("In my builds", () => OnlyInBuilds = false));
+        if (OnlyInBuilds) chips.Add(new FilterChip(L.T("In my builds"), () => OnlyInBuilds = false));
         foreach (var f in StatFilters.Where(f => f.IsOn)) chips.Add(new FilterChip(f.Label, () => f.IsOn = false));
         return chips;
     }
@@ -143,7 +143,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
     internal string ToCsv() => CsvExports.Items(Tiles, _usage);
 
     [RelayCommand]
-    private Task ExportCsvAsync() => CsvExports.SaveAsync(_shell, "Export items", $"Items - patch {_shell.Game.Version}", ToCsv());
+    private Task ExportCsvAsync() => CsvExports.SaveAsync(_shell, L.T("Export items"), L.F("Items - patch {0}", _shell.Game.Version), ToCsv());
 
     public async Task OnNavigatedToAsync()
     {
@@ -263,8 +263,8 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         if (tile.Efficiency is { } e)
         {
             WorthRows = e.Parts.Select(p => new ItemWorthRow(p.Stat.Text, ChampionMath.Number(p.Gold, 0) + " g")).ToList();
-            EfficiencyText = $"Stats worth {ChampionMath.Number(e.Worth, 0)} of {e.Cost:N0} gold: {e.PercentText} gold efficient";
-            UnvaluedText = e.Unvalued.Count > 0 ? "Not valued (no basic item gives only this): " + string.Join(", ", e.Unvalued.Select(s => s.Text)) + ". Passives aren't valued either." : "Passives aren't valued.";
+            EfficiencyText = L.F("Stats worth {0} of {1:N0} gold: {2} gold efficient", ChampionMath.Number(e.Worth, 0), e.Cost, e.PercentText);
+            UnvaluedText = e.Unvalued.Count > 0 ? L.T("Not valued (no basic item gives only this): ") + string.Join(", ", e.Unvalued.Select(s => s.Text)) + L.T(". Passives aren't valued either.") : L.T("Passives aren't valued.");
         }
         else
         {
@@ -293,19 +293,19 @@ public sealed partial class ItemTileViewModel : ObservableObject
         Item = item;
         IconUrl = AssetUrls.Item(version, item.Id);
         Efficiency = efficiency;
-        StatNames = ItemStats.Parse(item.Description).Select(s => s.Name).ToList();
+        StatNames = ItemStats.Parse(item.StatsDescription).Select(s => s.Name).ToList();
     }
 
     public ItemInfo Item { get; }
     public string Name => Item.Name;
     public string IconUrl { get; }
-    public string CostText => Item.TotalGold == 0 ? "Free" : Item.TotalGold.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+    public string CostText => Item.TotalGold == 0 ? L.T("Free") : Item.TotalGold.ToString("N0", L.Culture);
     public ItemEfficiency? Efficiency { get; }
     public IReadOnlyList<string> StatNames { get; }
     public bool HasEfficiency => Efficiency is not null;
     public string EfficiencyText => Efficiency?.PercentText ?? "";
     public IBrush EfficiencyBrush => Palette.Hex(Efficiency?.Percent switch { >= 100 => Palette.Good, >= 85 => Palette.Gold, _ => Palette.Muted });
-    public string Tooltip => Efficiency is { } e ? $"{Name} · {CostText} gold · {e.PercentText} gold efficient" : $"{Name} · {CostText} gold";
+    public string Tooltip => Efficiency is { } e ? L.F("{0} · {1} gold · {2} gold efficient", Name, CostText, e.PercentText) : L.F("{0} · {1} gold", Name, CostText);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasBuilds))]

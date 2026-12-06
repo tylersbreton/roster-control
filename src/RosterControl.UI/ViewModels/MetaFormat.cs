@@ -8,7 +8,7 @@ namespace RosterControl.UI.ViewModels;
 public static class MetaFormat
 {
     /// <summary>e.g. "52.4%".</summary>
-    public static string Percent(double value) => (value * 100).ToString("0.0", CultureInfo.CurrentCulture) + "%";
+    public static string Percent(double value) => (value * 100).ToString("0.0", L.Culture) + "%";
 
     /// <summary>Green from 52%, red to 48%, muted in between (the same cut-offs Counter Picks uses).</summary>
     public static string Hex(double winRate) => winRate >= MetaIndex.Good ? Palette.Good : winRate <= MetaIndex.Weak ? Palette.Bad : Palette.Muted;
@@ -16,5 +16,5 @@ public static class MetaFormat
     public static IBrush Brush(double winRate) => Palette.Hex(Hex(winRate));
 
     /// <summary>"Emerald+ ranked · patch 16.23" for tooltips.</summary>
-    public static string Source(MetaIndex meta) => "OP.GG Emerald+ ranked" + (meta.Day.Patch is { } p ? $", patch {p}" : "");
+    public static string Source(MetaIndex meta) => L.T("OP.GG Emerald+ ranked") + (meta.Day.Patch is { } p ? L.F(", patch {0}", p) : "");
 }

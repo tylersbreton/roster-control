@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roster Control – 适用于 Windows 的英雄联盟阵容管理器和随机英雄选择器</title>
+<meta name="description" content="免费的 Windows 应用，用来管理你的英雄联盟英雄池：阵容分组、符文页、装备方案、对位、克制选择和随机英雄选择器（LoL 随机选英雄）。">
+<link rel="canonical" href="https://tylersbreton.github.io/roster-control/zh-cn/">
+<!--hreflang-->
+<link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/">
+<link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/">
+<link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/">
+<link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/">
+<link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/">
+<link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/">
+<link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/">
+<link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/">
+<link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/">
+<link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/">
+<!--/hreflang-->
+<meta name="theme-color" content="#0a1018">
+<meta name="google-site-verification" content="Hviaz6ZjN5o5g1I54jzSs7jdsxSMlkuENc6rikcLSBs">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Roster Control">
+<meta property="og:title" content="Roster Control – 英雄联盟阵容管理器和随机英雄选择器">
+<meta property="og:description" content="整理你的 LoL 英雄池，保存出装和对位，获取克制选择，随机抽一位英雄。Windows 免费使用，无需登录 Riot。">
+<meta property="og:url" content="https://tylersbreton.github.io/roster-control/zh-cn/">
+<meta property="og:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="Roster Control 的阵容面板，英雄分布在上单、打野、中单、下路和辅助分组中">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Roster Control – 英雄联盟阵容管理器和随机英雄选择器">
+<meta name="twitter:description" content="整理你的 LoL 英雄池，保存出装和对位，获取克制选择，随机抽一位英雄。Windows 免费使用。">
+<meta name="twitter:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Roster Control",
+  "description": "一款免费的 Windows 应用，用来管理你的英雄联盟英雄池：阵容分组、符文页、装备方案、对位、克制选择、技能计算器和随机英雄选择器（英雄联盟随机选英雄）。",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "url": "https://tylersbreton.github.io/roster-control/",
+  "downloadUrl": "https://github.com/tylersbreton/roster-control/releases/latest",
+  "screenshot": "https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Roster Control 免费吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "是的。Roster Control 免费且以 MIT 许可证开源。没有广告、账号或付费功能。你可以通过 GitHub Sponsors 支持开发。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "英雄联盟随机选英雄是怎么工作的？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "打开随机选英雄（Ctrl+8），勾选要抽取的阵容分组或选择所有英雄，然后按抽取。英雄头像转轮会旋转并停在一位随机英雄上。除非你选择偏向主玩和评分更高的英雄，否则每位英雄的概率都相同。选择队伍可为每个位置各抽一位英雄。https://tylersbreton.github.io/roster-control/zh-cn/randomizer/ 上的在线随机选择器可以在浏览器中抽取英雄或队伍。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Roster Control 会读取或修改英雄联盟客户端吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。它从不读取、修改或自动操作英雄联盟客户端或游戏，也无需登录 Riot。它只使用公开数据：Riot 的 Data Dragon、Community Dragon、Meraki Analytics 和 OP.GG 的每日排位数据。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "运行它需要什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Windows 10 或 11（64 位）。下载便携版 zip，解压到任意位置并运行 Roster Control.exe。无需安装或管理员权限，更新会自动下载。"
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --bg: #0a1018;
+    --bg-2: #0e1622;
+    --surface: #111b28;
+    --border: #22303f;
+    --text: #e8e2d4;
+    --text-2: #a9b1bd;
+    --muted: #7c8794;
+    --gold: #c8aa6e;
+    --gold-light: #f0e6d2;
+    --teal: #0ac8b9;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--gold); }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10, 16, 24, 0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 20px; height: 58px; }
+  .brand { font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); text-decoration: none; font-size: 14px; }
+  nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
+  nav a { color: var(--text-2); text-decoration: none; font-size: 14px; }
+  nav a:hover { color: var(--gold-light); }
+
+  .langs { position: relative; background: none; border: 0; padding: 0; margin: 0; border-radius: 0; }
+  /* Chinese, Japanese and Korean: no wide tracking, and headings break between phrases, not inside words. */
+  :lang(ja) .eyebrow, :lang(ko) .eyebrow, :lang(zh) .eyebrow, :lang(ja) .label, :lang(ko) .label, :lang(zh) .label, :lang(ja) .brand, :lang(ko) .brand, :lang(zh) .brand { letter-spacing: 0.04em; }
+  h1, h2, h3 { word-break: auto-phrase; }
+  :lang(ko) h1, :lang(ko) h2, :lang(ko) h3, :lang(ko) .lead { word-break: keep-all; }
+  .langs summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-2); font-size: 14px; font-weight: 400; padding: 6px 4px; }
+  .langs summary::-webkit-details-marker { display: none; }
+  .langs summary:hover, .langs[open] summary { color: var(--gold-light); }
+  .langs summary svg { width: 16px; height: 16px; flex: none; }
+  .langs ul { position: absolute; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; min-width: 210px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+  .langs a { display: block; padding: 7px 12px; border-radius: 7px; color: var(--text-2); text-decoration: none; font-size: 14px; }
+  .langs a:hover { background: var(--bg-2); color: var(--gold-light); }
+  .langs a[aria-current] { color: var(--gold-light); font-weight: 600; }
+
+  .hero {
+    padding: 72px 0 40px;
+    background: radial-gradient(1000px 420px at 70% -10%, rgba(200, 170, 110, 0.16), transparent 70%), var(--bg);
+  }
+  .eyebrow { color: var(--gold); font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 12px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin: 0 0 18px; color: var(--gold-light); }
+  .lead { font-size: 18px; color: var(--text-2); max-width: 720px; margin: 0 0 28px; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 10px; font-weight: 600; text-decoration: none;
+    border: 1px solid var(--gold); color: var(--gold-light);
+  }
+  .btn.primary { background: linear-gradient(180deg, #c8aa6e, #a5874f); color: #10161f; border-color: #c8aa6e; }
+  .btn:hover { filter: brightness(1.08); }
+  .sponsor {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none;
+    color: var(--text); background: rgba(219, 97, 162, 0.12); border: 1px solid rgba(219, 97, 162, 0.55);
+  }
+  .sponsor:hover { background: rgba(219, 97, 162, 0.22); }
+  .sponsor svg { width: 14px; height: 14px; fill: #db61a2; flex: none; }
+  .note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  .mini { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+  .mini button { font: inherit; cursor: pointer; }
+  .mini-result { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; }
+  .mini-result img { width: 56px; height: 56px; border-radius: 10px; border: 2px solid var(--gold); }
+  .mini-result strong { color: var(--gold-light); font-size: 18px; display: block; line-height: 1.2; }
+  .mini-result span { color: var(--text-2); font-size: 14px; }
+  .shot {
+    margin-top: 44px; border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--border); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  }
+
+  section { padding: 64px 0; }
+  section.alt { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.2; margin: 0 0 14px; color: var(--gold-light); }
+  .section-lead { color: var(--text-2); max-width: 760px; margin: 0 0 36px; font-size: 17px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 22px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  .card img { border-bottom: 1px solid var(--border); }
+  .card .body { padding: 18px 20px 22px; }
+  h3 { margin: 0 0 6px; font-size: 18px; color: var(--gold-light); }
+  .card p { margin: 0; color: var(--text-2); font-size: 15px; }
+
+  .split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; }
+  .split .shot { margin-top: 0; }
+  ul.ticks { list-style: none; padding: 0; margin: 0; }
+  ul.ticks li { position: relative; padding-left: 28px; margin: 0 0 12px; color: var(--text-2); }
+  ul.ticks li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 9px; height: 9px; border-radius: 2px; background: var(--gold); transform: rotate(45deg); }
+  ul.ticks strong { color: var(--text); }
+  kbd { font: 13px Consolas, "Cascadia Mono", monospace; background: var(--surface); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--gold-light); }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .fact { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .fact p { margin: 0; color: var(--text-2); font-size: 15px; }
+
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 0 0 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--gold-light); }
+  details p { color: var(--text-2); margin: 10px 0 0; }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+  footer p { margin: 0 0 10px; max-width: 860px; }
+
+  @media (max-width: 820px) {
+    .split { grid-template-columns: 1fr; }
+    nav { display: none; }
+    header.top .langs { margin-left: auto; }
+    .hero { padding-top: 48px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Roster Control</a>
+    <nav aria-label="栏目">
+      <a href="#features">功能</a>
+      <a href="randomizer/">随机选择器</a>
+      <a href="#safe">安全</a>
+      <a href="#faq">常见问题</a>
+      <a href="https://github.com/tylersbreton/roster-control">GitHub</a>
+    </nav>
+    <!--langs--><details class="langs"><summary aria-label="语言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>简体中文</span></summary><ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../es-es/" hreflang="es-ES" lang="es-ES">Español (España)</a></li><li><a href="../es/" hreflang="es" lang="es-MX">Español (Latinoamérica)</a></li><li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/" hreflang="fr" lang="fr-FR">Français</a></li><li><a href="../ko/" hreflang="ko" lang="ko-KR">한국어</a></li><li><a href="../zh-cn/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li><li><a href="../zh-tw/" hreflang="zh-TW" lang="zh-TW">繁體中文</a></li><li><a href="../ja/" hreflang="ja" lang="ja-JP">日本語</a></li></ul></details><!--/langs-->
+    <a class="sponsor" href="https://github.com/sponsors/tylersbreton" title="在 GitHub Sponsors 上支持 Roster Control">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg>赞助
+    </a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Roster Control · Windows 免费</p>
+      <h1>英雄联盟阵容管理器</h1>
+      <p class="lead">
+        把你的 LoL 英雄池整理成阵容分组，为每位英雄评分，保存符文页、装备方案、召唤师技能和加点顺序，记录对位，并根据你自己的笔记获取克制选择。拿不定主意时，内置的随机英雄选择器会替你选一个。
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest">下载 Windows 版</a>
+        <a class="btn" href="https://github.com/tylersbreton/roster-control">在 GitHub 上查看</a>
+      </div>
+      <p class="note">Windows 10/11 · 便携版，无需安装 · 无需登录 Riot · 自动更新 · 免费开源（MIT）</p>
+      <div class="shot">
+        <img src="../images/01b-rosters-1920x1080.png" width="1920" height="1080"
+             alt="Roster Control 的阵容面板：上单、打野、中单、下路和辅助分组中的英雄，带星级和优先级">
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>英雄池所需的一切</h2>
+      <p class="section-lead">
+        你玩的英雄、它们的出装以及要对抗的对手，都集中在一处，并随每个版本保持更新。
+      </p>
+      <div class="grid">
+        <article class="card">
+          <img src="../images/03-champion-runes.png" width="1600" height="960" loading="lazy" alt="布局与英雄联盟客户端相同的符文页编辑器">
+          <div class="body">
+            <h3>客户端风格符文页的出装</h3>
+            <p>每位英雄可以有任意多套出装：一个和客户端一样操作的符文页、召唤师技能、18 级加点顺序和笔记。用一个短代码分享出装。</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="../images/04-champion-items.png" width="1600" height="960" loading="lazy" alt="商店按等级分组的装备方案编辑器">
+          <div class="body">
+            <h3>装备方案</h3>
+            <p>从商店拖入装备，查看合成路线和金币总计，并复制方案导入英雄联盟客户端的装备方案。</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="../images/08-counter-picks.png" width="1600" height="960" loading="lazy" alt="克制选择针对敌方队伍为你的英雄排序">
+          <div class="body">
+            <h3>对位、克制选择和禁用</h3>
+            <p>按位置记录每位英雄克制谁、被谁克制。克制选择会针对最多五名敌人为你的阵容排序，用 OP.GG 胜率补全你没有记录的对位，并推荐禁用。</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="../images/54-draft.png" width="1600" height="960" loading="lazy" alt="在英雄选择期间推荐选择的征召页面">
+          <div class="body">
+            <h3>征召助手</h3>
+            <p>英雄选择进行时依次点入禁用和选择。每一步都会为你所在位置的英雄排序：盲选时针对所有仍可能成为你对线对手的英雄，对手选出后则针对该英雄。</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="../images/51-champion-meta.png" width="1600" height="960" loading="lazy" alt="“版本”标签页，显示英雄 30 天内的胜率及对每个对线对手的胜率">
+          <div class="body">
+            <h3>胜率和所有对位</h3>
+            <p>每位英雄最近 30 天在 OP.GG 翡翠+ 的胜率，以及对每个对线对手的胜率。选一个对手即可按天查看该对位的图表。</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="../images/37-ability-calculator.png" width="1600" height="960" loading="lazy" alt="技能计算器显示某一等级下带出装的伤害">
+          <div class="body">
+            <h3>技能计算器</h3>
+            <p>根据当前版本的游戏文件，计算你在任意等级、带上出装时的属性和每个技能的实际数值。</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="../images/42-power-curve.png" width="1600" height="1000" loading="lazy" alt="1 到 18 级的强度曲线图">
+          <div class="body">
+            <h3>最佳下一件装备和强度曲线</h3>
+            <p>看看哪件装备对你关心的数值提升最大，以及你的伤害或生命值从 1 级到 18 级如何增长。</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="../images/45-runes.png" width="1600" height="960" loading="lazy" alt="按系别和栏位列出所有符文的符文页面">
+          <div class="body">
+            <h3>符文、装备和英雄属性</h3>
+            <p>每个符文及其公式、每件装备及其金币效率，以及每位英雄在任意等级的基础属性，均可排序。可导出为 CSV，在 Excel 或 Google 表格中使用。</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="randomizer" class="alt">
+    <div class="wrap split">
+      <div class="shot">
+        <img src="../images/47-random-pick.png" width="1600" height="960" loading="lazy"
+             alt="英雄联盟随机选择器：随机选英雄停在一位随机英雄上，并显示其原画">
+      </div>
+      <div>
+        <h2>英雄联盟随机英雄选择器</h2>
+        <p class="section-lead" style="margin-bottom: 22px">
+          不知道玩什么，或者想挑战一下？随机选英雄是 Roster Control 内置的随机英雄选择器，此外还有一个 <a href="randomizer/">可以直接在浏览器中使用的随机英雄选择器。</a>
+        </p>
+        <ul class="ticks">
+          <li><strong>你的分组或所有英雄。</strong> 只从你勾选的阵容分组中抽取，比如中单或你的大乱斗阵容，也可以从完整的英雄列表中抽取。</li>
+          <li><strong>随机队伍。</strong> 抽取五位英雄，每个位置一位，可以从所有英雄中抽，也可以和好友一起：每位玩家分到一个位置，并从自己的阵容中获得一位英雄。</li>
+          <li><strong>旋转的转轮</strong> 会逐渐减速并停在选中的英雄上，显示原画和概率。如果你愿意，还可以偏向主玩英雄。</li>
+          <li><strong>直达出装，或分享结果。</strong> 用该位置合适的出装打开英雄，或把结果复制为图片发到 Discord。按 <kbd>R</kbd> 再抽一次。</li>
+        </ul>
+        <div class="mini">
+          <button type="button" class="btn primary" id="miniRoll">随机抽一位英雄</button>
+          <a class="btn" href="randomizer/">打开随机选择器</a>
+          <div class="mini-result" id="miniResult" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="safe">
+    <div class="wrap">
+      <h2>安全又简单</h2>
+      <p class="section-lead">Roster Control 是一个独立的应用。它不需要你的账号，也不介入游戏。</p>
+      <div class="facts">
+        <div class="fact">
+          <h3>从不触碰客户端</h3>
+          <p>它不读取、修改或自动操作英雄联盟客户端或游戏。英雄由你自己选。</p>
+        </div>
+        <div class="fact">
+          <h3>只用公开数据</h3>
+          <p>英雄、装备、符文和技能数值来自 Riot 的 Data Dragon、Community Dragon 和 Meraki Analytics，每个版本都会更新。胜率和对位来自 OP.GG，每晚收集。</p>
+        </div>
+        <div class="fact">
+          <h3>你的数据归你所有</h3>
+          <p>所有内容都保存在应用旁边，并每日备份。复制文件夹即可迁移到另一台电脑。</p>
+        </div>
+        <div class="fact">
+          <h3>自动更新</h3>
+          <p>新版本在后台下载，准备好后重启即可。你的数据会保留。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="alt">
+    <div class="wrap">
+      <h2>常见问题</h2>
+      <details open>
+        <summary>Roster Control 免费吗？</summary>
+        <p>是的。它免费且以 MIT 许可证开源，没有广告、账号或付费功能，而且永远如此。如果它对你有用，你可以通过以下方式支持开发： <a href="https://github.com/sponsors/tylersbreton">GitHub Sponsors。</a></p>
+        <p><a class="sponsor" href="https://github.com/sponsors/tylersbreton"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg>在 GitHub 上赞助</a></p>
+      </details>
+      <details>
+        <summary>英雄联盟随机选英雄是怎么工作的？</summary>
+        <p>打开随机选英雄（<kbd>Ctrl</kbd>+<kbd>8</kbd>），勾选要抽取的阵容分组或选择所有英雄，然后按抽取。英雄头像转轮会旋转并停在一位随机英雄上。除非你选择偏向主玩和评分更高的英雄，否则每位英雄的概率都相同。选择队伍可为每个位置各抽一位英雄。无需下载即可试用： <a href="randomizer/">在线 LoL 随机选择器</a> 可以在浏览器中抽取英雄或队伍。</p>
+      </details>
+      <details>
+        <summary>它会读取或修改英雄联盟客户端吗？</summary>
+        <p>不会。它从不读取、修改或自动操作英雄联盟客户端或游戏，也无需登录 Riot。它只使用来自 Data Dragon、Community Dragon、Meraki Analytics 的公开数据和 OP.GG 的每日排位数据。</p>
+      </details>
+      <details>
+        <summary>运行它需要什么？</summary>
+        <p>Windows 10 或 11（64 位）。从 <a href="https://github.com/tylersbreton/roster-control/releases/latest">最新版本</a>下载便携版 zip，解压到任意位置并运行 Roster Control.exe。无需安装或管理员权限。首次运行时，Windows SmartScreen 可能会提示这是未签名的应用：选择“更多信息”，然后选择“仍要运行”。</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="randomizer/">LoL 随机英雄选择器</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub 上的源代码和完整功能列表</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/CHANGELOG.md">更新内容</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/LICENSE">MIT 许可证</a> · <a href="https://github.com/sponsors/tylersbreton">在 GitHub 上赞助</a></p>
+    <p>Roster Control 未获得 Riot Games 的认可，不代表 Riot Games 或任何正式参与制作或管理 Riot Games 资产的人员的观点或意见。Riot Games 及所有相关资产均为 Riot Games, Inc. 的商标或注册商标。</p>
+  </div>
+</footer>
+<script>
+// The small roller in the randomizer section: loads the champion list from Data Dragon on first use.
+(() => {
+  // The page's language: tools/site-i18n.mjs writes these for each translated copy of this page.
+  const LOCALE = "zh_CN";
+  const I18N = {
+    "rollAgain": "再抽一次",
+    "loadFailed": "无法加载英雄列表。请试试随机选择器页面。"
+  }; // end I18N
+  const button = document.getElementById("miniRoll"), out = document.getElementById("miniResult");
+  let champions = null, version = "";
+  button.addEventListener("click", async () => {
+    try {
+      if (!champions) {
+        button.disabled = true;
+        version = (await (await fetch("https://ddragon.leagueoflegends.com/api/versions.json")).json())[0];
+        const data = await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/${LOCALE}/champion.json`)).json();
+        champions = Object.values(data.data);
+      }
+      const c = champions[Math.floor(Math.random() * champions.length)];
+      const img = document.createElement("img");
+      img.src = `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${c.image.full}`;
+      img.alt = "";
+      const text = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = c.name;
+      const title = document.createElement("span");
+      title.textContent = c.title;
+      text.append(name, title);
+      out.replaceChildren(img, text);
+      button.textContent = I18N.rollAgain;
+    } catch {
+      out.textContent = I18N.loadFailed;
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

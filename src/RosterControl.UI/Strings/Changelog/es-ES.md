@@ -1,0 +1,30 @@
+# Novedades
+
+Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
+
+## 1.14.0
+
+- **Idiomas** — Roster Control ahora habla inglés (EE. UU. y Reino Unido), español (España y Latinoamérica), portugués de Brasil, francés, coreano, chino simplificado y tradicional, y japonés. Empieza en el idioma de tu dispositivo (en inglés si no es uno de estos); cámbialo en *Configuración → Pantalla → Idioma*. Los nombres y descripciones de campeones, objetos, runas y habilidades llegan en el mismo idioma con las traducciones oficiales de Riot, y buscar por nombres y apodos en inglés sigue funcionando.
+- **Enviar comentarios** — *Enviar comentarios…*, al final de la Configuración, reporta un error o sugiere una idea. Se convierte en un issue en la página de GitHub del proyecto que puedes seguir, con la versión de la app y el dispositivo adjuntos. Puedes añadir el registro reciente de la app (sin tu nombre ni tus carpetas) y un correo para recibir respuesta, que se mantiene privado y nunca aparece en GitHub.
+
+## 1.13.0
+
+- **Compartir con un código** — *Compartir…* en el menú del roster ahora tiene **Obtener un código**: un código como `K7QM-4XPA` (y un código QR) que un amigo, o tú en otro ordenador, introduce con *Introducir un código para compartir…* en el menú del roster para añadir el roster. Un código funciona una sola vez, durante 30 minutos. Lo que lleva se cifra en tu ordenador con el código como clave, así que el servidor nunca ve el código ni nada que pueda leer. Compartir un archivo sigue funcionando como antes.
+- **Pasa todo a otro dispositivo** — *Configuración → Copia de seguridad y restauración → Enviar con un código…* envía todos tus datos de la misma forma. Al introducir el código en el otro dispositivo, pregunta antes de reemplazar sus datos y guarda primero una copia de seguridad.
+
+## 1.12.2
+
+- **Añadir campeones a un grupo** — hacer clic en un campeón que ya está en el grupo lo vuelve a quitar, así puedes corregir un clic equivocado en el selector. Los campeones que ya están en el grupo aparecen resaltados.
+- El menú contextual de una tarjeta del roster muestra una marca junto a su prioridad actual.
+
+## 1.12.1
+
+- El cambio bajo el porcentaje de victoria de la pestaña Meta muestra centésimas de punto, como el gráfico: una subida de 0.03 puntos ya no dice "Sin cambios".
+
+## 1.12.0
+
+- **Ventanas estrechas** — la ventana ahora puede ser tan pequeña como 420 × 520, para ponerla junto al juego o en una esquina de la pantalla. Las páginas se reorganizan: por debajo de 1100 píxeles de ancho la barra lateral se vuelve una fila de íconos, y por debajo de 600 las pestañas pasan abajo, las columnas se apilan y los paneles laterales se abren desde la parte inferior.
+- **El gráfico de la pestaña Meta se acerca** — los porcentajes de victoria suelen moverse por décimas de punto, así que el gráfico ahora se ajusta a cuánto cambiaron y el movimiento se ve. Un porcentaje que no se ha movido conserva la escala amplia con la línea del 50%.
+- **Cambio en todo el gráfico** — el cambio bajo el porcentaje de victoria ahora es desde el primer día mostrado (hasta 30 días), no desde ayer. Dice "Sin cambios" cuando se redondea a cero, y las bajadas se muestran en rojo (antes aparecían en verde).
+- La primera fecha del gráfico ya no se encima con el porcentaje inferior.
+- **Selección aleatoria** elige entre todos los campeones cuando ninguno de tus grupos tiene campeones todavía, y vuelve a tus grupos en cuanto agregas algunos.

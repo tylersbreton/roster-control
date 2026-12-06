@@ -2,7 +2,11 @@ using RosterControl.Core.GameData;
 
 namespace RosterControl.Core.Rules;
 
-public sealed record ItemStatCategory(string Key, string Name, IReadOnlyList<string> Tags);
+/// <summary>A stat filter; <see cref="Name"/> is translated when shown (the list is made once, in English).</summary>
+public sealed record ItemStatCategory(string Key, string EnglishName, IReadOnlyList<string> Tags)
+{
+    public string Name => L.T(EnglishName);
+}
 
 public enum ItemMap
 {
@@ -16,20 +20,20 @@ public static class ItemCatalog
     /// <summary>The stat filters shown in the client's item set editor, mapped to Data Dragon item tags.</summary>
     public static readonly IReadOnlyList<ItemStatCategory> StatCategories =
     [
-        new("ad", "Attack Damage", ["Damage"]),
-        new("crit", "Critical Strike", ["CriticalStrike"]),
-        new("as", "Attack Speed", ["AttackSpeed"]),
-        new("onhit", "On-Hit Effects", ["OnHit"]),
-        new("arpen", "Armor Penetration", ["ArmorPenetration"]),
-        new("ap", "Ability Power", ["SpellDamage"]),
-        new("mana", "Mana & Regeneration", ["Mana", "ManaRegen"]),
-        new("mpen", "Magic Penetration", ["MagicPenetration"]),
-        new("health", "Health & Regeneration", ["Health", "HealthRegen"]),
-        new("armor", "Armor", ["Armor"]),
-        new("mr", "Magic Resistance", ["SpellBlock", "MagicResist"]),
-        new("ah", "Ability Haste", ["AbilityHaste", "CooldownReduction"]),
-        new("move", "Movement", ["Boots", "NonbootsMovement"]),
-        new("vamp", "Life Steal & Vamp", ["LifeSteal", "SpellVamp", "Omnivamp"]),
+        new("ad", L.N("Attack Damage"), ["Damage"]),
+        new("crit", L.N("Critical Strike"), ["CriticalStrike"]),
+        new("as", L.N("Attack Speed"), ["AttackSpeed"]),
+        new("onhit", L.N("On-Hit Effects"), ["OnHit"]),
+        new("arpen", L.N("Armor Penetration"), ["ArmorPenetration"]),
+        new("ap", L.N("Ability Power"), ["SpellDamage"]),
+        new("mana", L.N("Mana & Regeneration"), ["Mana", "ManaRegen"]),
+        new("mpen", L.N("Magic Penetration"), ["MagicPenetration"]),
+        new("health", L.N("Health & Regeneration"), ["Health", "HealthRegen"]),
+        new("armor", L.N("Armor"), ["Armor"]),
+        new("mr", L.N("Magic Resistance"), ["SpellBlock", "MagicResist"]),
+        new("ah", L.N("Ability Haste"), ["AbilityHaste", "CooldownReduction"]),
+        new("move", L.N("Movement"), ["Boots", "NonbootsMovement"]),
+        new("vamp", L.N("Life Steal & Vamp"), ["LifeSteal", "SpellVamp", "Omnivamp"]),
     ];
 
     public static readonly IReadOnlyList<ItemTier> TierOrder =
@@ -37,13 +41,13 @@ public static class ItemCatalog
 
     public static string DisplayName(this ItemTier tier) => tier switch
     {
-        ItemTier.Starter => "Starter Items",
-        ItemTier.Boots => "Boots",
-        ItemTier.Basic => "Basic Items",
-        ItemTier.Epic => "Epic Items",
-        ItemTier.Legendary => "Legendary Items",
-        ItemTier.Consumable => "Consumables",
-        ItemTier.Trinket => "Trinkets",
+        ItemTier.Starter => L.T("Starter Items"),
+        ItemTier.Boots => L.T("Boots"),
+        ItemTier.Basic => L.T("Basic Items"),
+        ItemTier.Epic => L.T("Epic Items"),
+        ItemTier.Legendary => L.T("Legendary Items"),
+        ItemTier.Consumable => L.T("Consumables"),
+        ItemTier.Trinket => L.T("Trinkets"),
         _ => tier.ToString(),
     };
 
@@ -113,11 +117,10 @@ public static class ItemCatalog
     {
         if (before is null || after is null) return null;
         var changes = new List<string>();
-        if (!string.Equals(before.Name, after.Name, StringComparison.Ordinal)) changes.Add($"renamed from {before.Name}");
-        if (before.TotalGold != after.TotalGold)
-            changes.Add($"cost {before.TotalGold.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} → {after.TotalGold.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}");
-        if (!string.Equals(Collapse(before.Description), Collapse(after.Description), StringComparison.Ordinal)) changes.Add("stats or effects changed");
-        if (!before.From.Order(StringComparer.Ordinal).SequenceEqual(after.From.Order(StringComparer.Ordinal))) changes.Add("recipe changed");
+        if (!string.Equals(before.Name, after.Name, StringComparison.Ordinal)) changes.Add(L.F("renamed from {0}", before.Name));
+        if (before.TotalGold != after.TotalGold) changes.Add(L.F("cost {0:N0} → {1:N0}", before.TotalGold, after.TotalGold));
+        if (!string.Equals(Collapse(before.Description), Collapse(after.Description), StringComparison.Ordinal)) changes.Add(L.T("stats or effects changed"));
+        if (!before.From.Order(StringComparer.Ordinal).SequenceEqual(after.From.Order(StringComparer.Ordinal))) changes.Add(L.T("recipe changed"));
         if (changes.Count == 0) return null;
         var text = string.Join("; ", changes);
         return char.ToUpperInvariant(text[0]) + text[1..];
@@ -147,14 +150,16 @@ public static class ItemCatalog
     /// <summary>Initials ("ie", "bt", "ga", "tf") and community nicknames ("bork", "dcap") so search feels familiar.</summary>
     private static IEnumerable<string> Aliases(ItemInfo item)
     {
-        var all = item.Name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
+        // English initials and nicknames ("ie", "bork") work in every language.
+        var name = item.EnglishName ?? item.Name;
+        var all = name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
         var significant = all.Where(w => !string.Equals(w, "of", StringComparison.OrdinalIgnoreCase) && !string.Equals(w, "the", StringComparison.OrdinalIgnoreCase)).ToList();
         foreach (var words in new[] { significant, all.ToList() })
         {
             var initials = new string(words.Select(w => char.ToLowerInvariant(w[0])).ToArray());
             if (initials.Length > 1) yield return initials;
         }
-        if (Nicknames.TryGetValue(item.Name, out var nicknames))
+        if (Nicknames.TryGetValue(name, out var nicknames))
             foreach (var n in nicknames) yield return n;
     }
 }

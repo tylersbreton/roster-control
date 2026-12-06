@@ -20,7 +20,7 @@ public sealed record PriorityLegend(ChampionPriority Priority)
         _ => "book-open",
     };
 
-    public string Label => Priority.ToString();
+    public string Label => Priority.Label();
     public string Description => $"{Priority}: {Priority.Description()}";
     public string Icon => IconFor(Priority);
     public IBrush Brush => Palette.Hex(Palette.PriorityHex(Priority));
@@ -67,9 +67,9 @@ public sealed partial class RosterEntryViewModel : ObservableObject
     public IBrush WinRateBrush => MetaFormat.Brush(MetaStat?.WinRate ?? 0.5);
 
     public string WinRateTip => MetaStat is { } s && Group.Owner.MetaIndex is { } meta
-        ? $"{Name} wins {MetaFormat.Percent(s.WinRate)} of {s.Games:N0} {s.Position.DisplayName()} games ({MetaFormat.Source(meta)})" +
-          (s.Estimated ? ". OP.GG publishes no stats for this role, so this is worked out from its matchups." : ".") +
-          "\nClick for the Meta tab."
+        ? L.F("{0} wins {1} of {2:N0} {3} games ({4})", Name, MetaFormat.Percent(s.WinRate), s.Games, s.Position.DisplayName(), MetaFormat.Source(meta)) +
+          (s.Estimated ? L.T(". OP.GG publishes no stats for this role, so this is worked out from its matchups.") : ".") +
+          L.T("\nClick for the Meta tab.")
         : "";
 
     internal void NotifyMeta()
@@ -111,7 +111,7 @@ public sealed partial class RosterEntryViewModel : ObservableObject
 
     public bool HasBuilds => BuildCount > 0;
     public bool HasMatchups => MatchupCount > 0;
-    public string PriorityLabel => Priority.ToString().ToUpperInvariant();
+    public string PriorityLabel => Priority.Label().ToUpperInvariant();
     public string PriorityTooltip => $"{Priority}: {Priority.Description()}";
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
     public IBrush PrioritySoftBrush => Palette.Soft(Palette.PriorityHex(Priority), 0x2A);
@@ -171,7 +171,7 @@ public sealed partial class RosterEntryViewModel : ObservableObject
 /// <summary>A roster in the switcher (with how many champions it holds).</summary>
 public sealed record RosterChoice(int Id, string Name, int ChampionCount, bool IsActive)
 {
-    public string Detail => $"{ChampionCount} champion{(ChampionCount == 1 ? "" : "s")}";
+    public string Detail => L.P("{0} champion", "{0} champions", ChampionCount);
 }
 
 /// <summary>What a roster card's tooltip shows: the build that opens first for the group's role.</summary>
@@ -196,7 +196,7 @@ public sealed record BuildPreview(
     public static BuildPreview Create(GameDataSnapshot game, ChampionInfo champion, Build? build, int buildCount, Position? role)
     {
         if (build is null)
-            return new BuildPreview(champion.Name, false, "", false, "", null, null, "No builds yet", [], [], "Click to open and add a build");
+            return new BuildPreview(champion.Name, false, "", false, "", null, null, L.T("No builds yet"), [], [], L.T("Click to open and add a build"));
         var runes = build.Runes;
         var keystone = game.Rune(runes.PrimaryPerks.ElementAtOrDefault(0));
         var primary = game.Tree(runes.PrimaryStyleId);
@@ -205,15 +205,15 @@ public sealed record BuildPreview(
             .Where(t => !string.IsNullOrEmpty(t)));
         var core = Core.Rules.BuildSelection.CoreBlock(build);
         var items = (core?.Items ?? []).Take(6)
-            .Select(id => new CompareIcon(AssetUrls.Item(game.Item(id) is null ? build.GameVersion ?? game.Version : game.Version, id), game.Item(id)?.Name ?? "Removed item"))
+            .Select(id => new CompareIcon(AssetUrls.Item(game.Item(id) is null ? build.GameVersion ?? game.Version : game.Version, id), game.Item(id)?.Name ?? L.T("Removed item")))
             .ToList();
         var spells = build.SummonerSpells.Select(game.Spell).OfType<SummonerSpellInfo>()
             .Select(s => new CompareIcon(AssetUrls.Spell(game.Version, s.ImageFile), s.Name)).ToList();
-        var defaultText = build.IsDefault ? $"Default for {(build.Role is { } r ? r.DisplayName() : "any role")}" : "";
-        var footer = buildCount > 1 ? $"Click to open · {buildCount} builds" : "Click to open";
+        var defaultText = build.IsDefault ? L.F("Default for {0}", (build.Role is { } r ? r.DisplayName() : "any role")) : "";
+        var footer = buildCount > 1 ? L.F("{0} to open · {1}", Services.DeviceInfo.ClickCap, L.P("{0} build", "{0} builds", buildCount)) : L.F("{0} to open", Services.DeviceInfo.ClickCap);
         return new BuildPreview(champion.Name, true, build.Name, build.IsDefault, defaultText,
             keystone is not null ? AssetUrls.Rune(keystone.IconPath) : primary is not null ? AssetUrls.Rune(primary.IconPath) : null,
             secondary is not null ? AssetUrls.Rune(secondary.IconPath) : null,
-            runeText.Length > 0 ? runeText : "No runes chosen", items, spells, footer, Core.Rules.ItemStats.Core(build, game)?.Summary() ?? "");
+            runeText.Length > 0 ? runeText : L.T("No runes chosen"), items, spells, footer, Core.Rules.ItemStats.Core(build, game)?.Summary() ?? "");
     }
 }

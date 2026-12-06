@@ -160,7 +160,7 @@ public sealed class Sheet : Control
     public Sheet()
     {
         var close = new Button { Classes = { "ghost", "icon" }, Content = new LucideIcon { Kind = "x" }, VerticalAlignment = VerticalAlignment.Center };
-        AutomationProperties.SetName(close, "Close");
+        AutomationProperties.SetName(close, L.T("Close"));
         close.Click += (_, _) => Dismiss();
 
         _header = new Grid

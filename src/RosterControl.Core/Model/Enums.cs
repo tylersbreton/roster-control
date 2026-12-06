@@ -33,11 +33,11 @@ public static class PositionInfo
 
     public static string DisplayName(this Position p) => p switch
     {
-        Position.Top => "Top",
-        Position.Jungle => "Jungle",
-        Position.Middle => "Middle",
-        Position.Bottom => "Bottom",
-        Position.Support => "Support",
+        Position.Top => L.T("Top"),
+        Position.Jungle => L.T("Jungle"),
+        Position.Middle => L.T("Middle"),
+        Position.Bottom => L.T("Bottom"),
+        Position.Support => L.T("Support"),
         _ => p.ToString(),
     };
 
@@ -57,12 +57,15 @@ public static class PriorityInfo
 {
     public static readonly IReadOnlyList<ChampionPriority> All = [ChampionPriority.Main, ChampionPriority.Secondary, ChampionPriority.Pocket, ChampionPriority.Learning];
 
+    /// <summary>The priority's name in the app's language (Main, Secondary, Pocket, Learning).</summary>
+    public static string Label(this ChampionPriority priority) => L.T(priority.ToString());
+
     public static string Description(this ChampionPriority p) => p switch
     {
-        ChampionPriority.Main => "First pick for this group",
-        ChampionPriority.Secondary => "Reliable alternative",
-        ChampionPriority.Pocket => "Situational / counter pick",
-        ChampionPriority.Learning => "Still practising",
+        ChampionPriority.Main => L.T("First pick for this group"),
+        ChampionPriority.Secondary => L.T("Reliable alternative"),
+        ChampionPriority.Pocket => L.T("Situational / counter pick"),
+        ChampionPriority.Learning => L.T("Still practising"),
         _ => "",
     };
 }

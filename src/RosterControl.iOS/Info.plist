@@ -4,6 +4,23 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>Roster Control</string>
+	<!-- The app's languages (Core/Localization/AppLanguages.cs): listing them gives the app a Language choice in
+	     iOS Settings, which the app follows when its own Settings → Language is left on System default -->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>en-GB</string>
+		<string>es</string>
+		<string>es-419</string>
+		<string>pt-BR</string>
+		<string>fr</string>
+		<string>ko</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+		<string>ja</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

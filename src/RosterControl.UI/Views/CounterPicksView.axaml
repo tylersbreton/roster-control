@@ -80,7 +80,7 @@
               <TextBlock Text="{Binding PlacementText}" Classes="caption" VerticalAlignment="Center" />
               <TextBlock Text="{Binding PriorityLabel}" FontSize="9.5" FontWeight="Bold" LetterSpacing="0.8" Foreground="{Binding PriorityBrush}" VerticalAlignment="Center" IsVisible="{Binding HasEntry}" />
             </StackPanel>
-            <TextBlock Text="{Binding MetaText}" Classes="caption num" IsVisible="{Binding HasMetaText}" ToolTip.Tip="OP.GG's Emerald+ win rate against the selected enemies (average); breaks ties" />
+            <TextBlock Text="{Binding MetaText}" Classes="caption num" IsVisible="{Binding HasMetaText}" c:Tr.Tip="OP.GG's Emerald+ win rate against the selected enemies (average); breaks ties" />
             <c:StarRating Value="{Binding Proficiency, Mode=OneWay}" IsReadOnly="True" StarSize="10" HorizontalAlignment="Left" IsVisible="{Binding HasEntry}" />
           </StackPanel>
           <ItemsControl Classes="reasons" ItemsSource="{Binding Reasons}" VerticalAlignment="Center">
@@ -98,7 +98,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Border Grid.Column="3" CornerRadius="8" Background="{Binding ScoreSoft}" BorderBrush="{Binding ScoreBrush}" BorderThickness="1" Width="46" Height="34" VerticalAlignment="Center" Margin="10,0,0,0" ToolTip.Tip="Good matchups minus bad matchups against the selected enemies">
+          <Border Grid.Column="3" CornerRadius="8" Background="{Binding ScoreSoft}" BorderBrush="{Binding ScoreBrush}" BorderThickness="1" Width="46" Height="34" VerticalAlignment="Center" Margin="10,0,0,0" c:Tr.Tip="Good matchups minus bad matchups against the selected enemies">
             <TextBlock Text="{Binding ScoreText}" FontWeight="Bold" FontSize="15" Foreground="{Binding ScoreBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="num" />
           </Border>
         </Grid>
@@ -111,8 +111,8 @@
     <ScrollViewer Name="MainPane" Grid.Row="1" Classes="narrowscroll">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
       <StackPanel Name="IntroHeader" Spacing="3" Margin="2,2,0,12">
-        <TextBlock Text="COUNTER PICKS" Classes="heading" />
-        <TextBlock Text="Add the enemy picks — your champions are ranked by the matchups you've recorded and, where you have none, OP.GG's win rates." Classes="caption" TextWrapping="Wrap" />
+        <TextBlock c:Tr.Text="COUNTER PICKS" Classes="heading" />
+        <TextBlock c:Tr.Text="Add the enemy picks — your champions are ranked by the matchups you've recorded and, where you have none, OP.GG's win rates." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
 
       <!-- Suggested bans (from your Weak against matchups, weighted by priority) -->
@@ -121,10 +121,10 @@
           <Grid ColumnDefinitions="Auto,*">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <c:LucideIcon Kind="circle-x" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" />
-              <TextBlock Text="SUGGESTED BANS" Classes="overline" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
+              <TextBlock c:Tr.Text="SUGGESTED BANS" Classes="overline" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Grid.Column="1" Name="BansCaption" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                       Text="Champions that counter the most of your champions in this scope (your notes, then OP.GG) — Mains count most. Hover for details." />
+                       c:Tr.Text="Champions that counter the most of your champions in this scope (your notes, then OP.GG) — Mains count most. Hover for details." />
           </Grid>
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Bans}" Margin="0,10,0,0" IsVisible="{Binding HasBans}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -152,7 +152,7 @@
                   <Grid ColumnDefinitions="Auto,*">
                     <Panel Width="40" Height="40">
                       <c:AssetImage Source="{Binding IconUrl}" CornerRadius="6" Zoom="1.1" Ring="{DynamicResource Brush.Warning}" RingThickness="1.5" />
-                      <Border CornerRadius="6" Background="{DynamicResource Brush.ScrimSoft}" IsVisible="{Binding AlreadyPicked}" ToolTip.Tip="Already in the enemy team">
+                      <Border CornerRadius="6" Background="{DynamicResource Brush.ScrimSoft}" IsVisible="{Binding AlreadyPicked}" c:Tr.Tip="Already in the enemy team">
                         <c:LucideIcon Kind="check" Width="16" Height="16" Foreground="{DynamicResource Brush.TextSecondary}" />
                       </Border>
                     </Panel>
@@ -177,9 +177,9 @@
           </ItemsControl>
           <Grid Grid.Row="1" Margin="0,8,0,0" ColumnDefinitions="*,Auto" IsVisible="{Binding !HasBans}">
             <TextBlock Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"
-                       Text="No suggestions yet — add champions to your roster, or record “Weak against” matchups on their pages, and the champions that threaten your roster will show up here." />
+                       c:Tr.Text="No suggestions yet — add champions to your roster, or record “Weak against” matchups on their pages, and the champions that threaten your roster will show up here." />
             <Button Grid.Column="1" Classes="small" Margin="12,0,0,0" Command="{Binding GoToChampionsCommand}">
-              <TextBlock Text="Open Champions" FontSize="12" />
+              <TextBlock c:Tr.Text="Open Champions" FontSize="12" />
             </Button>
           </Grid>
         </Grid>
@@ -189,12 +189,12 @@
       <Border Grid.Row="2" Classes="card dropzone" c:Dnd.Target="{Binding}" c:Dnd.Orientation="Horizontal" Padding="16,12" Margin="0,0,0,12">
         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
           <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-            <TextBlock Text="ENEMY TEAM" Classes="overline" Foreground="{DynamicResource Brush.Bad}" VerticalAlignment="Center" />
+            <TextBlock c:Tr.Text="ENEMY TEAM" Classes="overline" Foreground="{DynamicResource Brush.Bad}" VerticalAlignment="Center" />
             <!-- Narrow: the picker opens in a sheet -->
             <Button Grid.Column="1" Name="AddEnemyButton" Classes="small primary" Click="OnAddEnemyClick" Margin="0,-6,0,-6">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:LucideIcon Kind="plus" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" />
-                <TextBlock Text="Add enemy" FontSize="12.5" Foreground="{Binding $parent[Button].Foreground}" />
+                <TextBlock c:Tr.Text="Add enemy" FontSize="12.5" Foreground="{Binding $parent[Button].Foreground}" />
               </StackPanel>
             </Button>
           </Grid>
@@ -209,7 +209,7 @@
                     </Border>
                     <c:AssetImage Source="{Binding IconUrl}" CornerRadius="8" Zoom="1.08" Ring="{DynamicResource Brush.Bad}" RingThickness="1.5" IsVisible="{Binding HasChampion}" />
                     <Button Classes="icon" Width="20" Height="20" CornerRadius="10" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0"
-                            IsVisible="{Binding HasChampion}" Command="{Binding ClearCommand}" ToolTip.Tip="Remove" Background="{DynamicResource Brush.SurfaceElevated}">
+                            IsVisible="{Binding HasChampion}" Command="{Binding ClearCommand}" c:Tr.Tip="Remove" Background="{DynamicResource Brush.SurfaceElevated}">
                       <c:LucideIcon Kind="x" Width="11" Height="11" />
                     </Button>
                   </Panel>
@@ -219,7 +219,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel Name="ScopePanel" Spacing="8" VerticalAlignment="Center" MinWidth="230">
-            <TextBlock Text="RECOMMEND FROM" Classes="overline muted" />
+            <TextBlock c:Tr.Text="RECOMMEND FROM" Classes="overline muted" />
             <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}" HorizontalAlignment="Stretch">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ScopeOption">
@@ -231,9 +231,9 @@
               </ComboBox.ItemTemplate>
             </ComboBox>
             <Grid ColumnDefinitions="*,Auto">
-              <CheckBox Content="Include champions outside this roster" IsChecked="{Binding IncludeOutsideRoster}" />
+              <CheckBox c:Tr.Content="Include champions outside this roster" IsChecked="{Binding IncludeOutsideRoster}" />
               <Button Grid.Column="1" Classes="ghost small" Command="{Binding ClearEnemiesCommand}" IsVisible="{Binding HasEnemies}" Margin="6,0,0,0">
-                <TextBlock Text="Clear" FontSize="12" Classes="secondary" />
+                <TextBlock c:Tr.Text="Clear" FontSize="12" Classes="secondary" />
               </Button>
             </Grid>
           </StackPanel>
@@ -252,14 +252,14 @@
             <StackPanel Spacing="6" IsVisible="{Binding HasStrong}">
               <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,4,0,2">
                 <c:LucideIcon Kind="thumbs-up" Width="14" Height="14" Foreground="{DynamicResource Brush.Good}" />
-                <TextBlock Text="STRONG PICKS" Classes="overline" Foreground="{DynamicResource Brush.Good}" />
+                <TextBlock c:Tr.Text="STRONG PICKS" Classes="overline" Foreground="{DynamicResource Brush.Good}" />
               </StackPanel>
               <ItemsControl ItemsSource="{Binding Strong}" />
             </StackPanel>
             <StackPanel Spacing="6" IsVisible="{Binding HasRisky}">
               <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,8,0,2">
                 <c:LucideIcon Kind="thumbs-down" Width="14" Height="14" Foreground="{DynamicResource Brush.Bad}" />
-                <TextBlock Text="RISKY PICKS" Classes="overline" Foreground="{DynamicResource Brush.Bad}" />
+                <TextBlock c:Tr.Text="RISKY PICKS" Classes="overline" Foreground="{DynamicResource Brush.Bad}" />
               </StackPanel>
               <ItemsControl ItemsSource="{Binding Risky}" />
             </StackPanel>
@@ -267,7 +267,7 @@
               <ToggleButton Classes="chip" IsChecked="{Binding ShowNeutral}" HorizontalAlignment="Left" Margin="0,8,0,2">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:LucideIcon Kind="chevron-down" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
-                  <TextBlock Text="Roster champions without a clear matchup" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+                  <TextBlock c:Tr.Text="Roster champions without a clear matchup" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
                 </StackPanel>
               </ToggleButton>
               <ItemsControl ItemsSource="{Binding Neutral}" IsVisible="{Binding ShowNeutral}" />
@@ -278,12 +278,12 @@
         <Border Classes="card" IsVisible="{Binding !HasEnemies}" VerticalAlignment="Top" Padding="24,28">
           <StackPanel Spacing="10" HorizontalAlignment="Center" MaxWidth="460">
             <c:LucideIcon Kind="crosshair" Width="36" Height="36" Foreground="{DynamicResource Brush.GoldDark}" HorizontalAlignment="Center" />
-            <TextBlock Text="WHO ARE YOU PLAYING AGAINST?" Classes="heading" HorizontalAlignment="Center" />
-            <TextBlock Text="Add the enemy champions (click or drag them from the list, or tap Add enemy). Your roster is ranked using the Good against / Weak against matchups recorded on each champion's page — including ones you noted from the enemy's side — and, for matchups you haven't noted, OP.GG's Emerald+ win rates." Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" />
+            <TextBlock c:Tr.Text="WHO ARE YOU PLAYING AGAINST?" Classes="heading" HorizontalAlignment="Center" />
+            <TextBlock c:Tr.Text="Add the enemy champions (click or drag them from the list, or tap Add enemy). Your roster is ranked using the Good against / Weak against matchups recorded on each champion's page — including ones you noted from the enemy's side — and, for matchups you haven't noted, OP.GG's Emerald+ win rates." Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" />
             <StackPanel Spacing="8" IsVisible="{Binding ShowNoDataTip}">
-              <TextBlock Text="Tip: you haven't recorded any matchups yet. Open a champion and use the Matchups tab." Classes="caption" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" TextAlignment="Center" />
+              <TextBlock c:Tr.Text="Tip: you haven't recorded any matchups yet. Open a champion and use the Matchups tab." Classes="caption" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" TextAlignment="Center" />
               <Button Classes="small" HorizontalAlignment="Center" Command="{Binding GoToChampionsCommand}">
-                <TextBlock Text="Open Champions" FontSize="12" />
+                <TextBlock c:Tr.Text="Open Champions" FontSize="12" />
               </Button>
             </StackPanel>
           </StackPanel>
@@ -293,15 +293,15 @@
     </ScrollViewer>
 
     <!-- Enemy picker (a sheet on narrow screens) -->
-    <c:Sheet Name="PickerSheet" Grid.Row="1" Title="Add enemy" StartLarge="True" Scrolls="False">
+    <c:Sheet Name="PickerSheet" Grid.Row="1" c:Tr.Title="Add enemy" StartLarge="True" Scrolls="False">
     <Border Name="PickerPane" Classes="card" Padding="0">
       <Grid RowDefinitions="Auto,Auto,Auto,*">
         <StackPanel Name="PickerIntro" Margin="14,12,14,8" Spacing="2">
-          <TextBlock Text="ADD ENEMY" Classes="overline" Foreground="{DynamicResource Brush.Bad}" />
-          <TextBlock Text="Click to add, or drag onto a slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
-          <TextBlock Text="Tap to add" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
+          <TextBlock c:Tr.Text="ADD ENEMY" Classes="overline" Foreground="{DynamicResource Brush.Bad}" />
+          <TextBlock c:Tr.Text="Click to add, or drag onto a slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+          <TextBlock c:Tr.Text="Tap to add" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
         </StackPanel>
-        <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" PlaceholderText="Search… (Enter adds)" Text="{Binding Picker.Search}" c:InputHelpers.EnterCommand="{Binding AddFirstEnemyCommand}" />
+        <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" c:Tr.Placeholder="Search… (Enter adds)" Text="{Binding Picker.Search}" c:InputHelpers.EnterCommand="{Binding AddFirstEnemyCommand}" />
         <v:RoleFilterBar Grid.Row="2" DataContext="{Binding Picker}" Margin="12,0,12,8" />
         <ScrollViewer Grid.Row="3">
           <ItemsControl Margin="8,0,6,8" ItemsSource="{Binding Picker.Tiles}">
@@ -322,9 +322,9 @@
           </ItemsControl>
         </ScrollViewer>
         <StackPanel Grid.Row="3" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,24,12,0" IsVisible="{Binding Picker.IsEmpty}">
-          <TextBlock Text="No champions match." Classes="secondary" HorizontalAlignment="Center" />
+          <TextBlock c:Tr.Text="No champions match." Classes="secondary" HorizontalAlignment="Center" />
           <Button Classes="small" HorizontalAlignment="Center" Command="{Binding Picker.ClearFiltersCommand}">
-            <TextBlock Text="Clear filters" FontSize="12" />
+            <TextBlock c:Tr.Text="Clear filters" FontSize="12" />
           </Button>
         </StackPanel>
       </Grid>

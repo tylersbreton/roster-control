@@ -35,7 +35,7 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
     /// <summary>Marks the core block (as <see cref="BuildSelection.CoreBlock"/> picks it) and sums its stats.</summary>
     private void RefreshCore()
     {
-        var core = Blocks.FirstOrDefault(b => b.Name.Contains("core", StringComparison.OrdinalIgnoreCase) && b.Items.Count > 0)
+        var core = Blocks.FirstOrDefault(b => Core.Rules.BuildSelection.IsCoreBlock(b.Name) && b.Items.Count > 0)
                    ?? Blocks.FirstOrDefault(b => b.Items.Count > 0);
         foreach (var b in Blocks)
             b.CoreTotals = ReferenceEquals(b, core) ? ItemStats.Sum(b.Items.Select(i => i.ItemId), _game) : null;
@@ -54,7 +54,7 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
     }
 
     private void OfferUndo(string message, List<(string Name, List<string> Items)> snapshot) =>
-        _shell?.ShowToast(message, ToastKind.Info, "Undo", () =>
+        _shell?.ShowToast(message, ToastKind.Info, L.T("Undo"), () =>
         {
             Restore(snapshot);
             return Task.CompletedTask;
@@ -67,7 +67,7 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
         var snapshot = Snapshot();
         foreach (var b in Blocks) b.Items.Clear();
         Commit();
-        OfferUndo("Cleared all items", snapshot);
+        OfferUndo(L.T("Cleared all items"), snapshot);
     }
 
     [RelayCommand]
@@ -75,13 +75,13 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
     {
         var snapshot = Snapshot();
         Restore(ItemSetData.CreateDefault().Blocks.Select(b => (b.Name, new List<string>())).ToList());
-        OfferUndo("Item set reset to the default blocks", snapshot);
+        OfferUndo(L.T("Item set reset to the default blocks"), snapshot);
     }
 
     [RelayCommand]
     private void DuplicateBlock(ItemBlockViewModel block)
     {
-        var copy = new ItemBlockViewModel(this, block.Name + " (copy)", block.Items.Select(i => i.ItemId));
+        var copy = new ItemBlockViewModel(this, block.Name + L.T(" (copy)"), block.Items.Select(i => i.ItemId));
         Blocks.Insert(Blocks.IndexOf(block) + 1, copy);
         SelectedBlock = copy;
         Commit();
@@ -115,7 +115,7 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
     {
         if (_baselineItems is null) return null;
         var change = ItemCatalog.DescribeChange(_baselineItems.GetValueOrDefault(itemId), _game.Item(itemId));
-        return change is null ? null : $"Changed since patch {_baselineVersion}: {change}";
+        return change is null ? null : L.F("Changed since patch {0}: {1}", _baselineVersion, change);
     }
 
     public int ChangedCount => Blocks.Sum(b => b.Items.Where(i => i.HasChange).Select(i => i.ItemId).Distinct().Count());
@@ -127,10 +127,10 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
         get
         {
             var parts = new List<string>();
-            if (ChangedCount > 0) parts.Add($"{ChangedCount} item{(ChangedCount == 1 ? "" : "s")} changed");
-            if (RemovedCount > 0) parts.Add($"{RemovedCount} removed from the game");
-            var since = _baselineVersion is null ? "" : $" since this build was saved on patch {_baselineVersion}";
-            return string.Join(", ", parts) + since + ". Hover the marked items for details.";
+            if (ChangedCount > 0) parts.Add(L.P("{0} item changed", "{0} items changed", ChangedCount));
+            if (RemovedCount > 0) parts.Add(L.F("{0} removed from the game", RemovedCount));
+            var since = _baselineVersion is null ? "" : L.F(" since this build was saved on patch {0}", _baselineVersion);
+            return string.Join(", ", parts) + since + L.T(". Hover the marked items for details.");
         }
     }
 
@@ -162,7 +162,7 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
     /// <summary>Writes the editor state back into the build and schedules a save.</summary>
     internal void Commit()
     {
-        _data.Blocks = Blocks.Select(b => new ItemBlockData { Name = b.Name.Trim().Length == 0 ? "Block" : b.Name.Trim(), Items = b.Items.Select(i => i.ItemId).ToList() }).ToList();
+        _data.Blocks = Blocks.Select(b => new ItemBlockData { Name = b.Name.Trim().Length == 0 ? L.T("Block") : b.Name.Trim(), Items = b.Items.Select(i => i.ItemId).ToList() }).ToList();
         OnPropertyChanged(nameof(ItemCount));
         OnPropertyChanged(nameof(HasMissingItems));
         NotifyChanges();
@@ -185,7 +185,7 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
     [RelayCommand]
     private void AddBlock()
     {
-        var block = new ItemBlockViewModel(this, Blocks.Count switch { 0 => "Starting Items", 1 => "Core Build", 2 => "Situational", _ => "New Block" }, []);
+        var block = new ItemBlockViewModel(this, Blocks.Count switch { 0 => L.T("Starting Items"), 1 => L.T("Core Build"), 2 => L.T("Situational"), _ => L.T("New Block") }, []);
         Blocks.Add(block);
         SelectedBlock = block;
         Commit();
@@ -199,7 +199,7 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
         Blocks.Remove(block);
         if (ReferenceEquals(SelectedBlock, block)) SelectedBlock = Blocks.ElementAtOrDefault(Math.Max(0, index - 1));
         Commit();
-        if (block.Items.Count > 0) OfferUndo($"Deleted block \"{block.Name}\"", snapshot);
+        if (block.Items.Count > 0) OfferUndo(L.F("Deleted block \"{0}\"", block.Name), snapshot);
     }
 
     [RelayCommand]
@@ -226,7 +226,7 @@ public sealed partial class ItemSetViewModel : ObservableObject, IDropTarget
     // ── The shop is a drop target: dropping an item from a block removes it ───────────────────────
 
     public bool CanAccept(IDragPayload payload) => payload is ItemDragData { Origin: ItemSlotViewModel };
-    public string? Describe(IDragPayload payload, bool copy) => "Remove from item set";
+    public string? Describe(IDragPayload payload, bool copy) => L.T("Remove from item set");
 
     public void Drop(IDragPayload payload, object? relativeTo, bool after, bool copy)
     {
@@ -294,9 +294,9 @@ public sealed partial class ItemBlockViewModel : ObservableObject, IDropTarget
 
     public string? Describe(IDragPayload payload, bool copy) => payload switch
     {
-        ItemDragData { Origin: ItemSlotViewModel s } when ReferenceEquals(s.Block, this) => copy ? $"Duplicate in {Name}" : "Reorder",
-        ItemDragData { Origin: ItemSlotViewModel } => copy ? $"Copy to {Name}" : $"Move to {Name}",
-        _ => $"Add to {Name}",
+        ItemDragData { Origin: ItemSlotViewModel s } when ReferenceEquals(s.Block, this) => copy ? L.F("Duplicate in {0}", Name) : L.T("Reorder"),
+        ItemDragData { Origin: ItemSlotViewModel } => copy ? L.F("Copy to {0}", Name) : L.F("Move to {0}", Name),
+        _ => L.F("Add to {0}", Name),
     };
 
     public void Drop(IDragPayload payload, object? relativeTo, bool after, bool copy)
@@ -357,8 +357,8 @@ public sealed partial class ItemSlotViewModel : ObservableObject
     public ItemDetailsViewModel? Details => _details?.Value;
     public bool HasDetails => _details is not null;
     public bool IsMissing => Item is null;
-    public string Name => Item?.Name ?? $"Removed item ({ItemId})";
-    public string Description => Item?.Description ?? "This item is not available in the current patch.";
+    public string Name => Item?.Name ?? L.F("Removed item ({0})", ItemId);
+    public string Description => Item?.Description ?? L.T("This item is not available in the current patch.");
     public string CostText => Item is null ? "" : Item.TotalGold.ToString("N0", CultureInfo.InvariantCulture);
 }
 
@@ -513,7 +513,7 @@ public sealed class ItemDetailsViewModel
     public string CostText => Item.TotalGold.ToString("N0", CultureInfo.InvariantCulture);
     public RecipeNodeViewModel Recipe { get; }
     public bool HasRecipe => Recipe.HasChildren;
-    public string CombineText => $"Combine cost {Item.CombineCost.ToString("N0", CultureInfo.InvariantCulture)}";
+    public string CombineText => L.F("Combine cost {0}", Item.CombineCost.ToString("N0", CultureInfo.InvariantCulture));
     public IReadOnlyList<IntoItemViewModel> BuildsInto { get; }
     public bool HasBuildsInto => BuildsInto.Count > 0;
 }

@@ -1,0 +1,30 @@
+# Nouveautés
+
+Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
+
+## 1.14.0
+
+- **Langues** — Roster Control parle désormais anglais (États-Unis et Royaume-Uni), espagnol (Espagne et Amérique latine), portugais du Brésil, français, coréen, chinois simplifié et traditionnel, et japonais. L'application démarre dans la langue de votre appareil (en anglais si ce n'en est pas une de celles-ci) ; changez-la dans *Paramètres → Affichage → Langue*. Les noms et descriptions des champions, objets, runes et compétences arrivent dans la même langue grâce aux traductions officielles de Riot, et la recherche par noms et surnoms anglais fonctionne toujours.
+- **Envoyer un retour** — *Envoyer un retour…*, en bas des Paramètres, signale un bug ou propose une idée. Il devient un ticket sur la page GitHub du projet, que vous pouvez suivre, avec la version de l'application et l'appareil joints. Vous pouvez ajouter le journal récent de l'application (votre nom et vos dossiers en sont retirés) et une adresse e-mail pour une réponse, qui reste privée et n'apparaît jamais sur GitHub.
+
+## 1.13.0
+
+- **Partager avec un code** — *Partager…* dans le menu du roster propose maintenant **Obtenir un code** : un code comme `K7QM-4XPA` (et un QR code) qu'un ami, ou vous sur un autre ordinateur, saisit avec *Saisir un code de partage…* dans le menu du roster pour ajouter le roster. Un code fonctionne une seule fois, pendant 30 minutes. Son contenu est chiffré sur votre ordinateur avec le code comme clé : le serveur ne voit jamais le code ni rien qu'il puisse lire. Le partage par fichier fonctionne toujours comme avant.
+- **Tout transférer sur un autre appareil** — *Paramètres → Sauvegarde et restauration → Envoyer avec un code…* envoie toutes vos données de la même façon. Saisir le code sur l'autre appareil demande confirmation avant de remplacer ses données, et enregistre d'abord une sauvegarde de sécurité.
+
+## 1.12.2
+
+- **Ajouter des champions à un groupe** — cliquer sur un champion déjà dans le groupe le retire, pour corriger un mauvais clic dans le sélecteur. Les champions déjà dans le groupe sont mis en évidence.
+- Le menu contextuel d'une carte du roster affiche une coche à côté de sa priorité actuelle.
+
+## 1.12.1
+
+- La variation sous le taux de victoire de l'onglet Méta affiche les centièmes de point, comme le graphique : une hausse de 0,03 point n'affiche plus « Aucun changement ».
+
+## 1.12.0
+
+- **Fenêtres étroites** — la fenêtre peut maintenant descendre jusqu'à 420 × 520, pour se placer à côté du jeu ou dans un coin de l'écran. Les pages se réorganisent : sous 1100 pixels de large, la barre latérale devient une rangée d'icônes, et sous 600, les onglets passent en bas, les colonnes s'empilent et les panneaux latéraux s'ouvrent depuis le bas de la fenêtre.
+- **Le graphique de l'onglet Méta zoome** — les taux de victoire bougent généralement de quelques dixièmes de point, alors le graphique s'adapte maintenant à l'ampleur du changement et le mouvement devient visible. Un taux qui n'a pas bougé garde l'échelle large avec la ligne des 50 %.
+- **Variation sur tout le graphique** — la variation sous le taux de victoire part maintenant du premier jour affiché (jusqu'à 30 jours), et non plus d'hier. Elle indique « Aucun changement » quand elle s'arrondit à zéro, et les baisses sont en rouge (elles étaient en vert).
+- La première date du graphique ne chevauche plus le pourcentage du bas.
+- **Choix aléatoire** tire parmi tous les champions quand aucun de vos groupes n'a encore de champions, et revient à vos groupes dès que vous en ajoutez.

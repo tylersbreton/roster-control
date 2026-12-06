@@ -17,6 +17,7 @@ OP.GG MCP server ──(nightly GitHub Action, collect/)──► D1 database �
 | `collect/downloads.mjs` | Release downloads: each GitHub release file's all-time download count, a snapshot a night (table `release_downloads`) |
 | `src/worker.js` | The API: `GET /v1/days`, `GET /v1/day/YYYY-MM-DD`, `GET /v1/downloads` (read-only), and share codes (`src/share.js`) |
 | `src/share.js` | Share codes: `POST /v1/share` and `POST /v1/share/claim` (tables `shares`, `share_limits`) |
+| `src/feedback.js` | The app's feedback form: `POST /v1/feedback` files a GitHub issue (table `feedback_contacts`) |
 | `test/` | `node --test test/cloud.test.mjs` (Node 24): parser, collector, SQL against SQLite, Worker |
 | `../.github/workflows/meta-stats.yml` | Nightly + manual collection, Worker deploy, migrations |
 
@@ -113,4 +114,23 @@ HMAC-SHA256 tag) and uploads it under a SHA-256 hash of the code: `POST /v1/shar
 same hash to `POST /v1/share/claim {id}`, which deletes the row as it returns it, so a code works once. Rows expire
 after 30 minutes (expired ones are deleted on the next request). Uploads (20 an hour) and claims (30 per 10 minutes) are
 limited per IP, counted under a hash of the IP in `share_limits`. The Worker never sees a code or anything it can read.
+
+## Feedback
+
+The app's *Send feedback* form posts to `POST /v1/feedback` (`src/feedback.js`), which files an issue on this repository
+labelled `bug`, `enhancement` or `feedback` (by the kind chosen) and `from app`. You decide whether to work on it or
+close it. People don't need a GitHub account. The issue has the description, the app version, OS, device and language,
+and the last lines of the app's log if they ticked that box. `@mentions` are defused so a report can't ping anyone.
+Reports are limited to 5 an hour per IP.
+
+An email, if someone leaves one, is **not** in the issue: it's kept in D1 (`feedback_contacts`), and the issue says one
+was left. Look it up with `FEEDBACK_ADMIN_KEY=... node tools/feedback-contact.mjs <issue number>`.
+
+Setup (two repository secrets; the workflow copies them into the Worker on its next run):
+1. **FEEDBACK_GITHUB_TOKEN**: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
+   Repository access: *Only select repositories* → roster-control. Permissions: *Issues: Read and write* (nothing else).
+   Choose an expiry and set a reminder to renew it.
+2. **FEEDBACK_ADMIN_KEY**: any long random string (keep a copy for `tools/feedback-contact.mjs`).
+
+Without the token the form says feedback isn't set up yet.
 

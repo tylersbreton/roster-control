@@ -14,10 +14,10 @@
       <TextBox Name="SearchBox" Classes="search" Text="{Binding #Bar.Search}" PlaceholderText="{Binding #Bar.Placeholder}"
                c:InputHelpers.EnterCommand="{Binding #Bar.EnterCommand}" />
       <Button Grid.Column="1" Name="FiltersButton" Classes="filterbutton" Classes.active="{Binding #Bar.HasChips}" Margin="8,0,0,0"
-              Click="OnFiltersClick" AutomationProperties.Name="Filters">
+              Click="OnFiltersClick" c:Tr.Name="Filters">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <c:LucideIcon Kind="sliders-horizontal" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}" />
-          <TextBlock Text="Filters" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+          <TextBlock c:Tr.Text="Filters" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
           <Border Classes="countbadge" IsVisible="{Binding #Bar.HasChips}">
             <TextBlock Text="{Binding #Bar.ChipCount}" />
           </Border>
@@ -29,7 +29,7 @@
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:FilterChip">
-            <Button Classes="filterchip" Command="{Binding ClearCommand}" AutomationProperties.Name="{Binding Label, StringFormat='Remove {0}'}">
+            <Button Classes="filterchip" Command="{Binding ClearCommand}" AutomationProperties.Name="{Binding Label, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='Remove {0}'}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <TextBlock Text="{Binding Label}" FontSize="12.5" VerticalAlignment="Center" />
                 <c:LucideIcon Kind="x" Width="12" Height="12" VerticalAlignment="Center" />

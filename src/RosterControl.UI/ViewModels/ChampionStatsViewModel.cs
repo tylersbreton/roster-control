@@ -15,6 +15,7 @@ namespace RosterControl.UI.ViewModels;
 public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
 {
     private const string PrefsKey = "stats.table";
+    // Option keys, shown translated (ComboBox.tr): L.N("Any role"), L.N("Any class"), L.N("Melee and ranged"), L.N("Melee"), L.N("Ranged")
     public const string AnyRole = "Any role";
     public const string AnyClass = "Any class";
     public const string AnyRange = "Melee and ranged";
@@ -49,7 +50,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
         Refresh();
     }
 
-    public string Title => "Champion stats";
+    public string Title => L.T("Champion stats");
     public const string NameKey = "name";
 
     public IReadOnlyList<StatColumnHeader> Columns { get; }
@@ -64,7 +65,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     [NotifyPropertyChangedFor(nameof(LevelText))]
     private int _level;
 
-    public string LevelText => $"Level {Level}";
+    public string LevelText => L.F("Level {0}", Level);
 
     [ObservableProperty]
     private string _selectedRole;
@@ -92,7 +93,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     [NotifyPropertyChangedFor(nameof(CountText), nameof(IsEmpty))]
     private IReadOnlyList<ChampionStatRow> _rows = [];
 
-    public string CountText => $"{Rows.Count} champion{(Rows.Count == 1 ? "" : "s")}";
+    public string CountText => L.P("{0} champion", "{0} champions", Rows.Count);
     public bool IsEmpty => Rows.Count == 0;
     public bool HasActiveFilters => Search.Length > 0 || SelectedRole != AnyRole || SelectedClass != AnyClass || SelectedRange != AnyRange || OnlyRoster;
 
@@ -100,7 +101,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
 
     /// <summary>What the phone list can be sorted by: the name, then every column.</summary>
     public IReadOnlyList<StatSortOption> SortOptions => _sortOptions ??=
-        [new StatSortOption(NameKey, "Name"), .. StatColumn.All.Select(c => new StatSortOption(c.Key, c.Header))];
+        [new StatSortOption(NameKey, L.T("Name")), .. StatColumn.All.Select(c => new StatSortOption(c.Key, c.Header))];
 
     private IReadOnlyList<StatSortOption>? _sortOptions;
 
@@ -120,7 +121,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     private int ShownIndex => Math.Max(0, StatColumn.All.ToList().FindIndex(c => c.Key == SortKey));
 
     public string DirectionGlyph => Descending ? "arrow-down-wide-narrow" : "arrow-up-down";
-    public string DirectionText => Descending ? (SortKey == NameKey ? "Z–A" : "Highest") : (SortKey == NameKey ? "A–Z" : "Lowest");
+    public string DirectionText => Descending ? (SortKey == NameKey ? "Z–A" : L.T("Highest")) : (SortKey == NameKey ? "A–Z" : L.T("Lowest"));
 
     [RelayCommand]
     private void ToggleDirection()
@@ -141,7 +142,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
         if (SelectedRole != AnyRole) chips.Add(new FilterChip(SelectedRole, () => SelectedRole = AnyRole));
         if (SelectedClass != AnyClass) chips.Add(new FilterChip(SelectedClass, () => SelectedClass = AnyClass));
         if (SelectedRange != AnyRange) chips.Add(new FilterChip(SelectedRange, () => SelectedRange = AnyRange));
-        if (OnlyRoster) chips.Add(new FilterChip("In my roster", () => OnlyRoster = false));
+        if (OnlyRoster) chips.Add(new FilterChip(L.T("In my roster"), () => OnlyRoster = false));
         return chips;
     }
 
@@ -217,7 +218,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     internal string ToCsv() => CsvExports.Stats(Rows, Level);
 
     [RelayCommand]
-    private Task ExportCsvAsync() => CsvExports.SaveAsync(_shell, "Export champion stats", $"Champion stats - level {Level}", ToCsv());
+    private Task ExportCsvAsync() => CsvExports.SaveAsync(_shell, L.T("Export champion stats"), L.F("Champion stats - level {0}", Level), ToCsv());
 
     [RelayCommand]
     private void ClearFilters()
@@ -297,7 +298,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
             tone = atLeast <= tenth ? 1 : atMost <= tenth ? -1 : 0;
         }
         return new StatCell(v, column.Format(v), tone, column.IsMeta && context.Meta is { } meta && meta.RoleFor(champion.Id, context.Role) is { } r
-            ? $"{champion.Name} in {r.DisplayName()} ({MetaFormat.Source(meta)})"
+            ? L.F("{0} in {1} ({2})", champion.Name, r.DisplayName(), MetaFormat.Source(meta))
             : "");
     }
 
@@ -338,42 +339,46 @@ public sealed record StatContext(MetaIndex? Meta, Position? Role)
 }
 
 /// <summary>A numeric column of the stats table.</summary>
-public sealed record StatColumn(string Key, string Header, string Tip, Func<ChampionInfo, ChampionStatBlock, StatContext, double?> Value, Func<double, string> Format)
+public sealed record StatColumn(string Key, string HeaderText, string TipText, Func<ChampionInfo, ChampionStatBlock, StatContext, double?> Value, Func<double, string> Format)
 {
+    /// <summary>Translated when shown (the columns are made once, in English).</summary>
+    public string Header => L.T(HeaderText);
+    public string Tip => L.T(TipText);
+
     private static string Whole(double v) => ChampionMath.Number(v, 0);
-    private static string Percent(double v) => v.ToString("0.0", CultureInfo.CurrentCulture) + "%";
+    private static string Percent(double v) => v.ToString("0.0", L.Culture) + "%";
 
     /// <summary>OP.GG's numbers (in percent), not base stats.</summary>
     public bool IsMeta => Key is "winrate" or "pickrate" or "banrate";
 
     public string MissingTip(ChampionInfo champion, StatContext context) => Key switch
     {
-        _ when IsMeta && context.Meta is null => "OP.GG's stats haven't been downloaded (check your internet connection)",
-        _ when IsMeta => context.Role is { } r ? $"OP.GG publishes no {r.DisplayName()} stats for {champion.Name}" : $"OP.GG has no stats for {champion.Name}",
-        "mana" when champion.Stats is { } s => string.IsNullOrWhiteSpace(s.Resource) || s.Resource.Equals("None", StringComparison.OrdinalIgnoreCase) ? "No resource" : s.Resource,
+        _ when IsMeta && context.Meta is null => L.T("OP.GG's stats haven't been downloaded (check your internet connection)"),
+        _ when IsMeta => context.Role is { } r ? L.F("OP.GG publishes no {0} stats for {1}", r.DisplayName(), champion.Name) : L.F("OP.GG has no stats for {0}", champion.Name),
+        "mana" when champion.Stats is { } s => string.IsNullOrWhiteSpace(s.Resource) || s.Resource.Equals("None", StringComparison.OrdinalIgnoreCase) ? L.T("No resource") : L.T(s.Resource),
         // Data Dragon reports 0 for every champion since 16.22; the growth comes from Meraki, which may not have a new champion yet.
-        "adgrowth" => "Not published for this champion yet (AD below doesn't grow with level until it is)",
+        "adgrowth" => L.T("Not published for this champion yet (AD below doesn't grow with level until it is)"),
         _ => "",
     };
 
     public static IReadOnlyList<StatColumn> All { get; } =
     [
-        new("health", "Health", "Health at this level", (_, s, _) => s.Health, Whole),
-        new("mana", "Mana", "Mana at this level (champions with energy, fury or no resource show —)",
+        new("health", L.N("Health"), L.N("Health at this level"), (_, s, _) => s.Health, Whole),
+        new("mana", L.N("Mana"), L.N("Mana at this level (champions with energy, fury or no resource show —)"),
             (c, s, _) => c.Stats!.Resource.Equals("Mana", StringComparison.OrdinalIgnoreCase) ? s.Mana : null, Whole),
-        new("ad", "AD", "Attack damage", (_, s, _) => s.AttackDamage, v => ChampionMath.Number(v, 1)),
-        new("as", "Att. speed", "Attacks per second", (_, s, _) => s.AttackSpeed, v => ChampionMath.Number(v, 3)),
-        new("armor", "Armor", "Armor", (_, s, _) => s.Armor, v => ChampionMath.Number(v, 1)),
-        new("mr", "Magic res.", "Magic resist", (_, s, _) => s.MagicResist, v => ChampionMath.Number(v, 1)),
-        new("ms", "Move spd", "Move speed", (_, s, _) => s.MoveSpeed, Whole),
-        new("range", "Range", "Attack range", (_, s, _) => s.AttackRange, Whole),
-        new("hpgrowth", "HP / level", "Health gained per level", (c, _, _) => c.Stats!.HealthPerLevel, Whole),
-        new("adgrowth", "AD / level", "Attack damage gained per level", (c, _, _) => c.Stats!.AttackDamageGrowthUnknown ? null : c.Stats.AttackDamagePerLevel, v => ChampionMath.Number(v, 2)),
-        new("winrate", "Win rate", "OP.GG Emerald+ win rate in the role filter's role (else the champion's main role)",
+        new("ad", L.N("AD"), L.N("Attack damage"), (_, s, _) => s.AttackDamage, v => ChampionMath.Number(v, 1)),
+        new("as", L.N("Att. speed"), L.N("Attacks per second"), (_, s, _) => s.AttackSpeed, v => ChampionMath.Number(v, 3)),
+        new("armor", L.N("Armor"), L.N("Armor"), (_, s, _) => s.Armor, v => ChampionMath.Number(v, 1)),
+        new("mr", L.N("Magic res."), L.N("Magic resist"), (_, s, _) => s.MagicResist, v => ChampionMath.Number(v, 1)),
+        new("ms", L.N("Move spd"), L.N("Move speed"), (_, s, _) => s.MoveSpeed, Whole),
+        new("range", L.N("Range"), L.N("Attack range"), (_, s, _) => s.AttackRange, Whole),
+        new("hpgrowth", L.N("HP / level"), L.N("Health gained per level"), (c, _, _) => c.Stats!.HealthPerLevel, Whole),
+        new("adgrowth", L.N("AD / level"), L.N("Attack damage gained per level"), (c, _, _) => c.Stats!.AttackDamageGrowthUnknown ? null : c.Stats.AttackDamagePerLevel, v => ChampionMath.Number(v, 2)),
+        new("winrate", L.N("Win rate"), L.N("OP.GG Emerald+ win rate in the role filter's role (else the champion's main role)"),
             (c, _, x) => x.Stat(c)?.WinRate * 100, Percent),
-        new("pickrate", "Pick rate", "OP.GG Emerald+ pick rate in the role filter's role (else the champion's main role)",
+        new("pickrate", L.N("Pick rate"), L.N("OP.GG Emerald+ pick rate in the role filter's role (else the champion's main role)"),
             (c, _, x) => x.Stat(c)?.PickRate * 100, Percent),
-        new("banrate", "Ban rate", "OP.GG Emerald+ ban rate (any role)",
+        new("banrate", L.N("Ban rate"), L.N("OP.GG Emerald+ ban rate (any role)"),
             (c, _, x) => x.Stat(c)?.BanRate * 100, Percent),
     ];
 }
@@ -382,7 +387,7 @@ public sealed record StatColumn(string Key, string Header, string Tip, Func<Cham
 public sealed partial class StatColumnHeader(StatColumn column, Action<string> sort) : ObservableObject
 {
     public StatColumn Column { get; } = column;
-    public string Tip => Column.Tip + " — click to sort";
+    public string Tip => L.F("{0} — click to sort", Column.Tip);
 
     [ObservableProperty]
     private string _text = column.Header;
@@ -416,9 +421,9 @@ public sealed record ChampionStatRow(ChampionInfo Champion, string IconUrl, bool
     public StatCell ShownCell => Cells[ShownIndex];
 
     public string Name => Champion.Name;
-    public string ClassText => string.Join(" · ", Champion.Tags);
-    public string RangeText => Champion.Stats!.IsRanged ? "Ranged" : "Melee";
-    public string Tip => $"{Name}{(IsInRoster ? " (in your roster)" : "")} — open the Abilities tab";
+    public string ClassText => string.Join(" · ", Champion.Tags.Select(L.T));
+    public string RangeText => Champion.Stats!.IsRanged ? L.T("Ranged") : L.T("Melee");
+    public string Tip => IsInRoster ? L.F("{0} (in your roster) — open the Abilities tab", Name) : L.F("{0} — open the Abilities tab", Name);
 }
 
 /// <summary>A sort choice on phones (a picker rather than column headers).</summary>

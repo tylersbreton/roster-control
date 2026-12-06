@@ -2,6 +2,11 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.14.0
+
+- **Languages** — Roster Control now speaks English (US and UK), Spanish (Spain and Latin America), Brazilian Portuguese, French, Korean, Simplified and Traditional Chinese, and Japanese. It starts in your device's language (English if it isn't one of these); change it in *Settings → Display → Language*. Champion, item, rune and ability names and descriptions come in the same language from Riot's own translations, and searching by English names and nicknames still works.
+- **Send feedback** — *Send feedback…* at the bottom of Settings reports a bug or suggests an idea. It becomes an issue on the project's GitHub page that you can follow, with the app version and device attached. You can add the app's recent log (your name and folders are removed) and an email address for a reply, which is kept private and never shown on GitHub.
+
 ## 1.13.0
 
 - **Share with a code** — *Share…* in the roster menu now has **Get a code**: a code like `K7QM-4XPA` (and a QR code) that a friend, or you on another computer, enters with *Enter a share code…* in the roster menu to add the roster. A code works once, for 30 minutes. What it carries is encrypted on your computer with the code as the key, so the server never sees the code or anything it can read. Sharing a file still works as before.

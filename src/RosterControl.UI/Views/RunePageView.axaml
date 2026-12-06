@@ -37,10 +37,10 @@
         <c:LucideIcon Kind="triangle-alert" Width="13" Height="13" Foreground="{DynamicResource Brush.Warning}" />
         <TextBlock Text="{Binding IssuesText}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" TextTrimming="CharacterEllipsis" />
       </StackPanel>
-      <Button Grid.Column="2" Classes="ghost small" Command="{Binding ResetCommand}" ToolTip.Tip="Clear this rune page">
+      <Button Grid.Column="2" Classes="ghost small" Command="{Binding ResetCommand}" c:Tr.Tip="Clear this rune page">
         <StackPanel Orientation="Horizontal" Spacing="5">
           <c:LucideIcon Kind="rotate-ccw" Width="13" Height="13" />
-          <TextBlock Text="Reset" FontSize="12" Classes="secondary" />
+          <TextBlock c:Tr.Text="Reset" FontSize="12" Classes="secondary" />
         </StackPanel>
       </Button>
     </Grid>
@@ -102,7 +102,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
 
-              <TextBlock Text="Pick a path above, then one rune in each row. Hover a rune for its full description." Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding !HasPrimary}" Margin="0,8,0,0" />
+              <TextBlock c:Tr.Text="Pick a path above, then one rune in each row. Hover a rune for its full description." Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding !HasPrimary}" Margin="0,8,0,0" />
             </StackPanel>
 
             <!-- Divider -->
@@ -160,12 +160,12 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <TextBlock Text="Choose a secondary path, then two runes from different rows." Classes="secondary" IsVisible="{Binding !HasSecondary}" TextWrapping="Wrap" />
+              <TextBlock c:Tr.Text="Choose a secondary path, then two runes from different rows." Classes="secondary" IsVisible="{Binding !HasSecondary}" TextWrapping="Wrap" />
 
               <!-- Stat shards -->
               <StackPanel Spacing="9" Margin="0,6,0,0" IsVisible="{Binding HasShards}">
                 <Border Classes="goldline" Margin="0,0,0,4" />
-                <TextBlock Text="STAT SHARDS" Classes="overline" />
+                <TextBlock c:Tr.Text="STAT SHARDS" Classes="overline" />
                 <ItemsControl ItemsSource="{Binding ShardRows}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>

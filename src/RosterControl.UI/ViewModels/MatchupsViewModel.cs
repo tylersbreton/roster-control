@@ -29,7 +29,7 @@ public sealed partial class MatchupsViewModel : ObservableObject
         Picker = new ChampionBrowserViewModel(game, game.Champions.Where(c => c.Id != champion.Id)
             .Select(c => new ChampionTileViewModel(c, game.Version, game.NewChampionIds.Contains(c.Id))).ToList());
         RoleOptions = new ObservableCollection<FilterOption>(
-            new[] { new FilterOption("All roles", null, iconKind: "layout-grid") }
+            new[] { new FilterOption(L.T("All roles"), null, iconKind: "layout-grid") }
                 .Concat(PositionInfo.All.Select(p => new FilterOption(p.DisplayName(), p, AssetUrls.PositionIcon(p)))));
         // The role you were recording for is remembered per champion.
         _selectedRole = shell.Preferences.Get<Position?>(RoleKey, null);
@@ -46,7 +46,7 @@ public sealed partial class MatchupsViewModel : ObservableObject
     public ObservableCollection<InverseMatchupViewModel> Inverse { get; } = [];
     public ObservableCollection<FilterOption> RoleOptions { get; }
     public static IReadOnlyList<RoleChoice> RoleChoices { get; } =
-        new[] { new RoleChoice(null, "All roles") }.Concat(PositionInfo.All.Select(p => new RoleChoice(p, p.DisplayName()))).ToList();
+        new[] { new RoleChoice(null, L.T("All roles")) }.Concat(PositionInfo.All.Select(p => new RoleChoice(p, p.DisplayName()))).ToList();
 
     [ObservableProperty]
     private bool _hasInverse;
@@ -57,8 +57,8 @@ public sealed partial class MatchupsViewModel : ObservableObject
     private Position? _selectedRole;
 
     public string RoleHint => SelectedRole is { } r
-        ? $"Showing {Champion.Name} in {r.DisplayName()}: matchups recorded for {r.DisplayName()} plus the ones for all roles. New matchups are recorded for {r.DisplayName()} only."
-        : "Showing every matchup. New matchups apply to all roles — pick a role to record role-specific notes.";
+        ? L.F("Showing {0} in {1}: matchups recorded for {2} plus the ones for all roles. New matchups are recorded for {3} only.", Champion.Name, r.DisplayName(), r.DisplayName(), r.DisplayName())
+        : L.T("Showing every matchup. New matchups apply to all roles — pick a role to record role-specific notes.");
 
     partial void OnSelectedRoleChanged(Position? value)
     {
@@ -150,7 +150,7 @@ public sealed partial class MatchupsViewModel : ObservableObject
         Refresh();
         _shell.MarkDirty();
         var (opponent, kind, note, role) = (item.Opponent, item.Kind, item.Note, item.Role);
-        _shell.ShowToast($"Removed {opponent.Name} from {(kind == MatchupKind.GoodAgainst ? "Good against" : "Weak against")}", ToastKind.Info, "Undo",
+        _shell.ShowToast(L.F("Removed {0} from {1}", opponent.Name, (kind == MatchupKind.GoodAgainst ? "Good against" : "Weak against")), ToastKind.Info, L.T("Undo"),
             () => SetAsync(opponent, kind, note, null, role));
     }
 
@@ -159,7 +159,7 @@ public sealed partial class MatchupsViewModel : ObservableObject
         if (item.Role == role) return;
         if (!await _shell.Repository.SetMatchupRoleAsync(item.Id, role))
         {
-            _shell.ShowToast($"There is already a {(role is { } r ? r.DisplayName() : "all-roles")} matchup vs {item.Name}.", ToastKind.Warning);
+            _shell.ShowToast(L.F("There is already a {0} matchup vs {1}.", (role is { } r ? r.DisplayName() : "all-roles"), item.Name), ToastKind.Warning);
             return;
         }
         item.Role = role;
@@ -185,7 +185,7 @@ public sealed partial class MatchupColumnViewModel : ObservableObject, IDropTarg
     {
         _owner = owner;
         Kind = kind;
-        Title = kind == MatchupKind.GoodAgainst ? "GOOD AGAINST" : "WEAK AGAINST";
+        Title = kind == MatchupKind.GoodAgainst ? L.T("GOOD AGAINST") : L.T("WEAK AGAINST");
         Accent = Palette.Hex(kind == MatchupKind.GoodAgainst ? Palette.Good : Palette.Bad);
         AccentSoft = Palette.Soft(kind == MatchupKind.GoodAgainst ? Palette.Good : Palette.Bad, 0x22);
         IconKind = kind == MatchupKind.GoodAgainst ? "thumbs-up" : "thumbs-down";
@@ -205,10 +205,10 @@ public sealed partial class MatchupColumnViewModel : ObservableObject, IDropTarg
         get
         {
             var name = _owner.Champion.Name;
-            var where = _owner.SelectedRole is { } r ? $" in {r.DisplayName()}" : "";
+            var where = _owner.SelectedRole is { } r ? L.F(" in {0}", r.DisplayName()) : "";
             return Kind == MatchupKind.GoodAgainst
-                ? $"Champions {name} beats{where}. Drag champions here."
-                : $"Champions that give {name} trouble{where}. Drag champions here.";
+                ? L.F("Champions {0} beats{1}. Drag champions here.", name, where)
+                : L.F("Champions that give {0} trouble{1}. Drag champions here.", name, where);
         }
     }
 
@@ -225,12 +225,12 @@ public sealed partial class MatchupColumnViewModel : ObservableObject, IDropTarg
     public string? Describe(IDragPayload payload, bool copy)
     {
         if (payload is not ChampionDragData d) return null;
-        if (d.Origin is MatchupItemViewModel m && m.Column == this) return "Reorder";
+        if (d.Origin is MatchupItemViewModel m && m.Column == this) return L.T("Reorder");
         var role = d.Origin is MatchupItemViewModel moved ? moved.Role : _owner.SelectedRole;
         var where = role is { } r ? $" ({r.DisplayName()})" : "";
         return Kind == MatchupKind.GoodAgainst
-            ? $"{_owner.Champion.Name} is good against {d.Champion.Name}{where}"
-            : $"{_owner.Champion.Name} is weak against {d.Champion.Name}{where}";
+            ? L.F("{0} is good against {1}{2}", _owner.Champion.Name, d.Champion.Name, where)
+            : L.F("{0} is weak against {1}{2}", _owner.Champion.Name, d.Champion.Name, where);
     }
 
     public void Drop(IDragPayload payload, object? relativeTo, bool after, bool copy)
@@ -284,7 +284,7 @@ public sealed partial class MatchupItemViewModel : ObservableObject
     public string IconUrl { get; }
     public ChampionDragData DragData { get; }
     public MatchupColumnViewModel Column => _owner.Column(Kind);
-    public string FlipText => Kind == MatchupKind.GoodAgainst ? "Move to Weak against" : "Move to Good against";
+    public string FlipText => Kind == MatchupKind.GoodAgainst ? L.T("Move to Weak against") : L.T("Move to Good against");
     public IReadOnlyList<RoleChoice> RoleChoices => MatchupsViewModel.RoleChoices;
 
     [ObservableProperty]
@@ -300,7 +300,7 @@ public sealed partial class MatchupItemViewModel : ObservableObject
 
     public bool HasRole => Role is not null;
     public string? RoleIconUrl => Role is { } r ? AssetUrls.PositionIcon(r) : null;
-    public string RoleText => Role is { } r ? $"Only when playing {r.DisplayName()}" : "All roles";
+    public string RoleText => Role is { } r ? L.F("Only when playing {0}", r.DisplayName()) : L.T("All roles");
 
     partial void OnNoteChanged(string value)
     {
@@ -335,7 +335,7 @@ public sealed class InverseMatchupViewModel
         Other = other;
         IconUrl = AssetUrls.ChampionSquare(shell.Game.Version, other.ImageFile);
         var where = model.Role is { } r ? $" ({r.DisplayName()})" : "";
-        Text = model.Kind == MatchupKind.GoodAgainst ? $"{other.Name} is good against this champion{where}" : $"{other.Name} is weak against this champion{where}";
+        Text = model.Kind == MatchupKind.GoodAgainst ? L.F("{0} is good against this champion{1}", other.Name, where) : L.F("{0} is weak against this champion{1}", other.Name, where);
         Note = model.Note;
         Accent = Palette.Hex(model.Kind == MatchupKind.GoodAgainst ? Palette.Bad : Palette.Good);
         OpenCommand = new RelayCommand(() => _shell.OpenChampion(other.Id, ChampionTab.Matchups));

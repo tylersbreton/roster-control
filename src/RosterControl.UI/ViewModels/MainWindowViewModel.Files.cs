@@ -101,7 +101,7 @@ public sealed partial class MainWindowViewModel
     {
         if (item is not IStorageFile file)
         {
-            ShowToast($"\"{item.Name}\" is a folder. Choose a file.", ToastKind.Warning);
+            ShowToast(L.F("\"{0}\" is a folder. Choose a file.", item.Name), ToastKind.Warning);
             return null;
         }
         var path = Path.Combine(NewExchangeFolder("in"), SafeFileName(file.Name));
@@ -110,7 +110,7 @@ public sealed partial class MainWindowViewModel
             var size = (await file.GetBasicPropertiesAsync()).Size;
             if (size > (ulong)MaxIncomingBytes)
             {
-                ShowToast($"\"{file.Name}\" is too large to open.", ToastKind.Warning);
+                ShowToast(L.F("\"{0}\" is too large to open.", file.Name), ToastKind.Warning);
                 return null;
             }
             await using var source = await file.OpenReadAsync();
@@ -121,7 +121,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
             _logger.LogWarning(ex, "Couldn't read {File}", file.Name);
-            ShowToast($"Couldn't read \"{file.Name}\": {ex.Message}", ToastKind.Error);
+            ShowToast(L.F("Couldn't read \"{0}\": {1}", file.Name, ex.Message), ToastKind.Error);
             return null;
         }
     }
@@ -214,7 +214,7 @@ public sealed partial class MainWindowViewModel
         }
         else
         {
-            ShowToast($"Roster Control can't open \"{Path.GetFileName(path)}\". It opens backups (.json) and shared rosters (.{SharedRosterFile.Extension}).", ToastKind.Warning);
+            ShowToast(L.F("Roster Control can't open \"{0}\". It opens backups (.json) and shared rosters (.{1}).", Path.GetFileName(path), SharedRosterFile.Extension), ToastKind.Warning);
         }
     }
 }

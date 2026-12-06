@@ -30,8 +30,8 @@ async function ipHash(request) {
 }
 
 /** Counts a request against the IP's limit; false when it's over. Also drops old windows and expired shares. */
-export async function allow(db, kind, ip, now) {
-  const { windowMs, max } = LIMITS[kind];
+export async function allow(db, kind, ip, now, limit = LIMITS[kind]) {
+  const { windowMs, max } = limit;
   const windowStart = now - (now % windowMs);
   const bucket = `${kind}:${ip}`;
   await db.prepare(`INSERT INTO share_limits (bucket, window_start, count) VALUES (?1, ?2, 1)

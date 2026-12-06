@@ -91,3 +91,19 @@ public sealed class ShareCodeException(string message, bool idTaken = false, Exc
     /// <summary>Another share has this id (a new code fixes it).</summary>
     public bool IdTaken { get; } = idTaken;
 }
+
+/// <summary>A report from the app's feedback form. <paramref name="Kind"/> is "bug", "idea" or "other".</summary>
+public sealed record FeedbackReport(string Kind, string Title, string Body, string? Email, IReadOnlyDictionary<string, string> Diagnostics, string? Log);
+
+/// <summary>The GitHub issue a report became.</summary>
+public sealed record FeedbackReceipt(int Issue, string Url);
+
+/// <summary>Sends feedback to the project's Worker, which files it as a GitHub issue (cloud/src/feedback.js).</summary>
+public interface IFeedbackService
+{
+    /// <summary>Throws <see cref="FeedbackException"/> with a message for the user when it can't be sent.</summary>
+    Task<FeedbackReceipt> SendAsync(FeedbackReport report, CancellationToken cancellationToken = default);
+}
+
+public sealed class FeedbackException(string message, Exception? inner = null) : Exception(message, inner);
+

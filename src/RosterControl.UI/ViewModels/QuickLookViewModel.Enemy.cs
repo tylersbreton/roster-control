@@ -91,7 +91,7 @@ public sealed partial class QuickLookViewModel
     public string EnemyName => Enemy?.Name ?? "";
     public string EnemyTitle => Enemy?.Title ?? "";
     public string? EnemyPortraitUrl => Enemy is { } c ? AssetUrls.ChampionSquare(Game.Version, c.ImageFile) : null;
-    public string VersusText => Enemy is { } e && Champion is { } c ? $"{c.Name} vs {e.Name}" : "";
+    public string VersusText => Enemy is { } e && Champion is { } c ? L.F("{0} vs {1}", c.Name, e.Name) : "";
 
     /// <summary>Shows <paramref name="enemyId"/> as the opponent of the current champion.</summary>
     public async Task ShowEnemyAsync(string enemyId, bool remember)
@@ -149,8 +149,8 @@ public sealed partial class QuickLookViewModel
     [NotifyPropertyChangedFor(nameof(LevelText), nameof(StatsTitle))]
     private int _enemyLevel = 6;
 
-    public string LevelText => $"Level {EnemyLevel}";
-    public string StatsTitle => $"BASE STATS AT LEVEL {EnemyLevel}";
+    public string LevelText => L.F("Level {0}", EnemyLevel);
+    public string StatsTitle => L.F("BASE STATS AT LEVEL {0}", EnemyLevel);
 
     partial void OnEnemyLevelChanged(int value)
     {
@@ -209,7 +209,7 @@ public sealed partial class QuickLookViewModel
     private IReadOnlyList<QuickLookMatchupNote> _matchupNotes = [];
 
     public bool HasMatchupNotes => MatchupNotes.Count > 0;
-    public string NoMatchupNotesText => Enemy is { } e && Champion is { } c ? $"No matchup notes for {c.Name} against {e.Name} yet." : "";
+    public string NoMatchupNotesText => Enemy is { } e && Champion is { } c ? L.F("No matchup notes for {0} against {1} yet.", c.Name, e.Name) : "";
 
     [ObservableProperty]
     private string _ranksText = "";
@@ -229,24 +229,24 @@ public sealed partial class QuickLookViewModel
         {
             var rank = Math.Min(ability.MaxRank, SkillOrderRules.RankAt(order, ability.Slot, level));
             var series = ChampionMath.ParseSeries(ability.CooldownText);
-            var cooldown = rank <= 0 ? "Not learned" : series.Count == 0 ? "No cooldown" : ChampionMath.Number(series[Math.Min(rank, series.Count) - 1], 1) + "s";
+            var cooldown = rank <= 0 ? L.T("Not learned") : series.Count == 0 ? L.T("No cooldown") : ChampionMath.Number(series[Math.Min(rank, series.Count) - 1], 1) + "s";
             var yours = _ownAbilities?[ability.Slot]?.RangeText ?? "";
             rows.Add(new EnemyAbilityRow(ability.Slot, ability.Name, ability.ImageUrl, rank, ability.MaxRank, cooldown, ability.CooldownText,
                 ability.RangeText, yours, rank > 0 && series.Count > 0));
         }
         EnemyAbilityRows = rows;
-        RanksText = $"Ranks at level {level} with {MaxFirstText} (R at 6, 11 and 16). Cooldowns before ability haste.";
+        RanksText = L.F("Ranks at level {0} with {1} (R at 6, 11 and 16). Cooldowns before ability haste.", level, MaxFirstText);
 
         var stats = new List<EnemyStatRow>();
         if (enemy.Stats is { } theirs && own.Stats is { } mine)
         {
             var a = ChampionMath.Compute(theirs, level, []);
             var b = ChampionMath.Compute(mine, level, []);
-            stats.Add(EnemyStatRow.Of("Attack range", a.AttackRange, b.AttackRange));
-            stats.Add(EnemyStatRow.Of("Move speed", a.MoveSpeed, b.MoveSpeed));
-            stats.Add(EnemyStatRow.Of("Health", a.Health, b.Health));
-            stats.Add(EnemyStatRow.Of("Armor", a.Armor, b.Armor));
-            stats.Add(EnemyStatRow.Of("Magic resist", a.MagicResist, b.MagicResist));
+            stats.Add(EnemyStatRow.Of(L.T("Attack range"), a.AttackRange, b.AttackRange));
+            stats.Add(EnemyStatRow.Of(L.T("Move speed"), a.MoveSpeed, b.MoveSpeed));
+            stats.Add(EnemyStatRow.Of(L.T("Health"), a.Health, b.Health));
+            stats.Add(EnemyStatRow.Of(L.T("Armor"), a.Armor, b.Armor));
+            stats.Add(EnemyStatRow.Of(L.T("Magic resist"), a.MagicResist, b.MagicResist));
         }
         EnemyStats = stats;
     }
@@ -257,11 +257,11 @@ public sealed record EnemyAbilityRow(char Slot, string Name, string IconUrl, int
     string RangeText, string YourRangeText, bool HasCooldown)
 {
     public string Key => Slot.ToString();
-    public string RankText => Rank <= 0 ? "Not learned" : $"Rank {Rank}/{MaxRank}";
+    public string RankText => Rank <= 0 ? L.T("Not learned") : L.F("Rank {0}/{1}", Rank, MaxRank);
     public string RangeLine => RangeText.Length == 0 && YourRangeText.Length == 0 ? ""
-        : $"Range {(RangeText.Length > 0 ? RangeText : "—")} · your {Slot} {(YourRangeText.Length > 0 ? YourRangeText : "—")}";
+        : L.F("Range {0} · your {1} {2}", (RangeText.Length > 0 ? RangeText : "—"), Slot, (YourRangeText.Length > 0 ? YourRangeText : "—"));
     public bool HasRangeLine => RangeLine.Length > 0;
-    public string Tip => AllRanksText.Length > 0 ? $"{Name}\nCooldown by rank: {AllRanksText}" : Name;
+    public string Tip => AllRanksText.Length > 0 ? L.F("{0}\nCooldown by rank: {1}", Name, AllRanksText) : Name;
     public IBrush Accent => Palette.Hex(Slot switch { 'Q' => "#6FA8F5", 'W' => "#6FCB74", 'E' => "#E5C35C", _ => "#EE5A6F" });
 }
 
@@ -272,7 +272,7 @@ public sealed record EnemyStatRow(string Label, string Theirs, string Yours, str
     {
         var diff = theirs - yours;
         var same = Math.Abs(diff) < 0.5;
-        var text = same ? "same" : (diff > 0 ? "+" : "−") + ChampionMath.Number(Math.Abs(diff), 0);
+        var text = same ? L.T("same") : (diff > 0 ? "+" : "−") + ChampionMath.Number(Math.Abs(diff), 0);
         // Red when they have more, green when you do.
         var brush = Palette.Hex(same ? "#A09B8C" : diff > 0 ? Palette.Bad : Palette.Good);
         return new EnemyStatRow(label, ChampionMath.Number(theirs, 0), ChampionMath.Number(yours, 0), text, brush);
@@ -282,10 +282,10 @@ public sealed record EnemyStatRow(string Label, string Theirs, string Yours, str
 /// <summary>One of your matchup notes against the enemy.</summary>
 public sealed record QuickLookMatchupNote(MatchupKind Kind, Position? Role, string Note)
 {
-    public string KindText => Kind == MatchupKind.GoodAgainst ? "GOOD AGAINST" : "WEAK AGAINST";
-    public string RoleText => Role is { } r ? r.DisplayName() : "All roles";
+    public string KindText => Kind == MatchupKind.GoodAgainst ? L.T("GOOD AGAINST") : L.T("WEAK AGAINST");
+    public string RoleText => Role is { } r ? r.DisplayName() : L.T("All roles");
     public IBrush Accent => Palette.Hex(Kind == MatchupKind.GoodAgainst ? Palette.Good : Palette.Bad);
     public IBrush AccentSoft => Palette.Soft(Kind == MatchupKind.GoodAgainst ? Palette.Good : Palette.Bad, 0x22);
     public bool HasNote => !string.IsNullOrWhiteSpace(Note);
-    public string NoteText => HasNote ? Note.Trim() : "No note.";
+    public string NoteText => HasNote ? Note.Trim() : L.T("No note.");
 }

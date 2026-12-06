@@ -25,7 +25,7 @@ public sealed partial class CompareViewModel : ObservableObject, IPage
         Right = new CompareSideViewModel(shell, this);
     }
 
-    public string Title => "Compare";
+    public string Title => L.T("Compare");
     public CompareSideViewModel Left { get; }
     public CompareSideViewModel Right { get; }
 
@@ -78,7 +78,7 @@ public sealed partial class CompareViewModel : ObservableObject, IPage
 public sealed record HeadToHeadLine(string Champion, string Opponent, MatchupKind Kind, Position? Role, string Note)
 {
     public bool IsGood => Kind == MatchupKind.GoodAgainst;
-    public string Text => $"{Champion} is {(IsGood ? "good" : "weak")} against {Opponent}{(Role is { } r ? $" ({r.DisplayName()})" : "")}";
+    public string Text => (IsGood ? L.F("{0} is good against {1}", Champion, Opponent) : L.F("{0} is weak against {1}", Champion, Opponent)) + (Role is { } r ? $" ({r.DisplayName()})" : "");
     public bool HasNote => !string.IsNullOrWhiteSpace(Note);
     public string Icon => IsGood ? "thumbs-up" : "thumbs-down";
     public IBrush Brush => Palette.Hex(IsGood ? "#4CC38A" : "#EE5A6F");
@@ -239,11 +239,11 @@ public sealed partial class CompareSideViewModel : ObservableObject
         Shards = runes.Shards.Where(id => id != 0).Select(id => Game.Shard(id) is { } s ? new CompareIcon(s.IconUrl, s.Name) : new CompareIcon(null, "—")).ToList();
         RuneTrees = string.Join(" + ", new[] { Game.Tree(runes.PrimaryStyleId)?.Name, Game.Tree(runes.SubStyleId)?.Name }.Where(n => n is not null));
         Blocks = build.Items.Blocks.Where(b => b.Items.Count > 0).Select(b => new CompareBlock(b.Name,
-            b.Items.Select(id => new CompareIcon(AssetUrls.Item(Game.Item(id) is null ? build.GameVersion ?? Game.Version : Game.Version, id), Game.Item(id)?.Name ?? $"Removed item {id}")).ToList())).ToList();
+            b.Items.Select(id => new CompareIcon(AssetUrls.Item(Game.Item(id) is null ? build.GameVersion ?? Game.Version : Game.Version, id), Game.Item(id)?.Name ?? L.F("Removed item {0}", id))).ToList())).ToList();
         Spells = build.SummonerSpells.Select(Game.Spell).OfType<SummonerSpellInfo>().Select(s => new CompareIcon(AssetUrls.Spell(Game.Version, s.ImageFile), s.Name)).ToList();
         CoreTotals = ItemStats.Core(build, Game) is { } totals ? "Core: " + totals.Summary(8) : "";
         var order = SkillOrderRules.MaxOrder(build.SkillOrder);
-        SkillOrder = order.Count == 0 ? "" : "Max " + string.Join(" › ", order);
+        SkillOrder = order.Count == 0 ? "" : L.T("Max ") + string.Join(" › ", order);
     }
 }
 
@@ -253,6 +253,6 @@ public sealed record CompareBlock(string Name, IReadOnlyList<CompareIcon> Items)
 
 public sealed record ComparePlacement(string Group, IBrush Accent, int Proficiency, ChampionPriority Priority)
 {
-    public string PriorityLabel => Priority.ToString().ToUpperInvariant();
+    public string PriorityLabel => Priority.Label().ToUpperInvariant();
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
 }

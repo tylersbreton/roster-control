@@ -45,10 +45,10 @@ public sealed partial class RosterShareViewModel : ObservableObject
         var builds = (await shell.Repository.GetAllBuildsAsync()).Count(b => champions.Contains(b.ChampionId));
         return new RosterShareViewModel(owner, shell, null)
         {
-            Title = $"Share \"{owner.RosterName}\"",
-            Summary = $"{owner.Groups.Count} group{S(owner.Groups.Count)} · {champions.Count} champion{S(champions.Count)}. Share it with a code (works once, for 30 minutes) " +
-                      "or save a file. Notes are never included.",
-            BuildsOptionText = builds == 0 ? "Builds (none for these champions yet)" : $"Builds of these champions ({builds})",
+            Title = L.F("Share \"{0}\"", owner.RosterName),
+            Summary = L.P("{0} group", "{0} groups", owner.Groups.Count) + " · " + L.P("{0} champion", "{0} champions", champions.Count) + ". " +
+                      L.T("Share it with a code (works once, for 30 minutes) or save a file. Notes are never included."),
+            BuildsOptionText = builds == 0 ? L.T("Builds (none for these champions yet)") : L.F("Builds of these champions ({0})", builds),
             CanIncludeBuilds = builds > 0,
             IncludeBuilds = builds > 0,
         };
@@ -62,12 +62,12 @@ public sealed partial class RosterShareViewModel : ObservableObject
         SavedFile? saved;
         try
         {
-            saved = await _shell.SaveFileAsync("Share roster", $"{(safeName.Length == 0 ? "Roster" : safeName)}.{SharedRosterFile.Extension}",
-                SharedRosterFile.Extension, "Roster Control roster", path => File.WriteAllTextAsync(path, file.Serialize()));
+            saved = await _shell.SaveFileAsync(L.T("Share roster"), L.F("{0}.{1}", (safeName.Length == 0 ? "Roster" : safeName), SharedRosterFile.Extension),
+                SharedRosterFile.Extension, L.T("Roster Control roster"), path => File.WriteAllTextAsync(path, file.Serialize()));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _shell.ShowToast("Couldn't save the file: " + ex.Message, ToastKind.Error);
+            _shell.ShowToast(L.T("Couldn't save the file: ") + ex.Message, ToastKind.Error);
             return;
         }
         if (saved is not null) Saved(file, saved);
@@ -79,7 +79,9 @@ public sealed partial class RosterShareViewModel : ObservableObject
     {
         var file = await CreateFileAsync();
         _owner.ShareDialog = null;
-        await _shell.ShareByCodeAsync(ShareCode.RosterKind, $"the roster \"{file.Name}\"" + (file.Builds.Count > 0 ? $" with {file.Builds.Count} build{S(file.Builds.Count)}" : ""),
+        await _shell.ShareByCodeAsync(ShareCode.RosterKind, file.Builds.Count > 0
+                ? L.P("the roster \"{1}\" with {0} build", "the roster \"{1}\" with {0} builds", file.Builds.Count, file.Name)
+                : L.F("the roster \"{0}\"", file.Name),
             () => Task.FromResult(file.Serialize()));
     }
 
@@ -93,7 +95,7 @@ public sealed partial class RosterShareViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _shell.ShowToast("Couldn't save the file: " + ex.Message, ToastKind.Error);
+            _shell.ShowToast(L.T("Couldn't save the file: ") + ex.Message, ToastKind.Error);
             return;
         }
         Saved(file, new SavedFile(Path.GetFileName(path), path));
@@ -111,15 +113,15 @@ public sealed partial class RosterShareViewModel : ObservableObject
     private void Saved(SharedRosterFile file, SavedFile saved)
     {
         _owner.ShareDialog = null;
-        var what = file.Builds.Count > 0 ? $" with {file.Builds.Count} build{S(file.Builds.Count)}" : "";
+        var what = file.Builds.Count > 0 ? L.P(" with {0} build", " with {0} builds", file.Builds.Count) : "";
         if (saved.Path is { } path)
-            _shell.ShowToast($"Saved {saved.Name}{what}. Send it to anyone with Roster Control.", ToastKind.Success, "Show", () =>
+            _shell.ShowToast(L.F("Saved {0}{1}. Send it to anyone with Roster Control.", saved.Name, what), ToastKind.Success, L.T("Show"), () =>
             {
                 _shell.Launcher.RevealFile(path);
                 return Task.CompletedTask;
             });
         else
-            _shell.ShowToast($"Shared {saved.Name}{what}. Anyone with Roster Control can add it.", ToastKind.Success);
+            _shell.ShowToast(L.F("Shared {0}{1}. Anyone with Roster Control can add it.", saved.Name, what), ToastKind.Success);
     }
 
     // ── Import ────────────────────────────────────────────────────────────────────────────────────
@@ -151,21 +153,21 @@ public sealed partial class RosterShareViewModel : ObservableObject
         var champions = file.Groups.SelectMany(g => g.Entries).Select(e => e.ChampionId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var unknown = champions.Where(id => game.Champion(id) is null).ToList();
         var warnings = new List<string>();
-        if (unknown.Count > 0) warnings.Add($"Not in patch {game.Version} (skipped): {string.Join(", ", unknown)}.");
-        if (file.IsFromNewerVersion) warnings.Add("Made by a newer version of Roster Control: anything this version doesn't know is left out. Update to import everything.");
+        if (unknown.Count > 0) warnings.Add(L.F("Not in patch {0} (skipped): {1}.", game.Version, string.Join(", ", unknown)));
+        if (file.IsFromNewerVersion) warnings.Add(L.T("Made by a newer version of Roster Control: anything this version doesn't know is left out. Update to import everything."));
         var name = file.Name;
         for (var n = 2; owner.Rosters.Any(r => string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)); n++) name = $"{file.Name} {n}";
         var ratings = file.IncludesRatings ? "with proficiency and priority" : "without ratings";
         return new RosterShareViewModel(owner, shell, file)
         {
-            Title = $"Add the roster \"{file.Name}\"",
-            Summary = $"{file.Groups.Count} group{S(file.Groups.Count)} · {champions.Count} champion{S(champions.Count)}, {ratings}" +
-                      (file.GameVersion is { } v ? $" · shared on patch {v}" : "") + ".",
+            Title = L.F("Add the roster \"{0}\"", file.Name),
+            Summary = L.P("{0} group", "{0} groups", file.Groups.Count) + " · " + L.P("{0} champion", "{0} champions", champions.Count) + ", " + ratings +
+                      (file.GameVersion is { } v ? L.F(" · shared on patch {0}", v) : "") + ".",
             Warning = string.Join(" ", warnings),
             NewName = name,
-            MergeText = $"Merge into \"{owner.RosterName}\": groups with the same name or role get the new champions; other groups are added",
+            MergeText = L.F("Merge into \"{0}\": groups with the same name or role get the new champions; other groups are added", owner.RosterName),
             HasBuildsToImport = file.Builds.Count > 0,
-            ImportBuildsText = $"Add their builds ({file.Builds.Count}) next to yours; identical ones are skipped and nothing is replaced",
+            ImportBuildsText = L.F("Add their builds ({0}) next to yours; identical ones are skipped and nothing is replaced", file.Builds.Count),
             IncludeBuilds = file.Builds.Count > 0,
         };
     }
@@ -186,18 +188,18 @@ public sealed partial class RosterShareViewModel : ObservableObject
         catch (Exception ex)
         {
             Serilog.Log.Error(ex, "Roster import failed");
-            _shell.ShowToast("Couldn't add the roster: " + ex.Message, ToastKind.Error);
+            _shell.ShowToast(L.T("Couldn't add the roster: ") + ex.Message, ToastKind.Error);
             return;
         }
         _owner.ShareDialog = null;
         _shell.MarkDirty();
         if (AsNewRoster) await _shell.SwitchRosterAsync(result.RosterId);
         else await _owner.ReloadAsync();
-        var builds = result.Builds > 0 ? $", {result.Builds} build{S(result.Builds)}" : "";
-        var same = result.SameBuilds > 0 ? $" ({result.SameBuilds} identical build{S(result.SameBuilds)} skipped)" : "";
+        var builds = result.Builds > 0 ? ", " + L.P("{0} build", "{0} builds", result.Builds) : "";
+        var same = result.SameBuilds > 0 ? " " + L.P("({0} identical build skipped)", "({0} identical builds skipped)", result.SameBuilds) : "";
         _shell.ShowToast(AsNewRoster
-            ? $"Added the roster \"{NewName.Trim()}\": {result.Placements} champion{S(result.Placements)}{builds}{same}."
-            : $"Merged: {result.Placements} new placement{S(result.Placements)}, {result.Groups} new group{S(result.Groups)}{builds}{same}.", ToastKind.Success);
+            ? L.F("Added the roster \"{0}\": {1}{2}{3}.", NewName.Trim(), L.P("{0} champion", "{0} champions", result.Placements), builds, same)
+            : L.F("Merged: {0}, {1}{2}{3}.", L.P("{0} new placement", "{0} new placements", result.Placements), L.P("{0} new group", "{0} new groups", result.Groups), builds, same), ToastKind.Success);
     }
 
     private sealed record RosterImportResultView(int RosterId, int Placements, int Groups, int Builds, int SameBuilds);

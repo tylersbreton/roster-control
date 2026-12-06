@@ -15,7 +15,7 @@ public sealed class CalcMetric
     private CalcMetric(string key, string label, string group, bool higherIsBetter, Func<ChampionStatBlock, IReadOnlyDictionary<char, int>, double> value, Func<double, string> format)
     {
         Key = key;
-        Label = label;
+        _label = label;
         Group = group;
         HigherIsBetter = higherIsBetter;
         _value = value;
@@ -24,8 +24,10 @@ public sealed class CalcMetric
 
     /// <summary>Stable id, e.g. "stat:health", "ability:Q:0", "cooldown:Q", "rune:8112:0".</summary>
     public string Key { get; }
-    /// <summary>e.g. "Health", "Q · Total damage".</summary>
-    public string Label { get; }
+    /// <summary>e.g. "Health", "Q · Total damage" (translated when read: the stat metrics are made once).</summary>
+    public string Label => L.T(_label);
+
+    private readonly string _label;
     /// <summary>"Stats", "Abilities" or "Runes".</summary>
     public string Group { get; }
     /// <summary>False for cooldowns: a smaller number is the improvement.</summary>
@@ -68,20 +70,20 @@ public sealed class CalcMetric
     /// <summary>The stats offered everywhere (the Compare page's curve uses these for two different champions).</summary>
     public static IReadOnlyList<CalcMetric> StatMetrics { get; } =
     [
-        Stat("health", "Health", s => s.Health),
-        Stat("ad", "Attack damage", s => s.AttackDamage),
-        Stat("ap", "Ability power", s => s.AbilityPower),
-        Stat("armor", "Armor", s => s.Armor),
-        Stat("mr", "Magic resist", s => s.MagicResist),
-        Stat("as", "Attack speed", s => s.AttackSpeed, v => ChampionMath.Number(v, 3)),
-        Stat("ah", "Ability haste", s => s.AbilityHaste),
-        Stat("ms", "Move speed", s => s.MoveSpeed),
-        Stat("mana", "Mana", s => s.Mana),
-        Stat("crit", "Crit chance", s => s.CritChance, Pct),
-        Stat("lethality", "Lethality", s => s.Lethality),
-        Stat("ehp-physical", "Effective health vs physical", s => s.Health * (1 + Math.Max(0, s.Armor) / 100)),
-        Stat("ehp-magic", "Effective health vs magic", s => s.Health * (1 + Math.Max(0, s.MagicResist) / 100)),
-        Stat("dps", "Auto-attack damage per second", s => s.AttackDamage * s.AttackSpeed * (1 + Math.Min(1, s.CritChance) * (s.CritDamage - 1))),
+        Stat("health", L.N("Health"), s => s.Health),
+        Stat("ad", L.N("Attack damage"), s => s.AttackDamage),
+        Stat("ap", L.N("Ability power"), s => s.AbilityPower),
+        Stat("armor", L.N("Armor"), s => s.Armor),
+        Stat("mr", L.N("Magic resist"), s => s.MagicResist),
+        Stat("as", L.N("Attack speed"), s => s.AttackSpeed, v => ChampionMath.Number(v, 3)),
+        Stat("ah", L.N("Ability haste"), s => s.AbilityHaste),
+        Stat("ms", L.N("Move speed"), s => s.MoveSpeed),
+        Stat("mana", L.N("Mana"), s => s.Mana),
+        Stat("crit", L.N("Crit chance"), s => s.CritChance, Pct),
+        Stat("lethality", L.N("Lethality"), s => s.Lethality),
+        Stat("ehp-physical", L.N("Effective health vs physical"), s => s.Health * (1 + Math.Max(0, s.Armor) / 100)),
+        Stat("ehp-magic", L.N("Effective health vs magic"), s => s.Health * (1 + Math.Max(0, s.MagicResist) / 100)),
+        Stat("dps", L.N("Auto-attack damage per second"), s => s.AttackDamage * s.AttackSpeed * (1 + Math.Min(1, s.CritChance) * (s.CritDamage - 1))),
     ];
 
     public static CalcMetric? StatByKey(string? key) => StatMetrics.FirstOrDefault(m => m.Key == key);
@@ -90,7 +92,7 @@ public sealed class CalcMetric
     public static CalcMetric ForAbility(char slot, int index, AbilityValue value)
     {
         var formula = value.Formula ?? throw new ArgumentException("The value has no formula.", nameof(value));
-        var key = slot == 'P' ? "Passive" : slot.ToString();
+        var key = slot == 'P' ? L.T("Passive") : slot.ToString();
         return new CalcMetric($"ability:{slot}:{index}", $"{key} · {value.Label}", AbilitiesGroup, true,
             (s, ranks) =>
             {
@@ -105,7 +107,7 @@ public sealed class CalcMetric
     {
         var series = ChampionMath.ParseSeries(cooldownText);
         if (series.Count == 0 || slot == 'P') return null;
-        return new CalcMetric($"cooldown:{slot}", $"{slot} · Cooldown", AbilitiesGroup, false,
+        return new CalcMetric($"cooldown:{slot}", L.F("{0} · Cooldown", slot), AbilitiesGroup, false,
             (s, ranks) =>
             {
                 var rank = ranks.GetValueOrDefault(slot);
@@ -155,7 +157,7 @@ public static class BuildCalculator
     private static readonly ConditionalWeakTable<ItemInfo, IReadOnlyList<StatTotal>> StatCache = new();
 
     /// <summary>The stats listed on an item (cached; descriptions don't change within a patch).</summary>
-    public static IReadOnlyList<StatTotal> StatsOf(ItemInfo item) => StatCache.GetValue(item, i => ItemStats.Parse(i.Description));
+    public static IReadOnlyList<StatTotal> StatsOf(ItemInfo item) => StatCache.GetValue(item, i => ItemStats.Parse(i.StatsDescription));
 
     /// <summary>Champion stats at <paramref name="level"/> with <paramref name="items"/> and (optionally) the stat shards.</summary>
     public static ChampionStatBlock StatsAt(ChampionStats champion, int level, IEnumerable<ItemInfo> items, IReadOnlyList<StatShardInfo?> shards, bool includeShards)

@@ -10,8 +10,11 @@ When asked about release downloads (how many people downloaded or updated the ap
      the "Record release downloads" step of `.github/workflows/meta-stats.yml` into the `release_downloads` table) with
      GitHub's live counts for today. `--offline` uses only the recorded days.
    - If the Worker has no history yet (404 or an empty list), the page still shows today's live totals.
-2. Publish `artifacts/downloads/index.html` as an Artifact, updating the earlier one if this conversation has it, and
-   give the link. Put the printed summary in the reply.
+2. The published page **loads the numbers live** each time it's opened (Worker + GitHub's releases API, every 10 minutes
+   while open, and a Refresh button), with the numbers from when it was written built in as a fallback. So the owner's
+   page at https://claude.ai/artifact/LQqE9HFnquAcwa2uVWuV4K stays current on its own: put the printed summary in the
+   reply and give that link. Republish `artifacts/downloads/index.html` to that URL (read it first, then publish with
+   `url`) only when the page's code in `tools/downloads.mjs` changed.
 
 What the numbers mean:
 - **Zip downloads**: `RosterControl-win-Portable.zip`. These are new installs *at most*: every release has had about one

@@ -26,8 +26,8 @@
       <!-- Header -->
       <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="12,10,12,0">
         <WrapPanel ItemSpacing="10" LineSpacing="6">
-          <TextBox Classes="inline" Text="{Binding Name}" FontSize="17" FontWeight="Bold" MinWidth="160" MaxWidth="360" PlaceholderText="Build name" />
-          <ComboBox ItemsSource="{Binding RoleChoices}" SelectedItem="{Binding SelectedRole}" VerticalAlignment="Center" MinWidth="130" ToolTip.Tip="Role this build is for">
+          <TextBox Classes="inline" Text="{Binding Name}" FontSize="17" FontWeight="Bold" MinWidth="160" MaxWidth="360" c:Tr.Placeholder="Build name" />
+          <ComboBox ItemsSource="{Binding RoleChoices}" SelectedItem="{Binding SelectedRole}" VerticalAlignment="Center" MinWidth="130" c:Tr.Tip="Role this build is for">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:RoleChoice">
                 <StackPanel Orientation="Horizontal" Spacing="7">
@@ -39,22 +39,22 @@
           </ComboBox>
         </WrapPanel>
         <StackPanel Name="EditorActions" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-          <Button Classes="ghost icon" ToolTip.Tip="Copy share code (paste it in Discord; friends add it with Paste build code)"
+          <Button Classes="ghost icon" c:Tr.Tip="Copy share code (paste it in Discord; friends add it with Paste build code)"
                   Command="{Binding $parent[v:ChampionView].((vm:ChampionDetailViewModel)DataContext).CopyShareCodeCommand}" CommandParameter="{Binding}">
             <c:LucideIcon Kind="share-2" />
           </Button>
-          <Button Classes="ghost icon" ToolTip.Tip="Copy as League item set: paste it in the client (Collection → Items → import) to see this build in the in-game shop"
+          <Button Classes="ghost icon" c:Tr.Tip="Copy as League item set: paste it in the client (Collection → Items → import) to see this build in the in-game shop"
                   Command="{Binding $parent[v:ChampionView].((vm:ChampionDetailViewModel)DataContext).CopyItemSetCommand}" CommandParameter="{Binding}">
             <c:LucideIcon Kind="shopping-bag" />
           </Button>
-          <Button Classes="ghost icon" ToolTip.Tip="Copy this build to another champion">
+          <Button Classes="ghost icon" c:Tr.Tip="Copy this build to another champion">
             <c:LucideIcon Kind="layers" />
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedRight">
                 <StackPanel Width="280" Spacing="8" DataContext="{Binding $parent[v:ChampionView].DataContext}" x:DataType="vm:ChampionDetailViewModel">
-                  <TextBlock Text="COPY TO ANOTHER CHAMPION" Classes="overline" />
-                  <TextBlock Text="Copies runes, items, spells and notes (not the skill order)." Classes="caption" TextWrapping="Wrap" />
-                  <TextBox Classes="search" Text="{Binding CopyQuery}" PlaceholderText="Champion name…" />
+                  <TextBlock c:Tr.Text="COPY TO ANOTHER CHAMPION" Classes="overline" />
+                  <TextBlock c:Tr.Text="Copies runes, items, spells and notes (not the skill order)." Classes="caption" TextWrapping="Wrap" />
+                  <TextBox Classes="search" Text="{Binding CopyQuery}" c:Tr.Placeholder="Champion name…" />
                   <ItemsControl ItemsSource="{Binding CopyTargets}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:CopyTarget">
@@ -72,11 +72,11 @@
               </Flyout>
             </Button.Flyout>
           </Button>
-          <Button Classes="ghost icon" ToolTip.Tip="Duplicate build"
+          <Button Classes="ghost icon" c:Tr.Tip="Duplicate build"
                   Command="{Binding $parent[v:ChampionView].((vm:ChampionDetailViewModel)DataContext).DuplicateBuildCommand}" CommandParameter="{Binding}">
             <c:LucideIcon Kind="copy" />
           </Button>
-          <Button Classes="ghost icon" ToolTip.Tip="Delete build"
+          <Button Classes="ghost icon" c:Tr.Tip="Delete build"
                   Command="{Binding $parent[v:ChampionView].((vm:ChampionDetailViewModel)DataContext).DeleteBuildCommand}" CommandParameter="{Binding}">
             <c:LucideIcon Kind="trash-2" />
           </Button>
@@ -96,8 +96,8 @@
                     <TextBlock Text="{Binding Text}" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource Brush.WarningText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
                   </StackPanel>
-                  <Button Grid.Column="2" Classes="ghost small" Content="Ignore" VerticalAlignment="Center" Margin="8,0,0,0"
-                          ToolTip.Tip="Hide this warning for this build (it's on purpose)"
+                  <Button Grid.Column="2" Classes="ghost small" c:Tr.Content="Ignore" VerticalAlignment="Center" Margin="8,0,0,0"
+                          c:Tr.Tip="Hide this warning for this build (it's on purpose)"
                           Command="{Binding $parent[v:BuildEditorView].((vm:BuildViewModel)DataContext).IgnoreWarningCommand}" CommandParameter="{Binding}" />
                 </Grid>
               </Border>
@@ -112,7 +112,7 @@
                 <Grid ColumnDefinitions="Auto,*,Auto">
                   <c:LucideIcon Kind="eye-off" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Top" Margin="0,2,9,0" />
                   <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="12.5" Classes="secondary" TextWrapping="Wrap" />
-                  <Button Grid.Column="2" Classes="ghost small" Content="Show again" VerticalAlignment="Center" Margin="8,0,0,0"
+                  <Button Grid.Column="2" Classes="ghost small" c:Tr.Content="Show again" VerticalAlignment="Center" Margin="8,0,0,0"
                           Command="{Binding $parent[v:BuildEditorView].((vm:BuildViewModel)DataContext).RestoreWarningCommand}" CommandParameter="{Binding}" />
                 </Grid>
               </Border>
@@ -128,16 +128,16 @@
         <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
         <StackPanel Orientation="Horizontal" Spacing="24">
           <RadioButton Classes="tab" GroupName="editorTabs" IsChecked="{Binding IsRunesTab}">
-            <TextBlock Text="RUNES" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+            <TextBlock c:Tr.Text="RUNES" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
           </RadioButton>
           <RadioButton Classes="tab" GroupName="editorTabs" IsChecked="{Binding IsItemsTab}">
-            <TextBlock Text="ITEMS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+            <TextBlock c:Tr.Text="ITEMS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
           </RadioButton>
           <RadioButton Classes="tab" GroupName="editorTabs" IsChecked="{Binding IsSpellsTab}">
-            <TextBlock Text="SPELLS &amp; SKILLS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+            <TextBlock c:Tr.Text="SPELLS &amp; SKILLS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
           </RadioButton>
           <RadioButton Classes="tab" GroupName="editorTabs" IsChecked="{Binding IsNotesTab}">
-            <TextBlock Text="NOTES" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+            <TextBlock c:Tr.Text="NOTES" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
           </RadioButton>
         </StackPanel>
         </ScrollViewer>
@@ -150,7 +150,7 @@
         <v:ItemSetView DataContext="{Binding Items}" IsVisible="{Binding $parent[v:BuildEditorView].((vm:BuildViewModel)DataContext).IsItemsTab}" />
         <v:SpellsSkillsView DataContext="{Binding SpellsSkills}" IsVisible="{Binding $parent[v:BuildEditorView].((vm:BuildViewModel)DataContext).IsSpellsTab}" />
         <c:NotesEditor Text="{Binding Notes}" IsVisible="{Binding IsNotesTab}"
-                       PlaceholderText="Notes for this build: when to take it, power spikes, what to build against what… (- bullets, [ ] checkboxes, **bold**)" />
+                       c:Tr.Placeholder="Notes for this build: when to take it, power spikes, what to build against what… (- bullets, [ ] checkboxes, **bold**)" />
       </Panel>
     </Grid>
   </Border>

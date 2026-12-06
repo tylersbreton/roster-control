@@ -40,7 +40,8 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     public ChampionInfo Champion { get; }
     public string Name => Champion.Name.ToUpperInvariant();
     public string ChampionTitle => Champion.Title;
-    public IReadOnlyList<string> Tags => Champion.Tags;
+    /// <summary>The champion's classes (Data Dragon gives them in English), in the app's language.</summary>
+    public IReadOnlyList<string> Tags => Champion.Tags.Select(L.T).ToList();
     public IReadOnlyList<RoleChoice> Positions => Champion.Positions.Select(p => new RoleChoice(p, p.DisplayName())).ToList();
     public bool HasPositions => Champion.Positions.Count > 0;
     public string PortraitUrl { get; }
@@ -128,7 +129,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
         await _shell.Repository.SaveBuildAsync(copy);
         CopyQuery = "";
         _shell.MarkDirty();
-        _shell.ShowToast($"Copied \"{build.Name}\" to {target.Champion.Name}", ToastKind.Success, "Open",
+        _shell.ShowToast(L.F("Copied \"{0}\" to {1}", build.Name, target.Champion.Name), ToastKind.Success, L.T("Open"),
             () => { _shell.OpenChampion(target.Champion.Id, ChampionTab.Builds); return Task.CompletedTask; });
     }
 
@@ -176,7 +177,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     private bool _canAddToGroup;
 
     public bool HasBuilds => Builds.Count > 0;
-    public string BuildsTabText => Builds.Count == 0 ? "BUILDS" : $"BUILDS  {Builds.Count}";
+    public string BuildsTabText => Builds.Count == 0 ? L.T("BUILDS") : L.F("BUILDS  {0}", Builds.Count);
 
     partial void OnSelectedBuildChanged(BuildViewModel? oldValue, BuildViewModel? newValue)
     {
@@ -239,7 +240,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
         await _shell.Repository.AddEntryAsync(group.Id, Champion.Id, 0, count == 0 ? ChampionPriority.Main : ChampionPriority.Secondary);
         await LoadPlacementsAsync();
         _shell.MarkDirty();
-        _shell.ShowToast($"Added {Champion.Name} to {group.Name}", ToastKind.Success);
+        _shell.ShowToast(L.F("Added {0} to {1}", Champion.Name, group.Name), ToastKind.Success);
     }
 
     internal async Task RemovePlacementAsync(PlacementViewModel placement)
@@ -247,7 +248,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
         await _shell.Repository.DeleteEntryAsync(placement.EntryId);
         await LoadPlacementsAsync();
         _shell.MarkDirty();
-        _shell.ShowToast($"Removed {Champion.Name} from {placement.GroupName}", ToastKind.Info, "Undo", async () =>
+        _shell.ShowToast(L.F("Removed {0} from {1}", Champion.Name, placement.GroupName), ToastKind.Info, L.T("Undo"), async () =>
         {
             await _shell.Repository.AddEntryAsync(placement.GroupId, Champion.Id, placement.Proficiency, placement.Priority);
             await LoadPlacementsAsync();
@@ -264,7 +265,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
         var build = new Build
         {
             ChampionId = Champion.Id,
-            Name = Builds.Count == 0 ? "Standard" : $"Build {Builds.Count + 1}",
+            Name = Builds.Count == 0 ? L.T("Standard") : L.F("Build {0}", Builds.Count + 1),
             Role = role,
             GameVersion = _shell.Game.Version,
             Items = ItemSetData.CreateDefault(),
@@ -281,7 +282,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     private async Task DuplicateBuildAsync(BuildViewModel build)
     {
         await _shell.Saves.FlushAsync();
-        var copy = build.Model.CloneAsNew(build.Name + " (copy)");
+        var copy = build.Model.CloneAsNew(build.Name + L.T(" (copy)"));
         copy.Id = await _shell.Repository.SaveBuildAsync(copy);
         var vm = Track(new BuildViewModel(_shell, copy));
         Builds.Insert(Builds.IndexOf(build) + 1, vm);
@@ -305,7 +306,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
         var snapshot = build.Model.CloneAsNew(build.Name);
         snapshot.GameVersion = build.Model.GameVersion;
         snapshot.IsDefault = build.Model.IsDefault;
-        _shell.ShowToast($"Deleted build \"{build.Name}\"", ToastKind.Info, "Undo", async () =>
+        _shell.ShowToast(L.F("Deleted build \"{0}\"", build.Name), ToastKind.Info, L.T("Undo"), async () =>
         {
             snapshot.Id = await _shell.Repository.SaveBuildAsync(snapshot);
             var vm = Track(new BuildViewModel(_shell, snapshot));
@@ -416,11 +417,11 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
         if (build is null) return;
         await _shell.Saves.FlushAsync();
         var code = Core.Rules.BuildShareCode.Encode(build.Model);
-        var text = $"{Champion.Name} · {build.Name} — Roster Control build: {code}";
+        var text = L.F("{0} · {1} — Roster Control build: {2}", Champion.Name, build.Name, code);
         if (await _shell.CopyTextAsync(text))
-            _shell.ShowToast($"Build code for \"{build.Name}\" copied. Share it anywhere; others add it with Paste build code.", ToastKind.Success);
+            _shell.ShowToast(L.F("Build code for \"{0}\" copied. Share it anywhere; others add it with Paste build code.", build.Name), ToastKind.Success);
         else
-            _shell.ShowToast("Couldn't access the clipboard.", ToastKind.Error);
+            _shell.ShowToast(L.T("Couldn't access the clipboard."), ToastKind.Error);
     }
 
     /// <summary>Copies the build's items in the League client's item set format (paste it in the client's item set editor).</summary>
@@ -445,12 +446,12 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
             SelectedBuild = vm;
             SelectedTab = (int)ChampionTab.Builds;
             NotifyBuilds();
-            _shell.ShowToast($"Added build \"{build.Name}\"", ToastKind.Success);
+            _shell.ShowToast(L.F("Added build \"{0}\"", build.Name), ToastKind.Success);
         }
         else
         {
             var name = _shell.Game.Champion(build.ChampionId)?.Name ?? build.ChampionId;
-            _shell.ShowToast($"Added \"{build.Name}\" to {name}", ToastKind.Success, "Open",
+            _shell.ShowToast(L.F("Added \"{0}\" to {1}", build.Name, name), ToastKind.Success, L.T("Open"),
                 () => { _shell.OpenChampion(build.ChampionId, ChampionTab.Builds, buildId: build.Id); return Task.CompletedTask; });
         }
     }
@@ -494,7 +495,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
 public sealed class BuildListDropTarget(ChampionDetailViewModel owner) : IDropTarget
 {
     public bool CanAccept(IDragPayload payload) => payload is BuildDragData d && owner.Builds.Contains(d.Build);
-    public string? Describe(IDragPayload payload, bool copy) => "Move here";
+    public string? Describe(IDragPayload payload, bool copy) => L.T("Move here");
 
     public void Drop(IDragPayload payload, object? relativeTo, bool after, bool copy)
     {
@@ -547,7 +548,7 @@ public sealed partial class PlacementViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PriorityBrush), nameof(PrioritySoftBrush), nameof(PriorityLabel))]
     private ChampionPriority _priority;
 
-    public string PriorityLabel => Priority.ToString().ToUpperInvariant();
+    public string PriorityLabel => Priority.Label().ToUpperInvariant();
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
     public IBrush PrioritySoftBrush => Palette.Soft(Palette.PriorityHex(Priority), 0x2A);
 

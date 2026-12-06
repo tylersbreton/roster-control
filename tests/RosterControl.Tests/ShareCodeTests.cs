@@ -115,3 +115,42 @@ public class ShareCodeTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => send(request);
     }
 }
+
+/// <summary>The feedback client: what it posts, and what it says when the Worker refuses.</summary>
+public class FeedbackClientTests
+{
+    [Test]
+    public async Task Feedback_is_posted_and_errors_are_explained()
+    {
+        string? posted = null;
+        var status = HttpStatusCode.Created;
+        var handler = new Stub(async request =>
+        {
+            posted = await request.Content!.ReadAsStringAsync();
+            return status == HttpStatusCode.Created
+                ? new HttpResponseMessage(status) { Content = new StringContent("{\"issue\":42,\"url\":\"https://github.com/x/y/issues/42\"}", Encoding.UTF8, "application/json") }
+                : new HttpResponseMessage(status) { Content = new StringContent("{\"error\":\"That's a lot of feedback at once. Try again in an hour.\"}", Encoding.UTF8, "application/json") };
+        });
+        var client = new FeedbackClient(new HttpClient(handler), NullLogger<FeedbackClient>.Instance, "https://worker.test");
+        var report = new FeedbackReport("bug", "T", "B", "  ", new Dictionary<string, string> { ["App version"] = "1.14.0" }, null);
+        var receipt = await client.SendAsync(report);
+        Assert.That(receipt, Is.EqualTo(new FeedbackReceipt(42, "https://github.com/x/y/issues/42")));
+        Assert.That(posted, Does.Contain("\"kind\":\"bug\"").And.Contain("\"email\":null").And.Contain("\"App version\":\"1.14.0\""));
+
+        status = HttpStatusCode.TooManyRequests;
+        try
+        {
+            await client.SendAsync(report);
+            Assert.Fail("Expected a FeedbackException");
+        }
+        catch (FeedbackException ex)
+        {
+            Assert.That(ex.Message, Does.StartWith("That's a lot of feedback"));
+        }
+    }
+
+    private sealed class Stub(Func<HttpRequestMessage, Task<HttpResponseMessage>> send) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => send(request);
+    }
+}

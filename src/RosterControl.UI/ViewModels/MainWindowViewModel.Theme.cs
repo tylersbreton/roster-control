@@ -30,7 +30,7 @@ public sealed partial class MainWindowViewModel
 
     public IReadOnlyList<AccentChoice> AccentChoices { get; } = AppTheme.Presets.Select(p => new AccentChoice(p.Name, p.Hex)).ToList();
 
-    public string AccentText => AccentChoices.FirstOrDefault(c => c.Hex == Accent)?.Name ?? $"Custom {Accent}";
+    public string AccentText => AccentChoices.FirstOrDefault(c => c.Hex == Accent)?.Name ?? L.F("Custom {0}", Accent);
 
     /// <summary>For the colour picker (any colour).</summary>
     public Color CustomAccentColor
@@ -85,7 +85,8 @@ public sealed partial class MainWindowViewModel
 /// <summary>An accent preset in Settings.</summary>
 public sealed partial class AccentChoice(string name, string hex) : ObservableObject
 {
-    public string Name { get; } = name;
+    /// <summary>Translated when shown (the choices are made before the language is applied).</summary>
+    public string Name => L.T(name);
     public string Hex { get; } = hex;
     public IBrush Brush { get; } = new SolidColorBrush(Color.Parse(hex)).ToImmutable();
 

@@ -184,7 +184,7 @@ public sealed partial class SpellsSkillsViewModel : ObservableObject
         var maxOrder = SkillOrderRules.MaxOrder(_build.SkillOrder, _basicMaxRank);
         MaxOrderText = maxOrder.Count == 0 ? "" : string.Join("  ›  ", maxOrder);
         var assigned = (_build.SkillOrder ?? "").Count(c => c != '-');
-        SummaryText = assigned == 0 ? "No skill order yet" : $"{assigned} / 18 levels";
+        SummaryText = assigned == 0 ? L.T("No skill order yet") : L.F("{0} / 18 levels", assigned);
     }
 }
 
@@ -197,7 +197,7 @@ public sealed partial class SpellSlotViewModel(int index, string hotkey) : Obser
     private string? _iconUrl;
 
     [ObservableProperty]
-    private string _name = "Empty";
+    private string _name = L.T("Empty");
 
     [ObservableProperty]
     private string _description = "";
@@ -212,8 +212,8 @@ public sealed partial class SpellSlotViewModel(int index, string hotkey) : Obser
     {
         IconUrl = url;
         HasSpell = info is not null;
-        Name = info?.Name ?? "Empty";
-        Description = info?.Description ?? "Choose a summoner spell below.";
+        Name = info?.Name ?? L.T("Empty");
+        Description = info?.Description ?? L.T("Choose a summoner spell below.");
     }
 }
 
@@ -223,8 +223,8 @@ public sealed partial class SpellOptionViewModel(SummonerSpellInfo spell, string
     public string IconUrl { get; } = AssetUrls.Spell(version, spell.ImageFile);
     public string Name => Spell.Name;
     public string Description => Spell.Description;
-    public string CooldownText => Spell.Cooldown > 0 ? $"{Spell.Cooldown.ToString("0", CultureInfo.InvariantCulture)}s cooldown" : "";
-    public string ModeText => Spell.OnSummonersRift && Spell.OnAram ? "Summoner's Rift · ARAM" : Spell.OnSummonersRift ? "Summoner's Rift" : "ARAM";
+    public string CooldownText => Spell.Cooldown > 0 ? L.F("{0:0}s cooldown", Spell.Cooldown) : "";
+    public string ModeText => Spell.OnSummonersRift && Spell.OnAram ? L.T("Summoner's Rift · ARAM") : Spell.OnSummonersRift ? L.T("Summoner's Rift") : L.T("ARAM");
 
     [ObservableProperty]
     private bool _isSelected;
@@ -291,7 +291,7 @@ public sealed partial class SkillCellViewModel(SkillRowViewModel row, int level)
     [ObservableProperty]
     private bool _isInvalid;
 
-    public string Tooltip => IsInvalid ? $"Level {Level}: {Row.Key} — unusual for this level (check rank limits)" : $"Level {Level}: {Row.Key}";
+    public string Tooltip => IsInvalid ? L.F("Level {0}: {1} — unusual for this level (check rank limits)", Level, Row.Key) : L.F("Level {0}: {1}", Level, Row.Key);
 
     [RelayCommand]
     private void Toggle() => Row.Toggle(Level);
@@ -330,9 +330,9 @@ public sealed partial class BuildViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(DefaultTip), nameof(DefaultMenuText))]
     private bool _isDefault;
 
-    private string RoleName => Role is { } r ? r.DisplayName() : "any role";
-    public string DefaultTip => IsDefault ? $"Default build for {RoleName}" : "";
-    public string DefaultMenuText => IsDefault ? "Remove as default" : $"Set as default for {RoleName}";
+    private string RoleName => Role is { } r ? r.DisplayName() : L.T("any role");
+    public string DefaultTip => IsDefault ? L.F("Default build for {0}", RoleName) : "";
+    public string DefaultMenuText => IsDefault ? L.T("Remove as default") : L.F("Set as default for {0}", RoleName);
 
     /// <summary>Changes the flag without counting as an edit (the patch the build was saved on is kept).</summary>
     internal void SetDefault(bool value)
@@ -341,7 +341,7 @@ public sealed partial class BuildViewModel : ObservableObject
         IsDefault = value;
     }
     public IReadOnlyList<RoleChoice> RoleChoices { get; } =
-        new[] { new RoleChoice(null, "Any role") }.Concat(PositionInfo.All.Select(p => new RoleChoice(p, p.DisplayName()))).ToList();
+        new[] { new RoleChoice(null, L.T("Any role")) }.Concat(PositionInfo.All.Select(p => new RoleChoice(p, p.DisplayName()))).ToList();
 
     public RunePageViewModel Runes => _runes ??= new RunePageViewModel(Game, Model.Runes, () => { RefreshSummary(); Changed(); });
     public ItemSetViewModel Items
@@ -359,7 +359,7 @@ public sealed partial class BuildViewModel : ObservableObject
     /// <summary>The patch the build was last saved on, when that isn't the current patch (captured before any edit).</summary>
     public string? SavedOnPatch { get; private set; }
     public bool IsFromOlderPatch => SavedOnPatch is not null;
-    public string SavedOnPatchText => SavedOnPatch is null ? "" : $"Saved on patch {SavedOnPatch}";
+    public string SavedOnPatchText => SavedOnPatch is null ? "" : L.F("Saved on patch {0}", SavedOnPatch);
 
     private async Task LoadPatchBaselineAsync(ItemSetViewModel items, string patch)
     {
@@ -499,8 +499,8 @@ public sealed partial class BuildViewModel : ObservableObject
     public bool HasIgnored => IgnoredWarnings.Count > 0;
     public bool ShowWarningStrip => HasWarnings || HasIgnored;
     public string IgnoredText => IgnoredWarnings.Count == 0 ? ""
-        : ShowIgnored ? "Hide ignored"
-        : $"{IgnoredWarnings.Count} ignored warning{(IgnoredWarnings.Count == 1 ? "" : "s")} · show";
+        : ShowIgnored ? L.T("Hide ignored")
+        : L.P("{0} ignored warning · show", "{0} ignored warnings · show", IgnoredWarnings.Count);
 
     [RelayCommand]
     private void IgnoreWarning(BuildWarningViewModel warning)
@@ -564,8 +564,8 @@ public sealed partial class BuildViewModel : ObservableObject
         var keystone = Game.Rune(page.PrimaryPerks.ElementAtOrDefault(0));
         KeystoneIconUrl = keystone is not null ? AssetUrls.Rune(keystone.IconPath) : Game.Tree(page.PrimaryStyleId) is { } pt ? AssetUrls.Rune(pt.IconPath) : null;
         SubTreeIconUrl = Game.Tree(page.SubStyleId) is { } st ? AssetUrls.Rune(st.IconPath) : null;
-        RuneSummary = keystone?.Name ?? Game.Tree(page.PrimaryStyleId)?.Name ?? "No runes";
-        var core = Model.Items.Blocks.FirstOrDefault(b => b.Name.Contains("core", StringComparison.OrdinalIgnoreCase) && b.Items.Count > 0)
+        RuneSummary = keystone?.Name ?? Game.Tree(page.PrimaryStyleId)?.Name ?? L.T("No runes");
+        var core = Model.Items.Blocks.FirstOrDefault(b => Core.Rules.BuildSelection.IsCoreBlock(b.Name) && b.Items.Count > 0)
                    ?? Model.Items.Blocks.FirstOrDefault(b => b.Items.Count > 0);
         SummaryItems = (core?.Items ?? []).Take(6).Select(id => AssetUrls.Item(Game.Item(id) is null ? Model.GameVersion ?? Game.Version : Game.Version, id)).ToList();
         SummarySpells = Model.SummonerSpells.Select(id => Game.Spell(id)).Where(s => s is not null).Select(s => AssetUrls.Spell(Game.Version, s!.ImageFile)).ToList();

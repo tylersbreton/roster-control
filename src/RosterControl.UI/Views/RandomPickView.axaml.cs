@@ -124,7 +124,7 @@ public partial class RandomPickView : UserControl
         return image is null ? null : await PickImage.RenderAsync(image, ExportHost, timeout ?? TimeSpan.FromSeconds(5));
     }
 
-    private string ShareName() => _vm is { IsTeamMode: true } ? "Team roll" : $"Random pick - {_vm?.Result?.Name ?? "champion"}";
+    private string ShareName() => _vm is { IsTeamMode: true } ? L.T("Team roll") : L.F("Random pick - {0}", _vm?.Result?.Name ?? "champion");
 
     private async void OnCopyImageClick(object? sender, RoutedEventArgs e)
     {
@@ -136,12 +136,12 @@ public partial class RandomPickView : UserControl
             if (bitmap is null) return;
             if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
             await Avalonia.Input.Platform.ClipboardExtensions.SetBitmapAsync(clipboard, bitmap);
-            vm.Shell.ShowToast("Image copied. Paste it in Discord or anywhere else.", ToastKind.Success);
+            vm.Shell.ShowToast(L.T("Image copied. Paste it in Discord or anywhere else."), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Serilog.Log.Error(ex, "Copying the random pick image failed");
-            vm.Shell.ShowToast("Couldn't copy the image: " + ex.Message, ToastKind.Error);
+            vm.Shell.ShowToast(L.T("Couldn't copy the image: ") + ex.Message, ToastKind.Error);
         }
         finally
         {
@@ -158,25 +158,25 @@ public partial class RandomPickView : UserControl
             using var bitmap = await RenderShareImageAsync();
             if (bitmap is null) return;
             var safeName = string.Concat(ShareName().Split(Path.GetInvalidFileNameChars()));
-            var saved = await vm.Shell.SaveFileAsync("Save image", $"{safeName}.png", "png", "PNG image", path =>
+            var saved = await vm.Shell.SaveFileAsync(L.T("Save image"), L.F("{0}.png", safeName), "png", L.T("PNG image"), path =>
             {
                 bitmap.Save(path, new PngBitmapEncoderOptions());
                 return Task.CompletedTask;
             });
             if (saved is null) return;
             if (saved.Path is { } savedPath)
-                vm.Shell.ShowToast($"Saved {saved.Name}", ToastKind.Success, "Open", () =>
+                vm.Shell.ShowToast(L.F("Saved {0}", saved.Name), ToastKind.Success, L.T("Open"), () =>
                 {
                     vm.Shell.Launcher.OpenFile(savedPath);
                     return Task.CompletedTask;
                 });
             else
-                vm.Shell.ShowToast($"Shared {saved.Name}", ToastKind.Success);
+                vm.Shell.ShowToast(L.F("Shared {0}", saved.Name), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Serilog.Log.Error(ex, "Saving the random pick image failed");
-            vm.Shell.ShowToast("Couldn't save the image: " + ex.Message, ToastKind.Error);
+            vm.Shell.ShowToast(L.T("Couldn't save the image: ") + ex.Message, ToastKind.Error);
         }
         finally
         {

@@ -374,6 +374,15 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
+  <!-- Choices whose English text is their saved value (tiers, sorts, classes): shown translated -->
+  <Style Selector="ComboBox.tr">
+    <Setter Property="ItemTemplate">
+      <DataTemplate>
+        <TextBlock Text="{Binding Converter={x:Static c:Converters.Translate}}" />
+      </DataTemplate>
+    </Setter>
+  </Style>
+
   <Style Selector="RadioButton.chip">
     <Setter Property="Template">
       <ControlTemplate>

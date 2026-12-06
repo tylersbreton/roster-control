@@ -31,8 +31,8 @@ public sealed partial class MetaCounterRow(string championId, string name, strin
     public string PortraitUrl { get; } = portraitUrl;
     public double WinRate { get; } = winRate;
     public int Games { get; } = games;
-    public string WinRateText => (WinRate * 100).ToString("0.0", CultureInfo.CurrentCulture) + "%";
-    public string GamesText => Games.ToString("N0", CultureInfo.CurrentCulture) + " games";
+    public string WinRateText => (WinRate * 100).ToString("0.0", L.Culture) + "%";
+    public string GamesText => L.P("{0:N0} game", "{0:N0} games", Games);
 
     [ObservableProperty]
     private bool _isSelected;
@@ -70,8 +70,8 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
     public bool ShowEmpty => IsConfigured && !IsLoading && Roles.Count == 0;
 
     public string EmptyText => _history.Days.Count == 0
-        ? "No stats yet. They're published every night at midnight Eastern; check your internet connection if this stays empty."
-        : $"OP.GG has no Emerald+ ranked numbers for {champion.Name} in any role.";
+        ? L.T("No stats yet. They're published every night at midnight Eastern; check your internet connection if this stays empty.")
+        : L.F("OP.GG has no Emerald+ ranked numbers for {0} in any role.", champion.Name);
 
     [ObservableProperty]
     private MetaRoleOption? _selectedRole;
@@ -123,11 +123,11 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            shell.ShowToast("The saved stats couldn't be deleted: " + ex.Message, ToastKind.Error);
+            shell.ShowToast(L.T("The saved stats couldn't be deleted: ") + ex.Message, ToastKind.Error);
             return;
         }
         await LoadAsync(true);
-        if (!HasError) shell.ShowToast("OP.GG stats downloaded again", ToastKind.Success);
+        if (!HasError) shell.ShowToast(L.T("OP.GG stats downloaded again"), ToastKind.Success);
     }
 
     [ObservableProperty] private IReadOnlyList<DayPoint> _winRatePoints = [];
@@ -143,8 +143,8 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
     [ObservableProperty] private IReadOnlyList<MetaCounterRow> _weakAgainst = [];
     public bool HasStrong => StrongAgainst.Count > 0;
     public bool HasWeak => WeakAgainst.Count > 0;
-    public string StrongTitle => $"STRONG AGAINST  {StrongAgainst.Count}";
-    public string WeakTitle => $"COUNTERED BY  {WeakAgainst.Count}";
+    public string StrongTitle => L.F("STRONG AGAINST  {0}", StrongAgainst.Count);
+    public string WeakTitle => L.F("COUNTERED BY  {0}", WeakAgainst.Count);
 
     partial void OnStrongAgainstChanged(IReadOnlyList<MetaCounterRow> value)
     {
@@ -195,7 +195,7 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
     [ObservableProperty] private IReadOnlyList<DayPoint> _opponentPoints = [];
     [ObservableProperty] private string _opponentLabel = "";
     [ObservableProperty] private string _opponentText = "";
-    public string ChartLabel => $"{champion.Name} overall";
+    public string ChartLabel => L.F("{0} overall", champion.Name);
 
     [RelayCommand]
     private void SelectOpponent(MetaCounterRow row)
@@ -228,13 +228,13 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
             foreach (var day in _history.Days)
             {
                 if (day.Matchups.FirstOrDefault(m => IsMine(m.Champion) && m.Position == role.Position && string.Equals(m.Opponent, id, StringComparison.OrdinalIgnoreCase)) is { } m)
-                    points.Add(new DayPoint(day.Day, m.WinRate, m.Games.ToString("N0", CultureInfo.CurrentCulture) + " games against them"));
+                    points.Add(new DayPoint(day.Day, m.WinRate, L.P("{0:N0} game against them", "{0:N0} games against them", m.Games)));
             }
         }
         var row = _allMatchups.FirstOrDefault(r => r.ChampionId == SelectedOpponentId);
         OpponentPoints = points;
-        OpponentLabel = row is null ? "" : "vs " + row.Name;
-        OpponentText = row is null ? "" : $"{row.WinRateText} against {row.Name} · {row.GamesText}";
+        OpponentLabel = row is null ? "" : L.T("vs ") + row.Name;
+        OpponentText = row is null ? "" : L.F("{0} against {1} · {2}", row.WinRateText, row.Name, row.GamesText);
     }
 
     public string Name => champion.Name;
@@ -262,7 +262,7 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         catch (Exception ex)
         {
             Serilog.Log.Warning(ex, "Meta stats failed");
-            Error = "The stats couldn't be loaded.";
+            Error = L.T("The stats couldn't be loaded.");
         }
         finally
         {
@@ -270,30 +270,30 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         }
 
         StaleText = MetaIndex.Latest(_history) is { } newest && newest.IsStale(Now())
-            ? $"The newest stats are from {newest.Day.Day.ToString("MMM d", CultureInfo.CurrentCulture)}. They're normally collected every night, " +
-              "so the nightly collection may have stopped: these numbers may be out of date."
+            ? L.F("The newest stats are from {0}. They're normally collected every night, ", L.MonthDay(newest.Day.Day)) +
+              L.T("so the nightly collection may have stopped: these numbers may be out of date.")
             : "";
 
         var latest = _history.Days.LastOrDefault(d => d.Stats.Any(IsMine));
         var mine = latest?.Stats.Where(IsMine).ToList() ?? [];
         var published = mine.Where(s => !s.Estimated).ToList();
         var total = published.Sum(s => s.Games);
-        string Percent(double v) => v.ToString("0%", CultureInfo.CurrentCulture);
+        string Percent(double v) => v.ToString("0%", L.Culture);
         var roles = published.OrderByDescending(s => s.Games)
             .Select(s =>
             {
                 var share = s.RoleRate ?? (double)s.Games / Math.Max(1, total);
-                return new MetaRoleOption(s.Position, $"{s.Position.DisplayName()} · {Percent(share)}", s.Games, false,
-                    $"{Percent(share)} of {champion.Name}'s ranked games are played in {s.Position.DisplayName()}");
+                return new MetaRoleOption(s.Position, L.F("{0} · {1}", s.Position.DisplayName(), Percent(share)), s.Games, false,
+                    L.F("{0} of {1}'s ranked games are played in {2}", Percent(share), champion.Name, s.Position.DisplayName()));
             })
             .Concat(mine.Where(s => s.Estimated).OrderByDescending(s => s.Games).Select(s => new MetaRoleOption(s.Position,
-                $"{s.Position.DisplayName()} · estimate", s.Games, true,
-                $"OP.GG publishes no stats for {champion.Name} in {s.Position.DisplayName()} (too few games); the win rate is worked out from the matchups it lists")))
+                L.F("{0} · estimate", s.Position.DisplayName()), s.Games, true,
+                L.F("OP.GG publishes no stats for {0} in {1} (too few games); the win rate is worked out from the matchups it lists", champion.Name, s.Position.DisplayName()))))
             .ToList();
         var covered = published.Sum(s => s.RoleRate ?? 0);
         CoverageText = published.Count > 0 && published.All(s => s.RoleRate is not null) && covered < 0.95
-            ? $"{Percent(1 - covered)} of {champion.Name}'s games are in roles OP.GG doesn't publish stats for (too few games)." +
-              (mine.Any(s => s.Estimated) ? " Roles marked estimate are worked out from their matchups." : "")
+            ? L.F("{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).", Percent(1 - covered), champion.Name) +
+              (mine.Any(s => s.Estimated) ? L.T(" Roles marked estimate are worked out from their matchups.") : "")
             : "";
         var keep = SelectedRole?.Position ?? shell.Preferences.Get<Position?>(RoleKey, null);
         Roles = roles;
@@ -316,8 +316,8 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
     {
         var delta = Math.Round((toRate - fromRate) * 100, 2);
         return delta == 0
-            ? ($"No change since {since}", 0)
-            : ($"{(delta > 0 ? "+" : "−")}{Math.Abs(delta).ToString("0.0#", CultureInfo.CurrentCulture)} pts since {since}", Math.Sign(delta));
+            ? (L.F("No change since {0}", since), 0)
+            : (L.F("{0}{1} pts since {2}", (delta > 0 ? "+" : "−"), Math.Abs(delta).ToString("0.0#", L.Culture), since), Math.Sign(delta));
     }
 
     private void Update()
@@ -337,17 +337,17 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         foreach (var day in _history.Days)
         {
             if (day.Stats.FirstOrDefault(s => IsMine(s) && s.Position == role.Position) is not { } stat) continue;
-            points.Add(new DayPoint(day.Day, stat.WinRate, stat.Games.ToString("N0", CultureInfo.CurrentCulture) + " games" + (day.Patch is { } p ? " · patch " + p : "")));
+            points.Add(new DayPoint(day.Day, stat.WinRate, L.P("{0:N0} game", "{0:N0} games", stat.Games) + (day.Patch is { } p ? L.F(" · patch {0}", p) : "")));
             latest = day;
             current = stat;
         }
         WinRatePoints = points;
         var estimated = current?.Estimated == true;
-        WinRateText = current is null ? "—" : (estimated ? "≈" : "") + (current.WinRate * 100).ToString("0.0", CultureInfo.CurrentCulture) + "%";
-        GamesText = current is null ? "" : current.Games.ToString("N0", CultureInfo.CurrentCulture) + (estimated ? " games against listed opponents" : " games");
+        WinRateText = current is null ? "—" : (estimated ? "≈" : "") + (current.WinRate * 100).ToString("0.0", L.Culture) + "%";
+        GamesText = current is null ? "" : (estimated ? L.P("{0:N0} game against listed opponents", "{0:N0} games against listed opponents", current.Games) : L.P("{0:N0} game", "{0:N0} games", current.Games));
         EstimateNote = estimated
-            ? $"OP.GG publishes no stats for {champion.Name} in {role.Position.DisplayName()}: too few games. This is {champion.Name}'s record against the " +
-              $"{role.Position.DisplayName()} opponents OP.GG lists, so it's an estimate from fewer games."
+            ? L.F("OP.GG publishes no stats for {0} in {1}: too few games. This is {2}'s record against the ", champion.Name, role.Position.DisplayName(), champion.Name) +
+              L.F("{0} opponents OP.GG lists, so it's an estimate from fewer games.", role.Position.DisplayName())
             : "";
 
         HasChange = points.Count >= 2;
@@ -356,21 +356,21 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
             // Since the earliest day there is, up to 30 days back: OP.GG's numbers cover the patch so far, so they barely
             // move from one day to the next.
             var start = points.First(p => p.Day >= points[^1].Day.AddDays(-(MaxChangeDays - 1)));
-            (ChangeText, var sign) = DescribeChange(start.Value, points[^1].Value, start.Day.ToString("MMM d", CultureInfo.CurrentCulture));
+            (ChangeText, var sign) = DescribeChange(start.Value, points[^1].Value, L.MonthDay(start.Day));
             ChangeIsUp = sign > 0;
             ChangeIsDown = sign < 0;
         }
         ChartCaption = points.Count switch
         {
             0 => "",
-            1 => "One day so far. A point is added every night, up to the last 30 days.",
-            _ => $"Last {points[^1].Day.DayNumber - points[0].Day.DayNumber + 1} days. OP.GG's numbers cover the patch so far, so they change slowly.",
+            1 => L.T("One day so far. A point is added every night, up to the last 30 days."),
+            _ => L.F("Last {0} days. OP.GG's numbers cover the patch so far, so they change slowly.", points[^1].Day.DayNumber - points[0].Day.DayNumber + 1),
         };
         SourceText = latest is null ? "" : string.Join(" · ", new[]
         {
-            "Emerald+ ranked",
-            latest.Patch is { } patch ? "patch " + patch : null,
-            latest.UpdatedAt == default ? null : "updated " + latest.UpdatedAt.ToLocalTime().ToString("MMM d, h:mm tt", CultureInfo.CurrentCulture),
+            L.T("Emerald+ ranked"),
+            latest.Patch is { } patch ? L.F("patch {0}", patch) : null,
+            latest.UpdatedAt == default ? null : L.F("updated {0}", latest.UpdatedAt.ToLocalTime().ToString("g", L.Culture)),
         }.Where(s => s is not null));
 
         var matchups = latest?.Matchups.Where(m => IsMine(m.Champion) && m.Position == role.Position).ToList() ?? [];
@@ -382,8 +382,8 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
         }).ToList();
         var favourable = _allMatchups.Count(r => r.WinRate >= 0.5);
         MatchupSummary = _allMatchups.Count == 0
-            ? "OP.GG lists no lane matchups for this role."
-            : $"{_allMatchups.Count} opponents · {favourable} favourable · {_allMatchups.Count - favourable} unfavourable. {Services.DeviceInfo.ClickCap} one to chart it.";
+            ? L.T("OP.GG lists no lane matchups for this role.")
+            : L.F("{0} opponents · {1} favourable · {2} unfavourable. {3} one to chart it.", _allMatchups.Count, favourable, _allMatchups.Count - favourable, Services.DeviceInfo.ClickCap);
         if (SelectedOpponentId is { } keep && _allMatchups.All(r => r.ChampionId != keep)) SelectedOpponentId = null;
         ApplyMatchups();
         UpdateOpponent();

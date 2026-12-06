@@ -29,14 +29,14 @@
   <Grid RowDefinitions="Auto,Auto,*">
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
-        <TextBlock Text="CHAMPION STATS" Classes="heading" />
-        <TextBlock Text="Every champion's base stats at a level, without items, and OP.GG's Emerald+ win, pick and ban rates (in the role you filter by, else the champion's main role). Sort by any column; the top tenth of each column is green. Select a champion to open its abilities." Classes="caption" TextWrapping="Wrap" />
+        <TextBlock c:Tr.Text="CHAMPION STATS" Classes="heading" />
+        <TextBlock c:Tr.Text="Every champion's base stats at a level, without items, and OP.GG's Emerald+ win, pick and ban rates (in the role you filter by, else the champion's main role). Sort by any column; the top tenth of each column is green. Select a champion to open its abilities." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
       <StackPanel Classes="headeractions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-        <Button Classes="ghost small" Command="{Binding ExportCsvCommand}" Name="StatsExportCsv" ToolTip.Tip="Save the table as shown (filters, sort and level) as a CSV file for Excel or Google Sheets">
+        <Button Classes="ghost small" Command="{Binding ExportCsvCommand}" Name="StatsExportCsv" c:Tr.Tip="Save the table as shown (filters, sort and level) as a CSV file for Excel or Google Sheets">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:LucideIcon Kind="table" Width="13" Height="13" />
-            <TextBlock Text="Export CSV" FontSize="12" />
+            <TextBlock c:Tr.Text="Export CSV" FontSize="12" />
           </StackPanel>
         </Button>
         <Border Classes="pill" VerticalAlignment="Center">
@@ -46,29 +46,29 @@
     </Grid>
 
     <!-- Phones: search, Filters (the sheet below) and the filters in use -->
-    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Search}" Placeholder="Search champions"
+    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Search}" c:Tr.Placeholder="Search champions"
                       Chips="{Binding FilterChips}" FiltersRequested="OnFiltersRequested" />
-    <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" Title="Filters">
+    <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" c:Tr.Title="Filters">
       <c:Sheet.HeaderContent>
-        <Button Classes="ghost small" Content="Clear" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
+        <Button Classes="ghost small" c:Tr.Content="Clear" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
       </c:Sheet.HeaderContent>
       <StackPanel Classes="filterform">
         <StackPanel>
-          <TextBlock Text="ROLE" Classes="overline" />
-          <ComboBox ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding SelectedRole}" />
+          <TextBlock c:Tr.Text="ROLE" Classes="overline" />
+          <ComboBox Classes="tr" ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding SelectedRole}" />
         </StackPanel>
         <StackPanel>
-          <TextBlock Text="CLASS" Classes="overline" />
-          <ComboBox ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding SelectedClass}" />
+          <TextBlock c:Tr.Text="CLASS" Classes="overline" />
+          <ComboBox Classes="tr" ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding SelectedClass}" />
         </StackPanel>
         <StackPanel>
-          <TextBlock Text="RANGE" Classes="overline" />
-          <ComboBox ItemsSource="{Binding RangeOptions}" SelectedItem="{Binding SelectedRange}" />
+          <TextBlock c:Tr.Text="RANGE" Classes="overline" />
+          <ComboBox Classes="tr" ItemsSource="{Binding RangeOptions}" SelectedItem="{Binding SelectedRange}" />
         </StackPanel>
         <ToggleButton Classes="chip" IsChecked="{Binding OnlyRoster}" HorizontalAlignment="Left" Height="34" Padding="12,0">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:LucideIcon Kind="layout-grid" Width="14" Height="14" Foreground="{Binding $parent[ToggleButton].Foreground}" />
-            <TextBlock Text="Only champions in my roster" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            <TextBlock c:Tr.Text="Only champions in my roster" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
           </StackPanel>
         </ToggleButton>
       </StackPanel>
@@ -78,17 +78,17 @@
     <Grid Name="PhoneList" Grid.Row="2" RowDefinitions="Auto,*" IsVisible="False">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,10">
         <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-          <Button Classes="ghost icon" Width="36" Height="36" Command="{Binding LevelDownCommand}" AutomationProperties.Name="One level down">
+          <Button Classes="ghost icon" Width="36" Height="36" Command="{Binding LevelDownCommand}" c:Tr.Name="One level down">
             <c:LucideIcon Kind="minus" Width="15" Height="15" />
           </Button>
           <TextBlock Text="{Binding LevelText}" Classes="num" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="58" TextAlignment="Center" />
-          <Button Classes="ghost icon" Width="36" Height="36" Command="{Binding LevelUpCommand}" AutomationProperties.Name="One level up">
+          <Button Classes="ghost icon" Width="36" Height="36" Command="{Binding LevelUpCommand}" c:Tr.Name="One level up">
             <c:LucideIcon Kind="plus" Width="15" Height="15" />
           </Button>
         </StackPanel>
-        <ComboBox Grid.Column="2" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}" MinWidth="130" MinHeight="36"
-                  VerticalAlignment="Center" AutomationProperties.Name="Sort by" Name="PhoneSort" />
-        <Button Grid.Column="3" Classes="ghost" Margin="4,0,0,0" MinHeight="36" Command="{Binding ToggleDirectionCommand}" AutomationProperties.Name="Sort order">
+        <ComboBox Grid.Column="2" Classes="tr" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}" MinWidth="130" MinHeight="36"
+                  VerticalAlignment="Center" c:Tr.Name="Sort by" Name="PhoneSort" />
+        <Button Grid.Column="3" Classes="ghost" Margin="4,0,0,0" MinHeight="36" Command="{Binding ToggleDirectionCommand}" c:Tr.Name="Sort order">
           <StackPanel Orientation="Horizontal" Spacing="5">
             <c:LucideIcon Kind="{Binding DirectionGlyph}" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" />
             <TextBlock Text="{Binding DirectionText}" FontSize="12.5" Foreground="{Binding $parent[Button].Foreground}" />
@@ -98,7 +98,7 @@
       <Border Grid.Row="1" Classes="card" Padding="6,4">
         <Grid RowDefinitions="Auto,*">
           <Grid ColumnDefinitions="*,Auto" Margin="10,6,12,4">
-            <TextBlock Text="CHAMPION" Classes="overline muted" />
+            <TextBlock c:Tr.Text="CHAMPION" Classes="overline muted" />
             <TextBlock Grid.Column="1" Text="{Binding ShownHeader}" Classes="overline" />
           </Grid>
           <ScrollViewer Grid.Row="1">
@@ -127,8 +127,8 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0" Spacing="10">
-                <TextBlock Text="No champions match these filters." Classes="secondary" HorizontalAlignment="Center" />
-                <Button Classes="small" Content="Clear filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
+                <TextBlock c:Tr.Text="No champions match these filters." Classes="secondary" HorizontalAlignment="Center" />
+                <Button Classes="small" c:Tr.Content="Clear filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
               </StackPanel>
             </Panel>
           </ScrollViewer>
@@ -165,7 +165,7 @@
                 Command="{Binding $parent[v:ChampionStatsView].((vm:ChampionStatsViewModel)DataContext).OpenDetailCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <c:LucideIcon Kind="external-link" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" />
-            <TextBlock Text="Open champion" Foreground="{Binding $parent[Button].Foreground}" />
+            <TextBlock c:Tr.Text="Open champion" Foreground="{Binding $parent[Button].Foreground}" />
           </StackPanel>
         </Button>
       </StackPanel>
@@ -173,27 +173,27 @@
 
     <Border Name="FilterCard" Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
       <WrapPanel ItemSpacing="10" LineSpacing="8">
-        <TextBox Classes="search" Width="220" PlaceholderText="Search champions…" Text="{Binding Search}" Name="StatsSearch" />
+        <TextBox Classes="search" Width="220" c:Tr.Placeholder="Search champions…" Text="{Binding Search}" Name="StatsSearch" />
         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
           <TextBlock Text="{Binding LevelText}" Classes="title num" VerticalAlignment="Center" Width="64" />
-          <Button Classes="ghost icon" Command="{Binding LevelDownCommand}" ToolTip.Tip="One level down" VerticalAlignment="Center">
+          <Button Classes="ghost icon" Command="{Binding LevelDownCommand}" c:Tr.Tip="One level down" VerticalAlignment="Center">
             <c:LucideIcon Kind="minus" Width="14" Height="14" />
           </Button>
           <Slider Minimum="1" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="3" Value="{Binding Level}" Width="180" VerticalAlignment="Center" Name="StatsLevel" />
-          <Button Classes="ghost icon" Command="{Binding LevelUpCommand}" ToolTip.Tip="One level up" VerticalAlignment="Center">
+          <Button Classes="ghost icon" Command="{Binding LevelUpCommand}" c:Tr.Tip="One level up" VerticalAlignment="Center">
             <c:LucideIcon Kind="plus" Width="14" Height="14" />
           </Button>
         </StackPanel>
-        <ComboBox ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding SelectedRole}" MinWidth="120" VerticalAlignment="Center" ToolTip.Tip="Role" />
-        <ComboBox ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding SelectedClass}" MinWidth="120" VerticalAlignment="Center" ToolTip.Tip="Class" />
-        <ComboBox ItemsSource="{Binding RangeOptions}" SelectedItem="{Binding SelectedRange}" MinWidth="150" VerticalAlignment="Center" ToolTip.Tip="Melee or ranged" />
-        <ToggleButton Classes="chip" IsChecked="{Binding OnlyRoster}" VerticalAlignment="Center" Height="30" ToolTip.Tip="Only champions in the active roster">
+        <ComboBox Classes="tr" ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding SelectedRole}" MinWidth="120" VerticalAlignment="Center" c:Tr.Tip="Role" />
+        <ComboBox Classes="tr" ItemsSource="{Binding ClassOptions}" SelectedItem="{Binding SelectedClass}" MinWidth="120" VerticalAlignment="Center" c:Tr.Tip="Class" />
+        <ComboBox Classes="tr" ItemsSource="{Binding RangeOptions}" SelectedItem="{Binding SelectedRange}" MinWidth="150" VerticalAlignment="Center" c:Tr.Tip="Melee or ranged" />
+        <ToggleButton Classes="chip" IsChecked="{Binding OnlyRoster}" VerticalAlignment="Center" Height="30" c:Tr.Tip="Only champions in the active roster">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:LucideIcon Kind="layout-grid" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
-            <TextBlock Text="In my roster" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            <TextBlock c:Tr.Text="In my roster" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
           </StackPanel>
         </ToggleButton>
-        <Button Classes="ghost small" Content="Clear filters" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" VerticalAlignment="Center" />
+        <Button Classes="ghost small" c:Tr.Content="Clear filters" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" VerticalAlignment="Center" />
       </WrapPanel>
     </Border>
 
@@ -203,8 +203,8 @@
       <Grid RowDefinitions="Auto,Auto,*">
         <!-- Column headers -->
         <Grid ColumnDefinitions="210,*" Margin="6,0,18,0">
-          <Button Classes="ghost small colhead" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Command="{Binding SortByNameCommand}" ToolTip.Tip="Sort by name">
-            <TextBlock Text="{Binding NameSortGlyph, StringFormat='CHAMPION{0}'}" Classes="overline" />
+          <Button Classes="ghost small colhead" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Command="{Binding SortByNameCommand}" c:Tr.Tip="Sort by name">
+            <TextBlock Text="{Binding NameSortGlyph, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='CHAMPION{0}'}" Classes="overline" />
           </Button>
           <ItemsControl Grid.Column="1" ItemsSource="{Binding Columns}" Name="StatsHeaders">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -236,7 +236,7 @@
                             <Run Text="{Binding RangeText}" /><Run Text=" · " /><Run Text="{Binding ClassText}" />
                           </TextBlock>
                         </StackPanel>
-                        <Border Grid.Column="2" Classes="pill" Padding="5,0" VerticalAlignment="Center" IsVisible="{Binding IsInRoster}" ToolTip.Tip="In your active roster" Margin="0,0,6,0">
+                        <Border Grid.Column="2" Classes="pill" Padding="5,0" VerticalAlignment="Center" IsVisible="{Binding IsInRoster}" c:Tr.Tip="In your active roster" Margin="0,0,6,0">
                           <c:LucideIcon Kind="layout-grid" Width="10" Height="10" Foreground="{DynamicResource Brush.Gold}" />
                         </Border>
                       </Grid>
@@ -255,8 +255,8 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,60,0,0" Spacing="10">
-              <TextBlock Text="No champions match these filters." Classes="secondary" HorizontalAlignment="Center" />
-              <Button Classes="small" Content="Clear filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
+              <TextBlock c:Tr.Text="No champions match these filters." Classes="secondary" HorizontalAlignment="Center" />
+              <Button Classes="small" c:Tr.Content="Clear filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
             </StackPanel>
           </Panel>
         </ScrollViewer>

@@ -65,7 +65,7 @@
                   Command="{Binding ChooseCommand}" CommandParameter="{Binding Primary}">
             <TextBlock Text="{Binding Primary.Header, FallbackValue=''}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Brush.GoldLight}" />
           </Button>
-          <Button Name="CloseSheet" Grid.Column="3" Classes="sheetround" Margin="10,0,0,0" AutomationProperties.Name="Close" Command="{Binding CloseCommand}">
+          <Button Name="CloseSheet" Grid.Column="3" Classes="sheetround" Margin="10,0,0,0" c:Tr.Name="Close" Command="{Binding CloseCommand}">
             <c:LucideIcon Kind="x" Width="20" Height="20" Foreground="{DynamicResource Brush.TextPrimary}" />
           </Button>
         </Grid>

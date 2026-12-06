@@ -125,9 +125,10 @@ public sealed partial class RostersViewModel
             done++;
         }
         ClearSelection();
-        var verb = copy ? "Copied" : "Moved";
-        var message = $"{verb} {done} champion{(done == 1 ? "" : "s")} to {target.Name}";
-        if (skipped > 0) message += $" ({skipped} already there)";
+        var message = copy
+            ? L.P("Copied {0} champion to {1}", "Copied {0} champions to {1}", done, target.Name)
+            : L.P("Moved {0} champion to {1}", "Moved {0} champions to {1}", done, target.Name);
+        if (skipped > 0) message += " " + L.F("({0} already there)", skipped);
         _shell.ShowToast(message, done > 0 ? ToastKind.Success : ToastKind.Info);
     }
 
@@ -151,7 +152,7 @@ public sealed partial class RostersViewModel
         if (items.Count == 0) return;
         foreach (var (entry, group, _) in items) await group.RemoveAsync(entry, toast: false);
         ClearSelection();
-        _shell.ShowToast($"Removed {items.Count} champion{(items.Count == 1 ? "" : "s")}", ToastKind.Info, "Undo", async () =>
+        _shell.ShowToast(L.P("Removed {0} champion", "Removed {0} champions", items.Count), ToastKind.Info, L.T("Undo"), async () =>
         {
             foreach (var (entry, group, _) in items)
                 if (Groups.Contains(group))

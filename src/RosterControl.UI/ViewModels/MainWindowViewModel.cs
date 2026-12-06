@@ -45,6 +45,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private readonly SaveCoordinator _saves;
     private readonly BackupService _backups;
     private readonly IShareCodeService _shares;
+    private readonly IFeedbackService _feedbackService;
     private readonly PreferencesStore _preferences;
     private readonly IAppPaths _paths;
     private readonly ILogger<MainWindowViewModel> _logger;
@@ -54,10 +55,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private Func<TopLevel?>? _topLevel;
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
-        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, ILogger<MainWindowViewModel> logger)
+        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ILogger<MainWindowViewModel> logger)
     {
         _gameData = gameData;
         _shares = shares;
+        _feedbackService = feedback;
         Meta = meta;
         _repository = repository;
         _saves = saves;
@@ -89,6 +91,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         _portraitSidebar = preferences.Get("ui.portraitSidebar", false);
         _uiScale = Math.Clamp(preferences.Get(ScaleKey, 1.0), ScaleSteps[0], ScaleSteps[^1]);
         _recentChampions.AddRange(preferences.Get<List<string>>("ui.recentChampions", []).Take(6));
+        LoadLanguage();
         LoadTheme();
         Palette = new CommandPaletteViewModel(this);
         Review = new PatchReviewState(OpenPatchReview);
@@ -191,7 +194,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsCountersSection => CurrentSection == Section.Counters;
     public bool IsDraftSection => CurrentSection == Section.Draft;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
-    public string PatchText => _game is null ? "" : $"Patch data {_game.Version}";
+    public string PatchText => _game is null ? "" : L.F("Patch data {0}", _game.Version);
 
     partial void OnUiScaleChanged(double value) => _preferences.Set(ScaleKey, value);
 
@@ -210,7 +213,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private string? _newPatchVersion;
 
     public bool HasNewPatch => NewPatchVersion is not null;
-    public string NewPatchText => NewPatchVersion is null ? "" : $"Patch {NewPatchVersion} is out";
+    public string NewPatchText => NewPatchVersion is null ? "" : L.F("Patch {0} is out", NewPatchVersion);
 
     /// <summary>How often to look for a new patch while running (more often when the last load was offline).</summary>
     private static readonly TimeSpan PatchCheckInterval = TimeSpan.FromHours(2);
@@ -233,7 +236,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         if (newer is null || newer == NewPatchVersion) return;
         _logger.LogInformation("New patch {Version} available", newer);
         NewPatchVersion = newer;
-        ShowToast($"Patch {newer} is out — {Services.DeviceInfo.Click} “Update” in the title bar to load the new champions, items and runes.", ToastKind.Info);
+        ShowToast(L.F("Patch {0} is out — {1} “Update” in the title bar to load the new champions, items and runes.", newer, Services.DeviceInfo.Click), ToastKind.Info);
     }
 
     [RelayCommand]
@@ -383,10 +386,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         LoadError = null;
         try
         {
-            LoadingText = "Opening your rosters…";
+            LoadingText = L.T("Opening your rosters…");
             await _repository.InitializeAsync();
             if (_repository.DatabaseFromNewerVersion)
-                ShowToast("This data was last used by a newer version of Roster Control. Update this copy (Settings → App updates) so nothing goes missing.", ToastKind.Warning);
+                ShowToast(L.T("This data was last used by a newer version of Roster Control. Update this copy (Settings → App updates) so nothing goes missing."), ToastKind.Warning);
             var progress = new Progress<string>(t => LoadingText = t);
             // Fast start: open with cached game data and check for a new patch in the background.
             var cached = await _gameData.LoadCachedAsync(progress, CancellationToken.None);
@@ -402,7 +405,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             _ = Task.Run(CleanExchangeFolder);
             foreach (var warning in _gameData.Status?.Warnings ?? []) ShowToast(warning, ToastKind.Warning);
             if (_game.NewChampionIds.Count > 0)
-                ShowToast($"New this patch: {string.Join(", ", _game.NewChampionIds.Select(id => _game.Champion(id)?.Name ?? id))}", ToastKind.Success);
+                ShowToast(L.F("New this patch: {0}", string.Join(", ", _game.NewChampionIds.Select(id => _game.Champion(id)?.Name ?? id))), ToastKind.Success);
             if (cached is not null) DispatcherTimer.RunOnce(() => _ = CheckForNewPatchAsync(), TimeSpan.FromSeconds(1.5));
             StartPatchWatcher();
             StartUpdateChecks();
@@ -411,7 +414,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         catch (Exception ex)
         {
             _logger.LogError(ex, "Startup failed");
-            LoadError = ex is GameDataUnavailableException ? ex.Message : "Something went wrong while starting: " + ex.Message;
+            LoadError = ex is GameDataUnavailableException ? ex.Message : L.T("Something went wrong while starting: ") + ex.Message;
         }
     }
 
@@ -468,7 +471,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             IsLoading = false;
             await NavigateAsync(section);
             StartPatchWatcher();
-            ShowToast($"Game data is up to date (patch {_game.Version})", ToastKind.Success);
+            ShowToast(L.F("Game data is up to date (patch {0})", _game.Version), ToastKind.Success);
             Review.HiddenThisSession = false;
             _ = RefreshPatchReviewAsync();
         }
@@ -476,7 +479,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         {
             _logger.LogError(ex, "Refresh failed");
             IsLoading = false;
-            ShowToast(ex is GameDataUnavailableException ? ex.Message : "Refresh failed: " + NetworkErrors.Describe(ex, "Data Dragon"), ToastKind.Error);
+            ShowToast(ex is GameDataUnavailableException ? ex.Message : L.T("Refresh failed: ") + NetworkErrors.Describe(ex, "Data Dragon"), ToastKind.Error);
         }
     }
 

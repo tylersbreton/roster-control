@@ -16,23 +16,26 @@ public sealed partial class LibraryViewModel : ObservableObject, IPage
         _shell = shell;
         Browser = new ChampionBrowserViewModel(shell.Game);
         Browser.ExtraFilter = Filter;
-        Browser.ExtraFiltersActive = () => OnlyRoster || NotInRoster || OnlyWithBuilds || SelectedTag != "Any tag";
+        Browser.ExtraFiltersActive = () => OnlyRoster || NotInRoster || OnlyWithBuilds || SelectedTag != AnyTag;
         Browser.ResetExtraFilters = () =>
         {
             OnlyRoster = false;
             NotInRoster = false;
             OnlyWithBuilds = false;
-            SelectedTag = "Any tag";
+            SelectedTag = AnyTag;
         };
         _onlyRoster = shell.Preferences.Get("library.onlyRoster", false);
         _notInRoster = !_onlyRoster && shell.Preferences.Get("library.notInRoster", false);
         _onlyWithBuilds = shell.Preferences.Get("library.onlyWithBuilds", false);
-        _selectedTag = shell.Preferences.Get("library.tag", "Any tag");
+        _selectedTag = shell.Preferences.Get("library.tag", AnyTag);
         Browser.ExtraChips = ExtraChips;
         Browser.Remember(shell.Preferences, "library.browser");
     }
 
-    public string Title => "Champions";
+    public string Title => L.T("Champions");
+
+    /// <summary>The tag filter's "no filter" choice (in the app's language).</summary>
+    private static string AnyTag => L.T("Any tag");
     public ChampionBrowserViewModel Browser { get; }
 
     [ObservableProperty]
@@ -46,10 +49,10 @@ public sealed partial class LibraryViewModel : ObservableObject, IPage
     private bool _onlyWithBuilds;
 
     [ObservableProperty]
-    private IReadOnlyList<string> _tagOptions = ["Any tag"];
+    private IReadOnlyList<string> _tagOptions = [AnyTag];
 
     [ObservableProperty]
-    private string _selectedTag = "Any tag";
+    private string _selectedTag = AnyTag;
 
     public bool HasTags => TagOptions.Count > 1;
 
@@ -81,10 +84,10 @@ public sealed partial class LibraryViewModel : ObservableObject, IPage
 
     private IEnumerable<FilterChip> ExtraChips()
     {
-        if (SelectedTag is { } tag && tag != "Any tag") yield return new FilterChip(tag, () => SelectedTag = "Any tag");
-        if (OnlyRoster) yield return new FilterChip("In my roster", () => OnlyRoster = false);
-        if (NotInRoster) yield return new FilterChip("Not in roster", () => NotInRoster = false);
-        if (OnlyWithBuilds) yield return new FilterChip("Has builds", () => OnlyWithBuilds = false);
+        if (SelectedTag is { } tag && tag != AnyTag) yield return new FilterChip(tag, () => SelectedTag = AnyTag);
+        if (OnlyRoster) yield return new FilterChip(L.T("In my roster"), () => OnlyRoster = false);
+        if (NotInRoster) yield return new FilterChip(L.T("Not in roster"), () => NotInRoster = false);
+        if (OnlyWithBuilds) yield return new FilterChip(L.T("Has builds"), () => OnlyWithBuilds = false);
     }
 
     /// <summary>Enter in the search box: open the best match.</summary>
@@ -99,7 +102,7 @@ public sealed partial class LibraryViewModel : ObservableObject, IPage
         (!OnlyRoster || t.IsInRoster)
         && (!NotInRoster || !t.IsInRoster)
         && (!OnlyWithBuilds || t.HasBuilds)
-        && (SelectedTag == "Any tag" || (_tags.TryGetValue(t.Id, out var tags) && tags.Contains(SelectedTag, StringComparer.OrdinalIgnoreCase)));
+        && (SelectedTag == AnyTag || (_tags.TryGetValue(t.Id, out var tags) && tags.Contains(SelectedTag, StringComparer.OrdinalIgnoreCase)));
 
     public async Task OnNavigatedToAsync()
     {
@@ -117,14 +120,14 @@ public sealed partial class LibraryViewModel : ObservableObject, IPage
         var profiles = await _shell.Repository.GetProfilesAsync();
         _tags = profiles.ToDictionary(p => p.ChampionId, p => p.Tags, StringComparer.OrdinalIgnoreCase);
         var selected = SelectedTag;
-        TagOptions = new[] { "Any tag" }.Concat(profiles.SelectMany(p => p.Tags).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)).ToList();
-        SelectedTag = TagOptions.Contains(selected) ? selected : "Any tag";
+        TagOptions = new[] { AnyTag }.Concat(profiles.SelectMany(p => p.Tags).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)).ToList();
+        SelectedTag = TagOptions.Contains(selected) ? selected : AnyTag;
         Browser.Refilter();
         Browser.Meta = await _shell.GetMetaIndexAsync();
     }
 
     [RelayCommand]
-    private void Open(ChampionTileViewModel tile) => _shell.OpenChampion(tile.Id, null, Browser.Sequence("Champions"));
+    private void Open(ChampionTileViewModel tile) => _shell.OpenChampion(tile.Id, null, Browser.Sequence(L.T("Champions")));
 }
 
 public sealed partial class SettingsViewModel : ObservableObject, IPage
@@ -140,15 +143,15 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         _backups = backups;
     }
 
-    public string Title => "Settings";
+    public string Title => L.T("Settings");
     public string DataFolder => _paths.Root;
     public string StorageText => Services.DeviceInfo.IsTouch
-        ? "Your rosters, builds and notes are stored on this device, inside the app, and included in its iCloud or computer backups. To move them to another device, use Backup & restore below."
+        ? L.T("Your rosters, builds and notes are stored on this device, inside the app, and included in its iCloud or computer backups. To move them to another device, use Backup & restore below.")
         : _paths.Mode switch
     {
-        StorageMode.Portable => "Portable: data is stored in the data folder of this copy of the app, so each copy has its own rosters. Updates never touch it.",
-        StorageMode.Explicit => "Data is stored in the folder given with --data.",
-        _ => "Data is stored in your user profile because the application folder is not writable.",
+        StorageMode.Portable => L.T("Portable: data is stored in the data folder of this copy of the app, so each copy has its own rosters. Updates never touch it."),
+        StorageMode.Explicit => L.T("Data is stored in the folder given with --data."),
+        _ => L.T("Data is stored in your user profile because the application folder is not writable."),
     };
     public string DatabasePath => _paths.DatabasePath;
 
@@ -184,16 +187,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         get
         {
             var u = _main.Updates;
-            var checkedAt = u.LastChecked is { } t ? $" (checked {t:t})" : "";
+            var checkedAt = u.LastChecked is { } t ? L.F(" (checked {0:t})", t) : "";
             return u.State switch
             {
-                Services.AppUpdateState.NotSupported => "Development build — updates are only available in releases downloaded from GitHub.",
-                Services.AppUpdateState.Checking => "Checking GitHub for a new version…",
-                Services.AppUpdateState.Downloading => $"Downloading version {u.AvailableVersion}… {u.DownloadProgress}%",
-                Services.AppUpdateState.ReadyToRestart => $"Version {u.AvailableVersion} is downloaded and ready. Restart to update — your data is kept.",
-                Services.AppUpdateState.UpToDate => "You have the latest version" + checkedAt + ".",
-                Services.AppUpdateState.Failed => $"Couldn't check for updates{checkedAt}: {u.LastError} It will try again later.",
-                _ => "Checks for updates at startup and every 4 hours.",
+                Services.AppUpdateState.NotSupported => L.T("Development build — updates are only available in releases downloaded from GitHub."),
+                Services.AppUpdateState.Checking => L.T("Checking GitHub for a new version…"),
+                Services.AppUpdateState.Downloading => L.F("Downloading version {0}… {1}%", u.AvailableVersion, u.DownloadProgress),
+                Services.AppUpdateState.ReadyToRestart => L.F("Version {0} is downloaded and ready. Restart to update — your data is kept.", u.AvailableVersion),
+                Services.AppUpdateState.UpToDate => L.T("You have the latest version") + checkedAt + ".",
+                Services.AppUpdateState.Failed => L.F("Couldn't check for updates{0}: {1} It will try again later.", checkedAt, u.LastError),
+                _ => L.T("Checks for updates at startup and every 4 hours."),
             };
         }
     }
@@ -218,12 +221,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     {
         var status = _main.GameData.Status;
         GameVersion = status?.Version ?? "—";
-        var check = _main.GameData.LastPatchCheck is { } t ? $"Patch list checked online at {t:t}." : "Not checked online yet this session.";
+        var check = _main.GameData.LastPatchCheck is { } t ? L.F("Patch list checked online at {0:t}.", t) : L.T("Not checked online yet this session.");
         GameDataStatus = status is null ? "" : status.Source switch
         {
-            GameDataSource.Online => $"Up to date. {check}",
-            GameDataSource.StartupCache => $"Opened from the local cache for a fast start. {check}",
-            _ => $"Offline: using the local cache. {check}",
+            GameDataSource.Online => L.F("Up to date. {0}", check),
+            GameDataSource.StartupCache => L.F("Opened from the local cache for a fast start. {0}", check),
+            _ => L.F("Offline: using the local cache. {0}", check),
         };
         Warnings = status?.Warnings ?? [];
     }
@@ -231,6 +234,23 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     // ── Display ────────────────────────────────────────────────────────────────────────────────────
 
     public IReadOnlyList<ScaleOption> ScaleOptions { get; } = MainWindowViewModel.ScaleSteps.Select(s => new ScaleOption(s)).ToList();
+
+    /// <summary>"System default (…)" first, then every language in its own name.</summary>
+    public IReadOnlyList<LanguageOption> LanguageOptions { get; } =
+    [
+        new("", L.F("System default ({0})", MainWindowViewModel.SystemLanguage.NativeName)),
+        .. Core.Localization.AppLanguages.All.Select(l => new LanguageOption(l.Code, l.NativeName)),
+    ];
+
+    public LanguageOption SelectedLanguage
+    {
+        get => LanguageOptions.FirstOrDefault(o => o.Code == _main.LanguageChoice) ?? LanguageOptions[0];
+        set
+        {
+            if (value is null || value.Code == _main.LanguageChoice) return;
+            _ = _main.ChangeLanguageAsync(value.Code);
+        }
+    }
 
     public ScaleOption SelectedScale
     {
@@ -246,13 +266,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     // ── Cache ──────────────────────────────────────────────────────────────────────────────────────
 
     [ObservableProperty]
-    private string _cacheText = "Calculating…";
+    private string _cacheText = L.T("Calculating…");
 
     private async Task RefreshCacheSizeAsync()
     {
         var cache = _paths.CacheDirectory;
         var (images, data, meta) = await Task.Run(() => (FolderSize(Path.Combine(cache, "images")), FolderSize(Path.Combine(cache, "data")), FolderSize(_main.Meta.CacheFolder)));
-        CacheText = $"Images {FormatSize(images)} · Game data {FormatSize(data)} · OP.GG stats {FormatSize(meta)} (old patches and days are removed automatically)";
+        CacheText = L.F("Images {0} · Game data {1} · OP.GG stats {2} (old patches and days are removed automatically)", FormatSize(images), FormatSize(data), FormatSize(meta));
     }
 
     private static long FolderSize(string path)
@@ -277,7 +297,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     [RelayCommand]
     private async Task ClearImageCacheAsync()
     {
-        if (!await _main.ConfirmAsync("Clear cached images?", "Champion, item and rune images will be downloaded again as you use the app. Your rosters and builds are not affected.", "Clear images", danger: false))
+        if (!await _main.ConfirmAsync(L.T("Clear cached images?"), L.T("Champion, item and rune images will be downloaded again as you use the app. Your rosters and builds are not affected."), L.T("Clear images"), danger: false))
             return;
         var folder = Path.Combine(_paths.CacheDirectory, "images");
         await Task.Run(() =>
@@ -290,14 +310,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
             }
         });
         await RefreshCacheSizeAsync();
-        _main.ShowToast("Image cache cleared", ToastKind.Success);
+        _main.ShowToast(L.T("Image cache cleared"), ToastKind.Success);
     }
 
     /// <summary>Deletes the saved OP.GG days; Meta tabs download them again when next opened.</summary>
     [RelayCommand]
     private async Task ClearMetaCacheAsync()
     {
-        if (!await _main.ConfirmAsync("Clear OP.GG stats?", "The saved win rates and matchups (up to the last 30 days) will be downloaded again the next time you open a champion's Meta tab. Your rosters and builds are not affected.", "Clear stats", danger: false))
+        if (!await _main.ConfirmAsync(L.T("Clear OP.GG stats?"), L.T("The saved win rates and matchups (up to the last 30 days) will be downloaded again the next time you open a champion's Meta tab. Your rosters and builds are not affected."), L.T("Clear stats"), danger: false))
             return;
         try
         {
@@ -305,11 +325,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _main.ShowToast("The saved stats couldn't be deleted: " + ex.Message, ToastKind.Error);
+            _main.ShowToast(L.T("The saved stats couldn't be deleted: ") + ex.Message, ToastKind.Error);
             return;
         }
         await RefreshCacheSizeAsync();
-        _main.ShowToast("OP.GG stats cleared; they'll download again on the Meta tab", ToastKind.Success);
+        _main.ShowToast(L.T("OP.GG stats cleared; they'll download again on the Meta tab"), ToastKind.Success);
     }
 
     public Task OnNavigatedToAsync()
@@ -321,7 +341,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         var latest = Directory.Exists(_paths.BackupDirectory)
             ? Directory.EnumerateFiles(_paths.BackupDirectory, "*.json").Select(f => new FileInfo(f)).OrderByDescending(f => f.LastWriteTime).FirstOrDefault()
             : null;
-        BackupStatus = latest is null ? "No backups yet." : $"Latest backup: {latest.Name} ({latest.LastWriteTime:g})";
+        BackupStatus = latest is null ? L.T("No backups yet.") : L.F("Latest backup: {0} ({1:g})", latest.Name, latest.LastWriteTime);
         return Task.CompletedTask;
     }
 
@@ -359,6 +379,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     [RelayCommand]
     private void ShowWhatsNew() => _main.ShowWhatsNew();
 
+    [RelayCommand]
+    private void SendFeedback() => _main.OpenFeedback();
+
     // ── Troubleshooting ────────────────────────────────────────────────────────────────────────────
 
     [RelayCommand]
@@ -370,9 +393,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     {
         var text = await BuildDiagnosticsAsync();
         if (await _main.CopyTextAsync(text))
-            _main.ShowToast("Diagnostic info copied. Paste it into your bug report.", ToastKind.Success);
+            _main.ShowToast(L.T("Diagnostic info copied. Paste it into your bug report."), ToastKind.Success);
         else
-            _main.ShowToast("Couldn't access the clipboard.", ToastKind.Error);
+            _main.ShowToast(L.T("Couldn't access the clipboard."), ToastKind.Error);
     }
 
     public async Task<string> BuildDiagnosticsAsync()
@@ -440,14 +463,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     public bool CanOpenBackupsFolder => _main.Launcher.CanOpenFolders;
 
     /// <summary>The theme that follows the system: iOS calls it Automatic.</summary>
-    public string SystemThemeText => OperatingSystem.IsIOS() ? "Automatic" : OperatingSystem.IsWindows() ? "Match Windows" : "Match system";
+    public string SystemThemeText => OperatingSystem.IsIOS() ? L.T("Automatic") : OperatingSystem.IsWindows() ? L.T("Match Windows") : L.T("Match system");
 
     /// <summary>"Open backups folder" on desktop, "Show in Files" on iOS.</summary>
-    public string OpenBackupsFolderText => Services.DeviceInfo.FilesLocation is null ? "Open backups folder" : "Show in Files";
+    public string OpenBackupsFolderText => Services.DeviceInfo.FilesLocation is null ? L.T("Open backups folder") : L.T("Show in Files");
 
     public string BackupHelpText => Services.DeviceInfo.FilesLocation is { } location
-        ? $"Export everything (groups, proficiencies, builds, matchups, notes, tags) as a backup file: choose Save to Files, AirDrop, Mail or another app. Import one to replace your current data. A backup is also saved automatically once a day (the last 10 are kept) in Files → {location} → Roster Control → Backups. To move everything to another device, send it with a code."
-        : "Export everything (groups, proficiencies, builds, matchups, notes, tags) to a JSON file, or import one to replace your current data. An automatic backup is written once a day (the last 10 are kept). To move everything to another device, send it with a code.";
+        ? L.F("Export everything (groups, proficiencies, builds, matchups, notes, tags) as a backup file: choose Save to Files, AirDrop, Mail or another app. Import one to replace your current data. A backup is also saved automatically once a day (the last 10 are kept) in Files → {0} → Roster Control → Backups. To move everything to another device, send it with a code.", L.T(location))
+        : L.T("Export everything (groups, proficiencies, builds, matchups, notes, tags) to a JSON file, or import one to replace your current data. An automatic backup is written once a day (the last 10 are kept). To move everything to another device, send it with a code.");
 
     [RelayCommand]
     private async Task RefreshGameDataAsync()
@@ -462,14 +485,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         try
         {
             await _main.Saves.FlushAsync();
-            var saved = await _main.SaveFileAsync("Export roster backup", $"roster-control-{DateTime.Now:yyyyMMdd}.json", "json", "Roster Control backup",
+            var saved = await _main.SaveFileAsync(L.T("Export roster backup"), $"roster-control-{DateTime.Now:yyyyMMdd}.json", "json", L.T("Roster Control backup"),
                 path => _backups.ExportToFileAsync(path, _main.Game.Version), _paths.BackupDirectory);
-            if (saved is not null) _main.ShowToast($"Exported {saved.Name}", ToastKind.Success);
+            if (saved is not null) _main.ShowToast(L.F("Exported {0}", saved.Name), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Serilog.Log.Error(ex, "Export failed");
-            _main.ShowToast("Export failed: " + ex.Message, ToastKind.Error);
+            _main.ShowToast(L.T("Export failed: ") + ex.Message, ToastKind.Error);
         }
         finally
         {
@@ -481,13 +504,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     [RelayCommand]
     private async Task ImportAsync()
     {
-        var path = await _main.PickOpenFileAsync("Import roster backup", "json", "Roster Control backup", _paths.BackupDirectory);
+        var path = await _main.PickOpenFileAsync(L.T("Import roster backup"), "json", L.T("Roster Control backup"), _paths.BackupDirectory);
         if (path is not null) await ImportFromFileAsync(path);
     }
 
     /// <summary>Sends everything to another device with a share code (works once, for 30 minutes).</summary>
     [RelayCommand]
-    private Task SendBackupByCodeAsync() => _main.ShareByCodeAsync(Core.Rules.ShareCode.BackupKind, "everything (a full backup)", async () =>
+    private Task SendBackupByCodeAsync() => _main.ShareByCodeAsync(Core.Rules.ShareCode.BackupKind, L.T("everything (a full backup)"), async () =>
     {
         await _main.Saves.FlushAsync();
         using var stream = new MemoryStream();
@@ -521,9 +544,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     public async Task ImportBackupAsync(RosterBackup backup, string source)
     {
         var champions = backup.Groups.Sum(g => g.Entries.Count);
-        var ok = await _main.ConfirmAsync("Replace all data?",
-            $"{source} contains {backup.Groups.Count} groups, {champions} roster placements, {backup.Builds.Count} builds and {backup.Matchups.Count} matchups (exported {backup.ExportedAt:g}).\n\nYour current data will be replaced. A safety backup is saved first.",
-            "Replace and import");
+        var ok = await _main.ConfirmAsync(L.T("Replace all data?"),
+            L.F("{0} contains {1} groups, {2} roster placements, {3} builds and {4} matchups (exported {5:g}).\n\nYour current data will be replaced. A safety backup is saved first.", source, backup.Groups.Count, champions, backup.Builds.Count, backup.Matchups.Count, backup.ExportedAt),
+            L.T("Replace and import"));
         if (!ok) return;
         IsBusy = true;
         try
@@ -531,12 +554,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
             await _main.Saves.FlushAsync();
             await _backups.ImportAsync(backup, _main.Game.Version);
             await _main.ResetPagesAsync();
-            _main.ShowToast("Backup imported", ToastKind.Success);
+            _main.ShowToast(L.T("Backup imported"), ToastKind.Success);
         }
         catch (Exception ex)
         {
             Serilog.Log.Error(ex, "Import failed");
-            _main.ShowToast("Import failed: " + ex.Message, ToastKind.Error);
+            _main.ShowToast(L.T("Import failed: ") + ex.Message, ToastKind.Error);
         }
         finally
         {
@@ -546,8 +569,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     }
 }
 
+/// <summary>A choice in Settings → Language ("" = the device's language).</summary>
+public sealed record LanguageOption(string Code, string Label)
+{
+    public override string ToString() => Label;
+}
+
 public sealed record ScaleOption(double Scale)
 {
-    public string Label => Scale == 1.0 ? "100% (default)" : $"{Scale * 100:0}%";
+    public string Label => Scale == 1.0 ? L.T("100% (default)") : L.F("{0:0}%", Scale * 100);
     public override string ToString() => Label;
 }
