@@ -1,6 +1,6 @@
 # Roster Control: League of Legends roster manager
 
-A free, native Windows app for managing your League of Legends champion pool: drag champions into roster groups, rate
+A free app for Windows, iPhone and iPad for managing your League of Legends champion pool: drag champions into roster groups, rate
 how good you are on each one, save rune pages, item sets, summoner spells and skill orders, record matchups, and get
 counter-pick suggestions from your own notes. It also has a **League of Legends randomizer** that rolls a random
 champion or a whole team from your roster groups, your friends' rosters or every champion in the game.
@@ -8,6 +8,8 @@ champion or a whole team from your roster groups, your friends' rosters or every
 **Try the randomizer in your browser:** [League of Legends champion randomizer](https://tylersbreton.github.io/roster-control/randomizer/)
 
 **Website:** [tylersbreton.github.io/roster-control](https://tylersbreton.github.io/roster-control/)
+
+**iPhone and iPad:** [Roster Control on the App Store](https://apps.apple.com/app/id6843056327)
 
 **Uses only public data**: Riot's Data Dragon, Community Dragon and Meraki Analytics, plus OP.GG's daily ranked
 stats for the Meta tab, served by the project's own read-only server (see [cloud/](cloud/README.md)). It does **not**
@@ -19,6 +21,8 @@ translations. The website is translated too.
 
 ## Download
 
+### Windows
+
 1. Get **RosterControl-win-Portable.zip** from the [latest release](https://github.com/tylersbreton/roster-control/releases/latest).
 2. Unzip it anywhere you like (e.g. `Documents\Roster Control`) and run **Roster Control.exe**.
 
@@ -28,6 +32,23 @@ time: *More info → Run anyway*. The first start downloads game data and images
 **Updates are automatic.** Roster Control checks GitHub for a new release at startup and every 4 hours, downloads it in
 the background and shows **Restart to update** in the title bar when it's ready (also under *Settings → App updates*).
 It never restarts on its own, and your data is untouched by updates.
+
+### iPhone and iPad
+
+<a href="https://apps.apple.com/app/id6843056327"><img src="docs/images/app-store/badge-en.svg" alt="Download on the App Store" height="48"></a>
+
+Free on the [App Store](https://apps.apple.com/app/id6843056327) for iPhone and iPad (iOS 15 or later), with every page
+of the Windows app laid out for touch: a tab bar on iPhone, a sidebar on iPad. The App Store keeps it updated. To bring
+your roster over, send it from the Windows app with a share code (*Share…* in the roster menu) and scan its QR code with
+your iPhone's camera, or send a whole backup the same way. Available everywhere except mainland China.
+
+| Rosters | Champion and builds | Draft helper | Random pick |
+|---|---|---|---|
+| ![Roster groups on iPhone](docs/images/app-store/en/iphone-1-rosters.webp) | ![A champion's builds on iPhone](docs/images/app-store/en/iphone-2-champion.webp) | ![The draft helper on iPhone](docs/images/app-store/en/iphone-3-draft.webp) | ![Random pick on iPhone](docs/images/app-store/en/iphone-6-random.webp) |
+
+![Roster Control on iPad: a champion's rune page with the sidebar](docs/images/app-store/en/ipad-2-champion.webp)
+
+### Windows screenshots
 
 ![Rosters](docs/images/01b-rosters-1920x1080.png)
 
@@ -379,10 +400,11 @@ src/
   RosterControl.Data/          EF Core + SQLite (migrations), repository, preferences, backups
   RosterControl.UI/            shared Avalonia app: App, MainView, pages, view models, drag & drop, styles; phone and tablet layouts
   RosterControl.Desktop/       Windows app (exe "RosterControl"): main window, quick look, global shortcut, Velopack updates
-  RosterControl.iOS/           iPhone and iPad app (TestFlight; builds on a Mac, not in RosterControl.sln: tools/mac-ios.sh)
+  RosterControl.iOS/           iPhone and iPad app (App Store; builds on a Mac, not in RosterControl.sln: tools/mac-ios.sh)
 tests/  RosterControl.Tests · RosterControl.UITests (Avalonia headless)
 tools/  publish.ps1 · update-readme-screenshots.ps1 · update-website-roles.ps1 · generate_lucide_icons.py · RosterControl.DevTools (icon)
         mac-ios.sh · ios-testflight.sh · AppleSigning.cs (iOS builds on the Mac) · AppStoreListing.cs (App Store page)
+        SiteAppStoreImages.cs (the website's iPhone and iPad screenshots)
         downloads.mjs (release downloads chart)
 store/  ios/<locale>/ the App Store text in every language, and review_notes.txt
 cloud/  nightly OP.GG collector, Cloudflare Worker and D1 schema for the Meta tab (setup: cloud/README.md;
@@ -434,7 +456,12 @@ The App Store page (text, screenshots, category, age rating, price, countries an
 Name=App_Store_screenshots` draws the screenshots in every language into `artifacts/app-store`, then
 `tools/mac-ios.sh listing` uploads it all from the Mac (`--dry-run` shows what would change). Submitting for review
 stays a click in App Store Connect, as do the App Privacy answers, which match
-[PrivacyInfo.xcprivacy](src/RosterControl.iOS/Resources/PrivacyInfo.xcprivacy).
+[PrivacyInfo.xcprivacy](src/RosterControl.iOS/Resources/PrivacyInfo.xcprivacy). Versions are set to release by hand:
+after approval, *Release This Version* in App Store Connect puts it on the store.
+
+The iPhone and iPad screenshots on the website and in this README are smaller copies of the App Store ones:
+`dotnet run tools/SiteAppStoreImages.cs` writes them to [docs/images/app-store](docs/images/app-store) in every
+website language, after the App Store screenshots are drawn.
 
 `.\tools\publish.ps1 -Version 1.0.0` still produces a plain (non-updating) portable build locally in `artifacts\publish`.
 

@@ -36,7 +36,7 @@ export const LANGUAGES = [
 const htmlLang = l => (l.code === "en" ? "en" : l.code);
 
 // Texts that are the same in every language.
-const SAME = new Set(["Roster Control", "GitHub", "Ctrl", "R", "8", "Meraki Analytics", "Windows 10, Windows 11", "League of Legends Champion Randomizer"]);
+const SAME = new Set(["Roster Control", "GitHub", "Ctrl", "R", "8", "Meraki Analytics", "Windows 10, Windows 11", "Windows 10, Windows 11, iOS 15, iPadOS 15", "League of Legends Champion Randomizer"]);
 const TRANSLATED_ATTRIBUTES = ["alt", "title", "aria-label", "placeholder"];
 const TRANSLATED_META = /^(description|og:title|og:description|og:image:alt|twitter:title|twitter:description)$/;
 const JSON_LD_FIELDS = new Set(["name", "description", "text", "operatingSystem"]);
@@ -132,7 +132,10 @@ function translatePage(english, language, page, table, missing) {
   html = html.replace(`<link rel="canonical" href="${english_}">`, `<link rel="canonical" href="${own}">`)
     .replace(`<meta property="og:url" content="${english_}">`, `<meta property="og:url" content="${own}">`);
   const up = "../".repeat(language.dir.split("/").length);
-  // Images and the randomizer's role list stay in the English folders.
+  // The App Store badge and the iPhone and iPad screenshots come in each language (tools/SiteAppStoreImages.cs).
+  html = html.replaceAll("images/app-store/badge-en.svg", `images/app-store/badge-${language.code}.svg`)
+    .replaceAll("images/app-store/en/", `images/app-store/${language.code}/`);
+  // Other images and the randomizer's role list stay in the English folders.
   html = html.replace(/(src|href)="((?:\.\.\/)*)images\//g, (_, attr, dots) => `${attr}="${up}${dots}images/`)
     .replace('fetch("roles.json")', `fetch("${up}../randomizer/roles.json")`); // only the randomizer page loads it
   return navigation(html, language, page, table.languageLabel || "Language");

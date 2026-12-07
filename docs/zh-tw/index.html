@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roster Control – 適用於 Windows 的英雄聯盟陣容管理器和隨機英雄選擇器</title>
-<meta name="description" content="免費的 Windows 應用，用來管理你的英雄聯盟英雄池：陣容分組、符文頁、裝備方案、對位、剋制選擇和隨機英雄選擇器（LoL 隨機選英雄）。">
+<title>Roster Control – 適用於 Windows、iPhone 和 iPad 的英雄聯盟陣容管理器和隨機英雄選擇器</title>
+<meta name="description" content="免費的 Windows、iPhone 和 iPad 應用，用來管理你的英雄聯盟英雄池：陣容分組、符文頁、裝備方案、對位、剋制選擇和隨機英雄選擇器（LoL 隨機選英雄）。">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/zh-tw/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/">
@@ -19,11 +19,12 @@
 <link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/">
 <!--/hreflang-->
 <meta name="theme-color" content="#0a1018">
+<meta name="apple-itunes-app" content="app-id=6843056327">
 <meta name="google-site-verification" content="Hviaz6ZjN5o5g1I54jzSs7jdsxSMlkuENc6rikcLSBs">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roster Control">
 <meta property="og:title" content="Roster Control – 英雄聯盟陣容管理器和隨機英雄選擇器">
-<meta property="og:description" content="整理你的 LoL 英雄池，儲存出裝和對位，獲取剋制選擇，隨機抽一位英雄。Windows 免費使用，無需登入 Riot。">
+<meta property="og:description" content="整理你的 LoL 英雄池，儲存出裝和對位，獲取剋制選擇，隨機抽一位英雄。Windows、iPhone 和 iPad 免費使用，無需登入 Riot。">
 <meta property="og:url" content="https://tylersbreton.github.io/roster-control/zh-tw/">
 <meta property="og:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
 <meta property="og:image:width" content="1920">
@@ -31,18 +32,19 @@
 <meta property="og:image:alt" content="Roster Control 的陣容面板，英雄分佈在上路、打野、中路、下路和輔助分組中">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Roster Control – 英雄聯盟陣容管理器和隨機英雄選擇器">
-<meta name="twitter:description" content="整理你的 LoL 英雄池，儲存出裝和對位，獲取剋制選擇，隨機抽一位英雄。Windows 免費使用。">
+<meta name="twitter:description" content="整理你的 LoL 英雄池，儲存出裝和對位，獲取剋制選擇，隨機抽一位英雄。Windows、iPhone 和 iPad 免費使用。">
 <meta name="twitter:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Roster Control",
-  "description": "一款免費的 Windows 應用，用來管理你的英雄聯盟英雄池：陣容分組、符文頁、裝備方案、對位、剋制選擇、技能計算器和隨機英雄選擇器（英雄聯盟隨機選英雄）。",
+  "description": "一款免費的 Windows、iPhone 和 iPad 應用，用來管理你的英雄聯盟英雄池：陣容分組、符文頁、裝備方案、對位、剋制選擇、技能計算器和隨機英雄選擇器（英雄聯盟隨機選英雄）。",
   "applicationCategory": "GameApplication",
-  "operatingSystem": "Windows 10, Windows 11",
+  "operatingSystem": "Windows 10, Windows 11, iOS 15, iPadOS 15",
   "url": "https://tylersbreton.github.io/roster-control/",
   "downloadUrl": "https://github.com/tylersbreton/roster-control/releases/latest",
+  "installUrl": "https://apps.apple.com/app/id6843056327",
   "screenshot": "https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png",
   "license": "https://opensource.org/licenses/MIT",
   "isAccessibleForFree": true,
@@ -80,6 +82,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "不會。它從不讀取、修改或自動操作英雄聯盟客戶端或遊戲，也無需登入 Riot。它只使用公開資料：Riot 的 Data Dragon、Community Dragon、Meraki Analytics 和 OP.GG 的每日排位資料。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "有 iPhone 或 iPad 版嗎？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "有。Roster Control 在 App Store 上免費提供 iPhone 和 iPad 版（iOS 15 或更新版本），頁面與 Windows 版相同。要轉移你的陣容，在 Windows 版中用分享碼傳送，再用 iPhone 的相機掃描它的 QR 碼。"
       }
     },
     {
@@ -169,6 +179,11 @@
   .sponsor:hover { background: rgba(219, 97, 162, 0.22); }
   .sponsor svg { width: 14px; height: 14px; fill: #db61a2; flex: none; }
   .note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  /* Apple's badge, at its own proportions (each language's is a different width). */
+  .appstore { display: inline-flex; border-radius: 10px; }
+  .appstore img { height: 48px; width: auto; }
+  .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin: 0 0 44px; }
+  .phones img { border-radius: 28px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
   .mini { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
   .mini button { font: inherit; cursor: pointer; }
   .mini-result { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; }
@@ -217,6 +232,8 @@
     header.top .langs { margin-left: auto; }
     .hero { padding-top: 48px; }
     .grid { grid-template-columns: 1fr; }
+    .phones { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .phones img { border-radius: 20px; }
   }
 </style>
 </head>
@@ -226,6 +243,7 @@
     <a class="brand" href="#">Roster Control</a>
     <nav aria-label="欄目">
       <a href="#features">功能</a>
+      <a href="#ios">iPhone 和 iPad</a>
       <a href="randomizer/">隨機選擇器</a>
       <a href="#safe">安全</a>
       <a href="#faq">常見問題</a>
@@ -241,13 +259,14 @@
 <main>
   <div class="hero">
     <div class="wrap">
-      <p class="eyebrow">Roster Control · Windows 免費</p>
+      <p class="eyebrow">Roster Control · Windows、iPhone 和 iPad 免費</p>
       <h1>英雄聯盟陣容管理器</h1>
       <p class="lead">
         把你的 LoL 英雄池整理成陣容分組，為每位英雄評分，儲存符文頁、裝備方案、召喚師技能和加點順序，記錄對位，並根據你自己的筆記獲取剋制選擇。拿不定主意時，內建的隨機英雄選擇器會替你選一個。
       </p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest">下載 Windows 版</a>
+        <a class="appstore" href="https://apps.apple.com/app/id6843056327"><img src="../images/app-store/badge-zh-TW.svg" height="48" alt="在 App Store 下載"></a>
         <a class="btn" href="https://github.com/tylersbreton/roster-control">在 GitHub 上檢視</a>
       </div>
       <p class="note">Windows 10/11 · 便攜版，無需安裝 · 無需登入 Riot · 自動更新 · 免費開源（MIT）</p>
@@ -325,7 +344,39 @@
     </div>
   </section>
 
-  <section id="randomizer" class="alt">
+  <section id="ios" class="alt">
+    <div class="wrap">
+      <h2>iPhone 和 iPad 版</h2>
+      <p class="section-lead">
+        你的陣容、出裝、對位、徵召助手和隨機選擇器隨身攜帶，為每種螢幕排版。App Store 免費下載，沒有需要解鎖的功能。
+      </p>
+      <div class="phones">
+        <img src="../images/app-store/zh-TW/iphone-1-rosters.webp" width="660" height="1434" loading="lazy" alt="iPhone 上的 Roster Control：帶星級和優先順序的陣容分組">
+        <img src="../images/app-store/zh-TW/iphone-2-champion.webp" width="660" height="1434" loading="lazy" alt="iPhone 上一位英雄及其儲存的出裝">
+        <img src="../images/app-store/zh-TW/iphone-3-draft.webp" width="660" height="1434" loading="lazy" alt="iPhone 上的徵召助手推薦你的選擇">
+        <img src="../images/app-store/zh-TW/iphone-6-random.webp" width="660" height="1434" loading="lazy" alt="iPhone 上的隨機選英雄停在一位英雄上">
+      </div>
+      <div class="split">
+        <div class="shot">
+          <img src="../images/app-store/zh-TW/ipad-2-champion.webp" width="1376" height="1032" loading="lazy" alt="iPad 上的 Roster Control：帶側邊欄的英雄符文頁">
+        </div>
+        <div>
+          <ul class="ticks">
+            <li><strong>Windows 版的每個頁面。</strong> 陣容、出裝、對位、剋制選擇、徵召、版本、技能計算器和隨機選英雄。</li>
+            <li><strong>為每種螢幕設計。</strong> iPhone 上是標籤列，iPad 上是側邊欄，控制項大小適合觸控。</li>
+            <li><strong>帶上你的陣容。</strong> 在 Windows 版中用分享碼傳送，再用 iPhone 的相機掃描它的 QR 碼。</li>
+            <li><strong>使用你的語言。</strong> 與 Windows 版相同的十種語言。</li>
+          </ul>
+          <div class="actions" style="margin-top: 26px">
+            <a class="btn primary" href="https://apps.apple.com/app/id6843056327">前往 App Store 取得</a>
+          </div>
+          <p class="note">iOS 15 或更新版本 · 免費 · 無需登入 Riot</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="randomizer">
     <div class="wrap split">
       <div class="shot">
         <img src="../images/47-random-pick.png" width="1600" height="960" loading="lazy"
@@ -351,7 +402,7 @@
     </div>
   </section>
 
-  <section id="safe">
+  <section id="safe" class="alt">
     <div class="wrap">
       <h2>安全又簡單</h2>
       <p class="section-lead">Roster Control 是一個獨立的應用。它不需要你的賬號，也不介入遊戲。</p>
@@ -376,7 +427,7 @@
     </div>
   </section>
 
-  <section id="faq" class="alt">
+  <section id="faq">
     <div class="wrap">
       <h2>常見問題</h2>
       <details open>
@@ -393,6 +444,11 @@
         <p>不會。它從不讀取、修改或自動操作英雄聯盟客戶端或遊戲，也無需登入 Riot。它只使用來自 Data Dragon、Community Dragon、Meraki Analytics 的公開資料和 OP.GG 的每日排位資料。</p>
       </details>
       <details>
+        <summary>有 iPhone 或 iPad 版嗎？</summary>
+        <p>有。Roster Control 在 App Store 上免費提供 iPhone 和 iPad 版（iOS 15 或更新版本），頁面與 Windows 版相同。要轉移你的陣容，在 Windows 版中用分享碼傳送，再用 iPhone 的相機掃描它的 QR 碼。</p>
+        <p><a href="https://apps.apple.com/app/id6843056327">App Store 上的 Roster Control</a></p>
+      </details>
+      <details>
         <summary>執行它需要什麼？</summary>
         <p>Windows 10 或 11（64 位）。從 <a href="https://github.com/tylersbreton/roster-control/releases/latest">最新版本</a>下載便攜版 zip，解壓到任意位置並執行 Roster Control.exe。無需安裝或管理員許可權。首次執行時，Windows SmartScreen 可能會提示這是未簽名的應用：選擇“更多資訊”，然後選擇“仍要執行”。</p>
       </details>
@@ -402,7 +458,7 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="randomizer/">LoL 隨機英雄選擇器</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub 上的原始碼和完整功能列表</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/CHANGELOG.md">更新內容</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/LICENSE">MIT 許可證</a> · <a href="privacy/">隱私政策</a> · <a href="https://github.com/sponsors/tylersbreton">在 GitHub 上贊助</a></p>
+    <p><a href="randomizer/">LoL 隨機英雄選擇器</a> · <a href="https://apps.apple.com/app/id6843056327">App Store 上的 Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub 上的原始碼和完整功能列表</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/CHANGELOG.md">更新內容</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/LICENSE">MIT 許可證</a> · <a href="privacy/">隱私政策</a> · <a href="https://github.com/sponsors/tylersbreton">在 GitHub 上贊助</a></p>
     <p>Roster Control 未獲得 Riot Games 的認可，不代表 Riot Games 或任何正式參與制作或管理 Riot Games 資產的人員的觀點或意見。Riot Games 及所有相關資產均為 Riot Games, Inc. 的商標或註冊商標。</p>
   </div>
 </footer>

@@ -19,6 +19,7 @@
 <link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/">
 <!--/hreflang-->
 <meta name="theme-color" content="#0a1018">
+<meta name="apple-itunes-app" content="app-id=6843056327">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roster Control">
 <meta property="og:title" content="Tirage de champion aléatoire League of Legends">
@@ -233,7 +234,10 @@
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--gold); color: var(--gold-light); }
   .btn.primary { background: linear-gradient(180deg, #c8aa6e, #a5874f); color: #10161f; }
   .btn:hover { filter: brightness(1.08); }
-  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  /* Apple's badge, at its own proportions (each language's is a different width). */
+  .appstore { display: inline-flex; border-radius: 10px; }
+  .appstore img { height: 48px; width: auto; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 18px; }
   .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
   .step p { margin: 0; color: var(--text-2); font-size: 15px; }
@@ -372,7 +376,7 @@
       <div>
         <h2>Tirez dans votre propre pool de champions</h2>
         <p class="section-lead" style="margin-bottom: 20px">
-          Roster Control, l'application Windows gratuite d'où vient ce randomizer, peut tirer parmi les champions que vous jouez vraiment.
+          Roster Control, l'application gratuite pour Windows, iPhone et iPad d'où vient ce randomizer, peut tirer parmi les champions que vous jouez vraiment.
         </p>
         <ul class="ticks">
           <li><strong>Vos groupes de roster.</strong> Tirez seulement parmi les groupes que vous cochez, comme votre pool Milieu ou votre roster ARAM, et favorisez vos Principaux si vous le souhaitez.</li>
@@ -382,6 +386,7 @@
         </ul>
         <div class="actions">
           <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest">Télécharger pour Windows</a>
+          <a class="appstore" href="https://apps.apple.com/app/id6843056327"><img src="../../images/app-store/badge-fr-FR.svg" height="48" alt="Télécharger dans l'App Store"></a>
           <a class="btn" href="../">En savoir plus sur Roster Control</a>
         </div>
       </div>
@@ -413,7 +418,7 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">Code source sur GitHub</a> · <a href="../privacy/">Confidentialité</a> · <a href="https://github.com/sponsors/tylersbreton">Sponsor sur GitHub</a></p>
+    <p><a href="../">Roster Control</a> · <a href="https://apps.apple.com/app/id6843056327">Roster Control sur l'App Store</a> · <a href="https://github.com/tylersbreton/roster-control">Code source sur GitHub</a> · <a href="../privacy/">Confidentialité</a> · <a href="https://github.com/sponsors/tylersbreton">Sponsor sur GitHub</a></p>
     <p>Roster Control n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc.</p>
   </div>
 </footer>

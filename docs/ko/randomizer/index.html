@@ -19,6 +19,7 @@
 <link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/randomizer/">
 <!--/hreflang-->
 <meta name="theme-color" content="#0a1018">
+<meta name="apple-itunes-app" content="app-id=6843056327">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roster Control">
 <meta property="og:title" content="리그 오브 레전드 챔피언 무작위 선택기">
@@ -233,7 +234,10 @@
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--gold); color: var(--gold-light); }
   .btn.primary { background: linear-gradient(180deg, #c8aa6e, #a5874f); color: #10161f; }
   .btn:hover { filter: brightness(1.08); }
-  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  /* Apple's badge, at its own proportions (each language's is a different width). */
+  .appstore { display: inline-flex; border-radius: 10px; }
+  .appstore img { height: 48px; width: auto; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 18px; }
   .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
   .step p { margin: 0; color: var(--text-2); font-size: 15px; }
@@ -372,7 +376,7 @@
       <div>
         <h2>내 챔피언 폭에서 뽑기</h2>
         <p class="section-lead" style="margin-bottom: 20px">
-          이 무작위 선택기의 원래 앱인 무료 Windows 앱 Roster Control은 실제로 플레이하는 챔피언에서 뽑을 수 있습니다.
+          이 무작위 선택기의 원래 앱인 무료 Windows, iPhone, iPad 앱 Roster Control은 실제로 플레이하는 챔피언에서 뽑을 수 있습니다.
         </p>
         <ul class="ticks">
           <li><strong>내 로스터 그룹.</strong> 미드 챔피언 폭이나 칼바람 나락 로스터처럼 체크한 그룹에서만 뽑고, 원하면 주력을 우대하세요.</li>
@@ -382,6 +386,7 @@
         </ul>
         <div class="actions">
           <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest">Windows용 다운로드</a>
+          <a class="appstore" href="https://apps.apple.com/app/id6843056327"><img src="../../images/app-store/badge-ko-KR.svg" height="48" alt="App Store에서 다운로드"></a>
           <a class="btn" href="../">Roster Control 더 알아보기</a>
         </div>
       </div>
@@ -413,7 +418,7 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub의 소스 코드</a> · <a href="../privacy/">개인정보 처리방침</a> · <a href="https://github.com/sponsors/tylersbreton">GitHub에서 후원하기</a></p>
+    <p><a href="../">Roster Control</a> · <a href="https://apps.apple.com/app/id6843056327">App Store의 Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub의 소스 코드</a> · <a href="../privacy/">개인정보 처리방침</a> · <a href="https://github.com/sponsors/tylersbreton">GitHub에서 후원하기</a></p>
     <p>Roster Control은 Riot Games의 보증을 받지 않았으며 Riot Games 또는 Riot Games 자산의 제작이나 관리에 공식적으로 관여하는 누구의 견해나 의견도 반영하지 않습니다. Riot Games 및 모든 관련 자산은 Riot Games, Inc.의 상표 또는 등록 상표입니다.</p>
   </div>
 </footer>

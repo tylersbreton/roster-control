@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roster Control – Gestionnaire de rosters League of Legends et tirage de champion aléatoire pour Windows</title>
-<meta name="description" content="Application gratuite pour Windows pour gérer votre pool de champions League of Legends : groupes de roster, pages de runes, sets d'objets, affrontements, contres et un tirage de champion aléatoire (randomizer LoL).">
+<title>Roster Control – Gestionnaire de rosters League of Legends et tirage de champion aléatoire pour Windows, iPhone et iPad</title>
+<meta name="description" content="Application gratuite pour Windows, iPhone et iPad pour gérer votre pool de champions League of Legends : groupes de roster, pages de runes, sets d'objets, affrontements, contres et un tirage de champion aléatoire (randomizer LoL).">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/fr/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/">
@@ -19,11 +19,12 @@
 <link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/">
 <!--/hreflang-->
 <meta name="theme-color" content="#0a1018">
+<meta name="apple-itunes-app" content="app-id=6843056327">
 <meta name="google-site-verification" content="Hviaz6ZjN5o5g1I54jzSs7jdsxSMlkuENc6rikcLSBs">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roster Control">
 <meta property="og:title" content="Roster Control – gestionnaire de rosters League of Legends et tirage de champion aléatoire">
-<meta property="og:description" content="Organisez votre pool de champions LoL, enregistrez builds et affrontements, obtenez des contres et tirez un champion au hasard. Gratuit pour Windows, sans connexion Riot.">
+<meta property="og:description" content="Organisez votre pool de champions LoL, enregistrez builds et affrontements, obtenez des contres et tirez un champion au hasard. Gratuit pour Windows, iPhone et iPad, sans connexion Riot.">
 <meta property="og:url" content="https://tylersbreton.github.io/roster-control/fr/">
 <meta property="og:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
 <meta property="og:image:width" content="1920">
@@ -31,18 +32,19 @@
 <meta property="og:image:alt" content="Le tableau des rosters de Roster Control avec des champions dans les groupes Haut, Jungle, Milieu, Bas et Support">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Roster Control – gestionnaire de rosters League of Legends et tirage de champion aléatoire">
-<meta name="twitter:description" content="Organisez votre pool de champions LoL, enregistrez builds et affrontements, obtenez des contres et tirez un champion au hasard. Gratuit pour Windows.">
+<meta name="twitter:description" content="Organisez votre pool de champions LoL, enregistrez builds et affrontements, obtenez des contres et tirez un champion au hasard. Gratuit pour Windows, iPhone et iPad.">
 <meta name="twitter:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Roster Control",
-  "description": "Une application gratuite pour Windows pour gérer votre pool de champions League of Legends : groupes de roster, pages de runes, sets d'objets, affrontements, contres, un calculateur de compétences et un tirage de champion aléatoire (randomizer League of Legends).",
+  "description": "Une application gratuite pour Windows, iPhone et iPad pour gérer votre pool de champions League of Legends : groupes de roster, pages de runes, sets d'objets, affrontements, contres, un calculateur de compétences et un tirage de champion aléatoire (randomizer League of Legends).",
   "applicationCategory": "GameApplication",
-  "operatingSystem": "Windows 10, Windows 11",
+  "operatingSystem": "Windows 10, Windows 11, iOS 15, iPadOS 15",
   "url": "https://tylersbreton.github.io/roster-control/",
   "downloadUrl": "https://github.com/tylersbreton/roster-control/releases/latest",
+  "installUrl": "https://apps.apple.com/app/id6843056327",
   "screenshot": "https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png",
   "license": "https://opensource.org/licenses/MIT",
   "isAccessibleForFree": true,
@@ -80,6 +82,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Non. Il ne lit, ne modifie et n'automatise jamais le client League ni le jeu, et ne demande aucune connexion Riot. Il n'utilise que des données publiques : Data Dragon de Riot, Community Dragon, Meraki Analytics et les statistiques classées quotidiennes d'OP.GG."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Existe-t-il une application pour iPhone ou iPad ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui. Roster Control est gratuit sur l'App Store pour iPhone et iPad (iOS 15 ou ultérieur), avec les mêmes pages que l'application Windows. Pour y transférer votre roster, envoyez-le depuis l'application Windows avec un code de partage et scannez son QR code avec l'appareil photo de l'iPhone."
       }
     },
     {
@@ -169,6 +179,11 @@
   .sponsor:hover { background: rgba(219, 97, 162, 0.22); }
   .sponsor svg { width: 14px; height: 14px; fill: #db61a2; flex: none; }
   .note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  /* Apple's badge, at its own proportions (each language's is a different width). */
+  .appstore { display: inline-flex; border-radius: 10px; }
+  .appstore img { height: 48px; width: auto; }
+  .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin: 0 0 44px; }
+  .phones img { border-radius: 28px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
   .mini { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
   .mini button { font: inherit; cursor: pointer; }
   .mini-result { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; }
@@ -217,6 +232,8 @@
     header.top .langs { margin-left: auto; }
     .hero { padding-top: 48px; }
     .grid { grid-template-columns: 1fr; }
+    .phones { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .phones img { border-radius: 20px; }
   }
 </style>
 </head>
@@ -226,6 +243,7 @@
     <a class="brand" href="#">Roster Control</a>
     <nav aria-label="Sections">
       <a href="#features">Fonctionnalités</a>
+      <a href="#ios">iPhone et iPad</a>
       <a href="randomizer/">Randomizer</a>
       <a href="#safe">Sécurité</a>
       <a href="#faq">FAQ</a>
@@ -241,13 +259,14 @@
 <main>
   <div class="hero">
     <div class="wrap">
-      <p class="eyebrow">Roster Control · gratuit pour Windows</p>
+      <p class="eyebrow">Roster Control · gratuit pour Windows, iPhone et iPad</p>
       <h1>Gestionnaire de rosters League of Legends</h1>
       <p class="lead">
         Organisez votre pool de champions LoL en groupes de roster, notez chaque champion, enregistrez pages de runes, sets d'objets, sorts d'invocateur et ordres de compétences, notez vos affrontements et obtenez des contres à partir de vos propres notes. Quand vous hésitez, le tirage de champion intégré choisit pour vous.
       </p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest">Télécharger pour Windows</a>
+        <a class="appstore" href="https://apps.apple.com/app/id6843056327"><img src="../images/app-store/badge-fr-FR.svg" height="48" alt="Télécharger dans l'App Store"></a>
         <a class="btn" href="https://github.com/tylersbreton/roster-control">Voir sur GitHub</a>
       </div>
       <p class="note">Windows 10/11 · portable, sans installation · sans connexion Riot · se met à jour tout seul · gratuit et open source (MIT)</p>
@@ -325,7 +344,39 @@
     </div>
   </section>
 
-  <section id="randomizer" class="alt">
+  <section id="ios" class="alt">
+    <div class="wrap">
+      <h2>Sur iPhone et iPad</h2>
+      <p class="section-lead">
+        Votre roster, vos builds, vos affrontements, l'assistant de draft et le randomizer dans votre poche, adaptés à chaque écran. Gratuit sur l'App Store, sans rien à débloquer.
+      </p>
+      <div class="phones">
+        <img src="../images/app-store/fr-FR/iphone-1-rosters.webp" width="660" height="1434" loading="lazy" alt="Roster Control sur iPhone : groupes de roster avec étoiles et priorités">
+        <img src="../images/app-store/fr-FR/iphone-2-champion.webp" width="660" height="1434" loading="lazy" alt="Un champion sur iPhone avec ses builds enregistrés">
+        <img src="../images/app-store/fr-FR/iphone-3-draft.webp" width="660" height="1434" loading="lazy" alt="L'assistant de draft sur iPhone qui suggère votre choix">
+        <img src="../images/app-store/fr-FR/iphone-6-random.webp" width="660" height="1434" loading="lazy" alt="Le choix aléatoire sur iPhone qui s'arrête sur un champion">
+      </div>
+      <div class="split">
+        <div class="shot">
+          <img src="../images/app-store/fr-FR/ipad-2-champion.webp" width="1376" height="1032" loading="lazy" alt="Roster Control sur iPad : la page de runes d'un champion avec la barre latérale">
+        </div>
+        <div>
+          <ul class="ticks">
+            <li><strong>Toutes les pages de l'application Windows.</strong> Rosters, builds, affrontements, Contres, Draft, Méta, le calculateur de compétences et Choix aléatoire.</li>
+            <li><strong>Pensée pour chaque écran.</strong> Une barre d'onglets sur iPhone et une barre latérale sur iPad, avec des commandes adaptées au toucher.</li>
+            <li><strong>Transférez votre roster.</strong> Envoyez-le depuis l'application Windows avec un code de partage et scannez son QR code avec l'appareil photo de l'iPhone.</li>
+            <li><strong>Dans votre langue.</strong> Les mêmes dix langues que l'application Windows.</li>
+          </ul>
+          <div class="actions" style="margin-top: 26px">
+            <a class="btn primary" href="https://apps.apple.com/app/id6843056327">Obtenir sur l'App Store</a>
+          </div>
+          <p class="note">iOS 15 ou ultérieur · gratuit · sans connexion Riot</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="randomizer">
     <div class="wrap split">
       <div class="shot">
         <img src="../images/47-random-pick.png" width="1600" height="960" loading="lazy"
@@ -351,7 +402,7 @@
     </div>
   </section>
 
-  <section id="safe">
+  <section id="safe" class="alt">
     <div class="wrap">
       <h2>Sûr et simple</h2>
       <p class="section-lead">Roster Control est une application à part. Elle n'a pas besoin de votre compte et reste en dehors du jeu.</p>
@@ -376,7 +427,7 @@
     </div>
   </section>
 
-  <section id="faq" class="alt">
+  <section id="faq">
     <div class="wrap">
       <h2>Questions</h2>
       <details open>
@@ -393,6 +444,11 @@
         <p>Non. Il ne lit, ne modifie et n'automatise jamais le client League ni le jeu, et ne demande aucune connexion Riot. Il n'utilise que des données publiques de Data Dragon, Community Dragon, Meraki Analytics et les statistiques classées quotidiennes d'OP.GG.</p>
       </details>
       <details>
+        <summary>Existe-t-il une application pour iPhone ou iPad ?</summary>
+        <p>Oui. Roster Control est gratuit sur l'App Store pour iPhone et iPad (iOS 15 ou ultérieur), avec les mêmes pages que l'application Windows. Pour y transférer votre roster, envoyez-le depuis l'application Windows avec un code de partage et scannez son QR code avec l'appareil photo de l'iPhone.</p>
+        <p><a href="https://apps.apple.com/app/id6843056327">Roster Control sur l'App Store</a></p>
+      </details>
+      <details>
         <summary>De quoi ai-je besoin pour l'utiliser ?</summary>
         <p>Windows 10 ou 11 (64 bits). Téléchargez le zip portable de la <a href="https://github.com/tylersbreton/roster-control/releases/latest">dernière version</a>, décompressez-le où vous voulez et lancez Roster Control.exe. Aucune installation ni droits d'administrateur ne sont nécessaires. La première fois, Windows SmartScreen peut avertir d'une application non signée : choisissez Informations complémentaires, puis Exécuter quand même.</p>
       </details>
@@ -402,7 +458,7 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="randomizer/">Randomizer de champions LoL</a> · <a href="https://github.com/tylersbreton/roster-control">Code source et liste complète des fonctionnalités sur GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/CHANGELOG.md">Nouveautés</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/LICENSE">Licence MIT</a> · <a href="privacy/">Confidentialité</a> · <a href="https://github.com/sponsors/tylersbreton">Sponsor sur GitHub</a></p>
+    <p><a href="randomizer/">Randomizer de champions LoL</a> · <a href="https://apps.apple.com/app/id6843056327">Roster Control sur l'App Store</a> · <a href="https://github.com/tylersbreton/roster-control">Code source et liste complète des fonctionnalités sur GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/CHANGELOG.md">Nouveautés</a> · <a href="https://github.com/tylersbreton/roster-control/blob/main/LICENSE">Licence MIT</a> · <a href="privacy/">Confidentialité</a> · <a href="https://github.com/sponsors/tylersbreton">Sponsor sur GitHub</a></p>
     <p>Roster Control n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc.</p>
   </div>
 </footer>
