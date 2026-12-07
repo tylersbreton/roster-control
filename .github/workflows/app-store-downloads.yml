@@ -1,0 +1,97 @@
+# The iOS app's App Store downloads per day → Cloudflare D1 (table app_store_downloads), served with the GitHub release
+# downloads at /v1/downloads and charted by tools/downloads.mjs.
+#
+# Every morning at 09:17 New York time in winter (10:17 in summer): Apple's daily report is out by 5 am Pacific (8 am
+# Eastern) the next day. Each run fetches the last 7 days again, so a run missed while the Mac was off is filled in
+# later. "Run workflow" on the Actions tab runs it now.
+#
+# report: on the self-hosted runner "roster-ios" (the Mac Studio), which holds the App Store Connect Sales key, so no
+#         Apple secrets are stored on GitHub (tools/AppStoreSales.cs; ~/.appstoreconnect/rostercontrol.env). If the
+#         Mac is off, the job waits for it (up to a day).
+# record: on GitHub's runner, writes the numbers to D1 with the same Cloudflare secrets as meta-stats.yml.
+#
+# Only scheduled and manual runs use the Mac: the repository is public, so workflows from pull requests must never
+# target "roster-ios". The log is public too, so it shows download counts only, never tips or money.
+name: App Store downloads
+
+on:
+  schedule:
+    - cron: "17 14 * * *" # 09:17 EST / 10:17 EDT
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-downloads
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.repository == 'tylersbreton/roster-control'
+    runs-on: roster-ios
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Fetch Apple's daily reports
+        run: |
+          export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}" PATH="$HOME/.dotnet:$PATH" DOTNET_CLI_TELEMETRY_OPTOUT=1
+          [ -f ~/.appstoreconnect/rostercontrol.env ] || { echo "::error::Missing ~/.appstoreconnect/rostercontrol.env on the Mac."; exit 1; }
+          . ~/.appstoreconnect/rostercontrol.env
+          dotnet run tools/AppStoreSales.cs -- --days 7 --out app-store-downloads.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-downloads
+          path: app-store-downloads.json
+          retention-days: 7
+
+  record:
+    needs: report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloud
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-store-downloads
+          path: cloud
+
+      - name: Write to D1
+        env:
+          WRANGLER: npx --yes wrangler@4.160.1
+          DATABASE: roster-control-meta
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (see cloud/README.md)."; exit 1; }
+          node collect/app-store.mjs --in app-store-downloads.json --out app-store.sql
+          [ -s app-store.sql ] || { echo "No finished days to record yet."; exit 0; }
+          id=$($WRANGLER d1 list --json | jq -r --arg n "$DATABASE" '.[] | select(.name == $n) | .uuid')
+          [ -n "$id" ] || { echo "::error::No $DATABASE database (the meta-stats workflow creates it)."; exit 1; }
+          sed -i "s/^database_id = .*/database_id = \"$id\"/" wrangler.toml
+          $WRANGLER d1 execute "$DATABASE" --remote --file app-store.sql --yes
+
+  # Scheduled workflows in a public repository stop after 60 days without commits; enabling this one through the API
+  # counts as activity (as in meta-stats.yml).
+  keepalive:
+    if: github.repository == 'tylersbreton/roster-control' && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/app-store-downloads.yml/enable"

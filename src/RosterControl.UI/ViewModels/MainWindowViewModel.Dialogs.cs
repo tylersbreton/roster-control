@@ -76,9 +76,9 @@ public sealed partial class MainWindowViewModel
         return build;
     }
 
-    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, bool danger = true)
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, bool danger = true, string? cancelText = null)
     {
-        var dialog = new ConfirmDialogViewModel(title, message, confirmText, danger);
+        var dialog = new ConfirmDialogViewModel(title, message, confirmText, danger, cancelText);
         Dialog = dialog;
         try
         {

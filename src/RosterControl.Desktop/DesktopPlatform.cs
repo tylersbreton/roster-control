@@ -7,13 +7,14 @@ using RosterControl.UI.Services;
 
 namespace RosterControl.Desktop;
 
-/// <summary>What the Windows app adds to the shared app: Velopack updates, Explorer, and the main window.</summary>
+/// <summary>What the Windows app adds to the shared app: Velopack updates, Explorer, the League client (Draft sync) and the main window.</summary>
 public static class DesktopPlatform
 {
     public static IServiceCollection AddDesktopPlatform(this IServiceCollection services)
     {
         services.AddSingleton<IAppUpdater, AppUpdateService>();
         services.AddSingleton<ISystemLauncher, DesktopLauncher>();
+        services.AddSingleton<ILeagueClient, DesktopLeagueClient>();
         return services;
     }
 

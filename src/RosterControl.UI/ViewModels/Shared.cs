@@ -60,7 +60,8 @@ public interface IShell
     /// <param name="actionText">Optional button on the toast (e.g. "Undo"); Ctrl+Z runs the newest one.</param>
     void ShowToast(string message, ToastKind kind = ToastKind.Info, string? actionText = null, Func<Task>? action = null);
 
-    Task<bool> ConfirmAsync(string title, string message, string confirmText, bool danger = true);
+    /// <param name="cancelText">The other button (default "Cancel").</param>
+    Task<bool> ConfirmAsync(string title, string message, string confirmText, bool danger = true, string? cancelText = null);
 
     Task<bool> CopyTextAsync(string text);
 
@@ -480,15 +481,17 @@ public sealed partial class ConfirmDialogViewModel : ObservableObject
 {
     private readonly TaskCompletionSource<bool> _result = new();
 
-    public ConfirmDialogViewModel(string title, string message, string confirmText, bool danger)
+    public ConfirmDialogViewModel(string title, string message, string confirmText, bool danger, string? cancelText = null)
     {
         Title = title;
         Message = message;
         ConfirmText = confirmText;
         IsDanger = danger;
+        CancelText = cancelText ?? L.T("Cancel");
     }
 
     public string Title { get; }
+    public string CancelText { get; }
     public string Message { get; }
     public string ConfirmText { get; }
     public bool IsDanger { get; }

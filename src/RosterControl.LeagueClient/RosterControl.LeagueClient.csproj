@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Reads champ select from the League client running on this PC (its local API, the "LCU"), for the Draft page's
+    sync. Windows only and read only: referenced by RosterControl.Desktop alone, so the iOS (and any future Android)
+    app doesn't contain it. Off until the user turns on Settings → League client integration.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\RosterControl.Core\RosterControl.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RosterControl.Tests" />
+  </ItemGroup>
+</Project>

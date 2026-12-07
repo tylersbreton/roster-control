@@ -2,7 +2,8 @@
 
 ## Release downloads graph
 
-When asked about release downloads (how many people downloaded or updated the app, a downloads graph or chart):
+When asked about downloads (how many people downloaded or updated the app on Windows, iPhone or iPad, a downloads
+graph or chart):
 
 1. Run `node tools/downloads.mjs` from the repository root (Node 24). It prints a summary and a per-release table, and
    writes the chart page to `artifacts/downloads/index.html`.
@@ -10,6 +11,9 @@ When asked about release downloads (how many people downloaded or updated the ap
      the "Record release downloads" step of `.github/workflows/meta-stats.yml` into the `release_downloads` table) with
      GitHub's live counts for today. `--offline` uses only the recorded days.
    - If the Worker has no history yet (404 or an empty list), the page still shows today's live totals.
+   - The iPhone and iPad numbers (the App Store section) come from the same Worker response (`appStore`), recorded each
+     morning by `.github/workflows/app-store-downloads.yml` on the Mac's runner from Apple's daily sales report. For the
+     newest days straight from Apple, or the tips bought, run `bash tools/mac-ios.sh sales [days]`.
 2. The published page **loads the numbers live** each time it's opened (Worker + GitHub's releases API, every 10 minutes
    while open, and a Refresh button), with the numbers from when it was written built in as a fallback. So the owner's
    page at https://claude.ai/artifact/LQqE9HFnquAcwa2uVWuV4K stays current on its own: put the printed summary in the
@@ -26,4 +30,8 @@ What the numbers mean:
   it can't be turned into a number of people.
 - The counts are all-time totals per file with no dates. They include repeat downloads, the owner's own and bots, so
   treat them as rough. The history starts the first night the step ran, and each day is that night's snapshot.
-- iOS downloads aren't here: TestFlight and App Store figures are in App Store Connect.
+- **App Store** (iPhone and iPad): each day's own count, final once recorded, Pacific-time days. The newest is yesterday
+  at best: Apple publishes a day the next morning, and there's no count for today. *First downloads* are new Apple
+  accounts, *redownloads* the same account again (another device, or after deleting the app), *updates* installed
+  copies updating. Tips and money stay out of the Worker and the public workflow log; `mac-ios.sh sales` shows tips.
+  TestFlight installs aren't included.

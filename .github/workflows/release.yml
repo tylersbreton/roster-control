@@ -33,7 +33,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # A Windows-only release (e.g. 1.16, the League client sync): "[windows only]" in the tagged commit's message
+      # skips the iOS build, and the App Store version goes straight to the next one.
+      - name: Windows only?
+        id: platforms
+        run: |
+          if git log -1 --format=%B | grep -qiF "[windows only]"; then
+            echo "::notice::Windows-only release: no iOS build."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build and upload to TestFlight
+        if: steps.platforms.outputs.skip != 'true'
         # A tag's version (v1.2.3 → 1.2.3); a manual run keeps Directory.Build.props's.
         run: bash tools/ios-testflight.sh "${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}"
 

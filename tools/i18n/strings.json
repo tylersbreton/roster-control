@@ -42,6 +42,12 @@
   ]
  },
  {
+  "key": " · click to see picks for this player",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
   "key": " · click to select, then click a champion",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -222,6 +228,12 @@
   "key": ": {0} missing",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": ": hovering {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -1111,6 +1123,12 @@
   ]
  },
  {
+  "key": "A champ select started in the League client. Track it here? Picks, bans and roles fill in as they happen, replacing the draft on this page.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
+  ]
+ },
+ {
   "key": "A code is 8 letters and numbers, like K7QM-4XPA (no 0, 1, I, L or O).",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
@@ -1794,6 +1812,12 @@
   ]
  },
  {
+  "key": "Back to your picks",
+  "files": [
+   "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
   "key": "Backup & restore",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -1834,6 +1858,12 @@
   "key": "BAN SUGGESTIONS FOR YOUR POOL",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Bans · {0} of 10",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -1903,6 +1933,12 @@
   ]
  },
  {
+  "key": "BEST PICKS FOR {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
   "key": "Best:",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -1912,6 +1948,12 @@
   "key": "BETTER HERE, OUTSIDE YOUR POOL",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Blind pick: their {0} opponent isn't picked yet, so champions are ranked against the {1} champions who could still play {2}, weighted by how often OP.GG sees them picked.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -2115,8 +2157,15 @@
  {
   "key": "Cancel",
   "files": [
+   "src/RosterControl.UI/ViewModels/Shared.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Champ select started in the League client.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
   ]
  },
  {
@@ -2514,7 +2563,7 @@
  {
   "key": "Click to lock it in as your pick",
   "files": [
-   "src/RosterControl.UI/Views/DraftView.axaml"
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -2527,6 +2576,12 @@
   "key": "Click to open and add a build",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Click to open its builds",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -3351,6 +3406,12 @@
   ]
  },
  {
+  "key": "Draft detected",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
+  ]
+ },
+ {
   "key": "Drag champions here",
   "files": [
    "src/RosterControl.UI/Views/MatchupsView.axaml"
@@ -3481,6 +3542,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Enable League client integration",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -3861,6 +3928,12 @@
   "key": "Flow",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
+  ]
+ },
+ {
+  "key": "Following the champ select in the League client. Click a teammate to see picks for them.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -4615,6 +4688,12 @@
   "key": "Latest backup: {0} ({1:g})",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "League client integration",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -5506,9 +5585,15 @@
   ]
  },
  {
+  "key": "No champions to suggest for this role.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
   "key": "No champions to suggest: this group is empty, or all of its champions are banned or picked.",
   "files": [
-   "src/RosterControl.UI/Views/DraftView.axaml"
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -5766,6 +5851,12 @@
   "key": "Not learned yet at level {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Not now",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
   ]
  },
  {
@@ -6174,6 +6265,12 @@
   ]
  },
  {
+  "key": "Open Draft",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
+  ]
+ },
+ {
   "key": "Open logs folder",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -6556,6 +6653,18 @@
   "plural": "Picking from {0} champion",
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.cs"
+  ]
+ },
+ {
+  "key": "Picks are in",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Picks from every champion need OP.GG's numbers, which haven't loaded.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -7234,6 +7343,12 @@
   "key": "Roster Control backup",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "Roster Control can read your champ select from the League client on this PC, so the Draft page fills in picks, bans and roles by itself. It only reads: it never clicks or changes anything in the client, and nothing leaves this PC. You can change this any time in Settings.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
   ]
  },
  {
@@ -8165,6 +8280,18 @@
   ]
  },
  {
+  "key": "Stop following",
+  "files": [
+   "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Stop following the League client and enter the draft by hand",
+  "files": [
+   "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
   "key": "STRONG AGAINST  {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
@@ -8269,6 +8396,12 @@
   "key": "Switch, create, rename or delete rosters (e.g. Solo/Duo, Flex, ARAM)",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Sync drafts from the League client?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
   ]
  },
  {
@@ -8402,6 +8535,12 @@
   ]
  },
  {
+  "key": "That champ select has ended.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
+  ]
+ },
+ {
   "key": "That couldn't be undone: ",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dialogs.cs"
@@ -8451,6 +8590,12 @@
   ]
  },
  {
+  "key": "The champ select ended. Its draft stays here until you start a new one.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
   "key": "The client won't accept an unfinished page.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
@@ -8466,6 +8611,12 @@
   "key": "The draft is complete. Clear a slot to change it, or start a new draft.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "The Draft page follows your champ select in the League client on this PC: picks, bans, your team's roles and swaps fill in by themselves. It only reads: it never clicks or changes anything in the client, and nothing leaves this PC.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -8503,6 +8654,12 @@
   "plural": "The group's {0} champion placement will be removed. Builds, matchups and notes are kept.",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+  ]
+ },
+ {
+  "key": "The League client didn't give this player a role, so there's nothing to suggest for them.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -8641,6 +8798,18 @@
   ]
  },
  {
+  "key": "Their {0} opponent isn't picked yet, and without OP.GG's numbers there's nothing to rank champions by.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Their pick: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
   "key": "Theme",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -8698,6 +8867,12 @@
   "key": "This data was last used by a newer version of Roster Control. Update this copy (Settings → App updates) so nothing goes missing.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.cs"
+  ]
+ },
+ {
+  "key": "This draft follows the League client. Stop following it to change it by hand.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {
@@ -8804,6 +8979,12 @@
   ]
  },
  {
+  "key": "Track it",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
+  ]
+ },
+ {
   "key": "Trinkets",
   "files": [
    "src/RosterControl.Core/Rules/ItemCatalog.cs"
@@ -8820,6 +9001,12 @@
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "Turn on",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
   ]
  },
  {
@@ -9153,7 +9340,13 @@
  {
   "key": "YOUR BEST PICKS",
   "files": [
-   "src/RosterControl.UI/Views/DraftView.axaml"
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "YOUR BEST PICKS FROM EVERY CHAMPION",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
   ]
  },
  {

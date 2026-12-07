@@ -78,7 +78,7 @@ public sealed record DraftOption(
 /// Your champions for the role that are still available, best first (good into the lane opponent, then those OP.GG has
 /// numbers for, by value; your priority and stars break near ties).
 /// </param>
-/// <param name="Outside">Up to <see cref="DraftAdvisor.OutsideCount"/> champions outside your pool that rank above your best.</param>
+/// <param name="Outside">Up to <see cref="DraftAdvisor.OutsideCount"/> champions outside your pool that rank above your best (every champion, best first, when the pool is empty).</param>
 /// <param name="Blind">Your lane opponent isn't picked yet: the options are scored against everyone who could still play it.</param>
 /// <param name="LikelyOpponents">Who could still be your lane opponent and how likely (blind only), most likely first.</param>
 public sealed record DraftAdvice(IReadOnlyList<DraftOption> Pool, IReadOnlyList<DraftOption> Outside, bool Blind, IReadOnlyList<(string ChampionId, double Share)> LikelyOpponents);
@@ -104,7 +104,8 @@ public static class DraftAdvisor
     /// <summary>Options within this much of each other count as tied, and your priority and stars decide (0.5 points).</summary>
     public const double TieBand = 0.005;
 
-    public static DraftAdvice Advise(DraftState state, IReadOnlyCollection<ScopedEntry> pool, IReadOnlyCollection<Matchup> matchups, MetaIndex? meta)
+    /// <param name="outsideCount">How many champions outside the pool to return (more for suggestions from every champion).</param>
+    public static DraftAdvice Advise(DraftState state, IReadOnlyCollection<ScopedEntry> pool, IReadOnlyCollection<Matchup> matchups, MetaIndex? meta, int outsideCount = OutsideCount)
     {
         var byPair = MatchupResolver.Index(matchups);
         var role = state.Role;
@@ -210,7 +211,7 @@ public static class DraftAdvisor
                 .OrderByDescending(o => o.Verdict)
                 .ThenByDescending(o => o.Value)
                 .ThenBy(o => o.ChampionId, StringComparer.OrdinalIgnoreCase)
-                .Take(OutsideCount)
+                .Take(outsideCount)
                 .ToList();
         }
 

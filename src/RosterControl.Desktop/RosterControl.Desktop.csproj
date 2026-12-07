@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RosterControl.UI\RosterControl.UI.csproj" />
+    <!-- Windows only: the Draft page's League client sync -->
+    <ProjectReference Include="..\RosterControl.LeagueClient\RosterControl.LeagueClient.csproj" />
   </ItemGroup>
 
   <ItemGroup>

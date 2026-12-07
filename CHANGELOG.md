@@ -2,6 +2,10 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.16.0
+
+- **Draft follows the League client (Windows)** — turn on *Settings → League client integration* (it's off until you do; the app asks once) and the Draft page fills itself in from your champ select: picks, bans, your team's roles, the champions your teammates are hovering (faded), and pick order, role and champion swaps. When a champ select starts, the Draft page asks whether to follow it; on other pages a notice offers to open it. Click a teammate to see the best picks for their role from every champion, and yourself to go back to your pool. Only Summoner's Rift drafts count (ranked, normal draft, Clash); ARAM and other modes are left alone. It only reads: Roster Control never clicks or changes anything in the client, and nothing leaves your PC.
+
 ## 1.15.1
 
 - **Roster Control on iPhone and iPad** — the app is now on the App Store, free (iOS 15 or later). To bring your roster over, send it with a share code (*Share…* in the roster menu) and scan its QR code with your iPhone's camera, or send all your data with *Settings → Backup → Send with a code…*. On iPhone and iPad, the tips in *Settings → Support development* are now available.

@@ -32,6 +32,7 @@ public static class AppHost
         builder.Services.TryAddSingleton<ISystemLauncher, NoSystemLauncher>();
         builder.Services.TryAddSingleton<IFileSharer, NoFileSharer>();
         builder.Services.TryAddSingleton<ITipJar, NoTipJar>();
+        builder.Services.TryAddSingleton<ILeagueClient, NoLeagueClient>();
         return builder.Build();
     }
 }

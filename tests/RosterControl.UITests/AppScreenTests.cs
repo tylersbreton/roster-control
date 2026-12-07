@@ -2222,6 +2222,143 @@ public class AppScreenTests
         Assert.That(draft.Slots.Any(s => s.HasChampion), Is.False);
     }
 
+    private static FakeLeagueClient League => (FakeLeagueClient)UiTestHost.Services.GetRequiredService<RosterControl.UI.Services.ILeagueClient>();
+
+    /// <summary>A champ select from the League client: champion ids are turned into the client's numeric keys.</summary>
+    private static ChampSelectState ChampSelect(int session, DraftSide side, (string? Locked, string? Hover, Position Role)[] allies, int yourSlot,
+        string?[] enemies, string?[] allyBans, string?[] enemyBans, ChampSelectTurn? turn)
+    {
+        int Key(string? id) => id is null ? 0 : Vm.Game.Champion(id)!.Key;
+        return new ChampSelectState(session, side,
+            allies.Select((a, i) => new ChampSelectAlly(i, Key(a.Locked), Key(a.Hover), a.Role, i == yourSlot)).ToList(),
+            enemies.Select(Key).ToList(), allyBans.Select(Key).ToList(), enemyBans.Select(Key).ToList(), turn, false);
+    }
+
+    [AvaloniaTest, Order(53)]
+    public void Draft_follows_the_League_client()
+    {
+        Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
+        var draft = Vm.Draft!;
+        WaitFor(() => draft.HasMeta);
+        draft.NewDraftCommand.Execute(null);
+        string?[] noBans = [null, null, null, null, null];
+
+        // On the Draft page a new champ select asks first; Not now leaves the page alone.
+        League.Set(ChampSelect(1, DraftSide.Blue, [("Jinx", null, Position.Bottom), (null, "LeeSin", Position.Jungle), (null, null, Position.Top), (null, null, Position.Middle), (null, null, Position.Support)],
+            3, ["Katarina", null, null, null, null], ["Zed", null, null, null, null], ["Yasuo", null, null, null, null], new ChampSelectTurn(ChampSelectTurnKind.Pick, DraftSide.Red, 1)));
+        WaitFor(() => Vm.Dialog is not null);
+        Assert.That(Vm.Dialog!.Title, Is.EqualTo("Draft detected"));
+        Assert.That(Vm.Dialog.CancelText, Is.EqualTo("Not now"));
+        Vm.Dialog.CancelCommand.Execute(null);
+        UiTestHost.Settle(3);
+        Assert.That(draft.IsTracking, Is.False);
+        Assert.That(draft.Slots.Any(s => s.HasChampion), Is.False);
+
+        // The next champ select: Track it fills the board in. You're B4 in Middle (the client's role picks your group).
+        League.Set(null);
+        League.Set(ChampSelect(2, DraftSide.Blue, [("Jinx", null, Position.Bottom), (null, "LeeSin", Position.Jungle), (null, null, Position.Top), (null, null, Position.Middle), (null, null, Position.Support)],
+            3, ["Katarina", null, null, null, null], ["Zed", null, null, null, null], ["Yasuo", null, null, null, null], new ChampSelectTurn(ChampSelectTurnKind.Pick, DraftSide.Red, 1)));
+        WaitFor(() => Vm.Dialog is not null);
+        Vm.Dialog!.ConfirmCommand.Execute(null);
+        WaitFor(() => draft.IsTracking);
+        Assert.That(draft.ClientText, Does.StartWith("Following the champ select"));
+        Assert.That(draft.Seat, Is.EqualTo(3));
+        Assert.That(draft.Role, Is.EqualTo(Position.Middle));
+        Assert.That(draft.SelectedGroup!.Label, Is.EqualTo("Middle"));
+        Assert.That(draft.BlueBans[0].Champion!.Id, Is.EqualTo("Zed"));
+        Assert.That(draft.RedBans[0].Champion!.Id, Is.EqualTo("Yasuo"));
+        Assert.That(draft.BluePicks[0].Champion!.Id, Is.EqualTo("Jinx"));
+        Assert.That(draft.BluePicks[1].IsHovering, Is.True, "a teammate's hover shows faded");
+        Assert.That(draft.BluePicks[1].Hover!.Id, Is.EqualTo("LeeSin"));
+        Assert.That(draft.BluePicks[1].ShowClientRole, Is.True);
+        Assert.That(draft.BluePicks[1].CanClear, Is.False);
+        Assert.That(draft.RedPicks[0].Champion!.Id, Is.EqualTo("Katarina"));
+        Assert.That(draft.CurrentSlot, Is.SameAs(draft.RedPicks[1]));
+        Assert.That(draft.StatusText, Is.EqualTo("Next: enemy pick R2"));
+        Assert.That(draft.OptionsHeader, Is.EqualTo("YOUR BEST PICKS"));
+        Assert.That(draft.Options.Select(o => o.Name), Does.Contain("Ahri"), "your Middle group");
+        Assert.That(draft.Options.All(o => o.InPool), Is.True);
+
+        // Read only: champions can't be put in by hand while following the client.
+        draft.AddChampionCommand.Execute(draft.Picker.Find("Garen")!);
+        Assert.That(draft.Slots.Any(s => s.Champion?.Id == "Garen"), Is.False);
+
+        // A teammate: picks for their role from every champion, not your pool.
+        draft.BluePicks[2].SelectCommand.Execute(null);
+        Assert.That(draft.FocusedSlot, Is.SameAs(draft.BluePicks[2]));
+        Assert.That(draft.BluePicks[2].IsFocused, Is.True);
+        Assert.That(draft.OptionsHeader, Is.EqualTo("BEST PICKS FOR B3"));
+        Assert.That(draft.HasOptions, Is.True);
+        Assert.That(draft.Options, Has.Count.LessThanOrEqualTo(DraftViewModel.EveryoneCount));
+        Assert.That(draft.Options.All(o => !o.InPool && !o.HasPriority), Is.True);
+        Assert.That(draft.Options.Any(o => o.Name is "Jinx" or "LeeSin" or "Zed" or "Yasuo" or "Katarina"), Is.False, "picked, hovered and banned champions are out");
+        draft.FocusYouCommand.Execute(null);
+        Assert.That(draft.OptionsHeader, Is.EqualTo("YOUR BEST PICKS"));
+
+        // Swaps: a role swap moves you to Top (and your Top group); a pick order swap moves you to B2.
+        League.Set(ChampSelect(2, DraftSide.Blue, [("Jinx", null, Position.Bottom), (null, null, Position.Top), ("LeeSin", null, Position.Jungle), (null, null, Position.Middle), (null, null, Position.Support)],
+            1, ["Katarina", "Thresh", null, null, null], ["Zed", null, null, null, null], ["Yasuo", null, null, null, null], new ChampSelectTurn(ChampSelectTurnKind.Pick, DraftSide.Blue, 1)));
+        UiTestHost.Settle(3);
+        Assert.That(draft.Seat, Is.EqualTo(1));
+        Assert.That(draft.BluePicks[1].IsYou, Is.True);
+        Assert.That(draft.Role, Is.EqualTo(Position.Top));
+        Assert.That(draft.SelectedGroup!.Label, Is.EqualTo("Top"));
+        Assert.That(draft.IsYourTurn, Is.True);
+        Assert.That(draft.BluePicks[2].Champion!.Id, Is.EqualTo("LeeSin"));
+
+        // B4 is now the Middle player: picks for them from every champion, into Katarina.
+        draft.BluePicks[3].SelectCommand.Execute(null);
+        Assert.That(draft.OptionsHeader, Is.EqualTo("BEST PICKS FOR B4"));
+        Assert.That(draft.Options, Has.Count.EqualTo(DraftViewModel.EveryoneCount));
+        Assert.That(draft.LaneText, Does.StartWith("Lane opponent: Katarina"));
+        UiTestHost.Settle(3);
+        Capture("54-draft-league-client");
+        draft.FocusYouCommand.Execute(null);
+
+        // The champ select ends: the draft stays, and you can edit it again.
+        League.Set(null);
+        UiTestHost.Settle(3);
+        Assert.That(draft.IsTracking, Is.False);
+        Assert.That(draft.ClientText, Does.StartWith("The champ select ended"));
+        Assert.That(draft.BluePicks[0].Champion!.Id, Is.EqualTo("Jinx"));
+        Assert.That(draft.BluePicks[0].CanClear, Is.True);
+
+        // Off the Draft page: a toast offers to open it.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        League.Set(ChampSelect(3, DraftSide.Red, [(null, null, Position.Top), (null, null, Position.Jungle), (null, null, Position.Middle), (null, null, Position.Bottom), (null, null, Position.Support)],
+            0, [null, null, null, null, null], noBans, noBans, new ChampSelectTurn(ChampSelectTurnKind.Ban, DraftSide.Red, 0)));
+        UiTestHost.Settle(3);
+        var toast = Vm.Toasts.Last();
+        Assert.That(toast.Message, Is.EqualTo("Champ select started in the League client."));
+        Assert.That(toast.ActionText, Is.EqualTo("Open Draft"));
+        Assert.That(Vm.Dialog, Is.Null);
+        UiTestHost.Run(async () => { await toast.Action!(); return true; });
+        Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Draft));
+        Assert.That(Vm.Dialog, Is.Null, "the toast was the question");
+        Assert.That(draft.IsTracking, Is.True);
+        Assert.That(draft.Side, Is.EqualTo(DraftSide.Red));
+        Assert.That(draft.CurrentSlot, Is.SameAs(draft.RedBans[0]));
+
+        // Stop following: the board can be edited again and the same champ select isn't offered again.
+        draft.StopTrackingCommand.Execute(null);
+        Assert.That(draft.IsTracking, Is.False);
+        League.Set(ChampSelect(3, DraftSide.Red, [(null, null, Position.Top), (null, null, Position.Jungle), (null, null, Position.Middle), (null, null, Position.Bottom), (null, null, Position.Support)],
+            0, [null, null, null, null, null], ["Zed", null, null, null, null], noBans, new ChampSelectTurn(ChampSelectTurnKind.Ban, DraftSide.Red, 1)));
+        UiTestHost.Settle(3);
+        Assert.That(draft.IsTracking, Is.False);
+        Assert.That(Vm.Dialog, Is.Null);
+        League.Set(null);
+
+        // The setting starts and stops watching the client.
+        Vm.LeagueClientEnabled = true;
+        Assert.That(League.Enabled, Is.True);
+        Vm.LeagueClientEnabled = false;
+        Assert.That(League.Enabled, Is.False);
+        draft.NewDraftCommand.Execute(null);
+        Assert.That(draft.ClientText, Is.Empty);
+    }
+
     // ── Phones, the iPhone Duo and iPads ────────────────────────────────────────────────────────────
 
     /// <summary>

@@ -6,6 +6,7 @@ import { parse, OpggClient } from "../collect/opgg.mjs";
 import { championLookup, championRoles, toRows, toSql, newYorkDay, collect, guideName, guideCounters, missingRoles, estimatedRows, signature, TIER } from "../collect/collect.mjs";
 import worker, { handle } from "../src/worker.js";
 import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/downloads.mjs";
+import { appStoreDays, appStoreSql } from "../collect/app-store.mjs";
 import { create as createShare, claim as claimShare, SHARE_LIFETIME_MS, MAX_SHARE_CHARS, LIMITS } from "../src/share.js";
 import { send as sendFeedback, contact as feedbackContact, issueFor, defuse, FEEDBACK_LIMIT, REPOSITORY } from "../src/feedback.js";
 
@@ -339,6 +340,24 @@ test("a day's download snapshot is replaced by a re-run, and the worker serves t
     [["2026-12-05", 5, 2, 5, 40, 52], ["2026-12-06", 6, 2, 5, 40, 53]]);
   assert.equal(body.days[0].updatedAt, "2026-12-05T08:02:00Z");
   assert.deepEqual(body.releases.map(t => [t.tag, t.install, t.total]), [["v1.10.0", 2, 2], ["v1.11.0", 4, 51]]);
+  assert.deepEqual(body.appStore, { kinds: ["install", "redownload", "update"], days: [] }, "no App Store days yet");
+});
+
+test("App Store days are checked, upserted per day, and served with the downloads", async () => {
+  assert.throws(() => appStoreDays({ days: [{ day: "2026-12-06'; DROP TABLE x; --", install: 1 }] }), /Not a day/);
+  assert.throws(() => appStoreDays({ days: [{ day: "2026-12-06", install: 1.5 }] }), /whole number/);
+  assert.throws(() => appStoreDays([]), /Expected/);
+  const db = database();
+  db.exec(appStoreSql(appStoreDays({ days: [{ day: "2026-12-05", install: 0 }, { day: "2026-12-06", install: 3, redownload: 1, update: 0 }] }), "2026-12-07T14:20:00Z"));
+  db.exec(appStoreSql(appStoreDays({ days: [{ day: "2026-12-06", install: 4, redownload: 1, update: -1 }] }), "2026-12-08T14:20:00Z"));
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM app_store_downloads").get().n, 6, "a day fetched again is replaced, not added");
+  assert.equal(appStoreSql([], "x"), "", "no days, no SQL");
+
+  const body = await (await handle(new Request("https://meta.example/v1/downloads"), { DB: d1(db) })).json();
+  assert.deepEqual(body.appStore.days, [
+    { day: "2026-12-05", updatedAt: "2026-12-07T14:20:00Z", install: 0, redownload: 0, update: 0 },
+    { day: "2026-12-06", updatedAt: "2026-12-08T14:20:00Z", install: 4, redownload: 1, update: -1 },
+  ]);
 });
 
 test("releases are read page by page from GitHub", async () => {

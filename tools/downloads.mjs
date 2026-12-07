@@ -1,4 +1,6 @@
-// Release downloads over time: the nightly snapshots (Worker /v1/downloads) plus GitHub's live counts for today.
+// Downloads over time: the Windows app's GitHub release files (the nightly snapshots from Worker /v1/downloads plus
+// GitHub's live counts for today) and the iOS app's App Store downloads per day (Worker /v1/downloads → appStore, from
+// Apple's daily report, recorded each morning by .github/workflows/app-store-downloads.yml).
 // Prints a summary and writes a chart page (light and dark, hover for each day's numbers) that loads the numbers LIVE
 // each time it's opened (Worker + GitHub, both allow cross-origin requests), so a published copy stays current without
 // republishing. The numbers at the time the page was written are built in, shown first and kept if loading fails.
@@ -13,6 +15,9 @@
 //   release file once.
 // - Updates leave out our own release job's downloads: to build the small delta update, it downloads the previous
 //   release's full package once, so every release but the newest has one full-package download that's ours.
+// - App Store days are each day's own count (not running totals), final once recorded; the newest is yesterday at best
+//   (Apple publishes a day the next morning). First downloads are new Apple accounts; redownloads are the same account
+//   again (a new device, or after deleting the app).
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -70,10 +75,10 @@ function computeDownloads(recordedDays, github, now) {
 }
 
 // Recorded days (none yet if the Worker hasn't been deployed with /v1/downloads, or nothing was recorded).
-let recorded = [];
+let recorded = [], appStore = [];
 try {
   const r = await fetch(`${WORKER_URL}/v1/downloads`);
-  if (r.ok) recorded = (await r.json()).days;
+  if (r.ok) ({ days: recorded, appStore: { days: appStore } = { days: [] } } = await r.json());
   else console.warn(`The Worker answered ${r.status} for /v1/downloads; showing live counts only.`);
 } catch (e) {
   console.warn(`Couldn't reach the Worker (${e.message}); showing live counts only.`);
@@ -84,6 +89,15 @@ const github = args.offline ? null : (await fetchReleases()).map(r => ({
 }));
 const now = new Date();
 const { series, releases, ciAdjusted } = computeDownloads(recorded, github, now);
+
+const appStoreSummary = days => {
+  const sum = (list, k) => list.reduce((n, d) => n + d[k], 0);
+  const lastDay = days.at(-1)?.day;
+  const week = lastDay ? days.filter(d => d.day > shiftDay(lastDay, -7)) : [];
+  return { days: days.length, first: days[0]?.day, last: lastDay, install: sum(days, "install"), redownload: sum(days, "redownload"), update: sum(days, "update"),
+    weekInstall: sum(week, "install"), weekUpdate: sum(week, "update") };
+};
+function shiftDay(day, n) { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 
 if (series.length === 0) {
   // Not process.exit(): on Windows it can abort while a connection is still closing.
@@ -102,9 +116,17 @@ if (weekAgo) console.log(`Last 7 days: +${last.installs - weekAgo.installs} zip 
 console.log(`History: ${series.length} day${series.length === 1 ? "" : "s"} (${series[0].day} → ${last.day}).`);
 console.log("\n| Release | Zip downloads | Updates | Total |\n|---|---|---|---|");
 for (const r of releases) console.log(`| ${r.tag} | ${r.installs} | ${r.updates} | ${r.installs + r.updates} |`);
+const ios = appStoreSummary(appStore);
+console.log(ios.days === 0
+  ? "\niPhone and iPad (App Store): no days recorded yet (the morning job adds each day once Apple publishes it)."
+  : `\niPhone and iPad (App Store), ${ios.first} → ${ios.last} (${ios.days} day${ios.days === 1 ? "" : "s"}): ${ios.install} first downloads, ${ios.redownload} redownloads, ${ios.update} updates; last 7 days: +${ios.weekInstall} first downloads, +${ios.weekUpdate} updates.`);
+if (ios.days > 0) {
+  console.log("\n| Day | First downloads | Redownloads | Updates |\n|---|---|---|---|");
+  for (const d of appStore.slice(-14).reverse()) console.log(`| ${d.day} | ${d.install} | ${d.redownload} | ${d.update} |`);
+}
 
 // ── Chart page: built-in snapshot, then live ──
-const snapshot = JSON.stringify({ recorded, github, at: now.toISOString() }).replaceAll("<", "\\u003c");
+const snapshot = JSON.stringify({ recorded, github, appStore, at: now.toISOString() }).replaceAll("<", "\\u003c");
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -155,17 +177,20 @@ const html = `<!doctype html>
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
   .note { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+  h2.section { font-size: 15px; margin: 28px 0 12px; }
+  .empty { color: var(--muted); padding: 24px 0; text-align: center; }
 </style>
 </head>
 <body>
 <main>
   <header>
     <div>
-      <h1>Release downloads</h1>
+      <h1>Downloads</h1>
       <p class="sub" id="sub"></p>
     </div>
     <div class="status" id="status"><i class="dot"></i><span id="statusText">Loading live numbers…</span><button id="refresh" type="button">Refresh</button></div>
   </header>
+  <h2 class="section">Windows (GitHub releases)</h2>
   <div class="tiles" id="tiles"></div>
   <section class="card">
     <h2>All-time downloads by day</h2>
@@ -173,8 +198,16 @@ const html = `<!doctype html>
     <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
     <p class="note">GitHub keeps only all-time totals, so each day is a snapshot from the nightly job and the last point is live. Zip downloads include your own and crawlers that fetch every new release once, so they're new installs at most. Updates leave out our release job's own download of each previous release's full package.</p>
   </section>
+  <h2 class="section">iPhone and iPad (App Store)</h2>
+  <div class="tiles" id="iosTiles"></div>
   <section class="card">
-    <h2>By release</h2>
+    <h2>Downloads per day</h2>
+    <div class="legend"><span><i class="swatch" style="background:var(--s1)"></i>First downloads</span><span><i class="swatch" style="background:var(--s2)"></i>Updates</span></div>
+    <div class="chart" id="iosChart"><div class="tip" id="iosTip"></div></div>
+    <p class="note">From Apple's daily sales report, added each morning once Apple publishes the day before, so the newest day is yesterday at best. Each bar is that day's own count. First downloads are new Apple accounts; redownloads (in the tooltip) are the same account again, on a new device or after deleting the app. Pacific-time days, as Apple reports them.</p>
+  </section>
+  <section class="card">
+    <h2>Windows, by release</h2>
     <div class="tablewrap"><table><thead><tr><th>Release</th><th>Zip downloads</th><th>Updates</th><th>Total</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
 </main>
@@ -249,6 +282,65 @@ function drawChart(series) {
   hit.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); });
 }
 
+// App Store: daily counts, so columns (first downloads and updates side by side), tooltip per day.
+function renderAppStore(days) {
+  const sum = (list, k) => list.reduce((n, d) => n + d[k], 0);
+  const last = days[days.length - 1];
+  const week = last ? days.filter(d => d.day > shift(last.day, -7)) : [];
+  const tile = (label, color, value, delta) => '<div class="tile"><div class="label">' + (color ? '<i class="swatch" style="background:' + color + '"></i>' : "") + label +
+    '</div><div class="value">' + fmt(value) + '</div><div class="delta">' + delta + "</div></div>";
+  document.getElementById("iosTiles").innerHTML =
+    tile("First downloads", "var(--s1)", sum(days, "install"), last ? "+" + fmt(sum(week, "install")) + " in the last 7 days" : "none recorded yet") +
+    tile("Updates", "var(--s2)", sum(days, "update"), last ? "+" + fmt(sum(week, "update")) + " in the last 7 days" : "none recorded yet") +
+    tile("Redownloads", "", sum(days, "redownload"), last ? "through " + dayLabel(last.day) : "—");
+  const chart = document.getElementById("iosChart");
+  chart.querySelector("svg, .empty")?.remove();
+  if (!last) {
+    chart.insertAdjacentHTML("afterbegin", '<div class="empty">No days yet: each morning adds the day before, once Apple publishes it.</div>');
+    return;
+  }
+  const W = 900, H = 240, L = 44, R = 16, T = 12, B = 28;
+  const max = Math.max(1, ...days.map(d => Math.max(d.install, d.update)));
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].find(s => max / s <= 4) || Math.ceil(max / 4);
+  const top = Math.ceil(max / step) * step;
+  const n = days.length, slot = (W - L - R) / n;
+  const bar = Math.max(2, Math.min(18, (slot - 6) / 2));
+  const cx = i => L + slot * (i + 0.5);
+  const y = v => T + (H - T - B) * (1 - Math.max(0, v) / top);
+  const column = (x, v, color) => {
+    const h = y(0) - y(v);
+    if (h <= 0) return "";
+    const r = Math.min(4, bar / 2, h);
+    return '<path d="M' + x + "," + y(0) + "V" + (y(v) + r) + "Q" + x + "," + y(v) + " " + (x + r) + "," + y(v) + "H" + (x + bar - r) + "Q" + (x + bar) + "," + y(v) + " " + (x + bar) + "," + (y(v) + r) + "V" + y(0) + 'Z" fill="' + color + '"/>';
+  };
+  let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="App Store first downloads and updates per day">';
+  for (let v = 0; v <= top; v += step)
+    svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(' + (v === 0 ? "--axis" : "--grid") + ')"/>' +
+           '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + fmt(v) + "</text>";
+  const every = Math.max(1, Math.ceil(n / 8));
+  days.forEach((d, i) => {
+    svg += column(cx(i) - bar - 1, d.install, "var(--s1)") + column(cx(i) + 1, d.update, "var(--s2)");
+    if (i % every === 0 || i === n - 1) svg += '<text x="' + cx(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + dayLabel(d.day) + "</text>";
+  });
+  svg += '<rect class="band" y="' + T + '" height="' + (H - T - B) + '" width="' + slot + '" fill="var(--grid)" opacity=".5" visibility="hidden"/>';
+  svg += '<rect class="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg>';
+  chart.insertAdjacentHTML("afterbegin", svg);
+  const tip = document.getElementById("iosTip"), band = chart.querySelector(".band"), hit = chart.querySelector(".hit");
+  chart.querySelector("svg").insertBefore(band, chart.querySelector("svg").querySelector("path") ?? hit);
+  hit.addEventListener("pointermove", e => {
+    const box = chart.querySelector("svg").getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - box.left) * W / box.width - L) / slot)));
+    const d = days[i];
+    band.setAttribute("x", L + slot * i); band.setAttribute("visibility", "visible");
+    tip.innerHTML = "<b>" + dayLabel(d.day) + '</b><div><i class="swatch" style="background:var(--s1)"></i>First downloads ' + fmt(d.install) +
+      '</div><div><i class="swatch"></i>Redownloads ' + fmt(d.redownload) + '</div><div><i class="swatch" style="background:var(--s2)"></i>Updates ' + fmt(d.update) + "</div>";
+    tip.style.display = "block";
+    tip.style.left = Math.max(0, Math.min(cx(i) * box.width / W + 12, box.width - tip.offsetWidth)) + "px";
+    tip.style.top = "8px";
+  });
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; band.setAttribute("visibility", "hidden"); });
+}
+
 function setStatus(kind, text) {
   document.getElementById("status").className = "status " + kind;
   document.getElementById("statusText").textContent = text;
@@ -277,6 +369,7 @@ async function loadLive() {
     const recorded = worker.status === "fulfilled" ? worker.value.days : snapshot.recorded;
     const releases = github.status === "fulfilled" ? github.value : snapshot.github;
     render(computeDownloads(recorded, releases, new Date()));
+    renderAppStore(worker.status === "fulfilled" ? worker.value.appStore?.days ?? [] : snapshot.appStore);
     const partial = worker.status === "rejected" ? " (history from the snapshot)" : github.status === "rejected" ? " (today's counts from the snapshot)" : "";
     setStatus(partial ? "stale" : "live", "Live · updated " + timeLabel(new Date()) + partial);
   } catch {
@@ -287,6 +380,7 @@ async function loadLive() {
 }
 
 render(computeDownloads(snapshot.recorded, snapshot.github, new Date(snapshot.at)));
+renderAppStore(snapshot.appStore);
 document.getElementById("refresh").addEventListener("click", loadLive);
 loadLive();
 setInterval(() => { if (document.visibilityState === "visible") loadLive(); }, 10 * 60 * 1000);

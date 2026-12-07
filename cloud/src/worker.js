@@ -5,7 +5,8 @@
 //   GET /v1/day/2026-11-30?tier=emerald_plus  every champion's stats, and its record against every opponent, that day
 //                                            (matchups are rows of matchupColumns, ~13,000 a day, to keep it small)
 //   GET /v1/downloads                      the app's GitHub release downloads, one snapshot a day: all-time totals by
-//                                            kind (install, update_full, update_delta, other) and the newest per release
+//                                            kind (install, update_full, update_delta, other) and the newest per release;
+//                                            appStore: the iOS app's App Store units per day (install, redownload, update)
 //   POST /v1/share, POST /v1/share/claim   share codes: encrypted rosters and backups for 30 minutes, single use
 //   POST /v1/feedback                      the app's feedback form: files a GitHub issue (feedback.js)
 //
@@ -82,7 +83,22 @@ export async function downloads(db) {
     t.total += r.downloads;
     releases.set(r.tag, t);
   }
-  return { kinds: KINDS, days: [...days.values()], releases: [...releases.values()] };
+  return { kinds: KINDS, days: [...days.values()], releases: [...releases.values()], appStore: await appStoreDownloads(db) };
+}
+
+const APP_STORE_KINDS = ["install", "redownload", "update"];
+
+// The iOS app's App Store units, each day's own count (not a running total), from Apple's daily sales report.
+async function appStoreDownloads(db) {
+  const rows = await db.prepare(`SELECT day, kind, units, updated_at AS updatedAt FROM app_store_downloads ORDER BY day`).all();
+  const days = new Map();
+  for (const r of rows.results) {
+    const d = days.get(r.day) ?? { day: r.day, updatedAt: "", ...Object.fromEntries(APP_STORE_KINDS.map(k => [k, 0])) };
+    if (APP_STORE_KINDS.includes(r.kind)) d[r.kind] = r.units;
+    if (r.updatedAt > d.updatedAt) d.updatedAt = r.updatedAt;
+    days.set(r.day, d);
+  }
+  return { kinds: APP_STORE_KINDS, days: [...days.values()] };
 }
 
 export async function handle(request, env) {

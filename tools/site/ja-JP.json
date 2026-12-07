@@ -232,7 +232,14 @@
   "The same ten languages as the Windows app.": "Windows版と同じ10言語に対応。",
   "Get it on the App Store": "App Storeで入手",
   "iOS 15 or later · free · no Riot login": "iOS 15以降 · 無料 · Riotログイン不要",
-  "Roster Control on the App Store": "App StoreのRoster Control"
+  "Roster Control on the App Store": "App StoreのRoster Control",
+  "It never changes or automates the League client or the game, and needs no Riot login. On Windows you can turn on League client integration (it's off until you do): the Draft page then reads your champ select from the client on your PC, and nothing leaves your PC. Everything else is public data: Riot's Data Dragon, Community Dragon, Meraki Analytics and OP.GG's daily ranked stats.": "LoLクライアントやゲームを変更・自動操作することはなく、Riotへのログインも不要です。Windowsでは、LoLクライアント連携をオンにできます（オンにするまではオフです）。オンにするとドラフトページがPC上のクライアントからチャンピオン選択を読み取り、何もPCの外に送られません。それ以外はすべて公開データです：RiotのData Dragon、Community Dragon、Meraki Analytics、OP.GGの毎日のランク統計。",
+  "Click the bans and picks in as champ select happens, or on Windows let it follow the League client. Your champions for your role are ranked at every step: blind against everyone who could still be your lane opponent, then into the one who's picked.": "チャンピオン選択の進行に合わせてバンとピックをクリックで入力するか、WindowsではLoLクライアントを追跡させましょう。あなたのロールのチャンピオンが各段階で順位付けされます：対面になりうる全員を相手にブラインドで、相手が決まったらその相手に対して。",
+  "Never changes the client": "クライアントを変更しない",
+  "It doesn't change or automate the League client or the game. You pick champions yourself. Reading your champ select for the Draft page is an option on Windows, off until you turn it on.": "LoLクライアントやゲームを変更・自動操作しません。チャンピオンは自分で選びます。ドラフトページのためにチャンピオン選択を読み取る機能はWindowsのオプションで、オンにするまではオフです。",
+  "Last updated December 7, 2026. This policy covers the Windows app, the iPhone and iPad app, and this website.": "最終更新日：2026年12月7日。このポリシーは、Windowsアプリ、iPhone・iPadアプリ、およびこのウェブサイトに適用されます。",
+  "League client integration": "LoLクライアント連携",
+  "In the Windows app you can turn on League client integration. It's off until you do. The app then reads your champ select from the League client running on your PC, over a connection that stays on that PC. It reads only what champ select shows you (champions, bans and your team's roles), never changes anything in the client, and sends none of it anywhere.": "Windowsアプリでは、LoLクライアント連携をオンにできます。オンにするまではオフです。オンにすると、アプリはPCで実行中のLoLクライアントからチャンピオン選択を読み取ります。この接続はそのPCの中だけで行われます。読み取るのはチャンピオン選択で表示される内容（チャンピオン、バン、味方のロール）だけで、クライアントの何も変更せず、どこにも送信しません。"
  },
  "i18n": {
   "index.html": {

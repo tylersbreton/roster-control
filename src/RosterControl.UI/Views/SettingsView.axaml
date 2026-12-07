@@ -225,6 +225,21 @@
         </Grid>
       </Border>
 
+      <!-- League client integration (Windows only; off until turned on) -->
+      <Border Classes="card" Padding="18,16" IsVisible="{Binding Shell.LeagueClientSupported}" Name="LeagueClientCard">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Brush.TealSoft}" VerticalAlignment="Top" Margin="0,0,14,0">
+            <c:LucideIcon Kind="monitor" Width="18" Height="18" Foreground="{DynamicResource Brush.Teal}" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="8">
+            <TextBlock c:Tr.Text="League client integration" Classes="title" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                       c:Tr.Text="The Draft page follows your champ select in the League client on this PC: picks, bans, your team's roles and swaps fill in by themselves. It only reads: it never clicks or changes anything in the client, and nothing leaves this PC." />
+            <CheckBox c:Tr.Content="Enable League client integration" IsChecked="{Binding Shell.LeagueClientEnabled}" Name="LeagueClientToggle" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
       <!-- Quick look -->
       <Border Classes="card" Padding="18,16" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
         <Grid ColumnDefinitions="Auto,*">

@@ -232,7 +232,14 @@
   "The same ten languages as the Windows app.": "与 Windows 版相同的十种语言。",
   "Get it on the App Store": "前往 App Store 获取",
   "iOS 15 or later · free · no Riot login": "iOS 15 或更高版本 · 免费 · 无需登录 Riot",
-  "Roster Control on the App Store": "App Store 上的 Roster Control"
+  "Roster Control on the App Store": "App Store 上的 Roster Control",
+  "It never changes or automates the League client or the game, and needs no Riot login. On Windows you can turn on League client integration (it's off until you do): the Draft page then reads your champ select from the client on your PC, and nothing leaves your PC. Everything else is public data: Riot's Data Dragon, Community Dragon, Meraki Analytics and OP.GG's daily ranked stats.": "它从不更改或自动操作英雄联盟客户端或游戏，也不需要登录 Riot 账号。在 Windows 上，你可以打开英雄联盟客户端联动（在你打开之前一直关闭）：征召页面会从你电脑上的客户端读取英雄选择，没有任何数据离开你的电脑。其他一切都是公开数据：Riot 的 Data Dragon、Community Dragon、Meraki Analytics 和 OP.GG 的每日排位统计。",
+  "Click the bans and picks in as champ select happens, or on Windows let it follow the League client. Your champions for your role are ranked at every step: blind against everyone who could still be your lane opponent, then into the one who's picked.": "在英雄选择进行时点击填入禁用和选择，或在 Windows 上让它跟随英雄联盟客户端。你所在位置的英雄会在每一步排序：先对所有仍可能成为你对线对手的英雄进行盲选排序，对手选出后再针对他排序。",
+  "Never changes the client": "从不更改客户端",
+  "It doesn't change or automate the League client or the game. You pick champions yourself. Reading your champ select for the Draft page is an option on Windows, off until you turn it on.": "它不更改或自动操作英雄联盟客户端或游戏，英雄由你自己选择。为征召页面读取你的英雄选择是 Windows 上的一个选项，在你打开之前一直关闭。",
+  "Last updated December 7, 2026. This policy covers the Windows app, the iPhone and iPad app, and this website.": "最后更新：2026年12月7日。本政策适用于 Windows 应用、iPhone 和 iPad 应用以及本网站。",
+  "League client integration": "英雄联盟客户端联动",
+  "In the Windows app you can turn on League client integration. It's off until you do. The app then reads your champ select from the League client running on your PC, over a connection that stays on that PC. It reads only what champ select shows you (champions, bans and your team's roles), never changes anything in the client, and sends none of it anywhere.": "在 Windows 应用中，你可以打开英雄联盟客户端联动。在你打开之前它一直关闭。打开后，应用会从你电脑上运行的英雄联盟客户端读取你的英雄选择，连接只在这台电脑内部进行。它只读取英雄选择向你显示的内容（英雄、禁用和己方位置），从不更改客户端中的任何内容，也不会把任何内容发送到任何地方。"
  },
  "i18n": {
   "index.html": {

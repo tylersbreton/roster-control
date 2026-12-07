@@ -232,7 +232,14 @@
   "The same ten languages as the Windows app.": "Windows 앱과 같은 10개 언어.",
   "Get it on the App Store": "App Store에서 받기",
   "iOS 15 or later · free · no Riot login": "iOS 15 이상 · 무료 · Riot 로그인 불필요",
-  "Roster Control on the App Store": "App Store의 Roster Control"
+  "Roster Control on the App Store": "App Store의 Roster Control",
+  "It never changes or automates the League client or the game, and needs no Riot login. On Windows you can turn on League client integration (it's off until you do): the Draft page then reads your champ select from the client on your PC, and nothing leaves your PC. Everything else is public data: Riot's Data Dragon, Community Dragon, Meraki Analytics and OP.GG's daily ranked stats.": "롤 클라이언트나 게임을 바꾸거나 자동화하지 않으며, Riot 로그인도 필요 없습니다. Windows에서는 롤 클라이언트 연동을 켤 수 있습니다(켜기 전까지는 꺼져 있습니다). 그러면 드래프트 페이지가 PC의 클라이언트에서 챔피언 선택을 읽으며, 어떤 정보도 PC 밖으로 나가지 않습니다. 나머지는 모두 공개 데이터입니다: Riot의 Data Dragon, Community Dragon, Meraki Analytics, OP.GG의 일일 랭크 통계.",
+  "Click the bans and picks in as champ select happens, or on Windows let it follow the League client. Your champions for your role are ranked at every step: blind against everyone who could still be your lane opponent, then into the one who's picked.": "챔피언 선택이 진행되는 대로 금지와 픽을 클릭해 넣거나, Windows에서는 롤 클라이언트를 따라가게 하세요. 내 포지션의 챔피언이 단계마다 순위가 매겨집니다: 라인 상대가 될 수 있는 모두를 상대로 블라인드로, 상대가 정해지면 그 상대를 기준으로.",
+  "Never changes the client": "클라이언트를 바꾸지 않음",
+  "It doesn't change or automate the League client or the game. You pick champions yourself. Reading your champ select for the Draft page is an option on Windows, off until you turn it on.": "롤 클라이언트나 게임을 바꾸거나 자동화하지 않습니다. 챔피언은 직접 고릅니다. 드래프트 페이지를 위해 챔피언 선택을 읽는 기능은 Windows의 옵션이며, 직접 켜기 전까지는 꺼져 있습니다.",
+  "Last updated December 7, 2026. This policy covers the Windows app, the iPhone and iPad app, and this website.": "최종 업데이트: 2026년 12월 7일. 이 방침은 Windows 앱, iPhone 및 iPad 앱, 그리고 이 웹사이트에 적용됩니다.",
+  "League client integration": "롤 클라이언트 연동",
+  "In the Windows app you can turn on League client integration. It's off until you do. The app then reads your champ select from the League client running on your PC, over a connection that stays on that PC. It reads only what champ select shows you (champions, bans and your team's roles), never changes anything in the client, and sends none of it anywhere.": "Windows 앱에서는 롤 클라이언트 연동을 켤 수 있습니다. 켜기 전까지는 꺼져 있습니다. 켜면 앱이 PC에서 실행 중인 롤 클라이언트에서 챔피언 선택을 읽으며, 이 연결은 그 PC 안에서만 이루어집니다. 챔피언 선택에서 보이는 것(챔피언, 금지, 우리 팀 포지션)만 읽고, 클라이언트에서 아무것도 바꾸지 않으며, 어디에도 보내지 않습니다."
  },
  "i18n": {
   "index.html": {

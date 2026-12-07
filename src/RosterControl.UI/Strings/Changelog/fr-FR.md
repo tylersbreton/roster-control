@@ -2,6 +2,10 @@
 
 Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
 
+## 1.16.0
+
+- **La Draft suit le client League (Windows)** — activez *Paramètres → Intégration au client League* (désactivée tant que vous ne l'activez pas ; l'application pose la question une fois) et la page Draft se remplit seule avec votre sélection des champions : choix, bannissements, rôles de votre équipe, champions survolés par vos coéquipiers (en transparence), et échanges d'ordre de choix, de rôle et de champion. Quand une sélection des champions commence, la page Draft demande s'il faut la suivre ; sur les autres pages, un avis propose de l'ouvrir. Cliquez sur un coéquipier pour voir les meilleurs choix pour son rôle parmi tous les champions, et sur vous pour revenir à votre pool. Seules les drafts de la Faille de l'invocateur comptent (classées, normale en draft, Clash) ; l'ARAM et les autres modes sont ignorés. Il ne fait que lire : Roster Control ne clique ni ne change jamais rien dans le client, et rien ne quitte votre PC.
+
 ## 1.15.1
 
 - **Roster Control sur iPhone et iPad** — l'application est maintenant sur l'App Store, gratuite (iOS 15 ou ultérieur). Pour y transférer votre roster, envoyez-le avec un code de partage (*Partager…* dans le menu du roster) et scannez son QR code avec l'appareil photo de l'iPhone, ou envoyez toutes vos données avec *Paramètres → Sauvegarde et restauration → Envoyer avec un code…*. Sur iPhone et iPad, les pourboires de *Paramètres → Soutenir le développement* sont désormais disponibles.

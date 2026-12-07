@@ -12,6 +12,8 @@ namespace RosterControl.UI.ViewModels;
 /// <summary>
 /// Champ select: enter the bans and picks as they happen (in draft order) and see which of your champions for your
 /// role is the best pick so far, blind or into your lane opponent, plus bans for your pool and the teams' damage mix.
+/// On Windows it can follow the League client's champ select instead (<see cref="TrackClient"/>): picks, bans, your
+/// team's roles and hovers fill in by themselves, and clicking a teammate shows picks for their role from every champion.
 /// </summary>
 public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarget
 {
@@ -25,6 +27,15 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
     private IReadOnlyList<Matchup> _matchups = [];
     private MetaIndex? _meta;
     private bool _loading;
+
+    /// <summary>Suggestions from every champion (a teammate, or no roster group for your role): how many.</summary>
+    public const int EveryoneCount = 8;
+
+    private Dictionary<int, ChampionInfo>? _byKey;
+    /// <summary>Your role as the League client assigned it (while following it).</summary>
+    private Position? _clientRole;
+    /// <summary>Setting the side, seat and group from the client: recompute once at the end.</summary>
+    private bool _applying;
 
     public DraftViewModel(IShell shell)
     {
@@ -97,6 +108,39 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
     [ObservableProperty]
     private string _yourPickText = "";
 
+    /// <summary>Following the League client's champ select: the board fills in by itself and can't be edited.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEdit), nameof(ShowSuggestions), nameof(OptionTip), nameof(Role), nameof(RoleName), nameof(RoleIconUrl), nameof(CanSkipBans), nameof(StatusText))]
+    private bool _isTracking;
+
+    /// <summary>The banner above the board: following the client, or the champ select has ended.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasClientText))]
+    private string _clientText = "";
+
+    /// <summary>While following the client: the teammate whose picks are suggested (null: you).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFocused))]
+    private DraftSlotViewModel? _focusedSlot;
+
+    [ObservableProperty]
+    private string _optionsHeader = "";
+
+    [ObservableProperty]
+    private string? _optionsRoleIconUrl;
+
+    [ObservableProperty]
+    private string _noOptionsText = "";
+
+    /// <summary>The champ select ended or you stopped following it.</summary>
+    public event EventHandler? ClientTrackingStopped;
+
+    public bool HasClientText => ClientText.Length > 0;
+    public bool CanEdit => !IsTracking;
+    public bool IsFocused => FocusedSlot is not null;
+    public bool ShowSuggestions => HasGroups || IsTracking;
+    public string OptionTip => IsTracking ? L.T("Click to open its builds") : L.T("Click to lock it in as your pick");
+
     public bool IsBlue
     {
         get => Side == DraftSide.Blue;
@@ -118,23 +162,25 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
 
     public string YourTeamText => Side == DraftSide.Blue ? L.T("You're on blue side") : L.T("You're on red side");
     public bool HasGroups => Groups.Count > 0;
-    public Position? Role => SelectedGroup?.Role;
+
+    /// <summary>Your role: the client's while following it, else the chosen roster group's.</summary>
+    public Position? Role => IsTracking && _clientRole is { } role ? role : SelectedGroup?.Role;
     public bool IsBanPhase => CurrentSlot?.IsBan == true;
     public bool IsYourTurn => CurrentSlot?.IsYou == true;
 
     /// <summary>Every slot is filled (or skipped): nothing to put a champion into.</summary>
     public bool IsComplete => CurrentSlot is null;
-    public bool CanSkipBans => IsBanPhase;
+    public bool CanSkipBans => IsBanPhase && !IsTracking;
     public bool HasOptions => Options.Count > 0;
     public bool HasOutside => Outside.Count > 0;
     public bool HasBans => Bans.Count > 0;
-    public bool ShowBans => IsBanPhase && HasBans;
+    public bool ShowBans => IsBanPhase && HasBans && !IsFocused;
     public bool HasMixWarning => MixWarning.Length > 0;
     public bool HasYourPick => YourPickText.Length > 0;
     public string RoleName => Role?.DisplayName() ?? "";
     public string? RoleIconUrl => Role is { } r ? AssetUrls.PositionIcon(r) : null;
 
-    public string StatusText => CurrentSlot switch
+    public string StatusText => IsTracking ? TrackingStatus : CurrentSlot switch
     {
         null => L.T("Draft complete"),
         { IsBan: true } s => s.IsAlly
@@ -145,8 +191,18 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         var s => L.F("Next: enemy pick {0}", s.Label),
     };
 
+    private string TrackingStatus => CurrentSlot switch
+    {
+        null => L.T("Picks are in"),
+        { IsBan: true } => L.F("Bans · {0} of 10", Slots.Count(x => x.IsBan && x.HasChampion)),
+        { IsYou: true } s => L.F("Your pick! ({0})", s.Label),
+        { IsAlly: true } s => L.F("Next: your team's pick {0}", s.Label),
+        var s => L.F("Next: enemy pick {0}", s.Label),
+    };
+
     partial void OnSideChanged(DraftSide value)
     {
+        if (_applying) return;
         _shell.Preferences.Set(SideKey, value);
         UpdateSeats();
         Recompute();
@@ -154,9 +210,23 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
 
     partial void OnSeatChanged(int value)
     {
+        if (_applying) return;
         _shell.Preferences.Set(SeatKey, value);
         UpdateSeats();
         Recompute();
+    }
+
+    partial void OnIsTrackingChanged(bool value)
+    {
+        foreach (var s in Slots) s.IsSynced = value;
+        UpdateSeats();
+    }
+
+    partial void OnFocusedSlotChanged(DraftSlotViewModel? oldValue, DraftSlotViewModel? newValue)
+    {
+        if (oldValue is not null) oldValue.IsFocused = false;
+        if (newValue is not null) newValue.IsFocused = true;
+        OnPropertyChanged(nameof(ShowBans));
     }
 
     partial void OnSelectedGroupChanged(ScopeOption? value)
@@ -165,6 +235,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         OnPropertyChanged(nameof(Role));
         OnPropertyChanged(nameof(RoleName));
         OnPropertyChanged(nameof(RoleIconUrl));
+        if (_applying) return;
         UpdateSeats();
         Recompute();
     }
@@ -184,6 +255,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
             s.IsYou = !s.IsBan && s.Side == Side && s.Index == Seat;
             s.YourRole = s.IsYou ? Role : null;
         }
+        OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(IsYourTurn));
         OnPropertyChanged(nameof(StatusText));
     }
@@ -206,6 +278,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
             _loading = false;
         }
         OnPropertyChanged(nameof(HasGroups));
+        OnPropertyChanged(nameof(ShowSuggestions));
         Recompute();
         await LoadMetaAsync();
     }
@@ -236,6 +309,11 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
     /// <summary>Puts a champion into a slot (the current one when null) and moves on to the next empty slot.</summary>
     internal void Place(ChampionInfo champion, DraftSlotViewModel? slot)
     {
+        if (IsTracking)
+        {
+            _shell.ShowToast(L.T("This draft follows the League client. Stop following it to change it by hand."), ToastKind.Warning);
+            return;
+        }
         slot ??= CurrentSlot;
         if (slot is null)
         {
@@ -271,6 +349,16 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
 
     internal void Select(DraftSlotViewModel slot)
     {
+        if (IsTracking)
+        {
+            // Following the client: a teammate's slot shows picks for them; yours (or theirs again) goes back to you.
+            if (!slot.IsBan && slot.IsAlly)
+            {
+                FocusedSlot = slot.IsYou || slot == FocusedSlot ? null : slot;
+                Recompute();
+            }
+            return;
+        }
         CurrentSlot = slot;
         SlotChosen?.Invoke(this, EventArgs.Empty);
     }
@@ -289,9 +377,13 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
     [RelayCommand]
     private void NewDraft()
     {
+        if (IsTracking) ClientEnded(stopped: true);
+        ClientText = "";
         foreach (var s in Slots)
         {
             s.Champion = null;
+            s.Hover = null;
+            s.ClientRole = null;
             s.ManualRole = null;
         }
         CurrentSlot = Sequence().First();
@@ -302,6 +394,11 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
     [RelayCommand]
     private void LockIn(DraftOptionViewModel option)
     {
+        if (IsTracking)
+        {
+            OpenOption(option);
+            return;
+        }
         var you = Slots.First(s => s.IsYou);
         if (you.Champion?.Id == option.Champion.Id) return;
         var wasCurrent = CurrentSlot == you;
@@ -332,6 +429,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
 
     internal void Recompute()
     {
+        if (_applying) return;
         var game = _shell.Game;
         foreach (var t in Picker.All) t.IsSelected = Slots.Any(s => s.Champion?.Id == t.Id);
 
@@ -342,9 +440,11 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         for (var i = 0; i < enemySlots.Count; i++) enemySlots[i].Role = roles[i];
         foreach (var s in Slots.Where(s => s.IsBan || s.IsAlly || !s.HasChampion)) s.Role = null;
 
+        // Whose picks are suggested: yours, or the teammate you clicked while following the client. Hovered champions count as picked.
         var you = Slots.First(s => s.IsYou);
-        var allies = Picks(Side).Where(s => s.HasChampion && !s.IsYou).Select(s => s.Champion!).ToList();
-        var team = you.Champion is { } mine ? allies.Append(mine).ToList() : allies;
+        var subject = FocusedSlot ?? you;
+        var allies = Picks(Side).Where(s => s != subject && s.Shown is not null).Select(s => s.Shown!).ToList();
+        var team = subject.Champion is { } mine ? allies.Append(mine).ToList() : allies;
         var mix = DamageMix.Of(team);
         var enemyMix = DamageMix.Of(enemySlots.Select(s => s.Champion!));
         AllyMixText = team.Count == 0 ? "" : L.F("Your team: {0}", Mix(mix));
@@ -356,33 +456,61 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
             _ => "",
         };
         // The kind of damage your pick could add (only before you've locked in).
-        var wanted = you.HasChampion ? null : mix.Missing;
+        var wanted = subject.HasChampion ? null : mix.Missing;
 
         Options.Clear();
         Outside.Clear();
         Bans.Clear();
-        YourPickText = you.Champion is { } locked ? L.F("Your pick: {0}", locked.Name) : "";
-        if (Role is not { } role || SelectedGroup?.GroupId is not { } groupId)
+        var focus = FocusedSlot;
+        YourPickText = focus is not null
+            ? focus.Champion is { } theirs ? L.F("Their pick: {0}", theirs.Name) : ""
+            : you.Champion is { } locked ? L.F("Your pick: {0}", locked.Name) : "";
+        var subjectRole = focus is not null ? focus.ClientRole : Role;
+        OptionsRoleIconUrl = subjectRole is { } shownRole ? AssetUrls.PositionIcon(shownRole) : null;
+        if (subjectRole is not { } role)
         {
+            OptionsHeader = "";
+            NoOptionsText = focus is not null ? L.T("The League client didn't give this player a role, so there's nothing to suggest for them.") : "";
             LaneText = "";
             NotifyResults();
             return;
         }
 
-        var group = _groups.FirstOrDefault(g => g.Id == groupId);
+        // Your roster group for the role; a teammate (or a role you have no group for) gets picks from every champion.
+        var group = focus is null && SelectedGroup is { GroupId: { } groupId, Role: var groupRole } && groupRole == role ? _groups.FirstOrDefault(g => g.Id == groupId) : null;
+        var everyone = group is null;
+        OptionsHeader = focus is not null ? L.F("BEST PICKS FOR {0}", focus.Label)
+            : everyone ? L.T("YOUR BEST PICKS FROM EVERY CHAMPION")
+            : L.T("YOUR BEST PICKS");
+        NoOptionsText = !everyone ? L.T("No champions to suggest: this group is empty, or all of its champions are banned or picked.")
+            : _meta is null ? L.T("Picks from every champion need OP.GG's numbers, which haven't loaded.")
+            : L.T("No champions to suggest for this role.");
         var pool = group?.Entries.Select(e => new ScopedEntry(e, role)).ToList() ?? [];
         var bans = Slots.Where(s => s.IsBan && s.HasChampion).Select(s => s.Champion!.Id).ToList();
         var state = new DraftState(role, bans, allies.Select(a => a.Id).ToList(),
             enemySlots.Select(s => new DraftEnemy(s.Champion!.Id, s.Role)).ToList());
-        var advice = DraftAdvisor.Advise(state, pool, _matchups, _meta);
+        var advice = DraftAdvisor.Advise(state, pool, _matchups, _meta, everyone ? EveryoneCount : DraftAdvisor.OutsideCount);
 
         var lane = state.LaneOpponent is { } laneId ? game.Champion(laneId) : null;
         var laneSlot = enemySlots.FirstOrDefault(s => s.Role == role);
         LaneText = lane is not null
             ? L.F("Lane opponent: {0}", lane.Name) + (laneSlot?.ManualRole is null ? L.T(" (guessed from the enemy picks; set the roles on the enemy picks if that's wrong)") : "") + "."
+            : focus is not null
+                ? _meta is null
+                    ? L.F("Their {0} opponent isn't picked yet, and without OP.GG's numbers there's nothing to rank champions by.", role.DisplayName())
+                    : L.F("Blind pick: their {0} opponent isn't picked yet, so champions are ranked against the {1} champions who could still play {2}, weighted by how often OP.GG sees them picked.", role.DisplayName(), advice.LikelyOpponents.Count, role.DisplayName())
             : _meta is null
                 ? L.F("Your {0} opponent isn't picked yet. Without OP.GG's numbers, only your matchup notes rank your champions.", role.DisplayName())
                 : L.F("Blind pick: your {0} opponent isn't picked yet, so your champions are ranked against the {1} champions who could still play {2}, weighted by how often OP.GG sees them picked.", role.DisplayName(), advice.LikelyOpponents.Count, role.DisplayName());
+
+        if (everyone)
+        {
+            foreach (var o in advice.Outside)
+                if (game.Champion(o.ChampionId) is { } c)
+                    Options.Add(new DraftOptionViewModel(game, c, o, advice.Blind, lane, wanted, subject.Champion?.Id, null, showPool: false));
+            NotifyResults();
+            return;
+        }
 
         var groupsById = _groups.ToDictionary(g => g.Id);
         var best = advice.Pool.FirstOrDefault();
@@ -401,6 +529,112 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         NotifyResults();
     }
 
+    // ── Following the League client (Windows) ───────────────────────────────────────────────────────
+
+    /// <summary>Starts following a champ select in the League client: the board is replaced by it.</summary>
+    public void TrackClient(ChampSelectState state)
+    {
+        IsTracking = true;
+        FocusedSlot = null;
+        ClientText = L.T("Following the champ select in the League client. Click a teammate to see picks for them.");
+        ApplyClient(state);
+    }
+
+    /// <summary>Shows the client's champ select as it is now.</summary>
+    public void ApplyClient(ChampSelectState state)
+    {
+        var game = _shell.Game;
+        _byKey ??= game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
+        ChampionInfo? Champion(int key) => key != 0 && _byKey.TryGetValue(key, out var c) ? c : null;
+        _applying = true;
+        try
+        {
+            Side = state.Side;
+            if (state.You is { } you) Seat = you.Slot;
+            _clientRole = state.You?.Role;
+            // Your role picks the roster group (without changing the one saved for drafts entered by hand).
+            if (_clientRole is { } role && SelectedGroup?.Role != role && Groups.FirstOrDefault(g => g.Role == role) is { } group)
+            {
+                _loading = true;
+                try
+                {
+                    SelectedGroup = group;
+                }
+                finally
+                {
+                    _loading = false;
+                }
+            }
+            var (allyBans, enemyBans) = Side == DraftSide.Blue ? (BlueBans, RedBans) : (RedBans, BlueBans);
+            for (var i = 0; i < 5; i++)
+            {
+                allyBans[i].Champion = Champion(state.AllyBans.ElementAtOrDefault(i));
+                enemyBans[i].Champion = Champion(state.EnemyBans.ElementAtOrDefault(i));
+            }
+            foreach (var slot in Picks(Side))
+            {
+                var ally = state.Allies.FirstOrDefault(a => a.Slot == slot.Index);
+                slot.Champion = Champion(ally?.ChampionKey ?? 0);
+                slot.Hover = slot.Champion is null ? Champion(ally?.HoverKey ?? 0) : null;
+                slot.ClientRole = ally?.Role;
+            }
+            foreach (var slot in Picks(Side.Other()))
+            {
+                var champion = Champion(state.EnemyPicks.ElementAtOrDefault(slot.Index));
+                if (!string.Equals(champion?.Id, slot.Champion?.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    slot.Champion = champion;
+                    slot.ManualRole = null; // a role you set was for the champion that was there
+                }
+                slot.Hover = null;
+                slot.ClientRole = null;
+            }
+            CurrentSlot = state.Turn switch
+            {
+                { Kind: ChampSelectTurnKind.Ban } t => (t.Side == DraftSide.Blue ? BlueBans : RedBans)[Math.Clamp(t.Index, 0, 4)],
+                { Kind: ChampSelectTurnKind.Pick } t => Picks(t.Side).ElementAt(Math.Clamp(t.Index, 0, 4)),
+                _ => null,
+            };
+            if (FocusedSlot is { } focused && (focused.Side != Side || focused.Index == Seat)) FocusedSlot = null;
+        }
+        finally
+        {
+            _applying = false;
+        }
+        OnPropertyChanged(nameof(Role));
+        OnPropertyChanged(nameof(RoleName));
+        OnPropertyChanged(nameof(RoleIconUrl));
+        UpdateSeats();
+        Recompute();
+    }
+
+    /// <summary>The champ select ended (the draft stays on the board), or following it was stopped.</summary>
+    public void ClientEnded(bool stopped)
+    {
+        if (!IsTracking) return;
+        foreach (var s in Slots) s.Hover = null;
+        _clientRole = null;
+        FocusedSlot = null;
+        IsTracking = false;
+        ClientText = stopped ? "" : L.T("The champ select ended. Its draft stays here until you start a new one.");
+        ClientTrackingStopped?.Invoke(this, EventArgs.Empty);
+        OnPropertyChanged(nameof(Role));
+        OnPropertyChanged(nameof(RoleName));
+        OnPropertyChanged(nameof(RoleIconUrl));
+        UpdateSeats();
+        Recompute();
+    }
+
+    [RelayCommand]
+    private void StopTracking() => ClientEnded(stopped: true);
+
+    [RelayCommand]
+    private void FocusYou()
+    {
+        FocusedSlot = null;
+        Recompute();
+    }
+
     private void NotifyResults()
     {
         OnPropertyChanged(nameof(HasOptions));
@@ -410,6 +644,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         OnPropertyChanged(nameof(HasMixWarning));
         OnPropertyChanged(nameof(HasYourPick));
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(IsFocused));
     }
 
     private static string Mix(DamageMix mix) => L.F("{0} physical · {1} magic", mix.Physical, mix.Magic);
@@ -426,20 +661,40 @@ public sealed partial class DraftSlotViewModel(DraftViewModel owner, DraftSide s
     public string Label => IsBan ? "" : (Side == DraftSide.Blue ? "B" : "R") + (Index + 1);
     public int Number => IsBan ? 0 : DraftOrder.Number(Side, Index);
     public string Tooltip => IsBan
-        ? (IsAlly ? L.F("Your team's ban {0}", Index + 1) : L.F("Enemy ban {0}", Index + 1)) + (Champion is { } b ? $": {b.Name}" : "") + L.T(" · click to select, then click a champion")
+        ? (IsAlly ? L.F("Your team's ban {0}", Index + 1) : L.F("Enemy ban {0}", Index + 1)) + (Champion is { } b ? $": {b.Name}" : "") + (IsSynced ? "" : L.T(" · click to select, then click a champion"))
         : (IsYou ? L.F("Your pick {0}, pick {1} of 10", Label, Number) : IsAlly ? L.F("Your team's pick {0}, pick {1} of 10", Label, Number) : L.F("Enemy pick {0}, pick {1} of 10", Label, Number))
-          + (Champion is { } c ? L.F(": {0}", c.Name) : "");
+          + (Champion is { } c ? L.F(": {0}", c.Name) : Hover is { } h ? L.F(": hovering {0}", h.Name) : "")
+          + (IsSynced && IsAlly && !IsYou ? L.T(" · click to see picks for this player") : "");
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IconUrl), nameof(Name), nameof(HasChampion), nameof(Tooltip), nameof(ShowRole))]
+    [NotifyPropertyChangedFor(nameof(IconUrl), nameof(Name), nameof(HasChampion), nameof(Tooltip), nameof(ShowRole), nameof(HasIcon), nameof(IsHovering), nameof(CanClear))]
     private ChampionInfo? _champion;
 
+    /// <summary>A teammate's champion before they lock in (following the client), shown faded.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Accent), nameof(Tooltip), nameof(ShowRole))]
+    [NotifyPropertyChangedFor(nameof(IconUrl), nameof(Name), nameof(Tooltip), nameof(HasIcon), nameof(IsHovering))]
+    private ChampionInfo? _hover;
+
+    /// <summary>A teammate's role from the League client.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ClientRoleIconUrl), nameof(ClientRoleText), nameof(ShowClientRole))]
+    private Position? _clientRole;
+
+    /// <summary>The board follows the League client: slots can't be cleared, and teammates can be clicked for their picks.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanClear), nameof(Tooltip), nameof(ShowClientRole))]
+    private bool _isSynced;
+
+    /// <summary>The teammate whose picks are shown.</summary>
+    [ObservableProperty]
+    private bool _isFocused;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Accent), nameof(Tooltip), nameof(ShowRole), nameof(ShowClientRole))]
     private bool _isAlly;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Tooltip), nameof(Name))]
+    [NotifyPropertyChangedFor(nameof(Tooltip), nameof(Name), nameof(ShowClientRole))]
     private bool _isYou;
 
     [ObservableProperty]
@@ -459,9 +714,18 @@ public sealed partial class DraftSlotViewModel(DraftViewModel owner, DraftSide s
     [NotifyPropertyChangedFor(nameof(RoleText))]
     private Position? _manualRole;
 
-    public string? IconUrl => Champion is { } c ? AssetUrls.ChampionSquare(version, c.ImageFile) : null;
-    public string Name => Champion?.Name ?? (IsYou ? L.T("You") : "");
+    public string? IconUrl => Shown is { } c ? AssetUrls.ChampionSquare(version, c.ImageFile) : null;
+    public string Name => Champion?.Name ?? Hover?.Name ?? (IsYou ? L.T("You") : "");
     public bool HasChampion => Champion is not null;
+
+    /// <summary>The champion shown: locked in, else hovered.</summary>
+    public ChampionInfo? Shown => Champion ?? Hover;
+    public bool HasIcon => Shown is not null;
+    public bool IsHovering => Champion is null && Hover is not null;
+    public bool CanClear => HasChampion && !IsSynced;
+    public bool ShowClientRole => IsSynced && IsAlly && !IsYou && ClientRole is not null;
+    public string? ClientRoleIconUrl => ClientRole is { } r ? AssetUrls.PositionIcon(r) : null;
+    public string ClientRoleText => ClientRole?.DisplayName() ?? "";
     public IBrush Accent => Palette.Hex(Side == DraftSide.Blue ? DraftViewModel.BlueHex : Palette.Bad);
     public bool ShowRole => !IsBan && !IsAlly && HasChampion;
     public string? RoleIconUrl => Role is { } r ? AssetUrls.PositionIcon(r) : null;
@@ -478,6 +742,7 @@ public sealed partial class DraftSlotViewModel(DraftViewModel owner, DraftSide s
     [RelayCommand]
     private void Clear()
     {
+        if (IsSynced) return;
         Champion = null;
         owner.Cleared(this);
     }
@@ -494,10 +759,12 @@ public sealed partial class DraftSlotViewModel(DraftViewModel owner, DraftSide s
 /// <summary>A suggested pick: your champion (or one outside your pool) with how it fares in this draft.</summary>
 public sealed class DraftOptionViewModel
 {
+    /// <param name="showPool">False for picks from every champion: no "not in your pool" label.</param>
     public DraftOptionViewModel(GameDataSnapshot game, ChampionInfo champion, DraftOption option, bool blind, ChampionInfo? lane, DamageKind? wanted,
-        string? yourPick, (DraftOption Option, string Name)? best)
+        string? yourPick, (DraftOption Option, string Name)? best, bool showPool = true)
     {
         Champion = champion;
+        HasPriority = showPool || option.InPool;
         Option = option;
         IconUrl = AssetUrls.ChampionSquare(game.Version, champion.ImageFile);
         IsLockedIn = string.Equals(yourPick, champion.Id, StringComparison.OrdinalIgnoreCase);
@@ -541,6 +808,7 @@ public sealed class DraftOptionViewModel
     public bool IsLockedIn { get; }
     public bool InPool => Option.InPool;
     public string PriorityLabel => Option.Entry?.Priority.Label().ToUpperInvariant() ?? L.T("NOT IN YOUR POOL");
+    public bool HasPriority { get; }
     public IBrush PriorityBrush => Option.Entry is { } e ? Palette.Hex(Palette.PriorityHex(e.Priority)) : Palette.Hex(Palette.Muted);
     public int Proficiency => Option.Entry?.Proficiency ?? 0;
     public string WinRateText { get; }

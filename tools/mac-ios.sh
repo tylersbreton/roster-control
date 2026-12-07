@@ -10,6 +10,7 @@
 #   tools/mac-ios.sh device [Debug|Release]    build, install and launch on the iPhone or iPad paired with the Mac
 #   tools/mac-ios.sh testflight                build the App Store .ipa and upload it to TestFlight
 #   tools/mac-ios.sh listing [--dry-run]       fill in the App Store listing and screenshots (tools/AppStoreListing.cs)
+#   tools/mac-ios.sh sales [days]              App Store downloads and tips per day, last 7 days (tools/AppStoreSales.cs)
 #
 # Needs an ssh host "mac-studio" (key login) with Xcode and the .NET SDK + ios workload in ~/.dotnet that match
 # (Xcode 27.2 ↔ SDK 10.0.404, ios workload 27.2.10000). MAC_HOST and MAC_DIR override the defaults.
@@ -132,5 +133,6 @@ case "${1:-}" in
     device) device "${2:-Debug}" ;;
     testflight) testflight ;;
     listing) shift; listing "$@" ;;
-    *) sed -n '2,19p' "$0"; exit 1 ;;
+    sales) sync; remote "dotnet run tools/AppStoreSales.cs -- --days ${2:-7} --tips" ;;
+    *) sed -n '2,18p' "$0"; exit 1 ;;
 esac

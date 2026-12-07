@@ -106,6 +106,15 @@ The same nightly run records how often each file of the app's GitHub releases ha
 first night the step ran. `GET /v1/downloads` serves the totals by day and kind (install, update_full, update_delta,
 other) and the newest counts per release. `node tools/downloads.mjs` (from the repository root) charts them.
 
+The iOS app's App Store downloads come from Apple's daily Sales and Trends report, which only App Store Connect has:
+`.github/workflows/app-store-downloads.yml` runs every morning (09:17 New York time in winter, 10:17 in summer, after
+Apple publishes the day before). Its first job runs `tools/AppStoreSales.cs` on the Mac's self-hosted runner, which
+holds the read-only Sales key (no Apple secrets on GitHub); the second writes the days with `collect/app-store.mjs`
+(table `app_store_downloads`: each day's own first downloads, redownloads and updates; a day with no sales is stored as
+zeros). Each run fetches the last 7 days again, so days missed while the Mac was off are filled in. They're served as
+`appStore` in `GET /v1/downloads`. Tips and money are never stored or logged (the workflow log is public);
+`tools/mac-ios.sh sales` prints the tips bought per day.
+
 ## Share codes
 
 The app's *Share with a code* (a roster, or a whole backup for moving to another device) goes through

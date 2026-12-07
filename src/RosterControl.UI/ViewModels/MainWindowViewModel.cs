@@ -56,9 +56,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private Func<TopLevel?>? _topLevel;
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
-        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, ILogger<MainWindowViewModel> logger)
+        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, ILeagueClient leagueClient, ILogger<MainWindowViewModel> logger)
     {
         _gameData = gameData;
+        _client = leagueClient;
         _shares = shares;
         _feedbackService = feedback;
         _tips = tips;
@@ -97,6 +98,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         LoadTheme();
         Palette = new CommandPaletteViewModel(this);
         Review = new PatchReviewState(OpenPatchReview);
+        InitLeagueClient();
     }
 
     /// <summary>Raised when every page is rebuilt (patch update, import) so cached views can be dropped.</summary>
@@ -403,6 +405,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             await OpenPendingFilesAsync();
             await OpenPendingCodeAsync();
             ShowWhatsNewAfterUpdate();
+            AskAboutLeagueClientOnce();
             _ = Task.Run(() => _backups.RunAutomaticBackupAsync(_game.Version));
             _ = Task.Run(CleanExchangeFolder);
             foreach (var warning in _gameData.Status?.Warnings ?? []) ShowToast(warning, ToastKind.Warning);
@@ -454,6 +457,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         _history.Clear();
         CanGoBack = false;
         PagesReset?.Invoke(this, EventArgs.Empty);
+        HookDraftToLeagueClient();
     }
 
     /// <summary>Re-downloads game data (Settings → Refresh, or a new patch) and rebuilds every page.</summary>
@@ -525,6 +529,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         PageTitle = (page as IPage)?.Title ?? "";
         if (!IsTransient(section)) _preferences.Set("ui.section", section);
         if (page is IPage p) await p.OnNavigatedToAsync();
+        if (section == Section.Draft) await OfferLeagueClientDraftAsync();
     }
 
     public void OpenChampion(string championId, ChampionTab? tab = null, ChampionSequence? sequence = null, int? buildId = null) =>

@@ -12,8 +12,10 @@ champion or a whole team from your roster groups, your friends' rosters or every
 **iPhone and iPad:** [Roster Control on the App Store](https://apps.apple.com/app/id6843056327)
 
 **Uses only public data**: Riot's Data Dragon, Community Dragon and Meraki Analytics, plus OP.GG's daily ranked
-stats for the Meta tab, served by the project's own read-only server (see [cloud/](cloud/README.md)). It does **not**
-read or control the League client, so there's nothing to log into and nothing that touches the game.
+stats for the Meta tab, served by the project's own read-only server (see [cloud/](cloud/README.md)). There's nothing
+to log into, and it **never changes or automates** the League client or the game. One optional, off-by-default
+exception on Windows: *League client integration* lets the Draft page **read** your champ select from the client on
+your PC (nothing leaves your PC).
 
 **In your language:** English (US and UK), Español (España and Latinoamérica), Português (Brasil), Français, 한국어,
 简体中文, 繁體中文 and 日本語. Champion, item, rune and ability text comes in the same language from Riot's own
@@ -80,9 +82,9 @@ your iPhone's camera, or send a whole backup the same way. Available everywhere 
 |---|
 | ![](docs/images/51-champion-meta.png) |
 
-| Draft: your best pick at each step of champ select (sample stats) |
-|---|
-| ![](docs/images/54-draft.png) |
+| Draft: your best pick at each step of champ select (sample stats) | Draft following the League client: picks for a teammate (Windows) |
+|---|---|
+| ![](docs/images/54-draft.png) | ![](docs/images/54-draft-league-client.png) |
 
 | Pool check: who your role group has no answer to (sample stats) | Counter picks filled in with OP.GG win rates |
 |---|---|
@@ -253,6 +255,16 @@ rolls a random champion or team in your browser, filtered by role, class and the
   penalty for likely counters; once it's picked, by your note or the head-to-head win rate. Enemy roles are guessed
   (click to set), stars and priority break near ties, up to 3 better picks from outside your pool are shown, bans are
   suggested for your pool, and it warns when your team is all physical or all magic damage.
+- **League client sync (Windows, off by default)** — turn on *Settings → League client integration* (the first launch
+  asks) and the Draft page follows your champ select by itself: picks, bans, your team's roles from the client,
+  teammates' hovered champions (faded), and pick order, role and champion swaps. When a champ select starts, the Draft
+  page asks whether to follow it (other pages show a notice with *Open Draft*). Click a teammate for the best picks for
+  their role from every champion; click yourself to go back to your pool (or every champion, if you have no group for
+  the role the client gave you). Only Summoner's Rift drafts count (ranked, normal draft, Clash, tournament draft);
+  ARAM, arcade modes and Arena are ignored. It only **reads** the client's champ select on 127.0.0.1 (the same local API
+  the client uses), never clicks, hovers or locks in anything, and sends nothing anywhere. Turning the setting off stops
+  it completely: nothing looks for the client or connects to it. The code is in
+  `src/RosterControl.LeagueClient`, which only the Windows app includes.
 - **Champions library** — every champion with roster/build/matchup badges; filter by role, class, your tags; sort A–Z,
   newest, by class, or by OP.GG's win, pick or ban rate (in the role you filter by, else each champion's main role).
 - **Runes** — every rune and stat shard by path and slot, with its description, its formulas from the game files
@@ -400,12 +412,13 @@ src/
   RosterControl.Data/          EF Core + SQLite (migrations), repository, preferences, backups
   RosterControl.UI/            shared Avalonia app: App, MainView, pages, view models, drag & drop, styles; phone and tablet layouts
   RosterControl.Desktop/       Windows app (exe "RosterControl"): main window, quick look, global shortcut, Velopack updates
+  RosterControl.LeagueClient/  Windows only: reads champ select from the running League client for the Draft page (read only)
   RosterControl.iOS/           iPhone and iPad app (App Store; builds on a Mac, not in RosterControl.sln: tools/mac-ios.sh)
 tests/  RosterControl.Tests · RosterControl.UITests (Avalonia headless)
 tools/  publish.ps1 · update-readme-screenshots.ps1 · update-website-roles.ps1 · generate_lucide_icons.py · RosterControl.DevTools (icon)
         mac-ios.sh · ios-testflight.sh · AppleSigning.cs (iOS builds on the Mac) · AppStoreListing.cs (App Store page)
         SiteAppStoreImages.cs (the website's iPhone and iPad screenshots)
-        downloads.mjs (release downloads chart)
+        downloads.mjs (downloads chart: GitHub releases and the App Store) · AppStoreSales.cs (App Store downloads per day)
 store/  ios/<locale>/ the App Store text in every language, and review_notes.txt
 cloud/  nightly OP.GG collector, Cloudflare Worker and D1 schema for the Meta tab (setup: cloud/README.md;
         tests: cd cloud; node --test test/cloud.test.mjs)
@@ -448,7 +461,9 @@ The workflow runs the unit tests, publishes a self-contained win-x64 build, pack
 [Velopack](https://velopack.io) (portable zip + full and delta update packages) and creates the GitHub release with
 generated notes. Running copies pick it up automatically. At the same time it builds the iPhone and iPad app on a
 self-hosted runner on the Mac (label `roster-ios`, which holds the signing keys) and uploads it to TestFlight; the
-Windows release doesn't wait for it. *Run workflow* on the Actions tab makes a TestFlight-only build of any branch. Every push and pull request also builds and runs the unit
+Windows release doesn't wait for it. A release with nothing for iPhone and iPad (1.16, the League client sync) puts
+`[windows only]` in the tagged commit's message, which skips the iOS build; the App Store version then goes straight to the
+next one. *Run workflow* on the Actions tab makes a TestFlight-only build of any branch. Every push and pull request also builds and runs the unit
 tests ([ci.yml](.github/workflows/ci.yml)).
 
 The App Store page (text, screenshots, category, age rating, price, countries and the build to review) comes from

@@ -2,6 +2,10 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
+## 1.16.0
+
+- **O Draft acompanha o cliente do LoL (Windows)** — ative *Configurações → Integração com o cliente do LoL* (fica desativada até você ativar; o app pergunta uma vez) e a página Draft se preenche sozinha com a sua seleção de campeões: escolhas, banimentos, as rotas do seu time, os campeões que seus aliados estão mostrando (esmaecidos) e trocas de ordem, de rota e de campeão. Quando uma seleção de campeões começa, a página Draft pergunta se deve acompanhá-la; nas outras páginas, um aviso oferece abri-la. Clique em um aliado para ver as melhores opções para a rota dele entre todos os campeões, e em você para voltar ao seu pool. Só contam os drafts de Summoner's Rift (ranqueadas, normal com draft, Clash); ARAM e os outros modos são ignorados. Ele só lê: o Roster Control nunca clica nem muda nada no cliente, e nada sai do seu PC.
+
 ## 1.15.1
 
 - **Roster Control no iPhone e no iPad** — o app já está na App Store, grátis (iOS 15 ou posterior). Para levar seu elenco, envie-o com um código de compartilhamento (*Compartilhar…* no menu do elenco) e escaneie o QR code com a câmera do iPhone, ou envie todos os seus dados com *Configurações → Backup e restauração → Enviar com um código…*. No iPhone e no iPad, as gorjetas em *Configurações → Apoiar o desenvolvimento* já estão disponíveis.

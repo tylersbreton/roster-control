@@ -2,6 +2,10 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
+## 1.16.0
+
+- **El Draft sigue al cliente de League (Windows)** — activa *Configuración → Integración con el cliente de League* (está desactivada hasta que lo hagas; la app pregunta una vez) y la página de Draft se llena sola con tu selección de campeones: selecciones, vetos, los roles de tu equipo, los campeones que tus compañeros están mostrando (atenuados) y los cambios de orden, de rol y de campeón. Cuando empieza una selección de campeones, la página de Draft pregunta si seguirla; en otras páginas, un aviso ofrece abrirla. Haz clic en un compañero para ver las mejores opciones para su rol entre todos los campeones, y en ti para volver a tu pool. Solo cuentan los drafts de la Grieta del Invocador (clasificatorias, normal de draft, Clash); ARAM y los demás modos se ignoran. Solo lee: Roster Control nunca hace clic ni cambia nada en el cliente, y nada sale de tu ordenador.
+
 ## 1.15.1
 
 - **Roster Control en iPhone y iPad** — la app ya está en el App Store, gratis (iOS 15 o posterior). Para pasar tu roster, envíalo con un código para compartir (*Compartir…* en el menú del roster) y escanea su código QR con la cámara del iPhone, o envía todos tus datos con *Configuración → Copia de seguridad y restauración → Enviar con un código…*. En iPhone y iPad, las propinas de *Configuración → Apoyar el desarrollo* ya están disponibles.

@@ -245,3 +245,40 @@ public interface IMainViewHost
     /// <summary>F11, or Escape in full screen. True when handled.</summary>
     bool HandleWindowKey(Key key, KeyModifiers modifiers);
 }
+
+/// <summary>
+/// The League client's champ select, for the Draft page's sync. Windows: read from the client running on the PC
+/// (RosterControl.LeagueClient), only while Settings → League client integration is on. Other platforms use
+/// <see cref="NoLeagueClient"/>, and the setting isn't shown.
+/// </summary>
+public interface ILeagueClient
+{
+    /// <summary>False where there's no League client to read (phones and tablets).</summary>
+    bool IsSupported { get; }
+
+    /// <summary>The champ select now; null when there's none, the client isn't running, or watching is off.</summary>
+    Core.Rules.ChampSelectState? Current { get; }
+
+    /// <summary>Raised on the UI thread when <see cref="Current"/> changes.</summary>
+    event EventHandler? Changed;
+
+    /// <summary>Starts or stops watching the client.</summary>
+    void SetEnabled(bool enabled);
+}
+
+/// <summary>Platforms without the League client (iOS, Android).</summary>
+public sealed class NoLeagueClient : ILeagueClient
+{
+    public bool IsSupported => false;
+    public Core.Rules.ChampSelectState? Current => null;
+
+    public event EventHandler? Changed
+    {
+        add { }
+        remove { }
+    }
+
+    public void SetEnabled(bool enabled)
+    {
+    }
+}
