@@ -2,6 +2,10 @@
 
 Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
 
+## 1.15.1
+
+- **Roster Control sur iPhone et iPad** — l'application est maintenant sur l'App Store, gratuite (iOS 15 ou ultérieur). Pour y transférer votre roster, envoyez-le avec un code de partage (*Partager…* dans le menu du roster) et scannez son QR code avec l'appareil photo de l'iPhone, ou envoyez toutes vos données avec *Paramètres → Sauvegarde et restauration → Envoyer avec un code…*. Sur iPhone et iPad, les pourboires de *Paramètres → Soutenir le développement* sont désormais disponibles.
+
 ## 1.15.0
 
 - **Pourboires sur iPhone et iPad** — *Paramètres → Soutenir le développement* propose désormais un petit, moyen ou gros pourboire via l'App Store. Les pourboires ne débloquent rien : tout reste gratuit. Sous Windows, le bouton ouvre toujours GitHub Sponsors.

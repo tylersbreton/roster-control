@@ -2,6 +2,10 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.15.1
+
+- **Roster Control on iPhone and iPad** — the app is now on the App Store, free (iOS 15 or later). To bring your roster over, send it with a share code (*Share…* in the roster menu) and scan its QR code with your iPhone's camera, or send all your data with *Settings → Backup → Send with a code…*. On iPhone and iPad, the tips in *Settings → Support development* are now available.
+
 ## 1.15.0
 
 - **Tips on iPhone and iPad** — *Settings → Support development* now offers a small, medium or large tip through the App Store. Tips unlock nothing: everything stays free. On Windows it still opens GitHub Sponsors.

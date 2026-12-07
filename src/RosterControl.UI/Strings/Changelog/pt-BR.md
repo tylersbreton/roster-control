@@ -2,6 +2,10 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
+## 1.15.1
+
+- **Roster Control no iPhone e no iPad** — o app já está na App Store, grátis (iOS 15 ou posterior). Para levar seu elenco, envie-o com um código de compartilhamento (*Compartilhar…* no menu do elenco) e escaneie o QR code com a câmera do iPhone, ou envie todos os seus dados com *Configurações → Backup e restauração → Enviar com um código…*. No iPhone e no iPad, as gorjetas em *Configurações → Apoiar o desenvolvimento* já estão disponíveis.
+
 ## 1.15.0
 
 - **Gorjetas no iPhone e no iPad** — *Configurações → Apoiar o desenvolvimento* agora oferece uma gorjeta pequena, média ou grande pela App Store. Gorjetas não desbloqueiam nada: tudo continua gratuito. No Windows, continua abrindo o GitHub Sponsors.

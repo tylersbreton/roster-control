@@ -2,6 +2,10 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
+## 1.15.1
+
+- **Roster Control en iPhone y iPad** — la app ya está en el App Store, gratis (iOS 15 o posterior). Para pasar tu roster, envíalo con un código para compartir (*Compartir…* en el menú del roster) y escanea su código QR con la cámara del iPhone, o envía todos tus datos con *Configuración → Copia de seguridad y restauración → Enviar con un código…*. En iPhone y iPad, las propinas de *Configuración → Apoyar el desarrollo* ya están disponibles.
+
 ## 1.15.0
 
 - **Propinas en iPhone y iPad** — *Configuración → Apoyar el desarrollo* ahora ofrece una propina pequeña, mediana o grande a través del App Store. Las propinas no desbloquean nada: todo sigue siendo gratis. En Windows sigue abriendo GitHub Sponsors.
