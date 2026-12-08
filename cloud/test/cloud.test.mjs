@@ -84,7 +84,8 @@ test("New York date rolls over at midnight Eastern, in winter and summer", () =>
 
 function d1(db) {
   const stmt = (q, args = []) => ({
-    bind: (...a) => stmt(q, a),
+    // Like D1: at most 100 bound values per statement.
+    bind: (...a) => { if (a.length > 100) throw new Error(`D1 takes at most 100 bound values, not ${a.length}`); return stmt(q, a); },
     all: async () => ({ results: db.prepare(q).all(...args) }),
     raw: async () => db.prepare(q).all(...args).map(r => Object.values(r)),
     first: async () => db.prepare(q).get(...args) ?? null,
@@ -639,10 +640,18 @@ test("matches are fetched from Riot once, kept in D1, and served from there afte
   assert.deepEqual({ ...row }, { platform: "na1", queue: 420, patch: "16.23", startedAt: 1796700000000 });
   assert.equal(JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_1'").get().data).players[0].name, "Player1", "names are kept");
 
+  // A full request of games nobody fetched yet: stored in several statements (D1's 100-value limit).
+  const twenty = Array.from({ length: 20 }, (_, i) => `NA1_${100 + i}`);
+  const full = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: twenty });
+  assert.equal(full.status, 200);
+  assert.equal(full.body.matches.length, 20);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM riot_matches").get().n, 22);
+  calls.length = 2;
+
   const again = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_2", "NA1_1", "NA1_3"] }, "198.51.100.1");
   assert.deepEqual(again.body.matches.map(m => m.id), ["NA1_2", "NA1_1", "NA1_3"], "in the order asked");
   assert.equal(calls.length, 3, "only the new game reached Riot");
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM riot_matches").get().n, 3);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM riot_matches").get().n, 23);
 });
 
 test("when Riot's rate limit is hit, the rest come back pending with Riot's retry time", async () => {

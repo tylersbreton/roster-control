@@ -32,6 +32,7 @@ export const QUEUES = [420, 440, 400, 450];
 export const MAX_IDS = 20;            // match ids per /v1/riot/matches request
 export const MAX_COUNT = 100;         // match ids per queue per /v1/riot/match-ids request (Riot's own maximum)
 export const RIOT_LIMIT = { windowMs: 10 * 60 * 1000, max: 120 }; // requests per IP per 10 minutes
+const ROWS_PER_INSERT = 5;            // 35 values a statement (7 a game), well under D1's 100 bound values
 
 const PUUID = /^[A-Za-z0-9_-]{60,100}$/;
 const MATCH_ID = /^([A-Z0-9]{2,5})_(\d{1,20})$/;
@@ -180,11 +181,13 @@ async function matches(body, platform, env, now) {
       pending.push(id);
     }
   }
-  if (fresh.length > 0) {
-    // One statement for all of them (a Worker gets few D1 queries per request on the free plan).
-    const values = fresh.map((_, i) => `(?${i * 7 + 1}, ?${i * 7 + 2}, ?${i * 7 + 3}, ?${i * 7 + 4}, ?${i * 7 + 5}, ?${i * 7 + 6}, ?${i * 7 + 7})`).join(", ");
+  // A few statements for all of them: D1 takes at most 100 bound values per statement (7 a game), and a Worker gets
+  // few D1 queries per request on the free plan.
+  for (let i = 0; i < fresh.length; i += ROWS_PER_INSERT) {
+    const rows = fresh.slice(i, i + ROWS_PER_INSERT);
+    const values = rows.map((_, r) => `(${Array.from({ length: 7 }, (_, c) => `?${r * 7 + c + 1}`).join(", ")})`).join(", ");
     await env.DB.prepare(`INSERT INTO riot_matches (id, platform, queue, patch, started_at, data, fetched_at) VALUES ${values} ON CONFLICT (id) DO NOTHING`)
-      .bind(...fresh.flatMap(m => [m.id, m.platform || platform, m.queue, m.patch, m.start ?? 0, JSON.stringify(m), now])).run();
+      .bind(...rows.flatMap(m => [m.id, m.platform || platform, m.queue, m.patch, m.start ?? 0, JSON.stringify(m), now])).run();
   }
   // A game Riot doesn't have (404) is simply left out.
   return reply({ matches: ids.filter(id => found.has(id)).map(id => found.get(id)), pending, ...(retryAfter !== null ? { retryAfter } : {}) });

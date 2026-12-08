@@ -147,7 +147,7 @@ export default {
       response = await handle(request, env);
     } catch (e) {
       console.error(e);
-      return json({ error: "The service isn't available right now." }, 503);
+      return json({ error: "The service isn't available right now.", code: "server_error" }, 503);
     }
     if (cache && response.ok && response.headers.get("Cache-Control")?.startsWith("public")) ctx.waitUntil(cache.put(request, response.clone()));
     return response;
