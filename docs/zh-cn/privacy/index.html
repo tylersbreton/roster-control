@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>隐私政策 | Roster Control</title>
-<meta name="description" content="Roster Control 把你的数据保存在你的设备上：没有账号、没有广告、没有数据分析、没有跟踪。这里说明应用会下载什么，以及“发送反馈”和分享代码会发送什么。">
+<meta name="description" content="Roster Control 把你的数据保存在你的设备上：没有账号、没有广告、没有数据分析、没有跟踪。这里说明应用会下载什么，以及 Riot ID 查询、“发送反馈”和分享代码会发送什么。">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/zh-cn/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -109,13 +109,13 @@
   <div class="wrap">
     <h1>隐私政策</h1>
     <p class="lead">Roster Control 把你的数据保存在你的设备上。没有账号、广告、数据分析或跟踪。</p>
-    <p class="updated">最后更新：2026年12月7日。本政策适用于 Windows 应用、iPhone 和 iPad 应用以及本网站。</p>
+    <p class="updated">最后更新：2026年12月8日。本政策适用于 Windows 应用、iPhone 和 iPad 应用以及本网站。</p>
 
     <h2>保存在你设备上的内容</h2>
     <p>你的阵容、评分、出装、笔记、对位信息和设置只保存在你的设备上，位于应用自己的文件夹中。备份是你自己选择存放位置的文件。开发者从不会收到其中任何内容。</p>
 
     <h2>英雄联盟客户端联动</h2>
-    <p>在 Windows 应用中，你可以打开英雄联盟客户端联动。在你打开之前它一直关闭。打开后，应用会从你电脑上运行的英雄联盟客户端读取你的英雄选择，连接只在这台电脑内部进行。它只读取英雄选择向你显示的内容（英雄、禁用和己方位置），从不更改客户端中的任何内容，也不会把任何内容发送到任何地方。</p>
+    <p>在 Windows 应用中，你可以打开英雄联盟客户端联动。在你打开之前它一直关闭。打开后，应用会从你电脑上运行的英雄联盟客户端读取你的英雄选择，连接只在这台电脑内部进行。它只读取英雄选择向你显示的内容（英雄、禁用和己方位置）以及对局何时结束，从不更改客户端中的任何内容，也不会把任何内容发送到任何地方。</p>
 
     <h2>应用会下载什么</h2>
     <p>为了显示游戏数据，应用会下载公开文件。这些请求不包含任何关于你的信息，但和互联网上的任何请求一样，响应的服务器会看到你的 IP 地址：</p>
@@ -127,8 +127,19 @@
       <li><strong>GitHub：</strong> 检查和下载更新（仅限 Windows 应用）。</li>
     </ul>
 
+    <h2>Riot ID 和比赛记录</h2>
+    <p>你可以在“设置”中添加 Riot ID 和地区，让应用显示你的对局并在其他页面中使用。在你添加之前，应用不会查询任何内容。</p>
+    <ul>
+      <li>你的 Riot ID 和地区保存在你的设备上。为了找到你的对局，应用会把它们以及 Riot 返回的账号编号发送到 Roster Control 的统计服务器，由统计服务器向 Riot Games 的 API 查询。应用从不持有 Riot 的 API 密钥。</li>
+      <li>统计服务器会保存它从 Riot 获取的每一场对局的副本，这样无论一场对局里有多少人使用本应用，它都只会被获取一次，而且这些对局以后可以用来生成整体英雄统计数据。保存的对局包含 Riot 对局数据中关于全部十名玩家的内容：他们的 Riot ID 和 Riot 账号编号、英雄、位置、胜负、击杀、死亡、助攻、装备、符文以及该对局的其他数据，也就是对局记分板上显示的内容。</li>
+      <li>统计服务器不会记录谁查询了什么，也不会记录哪个 Riot ID 请求了哪些对局。Riot ID、账号编号和对局编号放在请求内容中发送，而不是放在网址里，因此不会出现在请求日志中。</li>
+      <li>你的段位和英雄熟练度会在应用刷新时获取，不会保存在统计服务器上。</li>
+      <li>应用会把已下载的对局保存在你的设备上，因此不会重复获取。在“设置”中移除 Riot 账号会从你的设备上删除保存的 Riot ID 和这些对局。</li>
+    </ul>
+    <p>如果你出现在某场已保存的对局中，并希望从统计服务器上删除你的 Riot ID 和账号编号，请通过“发送反馈”提出并留下电子邮件地址。不要在反馈中写你的 Riot ID，因为反馈是公开的：开发者会通过电子邮件向你询问。</p>
+
     <h2>发送反馈</h2>
-    <p>“发送反馈”是唯一会发送与你有关的信息的功能，而且只在你按下“发送”时发送：</p>
+    <p>“发送反馈”只在你按下“发送”时才会发送与你有关的信息：</p>
     <ul>
       <li>你的标题和描述会成为 GitHub 上的公开 issue，任何人都能阅读。</li>
       <li>为了帮助排查问题，会附上应用版本、设备型号、操作系统、语言、游戏数据版本和界面布局。发送前表单会显示这些信息。</li>
@@ -144,10 +155,10 @@
     <p>iPhone 和 iPad 应用中的打赏通过 Apple 支付。付款由 Apple 处理：开发者永远不会收到你的姓名、电子邮件地址或付款信息。</p>
 
     <h2>防滥用限制</h2>
-    <p>为防止滥用，统计服务器会在一小时内统计每个网络发送的分享代码和反馈数量。它保存的是 IP 地址的单向哈希值，而不是地址本身，并会在几小时内删除这些计数。</p>
+    <p>为防止滥用，统计服务器会在最多一小时内统计每个网络发送的分享代码、反馈和 Riot 查询数量。它保存的是 IP 地址的单向哈希值，而不是地址本身，并会在几小时内删除这些计数。</p>
 
     <h2>儿童</h2>
-    <p>Roster Control 不会故意收集儿童的信息。它唯一可能收集的信息，是有人主动通过“发送反馈”发送的内容。</p>
+    <p>Roster Control 不会故意收集儿童的信息。它唯一可能收集的关于某人的信息，是对方主动通过“发送反馈”发送的内容，以及在“设置”中添加的 Riot ID。</p>
 
     <h2>变更</h2>
     <p>如果本政策有变更，新版本会连同新日期发布在本页面上。所有旧版本都保存在 GitHub 上的项目历史中。</p>
@@ -159,7 +170,7 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub 上的源代码</a> · <a href="https://github.com/tylersbreton/roster-control/issues">提交 issue</a></p>
+    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub 上的源代码</a> · <a href="https://github.com/tylersbreton/roster-control/issues">提交 issue</a> · <a href="../terms/">条款</a></p>
     <p>Roster Control 未获得 Riot Games 的认可，不代表 Riot Games 或任何正式参与制作或管理 Riot Games 资产的人员的观点或意见。Riot Games 及所有相关资产均为 Riot Games, Inc. 的商标或注册商标。</p>
   </div>
 </footer>

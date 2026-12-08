@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja-JP">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>利用規約 | Roster Control</title>
+<meta name="description" content="Roster Controlの利用規約。Windows・iPhone・iPadアプリ、統計サーバー、このウェブサイトに適用されます。無料のオープンソースで、Riot Gamesが作ったものではありません。">
+<link rel="canonical" href="https://tylersbreton.github.io/roster-control/ja/terms/">
+<!--hreflang-->
+<link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/terms/">
+<link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/terms/">
+<link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/terms/">
+<link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/terms/">
+<link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/terms/">
+<link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/terms/">
+<link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/terms/">
+<link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/terms/">
+<link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/terms/">
+<link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/terms/">
+<!--/hreflang-->
+<meta name="theme-color" content="#0a1018">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Roster Control">
+<meta property="og:title" content="Roster Control 利用規約">
+<meta property="og:description" content="Roster Control、統計サーバー、このウェブサイトの利用規約です。">
+<meta property="og:url" content="https://tylersbreton.github.io/roster-control/ja/terms/">
+<style>
+  :root {
+    --bg: #0a1018;
+    --bg-2: #0e1622;
+    --surface: #111b28;
+    --border: #22303f;
+    --text: #e8e2d4;
+    --text-2: #a9b1bd;
+    --muted: #7c8794;
+    --gold: #c8aa6e;
+    --gold-light: #f0e6d2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--gold); }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10, 16, 24, 0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 20px; height: 58px; max-width: 1120px; }
+  .brand { font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); text-decoration: none; font-size: 14px; }
+  nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
+  nav a { color: var(--text-2); text-decoration: none; font-size: 14px; }
+  nav a:hover { color: var(--gold-light); }
+
+  .langs { position: relative; }
+  :lang(ja) .brand, :lang(ko) .brand, :lang(zh) .brand { letter-spacing: 0.04em; }
+  h1, h2 { word-break: auto-phrase; }
+  :lang(ko) h1, :lang(ko) h2, :lang(ko) .lead { word-break: keep-all; }
+  .langs summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-2); font-size: 14px; padding: 6px 4px; }
+  .langs summary::-webkit-details-marker { display: none; }
+  .langs summary:hover, .langs[open] summary { color: var(--gold-light); }
+  .langs summary svg { width: 16px; height: 16px; flex: none; }
+  .langs ul { position: absolute; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; min-width: 210px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+  .langs a { display: block; padding: 7px 12px; border-radius: 7px; color: var(--text-2); text-decoration: none; font-size: 14px; }
+  .langs a:hover { background: var(--bg-2); color: var(--gold-light); }
+  .langs a[aria-current] { color: var(--gold-light); font-weight: 600; }
+
+  main { padding: 56px 0 40px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 0 0 16px; color: var(--gold-light); }
+  .lead { font-size: 18px; color: var(--text-2); margin: 0 0 8px; }
+  .updated { color: var(--muted); font-size: 14px; margin: 0 0 40px; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 40px 0 10px; color: var(--gold-light); }
+  p, li { color: var(--text-2); }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin: 0 0 8px; }
+  strong { color: var(--text); }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+  footer p { margin: 0 0 10px; color: var(--muted); }
+
+  @media (max-width: 820px) {
+    nav { display: none; }
+    header.top .langs { margin-left: auto; }
+    main { padding-top: 36px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">Roster Control</a>
+    <nav aria-label="サイト">
+      <a href="../">ロスター管理</a>
+      <a href="../randomizer/">ランダマイザー</a>
+      <a href="https://github.com/tylersbreton/roster-control">GitHub</a>
+    </nav>
+    <!--langs--><details class="langs"><summary aria-label="言語"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>日本語</span></summary><ul><li><a href="../../terms/" hreflang="en" lang="en">English</a></li><li><a href="../../es-es/terms/" hreflang="es-ES" lang="es-ES">Español (España)</a></li><li><a href="../../es/terms/" hreflang="es" lang="es-MX">Español (Latinoamérica)</a></li><li><a href="../../pt-br/terms/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../../fr/terms/" hreflang="fr" lang="fr-FR">Français</a></li><li><a href="../../ko/terms/" hreflang="ko" lang="ko-KR">한국어</a></li><li><a href="../../zh-cn/terms/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="../../zh-tw/terms/" hreflang="zh-TW" lang="zh-TW">繁體中文</a></li><li><a href="../../ja/terms/" hreflang="ja" lang="ja-JP" aria-current="true">日本語</a></li></ul></details><!--/langs-->
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>利用規約</h1>
+    <p class="lead">Roster Controlは、リーグ・オブ・レジェンドのチャンピオンを整理するための無料アプリです。ご利用いただくことで、この規約に同意したものとみなされます。</p>
+    <p class="updated">最終更新日：2026年12月8日。この規約は、Windowsアプリ、iPhone・iPadアプリ、Roster Controlの統計サーバー、およびこのウェブサイトに適用されます。</p>
+
+    <h2>アプリについて</h2>
+    <p>Roster Controlは無料のオープンソースです。ソースコードはMITライセンスで公開されており、コードのコピー、変更、共有の方法はこのライセンスに従います。この規約は、アプリと、アプリが接続するオンラインサービスの利用に適用されます。</p>
+
+    <h2>Riot Gamesによるものではありません</h2>
+    <p>Roster ControlはRiot Gamesの承認を受けておらず、Riot GamesおよびRiot Gamesの資産の制作や管理に公式に関わる人の見解や意見を反映するものではありません。Riot Gamesおよび関連するすべての資産は、Riot Games, Inc.の商標または登録商標です。</p>
+    <p>ゲームデータと試合履歴はRiot Gamesから、勝率と対面データはOP.GGから取得しています。アプリを使っても、リーグ・オブ・レジェンドについてRiot Gamesと同意した規約は変わりません。</p>
+
+    <h2>Riot IDと試合</h2>
+    <p>「設定」でRiot IDを追加すると、アプリはそのアカウントのランク戦、ノーマル（ドラフトピック）、ARAMの試合を表示し、ほかのページでも活用します。ご自身のRiot IDを追加してください。試合はRiot GamesのAPIから取得し、通常は試合終了の数分後に表示されます。Riotのサービスに問題がある場合、遅れたり、欠けたり、不完全だったりすることがあります。</p>
+
+    <h2>統計サーバーの適切な利用</h2>
+    <p>勝率、共有コード、「フィードバックを送る」、Riotの検索は、アプリの利用者全員で共有するRoster Controlの統計サーバーを経由します。アプリからのみ利用してください。次のことは禁止です：</p>
+    <ul>
+      <li>自動化されたリクエストを送ること、またはデータを大量にコピーすること</li>
+      <li>制限を回避しようとすること、または過負荷をかけること</li>
+      <li>ほかのプレイヤーの情報を集めるために使うこと</li>
+      <li>法律やRiot Gamesの規約に反する目的で使うこと</li>
+    </ul>
+    <p>リクエストはネットワークごとに制限されており、不正利用を防ぐためにアクセスを制限またはブロックすることがあります。</p>
+
+    <h2>送信する内容</h2>
+    <p>送信したフィードバックはGitHubの公開issueになるため、個人的な内容は書かないでください。送信することで、Roster Controlの改善に使われることに同意したものとみなされます。共有コードで共有する内容については、ご自身が責任を負います。</p>
+
+    <h2>チップ</h2>
+    <p>iPhone・iPadアプリのチップは任意で、何もアンロックされません。支払いは返金も含め、Appleが自社の規約に従って処理します。iPhone・iPadアプリには、Appleの標準エンドユーザー使用許諾契約も適用されます。</p>
+
+    <h2>変更と提供状況</h2>
+    <p>機能は変更または終了することがあります。たとえば、Riot GamesやOP.GGが許可する内容を変えた場合です。統計サーバーとウェブサイトは、一時的に利用できないことがあります。</p>
+
+    <h2>無保証</h2>
+    <p>Roster Controlは、MITライセンスに記載のとおり、いかなる保証もなく「現状のまま」提供されます。勝率、カウンターピック、提案は参考情報であり、結果を約束するものではありません。法律で認められる範囲で、開発者は、アプリ、統計サーバー、このウェブサイトの利用によって生じたいかなる損失や損害についても責任を負いません。</p>
+
+    <h2>プライバシー</h2>
+    <p>アプリが保存・送信するもの、統計サーバーが保管するもの： <a href="../privacy/">プライバシーポリシー</a></p>
+
+    <h2>規約の変更</h2>
+    <p>この規約を変更した場合は、新しい日付とともにこのページに掲載します。過去のすべての版は、GitHubのプロジェクト履歴で確認できます。</p>
+
+    <h2>お問い合わせ</h2>
+    <p>この規約に関するご質問は、アプリの「設定」の一番下にある「フィードバックを送る」から、またはGitHubでissueを作成してお寄せください。</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">GitHubのソースコード</a> · <a href="https://github.com/tylersbreton/roster-control/issues">issueを作成</a> · <a href="../privacy/">プライバシー</a></p>
+    <p>Roster ControlはRiot Gamesの承認を受けておらず、Riot GamesおよびRiot Gamesの資産の制作や管理に公式に関わる人の見解や意見を反映するものではありません。Riot Gamesおよび関連するすべての資産は、Riot Games, Inc.の商標または登録商標です。</p>
+  </div>
+</footer>
+</body>
+</html>

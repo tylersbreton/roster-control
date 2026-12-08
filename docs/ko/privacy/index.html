@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>개인정보 처리방침 | Roster Control</title>
-<meta name="description" content="Roster Control은 데이터를 기기에 보관합니다. 계정, 광고, 분석, 추적이 없습니다. 앱이 다운로드하는 것과 피드백 보내기 및 공유 코드가 보내는 것을 설명합니다.">
+<meta name="description" content="Roster Control은 데이터를 기기에 보관합니다. 계정, 광고, 분석, 추적이 없습니다. 앱이 다운로드하는 것과 Riot ID 조회, 피드백 보내기 및 공유 코드가 보내는 것을 설명합니다.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/ko/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -109,13 +109,13 @@
   <div class="wrap">
     <h1>개인정보 처리방침</h1>
     <p class="lead">Roster Control은 데이터를 기기에 보관합니다. 계정, 광고, 분석, 추적이 없습니다.</p>
-    <p class="updated">최종 업데이트: 2026년 12월 7일. 이 방침은 Windows 앱, iPhone 및 iPad 앱, 그리고 이 웹사이트에 적용됩니다.</p>
+    <p class="updated">최종 업데이트: 2026년 12월 8일. 이 방침은 Windows 앱, iPhone 및 iPad 앱, 그리고 이 웹사이트에 적용됩니다.</p>
 
     <h2>기기에 남는 것</h2>
     <p>로스터, 숙련도 평가, 빌드, 메모, 상대 정보, 설정은 기기의 앱 폴더에만 저장됩니다. 백업은 원하는 곳에 보관하는 파일입니다. 개발자는 이 중 어느 것도 받지 않습니다.</p>
 
     <h2>롤 클라이언트 연동</h2>
-    <p>Windows 앱에서는 롤 클라이언트 연동을 켤 수 있습니다. 켜기 전까지는 꺼져 있습니다. 켜면 앱이 PC에서 실행 중인 롤 클라이언트에서 챔피언 선택을 읽으며, 이 연결은 그 PC 안에서만 이루어집니다. 챔피언 선택에서 보이는 것(챔피언, 금지, 우리 팀 포지션)만 읽고, 클라이언트에서 아무것도 바꾸지 않으며, 어디에도 보내지 않습니다.</p>
+    <p>Windows 앱에서는 롤 클라이언트 연동을 켤 수 있습니다. 켜기 전까지는 꺼져 있습니다. 켜면 앱이 PC에서 실행 중인 롤 클라이언트에서 챔피언 선택을 읽으며, 이 연결은 그 PC 안에서만 이루어집니다. 챔피언 선택에서 보이는 것(챔피언, 금지, 우리 팀 포지션)과 게임이 끝나는 시점만 읽고, 클라이언트에서 아무것도 바꾸지 않으며, 어디에도 보내지 않습니다.</p>
 
     <h2>앱이 다운로드하는 것</h2>
     <p>게임 데이터를 보여 주기 위해 앱은 공개 파일을 다운로드합니다. 이 요청에는 사용자에 관한 정보가 담기지 않지만, 인터넷의 모든 요청처럼 응답하는 서버에는 IP 주소가 보입니다. 다운로드하는 곳은 다음과 같습니다.</p>
@@ -127,8 +127,19 @@
       <li><strong>GitHub:</strong> 업데이트 확인과 다운로드(Windows 앱만 해당).</li>
     </ul>
 
+    <h2>Riot ID와 전적</h2>
+    <p>설정에서 Riot ID와 지역을 추가하면 앱이 내 게임을 보여 주고 다른 페이지에서도 활용합니다. 추가하기 전까지는 아무것도 조회하지 않습니다.</p>
+    <ul>
+      <li>Riot ID와 지역은 기기에 저장됩니다. 게임을 찾기 위해 앱은 이 정보와, Riot이 돌려주는 계정 번호를 Roster Control 통계 서버로 보내고, 통계 서버가 Riot Games API에 요청합니다. 앱은 Riot API 키를 갖고 있지 않습니다.</li>
+      <li>통계 서버는 Riot에서 가져온 모든 게임의 사본을 보관합니다. 그래서 한 게임에 앱 사용자가 몇 명 있었든 각 게임은 한 번만 가져오며, 나중에 이 게임들로 전체 챔피언 통계를 낼 수 있습니다. 저장된 게임에는 Riot 매치 데이터가 열 명의 플레이어에 대해 보여 주는 정보가 담깁니다. 각 플레이어의 Riot ID와 Riot 계정 번호, 챔피언, 포지션, 결과, 킬, 데스, 어시스트, 아이템, 룬 등 그 게임의 수치로, 게임 점수판에 나오는 것과 같습니다.</li>
+      <li>통계 서버는 누가 무엇을 조회했는지, 어떤 Riot ID가 어떤 게임을 요청했는지 기록하지 않습니다. Riot ID, 계정 번호, 게임 번호는 웹 주소가 아니라 요청 안에 담겨 전송되므로 요청 로그에 나타나지 않습니다.</li>
+      <li>랭크와 챔피언 숙련도는 앱이 새로 고칠 때 가져오며 통계 서버에 저장되지 않습니다.</li>
+      <li>앱은 다운로드한 게임을 기기에 보관하여 다시 가져오지 않습니다. 설정에서 Riot 계정을 제거하면 저장된 Riot ID와 그 게임들이 기기에서 삭제됩니다.</li>
+    </ul>
+    <p>저장된 게임에 참여했고 통계 서버에서 내 Riot ID와 계정 번호를 지우고 싶다면, 피드백 보내기로 요청하고 이메일 주소를 남겨 주세요. 피드백은 공개되므로 Riot ID는 피드백에 적지 마세요. 개발자가 이메일로 물어봅니다.</p>
+
     <h2>피드백 보내기</h2>
-    <p>피드백 보내기는 사용자에 관한 정보를 보내는 유일한 기능이며, 보내기를 누를 때만 보냅니다.</p>
+    <p>피드백 보내기는 보내기를 누를 때만 사용자에 관한 정보를 보냅니다.</p>
     <ul>
       <li>제목과 설명은 누구나 읽을 수 있는 GitHub의 공개 이슈가 됩니다.</li>
       <li>버그 해결을 돕기 위해 앱 버전, 기기 모델, 운영 체제, 언어, 게임 데이터 버전, 화면 레이아웃이 추가됩니다. 보내기 전에 양식에서 확인할 수 있습니다.</li>
@@ -144,10 +155,10 @@
     <p>iPhone 및 iPad 앱의 팁은 Apple을 통해 결제됩니다. 결제는 Apple이 처리하며, 개발자는 이름, 이메일 주소, 결제 정보를 절대 받지 않습니다.</p>
 
     <h2>악용 방지 제한</h2>
-    <p>악용을 막기 위해 통계 서버는 네트워크별로 한 시간 동안 공유 코드와 피드백 횟수를 셉니다. IP 주소 자체가 아니라 IP 주소의 단방향 해시를 저장하며, 이 횟수는 몇 시간 안에 삭제됩니다.</p>
+    <p>악용을 막기 위해 통계 서버는 네트워크별로 최대 한 시간 동안 공유 코드, 피드백, Riot 조회 횟수를 셉니다. IP 주소 자체가 아니라 IP 주소의 단방향 해시를 저장하며, 이 횟수는 몇 시간 안에 삭제됩니다.</p>
 
     <h2>아동</h2>
-    <p>Roster Control은 아동의 정보를 고의로 수집하지 않습니다. 수집될 수 있는 정보는 누군가 피드백 보내기로 직접 보내기로 한 정보뿐입니다.</p>
+    <p>Roster Control은 아동의 정보를 고의로 수집하지 않습니다. 수집될 수 있는 정보는 누군가 피드백 보내기로 직접 보내기로 한 정보와 설정에서 추가한 Riot ID뿐입니다.</p>
 
     <h2>변경 사항</h2>
     <p>이 방침이 바뀌면 새 날짜와 함께 이 페이지에 게시됩니다. 이전 버전은 모두 GitHub의 프로젝트 기록에 있습니다.</p>
@@ -159,7 +170,7 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub의 소스 코드</a> · <a href="https://github.com/tylersbreton/roster-control/issues">이슈 열기</a></p>
+    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">GitHub의 소스 코드</a> · <a href="https://github.com/tylersbreton/roster-control/issues">이슈 열기</a> · <a href="../terms/">이용약관</a></p>
     <p>Roster Control은 Riot Games의 보증을 받지 않았으며 Riot Games 또는 Riot Games 자산의 제작이나 관리에 공식적으로 관여하는 누구의 견해나 의견도 반영하지 않습니다. Riot Games 및 모든 관련 자산은 Riot Games, Inc.의 상표 또는 등록 상표입니다.</p>
   </div>
 </footer>

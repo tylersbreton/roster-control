@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy | Roster Control</title>
-<meta name="description" content="Roster Control keeps your data on your device: no accounts, no ads, no analytics and no tracking. What the app downloads, and what Send feedback and share codes send.">
+<meta name="description" content="Roster Control keeps your data on your device: no accounts, no ads, no analytics and no tracking. What the app downloads, and what Riot ID lookups, Send feedback and share codes send.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -109,13 +109,13 @@
   <div class="wrap">
     <h1>Privacy policy</h1>
     <p class="lead">Roster Control keeps your data on your device. It has no accounts, no ads, no analytics and no tracking.</p>
-    <p class="updated">Last updated December 7, 2026. This policy covers the Windows app, the iPhone and iPad app, and this website.</p>
+    <p class="updated">Last updated December 8, 2026. This policy covers the Windows app, the iPhone and iPad app, and this website.</p>
 
     <h2>What stays on your device</h2>
     <p>Your rosters, ratings, builds, notes, matchups and settings are stored only on your device, in the app's own folder. Backups are files you keep wherever you choose. The developer never receives any of it.</p>
 
     <h2>League client integration</h2>
-    <p>In the Windows app you can turn on League client integration. It's off until you do. The app then reads your champ select from the League client running on your PC, over a connection that stays on that PC. It reads only what champ select shows you (champions, bans and your team's roles), never changes anything in the client, and sends none of it anywhere.</p>
+    <p>In the Windows app you can turn on League client integration. It's off until you do. The app then reads your champ select from the League client running on your PC, over a connection that stays on that PC. It reads only what champ select shows you (champions, bans and your team's roles) and when a game ends, never changes anything in the client, and sends none of it anywhere.</p>
 
     <h2>What the app downloads</h2>
     <p>To show game data, the app downloads public files. These requests carry nothing about you, but like any request on the internet they show your IP address to the server that answers:</p>
@@ -127,8 +127,19 @@
       <li><strong>GitHub:</strong> update checks and downloads, in the Windows app only.</li>
     </ul>
 
+    <h2>Riot ID and match history</h2>
+    <p>In Settings you can add a Riot ID and region, so the app can show your games and use them on other pages. Nothing is looked up until you add one.</p>
+    <ul>
+      <li>Your Riot ID and region are saved on your device. To find your games, the app sends them, and then the account number Riot gives back for them, to Roster Control's stats server, which asks Riot Games' API. The app never holds Riot's API key.</li>
+      <li>The stats server keeps a copy of every game it gets from Riot, so each game is fetched only once however many people were in it, and so the games can later give overall champion statistics. A stored game holds what Riot's match data shows about all ten players: their Riot IDs and Riot account numbers, champions, roles, results, kills, deaths, assists, items, runes and other numbers from that game, the same things its scoreboard shows.</li>
+      <li>The stats server doesn't record who looked anything up, or which Riot ID asked for which games. Riot IDs, account numbers and game numbers are sent inside requests, not in web addresses, so they don't appear in request logs.</li>
+      <li>Your rank and champion mastery are fetched when the app refreshes and aren't stored on the stats server.</li>
+      <li>The app keeps the games it has downloaded on your device, so they aren't fetched again. Removing the Riot account in Settings deletes the saved Riot ID and those games from your device.</li>
+    </ul>
+    <p>If you were in a stored game and want your Riot ID and account number removed from the stats server, send feedback asking for it and leave an email address. Don't put your Riot ID in the feedback, because feedback is public: the developer will ask for it by email.</p>
+
     <h2>Send feedback</h2>
-    <p>Send feedback is the only feature that sends information about you, and only when you press Send:</p>
+    <p>Send feedback sends information about you only when you press Send:</p>
     <ul>
       <li>Your title and description become a public issue on GitHub, where anyone can read them.</li>
       <li>The app version, device model, operating system, language, game data version and screen layout are added to help with bugs. The form shows them before you send.</li>
@@ -144,10 +155,10 @@
     <p>Tips in the iPhone and iPad app are paid through Apple. Apple handles the payment: the developer never receives your name, email address or payment details.</p>
 
     <h2>Limits against abuse</h2>
-    <p>To stop abuse, the stats server counts share codes and feedback reports from each network for an hour. It stores a one-way hash of the IP address, not the address itself, and deletes the counts within a few hours.</p>
+    <p>To stop abuse, the stats server counts share codes, feedback reports and Riot lookups from each network for up to an hour. It stores a one-way hash of the IP address, not the address itself, and deletes the counts within a few hours.</p>
 
     <h2>Children</h2>
-    <p>Roster Control doesn't knowingly collect information from children. The only information it can collect is what someone chooses to send with Send feedback.</p>
+    <p>Roster Control doesn't knowingly collect information from children. The only information it can collect about someone is what they choose to send with Send feedback, and a Riot ID they add in Settings.</p>
 
     <h2>Changes</h2>
     <p>If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.</p>
@@ -159,7 +170,7 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">Source code on GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/issues">Open an issue</a></p>
+    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">Source code on GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/issues">Open an issue</a> · <a href="../terms/">Terms</a></p>
     <p>Roster Control isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
   </div>
 </footer>

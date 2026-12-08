@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidade | Roster Control</title>
-<meta name="description" content="O Roster Control mantém seus dados no seu dispositivo: sem contas, sem anúncios, sem análises e sem rastreamento. O que o app baixa e o que Enviar feedback e os códigos de compartilhamento enviam.">
+<meta name="description" content="O Roster Control mantém seus dados no seu dispositivo: sem contas, sem anúncios, sem análises e sem rastreamento. O que o app baixa e o que as buscas de Riot ID, Enviar feedback e os códigos de compartilhamento enviam.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/pt-br/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -109,13 +109,13 @@
   <div class="wrap">
     <h1>Política de privacidade</h1>
     <p class="lead">O Roster Control mantém seus dados no seu dispositivo. Não tem contas, anúncios, análises nem rastreamento.</p>
-    <p class="updated">Última atualização: 7 de dezembro de 2026. Esta política vale para o app para Windows, o app para iPhone e iPad e este site.</p>
+    <p class="updated">Última atualização: 8 de dezembro de 2026. Esta política vale para o app para Windows, o app para iPhone e iPad e este site.</p>
 
     <h2>O que fica no seu dispositivo</h2>
     <p>Seus elencos, avaliações, builds, anotações, confrontos e configurações ficam guardados apenas no seu dispositivo, na pasta do próprio app. Os backups são arquivos que você guarda onde quiser. O desenvolvedor nunca recebe nada disso.</p>
 
     <h2>Integração com o cliente do LoL</h2>
-    <p>No app para Windows você pode ativar a integração com o cliente do LoL. Ela fica desativada até você ativar. O app então lê sua seleção de campeões no cliente do LoL em execução no seu PC, por uma conexão que não sai desse PC. Ele só lê o que a seleção de campeões mostra a você (campeões, banimentos e as rotas do seu time), nunca muda nada no cliente e não envia nada a lugar nenhum.</p>
+    <p>No app para Windows você pode ativar a integração com o cliente do LoL. Ela fica desativada até você ativar. O app então lê sua seleção de campeões no cliente do LoL em execução no seu PC, por uma conexão que não sai desse PC. Ele só lê o que a seleção de campeões mostra a você (campeões, banimentos e as rotas do seu time) e quando uma partida termina, nunca muda nada no cliente e não envia nada a lugar nenhum.</p>
 
     <h2>O que o app baixa</h2>
     <p>Para mostrar os dados do jogo, o app baixa arquivos públicos. Essas solicitações não levam nada sobre você, mas, como qualquer solicitação na internet, mostram seu endereço IP ao servidor que responde:</p>
@@ -127,8 +127,19 @@
       <li><strong>GitHub:</strong> verificação e download de atualizações, só no app para Windows.</li>
     </ul>
 
+    <h2>Riot ID e histórico de partidas</h2>
+    <p>Nas Configurações você pode adicionar um Riot ID e uma região, para que o app mostre suas partidas e as use em outras páginas. Nada é buscado até você adicionar um.</p>
+    <ul>
+      <li>Seu Riot ID e sua região ficam salvos no seu dispositivo. Para encontrar suas partidas, o app os envia, e depois o número de conta que a Riot devolve para eles, ao servidor de estatísticas do Roster Control, que consulta a API da Riot Games. O app nunca tem a chave da API da Riot.</li>
+      <li>O servidor de estatísticas guarda uma cópia de cada partida que recebe da Riot, para que cada partida seja buscada uma só vez, não importa quantas pessoas estavam nela, e para que as partidas possam depois gerar estatísticas gerais de campeões. Uma partida guardada contém o que os dados de partida da Riot mostram sobre os dez jogadores: seus Riot IDs e números de conta da Riot, campeões, rotas, resultados, abates, mortes, assistências, itens, runas e outros números daquela partida, as mesmas coisas que o placar dela mostra.</li>
+      <li>O servidor de estatísticas não registra quem buscou algo, nem qual Riot ID pediu quais partidas. Riot IDs, números de conta e números de partida são enviados dentro das solicitações, não em endereços da web, então não aparecem nos logs de solicitações.</li>
+      <li>Seu elo e sua maestria de campeões são buscados quando o app atualiza e não ficam guardados no servidor de estatísticas.</li>
+      <li>O app guarda no seu dispositivo as partidas que já baixou, para não buscá-las de novo. Remover a conta da Riot nas Configurações apaga do seu dispositivo o Riot ID salvo e essas partidas.</li>
+    </ul>
+    <p>Se você esteve em uma partida guardada e quer que seu Riot ID e seu número de conta sejam removidos do servidor de estatísticas, envie um feedback pedindo isso e deixe um endereço de e-mail. Não coloque seu Riot ID no feedback, porque o feedback é público: o desenvolvedor vai pedi-lo por e-mail.</p>
+
     <h2>Enviar feedback</h2>
-    <p>Enviar feedback é o único recurso que envia informações sobre você, e só quando você toca em Enviar:</p>
+    <p>Enviar feedback envia informações sobre você só quando você toca em Enviar:</p>
     <ul>
       <li>Seu título e sua descrição viram uma issue pública no GitHub, que qualquer pessoa pode ler.</li>
       <li>A versão do app, o modelo do dispositivo, o sistema operacional, o idioma, a versão dos dados do jogo e o layout da tela são adicionados para ajudar com bugs. O formulário mostra tudo isso antes do envio.</li>
@@ -144,10 +155,10 @@
     <p>As gorjetas no app para iPhone e iPad são pagas pela Apple. A Apple cuida do pagamento: o desenvolvedor nunca recebe seu nome, seu e-mail nem seus dados de pagamento.</p>
 
     <h2>Limites contra abuso</h2>
-    <p>Para evitar abusos, o servidor de estatísticas conta durante uma hora os códigos de compartilhamento e os feedbacks enviados de cada rede. Ele guarda um hash unidirecional do endereço IP, não o endereço em si, e apaga as contagens em poucas horas.</p>
+    <p>Para evitar abusos, o servidor de estatísticas conta por até uma hora os códigos de compartilhamento, os feedbacks e as buscas na Riot enviados de cada rede. Ele guarda um hash unidirecional do endereço IP, não o endereço em si, e apaga as contagens em poucas horas.</p>
 
     <h2>Crianças</h2>
-    <p>O Roster Control não coleta intencionalmente informações de crianças. A única informação que ele pode coletar é a que alguém decide enviar com Enviar feedback.</p>
+    <p>O Roster Control não coleta intencionalmente informações de crianças. A única informação que ele pode coletar sobre alguém é a que essa pessoa decide enviar com Enviar feedback e um Riot ID que ela adicione nas Configurações.</p>
 
     <h2>Alterações</h2>
     <p>Se esta política mudar, a nova versão será publicada nesta página com uma nova data. Todas as versões anteriores estão no histórico do projeto no GitHub.</p>
@@ -159,7 +170,7 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">Código-fonte no GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/issues">Abrir uma issue</a></p>
+    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">Código-fonte no GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/issues">Abrir uma issue</a> · <a href="../terms/">Termos</a></p>
     <p>O Roster Control não é endossado pela Riot Games e não reflete as opiniões da Riot Games nem de ninguém envolvido oficialmente na produção ou gestão das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou marcas registradas da Riot Games, Inc.</p>
   </div>
 </footer>

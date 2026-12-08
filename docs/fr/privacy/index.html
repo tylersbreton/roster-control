@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Politique de confidentialité | Roster Control</title>
-<meta name="description" content="Roster Control garde vos données sur votre appareil : pas de compte, pas de publicité, pas de statistiques d'usage, pas de pistage. Ce que l'application télécharge, et ce qu'envoient Envoyer un retour et les codes de partage.">
+<meta name="description" content="Roster Control garde vos données sur votre appareil : pas de compte, pas de publicité, pas de statistiques d'usage, pas de pistage. Ce que l'application télécharge, et ce qu'envoient les recherches de Riot ID, Envoyer un retour et les codes de partage.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/fr/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -109,13 +109,13 @@
   <div class="wrap">
     <h1>Politique de confidentialité</h1>
     <p class="lead">Roster Control garde vos données sur votre appareil. Pas de compte, pas de publicité, pas de statistiques d'usage, pas de pistage.</p>
-    <p class="updated">Dernière mise à jour : 7 décembre 2026. Cette politique couvre l'application Windows, l'application iPhone et iPad, et ce site.</p>
+    <p class="updated">Dernière mise à jour : 8 décembre 2026. Cette politique couvre l'application Windows, l'application iPhone et iPad, et ce site.</p>
 
     <h2>Ce qui reste sur votre appareil</h2>
     <p>Vos rosters, évaluations, builds, notes, affrontements et paramètres sont enregistrés uniquement sur votre appareil, dans le dossier de l'application. Les sauvegardes sont des fichiers que vous rangez où vous voulez. Le développeur n'en reçoit jamais rien.</p>
 
     <h2>Intégration au client League</h2>
-    <p>Dans l'application Windows, vous pouvez activer l'intégration au client League. Elle est désactivée tant que vous ne l'activez pas. L'application lit alors votre sélection des champions dans le client League ouvert sur votre PC, par une connexion qui reste sur ce PC. Elle ne lit que ce que la sélection des champions vous montre (champions, bannissements et rôles de votre équipe), ne modifie jamais rien dans le client et n'envoie rien nulle part.</p>
+    <p>Dans l'application Windows, vous pouvez activer l'intégration au client League. Elle est désactivée tant que vous ne l'activez pas. L'application lit alors votre sélection des champions dans le client League ouvert sur votre PC, par une connexion qui reste sur ce PC. Elle ne lit que ce que la sélection des champions vous montre (champions, bannissements et rôles de votre équipe) et la fin des parties, ne modifie jamais rien dans le client et n'envoie rien nulle part.</p>
 
     <h2>Ce que l'application télécharge</h2>
     <p>Pour afficher les données du jeu, l'application télécharge des fichiers publics. Ces requêtes ne transmettent rien sur vous, mais comme toute requête sur Internet, elles révèlent votre adresse IP au serveur qui répond :</p>
@@ -127,8 +127,19 @@
       <li><strong>GitHub :</strong> vérification et téléchargement des mises à jour, dans l'application Windows uniquement.</li>
     </ul>
 
+    <h2>Riot ID et historique des parties</h2>
+    <p>Dans les Paramètres, vous pouvez ajouter un Riot ID et une région, pour que l'application affiche vos parties et s'en serve sur d'autres pages. Rien n'est recherché tant que vous n'en avez pas ajouté.</p>
+    <ul>
+      <li>Votre Riot ID et votre région sont enregistrés sur votre appareil. Pour trouver vos parties, l'application les envoie, puis le numéro de compte que Riot renvoie pour eux, au serveur de statistiques de Roster Control, qui interroge l'API de Riot Games. L'application ne détient jamais la clé d'API de Riot.</li>
+      <li>Le serveur de statistiques conserve une copie de chaque partie qu'il obtient de Riot, pour que chaque partie ne soit récupérée qu'une fois, quel que soit le nombre de personnes qui y ont joué, et pour que les parties puissent plus tard donner des statistiques générales sur les champions. Une partie conservée contient ce que les données de partie de Riot indiquent sur les dix joueurs : leurs Riot ID et numéros de compte Riot, champions, rôles, résultats, éliminations, morts, assistances, objets, runes et autres chiffres de cette partie, soit ce qu'affiche son tableau des scores.</li>
+      <li>Le serveur de statistiques n'enregistre pas qui a fait une recherche, ni quel Riot ID a demandé quelles parties. Les Riot ID, numéros de compte et numéros de partie sont envoyés dans le contenu des requêtes, pas dans les adresses web, et n'apparaissent donc pas dans les journaux de requêtes.</li>
+      <li>Votre rang et votre maîtrise des champions sont récupérés quand l'application s'actualise et ne sont pas conservés sur le serveur de statistiques.</li>
+      <li>L'application garde sur votre appareil les parties qu'elle a téléchargées, pour ne pas les récupérer à nouveau. Retirer le compte Riot dans les Paramètres supprime de votre appareil le Riot ID enregistré et ces parties.</li>
+    </ul>
+    <p>Si vous avez joué une partie conservée et voulez que votre Riot ID et votre numéro de compte soient retirés du serveur de statistiques, envoyez un retour qui le demande et laissez une adresse e-mail. N'indiquez pas votre Riot ID dans le retour, car les retours sont publics : le développeur vous le demandera par e-mail.</p>
+
     <h2>Envoyer un retour</h2>
-    <p>Envoyer un retour est la seule fonction qui envoie des informations vous concernant, et seulement quand vous appuyez sur Envoyer :</p>
+    <p>Envoyer un retour n'envoie des informations vous concernant que quand vous appuyez sur Envoyer :</p>
     <ul>
       <li>Votre titre et votre description deviennent une issue publique sur GitHub, que tout le monde peut lire.</li>
       <li>La version de l'application, le modèle de l'appareil, le système d'exploitation, la langue, la version des données du jeu et la disposition de l'écran sont ajoutés pour aider à corriger les bugs. Le formulaire les affiche avant l'envoi.</li>
@@ -144,10 +155,10 @@
     <p>Les pourboires dans l'application iPhone et iPad sont payés via Apple. Apple gère le paiement : le développeur ne reçoit jamais votre nom, votre adresse e-mail ni vos informations de paiement.</p>
 
     <h2>Limites contre les abus</h2>
-    <p>Pour éviter les abus, le serveur de statistiques compte pendant une heure les codes de partage et les retours envoyés depuis chaque réseau. Il conserve une empreinte irréversible (hash) de l'adresse IP, pas l'adresse elle-même, et supprime ces comptes en quelques heures.</p>
+    <p>Pour éviter les abus, le serveur de statistiques compte pendant une heure au plus les codes de partage, les retours envoyés et les recherches Riot depuis chaque réseau. Il conserve une empreinte irréversible (hash) de l'adresse IP, pas l'adresse elle-même, et supprime ces comptes en quelques heures.</p>
 
     <h2>Enfants</h2>
-    <p>Roster Control ne collecte pas sciemment d'informations sur les enfants. Les seules informations qu'il peut recueillir sont celles qu'une personne choisit d'envoyer avec Envoyer un retour.</p>
+    <p>Roster Control ne collecte pas sciemment d'informations sur les enfants. Les seules informations qu'il peut recueillir sur une personne sont celles qu'elle choisit d'envoyer avec Envoyer un retour, et un Riot ID qu'elle ajoute dans les Paramètres.</p>
 
     <h2>Modifications</h2>
     <p>Si cette politique change, la nouvelle version sera publiée sur cette page avec une nouvelle date. Toutes les versions précédentes figurent dans l'historique du projet sur GitHub.</p>
@@ -159,7 +170,7 @@
 
 <footer>
   <div class="wrap">
-    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">Code source sur GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/issues">Ouvrir une issue</a></p>
+    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">Code source sur GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/issues">Ouvrir une issue</a> · <a href="../terms/">Conditions</a></p>
     <p>Roster Control n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc.</p>
   </div>
 </footer>
