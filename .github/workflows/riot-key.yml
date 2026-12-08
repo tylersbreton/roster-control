@@ -40,8 +40,13 @@ jobs:
           printf '%s' "$RIOT_API_KEY" | npx --yes wrangler@4.160.1 secret put RIOT_API_KEY
       - name: Check it works
         run: |
-          code=$(curl -s -o reply.json -w '%{http_code}' -X POST https://roster-control-meta.tyler-breton.workers.dev/v1/riot/account \
-            -H 'Content-Type: application/json' -d '{"platform":"na1","name":"Riot Phreak","tag":"NA1"}')
-          echo "Riot account lookup: HTTP $code"
+          # A new secret takes a few seconds to reach the Worker.
+          for try in 1 2 3 4 5 6; do
+            code=$(curl -s -o reply.json -w '%{http_code}' -X POST https://roster-control-meta.tyler-breton.workers.dev/v1/riot/account \
+              -H 'Content-Type: application/json' -d '{"platform":"na1","name":"Riot Phreak","tag":"NA1"}')
+            echo "Riot account lookup: HTTP $code"
+            [ "$code" != 503 ] && break
+            sleep 5
+          done
           # 200 (found) or 404 (no such account) both mean the key works; 503 means Riot refused it.
           [ "$code" = 200 ] || [ "$code" = 404 ] || { cat reply.json; echo "::error::Riot didn't accept the key (expired?)."; exit 1; }

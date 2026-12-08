@@ -622,6 +622,8 @@ test("match ids are listed per queue, only the app's queues, capped, from a star
   assert.deepEqual(r.body, { ids: { 420: ["NA1_3", "NA1_2"], 450: ["NA1_9"] } }, "Arena (1700) isn't asked for");
   assert.equal(calls.length, 2);
   assert.equal(calls[0].url, `https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/${PUUID_A}/ids?queue=420&count=100&startTime=1796000000`);
+  await riotPost(env, "/v1/riot/match-ids", { platform: "na1", puuid: PUUID_A, queues: [420], count: 100, startTime: 1796000000, start: 200 });
+  assert.equal(calls[2].url, `https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/${PUUID_A}/ids?queue=420&count=100&startTime=1796000000&start=200`, "the next page");
 });
 
 test("matches are fetched from Riot once, kept in D1, and served from there after", async () => {

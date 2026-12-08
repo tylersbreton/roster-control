@@ -2,7 +2,8 @@
 // here, and this asks Riot with the key kept as the Worker secret RIOT_API_KEY.
 //
 //   POST /v1/riot/account    {"platform": "na1", "name": "TBiggs", "tag": "1414"}       → {puuid, gameName, tagLine}
-//   POST /v1/riot/match-ids  {"platform", "puuid", "queues": [420, 440, 400, 450], "count": 50, "startTime"?: <epoch s>}
+//   POST /v1/riot/match-ids  {"platform", "puuid", "queues": [420, 440, 400, 450], "count": 50, "startTime"?: <epoch s>,
+//                             "start"?: <offset, for the next page>}
 //                                                                                     → {ids: {"420": [...], ...}}
 //   POST /v1/riot/matches    {"platform", "ids": [up to 20 match ids]}                → {matches: [...], pending: [...],
 //                                                                                        retryAfter?: <seconds>}
@@ -151,9 +152,10 @@ async function matchIds(body, platform, env) {
   if (queues.length === 0) return reply({ error: "No queues asked for." }, 400);
   const count = Number.isInteger(body.count) ? Math.min(Math.max(body.count, 1), MAX_COUNT) : 50;
   const since = Number.isInteger(body.startTime) && body.startTime > 0 ? `&startTime=${body.startTime}` : "";
+  const start = Number.isInteger(body.start) && body.start > 0 && body.start <= 10000 ? `&start=${body.start}` : "";
   const ids = {};
   for (const queue of queues)
-    ids[queue] = await riot(env, PLATFORMS[platform], `/lol/match/v5/matches/by-puuid/${body.puuid}/ids?queue=${queue}&count=${count}${since}`) ?? [];
+    ids[queue] = await riot(env, PLATFORMS[platform], `/lol/match/v5/matches/by-puuid/${body.puuid}/ids?queue=${queue}&count=${count}${since}${start}`) ?? [];
   return reply({ ids });
 }
 
