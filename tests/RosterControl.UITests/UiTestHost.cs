@@ -49,6 +49,7 @@ public static class UiTestHost
             services.AddSingleton<IFeedbackService>(new FakeFeedback());
             services.AddSingleton<RosterControl.UI.Services.ITipJar>(new FakeTipJar());
             services.AddSingleton<RosterControl.UI.Services.ILeagueClient>(new FakeLeagueClient());
+            services.AddSingleton<IRiotService>(new FakeRiot());
         });
         App.Host = _host;
         var log = new StreamWriter(Path.Combine(Root, "avalonia-uitests.log"), append: false) { AutoFlush = true };

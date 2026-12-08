@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
+using RosterControl.Core.Abstractions;
 using RosterControl.Core.GameData;
 using RosterControl.Core.Localization;
 using RosterControl.Core.Model;
@@ -2945,6 +2946,200 @@ public class AppScreenTests
     /// Share codes: a roster gets a code (and QR code) that the other device enters to add it, once; the code expires; a
     /// whole backup goes the same way and asks before replacing everything; a scanned QR code's link opens the code.
     /// </summary>
+    private static FakeRiot Riot => (FakeRiot)UiTestHost.Services.GetRequiredService<IRiotService>();
+
+    [AvaloniaTest, Order(54)]
+    public void Riot_account_fills_in_your_games()
+    {
+        var window = Window();
+        Riot.KeyOf = id => Vm.Game.Champion(id)!.Key;
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        Assert.That(Vm.RiotSupported, Is.True);
+        Assert.That(Vm.HasRiotAccount, Is.False);
+
+        // A Riot ID needs its tag; an unknown one says so under the box.
+        Vm.RiotIdInput = "TBiggs";
+        UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
+        Assert.That(Vm.RiotConnectError, Does.Contain("Name#TAG"));
+        Vm.RiotIdInput = "Nobody#000";
+        UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
+        Assert.That(Vm.RiotConnectError, Does.StartWith("No Riot account is called Nobody#000"));
+        Assert.That(Vm.HasRiotAccount, Is.False);
+
+        Vm.SelectedRiotRegion = Vm.RiotRegions.First(r => r.Region.Platform == "na1");
+        Vm.RiotIdInput = "TBiggs#1414";
+        UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
+        WaitFor(() => Vm.PlayerStats is not null && !Vm.IsRiotBusy);
+        Assert.That(Vm.RiotAccountText, Is.EqualTo("TBiggs#1414 · North America"));
+        Assert.That(Vm.RiotRankText, Is.EqualTo("Solo/Duo: Gold II, 64 LP · Flex: Silver I, 12 LP"));
+        Assert.That(Vm.RiotGamesText, Does.StartWith("21 Summoner's Rift games · 5 ARAM games · updated"));
+        Assert.That(Vm.RiotError, Is.Null);
+
+        // A failed refresh says why once it's done (the line was hidden while busy and stayed hidden).
+        Riot.FailWith = "Riot lookups aren't available right now. Try again later.";
+        var changed = new List<string?>();
+        Vm.PropertyChanged += Track;
+        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+        Vm.PropertyChanged -= Track;
+        Assert.That(Vm.RiotError, Is.EqualTo("Riot lookups aren't available right now. Try again later."));
+        Assert.That(changed, Does.Contain(nameof(Vm.RiotError)), "the card is told to show it");
+        Riot.FailWith = null;
+        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+        Assert.That(Vm.RiotError, Is.Null);
+        void Track(object? _, System.ComponentModel.PropertyChangedEventArgs e) { if (!Vm.IsRiotBusy) changed.Add(e.PropertyName); }
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        window.GetVisualDescendants().OfType<Control>().First(b => b.Name == "RiotCard" && b.IsEffectivelyVisible).BringIntoView();
+        UiTestHost.Settle(5);
+        Capture("59-settings-riot-account");
+
+        // The champion page: Rift and ARAM apart, mastery, and the lane record on Matchups.
+        Vm.OpenChampion("Ahri", ChampionTab.Matchups);
+        UiTestHost.Settle(30);
+        var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+        WaitFor(() => page.HasPlayerStats);
+        Assert.That(page.RiftText, Is.EqualTo("12 games · 8W 4L · 67% · " + page.RiftText.Split(" · ")[3]));
+        Assert.That(page.AramText, Does.StartWith("2 games · 1W 1L · 50%"));
+        Assert.That(page.MasteryText, Is.EqualTo("Mastery 21 · 245,310 points"));
+        page.Matchups.SelectedRole = null;
+        Assert.That(page.Matchups.HasPlayerVersus, Is.True);
+        Assert.That(page.Matchups.PlayerVersus.Select(v => (v.Name, v.RecordText)).Take(3),
+            Is.EqualTo(new[] { ("Zed", "4W 1L"), ("Syndra", "2W 0L"), ("Yasuo", "1W 1L") }));
+        Assert.That(page.Matchups.PlayerVersusText, Is.EqualTo("From your 12 games on Summoner's Rift"));
+        Capture("60-champion-your-games");
+
+        // The roster cards: your games in the group's role.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        UiTestHost.Settle(10);
+        var ahri = Vm.Rosters!.Groups.First(g => g.Role == Position.Middle).Entries.First(e => e.ChampionId == "Ahri");
+        Assert.That(ahri.HasPlayerStat, Is.True);
+        Assert.That(ahri.PlayerStatText, Is.EqualTo("12"));
+        Assert.That(ahri.PlayerStatTip, Does.StartWith("Your games as Ahri in Middle: 12 games"));
+
+        // Suggested from your games: played (3+ Rift games) first, then high mastery; never champions already in the roster.
+        var rosters = Vm.Rosters!;
+        Assert.That(rosters.Suggestions.Select(x => (x.Champion.Id, x.Text)), Is.EqualTo(new[] { ("Viktor", "3 games · 67%"), ("Lux", "Mastery 12") }));
+        Capture("61-rosters-suggested-from-your-games");
+        rosters.Suggestions[1].DismissCommand.Execute(null);
+        Assert.That(rosters.Suggestions.Select(x => x.Champion.Id), Is.EqualTo(new[] { "Viktor" }), "dismissed for good");
+        UiTestHost.Run(() => rosters.Suggestions[0].AddCommand.ExecuteAsync(null));
+        Assert.That(rosters.Groups.First(g => g.Role == Position.Middle).Entries.Any(e => e.ChampionId == "Viktor"), Is.True, "added to the role he's played in");
+        Assert.That(rosters.HasSuggestions, Is.False);
+        var middleGroup = rosters.Groups.First(g => g.Role == Position.Middle);
+        UiTestHost.Run(() => middleGroup.RemoveAsync(middleGroup.Entries.First(e => e.ChampionId == "Viktor"), toast: false));
+        UiTestHost.Services.GetRequiredService<PreferencesStore>().Set<List<string>>("rosters.suggestions.dismissed", []);
+
+        // Games: every game, newest first, with a summary; filters; a row opens the scoreboard.
+        Assert.That(window.GetVisualDescendants().OfType<RadioButton>().First(b => b.Name == "NavGames").IsVisible, Is.True, "in the sidebar once connected");
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+        var games = Vm.Games!;
+        // Art that's missing (Data Dragon has no "centered" image for Fiddlesticks) falls back to the other one, even
+        // when the fallback arrives after the source, as bindings set them.
+        var art = new AssetImage { DecodeWidth = 96 };
+        art.Source = AssetUrls.ChampionCentered("NoSuchChampion");
+        art.FallbackSource = AssetUrls.ChampionSquare(Game.Version, Game.Champion("Ahri")!.ImageFile);
+        for (var i = 0; i < 150 && !art.HasImage; i++) { UiTestHost.Settle(1); Thread.Sleep(40); }
+        Assert.That(art.HasImage, Is.True, "fallback shown");
+        Assert.That(games.Games, Has.Count.EqualTo(26));
+        Assert.That(games.CountText, Is.EqualTo("26 games"));
+        Assert.That(games.Games[0].Me.ChampionName, Is.EqualTo("Ahri"));
+        Assert.That(games.Games[0].ResultText, Is.EqualTo("Victory"));
+        Assert.That(games.Games[0].OpponentText, Is.EqualTo("vs Zed"));
+        Assert.That(games.Games[0].Me.Items.Count(i => !i.IsEmpty), Is.EqualTo(5), "four items and the trinket; empty slots stay as gaps");
+        Assert.That(games.Games[0].Me.Spells.Select(sp => sp.Name), Is.EqualTo(new[] { "Flash", "Ignite" }));
+        Assert.That(games.Games[0].Me.Keystone!.Name, Is.EqualTo("Electrocute"));
+        Assert.That(games.TopChampions[0].Name, Is.EqualTo("Ahri"));
+        games.Games[0].ToggleCommand.Execute(null);
+        Assert.That(games.Games[0].Teams.Select(t => t.Players.Count), Is.EqualTo(new[] { 5, 5 }));
+        Assert.That(games.Games[0].Teams[0].IsYours, Is.True, "your team first");
+        Assert.That(games.Games[0].Teams[0].Players.Single(p => p.IsYou).RiotId, Is.EqualTo("TBiggs#1414"));
+        Assert.That(games.Games[0].Teams[1].Players.Select(p => p.RiotId), Does.Contain("Opponent#NA1"));
+        Assert.That(games.Games[0].Teams[0].Bans.Select(b => b.Name), Is.EqualTo(new[] { "Zed", "Yasuo" }));
+        UiTestHost.Settle(10);
+        Vm.Toasts.Clear(); // the README and website show this: no leftover notices
+        UiTestHost.Settle(1);
+        Capture("62-games");
+        games.SetQueueCommand.Execute(games.QueueOptions.First(q => q.Queue == GamesQueue.Aram));
+        Assert.That(games.Games, Has.Count.EqualTo(5));
+        Assert.That(games.ShowRoles, Is.False, "no roles in ARAM");
+        games.SetQueueCommand.Execute(games.QueueOptions[0]);
+        games.ChampionQuery = "ahr";
+        Assert.That(games.Games, Has.Count.EqualTo(14), "12 on the Rift and 2 in ARAM");
+        games.SetRoleCommand.Execute(games.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
+        Assert.That(games.Games, Has.Count.EqualTo(12), "a role leaves ARAM out");
+        Assert.That(games.RecordText, Is.EqualTo("8W 4L · 67%"));
+        games.ClearFiltersCommand.Execute(null);
+        Assert.That(games.Games, Has.Count.EqualTo(26));
+
+        // The Games page at phone, Duo and iPad sizes (artifacts/screenshots/devices), the first game's scoreboard open.
+        var devicesDir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
+        Directory.CreateDirectory(devicesDir);
+        _window?.Close();
+        _window = null;
+        foreach (var device in Devices.Where(d => d.Name is "iphone" or "duo-folded" or "duo-open" or "ipad-mini"))
+        {
+            DeviceInfo.IsTouch = true;
+            DeviceInfo.IsPhone = device.Phone;
+            var deviceWindow = new Window { Content = new MainView { DataContext = Vm }, Width = device.Width, Height = device.Height };
+            deviceWindow.Show();
+            try
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+                UiTestHost.Settle(6);
+                WaitForImages(12);
+                Vm.Games!.Games[0].IsExpanded = true;
+                UiTestHost.Settle(4);
+                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games.png"));
+                var you = deviceWindow.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("you") && b.IsEffectivelyVisible);
+                you.BringIntoView();
+                UiTestHost.Settle(4);
+                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games-scoreboard.png"));
+            }
+            finally
+            {
+                deviceWindow.Close();
+                DeviceInfo.IsTouch = false;
+                DeviceInfo.IsPhone = false;
+            }
+        }
+        window = Window();
+
+        // Counter Picks: your record with each suggestion against the enemies entered.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Counters));
+        var counters = Vm.Counters!;
+        counters.ClearEnemiesCommand.Execute(null);
+        counters.AddEnemyCommand.Execute(counters.Picker.Find("Zed")!);
+        var vsZed = counters.Strong.Concat(counters.Risky).Concat(counters.Neutral).First(r => r.Champion.Id == "Ahri");
+        Assert.That(vsZed.YourText, Is.EqualTo("You: 4W 1L vs these"));
+        Assert.That(vsZed.YourTip, Does.EndWith("vs Zed: 4W 1L"));
+        counters.ClearEnemiesCommand.Execute(null);
+
+        // Draft: your record in the role with each of your options.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
+        var draft = Vm.Draft!;
+        WaitFor(() => draft.HasMeta);
+        draft.NewDraftCommand.Execute(null);
+        draft.IsBlue = true;
+        draft.SeatNumber = 1;
+        draft.SelectedGroup = draft.Groups.First(g => g.Role == Position.Middle);
+        WaitFor(() => draft.Options.Any(o => o.Champion.Id == "Ahri"));
+        Assert.That(draft.Options.First(o => o.Champion.Id == "Ahri").YourText, Is.EqualTo("You: 8W 4L in Middle"));
+        Assert.That(draft.Options.Where(o => o.Champion.Id is not ("Ahri" or "Orianna" or "Syndra" or "Viktor")).All(o => !o.HasYourText), Is.True, "only champions you've played");
+
+        // Remove: asks, then everything of it goes.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        var removing = Vm.RemoveRiotCommand.ExecuteAsync(null);
+        WaitFor(() => Vm.Dialog is not null);
+        Assert.That(Vm.Dialog!.Title, Is.EqualTo("Remove your Riot account?"));
+        Vm.Dialog.ConfirmCommand.Execute(null);
+        UiTestHost.Run(() => removing);
+        Assert.That((Vm.HasRiotAccount, Vm.PlayerStats), Is.EqualTo((false, (PlayerStatsIndex?)null)));
+        Assert.That(Riot.Clears, Is.EqualTo(1));
+        Assert.That(ahri.HasPlayerStat, Is.False);
+        Assert.That(Vm.Games!.HasAccount, Is.False);
+        Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<RiotAccount?>("riot.account", null), Is.Null);
+    }
+
     [AvaloniaTest, Order(60)]
     public void Share_codes_send_a_roster_or_backup_once()
     {
@@ -3108,6 +3303,7 @@ public class AppScreenTests
                 UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
                 UiTestHost.Settle(5);
                 if (code != "fr-FR") Assert.That(Vm.PageTitle, Is.Not.EqualTo("Rosters"), $"{code}: the page title is translated");
+                if (code != "fr-FR") Assert.That(L.T("Games||page"), Is.Not.EqualTo(L.T("Games")), $"{code}: \"Games||page\" (the page) has its own translation, not the count's");
                 Vm.Toasts.Clear(); // the README shows these: no leftover notices
                 UiTestHost.Settle(1);
                 Capture($"lang-{code}-rosters");
@@ -3129,6 +3325,7 @@ public class AppScreenTests
             UiTestHost.Settle(10);
         }
         Assert.That(Localizer.Instance.Language.Code, Is.EqualTo("en-US"));
+        Assert.That(L.T("Games||page"), Is.EqualTo("Games"), "English shows a key without its ||use");
         Assert.That(Vm.Game.Champion("Ahri")!.Name, Is.EqualTo("Ahri"));
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
         Assert.That(Vm.PageTitle, Is.EqualTo("Rosters"));

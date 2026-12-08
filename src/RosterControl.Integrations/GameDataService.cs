@@ -415,6 +415,12 @@ public static class IntegrationsServiceCollectionExtensions
         services.AddSingleton<IShareCodeService>(sp => new ShareCodeClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<ShareCodeClient>>()));
+        services.AddHttpClient("riot", c => c.DefaultRequestHeaders.UserAgent.ParseAdd("RosterControl/1.0"))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.All });
+        services.AddSingleton<IRiotService>(sp => new RiotClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("riot"),
+            sp.GetRequiredService<IAppPaths>(),
+            sp.GetRequiredService<ILogger<RiotClient>>()));
         services.AddSingleton<IFeedbackService>(sp => new FeedbackClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<FeedbackClient>>()));

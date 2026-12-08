@@ -285,7 +285,11 @@
   "What the app stores and sends, and what the stats server keeps:": "O que o app guarda e envia, e o que o servidor de estatísticas guarda:",
   "Changes to these terms": "Mudanças nestes termos",
   "If these terms change, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "Se estes termos mudarem, a nova versão será publicada nesta página com uma nova data. Todas as versões anteriores estão no histórico do projeto no GitHub.",
-  "For questions about these terms, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "Para dúvidas sobre estes termos, use Enviar feedback no fim das Configurações do app ou abra uma issue no GitHub."
+  "For questions about these terms, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "Para dúvidas sobre estes termos, use Enviar feedback no fim das Configurações do app ou abra uma issue no GitHub.",
+  "Games page listing your recent games, one opened to its full scoreboard": "Página Partidas com suas partidas recentes, uma aberta no placar completo",
+  "Your own games": "Suas próprias partidas",
+  "Add your Riot ID, with no password or Riot login, to see your recent ranked, normal draft and ARAM games with their full scoreboards, and your own record on each champion and against each opponent all through the app.": "Adicione seu Riot ID, sem senha nem login da Riot, para ver suas partidas recentes de ranqueada, escolha alternada e ARAM com o placar completo, e seu próprio histórico com cada campeão e contra cada oponente em todo o app.",
+  "Champions, items, runes and ability numbers come from Riot's Data Dragon, Community Dragon and Meraki Analytics, refreshed every patch. Win rates and matchups come from OP.GG, collected nightly. If you add your Riot ID, your own games come from Riot's API.": "Campeões, itens, runas e números de habilidades vêm do Data Dragon da Riot, do Community Dragon e da Meraki Analytics, atualizados a cada patch. As taxas de vitória e os confrontos vêm do OP.GG, coletados toda noite. Se você adicionar seu Riot ID, suas próprias partidas vêm da API da Riot."
  },
  "i18n": {
   "index.html": {

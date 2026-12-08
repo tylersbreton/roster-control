@@ -285,7 +285,11 @@
   "What the app stores and sends, and what the stats server keeps:": "Ce que l'application conserve et envoie, et ce que garde le serveur de statistiques :",
   "Changes to these terms": "Modifications de ces conditions",
   "If these terms change, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "Si ces conditions changent, la nouvelle version sera publiée sur cette page avec une nouvelle date. Toutes les versions précédentes figurent dans l'historique du projet sur GitHub.",
-  "For questions about these terms, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "Pour toute question sur ces conditions, utilisez Envoyer un retour en bas des Paramètres de l'application, ou ouvrez une issue sur GitHub."
+  "For questions about these terms, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "Pour toute question sur ces conditions, utilisez Envoyer un retour en bas des Paramètres de l'application, ou ouvrez une issue sur GitHub.",
+  "Games page listing your recent games, one opened to its full scoreboard": "Page Parties avec vos parties récentes, l'une ouverte sur son tableau des scores complet",
+  "Your own games": "Vos propres parties",
+  "Add your Riot ID, with no password or Riot login, to see your recent ranked, normal draft and ARAM games with their full scoreboards, and your own record on each champion and against each opponent all through the app.": "Ajoutez votre Riot ID, sans mot de passe ni connexion Riot, pour voir vos parties récentes en classée, draft normale et ARAM avec leur tableau des scores complet, et votre propre bilan sur chaque champion et contre chaque adversaire dans toute l'application.",
+  "Champions, items, runes and ability numbers come from Riot's Data Dragon, Community Dragon and Meraki Analytics, refreshed every patch. Win rates and matchups come from OP.GG, collected nightly. If you add your Riot ID, your own games come from Riot's API.": "Les champions, objets, runes et chiffres des compétences viennent de Data Dragon de Riot, de Community Dragon et de Meraki Analytics, mis à jour à chaque patch. Les taux de victoire et les affrontements viennent d'OP.GG, collectés chaque nuit. Si vous ajoutez votre Riot ID, vos propres parties viennent de l'API de Riot."
  },
  "i18n": {
   "index.html": {

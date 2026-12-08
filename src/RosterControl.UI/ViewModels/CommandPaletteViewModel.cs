@@ -188,6 +188,8 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
         yield return new PaletteItem(L.T("Champions"), L.T("Page · Ctrl+2"), null, "library-big", () => _ = _main.NavigateAsync(Section.Champions));
         yield return new PaletteItem(L.T("Counter Picks"), L.T("Page · Ctrl+3"), null, "swords", () => _ = _main.NavigateAsync(Section.Counters));
         yield return new PaletteItem(L.T("Draft"), L.T("Page · Ctrl+9 · champ select: bans and picks in order, your best pick so far"), null, "list-ordered", () => _ = _main.NavigateAsync(Section.Draft));
+        if (_main.HasRiotAccount)
+            yield return new PaletteItem(L.T("Games||page"), L.T("Page · your games from your Riot account, with the full scoreboard of each"), null, "trophy", () => _ = _main.NavigateAsync(Section.Games));
         yield return new PaletteItem(L.T("Items"), L.T("Page · Ctrl+5 · gold efficiency and your builds per item"), null, "shopping-bag", () => _ = _main.NavigateAsync(Section.Items));
         yield return new PaletteItem(L.T("Runes"), L.T("Page · Ctrl+6 · formulas and your builds per rune"), null, "sparkles", () => _ = _main.NavigateAsync(Section.Runes));
         yield return new PaletteItem(L.T("Champion stats"), L.T("Page · Ctrl+7 · base stats of every champion at a level"), null, "table", () => _ = _main.NavigateAsync(Section.Stats));

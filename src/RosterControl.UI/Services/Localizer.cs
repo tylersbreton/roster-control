@@ -58,16 +58,25 @@ public sealed class Localizer : INotifyPropertyChanged
     /// <summary>The translation of an English text (the text itself when there's none).</summary>
     public string this[string english] => Translate(english);
 
+    /// <remarks>
+    /// One English word that needs different translations by use takes a use after <c>||</c>: <c>"Games||page"</c> is
+    /// the page's name and plain <c>"Games"</c> a count. The key is translated as a whole; English shows the part
+    /// before <c>||</c>.
+    /// </remarks>
     public string Translate(string english)
     {
-        if (string.IsNullOrEmpty(english) || !_strings.TryGetValue(english, out var value)) return english;
+        if (string.IsNullOrEmpty(english)) return english;
+        if (!_strings.TryGetValue(english, out var value)) return English(english);
         return value.ValueKind switch
         {
-            JsonValueKind.String => value.GetString() ?? english,
-            JsonValueKind.Object when value.TryGetProperty("other", out var other) => other.GetString() ?? english,
-            _ => english,
+            JsonValueKind.String => value.GetString() ?? English(english),
+            JsonValueKind.Object when value.TryGetProperty("other", out var other) => other.GetString() ?? English(english),
+            _ => English(english),
         };
     }
+
+    /// <summary>The English text of a key: without its <c>||use</c>, if it has one.</summary>
+    public static string English(string key) => key.IndexOf("||", StringComparison.Ordinal) is var i and >= 0 ? key[..i] : key;
 
     /// <summary>
     /// The plural form for <paramref name="count"/>: the language's "one" form when its rules say so, else "other"

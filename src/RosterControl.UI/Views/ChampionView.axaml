@@ -99,6 +99,28 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </WrapPanel>
+            <!-- Your games (Settings → Riot account): Summoner's Rift and ARAM apart, and mastery -->
+            <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding HasPlayerStats}" Name="HeroPlayerStats">
+              <Border CornerRadius="6" Background="{DynamicResource Brush.Glass}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="8,3"
+                      IsVisible="{Binding HasRiftStats}" c:Tr.Tip="Your Summoner's Rift games on this champion: ranked and normal draft">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Ellipse Width="7" Height="7" Fill="{Binding RiftBrush}" VerticalAlignment="Center" />
+                  <TextBlock c:Tr.Text="RIFT" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding RiftText}" FontSize="12" Classes="num" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Border CornerRadius="6" Background="{DynamicResource Brush.Glass}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="8,3"
+                      IsVisible="{Binding HasAramStats}" c:Tr.Tip="Your ARAM games on this champion, kept apart from Summoner's Rift">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <TextBlock Text="ARAM" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding AramText}" FontSize="12" Classes="num" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Border CornerRadius="6" Background="{DynamicResource Brush.Glass}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="8,3"
+                      IsVisible="{Binding HasMastery}">
+                <TextBlock Text="{Binding MasteryText}" FontSize="12" Classes="num" VerticalAlignment="Center" />
+              </Border>
+            </WrapPanel>
           </StackPanel>
 
           <!-- Roster placements (proficiency & priority per group) -->

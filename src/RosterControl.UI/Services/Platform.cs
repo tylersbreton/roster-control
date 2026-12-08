@@ -262,6 +262,9 @@ public interface ILeagueClient
     /// <summary>Raised on the UI thread when <see cref="Current"/> changes.</summary>
     event EventHandler? Changed;
 
+    /// <summary>Raised on the UI thread when a game ends (its end-of-game screen), so new games can be fetched.</summary>
+    event EventHandler? GameEnded;
+
     /// <summary>Starts or stops watching the client.</summary>
     void SetEnabled(bool enabled);
 }
@@ -273,6 +276,12 @@ public sealed class NoLeagueClient : ILeagueClient
     public Core.Rules.ChampSelectState? Current => null;
 
     public event EventHandler? Changed
+    {
+        add { }
+        remove { }
+    }
+
+    public event EventHandler? GameEnded
     {
         add { }
         remove { }

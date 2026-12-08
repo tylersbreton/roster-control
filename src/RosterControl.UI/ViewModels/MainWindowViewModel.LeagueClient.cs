@@ -37,6 +37,7 @@ public sealed partial class MainWindowViewModel
         _leagueClientEnabled = enabled;
 #pragma warning restore MVVMTK0034
         _client.Changed += (_, _) => _ = OnLeagueClientChangedAsync();
+        _client.GameEnded += (_, _) => OnGameEnded();
         if (enabled) _client.SetEnabled(true);
     }
 

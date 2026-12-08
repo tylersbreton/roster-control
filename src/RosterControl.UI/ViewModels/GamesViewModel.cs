@@ -1,0 +1,413 @@
+using System.Collections.ObjectModel;
+using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using RosterControl.Core.GameData;
+using RosterControl.Core.Model;
+using RosterControl.Core.Rules;
+
+namespace RosterControl.UI.ViewModels;
+
+/// <summary>Which games the Games page lists.</summary>
+public enum GamesQueue
+{
+    All,
+    RankedSolo,
+    RankedFlex,
+    NormalDraft,
+    Aram,
+}
+
+/// <summary>
+/// Games: the player's own games (Settings → Riot account), newest first: a row each (champion, result, KDA, CS, items,
+/// runes, spells) that opens the full scoreboard, filtered by queue, champion and role, with a summary of the games shown.
+/// Remakes are listed but left out of the summary, as everywhere else.
+/// </summary>
+public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerStatsPage
+{
+    private const int MaxRows = 300;
+    private readonly IShell _shell;
+    private Dictionary<int, ChampionInfo> _byKey = [];
+
+    public GamesViewModel(IShell shell)
+    {
+        _shell = shell;
+        QueueOptions =
+        [
+            new GamesQueueChoice(GamesQueue.All, L.T("All")), new GamesQueueChoice(GamesQueue.RankedSolo, L.T("Ranked Solo/Duo")),
+            new GamesQueueChoice(GamesQueue.RankedFlex, L.T("Ranked Flex")), new GamesQueueChoice(GamesQueue.NormalDraft, L.T("Normal draft")),
+            new GamesQueueChoice(GamesQueue.Aram, L.T("ARAM")),
+        ];
+        RoleOptions = new ObservableCollection<FilterOption>(
+            new[] { new FilterOption(L.T("All roles"), null, iconKind: "layout-grid") }
+                .Concat(PositionInfo.All.Select(p => new FilterOption(p.DisplayName(), p, AssetUrls.PositionIcon(p)))));
+        RoleOptions[0].IsSelected = true;
+        QueueOptions[0].IsSelected = true;
+    }
+
+    public string Title => L.T("Games||page");
+    public IReadOnlyList<GamesQueueChoice> QueueOptions { get; }
+    public ObservableCollection<FilterOption> RoleOptions { get; }
+    public ObservableCollection<GameRowViewModel> Games { get; } = [];
+    public ObservableCollection<GamesChampionViewModel> TopChampions { get; } = [];
+    public IShell Shell => _shell;
+
+    /// <summary>The app's shell, for Refresh and the last refresh's error (Settings → Riot account).</summary>
+    public MainWindowViewModel? Main => _shell as MainWindowViewModel;
+
+    public bool HasAccount => _shell.PlayerStats is not null;
+
+    [ObservableProperty]
+    private GamesQueue _queue;
+
+    [ObservableProperty]
+    private Position? _role;
+
+    /// <summary>Champion name to filter by (part of it is enough).</summary>
+    [ObservableProperty]
+    private string _championQuery = "";
+
+    [ObservableProperty]
+    private bool _hasGames;
+
+    [ObservableProperty]
+    private string _emptyText = "";
+
+    [ObservableProperty]
+    private string _countText = "";
+
+    [ObservableProperty]
+    private string _recordText = "";
+
+    [ObservableProperty]
+    private IBrush _recordBrush = Palette.Hex(Palette.Muted);
+
+    [ObservableProperty]
+    private string _kdaText = "";
+
+    [ObservableProperty]
+    private string _csText = "";
+
+    [ObservableProperty]
+    private bool _hasSummary;
+
+    /// <summary>Roles don't apply to ARAM, so the role bar hides there.</summary>
+    public bool ShowRoles => Queue != GamesQueue.Aram;
+
+    partial void OnQueueChanged(GamesQueue value)
+    {
+        foreach (var q in QueueOptions) q.IsSelected = q.Queue == value;
+        OnPropertyChanged(nameof(ShowRoles));
+        Refresh();
+    }
+
+    partial void OnRoleChanged(Position? value)
+    {
+        foreach (var o in RoleOptions) o.IsSelected = Equals(o.Value as Position?, value);
+        Refresh();
+    }
+
+    partial void OnChampionQueryChanged(string value) => Refresh();
+
+    [RelayCommand]
+    private void SetQueue(GamesQueueChoice choice) => Queue = choice.Queue;
+
+    [RelayCommand]
+    private void SetRole(FilterOption option) => Role = option.Value as Position?;
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        ChampionQuery = "";
+        Role = null;
+        Queue = GamesQueue.All;
+    }
+
+    [RelayCommand]
+    private Task OpenSettings() => Main?.NavigateAsync(Section.Settings) ?? Task.CompletedTask;
+
+    public Task OnNavigatedToAsync()
+    {
+        Refresh();
+        return Task.CompletedTask;
+    }
+
+    public void OnPlayerStatsChanged() => Refresh();
+
+    internal static bool InQueue(GamesQueue queue, int riotQueue) => queue switch
+    {
+        GamesQueue.RankedSolo => riotQueue == RiotQueues.RankedSolo,
+        GamesQueue.RankedFlex => riotQueue == RiotQueues.RankedFlex,
+        GamesQueue.NormalDraft => riotQueue == RiotQueues.NormalDraft,
+        GamesQueue.Aram => riotQueue == RiotQueues.Aram,
+        _ => RiotQueues.All.Contains(riotQueue),
+    };
+
+    internal void Refresh()
+    {
+        OnPropertyChanged(nameof(HasAccount));
+        var expanded = Games.Where(g => g.IsExpanded).Select(g => g.Match.Id).ToHashSet();
+        Games.Clear();
+        TopChampions.Clear();
+        var stats = _shell.PlayerStats;
+        if (stats?.History.Account is not { } account)
+        {
+            HasGames = HasSummary = false;
+            EmptyText = L.T("Connect your Riot account in Settings to see your games here.");
+            CountText = "";
+            return;
+        }
+        var game = _shell.Game;
+        if (_byKey.Count != game.Champions.Count) _byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
+        var query = ChampionInfo.Normalize(ChampionQuery);
+        var shown = new List<(RiotMatch Match, RiotPlayer Me, ChampionInfo? Champion)>();
+        foreach (var match in stats.History.Matches)
+        {
+            if (!InQueue(Queue, match.Queue) || match.Player(account.Puuid) is not { } me) continue;
+            var champion = _byKey.GetValueOrDefault(me.Champion);
+            if (query.Length > 0 && champion?.Matches(ChampionQuery) != true) continue;
+            if (Role is { } role && (RiotQueues.ModeOf(match.Queue) == RiotGameMode.Aram || me.Role != role)) continue;
+            shown.Add((match, me, champion));
+        }
+        foreach (var (match, me, champion) in shown.Take(MaxRows))
+            Games.Add(new GameRowViewModel(this, game, match, me, _byKey, account.Puuid) { IsExpanded = expanded.Contains(match.Id) });
+        HasGames = Games.Count > 0;
+        EmptyText = stats.History.Matches.Count == 0
+            ? (stats.History.Pending > 0 ? L.T("Your games are being fetched…") : L.T("No games yet. Press Refresh in Settings → Riot account."))
+            : L.T("No games match these filters.");
+        CountText = shown.Count > MaxRows ? L.F("Newest {0} of {1} games", MaxRows, shown.Count) : L.P("{0} game", "{0} games", shown.Count);
+
+        // The summary: games that count (no remakes).
+        var counted = shown.Where(s => !s.Match.Remake).ToList();
+        HasSummary = counted.Count > 0;
+        if (!HasSummary) return;
+        var wins = counted.Count(s => s.Me.Win);
+        var rate = (double)wins / counted.Count;
+        RecordText = L.F("{0} · {1}", PlayerStatsFormat.Record(wins, counted.Count - wins), PlayerStatsFormat.Percent(rate));
+        RecordBrush = PlayerStatsFormat.Brush(rate);
+        double Avg(Func<RiotPlayer, int> f) => counted.Average(s => f(s.Me));
+        var kda = (double)counted.Sum(s => s.Me.Kills + s.Me.Assists) / Math.Max(1, counted.Sum(s => s.Me.Deaths));
+        KdaText = L.F("{0} KDA · {1} / {2} / {3}", kda.ToString("0.0", L.Culture), Avg(p => p.Kills).ToString("0.0", L.Culture),
+            Avg(p => p.Deaths).ToString("0.0", L.Culture), Avg(p => p.Assists).ToString("0.0", L.Culture));
+        var minutes = counted.Sum(s => s.Match.Duration) / 60.0;
+        CsText = minutes > 0 ? L.F("{0} CS/min", (counted.Sum(s => s.Me.Cs) / minutes).ToString("0.0", L.Culture)) : "";
+        foreach (var top in counted.Where(s => s.Champion is not null).GroupBy(s => s.Champion!.Id)
+                     .OrderByDescending(g => g.Count()).ThenByDescending(g => g.Count(s => s.Me.Win)).Take(5))
+        {
+            var c = top.First().Champion!;
+            var w = top.Count(s => s.Me.Win);
+            TopChampions.Add(new GamesChampionViewModel(c, AssetUrls.ChampionSquare(game.Version, c.ImageFile), PlayerStatsFormat.Record(w, top.Count() - w),
+                PlayerStatsFormat.Percent((double)w / top.Count()), PlayerStatsFormat.Brush((double)w / top.Count())));
+        }
+    }
+}
+
+public sealed partial class GamesQueueChoice(GamesQueue queue, string label) : ObservableObject
+{
+    public GamesQueue Queue { get; } = queue;
+    public string Label { get; } = label;
+
+    [ObservableProperty]
+    private bool _isSelected;
+}
+
+/// <summary>A most-played champion in the summary.</summary>
+public sealed record GamesChampionViewModel(ChampionInfo Champion, string IconUrl, string RecordText, string WinRateText, IBrush WinRateBrush)
+{
+    public string Name => Champion.Name;
+}
+
+/// <summary>One game in the list: the player's line, and the full scoreboard when opened.</summary>
+public sealed partial class GameRowViewModel : ObservableObject
+{
+    private readonly GamesViewModel _owner;
+    private readonly GameDataSnapshot _game;
+    private readonly IReadOnlyDictionary<int, ChampionInfo> _byKey;
+    private readonly string _puuid;
+    private IReadOnlyList<GameTeamViewModel>? _teams;
+
+    public GameRowViewModel(GamesViewModel owner, GameDataSnapshot game, RiotMatch match, RiotPlayer me, IReadOnlyDictionary<int, ChampionInfo> byKey, string puuid)
+    {
+        _owner = owner;
+        _game = game;
+        _byKey = byKey;
+        _puuid = puuid;
+        Match = match;
+        Me = new GamePlayerViewModel(game, match, me, byKey, isYou: true);
+        var opponent = me.Role is { } role ? match.Players.FirstOrDefault(p => p.Team != me.Team && p.Role == role) : null;
+        Opponent = opponent is not null && byKey.GetValueOrDefault(opponent.Champion) is { } oc ? oc : null;
+        OpponentIconUrl = Opponent is { } o ? AssetUrls.ChampionSquare(game.Version, o.ImageFile) : null;
+        SplashUrl = Me.Champion is { } c ? AssetUrls.ChampionCentered(c.Id) : null;
+        SplashFallbackUrl = Me.Champion is { } f ? AssetUrls.ChampionSplash(f.Id) : null;
+    }
+
+    /// <summary>The champion's splash art behind the row (as on the champion page's header).</summary>
+    public string? SplashUrl { get; }
+    public string? SplashFallbackUrl { get; }
+
+    private string ResultHex => Remake ? Palette.Muted : Win ? Palette.Good : Palette.Bad;
+
+    /// <summary>A glow in the result's colour from the left edge, over the art.</summary>
+    public IBrush ResultGlow
+    {
+        get
+        {
+            var c = Color.Parse(ResultHex);
+            return new LinearGradientBrush
+            {
+                StartPoint = new Avalonia.RelativePoint(0, 0, Avalonia.RelativeUnit.Relative),
+                EndPoint = new Avalonia.RelativePoint(1, 0, Avalonia.RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.FromArgb(0x48, c.R, c.G, c.B), 0), new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 0.45) },
+            };
+        }
+    }
+
+    public RiotMatch Match { get; }
+    public GamePlayerViewModel Me { get; }
+    public ChampionInfo? Opponent { get; }
+    public string? OpponentIconUrl { get; }
+    public bool HasOpponent => Opponent is not null;
+    public string OpponentText => Opponent is { } o ? L.F("vs {0}", o.Name) : "";
+
+    public bool Win => Me.Player.Win;
+    public bool Remake => Match.Remake;
+    public string ResultText => Remake ? L.T("Remake") : Win ? L.T("Victory") : L.T("Defeat");
+    public IBrush ResultBrush => Palette.Hex(ResultHex);
+
+    public string QueueText => Match.Queue switch
+    {
+        RiotQueues.RankedSolo => L.T("Ranked Solo/Duo"),
+        RiotQueues.RankedFlex => L.T("Ranked Flex"),
+        RiotQueues.NormalDraft => L.T("Normal draft"),
+        RiotQueues.Aram => L.T("ARAM"),
+        _ => L.T("Other"),
+    };
+
+    public string DurationText => TimeSpan.FromSeconds(Match.Duration).ToString(Match.Duration >= 3600 ? @"h\:mm\:ss" : @"m\:ss", L.Culture);
+
+    /// <summary>When it was played, local time: "Today 9:14 PM", "Yesterday…", or the date.</summary>
+    public string WhenText
+    {
+        get
+        {
+            var at = Match.StartedAt.ToLocalTime();
+            var days = (DateTimeOffset.Now.Date - at.Date).Days;
+            var time = at.ToString("t", L.Culture);
+            return days switch
+            {
+                0 => L.F("Today {0}", time),
+                1 => L.F("Yesterday {0}", time),
+                // The language's own day-month order ("Dec 6", "6 déc.", "12月6日"); other years as its short date.
+                _ => (at.Year == DateTimeOffset.Now.Year ? L.MonthDay(at.DateTime) : at.ToString("d", L.Culture)) + " " + time,
+            };
+        }
+    }
+
+    public string CsPerMinuteText => Match.Duration > 0 ? L.F("{0} CS ({1}/min)", Me.Player.Cs, (Me.Player.Cs / (Match.Duration / 60.0)).ToString("0.0", L.Culture)) : L.F("{0} CS", Me.Player.Cs);
+
+    [ObservableProperty]
+    private bool _isExpanded;
+
+    /// <summary>Both teams, yours first; built when the scoreboard is first opened.</summary>
+    public IReadOnlyList<GameTeamViewModel> Teams => _teams ??= Match.Players
+        .GroupBy(p => p.Team)
+        .OrderBy(g => g.Any(p => p.Puuid == _puuid) ? 0 : 1)
+        .Select(g => new GameTeamViewModel(_game, Match, g.Key, g.OrderBy(p => RoleOrder(p.Role)).ToList(), _byKey, _puuid))
+        .ToList();
+
+    partial void OnIsExpandedChanged(bool value)
+    {
+        if (value) OnPropertyChanged(nameof(Teams));
+    }
+
+    [RelayCommand]
+    private void Toggle() => IsExpanded = !IsExpanded;
+
+    [RelayCommand]
+    private void OpenChampion()
+    {
+        if (Me.Champion is { } c) _owner.Shell.OpenChampion(c.Id, ChampionTab.Matchups);
+    }
+
+    private static int RoleOrder(Position? role) => role is { } r ? (int)r : 9;
+}
+
+/// <summary>A team in the scoreboard.</summary>
+public sealed class GameTeamViewModel
+{
+    public GameTeamViewModel(GameDataSnapshot game, RiotMatch match, int team, IReadOnlyList<RiotPlayer> players, IReadOnlyDictionary<int, ChampionInfo> byKey, string puuid)
+    {
+        var info = match.Teams.FirstOrDefault(t => t.Id == team);
+        Win = info?.Win ?? players.FirstOrDefault()?.Win ?? false;
+        Players = players.Select(p => new GamePlayerViewModel(game, match, p, byKey, p.Puuid == puuid)).ToList();
+        Bans = (info?.Bans ?? []).Select(b => byKey.GetValueOrDefault(b)).OfType<ChampionInfo>()
+            .Select(c => new GameIconViewModel(AssetUrls.ChampionSquare(game.Version, c.ImageFile), c.Name)).ToList();
+        IsYours = players.Any(p => p.Puuid == puuid);
+        var kills = players.Sum(p => p.Kills);
+        Header = (match.Remake ? L.T("Remake") : Win ? L.T("Victory") : L.T("Defeat")) + " · " + (team == 100 ? L.T("Blue side") : L.T("Red side")) +
+                 " · " + L.F("{0} kills", kills);
+        Brush = Palette.Hex(match.Remake ? Palette.Muted : Win ? Palette.Good : Palette.Bad);
+    }
+
+    public bool Win { get; }
+    public bool IsYours { get; }
+    public string Header { get; }
+    public IBrush Brush { get; }
+    public IReadOnlyList<GamePlayerViewModel> Players { get; }
+    public IReadOnlyList<GameIconViewModel> Bans { get; }
+    public bool HasBans => Bans.Count > 0;
+}
+
+/// <summary>An icon with its name (items, spells, runes, bans).</summary>
+public sealed record GameIconViewModel(string? Url, string Name)
+{
+    public bool IsEmpty => Url is null;
+}
+
+/// <summary>One player's line: champion, Riot ID, KDA, CS, damage, gold, items, spells and runes.</summary>
+public sealed class GamePlayerViewModel
+{
+    public GamePlayerViewModel(GameDataSnapshot game, RiotMatch match, RiotPlayer player, IReadOnlyDictionary<int, ChampionInfo> byKey, bool isYou)
+    {
+        Player = player;
+        IsYou = isYou;
+        Champion = byKey.GetValueOrDefault(player.Champion);
+        ChampionIconUrl = Champion is { } c ? AssetUrls.ChampionSquare(game.Version, c.ImageFile) : null;
+        RoleIconUrl = player.Role is { } r ? AssetUrls.PositionIcon(r) : null;
+        // Six item slots, then the trinket (Riot's item6); empty slots stay as gaps so items line up.
+        Items = player.Items.Select(id => id > 0 && game.Item(id.ToString(System.Globalization.CultureInfo.InvariantCulture)) is { } item
+            ? new GameIconViewModel(AssetUrls.Item(game.Version, item.Id), item.Name)
+            : new GameIconViewModel(null, "")).ToList();
+        Spells = player.Spells.Select(game.SpellByKey).OfType<SummonerSpellInfo>()
+            .Select(s => new GameIconViewModel(AssetUrls.Spell(game.Version, s.ImageFile), s.Name)).ToList();
+        var keystone = player.Runes?.Perks.Count > 0 ? game.Rune(player.Runes.Perks[0]) : null;
+        Keystone = keystone is not null ? new GameIconViewModel(AssetUrls.Rune(keystone.IconPath), keystone.Name) : null;
+        var tree = game.Tree(player.Runes?.Secondary);
+        SecondaryTree = tree is not null ? new GameIconViewModel(AssetUrls.Rune(tree.IconPath), tree.Name) : null;
+        var minutes = match.Duration / 60.0;
+        CsText = player.Cs.ToString(L.Culture);
+        CsTip = minutes > 0 ? L.F("{0} CS, {1} a minute", player.Cs, (player.Cs / minutes).ToString("0.0", L.Culture)) : "";
+    }
+
+    public RiotPlayer Player { get; }
+    public bool IsYou { get; }
+    public ChampionInfo? Champion { get; }
+    public string? ChampionIconUrl { get; }
+    public string ChampionName => Champion?.Name ?? "?";
+    public string? RoleIconUrl { get; }
+    public bool HasRole => RoleIconUrl is not null;
+    public int Level => Player.Level;
+    public string RiotId => Player.Name.Length == 0 ? L.T("Unknown player") : Player.Tag.Length == 0 ? Player.Name : $"{Player.Name}#{Player.Tag}";
+    public string KdaText => $"{Player.Kills} / {Player.Deaths} / {Player.Assists}";
+    public string KdaRatioText => L.F("{0} KDA", ((double)(Player.Kills + Player.Assists) / Math.Max(1, Player.Deaths)).ToString("0.0", L.Culture));
+    public string CsText { get; }
+    public string CsTip { get; }
+    public string DamageText => Player.Damage.ToString("N0", L.Culture);
+    public string GoldText => Player.Gold.ToString("N0", L.Culture);
+    public IReadOnlyList<GameIconViewModel> Items { get; }
+    public IReadOnlyList<GameIconViewModel> Spells { get; }
+    public GameIconViewModel? Keystone { get; }
+    public GameIconViewModel? SecondaryTree { get; }
+    public bool HasRunes => Keystone is not null;
+    public FontWeight NameWeight => IsYou ? FontWeight.Bold : FontWeight.Normal;
+}

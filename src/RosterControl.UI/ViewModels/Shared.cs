@@ -49,6 +49,9 @@ public interface IShell
     /// </summary>
     Task<MetaIndex?> GetMetaIndexAsync();
 
+    /// <summary>The player's own games by champion (Settings → Riot account); null without an account.</summary>
+    Core.Rules.PlayerStatsIndex? PlayerStats { get; }
+
     /// <param name="tab">Tab to show; null = the tab used last.</param>
     /// <param name="sequence">The list the champion was opened from, for previous/next navigation.</param>
     /// <param name="buildId">Build to select (e.g. one just added); null = the default build.</param>
@@ -122,6 +125,12 @@ public interface IPage
 {
     string Title { get; }
     Task OnNavigatedToAsync();
+}
+
+/// <summary>Pages showing the player's own games: told when <see cref="IShell.PlayerStats"/> changes while they're shown.</summary>
+public interface IPlayerStatsPage
+{
+    void OnPlayerStatsChanged();
 }
 
 /// <summary>Pages that react to keyboard shortcuts. <c>typing</c> is true while a text box has focus.</summary>

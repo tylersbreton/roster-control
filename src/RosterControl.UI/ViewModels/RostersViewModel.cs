@@ -193,6 +193,7 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
         IsEmpty = champions == 0;
         foreach (var g in Groups) g.NotifyCount();
         if (HideAssigned) Pool.Refilter();
+        RefreshSuggestions();
     }
 
     internal void OnRosterChanged()

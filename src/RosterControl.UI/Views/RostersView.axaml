@@ -325,6 +325,40 @@
         </Grid>
       </Border>
 
+      <!-- Suggested from your games (Settings → Riot account): champions you play that aren't in this roster -->
+      <Border Classes="card" Padding="14,10" Margin="0,0,0,12" IsVisible="{Binding HasSuggestions}" Name="Suggestions">
+        <StackPanel Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:LucideIcon Kind="user" Width="14" Height="14" Foreground="{DynamicResource Brush.Teal}" VerticalAlignment="Center" />
+            <TextBlock c:Tr.Text="SUGGESTED FROM YOUR GAMES" Classes="overline" VerticalAlignment="Center" />
+            <TextBlock Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"
+                       c:Tr.Text="Champions you play that aren't in this roster. Click one to add it to its role's group, or drag it into any group." />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Suggestions}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RosterSuggestionViewModel">
+                <Border Classes="rostercard" Padding="6,5,4,5" c:Dnd.Payload="{Binding DragData}" c:Dnd.ClickCommand="{Binding AddCommand}" ToolTip.Tip="{Binding Tip}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:AssetImage Source="{Binding IconUrl}" Width="30" Height="30" CornerRadius="5" Zoom="1.1" />
+                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" />
+                        <c:AssetImage Source="{Binding RoleIconUrl}" Width="12" Height="12" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasRole}" VerticalAlignment="Center" Opacity="0.8" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding Text}" Classes="caption num" />
+                    </StackPanel>
+                    <Button Classes="ghost icon" Width="22" Height="22" VerticalAlignment="Center" Command="{Binding DismissCommand}" c:Tr.Tip="Don't suggest this champion again">
+                      <c:LucideIcon Kind="x" Width="12" Height="12" />
+                    </Button>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
       <Border Grid.Row="1" Classes="card" Padding="16,12" Margin="0,0,0,12" IsVisible="{Binding ShowTips}" BorderBrush="{DynamicResource Brush.GoldDark}">
         <Grid ColumnDefinitions="Auto,*,Auto">
           <c:LucideIcon Kind="sparkles" Width="20" Height="20" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Top" Margin="0,2,14,0" />
@@ -551,6 +585,13 @@
                               <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !$parent[UserControl].((vm:RostersViewModel)DataContext).Compact}">
                                 <Panel Width="42" Height="42">
                                   <c:AssetImage Source="{Binding IconUrl}" Width="42" Height="42" CornerRadius="6" Zoom="1.1" Ring="{Binding PriorityBrush}" RingThickness="1.5" FallbackText="{Binding Name}" />
+                                  <!-- Your games in the group's role (Settings → Riot account): how many, coloured by your win rate -->
+                                  <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-6,-6,0,0" CornerRadius="8" Padding="4,0" MinWidth="17" Height="16"
+                                          Background="{DynamicResource Brush.SurfaceElevated}" BorderBrush="{Binding PlayerStatBrush}" BorderThickness="1.5"
+                                          IsVisible="{Binding HasPlayerStat}" ToolTip.Tip="{Binding PlayerStatTip}" Name="CardPlayerStat">
+                                    <TextBlock Text="{Binding PlayerStatText}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding PlayerStatBrush}" Classes="num"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                  </Border>
                                   <!-- Priority badge (click to change) -->
                                   <Button Classes="plain" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-6" ToolTip.Tip="{Binding PriorityTooltip}">
                                     <Border Width="19" Height="19" CornerRadius="10" Background="{Binding PriorityBrush}" BorderBrush="{DynamicResource Brush.SurfaceElevated}" BorderThickness="2">

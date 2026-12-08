@@ -33,3 +33,5 @@
 55-share-code
 lang-ko-KR-rosters
 lang-ja-JP-champion
+62-games
+60-champion-your-games

@@ -98,7 +98,9 @@ public sealed class AssetImage : Control
     private void Load()
     {
         var source = Source;
-        var key = source is null ? null : AssetImageService.Key(source, DecodeWidth, Grayscale);
+        // The fallback is part of the key: bindings can set it after Source, and a load already started without it would
+        // otherwise show nothing when Source is missing (Data Dragon has no "centered" art for some champions).
+        var key = source is null ? null : AssetImageService.Key(source, DecodeWidth, Grayscale) + "\n" + FallbackSource;
         if (key == _loadedKey) return;
         _loadedKey = key;
         if (Images is null || source is null)
@@ -121,7 +123,9 @@ public sealed class AssetImage : Control
         var gray = Grayscale;
         _ = Task.Run(async () =>
         {
-            var bmp = await Images.GetAsync(source, width, gray).ConfigureAwait(false);
+            Bitmap? bmp = null;
+            try { bmp = await Images.GetAsync(source, width, gray).ConfigureAwait(false); }
+            catch (Exception) when (fallback is not null) { } // a failed download still gets the fallback
             if (bmp is null && fallback is not null) bmp = await Images.GetAsync(fallback, width, gray).ConfigureAwait(false);
             return bmp;
         }).ContinueWith(t =>

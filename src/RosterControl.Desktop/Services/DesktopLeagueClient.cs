@@ -19,11 +19,13 @@ public sealed class DesktopLeagueClient : ILeagueClient, IDisposable
             Current = state;
             Changed?.Invoke(this, EventArgs.Empty);
         });
+        _watcher.GameEnded += () => Dispatcher.UIThread.Post(() => GameEnded?.Invoke(this, EventArgs.Empty));
     }
 
     public bool IsSupported => true;
     public ChampSelectState? Current { get; private set; }
     public event EventHandler? Changed;
+    public event EventHandler? GameEnded;
 
     public void SetEnabled(bool enabled)
     {

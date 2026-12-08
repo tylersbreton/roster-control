@@ -2,6 +2,13 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.17.0
+
+- **Your games** — add your Riot ID and region in *Settings → Riot account* (no password or Riot login) and the new **Games** page lists your recent ranked solo/duo, ranked flex, normal draft and ARAM games: the result, your champion, KDA, CS, items, runes and lane opponent, with the full scoreboard a click away. A summary shows your record, average KDA and most-played champions, and you can filter by queue, role and champion. Games refresh when the app starts, when you press *Refresh*, and on Windows a few minutes after a game ends if League client integration is on.
+- **Your own record everywhere** — a champion's page shows your Summoner's Rift and ARAM games apart, roster cards show how many games you've played each champion in that role, and Matchups, Counter Picks and Draft show your record against the enemies. Rosters suggests champions you play or have high mastery on that aren't in the roster yet. ARAM games never count toward your Summoner's Rift stats.
+- **Privacy** — your games come from Riot through Roster Control's server, which keeps each game it fetches (the players' Riot IDs, champions and results) so it's fetched only once, and never records who asked. Removing the account in Settings deletes the games saved on your device. The website now has Terms of Service, and the privacy policy covers Riot IDs.
+- Champions whose wider splash art Riot doesn't publish, like Fiddlesticks, now show their regular splash on the champion page and in Random pick instead of an empty space.
+
 ## 1.16.0
 
 - **Draft follows the League client (Windows)** — turn on *Settings → League client integration* (it's off until you do; the app asks once) and the Draft page fills itself in from your champ select: picks, bans, your team's roles, the champions your teammates are hovering (faded), and pick order, role and champion swaps. When a champ select starts, the Draft page asks whether to follow it; on other pages a notice offers to open it. Click a teammate to see the best picks for their role from every champion, and yourself to go back to your pool. Only Summoner's Rift drafts count (ranked, normal draft, Clash); ARAM and other modes are left alone. It only reads: Roster Control never clicks or changes anything in the client, and nothing leaves your PC.

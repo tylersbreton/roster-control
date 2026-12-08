@@ -15,7 +15,8 @@ champion or a whole team from your roster groups, your friends' rosters or every
 stats for the Meta tab, served by the project's own read-only server (see [cloud/](cloud/README.md)). There's nothing
 to log into, and it **never changes or automates** the League client or the game. One optional, off-by-default
 exception on Windows: *League client integration* lets the Draft page **read** your champ select from the client on
-your PC (nothing leaves your PC).
+your PC (nothing leaves your PC). Also optional: add your **Riot ID** (no password or Riot login) to see your own games
+from Riot's API, fetched through the same server (see [Your games](#features) below).
 
 **In your language:** English (US and UK), Español (España and Latinoamérica), Português (Brasil), Français, 한국어,
 简体中文, 繁體中文 and 日本語. Champion, item, rune and ability text comes in the same language from Riot's own
@@ -85,6 +86,10 @@ your iPhone's camera, or send a whole backup the same way. Available everywhere 
 | Draft: your best pick at each step of champ select (sample stats) | Draft following the League client: picks for a teammate (Windows) |
 |---|---|
 | ![](docs/images/54-draft.png) | ![](docs/images/54-draft-league-client.png) |
+
+| Games: your own games from your Riot ID, with the full scoreboard | Your record on a champion: the Rift and ARAM apart, and against each opponent |
+|---|---|
+| ![](docs/images/62-games.png) | ![](docs/images/60-champion-your-games.png) |
 
 | Pool check: who your role group has no answer to (sample stats) | Counter picks filled in with OP.GG win rates |
 |---|---|
@@ -265,6 +270,18 @@ rolls a random champion or team in your browser, filtered by role, class and the
   the client uses), never clicks, hovers or locks in anything, and sends nothing anywhere. Turning the setting off stops
   it completely: nothing looks for the client or connects to it. The code is in
   `src/RosterControl.LeagueClient`, which only the Windows app includes.
+- **Your games (Riot ID, optional)** — add your Riot ID and region in *Settings → Riot account* (no password or Riot
+  login) and the **Games** page lists your recent ranked solo/duo, ranked flex, normal draft and ARAM games: result,
+  champion, KDA, CS, items, runes and lane opponent, with each game's full scoreboard a click away, a summary (record,
+  average KDA, most played) and filters by queue, role and champion. The rest of the app uses them too: a champion's
+  page shows your Summoner's Rift and ARAM games apart (ARAM never counts toward Rift stats) and your mastery, roster
+  cards show your games on each champion in that role, Matchups, Counter Picks and Draft show your record against the
+  enemies, and Rosters suggests champions you play or have high mastery on that aren't in the roster. Games refresh at
+  start, with *Refresh*, and (Windows, with League client integration on) a few minutes after a game ends. The newest
+  50 games per queue come first; later refreshes fetch everything since, in pages. The app never holds the Riot API
+  key: it asks the project's server (`/v1/riot/*` in [cloud/](cloud/README.md#riot-match-history)), which stores each
+  game once for every player who was in it and never records who asked. Games are also kept on your device
+  (`cache/riot/`), and *Remove* in Settings deletes them.
 - **Champions library** — every champion with roster/build/matchup badges; filter by role, class, your tags; sort A–Z,
   newest, by class, or by OP.GG's win, pick or ban rate (in the role you filter by, else each champion's main role).
 - **Runes** — every rune and stat shard by path and slot, with its description, its formulas from the game files
@@ -322,9 +339,10 @@ rolls a random champion or team in your browser, filtered by role, class and the
 - **Tips (iPhone and iPad)** — *Support development* in Settings offers a $2.99, $4.99 or $9.99 tip through the App
   Store (Apple's rules don't allow other ways of paying in the app; Windows links to GitHub Sponsors). Tips unlock
   nothing. They're defined in [store/ios/tips.json](store/ios/tips.json) and created by `tools/mac-ios.sh listing`.
-- **Privacy** — no accounts, ads, analytics or tracking: everything stays on your device. The
-  [privacy policy](https://tylersbreton.github.io/roster-control/privacy/) lists what the app downloads and what Send
-  feedback and share codes send.
+- **Privacy** — no accounts, ads, analytics or tracking: your rosters, builds and notes stay on your device. The
+  [privacy policy](https://tylersbreton.github.io/roster-control/privacy/) lists what the app downloads and what Riot
+  ID lookups, Send feedback and share codes send; see also the
+  [Terms of Service](https://tylersbreton.github.io/roster-control/terms/).
 
 ### Keyboard shortcuts
 
@@ -353,7 +371,7 @@ Everything is local to each copy of the app, in the `data` folder **of the folde
 |---|---|
 | `data\roster.db` | SQLite database (groups, placements, builds, matchups, notes, preferences) |
 | `data\backups\` | Automatic daily backups, safety backups taken before an import, and `before-upgrade-*.db` copies of the database taken before an update changes its format (last 5 kept) |
-| `data\cache\` | Downloaded game data and images (safe to delete; re-downloaded). *Settings* shows its size and can clear the images. |
+| `data\cache\` | Downloaded game data and images, and your games from Riot in `riot\` (safe to delete; re-downloaded). *Settings* shows its size and can clear the images. |
 | `data\logs\` | Daily rolling logs (10 days) |
 
 If the application folder isn't writable (e.g. under Program Files), `%LOCALAPPDATA%\RosterControl` is used instead.

@@ -34,6 +34,14 @@ public sealed partial class RostersViewModel
         foreach (var g in Groups) g.NotifyMeta();
     }
 
+    /// <summary>The player's own games changed (Settings → Riot account): the cards' "your games" badges follow.</summary>
+    internal void OnPlayerStatsChanged()
+    {
+        foreach (var g in Groups)
+            foreach (var e in g.Entries) e.NotifyPlayerStats();
+        RefreshSuggestions();
+    }
+
     /// <summary>Loads the newest OP.GG day (downloaded the first time); the badges appear when it arrives.</summary>
     internal async Task LoadMetaAsync()
     {

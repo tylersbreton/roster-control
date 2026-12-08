@@ -85,6 +85,10 @@ public class GameDataParserTests
         Assert.That(ids[0], Is.EqualTo("SummonerFlash"));
         Assert.That(ids, Does.Contain("SummonerSmite").And.Contain("SummonerSnowball"));
         Assert.That(ids.Any(i => i.EndsWith("_Jade", StringComparison.Ordinal) || i.Contains("Placeholder") || i.Contains("Cherry")), Is.False);
+        // Match data names spells by Riot's number.
+        Assert.That(Game.SpellByKey(4)?.Id, Is.EqualTo("SummonerFlash"));
+        Assert.That(Game.SpellByKey(14)?.Id, Is.EqualTo("SummonerDot"));
+        Assert.That(Game.SpellByKey(0), Is.Null);
     }
 
     [Test]

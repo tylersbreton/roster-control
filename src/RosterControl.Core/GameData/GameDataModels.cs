@@ -148,7 +148,8 @@ public sealed record StatShardInfo(int Id, string Name, string IconUrl, string S
 
 public sealed record StatShardRow(string Label, IReadOnlyList<StatShardInfo> Options);
 
-public sealed record SummonerSpellInfo(string Id, string Name, string Description, double Cooldown, string ImageFile, bool OnSummonersRift, bool OnAram);
+/// <param name="Key">Riot's number for the spell (4 = Flash), as match data names it; 0 when unknown.</param>
+public sealed record SummonerSpellInfo(string Id, string Name, string Description, double Cooldown, string ImageFile, bool OnSummonersRift, bool OnAram, int Key = 0);
 
 /// <param name="CooldownText">Per rank, e.g. "11/10/9/8/7" (Data Dragon); empty when none.</param>
 /// <param name="CostText">e.g. "80/85/90/95/100 Mana", "No cost"; empty when unknown.</param>
@@ -255,6 +256,9 @@ public sealed class GameDataSnapshot
     public RuneTreeInfo? Tree(int? id) => id is { } v && TreesById.TryGetValue(v, out var t) ? t : null;
     public StatShardInfo? Shard(int id) => Shards.TryGetValue(id, out var s) ? s : null;
     public SummonerSpellInfo? Spell(string? id) => id is not null && SummonerSpellsById.TryGetValue(id, out var s) ? s : null;
+
+    /// <summary>A summoner spell by Riot's number (match data), or null.</summary>
+    public SummonerSpellInfo? SpellByKey(int key) => key == 0 ? null : SummonerSpells.FirstOrDefault(s => s.Key == key);
 }
 
 /// <summary>Public, keyless image URLs (Data Dragon and Community Dragon).</summary>

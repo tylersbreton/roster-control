@@ -175,6 +175,17 @@ public class LeagueClientTests
         }.ToJsonString();
 
     [Test]
+    public void A_game_ends_once_when_the_game_flow_reaches_the_end_screen()
+    {
+        Assert.That(LeagueClientWatcher.IsGameEnd("InProgress", "EndOfGame"), Is.True);
+        Assert.That(LeagueClientWatcher.IsGameEnd("PreEndOfGame", "EndOfGame"), Is.True);
+        Assert.That(LeagueClientWatcher.IsGameEnd(null, "EndOfGame"), Is.True, "the app started on the end screen");
+        Assert.That(LeagueClientWatcher.IsGameEnd("EndOfGame", "EndOfGame"), Is.False, "not again on every poll");
+        Assert.That(LeagueClientWatcher.IsGameEnd("EndOfGame", "Lobby"), Is.False);
+        Assert.That(LeagueClientWatcher.IsGameEnd("Lobby", null), Is.False);
+    }
+
+    [Test]
     public void Only_Summoners_Rift_drafts_count()
     {
         Assert.That(ChampSelectParser.IsSummonersRift(Gameflow(11, "CLASSIC", 420)), Is.True, "ranked solo/duo");

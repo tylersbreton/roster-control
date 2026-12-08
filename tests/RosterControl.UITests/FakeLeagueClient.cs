@@ -13,6 +13,10 @@ public sealed class FakeLeagueClient : ILeagueClient
     public bool Enabled { get; private set; }
     public ChampSelectState? Current { get; private set; }
     public event EventHandler? Changed;
+    public event EventHandler? GameEnded;
+
+    /// <summary>Plays the end of a game (the client's end-of-game screen).</summary>
+    public void EndGame() => GameEnded?.Invoke(this, EventArgs.Empty);
 
     public void SetEnabled(bool enabled) => Enabled = enabled;
 

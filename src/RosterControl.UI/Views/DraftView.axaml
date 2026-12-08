@@ -102,6 +102,10 @@
             <TextBlock Text="{Binding PriorityLabel}" FontSize="9.5" FontWeight="Bold" LetterSpacing="0.8" Foreground="{Binding PriorityBrush}" IsVisible="{Binding HasPriority}" />
             <c:StarRating Value="{Binding Proficiency, Mode=OneWay}" IsReadOnly="True" StarSize="10" HorizontalAlignment="Left" IsVisible="{Binding InPool}" />
             <TextBlock Text="{Binding DeltaText}" Classes="caption" Foreground="{DynamicResource Brush.Good}" IsVisible="{Binding HasDelta}" />
+            <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasYourText}" c:Tr.Tip="Your own games (Settings → Riot account)">
+              <c:LucideIcon Kind="user" Width="11" Height="11" Foreground="{DynamicResource Brush.Teal}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding YourText}" Classes="caption num" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </StackPanel>
           </StackPanel>
           <StackPanel Classes="optiondetails" VerticalAlignment="Center" Spacing="5">
             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasRisk}">

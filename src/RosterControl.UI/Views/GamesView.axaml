@@ -1,0 +1,347 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
+             x:Class="RosterControl.UI.Views.GamesView"
+             x:DataType="vm:GamesViewModel"
+             c:Responsive.NarrowBelow="720">
+  <UserControl.Styles>
+    <!-- Phones and narrow windows: the scoreboard's CS and damage columns give the names room -->
+    <Style Selector="v|GamesView.narrow :is(Control).wideonly">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- Narrow: a scoreboard line's items go under the player instead of beside -->
+    <Style Selector="v|GamesView :is(Control).narrowonly">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|GamesView.narrow :is(Control).narrowonly">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- A game's line 2: champion | KDA | CS | items, each column as wide as its widest game -->
+    <Style Selector="Grid.gameline > :is(Control).kda">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="18,0,0,0" />
+    </Style>
+    <Style Selector="Grid.gameline > :is(Control).cs">
+      <Setter Property="Grid.Column" Value="2" />
+      <Setter Property="Margin" Value="18,0,0,0" />
+    </Style>
+    <Style Selector="Grid.gameline > :is(Control).items">
+      <Setter Property="Grid.Column" Value="3" />
+      <Setter Property="Margin" Value="18,0,0,0" />
+    </Style>
+    <!-- Narrow rows: KDA beside the champion, then CS, then items, each on its own line (spanning the * column keeps
+         them out of the shared sizes); a long champion name wraps -->
+    <Style Selector="Grid.gameline.narrow > :is(Control).kda">
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+      <Setter Property="Margin" Value="12,0,0,0" />
+    </Style>
+    <Style Selector="Grid.gameline.narrow > :is(Control).cs">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="4" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="Grid.gameline.narrow > :is(Control).items">
+      <Setter Property="Grid.Row" Value="2" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="4" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <!-- A long champion name (Nunu & Willump, or a long translation) wraps onto a second line rather than widening every row -->
+    <Style Selector="Grid.gameline TextBlock.champname">
+      <Setter Property="MaxWidth" Value="150" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Grid.gameline.narrow TextBlock.champname">
+      <Setter Property="MaxWidth" Value="90" />
+    </Style>
+    <!-- Your line in the scoreboard -->
+    <Style Selector="v|GamesView Border.player.you">
+      <Setter Property="Background" Value="{DynamicResource Brush.TealSoft}" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <!-- An item, spell or rune icon; an empty item slot is a dim square so items line up -->
+    <DataTemplate DataType="vm:GameIconViewModel">
+      <Panel ToolTip.Tip="{Binding Name}">
+        <Border Width="24" Height="24" CornerRadius="4" Background="{DynamicResource Brush.SurfaceSunken}" IsVisible="{Binding IsEmpty}" />
+        <c:AssetImage Source="{Binding Url}" Width="24" Height="24" CornerRadius="4" IsVisible="{Binding !IsEmpty}" />
+      </Panel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <ScrollViewer>
+    <StackPanel Margin="20,16,20,24" Spacing="12" MaxWidth="1200">
+
+      <!-- No account: where to connect one -->
+      <Border Classes="card" Padding="18,16" IsVisible="{Binding !HasAccount}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding EmptyText}" Classes="secondary" TextWrapping="Wrap" />
+          <Button Classes="primary" HorizontalAlignment="Left" Command="{Binding OpenSettingsCommand}" c:Tr.Content="Open Settings" />
+        </StackPanel>
+      </Border>
+
+      <!-- Summary of the games shown -->
+      <Border Classes="card" Padding="16,12" IsVisible="{Binding HasAccount}" Name="GamesSummary">
+        <Grid ColumnDefinitions="*,Auto">
+          <WrapPanel ItemSpacing="22" LineSpacing="10" VerticalAlignment="Center">
+            <StackPanel Spacing="2" IsVisible="{Binding HasSummary}">
+              <TextBlock c:Tr.Text="RECORD" Classes="overline" />
+              <TextBlock Text="{Binding RecordText}" FontSize="20" FontWeight="Bold" Foreground="{Binding RecordBrush}" Classes="num" />
+            </StackPanel>
+            <StackPanel Spacing="2" IsVisible="{Binding HasSummary}">
+              <TextBlock c:Tr.Text="AVERAGE" Classes="overline" />
+              <TextBlock Text="{Binding KdaText}" FontSize="14" FontWeight="SemiBold" Classes="num" />
+              <TextBlock Text="{Binding CsText}" Classes="caption num" />
+            </StackPanel>
+            <StackPanel Spacing="4" IsVisible="{Binding HasSummary}">
+              <TextBlock c:Tr.Text="MOST PLAYED" Classes="overline" />
+              <ItemsControl ItemsSource="{Binding TopChampions}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:GamesChampionViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding Name}">
+                      <c:AssetImage Source="{Binding IconUrl}" Width="26" Height="26" CornerRadius="5" Zoom="1.1" Ring="{Binding WinRateBrush}" RingThickness="1.5" />
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding RecordText}" FontSize="11.5" Classes="num" />
+                        <TextBlock Text="{Binding WinRateText}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding WinRateBrush}" Classes="num" />
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </WrapPanel>
+          <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0">
+            <Button Classes="small" HorizontalAlignment="Right" Command="{Binding Main.RefreshRiotCommand}" Name="GamesRefresh">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="refresh-cw" Width="13" Height="13" />
+                <TextBlock c:Tr.Text="Refresh" />
+              </StackPanel>
+            </Button>
+            <TextBlock Text="{Binding Main.RiotError}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" MaxWidth="260"
+                       HorizontalAlignment="Right" TextAlignment="Right" IsVisible="{Binding Main.RiotError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Filters: queue, role (not for ARAM), champion -->
+      <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding HasAccount}">
+        <ItemsControl ItemsSource="{Binding QueueOptions}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:GamesQueueChoice">
+              <Button Classes="chip" Classes.selected="{Binding IsSelected}" Height="30" Content="{Binding Label}"
+                      Command="{Binding $parent[UserControl].((vm:GamesViewModel)DataContext).SetQueueCommand}" CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl ItemsSource="{Binding RoleOptions}" IsVisible="{Binding ShowRoles}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FilterOption">
+              <Button Classes="chip" Classes.selected="{Binding IsSelected}" ToolTip.Tip="{Binding Label}" Height="30" MinWidth="40"
+                      Command="{Binding $parent[UserControl].((vm:GamesViewModel)DataContext).SetRoleCommand}" CommandParameter="{Binding}">
+                <Panel>
+                  <c:AssetImage Source="{Binding IconUrl}" Width="17" Height="17" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIconUrl}" />
+                  <TextBlock c:Tr.Text="All" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding HasIconKind}" Foreground="{Binding $parent[Button].Foreground}" />
+                </Panel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBox Classes="search" Text="{Binding ChampionQuery}" c:Tr.Placeholder="Champion…" MinWidth="140" MaxWidth="220" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding CountText}" Classes="caption num" VerticalAlignment="Center" />
+      </WrapPanel>
+
+      <!-- Nothing to show -->
+      <Border Classes="card" Padding="18,16" IsVisible="{Binding HasAccount}" Name="GamesEmpty">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="HasAccount" />
+            <Binding Path="!HasGames" />
+          </MultiBinding>
+        </Border.IsVisible>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="{Binding EmptyText}" Classes="secondary" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Classes="ghost small" Command="{Binding ClearFiltersCommand}" c:Tr.Content="Clear filters" />
+        </StackPanel>
+      </Border>
+
+      <!-- The games, newest first -->
+      <ItemsControl ItemsSource="{Binding Games}" Name="GamesList" Grid.IsSharedSizeScope="True">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:GameRowViewModel">
+            <Border Classes="rostercard" Padding="0" ClipToBounds="True">
+              <Grid ColumnDefinitions="4,*" RowDefinitions="Auto,Auto">
+                <Border Grid.RowSpan="2" Background="{Binding ResultBrush}" />
+                <!-- The game: your champion's splash art behind it, faded so the text reads; click for the scoreboard -->
+                <Button Grid.Column="1" Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" Command="{Binding ToggleCommand}"
+                        c:Tr.Tip="Show the scoreboard" Name="GameRow">
+                  <Panel MinHeight="104">
+                    <!-- The art on the right 40% of the row (any screen size), fading in from transparent and kept dim -->
+                    <Grid ColumnDefinitions="3*,2*">
+                    <c:AssetImage Grid.Column="1" Source="{Binding SplashUrl}" FallbackSource="{Binding SplashFallbackUrl}" DecodeWidth="720" FocusY="0.26"
+                                  CornerRadius="0" ShowPlaceholder="False" Opacity="0.55">
+                      <c:AssetImage.OpacityMask>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                          <GradientStop Color="#00000000" Offset="0" />
+                          <GradientStop Color="#B0000000" Offset="0.5" />
+                          <GradientStop Color="#FF000000" Offset="1" />
+                        </LinearGradientBrush>
+                      </c:AssetImage.OpacityMask>
+                    </c:AssetImage>
+                    </Grid>
+                    <Border Background="{Binding ResultGlow}" />
+                    <StackPanel Spacing="8" Margin="14,10,14,12" VerticalAlignment="Center">
+                      <!-- Line 1: result, queue, when, length; your lane opponent on the right -->
+                      <Grid ColumnDefinitions="*,Auto,Auto">
+                        <WrapPanel ItemSpacing="10" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding ResultText}" FontWeight="Bold" FontSize="15" Foreground="{Binding ResultBrush}" />
+                          <TextBlock Text="{Binding QueueText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding WhenText}" Classes="secondary num" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding DurationText}" Classes="secondary num" VerticalAlignment="Center" />
+                        </WrapPanel>
+                        <Border Grid.Column="1" CornerRadius="14" Padding="10,3,4,3" Margin="8,0" Background="{DynamicResource Brush.Glass}"
+                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" IsVisible="{Binding HasOpponent}" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{Binding OpponentText}" FontSize="12" VerticalAlignment="Center" />
+                            <c:AssetImage Source="{Binding OpponentIconUrl}" Width="22" Height="22" CornerRadius="11" Zoom="1.1" />
+                          </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource Brush.Glass}" VerticalAlignment="Center">
+                          <Panel>
+                            <c:LucideIcon Kind="chevron-down" Width="15" Height="15" IsVisible="{Binding !IsExpanded}" />
+                            <c:LucideIcon Kind="chevron-up" Width="15" Height="15" IsVisible="{Binding IsExpanded}" />
+                          </Panel>
+                        </Border>
+                      </Grid>
+                      <!-- Line 2: champion, spells and runes, KDA, CS, items. The columns are sized together across every game
+                           (shared size groups, scoped on the list) so KDA, CS and items line up; narrow rows move CS and items under -->
+                      <Grid Classes="gameline" RowDefinitions="Auto,Auto,Auto" c:Responsive.NarrowBelow="720">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="GameChampion" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="GameKda" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="GameCs" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Panel Width="52" Height="52">
+                            <c:AssetImage Source="{Binding Me.ChampionIconUrl}" Width="52" Height="52" CornerRadius="8" Zoom="1.1" FallbackText="{Binding Me.ChampionName}"
+                                          Ring="{Binding ResultBrush}" RingThickness="2" />
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-5" CornerRadius="8" MinWidth="20" Height="17" Padding="3,0"
+                                    Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{Binding ResultBrush}" BorderThickness="1">
+                              <TextBlock Text="{Binding Me.Level}" FontSize="10" FontWeight="Bold" Classes="num" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                          </Panel>
+                          <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <ItemsControl ItemsSource="{Binding Me.Spells}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding Me.HasRunes}">
+                              <ContentControl Content="{Binding Me.Keystone}" />
+                              <ContentControl Content="{Binding Me.SecondaryTree}" />
+                            </StackPanel>
+                          </StackPanel>
+                          <StackPanel VerticalAlignment="Center" Margin="4,0,0,0" Spacing="2">
+                            <TextBlock Text="{Binding Me.ChampionName}" FontWeight="Bold" FontSize="15" Classes="champname" />
+                            <c:AssetImage Source="{Binding Me.RoleIconUrl}" Width="15" Height="15" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding Me.HasRole}" HorizontalAlignment="Left" />
+                          </StackPanel>
+                        </StackPanel>
+                        <!-- Shrinks (never grows) if a narrow row can't fit it beside the champion, instead of being cut off -->
+                        <Viewbox Classes="kda" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Me.KdaText}" FontSize="17" FontWeight="Bold" Classes="num" />
+                            <TextBlock Text="{Binding Me.KdaRatioText}" Classes="secondary num" FontSize="12" />
+                          </StackPanel>
+                        </Viewbox>
+                        <TextBlock Classes="cs num" Text="{Binding CsPerMinuteText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <Border Classes="items" CornerRadius="8" Padding="5" Background="{DynamicResource Brush.Glass}" VerticalAlignment="Center" HorizontalAlignment="Left">
+                          <ItemsControl ItemsSource="{Binding Me.Items}">
+                            <!-- Wraps to a second line rather than being cut off when the row is short of room -->
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="3" LineSpacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          </ItemsControl>
+                        </Border>
+                      </Grid>
+                    </StackPanel>
+                  </Panel>
+                </Button>
+
+                <!-- The scoreboard: both teams, yours first -->
+                <Border Grid.Row="1" Grid.Column="1" IsVisible="{Binding IsExpanded}" Background="{DynamicResource Brush.SurfaceSunken}" Padding="12,10,12,12">
+                <ItemsControl ItemsSource="{Binding Teams}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GameTeamViewModel">
+                      <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="{Binding Header}" FontWeight="Bold" FontSize="12" Foreground="{Binding Brush}" VerticalAlignment="Center" />
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasBans}">
+                            <TextBlock c:Tr.Text="Bans" Classes="caption" VerticalAlignment="Center" />
+                            <ItemsControl ItemsSource="{Binding Bans}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:GameIconViewModel">
+                                  <c:AssetImage Source="{Binding Url}" Width="20" Height="20" CornerRadius="10" Zoom="1.1" Opacity="0.75" ToolTip.Tip="{Binding Name}" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </Grid>
+                        <Border Height="1" Background="{Binding Brush}" Opacity="0.5" />
+                        <ItemsControl ItemsSource="{Binding Players}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GamePlayerViewModel">
+                              <Border Classes="player" Classes.you="{Binding IsYou}" CornerRadius="6" Padding="6,3" Margin="0,1">
+                              <StackPanel>
+                              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+                                <Panel Width="30" Height="30">
+                                  <c:AssetImage Source="{Binding ChampionIconUrl}" Width="30" Height="30" CornerRadius="5" Zoom="1.1" FallbackText="{Binding ChampionName}" ToolTip.Tip="{Binding ChampionName}" />
+                                </Panel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0">
+                                  <TextBlock Text="{Binding RiotId}" FontWeight="{Binding NameWeight}" TextTrimming="CharacterEllipsis" />
+                                  <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <c:AssetImage Source="{Binding RoleIconUrl}" Width="12" Height="12" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasRole}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ChampionName}" Classes="caption" VerticalAlignment="Center" />
+                                  </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="78">
+                                  <TextBlock Text="{Binding KdaText}" Classes="num" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                  <TextBlock Text="{Binding KdaRatioText}" Classes="caption num" HorizontalAlignment="Right" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" Classes="wideonly" VerticalAlignment="Center" MinWidth="44" Margin="12,0,0,0" ToolTip.Tip="{Binding CsTip}">
+                                  <TextBlock Text="{Binding CsText}" Classes="num" HorizontalAlignment="Right" />
+                                  <TextBlock c:Tr.Text="CS" Classes="caption" HorizontalAlignment="Right" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="4" Classes="wideonly" VerticalAlignment="Center" MinWidth="60" Margin="12,0,0,0">
+                                  <TextBlock Text="{Binding DamageText}" Classes="num" HorizontalAlignment="Right" />
+                                  <TextBlock c:Tr.Text="Damage" Classes="caption" HorizontalAlignment="Right" />
+                                </StackPanel>
+                                <ItemsControl Grid.Column="5" Classes="wideonly" ItemsSource="{Binding Items}" VerticalAlignment="Center" Margin="12,0,0,0">
+                                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                              </Grid>
+                              <ItemsControl Classes="narrowonly" ItemsSource="{Binding Items}" Margin="40,4,0,2">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              </ItemsControl>
+                              </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                </Border>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

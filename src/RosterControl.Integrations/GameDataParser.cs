@@ -227,7 +227,8 @@ public static class GameDataParser
             if (prop.Name.Contains("Placeholder", StringComparison.OrdinalIgnoreCase)) continue;
             var cooldown = s.TryGetProperty("cooldown", out var cd) && cd.ValueKind == JsonValueKind.Array && cd.GetArrayLength() > 0 && cd[0].TryGetDouble(out var c) ? c : 0;
             list.Add(new SummonerSpellInfo(Str(s, "id") ?? prop.Name, Str(s, "name") ?? prop.Name, Str(s, "description") ?? "", cooldown,
-                s.TryGetProperty("image", out var img) ? Str(img, "full") ?? prop.Name + ".png" : prop.Name + ".png", sr, aram));
+                s.TryGetProperty("image", out var img) ? Str(img, "full") ?? prop.Name + ".png" : prop.Name + ".png", sr, aram,
+                int.TryParse(Str(s, "key"), out var key) ? key : 0));
         }
         // Client-like order: the most common picks first.
         string[] order = ["SummonerFlash", "SummonerTeleport", "SummonerDot", "SummonerSmite", "SummonerHeal", "SummonerExhaust", "SummonerBarrier", "SummonerHaste", "SummonerBoost", "SummonerMana", "SummonerSnowball"];

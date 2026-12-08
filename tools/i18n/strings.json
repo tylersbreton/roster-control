@@ -402,7 +402,10 @@
  {
   "key": "{0} · {1}",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs",
+   "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs",
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
   ]
  },
@@ -410,6 +413,12 @@
   "key": "{0} · {1} — Roster Control build: {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · {1} · {2} · {3} KDA",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
   ]
  },
  {
@@ -437,6 +446,12 @@
   ]
  },
  {
+  "key": "{0} · checking for new games…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "{0} · click to change",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -455,6 +470,12 @@
   ]
  },
  {
+  "key": "{0} · fetching games ({1} to go)…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "{0} · KEYSTONE",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
@@ -464,6 +485,12 @@
   "key": "{0} · SLOT {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · updated {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -515,6 +542,12 @@
   ]
  },
  {
+  "key": "{0} {1}, {2} LP",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "{0} / 18 levels",
   "files": [
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
@@ -548,6 +581,13 @@
   "key": "{0} and {1}",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "{0} ARAM games",
+  "plural": "{0} ARAM game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -603,6 +643,30 @@
   ]
  },
  {
+  "key": "{0} CS",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} CS ({1}/min)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} CS, {1} a minute",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} CS/min",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} didn't respond in time. Check your internet connection.",
   "files": [
    "src/RosterControl.Integrations/NetworkErrors.cs"
@@ -627,6 +691,15 @@
   ]
  },
  {
+  "key": "{0} games",
+  "plural": "{0} game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
+   "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs"
+  ]
+ },
+ {
   "key": "{0} groups",
   "plural": "{0} group",
   "files": [
@@ -647,6 +720,12 @@
   "plural": "{0} ignored warning · show",
   "files": [
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} in {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
   ]
  },
  {
@@ -777,6 +856,24 @@
   "plural": "{0} item counted · {1:N0} gold",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} KDA",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} KDA · {1} / {2} / {3}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} kills",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -936,6 +1033,13 @@
   ]
  },
  {
+  "key": "{0} Summoner's Rift games",
+  "plural": "{0} Summoner's Rift game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "{0} to open",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
@@ -950,6 +1054,7 @@
  {
   "key": "{0} vs {1}",
   "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
@@ -984,8 +1089,15 @@
   ]
  },
  {
+  "key": "{0}, {1} LP",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "{0}: {1}",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
    "src/RosterControl.UI/ViewModels/PoolCheckViewModel.cs"
   ]
  },
@@ -1048,6 +1160,12 @@
   "key": "{0}s{1}{2}",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0}W {1}L",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
   ]
  },
  {
@@ -1430,7 +1548,8 @@
  {
   "key": "Added {0} to {1}",
   "files": [
-   "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
+   "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs",
+   "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs"
   ]
  },
  {
@@ -1473,7 +1592,9 @@
  {
   "key": "All",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
    "src/RosterControl.UI/Views/RoleFilterBar.axaml"
   ]
@@ -1518,6 +1639,7 @@
   "key": "All roles",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
@@ -1650,6 +1772,7 @@
   "key": "ARAM",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs",
    "src/RosterControl.UI/Views/ItemSetView.axaml"
   ]
@@ -1793,6 +1916,12 @@
   ]
  },
  {
+  "key": "AVERAGE",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Average win rate against the champions who could still be your lane opponent, weighted by how often each is picked (OP.GG Emerald+; {0} of them have head-to-head numbers, the rest count at its overall win rate).",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -1858,6 +1987,12 @@
   "key": "BAN SUGGESTIONS FOR YOUR POOL",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Bans",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {
@@ -1987,6 +2122,12 @@
   ]
  },
  {
+  "key": "Blue side",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "BLUE SIDE",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -2016,6 +2157,12 @@
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Bronze",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -2163,6 +2310,12 @@
   ]
  },
  {
+  "key": "Challenger",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "Champ select started in the League client.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
@@ -2245,6 +2398,12 @@
   ]
  },
  {
+  "key": "Champion…",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Champion… (Enter picks the first)",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
@@ -2299,6 +2458,12 @@
   "key": "Champions that give {0} trouble{1}. Drag champions here.",
   "files": [
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Champions you play that aren't in this roster. Click one to add it to its role's group, or drag it into any group.",
+  "files": [
+   "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
  {
@@ -2468,6 +2633,7 @@
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/CounterPicksView.axaml",
    "src/RosterControl.UI/Views/DraftView.axaml",
+   "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/ItemSetView.axaml",
    "src/RosterControl.UI/Views/ItemsView.axaml",
    "src/RosterControl.UI/Views/LibraryView.axaml",
@@ -2671,6 +2837,24 @@
   "key": "Complete",
   "files": [
    "src/RosterControl.UI/ViewModels/RunePageViewModel.cs"
+  ]
+ },
+ {
+  "key": "Connect",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Connect your Riot account in Settings to see your games here.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Connected {0}. Fetching your games…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -3118,6 +3302,12 @@
   ]
  },
  {
+  "key": "CS",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "CSV spreadsheet",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
@@ -3197,6 +3387,12 @@
   ]
  },
  {
+  "key": "Damage",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Damage numbers couldn't be downloaded from the game files; cooldowns, costs and ranges are from Data Dragon.",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
@@ -3248,6 +3444,12 @@
   "key": "Default for {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Defeat",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -3353,9 +3555,21 @@
   ]
  },
  {
+  "key": "Diamond",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "Display",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Don't suggest this champion again",
+  "files": [
+   "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
  {
@@ -3532,6 +3746,12 @@
   ]
  },
  {
+  "key": "Emerald",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "Emerald+ ranked",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
@@ -3633,6 +3853,24 @@
   "key": "Enter the bans and picks as they happen. Your champions for your role are ranked at every step: blind against everyone who could still be your lane opponent, then into the one who's picked.",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Enter your Riot ID like Name#TAG and pick your region.",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
+  ]
+ },
+ {
+  "key": "Enter your Riot ID like Name#TAG: the name, then # and the tag shown under it in the League client.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "Enter your Riot ID to see your own record on each champion: Summoner's Rift (ranked and normal draft) and ARAM apart, your record against lane opponents, your rank and champion mastery. No password or Riot login.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -3925,6 +4163,12 @@
   ]
  },
  {
+  "key": "Flex",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "Flow",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
@@ -3973,6 +4217,13 @@
   ]
  },
  {
+  "key": "From your {0} games on Summoner's Rift",
+  "plural": "From your {0} game on Summoner's Rift",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "From your {0} group",
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs"
@@ -4006,6 +4257,21 @@
   "key": "Games",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "Games — your games from your Riot account, with the full scoreboard of each",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Games||page",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
@@ -4099,6 +4365,12 @@
   ]
  },
  {
+  "key": "Gold||rank",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "Good against",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
@@ -4136,6 +4408,12 @@
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Grandmaster",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -4445,6 +4723,12 @@
   "key": "INSTEAD OF {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
+  ]
+ },
+ {
+  "key": "Iron",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -5082,6 +5366,24 @@
   ]
  },
  {
+  "key": "Master",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "Mastery {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs"
+  ]
+ },
+ {
+  "key": "Mastery {0} · {1} points",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "Match system",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -5216,6 +5518,12 @@
   "key": "Most champions buy boots. Ignore this if the build skips them on purpose.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "MOST PLAYED",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {
@@ -5384,6 +5692,12 @@
   ]
  },
  {
+  "key": "Name#TAG",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "New",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -5469,6 +5783,12 @@
   "key": "Newest",
   "files": [
    "src/RosterControl.UI/ViewModels/Shared.cs"
+  ]
+ },
+ {
+  "key": "Newest {0} of {1} games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -5621,6 +5941,18 @@
   ]
  },
  {
+  "key": "No games match these filters.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "No games yet. Press Refresh in Settings → Riot account.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "No item's listed stats add to {0}. Passives and actives aren't counted.",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
@@ -5691,6 +6023,12 @@
   "key": "No resource",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "No Riot account is called {0} on {1}. Check the name, the tag after # and the region.",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
   ]
  },
  {
@@ -5784,6 +6122,12 @@
   "key": "None.",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "Normal draft",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -6307,6 +6651,12 @@
   ]
  },
  {
+  "key": "Open Settings",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Open the champion page",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -6395,6 +6745,7 @@
  {
   "key": "Other",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
@@ -6479,6 +6830,12 @@
  },
  {
   "key": "Page · side by side",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Page · your games from your Riot account, with the full scoreboard of each",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
   ]
@@ -6665,6 +7022,12 @@
   "key": "Picks from every champion need OP.GG's numbers, which haven't loaded.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Platinum",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -6888,6 +7251,18 @@
   ]
  },
  {
+  "key": "Ranked Flex",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Ranked Solo/Duo",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "Ranks above {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -6943,6 +7318,12 @@
   ]
  },
  {
+  "key": "RECORD",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Recorded matchups",
   "files": [
    "src/RosterControl.UI/Views/LibraryView.axaml",
@@ -6956,6 +7337,12 @@
   ]
  },
  {
+  "key": "Red side",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "RED SIDE",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -6964,6 +7351,13 @@
  {
   "key": "Reduce motion: no animations or background glow",
   "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Refresh",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
@@ -6986,14 +7380,22 @@
   ]
  },
  {
+  "key": "Remake",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "Remove",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
    "src/RosterControl.UI/Views/CounterPicksView.axaml",
    "src/RosterControl.UI/Views/DraftView.axaml",
    "src/RosterControl.UI/Views/ItemSetView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
-   "src/RosterControl.UI/Views/SelectionToolbar.axaml"
+   "src/RosterControl.UI/Views/SelectionToolbar.axaml",
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -7048,6 +7450,12 @@
   "key": "Remove this player",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "Remove your Riot account?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -7181,6 +7589,54 @@
   "key": "Rift",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
+  ]
+ },
+ {
+  "key": "RIFT",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Riot account",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Riot is busy right now. Try again in a minute.",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
+  ]
+ },
+ {
+  "key": "Riot is busy: some games will be fetched at the next refresh.",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
+  ]
+ },
+ {
+  "key": "Riot lookups aren't available in this build.",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
+  ]
+ },
+ {
+  "key": "Riot lookups aren't available right now. Try again later.",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
+  ]
+ },
+ {
+  "key": "Riot sent an answer that couldn't be read; try again later.",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
+  ]
+ },
+ {
+  "key": "Riot's servers aren't answering right now. Try again later.",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
   ]
  },
  {
@@ -7382,6 +7838,18 @@
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs",
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs"
+  ]
+ },
+ {
+  "key": "Roster Control's server",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
+  ]
+ },
+ {
+  "key": "Roster Control's server returned an error ({0}).",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
   ]
  },
  {
@@ -7963,6 +8431,12 @@
   ]
  },
  {
+  "key": "Show the scoreboard",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Show this build in a small always-on-top window (e.g. next to champ select)",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -7996,6 +8470,12 @@
   "key": "Sidebar",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Silver",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -8098,6 +8578,12 @@
   "key": "so the nightly collection may have stopped: these numbers may be out of date.",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "Solo/Duo",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -8307,6 +8793,12 @@
   "key": "SUGGESTED BANS",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
+  ]
+ },
+ {
+  "key": "SUGGESTED FROM YOUR GAMES",
+  "files": [
+   "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
  {
@@ -8954,9 +9446,21 @@
   ]
  },
  {
+  "key": "Today {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "Toggle compact roster cards",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Too many Riot lookups from this network. Try again in a few minutes.",
+  "files": [
+   "src/RosterControl.Integrations/RiotClient.cs"
   ]
  },
  {
@@ -9051,6 +9555,18 @@
   ]
  },
  {
+  "key": "Unknown player",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Unranked",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "Untick every group of this roster",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -9124,6 +9640,12 @@
   ]
  },
  {
+  "key": "Victory",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "View options",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -9150,7 +9672,14 @@
  {
   "key": "vs {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs",
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "vs {0}: {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
   ]
  },
  {
@@ -9275,6 +9804,12 @@
   ]
  },
  {
+  "key": "Yesterday {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "You",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs",
@@ -9320,6 +9855,18 @@
   ]
  },
  {
+  "key": "You: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "You: {0} vs these",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "You're on blue side",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -9332,9 +9879,21 @@
   ]
  },
  {
+  "key": "You've played {0} in {1} of your recent Summoner's Rift games: {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs"
+  ]
+ },
+ {
   "key": "Your {0} opponent isn't picked yet. Without OP.GG's numbers, only your matchup notes rank your champions.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your ARAM games on this champion, kept apart from Summoner's Rift",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
   ]
  },
  {
@@ -9368,6 +9927,30 @@
   ]
  },
  {
+  "key": "Your games against {0} in {1}: {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "Your games are being fetched…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your games as {0} in {1}: {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your games come from Riot through Roster Control's server, which keeps each game it fetches (the players' Riot IDs, champions and results) so it's only fetched once, and never records who asked. See the privacy policy.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Your lane opponent's cooldowns, ranges and stats, and your matchup notes",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
@@ -9383,6 +9966,12 @@
   "key": "YOUR MATCHUP NOTES",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Your own games (Settings → Riot account)",
+  "files": [
+   "src/RosterControl.UI/Views/DraftView.axaml"
   ]
  },
  {
@@ -9428,6 +10017,12 @@
   ]
  },
  {
+  "key": "YOUR RECORD",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupsView.axaml"
+  ]
+ },
+ {
   "key": "Your role, and the roster group your picks come from",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -9447,6 +10042,30 @@
  },
  {
   "key": "Your stats and every ability's numbers at a level, with the items you tick. Ranks follow the build's skill order.",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Your stats from {0}'s games disappear from the app and the games saved on this device are deleted. You can connect again any time.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "Your Summoner's Rift games as {0}: {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your Summoner's Rift games in lane against them:",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "Your Summoner's Rift games on this champion: ranked and normal draft",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
   ]

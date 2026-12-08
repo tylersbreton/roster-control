@@ -11,7 +11,7 @@ using RosterControl.UI.Controls;
 namespace RosterControl.UI.ViewModels;
 
 /// <summary>Pick the enemy champions; see which of your champions are good (or bad) into them.</summary>
-public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDropTarget
+public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDropTarget, IPlayerStatsPage
 {
     private readonly IShell _shell;
     private IReadOnlyList<RosterGroup> _groups = [];
@@ -127,6 +127,8 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
 
     internal static string Percent(double value) => value.ToString("0%", L.Culture);
 
+    public void OnPlayerStatsChanged() => Recompute();
+
     [RelayCommand]
     private void AddEnemy(ChampionTileViewModel tile) => SetEnemy(tile.Champion, null);
 
@@ -176,11 +178,13 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
         {
             var scopeRole = SelectedScope?.GroupId is { } gid && groups.TryGetValue(gid, out var sg) ? sg.Role : null;
             var ranked = CounterPickScorer.Rank(enemyIds, _matchups, entries, IncludeOutsideRoster, scopeRole, _meta);
+            var enemies = enemyIds.Select(id => _shell.Game.Champion(id)).OfType<ChampionInfo>().ToList();
             foreach (var c in ranked)
             {
                 if (_shell.Game.Champion(c.ChampionId) is not { } champ) continue;
                 var group = c.Entry is { } e && groups.TryGetValue(e.GroupId, out var g) ? g : null;
-                var vm = new CounterResultViewModel(_shell.Game, champ, c, group?.Name);
+                var (yours, yoursTip) = PlayerStatsFormat.VersusLine(_shell.PlayerStats, champ.Id, enemies, c.Role);
+                var vm = new CounterResultViewModel(_shell.Game, champ, c, group?.Name) { YourText = yours, YourTip = yoursTip };
                 if (c.Score > 0) Strong.Add(vm);
                 else if (c.Score < 0 || c.Unfavorable > 0) Risky.Add(vm);
                 else if (c.InRoster) Neutral.Add(vm);
@@ -280,6 +284,11 @@ public sealed class CounterResultViewModel
     public bool HasRole => Candidate.Role is not null;
     public IReadOnlyList<ReasonViewModel> Reasons { get; }
     public bool HasReasons => Reasons.Count > 0;
+
+    /// <summary>Your own record with it against the selected enemies (Settings → Riot account), and per enemy for the tooltip.</summary>
+    public string YourText { get; init; } = "";
+    public string YourTip { get; init; } = "";
+    public bool HasYourText => YourText.Length > 0;
 }
 
 public sealed class ReasonViewModel(CounterReason reason, ChampionInfo enemy, string enemyIconUrl)

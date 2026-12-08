@@ -213,6 +213,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
         if (IsAbilitiesTab) Abilities.Refresh();
 
         await Matchups.LoadAsync();
+        OnPlayerStatsChanged();
     }
 
     private async Task LoadPlacementsAsync()

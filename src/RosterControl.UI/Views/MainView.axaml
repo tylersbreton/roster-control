@@ -290,6 +290,7 @@
     <DataTemplate DataType="vm:RandomPickViewModel"><v:RandomPickView /></DataTemplate>
     <DataTemplate DataType="vm:CounterPicksViewModel"><v:CounterPicksView /></DataTemplate>
     <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
+    <DataTemplate DataType="vm:GamesViewModel"><v:GamesView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
     <DataTemplate DataType="vm:ChampionDetailViewModel"><v:ChampionView /></DataTemplate>
     <DataTemplate DataType="vm:CompareViewModel"><v:CompareView /></DataTemplate>
@@ -525,6 +526,13 @@
                   <TextBlock c:Tr.Text="Draft" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsGamesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Games}"
+                           IsVisible="{Binding HasRiotAccount}" c:Tr.Tip="Games — your games from your Riot account, with the full scoreboard of each" Name="NavGames">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="trophy" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock c:Tr.Text="Games||page" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
             </StackPanel>
           </DockPanel>
         </Border>
@@ -540,6 +548,10 @@
           <StackPanel Spacing="2">
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="list-ordered" /><TextBlock c:Tr.Text="Draft" /></StackPanel>
+            </RadioButton>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsGamesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Games}"
+                         IsVisible="{Binding HasRiotAccount}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="trophy" /><TextBlock c:Tr.Text="Games||page" /></StackPanel>
             </RadioButton>
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="swords" /><TextBlock c:Tr.Text="Counter Picks" /></StackPanel>

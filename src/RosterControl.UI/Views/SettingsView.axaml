@@ -240,6 +240,57 @@
         </Grid>
       </Border>
 
+      <!-- Riot account: the player's own games (through the project's server; never a Riot login) -->
+      <Border Classes="card" Padding="18,16" IsVisible="{Binding Shell.RiotSupported}" Name="RiotCard">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Brush.TealSoft}" VerticalAlignment="Top" Margin="0,0,14,0">
+            <c:LucideIcon Kind="user" Width="18" Height="18" Foreground="{DynamicResource Brush.Teal}" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="8">
+            <TextBlock c:Tr.Text="Riot account" Classes="title" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                       c:Tr.Text="Enter your Riot ID to see your own record on each champion: Summoner's Rift (ranked and normal draft) and ARAM apart, your record against lane opponents, your rank and champion mastery. No password or Riot login." />
+
+            <!-- Not connected -->
+            <StackPanel Spacing="8" IsVisible="{Binding !Shell.HasRiotAccount}">
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <TextBox Text="{Binding Shell.RiotIdInput}" c:Tr.Placeholder="Name#TAG" MinWidth="200" Name="RiotIdBox" />
+                <ComboBox ItemsSource="{Binding Shell.RiotRegions}" SelectedItem="{Binding Shell.SelectedRiotRegion}" MinWidth="190" Name="RiotRegionBox" />
+                <Button Classes="primary" Command="{Binding Shell.ConnectRiotCommand}" c:Tr.Content="Connect" Name="RiotConnect" />
+              </WrapPanel>
+              <TextBlock Text="{Binding Shell.RiotConnectError}" Classes="caption" Foreground="{DynamicResource Brush.DangerText}" TextWrapping="Wrap"
+                         IsVisible="{Binding Shell.RiotConnectError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <!-- Connected -->
+            <StackPanel Spacing="4" IsVisible="{Binding Shell.HasRiotAccount}">
+              <TextBlock Text="{Binding Shell.RiotAccountText}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Shell.RiotRankText}" Classes="secondary" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Shell.RiotGamesText}" Classes="secondary" TextWrapping="Wrap" Name="RiotGames" />
+              <TextBlock Text="{Binding Shell.RiotError}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap"
+                         IsVisible="{Binding Shell.RiotError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="0,4,0,0">
+                <Button Classes="small" Command="{Binding Shell.RefreshRiotCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="refresh-cw" Width="13" Height="13" />
+                    <TextBlock c:Tr.Text="Refresh" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="small" Command="{Binding Shell.RemoveRiotCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="trash-2" Width="13" Height="13" />
+                    <TextBlock c:Tr.Text="Remove" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       c:Tr.Text="Your games come from Riot through Roster Control's server, which keeps each game it fetches (the players' Riot IDs, champions and results) so it's only fetched once, and never records who asked. See the privacy policy." />
+          </StackPanel>
+        </Grid>
+      </Border>
+
       <!-- Quick look -->
       <Border Classes="card" Padding="18,16" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
         <Grid ColumnDefinitions="Auto,*">

@@ -137,6 +137,12 @@ public sealed class LeagueClientWatcher : IDisposable
 
     public event Action<ChampSelectState?>? Changed;
 
+    /// <summary>A game just ended (the client's game flow reached its end-of-game screen): new games can be fetched.</summary>
+    public event Action? GameEnded;
+
+    /// <summary>The client's game flow phase last seen outside champ select ("InProgress", "EndOfGame"…).</summary>
+    private string? _phase;
+
     public void Start()
     {
         lock (_gate)
@@ -207,6 +213,7 @@ public sealed class LeagueClientWatcher : IDisposable
                             rift = null;
                             Publish(null);
                             delay = TimeSpan.FromSeconds(response.StatusCode == HttpStatusCode.NotFound ? 2 : 3);
+                            await CheckGameEndAsync(connection.Http, ct);
                         }
                     }
                 }
@@ -239,6 +246,21 @@ public sealed class LeagueClientWatcher : IDisposable
             _logger.LogInformation("League client sync off");
         }
     }
+
+    /// <summary>Raises <see cref="GameEnded"/> when the game flow moves on to its end-of-game screen.</summary>
+    private async Task CheckGameEndAsync(HttpClient http, CancellationToken ct)
+    {
+        using var response = await http.GetAsync("lol-gameflow/v1/gameflow-phase", ct);
+        var phase = response.IsSuccessStatusCode ? (await response.Content.ReadAsStringAsync(ct)).Trim().Trim('"') : null;
+        var ended = IsGameEnd(_phase, phase);
+        _phase = phase;
+        bool stopped;
+        lock (_gate) stopped = _stopped;
+        if (ended && !stopped) GameEnded?.Invoke();
+    }
+
+    /// <summary>The phase just became "EndOfGame" (once per game, not on every poll of the end screen).</summary>
+    internal static bool IsGameEnd(string? previous, string? phase) => phase == "EndOfGame" && previous != "EndOfGame";
 
     /// <summary>Whether the game being drafted is on Summoner's Rift in its classic mode; null when the client didn't say.</summary>
     private static async Task<bool?> IsSummonersRiftAsync(HttpClient http, CancellationToken ct)

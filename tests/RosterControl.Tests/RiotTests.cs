@@ -1,0 +1,292 @@
+using System.Net;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.Logging.Abstractions;
+using RosterControl.Core.Abstractions;
+using RosterControl.Core.GameData;
+using RosterControl.Core.Model;
+using RosterControl.Core.Rules;
+using RosterControl.Integrations;
+
+namespace RosterControl.Tests;
+
+public class RiotTests
+{
+    private const string Base = "https://meta.example/";
+    private const string Me = "me-puuid-0000000000000000000000000000000000000000000000000000000000000000000";
+    private const string Them = "them-puuid-00000000000000000000000000000000000000000000000000000000000000000";
+    private static readonly RiotAccount Account = new("na1", Me, "TBiggs", "1414");
+
+    // Riot's numeric keys → Data Dragon ids, for the few champions used here.
+    private static readonly Dictionary<int, string> Champions = new() { [103] = "Ahri", [238] = "Zed", [157] = "Yasuo", [86] = "Garen" };
+    private static string? ById(int key) => Champions.GetValueOrDefault(key);
+
+    private string _root = "";
+    private AppPaths _paths = null!;
+    private FakeHttp _http = null!;
+    private readonly List<TimeSpan> _waits = [];
+
+    [SetUp]
+    public void SetUp()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "rostercontrol-riot-tests-" + Guid.NewGuid().ToString("N"));
+        _paths = new AppPaths(_root);
+        _http = new FakeHttp();
+        _waits.Clear();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        _http.Dispose();
+        try { Directory.Delete(_root, recursive: true); } catch (IOException) { }
+    }
+
+    private RiotClient Client(TimeProvider? time = null) => new(new HttpClient(_http), _paths, NullLogger<RiotClient>.Instance, time, Base,
+        (wait, _) => { _waits.Add(wait); return Task.CompletedTask; });
+
+    /// <summary>A game as the Worker serves it: me (<paramref name="mine"/>) against <paramref name="theirs"/> in the same role.</summary>
+    private static RiotMatch Game(long number, int queue, int mine, int theirs, bool win, string? position = "MIDDLE", bool remake = false, long start = 0) => new(
+        1, $"NA1_{number}", "na1", queue, queue == RiotQueues.Aram ? 12 : 11, queue == RiotQueues.Aram ? "ARAM" : "CLASSIC", "16.23.1", "16.23",
+        start == 0 ? 1_796_000_000_000 + number * 3_600_000 : start, 1500, remake,
+        [new RiotTeam(100, win, []), new RiotTeam(200, !win, [])],
+        [Player(Me, "TBiggs", 100, position, mine, win, kills: 5, deaths: 2, assists: 7), Player(Them, "Other", 200, position, theirs, !win, 1, 5, 2)]);
+
+    private static RiotPlayer Player(string puuid, string name, int team, string? position, int champion, bool win, int kills, int deaths, int assists) =>
+        new(puuid, name, "NA1", team, position, champion, win, kills, deaths, assists, 15, 180, 10000, 20000, 15000, 25, [3089, 0, 0, 0, 0, 0, 3340], [4, 14],
+            new RiotRunes(8100, 8300, [8112, 8139, 8138, 8135, 8304, 8347], [5008, 5008, 5001]));
+
+    private static RiotHistory History(params RiotMatch[] games) =>
+        new(Account, games, [], [new RiotMastery(103, 12, 120000, 1_796_000_000_000), new RiotMastery(86, 5, 20000, 1_790_000_000_000)], DateTimeOffset.UtcNow, 0, null);
+
+    // ── The stats ──────────────────────────────────────────────────────────────────────────────────
+
+    [Test]
+    public void Rift_and_ARAM_are_counted_apart_and_remakes_and_other_queues_not_at_all()
+    {
+        var stats = new PlayerStatsIndex(History(
+            Game(1, RiotQueues.RankedSolo, 103, 238, win: true),
+            Game(2, RiotQueues.NormalDraft, 103, 238, win: false),
+            Game(3, RiotQueues.RankedFlex, 103, 157, win: true),
+            Game(4, RiotQueues.Aram, 103, 86, win: true, position: null),
+            Game(5, RiotQueues.RankedSolo, 103, 238, win: true, remake: true),
+            Game(6, 1700, 103, 238, win: true, position: null)), ById);
+
+        var rift = stats.Champion("ahri")!;
+        Assert.That((rift.Games, rift.Wins, rift.Losses), Is.EqualTo((3, 2, 1)));
+        Assert.That(rift.Kda, Is.EqualTo((15 + 21) / 6.0).Within(1e-9));
+        Assert.That(rift.LastPlayed, Is.EqualTo(DateTimeOffset.FromUnixTimeMilliseconds(1_796_000_000_000 + 3 * 3_600_000)));
+        var aram = stats.Champion("Ahri", RiotGameMode.Aram)!;
+        Assert.That((aram.Games, aram.Wins), Is.EqualTo((1, 1)), "ARAM never mixes into the Rift numbers");
+        Assert.That((stats.RiftGames, stats.AramGames), Is.EqualTo((3, 1)), "the remake and the Arena game don't count");
+        Assert.That(stats.Champion("Ahri", Position.Middle)!.Games, Is.EqualTo(3));
+        Assert.That(stats.Champion("Ahri", Position.Top), Is.Null);
+        Assert.That(stats.Champion("Zed"), Is.Null, "only the account's own champion counts");
+    }
+
+    [Test]
+    public void Lane_matchups_are_the_enemy_in_the_same_role_on_the_Rift()
+    {
+        var stats = new PlayerStatsIndex(History(
+            Game(1, RiotQueues.RankedSolo, 103, 238, win: true),
+            Game(2, RiotQueues.RankedSolo, 103, 238, win: false),
+            Game(3, RiotQueues.RankedSolo, 103, 238, win: true),
+            Game(4, RiotQueues.RankedSolo, 103, 157, win: false),
+            Game(5, RiotQueues.Aram, 103, 238, win: true, position: null)), ById);
+
+        Assert.That(stats.Versus("Ahri").Select(v => (v.Opponent, v.Role, v.Games, v.Wins)),
+            Is.EqualTo(new[] { ("Zed", Position.Middle, 3, 2), ("Yasuo", Position.Middle, 1, 0) }), "most games first; ARAM has no lanes");
+        Assert.That(stats.Versus("Ahri", "zed")!.Losses, Is.EqualTo(1));
+        Assert.That(stats.Versus("Ahri", "Zed", Position.Top), Is.Null);
+        Assert.That(stats.Versus("Ahri", "Garen"), Is.Null);
+    }
+
+    [Test]
+    public void Mastery_is_keyed_by_champion_and_ranked_by_points()
+    {
+        var stats = new PlayerStatsIndex(History(), ById);
+        Assert.That(stats.Mastery("ahri")!.Level, Is.EqualTo(12));
+        Assert.That(stats.MasteryRanking().Select(m => m.ChampionId), Is.EqualTo(new[] { "Ahri", "Garen" }));
+        Assert.That(new PlayerStatsIndex(RiotHistory.Empty, ById).Champion("Ahri"), Is.Null, "no account, no stats");
+    }
+
+    [TestCase("TBiggs#1414", "TBiggs", "1414")]
+    [TestCase("  T Biggs #NA1 ", "T Biggs", "NA1")]
+    [TestCase("Name#With#Hash#EUW", "Name#With#Hash", "EUW")]
+    public void A_Riot_ID_splits_at_the_last_hash(string text, string name, string tag)
+    {
+        Assert.That(RiotAccount.TryParseRiotId(text, out var n, out var t), Is.True);
+        Assert.That((n, t), Is.EqualTo((name, tag)));
+    }
+
+    [TestCase("")]
+    [TestCase("NoTag")]
+    [TestCase("#1414")]
+    [TestCase("Name#")]
+    [TestCase("Name#TOOLONG")]
+    [TestCase("ThisNameIsWayTooLong#NA1")]
+    public void A_Riot_ID_needs_a_name_and_a_tag(string text) => Assert.That(RiotAccount.TryParseRiotId(text, out _, out _), Is.False);
+
+    // ── The client ─────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// A fake Worker: lists <paramref name="ids"/> per queue (newest first, as Riot does: from <c>startTime</c>, a page of
+    /// <c>count</c> from <c>start</c>) and serves <paramref name="games"/> (by id).
+    /// </summary>
+    private void ServeWorker(Dictionary<int, string[]> ids, IEnumerable<RiotMatch> games, Func<string[], (string[] Served, string[] Pending, int? RetryAfter)>? serve = null)
+    {
+        var byId = games.ToDictionary(g => g.Id);
+        _http.Routes[Base + "v1/riot/account"] = _ => Ok(new { puuid = Me, gameName = "TBiggs", tagLine = "1414" });
+        _http.Routes[Base + "v1/riot/match-ids"] = request =>
+        {
+            var body = JsonNode.Parse(request.Content!.ReadAsStringAsync().Result)!;
+            var queues = body["queues"]!.AsArray().Select(q => (int)q!).ToList();
+            var (count, start, since) = ((int)body["count"]!, (int?)body["start"] ?? 0, (long?)body["startTime"]);
+            return Ok(new
+            {
+                ids = ids.Where(p => queues.Contains(p.Key)).ToDictionary(p => p.Key.ToString(), p => p.Value
+                    .Where(id => since is null || !byId.TryGetValue(id, out var g) || g.Start / 1000 >= since)
+                    .Skip(start).Take(count).ToArray()),
+            });
+        };
+        _http.Routes[Base + "v1/riot/matches"] = request =>
+        {
+            var asked = JsonNode.Parse(request.Content!.ReadAsStringAsync().Result)!["ids"]!.AsArray().Select(n => (string)n!).ToArray();
+            var (served, pending, retryAfter) = serve?.Invoke(asked) ?? (asked, [], null);
+            return Ok(new { matches = served.Where(byId.ContainsKey).Select(id => byId[id]), pending, retryAfter });
+        };
+        _http.Routes[Base + "v1/riot/profile"] = _ => Ok(new { ranks = new[] { new { queue = "RANKED_SOLO_5x5", tier = "BRONZE", division = "II", lp = 21, wins = 40, losses = 57 } },
+            mastery = new[] { new { champion = 103, level = 12, points = 120000, lastPlayed = 1_796_000_000_000 } } });
+    }
+
+    private static HttpResponseMessage Ok(object body) =>
+        new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(body, new JsonSerializerOptions(JsonSerializerDefaults.Web))) };
+
+    private string Body(string path) => _http.Requests.Last(r => r.RequestUri!.ToString() == Base + path).Content!.ReadAsStringAsync().Result;
+
+    [Test]
+    public async Task A_refresh_fetches_the_newest_games_once_and_keeps_them_on_the_device()
+    {
+        var games = Enumerable.Range(1, 70).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, n % 2 == 0)).Concat([Game(100, RiotQueues.Aram, 103, 86, true, null)]).ToList();
+        ServeWorker(new() { [420] = games.Where(g => g.Queue == 420).Select(g => g.Id).Reverse().ToArray(), [450] = ["NA1_100"] }, games);
+
+        var history = await Client().GetHistoryAsync(Account, forceRefresh: false, null, CancellationToken.None);
+
+        Assert.That(history.Error, Is.Null);
+        Assert.That(history.Matches, Has.Count.EqualTo(51), "the newest 50 Rift games and the ARAM game");
+        Assert.That(history.Matches[0].Id, Is.EqualTo("NA1_100"), "newest first");
+        Assert.That(history.Ranks.Single().Tier, Is.EqualTo("BRONZE"));
+        Assert.That(history.Mastery.Single().Champion, Is.EqualTo(103));
+        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(3), "20 games a request");
+        Assert.That(_http.Requests.All(r => r.Method == HttpMethod.Post && !r.RequestUri!.ToString().Contains(Me)), Is.True, "the PUUID is never in an address");
+        Assert.That(Body("v1/riot/match-ids"), Does.Contain("\"queues\":[420,440,400,450]").And.Contain("\"count\":50"));
+
+        // Within the hour, nothing is asked; a new client (the next launch) reads the device.
+        _http.Requests.Clear();
+        var again = await Client().GetHistoryAsync(Account, forceRefresh: false, null, CancellationToken.None);
+        Assert.That(_http.Requests, Is.Empty);
+        Assert.That(again.Matches.Select(m => m.Id), Is.EqualTo(history.Matches.Select(m => m.Id)));
+
+        // A forced refresh only fetches games it doesn't have.
+        games.Add(Game(101, RiotQueues.RankedSolo, 103, 238, true));
+        ServeWorker(new() { [420] = ["NA1_101", .. games.Where(g => g.Queue == 420 && g.Id != "NA1_101").Select(g => g.Id).Reverse().Take(49)], [450] = ["NA1_100"] }, games);
+        var forced = await Client().GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(1));
+        Assert.That(Body("v1/riot/matches"), Does.Contain("\"ids\":[\"NA1_101\"]"));
+        Assert.That(forced.Matches, Has.Count.EqualTo(52), "older games stay: the history grows");
+    }
+
+    [Test]
+    public async Task After_a_week_away_every_game_since_the_last_refresh_is_fetched()
+    {
+        var games = Enumerable.Range(1, 50).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, true)).ToList();
+        ServeWorker(new() { [420] = games.Select(g => g.Id).Reverse().ToArray() }, games);
+        var client = Client();
+        Assert.That((await client.GetHistoryAsync(Account, false, null, CancellationToken.None)).Matches, Has.Count.EqualTo(50));
+
+        // 100 games later (more than one page of 100 since the newest saved game, with the hour of overlap):
+        games.AddRange(Enumerable.Range(51, 100).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, n % 2 == 0)));
+        ServeWorker(new() { [420] = games.Select(g => g.Id).Reverse().ToArray() }, games);
+        _http.Requests.Clear();
+        var history = await client.GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+
+        Assert.That(history.Matches, Has.Count.EqualTo(150), "no gap");
+        Assert.That(history.Matches.Select(m => m.Id).Distinct().Count(), Is.EqualTo(150));
+        Assert.That(_http.Count("v1/riot/match-ids"), Is.EqualTo(2), "a second page for the queue that filled the first");
+        Assert.That(Body("v1/riot/match-ids"), Does.Contain("\"queues\":[420]").And.Contain("\"start\":100"), "only that queue asks again");
+        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(5), "the 100 new games, 20 a request");
+    }
+
+    [Test]
+    public async Task When_Riot_is_busy_it_waits_as_told_and_finishes_the_rest()
+    {
+        var games = Enumerable.Range(1, 30).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, true)).ToList();
+        var calls = 0;
+        ServeWorker(new() { [420] = games.Select(g => g.Id).Reverse().ToArray() }, games, asked =>
+            ++calls == 1 ? (asked[..5], asked[5..], 7) : (asked, [], null));
+        var reports = new List<RiotHistory>();
+
+        var history = await Client().GetHistoryAsync(Account, false, new Progress<RiotHistory>(reports.Add), CancellationToken.None);
+
+        Assert.That(history.Matches, Has.Count.EqualTo(30));
+        Assert.That(history.Pending, Is.Zero);
+        Assert.That(history.Error, Is.Null);
+        Assert.That(_waits, Is.EqualTo(new[] { TimeSpan.FromSeconds(7) }), "Riot's Retry-After");
+        Assert.That(history.CheckedAt, Is.Not.Null);
+    }
+
+    [Test]
+    public async Task Games_still_pending_are_fetched_at_the_next_refresh_even_within_the_hour()
+    {
+        var games = Enumerable.Range(1, 5).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, true)).ToList();
+        var calls = 0;
+        ServeWorker(new() { [420] = games.Select(g => g.Id).ToArray() }, games, asked => ++calls == 1 ? (asked[..2], asked[2..], 5) : ([], asked, 5));
+
+        var history = await Client().GetHistoryAsync(Account, false, null, CancellationToken.None);
+        Assert.That(history.Pending, Is.EqualTo(3));
+        Assert.That(_waits, Has.Count.EqualTo(12), "a few tries, then it gives up until the next refresh");
+        Assert.That(history.Error, Does.Contain("busy"));
+        Assert.That(history.CheckedAt, Is.Null, "not counted as checked");
+
+        ServeWorker(new() { [420] = games.Select(g => g.Id).ToArray() }, games);
+        var next = await Client().GetHistoryAsync(Account, false, null, CancellationToken.None);
+        Assert.That((next.Matches.Count, next.Pending, next.Error), Is.EqualTo((5, 0, (string?)null)));
+    }
+
+    [Test]
+    public async Task A_server_problem_keeps_the_saved_games_and_says_what_failed()
+    {
+        var games = new[] { Game(1, RiotQueues.RankedSolo, 103, 238, true) };
+        ServeWorker(new() { [420] = ["NA1_1"] }, games);
+        await Client().GetHistoryAsync(Account, false, null, CancellationToken.None);
+
+        _http.Routes[Base + "v1/riot/match-ids"] = _ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("{\"code\":\"unavailable\"}") };
+        var history = await Client().GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That(history.Matches.Single().Id, Is.EqualTo("NA1_1"));
+        Assert.That(history.Error, Does.Contain("aren't available"));
+
+        _http.Offline = true;
+        var offline = await Client().GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That(offline.Matches, Has.Count.EqualTo(1));
+        Assert.That(offline.Error, Does.Contain("Can't reach"));
+    }
+
+    [Test]
+    public async Task Looking_up_a_Riot_ID_and_removing_the_account()
+    {
+        ServeWorker(new() { [420] = ["NA1_1"] }, [Game(1, RiotQueues.RankedSolo, 103, 238, true)]);
+        var client = Client();
+        var account = await client.FindAccountAsync("TBiggs", "1414", "na1");
+        Assert.That(account, Is.EqualTo(Account));
+        Assert.That(Body("v1/riot/account"), Is.EqualTo("{\"platform\":\"na1\",\"name\":\"TBiggs\",\"tag\":\"1414\"}"));
+
+        _http.Routes[Base + "v1/riot/account"] = _ => new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("{\"code\":\"not_found\"}") };
+        var missing = (await Assert.ThrowsAsync<RiotException>(() => client.FindAccountAsync("Nobody", "000", "na1")))!;
+        Assert.That(missing.NotFound, Is.True);
+
+        await client.GetHistoryAsync(Account, false, null, CancellationToken.None);
+        Assert.That(Directory.Exists(client.CacheFolder), Is.True);
+        await client.ClearAsync(CancellationToken.None);
+        Assert.That(Directory.Exists(client.CacheFolder), Is.False);
+    }
+}

@@ -2,6 +2,13 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
+## 1.17.0
+
+- **Suas partidas** — adicione seu Riot ID e sua região em *Configurações → Conta da Riot* (sem senha nem login da Riot) e a nova página **Partidas** lista suas partidas recentes de ranqueada solo/duo, ranqueada flex, escolha alternada e ARAM: o resultado, seu campeão, KDA, CS, itens, runas e oponente de rota, com o placar completo a um clique. Um resumo mostra seu histórico, seu KDA médio e seus campeões mais jogados, e você pode filtrar por fila, rota e campeão. As partidas são atualizadas quando o app abre, quando você toca em *Atualizar* e, no Windows, alguns minutos depois de uma partida terminar se a integração com o cliente do LoL estiver ativada.
+- **Seu próprio histórico em todo lugar** — a página de um campeão mostra suas partidas de Summoner's Rift e de ARAM separadas, os cards do elenco mostram quantas partidas você jogou com cada campeão naquela rota, e Confrontos, Counters e Draft mostram seu histórico contra os inimigos. Elencos sugere campeões que você joga ou em que tem maestria alta e que ainda não estão no elenco. Partidas de ARAM nunca contam para suas estatísticas de Summoner's Rift.
+- **Privacidade** — suas partidas vêm da Riot pelo servidor do Roster Control, que guarda cada partida que baixa (os Riot IDs dos jogadores, campeões e resultados) para baixá-la só uma vez, e nunca registra quem pediu. Remover a conta nas Configurações apaga as partidas salvas no seu dispositivo. O site agora tem Termos de Serviço, e a política de privacidade inclui os Riot IDs.
+- Campeões cuja arte larga a Riot não publica, como Fiddlesticks, agora mostram a arte normal na página do campeão e na Escolha aleatória em vez de um espaço vazio.
+
 ## 1.16.0
 
 - **O Draft acompanha o cliente do LoL (Windows)** — ative *Configurações → Integração com o cliente do LoL* (fica desativada até você ativar; o app pergunta uma vez) e a página Draft se preenche sozinha com a sua seleção de campeões: escolhas, banimentos, as rotas do seu time, os campeões que seus aliados estão mostrando (esmaecidos) e trocas de ordem, de rota e de campeão. Quando uma seleção de campeões começa, a página Draft pergunta se deve acompanhá-la; nas outras páginas, um aviso oferece abri-la. Clique em um aliado para ver as melhores opções para a rota dele entre todos os campeões, e em você para voltar ao seu pool. Só contam os drafts de Summoner's Rift (ranqueadas, normal com draft, Clash); ARAM e os outros modos são ignorados. Ele só lê: o Roster Control nunca clica nem muda nada no cliente, e nada sai do seu PC.

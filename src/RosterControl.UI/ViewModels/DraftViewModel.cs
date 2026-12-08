@@ -15,7 +15,7 @@ namespace RosterControl.UI.ViewModels;
 /// On Windows it can follow the League client's champ select instead (<see cref="TrackClient"/>): picks, bans, your
 /// team's roles and hovers fill in by themselves, and clicking a teammate shows picks for their role from every champion.
 /// </summary>
-public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarget
+public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarget, IPlayerStatsPage
 {
     public const string BlueHex = "#4A9DF0";
     private const string SideKey = "draft.side";
@@ -427,6 +427,8 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
 
     // ── Suggestions ─────────────────────────────────────────────────────────────────────────────────
 
+    public void OnPlayerStatsChanged() => Recompute();
+
     internal void Recompute()
     {
         if (_applying) return;
@@ -516,11 +518,13 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         var best = advice.Pool.FirstOrDefault();
         foreach (var o in advice.Pool)
             if (game.Champion(o.ChampionId) is { } c)
-                Options.Add(new DraftOptionViewModel(game, c, o, advice.Blind, lane, wanted, you.Champion?.Id, null));
+                Options.Add(new DraftOptionViewModel(game, c, o, advice.Blind, lane, wanted, you.Champion?.Id, null)
+                    { YourText = PlayerStatsFormat.DraftLine(_shell.PlayerStats, c.Id, role, lane) });
         foreach (var o in advice.Outside)
             if (game.Champion(o.ChampionId) is { } c)
                 Outside.Add(new DraftOptionViewModel(game, c, o, advice.Blind, lane, wanted, you.Champion?.Id,
-                    best is null ? null : (best, game.Champion(best.ChampionId)?.Name ?? best.ChampionId)));
+                    best is null ? null : (best, game.Champion(best.ChampionId)?.Name ?? best.ChampionId))
+                    { YourText = PlayerStatsFormat.DraftLine(_shell.PlayerStats, c.Id, role, lane) });
 
         var taken = Slots.Where(s => s.HasChampion).Select(s => s.Champion!.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var s in BanSuggester.Suggest(_matchups, pool, count: 40, meta: _meta).Where(s => !taken.Contains(s.OpponentId)).Take(5))
@@ -826,6 +830,10 @@ public sealed class DraftOptionViewModel
     public bool HasDamage => DamageText.Length > 0;
     public string DeltaText { get; } = "";
     public bool HasDelta => DeltaText.Length > 0;
+
+    /// <summary>Your own games with it (Settings → Riot account): "You: 8W 4L in Middle · 3W 1L vs Zed".</summary>
+    public string YourText { get; init; } = "";
+    public bool HasYourText => YourText.Length > 0;
 }
 
 public sealed record DraftRoleChoice(Position Role, string IconUrl, string Name);

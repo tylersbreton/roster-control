@@ -1,0 +1,136 @@
+using RosterControl.Core.Model;
+
+namespace RosterControl.Core.GameData;
+
+/// <summary>A League server ("platform" in Riot's API), for the Riot account setting.</summary>
+public sealed record RiotRegion(string Platform, string Name)
+{
+    /// <summary>Every platform Riot's API serves League from, in the order the region picker shows them.</summary>
+    public static readonly IReadOnlyList<RiotRegion> All =
+    [
+        new("na1", "North America"), new("euw1", "Europe West"), new("eun1", "Europe Nordic & East"), new("kr", "Korea"),
+        new("br1", "Brazil"), new("la1", "Latin America North"), new("la2", "Latin America South"), new("oc1", "Oceania"),
+        new("jp1", "Japan"), new("tr1", "Türkiye"), new("ru", "Russia"), new("me1", "Middle East"),
+        new("sg2", "Southeast Asia"), new("tw2", "Taiwan"), new("vn2", "Vietnam"),
+    ];
+
+    public static RiotRegion? Find(string? platform) => All.FirstOrDefault(r => string.Equals(r.Platform, platform, StringComparison.OrdinalIgnoreCase));
+}
+
+/// <summary>The player's own Riot account (Settings → Riot account). <see cref="Puuid"/> is Riot's id for it.</summary>
+public sealed record RiotAccount(string Platform, string Puuid, string GameName, string TagLine)
+{
+    public string RiotId => $"{GameName}#{TagLine}";
+
+    /// <summary>Splits "Name#TAG" (spaces around either part are ignored); false without both parts.</summary>
+    public static bool TryParseRiotId(string? text, out string name, out string tag)
+    {
+        name = tag = "";
+        var value = text?.Trim() ?? "";
+        var hash = value.LastIndexOf('#');
+        if (hash <= 0 || hash == value.Length - 1) return false;
+        name = value[..hash].Trim();
+        tag = value[(hash + 1)..].Trim();
+        return name.Length is > 0 and <= 16 && tag.Length is > 0 and <= 5;
+    }
+}
+
+/// <summary>Which games a stat comes from. ARAM is kept apart: it says nothing about drafting a role on the Rift.</summary>
+public enum RiotGameMode
+{
+    /// <summary>Summoner's Rift: ranked solo/duo, ranked flex and normal draft.</summary>
+    Rift,
+    Aram,
+}
+
+/// <summary>The queues the app reads (Riot queue ids).</summary>
+public static class RiotQueues
+{
+    public const int RankedSolo = 420, RankedFlex = 440, NormalDraft = 400, Aram = 450;
+
+    public static readonly IReadOnlyList<int> Rift = [RankedSolo, RankedFlex, NormalDraft];
+    public static readonly IReadOnlyList<int> All = [RankedSolo, RankedFlex, NormalDraft, Aram];
+
+    public static RiotGameMode? ModeOf(int queue) => queue == Aram ? RiotGameMode.Aram : Rift.Contains(queue) ? RiotGameMode.Rift : null;
+}
+
+/// <summary>One game, as the Worker keeps it (cloud/src/riot.js trimMatch, version 1). Durations are in seconds.</summary>
+public sealed record RiotMatch(
+    int V,
+    string Id,
+    string Platform,
+    int Queue,
+    int Map,
+    string Mode,
+    string Version,
+    string Patch,
+    long Start,
+    int Duration,
+    bool Remake,
+    IReadOnlyList<RiotTeam> Teams,
+    IReadOnlyList<RiotPlayer> Players)
+{
+    public DateTimeOffset StartedAt => DateTimeOffset.FromUnixTimeMilliseconds(Start);
+
+    public RiotPlayer? Player(string puuid) => Players.FirstOrDefault(p => p.Puuid == puuid);
+}
+
+public sealed record RiotTeam(int Id, bool Win, IReadOnlyList<int> Bans);
+
+public sealed record RiotRunes(int Primary, int Secondary, IReadOnlyList<int> Perks, IReadOnlyList<int> Shards);
+
+/// <summary>One player in a game: their Riot ID as of that game, champion (Riot's numeric key), role and result.</summary>
+public sealed record RiotPlayer(
+    string Puuid,
+    string Name,
+    string Tag,
+    int Team,
+    string? Position,
+    int Champion,
+    bool Win,
+    int Kills,
+    int Deaths,
+    int Assists,
+    int Level,
+    int Cs,
+    int Gold,
+    int Damage,
+    int Taken,
+    int Vision,
+    IReadOnlyList<int> Items,
+    IReadOnlyList<int> Spells,
+    RiotRunes? Runes)
+{
+    /// <summary>The role, as the app's <see cref="Model.Position"/>; null in ARAM or when Riot couldn't tell.</summary>
+    public Position? Role => Position switch
+    {
+        "TOP" => Model.Position.Top,
+        "JUNGLE" => Model.Position.Jungle,
+        "MIDDLE" => Model.Position.Middle,
+        "BOTTOM" => Model.Position.Bottom,
+        "UTILITY" => Model.Position.Support,
+        _ => null,
+    };
+}
+
+/// <summary>A ranked queue's standing (RANKED_SOLO_5x5, RANKED_FLEX_SR).</summary>
+public sealed record RiotRank(string Queue, string Tier, string Division, int Lp, int Wins, int Losses);
+
+/// <summary>Champion mastery for one champion (Riot's numeric key); <see cref="LastPlayed"/> is epoch milliseconds.</summary>
+public sealed record RiotMastery(int Champion, int Level, int Points, long LastPlayed);
+
+/// <summary>
+/// The account's games and profile as last fetched. <see cref="Matches"/> are newest first; <see cref="Pending"/> is how
+/// many listed games are still to be fetched (Riot's rate limit); <see cref="Error"/> is why the last refresh failed.
+/// </summary>
+public sealed record RiotHistory(
+    RiotAccount? Account,
+    IReadOnlyList<RiotMatch> Matches,
+    IReadOnlyList<RiotRank> Ranks,
+    IReadOnlyList<RiotMastery> Mastery,
+    DateTimeOffset? CheckedAt,
+    int Pending,
+    string? Error)
+{
+    public static readonly RiotHistory Empty = new(null, [], [], [], null, 0, null);
+}

@@ -285,7 +285,11 @@
   "What the app stores and sends, and what the stats server keeps:": "앱이 저장하고 보내는 것과 통계 서버가 보관하는 것:",
   "Changes to these terms": "약관 변경",
   "If these terms change, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "이 약관이 바뀌면 새 날짜와 함께 이 페이지에 게시됩니다. 이전 버전은 모두 GitHub의 프로젝트 기록에 있습니다.",
-  "For questions about these terms, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "이 약관에 관한 문의는 앱 설정 맨 아래의 피드백 보내기를 이용하거나 GitHub에 이슈를 열어 주세요."
+  "For questions about these terms, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "이 약관에 관한 문의는 앱 설정 맨 아래의 피드백 보내기를 이용하거나 GitHub에 이슈를 열어 주세요.",
+  "Games page listing your recent games, one opened to its full scoreboard": "최근 게임 목록과 전체 점수판을 펼친 게임이 있는 전적 페이지",
+  "Your own games": "내 전적",
+  "Add your Riot ID, with no password or Riot login, to see your recent ranked, normal draft and ARAM games with their full scoreboards, and your own record on each champion and against each opponent all through the app.": "비밀번호나 Riot 로그인 없이 Riot ID만 추가하면 최근 랭크, 일반 드래프트, 칼바람 나락 게임을 전체 점수판과 함께 보고, 앱 곳곳에서 챔피언별·상대별 내 전적을 확인할 수 있습니다.",
+  "Champions, items, runes and ability numbers come from Riot's Data Dragon, Community Dragon and Meraki Analytics, refreshed every patch. Win rates and matchups come from OP.GG, collected nightly. If you add your Riot ID, your own games come from Riot's API.": "챔피언, 아이템, 룬, 스킬 수치는 Riot의 Data Dragon, Community Dragon, Meraki Analytics에서 가져오며 패치마다 갱신됩니다. 승률과 상대 정보는 매일 밤 수집되는 OP.GG 데이터입니다. Riot ID를 추가하면 내 게임은 Riot API에서 가져옵니다."
  },
  "i18n": {
   "index.html": {

@@ -285,7 +285,11 @@
   "What the app stores and sends, and what the stats server keeps:": "应用会保存和发送什么，以及统计服务器会保留什么：",
   "Changes to these terms": "条款变更",
   "If these terms change, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "如果本条款有变更，新版本会连同新日期发布在本页面上。所有旧版本都保存在 GitHub 上的项目历史中。",
-  "For questions about these terms, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "如对本条款有疑问，请使用应用“设置”底部的“发送反馈”，或在 GitHub 上提交 issue。"
+  "For questions about these terms, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "如对本条款有疑问，请使用应用“设置”底部的“发送反馈”，或在 GitHub 上提交 issue。",
+  "Games page listing your recent games, one opened to its full scoreboard": "战绩页面列出你最近的对局，其中一场展开了完整记分板",
+  "Your own games": "你自己的战绩",
+  "Add your Riot ID, with no password or Riot login, to see your recent ranked, normal draft and ARAM games with their full scoreboards, and your own record on each champion and against each opponent all through the app.": "添加你的 Riot ID（无需密码，也无需登录 Riot），即可查看你最近的排位、匹配征召和极地大乱斗对局及完整记分板，并在整个应用中看到你每个英雄、对阵每个对手的战绩。",
+  "Champions, items, runes and ability numbers come from Riot's Data Dragon, Community Dragon and Meraki Analytics, refreshed every patch. Win rates and matchups come from OP.GG, collected nightly. If you add your Riot ID, your own games come from Riot's API.": "英雄、装备、符文和技能数值来自 Riot 的 Data Dragon、Community Dragon 和 Meraki Analytics，每个版本都会更新。胜率和对位来自 OP.GG，每晚收集。如果你添加了 Riot ID，你自己的对局来自 Riot 的 API。"
  },
  "i18n": {
   "index.html": {

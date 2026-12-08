@@ -107,3 +107,36 @@ public interface IFeedbackService
 
 public sealed class FeedbackException(string message, Exception? inner = null) : Exception(message, inner);
 
+
+/// <summary>
+/// The player's own Riot match history (Settings → Riot account), through the project's Worker (cloud/src/riot.js): the
+/// app holds no Riot key. Games are kept on the device once fetched and never asked for again.
+/// </summary>
+public interface IRiotService
+{
+    /// <summary>False when the build has no server address.</summary>
+    bool IsConfigured { get; }
+
+    /// <summary>Looks up a Riot ID on a platform ("na1"). Throws <see cref="RiotException"/> with a message for the user.</summary>
+    Task<RiotAccount> FindAccountAsync(string name, string tag, string platform, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The account's games and profile: from the device when checked less than an hour ago (unless
+    /// <paramref name="forceRefresh"/>), otherwise new games are listed and fetched. <paramref name="progress"/> reports
+    /// the history as games arrive. Never throws for network trouble: <see cref="RiotHistory.Error"/> says what failed.
+    /// </summary>
+    Task<RiotHistory> GetHistoryAsync(RiotAccount account, bool forceRefresh, IProgress<RiotHistory>? progress, CancellationToken cancellationToken);
+
+    /// <summary>Deletes the saved games and profile (Settings → Remove).</summary>
+    Task ClearAsync(CancellationToken cancellationToken);
+
+    /// <summary>The folder the games are saved in (for Settings' cache size).</summary>
+    string CacheFolder { get; }
+}
+
+/// <summary>A Riot lookup failed; the message is for the user.</summary>
+public sealed class RiotException(string message, bool notFound = false, Exception? inner = null) : Exception(message, inner)
+{
+    /// <summary>No account has that Riot ID on that server.</summary>
+    public bool NotFound { get; } = notFound;
+}

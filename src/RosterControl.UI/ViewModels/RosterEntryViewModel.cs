@@ -74,11 +74,34 @@ public sealed partial class RosterEntryViewModel : ObservableObject
 
     internal void NotifyMeta()
     {
+        NotifyPlayerStats();
         OnPropertyChanged(nameof(WinRate));
         OnPropertyChanged(nameof(ShowWinRate));
         OnPropertyChanged(nameof(WinRateText));
         OnPropertyChanged(nameof(WinRateBrush));
         OnPropertyChanged(nameof(WinRateTip));
+    }
+
+    // ── Your games (Settings → Riot account), in the group's role ─────────────────────────────────
+
+    private Core.Rules.PlayerChampionStats? PlayerStat => Group.Owner.Shell.PlayerStats is { } p
+        ? Group.Role is { } role ? p.Champion(ChampionId, role) : p.Champion(ChampionId)
+        : null;
+
+    public bool HasPlayerStat => PlayerStat is not null;
+    /// <summary>The number of games (the card is narrow; the win rate is its colour, and the tooltip has the rest).</summary>
+    public string PlayerStatText => PlayerStat is { } s ? s.Games.ToString(L.Culture) : "";
+    public IBrush PlayerStatBrush => PlayerStatsFormat.Brush(PlayerStat?.WinRate ?? double.NaN);
+    public string PlayerStatTip => PlayerStat is not { } s ? ""
+        : Group.Role is { } r ? L.F("Your games as {0} in {1}: {2}", Name, r.DisplayName(), PlayerStatsFormat.Line(s))
+        : L.F("Your Summoner's Rift games as {0}: {1}", Name, PlayerStatsFormat.Line(s));
+
+    internal void NotifyPlayerStats()
+    {
+        OnPropertyChanged(nameof(HasPlayerStat));
+        OnPropertyChanged(nameof(PlayerStatText));
+        OnPropertyChanged(nameof(PlayerStatBrush));
+        OnPropertyChanged(nameof(PlayerStatTip));
     }
 
     [RelayCommand]

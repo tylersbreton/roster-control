@@ -67,6 +67,7 @@ public sealed partial class MatchupsViewModel : ObservableObject
         Good.NotifyHint();
         Weak.NotifyHint();
         Refresh();
+        OnPlayerStatsChanged();
     }
 
     [RelayCommand]
