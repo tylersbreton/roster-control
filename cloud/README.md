@@ -104,7 +104,9 @@ From then on it runs every night by itself.
 The same nightly run records how often each file of the app's GitHub releases has been downloaded
 (`collect/downloads.mjs`). GitHub keeps only all-time totals, so these daily snapshots are the history; it starts the
 first night the step ran. `GET /v1/downloads` serves the totals by day and kind (install, update_full, update_delta,
-other) and the newest counts per release. `node tools/downloads.mjs` (from the repository root) charts them.
+other), the newest counts per release, and each release's files by day (`releaseDays`, with the RELEASES file's
+downloads as `crawler`). `node tools/downloads.mjs` (from the repository root) charts them, after backing out the crawler,
+the release job's own download and repeat update packages.
 
 The iOS app's App Store downloads come from Apple's daily Sales and Trends report, which only App Store Connect has:
 `.github/workflows/app-store-downloads.yml` runs every morning (09:17 New York time in winter, 10:17 in summer, after

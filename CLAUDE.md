@@ -21,15 +21,21 @@ graph or chart):
    `url`) only when the page's code in `tools/downloads.mjs` changed.
 
 What the numbers mean:
-- **Zip downloads**: `RosterControl-win-Portable.zip`. These are new installs *at most*: every release has had about one
-  download each, which looks like the owner trying it or a crawler that fetches every new release file once. The daily
-  history shows when they happen: on release day every time suggests a bot.
-- **Updates**: the `-full.nupkg` and `-delta.nupkg` packages, installed copies updating themselves (Velopack). The script
-  subtracts our own release job's download: it fetches the previous release's full package once to build the delta.
-- `releases.win.json` (counted as "other", not charted) is read on every update check, from several releases at once, so
-  it can't be turned into a number of people.
-- The counts are all-time totals per file with no dates. They include repeat downloads, the owner's own and bots, so
-  treat them as rough. The history starts the first night the step ran, and each day is that night's snapshot.
+- Automated downloads are backed out per release (see `computeDownloads` in `tools/downloads.mjs`):
+  - **A crawler** fetches every file of each release once, usually within hours. Its count is the `RELEASES` file's
+    (the app never reads it; Velopack reads `releases.win.json`), and that many come off the release's zip and packages.
+  - **Our release job** downloads the previous release's full package to build the delta: one per release that has a
+    newer one.
+- **Zip downloads**: `RosterControl-win-Portable.zip` minus the crawler: new installs at most (the owner's own are in).
+- **Installed copies updating**: the `-full.nupkg` and `-delta.nupkg` packages (Velopack), counted as copies, not
+  files: a copy several releases behind downloads a package for each release it passes, so one restart counts several
+  times. The number is the most any single release got, so at least that many copies have updated. The owner's own
+  installed copy is in it, and nothing in the counts tells it apart.
+- `releases.win.json` (not charted) is read on every update check, from several releases at once, so it can't be turned
+  into a number of people.
+- The counts are all-time totals per file with no dates. The history starts the first night the step ran, and each day
+  is that night's snapshot; per-release history needs the Worker's `releaseDays` (deployed with the change that added
+  it), otherwise the page shows today only.
 - **App Store** (iPhone and iPad): each day's own count, final once recorded, Pacific-time days. The newest is yesterday
   at best: Apple publishes a day the next morning, and there's no count for today. *First downloads* are new Apple
   accounts, *redownloads* the same account again (another device, or after deleting the app), *updates* installed

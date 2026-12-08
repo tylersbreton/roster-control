@@ -11,10 +11,9 @@
 // workflow recorded downloads; GitHub itself keeps only all-time totals.
 //
 // What the counts can and can't say:
-// - Zip downloads are new installs at most: they include the owner's own downloads and crawlers that fetch every new
-//   release file once.
-// - Updates leave out our own release job's downloads: to build the small delta update, it downloads the previous
-//   release's full package once, so every release but the newest has one full-package download that's ours.
+// - A crawler's and our release job's downloads are backed out per release, and updates are counted as installed copies,
+//   not packages (one copy updating past several releases fetches a package for each): see computeDownloads.
+// - What's left still includes the owner's own zip downloads and installed copy.
 // - App Store days are each day's own count (not running totals), final once recorded; the newest is yesterday at best
 //   (Apple publishes a day the next morning). First downloads are new Apple accounts; redownloads are the same account
 //   again (a new device, or after deleting the app).
@@ -30,55 +29,59 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) =>
 const out = resolve(typeof args.out === "string" ? args.out : "artifacts/downloads/index.html");
 
 /**
- * The model, from the raw inputs: the Worker's recorded days and GitHub's releases (null when offline). Self-contained
- * (no imports): the page runs this same function, from its source text, on the live numbers.
+ * The model, from the raw inputs: the Worker's recorded release files by day (releaseDays) and GitHub's releases (null
+ * when offline). Self-contained (no imports): the page runs this same function, from its source text, on the live numbers.
+ *
+ * What's backed out, per release:
+ * - The crawler: something fetches every file of every release once, usually within hours. Its count is the RELEASES
+ *   file's (the app never reads that file), and that many come off the release's zip, full and delta package.
+ * - Our release job: it downloads the newest release's full package to build the next delta, so a release with a newer
+ *   one after it has one full-package download that's ours.
+ * - Double counting of updates: an installed copy downloads one package for every release it moves through (a copy on
+ *   1.14.0 updating to 1.16.0 fetches three deltas), so packages are copies, not people, per release. "Copies" is the
+ *   most any single release got: at least that many installed copies have updated.
+ * Left in: the owner's own downloads and installed copy, which nothing in the counts tells apart from anyone else's.
  */
-function computeDownloads(recordedDays, github, now) {
+function computeDownloads(releaseDays, github, now) {
   const newYorkDay = date => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
-  const kindOf = name => /portable\.zip$/i.test(name) ? "install" : /-full\.nupkg$/i.test(name) ? "update_full" : /-delta\.nupkg$/i.test(name) ? "update_delta" : "other";
-  const empty = () => ({ install: 0, update_full: 0, update_delta: 0, other: 0, total: 0 });
-  let days = recordedDays.slice();
-  let releases = [];
-  let published = null;
-  if (github) {
-    // Today, live from GitHub (replaces a recorded today, which can be hours old). Release dates also tell how many full
-    // packages our release job had downloaded by each day.
-    const today = newYorkDay(now);
-    const shipped = github.filter(r => !r.draft);
-    published = shipped.filter(r => r.published_at && (r.assets ?? []).some(a => /-full\.nupkg$/i.test(a.name))).map(r => newYorkDay(new Date(r.published_at)));
-    const live = { day: today, ...empty(), live: true };
-    const byTag = new Map();
-    for (const r of shipped)
-      for (const a of r.assets ?? []) {
-        const kind = kindOf(a.name), n = a.download_count ?? 0;
-        live[kind] += n;
-        live.total += n;
-        const t = byTag.get(r.tag_name) ?? { tag: r.tag_name, ...empty() };
-        t[kind] += n;
-        t.total += n;
-        byTag.set(r.tag_name, t);
-      }
-    days = [...days.filter(d => d.day !== today), live];
-    releases = [...byTag.values()];
-  }
   const version = tag => tag.replace(/^v/, "").split(".").map(Number);
-  releases.sort((a, b) => { const x = version(a.tag), y = version(b.tag); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return y[i] - x[i]; return 0; });
-  // Our release job's full-package downloads by <day>: one for each release published by then except the newest.
-  const ciDownloads = day => published ? Math.max(0, published.filter(p => p <= day).length - 1) : 0;
-  const series = days.map(d => ({ day: d.day, installs: d.install, updates: Math.max(0, d.update_full + d.update_delta - ciDownloads(d.day)), live: !!d.live }));
-  const newestTag = releases[0]?.tag;
-  return {
-    series,
-    releases: releases.map(r => ({ tag: r.tag, installs: r.install, updates: Math.max(0, r.update_full + r.update_delta - (r.tag !== newestTag && r.update_full > 0 ? 1 : 0)) })),
-    ciAdjusted: published !== null,
-  };
+  const newer = (a, b) => { const x = version(a), y = version(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+  const byDay = new Map();
+  for (const r of releaseDays ?? []) {
+    if (!byDay.has(r.day)) byDay.set(r.day, []);
+    byDay.get(r.day).push({ tag: r.tag, install: r.install, full: r.update_full, delta: r.update_delta, crawler: r.crawler, live: false });
+  }
+  if (github) {
+    // Today, live from GitHub (replaces a recorded today, which can be hours old).
+    const count = (r, test) => (r.assets ?? []).filter(a => test(a.name)).reduce((n, a) => n + (a.download_count ?? 0), 0);
+    byDay.set(newYorkDay(now), github.filter(r => !r.draft).map(r => ({
+      tag: r.tag_name, live: true,
+      install: count(r, n => /portable\.zip$/i.test(n)), full: count(r, n => /-full\.nupkg$/i.test(n)),
+      delta: count(r, n => /-delta\.nupkg$/i.test(n)), crawler: count(r, n => n === "RELEASES"),
+    })));
+  }
+  const real = rows => rows.map(r => {
+    const ours = rows.some(o => newer(o.tag, r.tag)) ? 1 : 0; // a newer release: our job fetched this full package
+    return {
+      tag: r.tag, live: r.live,
+      installs: Math.max(0, r.install - r.crawler),
+      copies: Math.max(0, r.full - r.crawler - ours) + Math.max(0, r.delta - (r.delta > 0 ? r.crawler : 0)),
+    };
+  });
+  const series = [...byDay.keys()].sort().map(day => {
+    const rows = real(byDay.get(day));
+    return { day, installs: rows.reduce((n, r) => n + r.installs, 0), copies: Math.max(0, ...rows.map(r => r.copies)), live: rows.some(r => r.live) };
+  });
+  const lastDay = series.at(-1)?.day;
+  const releases = lastDay ? real(byDay.get(lastDay)).sort((a, b) => newer(a.tag, b.tag) ? -1 : newer(b.tag, a.tag) ? 1 : 0) : [];
+  return { series, releases };
 }
 
-// Recorded days (none yet if the Worker hasn't been deployed with /v1/downloads, or nothing was recorded).
+// Recorded release files by day (none if the Worker predates releaseDays, or nothing was recorded: then today only).
 let recorded = [], appStore = [];
 try {
   const r = await fetch(`${WORKER_URL}/v1/downloads`);
-  if (r.ok) ({ days: recorded, appStore: { days: appStore } = { days: [] } } = await r.json());
+  if (r.ok) ({ releaseDays: recorded = [], appStore: { days: appStore } = { days: [] } } = await r.json());
   else console.warn(`The Worker answered ${r.status} for /v1/downloads; showing live counts only.`);
 } catch (e) {
   console.warn(`Couldn't reach the Worker (${e.message}); showing live counts only.`);
@@ -88,7 +91,7 @@ const github = args.offline ? null : (await fetchReleases()).map(r => ({
   assets: (r.assets ?? []).map(a => ({ name: a.name, download_count: a.download_count })),
 }));
 const now = new Date();
-const { series, releases, ciAdjusted } = computeDownloads(recorded, github, now);
+const { series, releases } = computeDownloads(recorded, github, now);
 
 const appStoreSummary = days => {
   const sum = (list, k) => list.reduce((n, d) => n + d[k], 0);
@@ -110,12 +113,11 @@ const last = series.at(-1);
 const weekAgo = [...series].reverse().find(d => d.day <= shift(last.day, -7));
 
 // ── Summary (for the terminal or a chat reply) ──
-console.log(`Release downloads as of ${last.day}${last.live ? " (live)" : ""}: ${last.installs} zip downloads (new installs at most), ${last.updates} updates (full + delta packages, without our release job's own).`);
-if (!ciAdjusted) console.log("(--offline: the history's updates still include our release job's downloads.)");
-if (weekAgo) console.log(`Last 7 days: +${last.installs - weekAgo.installs} zip downloads, +${last.updates - weekAgo.updates} updates.`);
+console.log(`Windows as of ${last.day}${last.live ? " (live)" : ""}: ${last.installs} zip downloads and ${last.copies} installed cop${last.copies === 1 ? "y" : "ies"} updating, after backing out the crawler, our release job and repeat update packages (the owner's own are still in).`);
+if (weekAgo) console.log(`Last 7 days: +${last.installs - weekAgo.installs} zip downloads, ${last.copies - weekAgo.copies >= 0 ? "+" : ""}${last.copies - weekAgo.copies} installed copies.`);
 console.log(`History: ${series.length} day${series.length === 1 ? "" : "s"} (${series[0].day} → ${last.day}).`);
-console.log("\n| Release | Zip downloads | Updates | Total |\n|---|---|---|---|");
-for (const r of releases) console.log(`| ${r.tag} | ${r.installs} | ${r.updates} | ${r.installs + r.updates} |`);
+console.log("\n| Release | Zip downloads | Copies updated to it |\n|---|---|---|");
+for (const r of releases) console.log(`| ${r.tag} | ${r.installs} | ${r.copies} |`);
 const ios = appStoreSummary(appStore);
 console.log(ios.days === 0
   ? "\niPhone and iPad (App Store): no days recorded yet (the morning job adds each day once Apple publishes it)."
@@ -194,9 +196,9 @@ const html = `<!doctype html>
   <div class="tiles" id="tiles"></div>
   <section class="card">
     <h2>All-time downloads by day</h2>
-    <div class="legend"><span><i class="swatch" style="background:var(--s1)"></i>Zip downloads (new installs at most)</span><span><i class="swatch" style="background:var(--s2)"></i>Updates (installed copies updating)</span></div>
+    <div class="legend"><span><i class="swatch" style="background:var(--s1)"></i>Zip downloads (new installs at most)</span><span><i class="swatch" style="background:var(--s2)"></i>Installed copies updating</span></div>
     <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
-    <p class="note">GitHub keeps only all-time totals, so each day is a snapshot from the nightly job and the last point is live. Zip downloads include your own and crawlers that fetch every new release once, so they're new installs at most. Updates leave out our release job's own download of each previous release's full package.</p>
+    <p class="note">GitHub keeps only all-time totals, so each day is a snapshot from the nightly job and the last point is live. Backed out: a crawler that fetches every file of each release once (counted by the RELEASES file, which the app never reads) and our release job's download of each previous full package. Updates count installed copies, not packages: a copy that's several releases behind downloads a package for each, so it's the most any one release got. Your own downloads and installed copy are still in.</p>
   </section>
   <h2 class="section">iPhone and iPad (App Store)</h2>
   <div class="tiles" id="iosTiles"></div>
@@ -208,7 +210,7 @@ const html = `<!doctype html>
   </section>
   <section class="card">
     <h2>Windows, by release</h2>
-    <div class="tablewrap"><table><thead><tr><th>Release</th><th>Zip downloads</th><th>Updates</th><th>Total</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Release</th><th>Zip downloads</th><th>Copies updated to it</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
 </main>
 <script type="module">
@@ -233,10 +235,10 @@ function render({ series, releases }) {
   const since = (now, then) => then !== undefined ? "+" + fmt(now - then) + " in the last 7 days" : "7-day change once there's a week of history";
   document.getElementById("tiles").innerHTML =
     tile("Zip downloads", "var(--s1)", last.installs, since(last.installs, week?.installs)) +
-    tile("Updates", "var(--s2)", last.updates, since(last.updates, week?.updates)) +
+    tile("Installed copies updating", "var(--s2)", last.copies, week !== undefined ? (last.copies - week.copies >= 0 ? "+" : "") + fmt(last.copies - week.copies) + " in the last 7 days" : "at least this many; 7-day change once there's a week of history") +
     tile("Releases", "", releases.length, "newest " + (releases[0] ? esc(releases[0].tag) : "—"));
   document.getElementById("rows").innerHTML = releases.map(r =>
-    "<tr><td>" + esc(r.tag) + "</td><td>" + fmt(r.installs) + "</td><td>" + fmt(r.updates) + "</td><td>" + fmt(r.installs + r.updates) + "</td></tr>").join("");
+    "<tr><td>" + esc(r.tag) + "</td><td>" + fmt(r.installs) + "</td><td>" + fmt(r.copies) + "</td></tr>").join("");
   drawChart(series);
 }
 
@@ -245,19 +247,19 @@ function drawChart(series) {
   const chart = document.getElementById("chart");
   chart.querySelector("svg")?.remove();
   const W = 900, H = 300, L = 44, R = 64, T = 12, B = 28;
-  const max = Math.max(1, ...series.map(d => Math.max(d.installs, d.updates)));
+  const max = Math.max(1, ...series.map(d => Math.max(d.installs, d.copies)));
   const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].find(s => max / s <= 5) || Math.ceil(max / 5);
   const top = Math.ceil(max / step) * step;
   const n = series.length, last = series[n - 1];
   const x = i => n === 1 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (n - 1);
   const y = v => T + (H - T - B) * (1 - v / top);
-  let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Zip downloads and updates over time">';
+  let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Zip downloads and installed copies over time">';
   for (let v = 0; v <= top; v += step)
     svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(' + (v === 0 ? "--axis" : "--grid") + ')"/>' +
            '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + fmt(v) + "</text>";
   const every = Math.max(1, Math.ceil(n / 7));
   series.forEach((d, i) => { if (i % every === 0 || i === n - 1) svg += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="' + (n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle") + '" font-size="11" fill="var(--muted)">' + dayLabel(d.day) + "</text>"; });
-  for (const [key, color] of [["installs", "var(--s1)"], ["updates", "var(--s2)"]]) {
+  for (const [key, color] of [["installs", "var(--s1)"], ["copies", "var(--s2)"]]) {
     if (n > 1) svg += '<polyline fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + series.map((d, i) => x(i) + "," + y(d[key])).join(" ") + '"/>';
     svg += '<circle cx="' + x(n - 1) + '" cy="' + y(last[key]) + '" r="4" fill="' + color + '" stroke="var(--surface)" stroke-width="2"/>';
     svg += '<text x="' + (x(n - 1) + 8) + '" y="' + (y(last[key]) + 4) + '" font-size="11.5" fill="var(--text)">' + fmt(last[key]) + "</text>";
@@ -273,7 +275,7 @@ function drawChart(series) {
     const d = series[i];
     cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
     tip.innerHTML = "<b>" + dayLabel(d.day) + (d.live ? " (live)" : "") + '</b><div><i class="swatch" style="background:var(--s1)"></i>Zip downloads ' + fmt(d.installs) +
-      '</div><div><i class="swatch" style="background:var(--s2)"></i>Updates ' + fmt(d.updates) + "</div>";
+      '</div><div><i class="swatch" style="background:var(--s2)"></i>Installed copies ' + fmt(d.copies) + "</div>";
     tip.style.display = "block";
     const left = x(i) * box.width / W;
     tip.style.left = Math.max(0, Math.min(left + 12, box.width - tip.offsetWidth)) + "px";
@@ -346,7 +348,7 @@ function setStatus(kind, text) {
   document.getElementById("statusText").textContent = text;
 }
 
-// Live: the Worker's recorded days and every GitHub release (100 a page). Either can fail on its own.
+// Live: the Worker's recorded release files by day and every GitHub release (100 a page). Either can fail on its own.
 async function loadLive() {
   const button = document.getElementById("refresh");
   button.disabled = true;
@@ -366,7 +368,7 @@ async function loadLive() {
       })(),
     ]);
     if (worker.status === "rejected" && github.status === "rejected") throw new Error("both sources failed");
-    const recorded = worker.status === "fulfilled" ? worker.value.days : snapshot.recorded;
+    const recorded = worker.status === "fulfilled" ? worker.value.releaseDays ?? [] : snapshot.recorded;
     const releases = github.status === "fulfilled" ? github.value : snapshot.github;
     render(computeDownloads(recorded, releases, new Date()));
     renderAppStore(worker.status === "fulfilled" ? worker.value.appStore?.days ?? [] : snapshot.appStore);

@@ -62,11 +62,20 @@ export async function day(db, tier, date) {
 const KINDS = ["install", "update_full", "update_delta", "other"];
 
 export async function downloads(db) {
-  const [byDay, newest] = await Promise.all([
+  const [byDay, newest, perRelease] = await Promise.all([
     db.prepare(`SELECT day, kind, SUM(downloads) AS downloads, MAX(updated_at) AS updatedAt
                 FROM release_downloads GROUP BY day, kind ORDER BY day`).all(),
     db.prepare(`SELECT tag, kind, SUM(downloads) AS downloads FROM release_downloads
                 WHERE day = (SELECT MAX(day) FROM release_downloads) GROUP BY tag, kind ORDER BY tag, kind`).all(),
+    // Each release's files by day, so tools/downloads.mjs can back out automated downloads per release. "crawler" is the
+    // RELEASES file: the app never reads it (Velopack reads releases.win.json), so its downloads are something fetching
+    // every file of the release, and that many come off each of the release's other files.
+    db.prepare(`SELECT day, tag,
+                  SUM(CASE WHEN kind = 'install' THEN downloads ELSE 0 END) AS install,
+                  SUM(CASE WHEN kind = 'update_full' THEN downloads ELSE 0 END) AS update_full,
+                  SUM(CASE WHEN kind = 'update_delta' THEN downloads ELSE 0 END) AS update_delta,
+                  SUM(CASE WHEN asset = 'RELEASES' THEN downloads ELSE 0 END) AS crawler
+                FROM release_downloads GROUP BY day, tag ORDER BY day, tag`).all(),
   ]);
   const days = new Map();
   for (const r of byDay.results) {
@@ -83,7 +92,7 @@ export async function downloads(db) {
     t.total += r.downloads;
     releases.set(r.tag, t);
   }
-  return { kinds: KINDS, days: [...days.values()], releases: [...releases.values()], appStore: await appStoreDownloads(db) };
+  return { kinds: KINDS, days: [...days.values()], releases: [...releases.values()], releaseDays: perRelease.results, appStore: await appStoreDownloads(db) };
 }
 
 const APP_STORE_KINDS = ["install", "redownload", "update"];
