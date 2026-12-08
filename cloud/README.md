@@ -15,7 +15,7 @@ OP.GG MCP server ──(nightly GitHub Action, collect/)──► D1 database �
 | `collect/` | The collector: OP.GG MCP client and parser, SQL upserts keyed by the New York date. Per champion and role it calls `lol_get_champion_analysis` (Emerald+ stats) and `lol_get_lane_matchup_guide` (the full list of opponents; ~45 each) |
 | `migrations/` | D1 schema (applied by the workflow) |
 | `collect/downloads.mjs` | Release downloads: each GitHub release file's all-time download count, a snapshot a night (table `release_downloads`) |
-| `src/worker.js` | The API: `GET /v1/days`, `GET /v1/day/YYYY-MM-DD`, `GET /v1/downloads` (read-only), and share codes (`src/share.js`) |
+| `src/worker.js` | The API: `GET /v1/days`, `GET /v1/day/YYYY-MM-DD`, `GET /v1/downloads` (read-only), share codes (`src/share.js`) and Riot match history (`src/riot.js`) |
 | `src/share.js` | Share codes: `POST /v1/share` and `POST /v1/share/claim` (tables `shares`, `share_limits`) |
 | `src/feedback.js` | The app's feedback form: `POST /v1/feedback` files a GitHub issue (table `feedback_contacts`) |
 | `test/` | `node --test test/cloud.test.mjs` (Node 24): parser, collector, SQL against SQLite, Worker |
@@ -116,6 +116,32 @@ holds the read-only Sales key (no Apple secrets on GitHub); the second writes th
 zeros). Each run fetches the last 7 days again, so days missed while the Mac was off are filled in. They're served as
 `appStore` in `GET /v1/downloads`. Tips and money are never stored or logged (the workflow log is public);
 `tools/mac-ios.sh sales` prints the tips bought per day.
+
+## Riot match history
+
+The app's Settings → *Riot account* (1.17) shows players their own record per champion. The app holds no Riot key: it
+asks `src/riot.js`, which asks Riot's API with the Worker secret `RIOT_API_KEY`.
+
+| Route (all `POST`, JSON body) | Riot API | Stored? |
+|---|---|---|
+| `/v1/riot/account {platform, name, tag}` | ACCOUNT-V1 by Riot ID → PUUID | No |
+| `/v1/riot/match-ids {platform, puuid, queues, count, startTime?}` | MATCH-V5 ids per queue (420, 440, 400, 450) | No |
+| `/v1/riot/matches {platform, ids}` (up to 20) | MATCH-V5 match, only for ids not in D1 | Yes: `riot_matches` |
+| `/v1/riot/profile {platform, puuid}` | LEAGUE-V4 + CHAMPION-MASTERY-V4 by PUUID | No |
+
+- **The game store.** Every game fetched is trimmed (`trimMatch`: from ~80 KB to ~5 KB: each player's PUUID and Riot ID
+  as of that game, champion, role, result, KDA, items, runes, spells) and kept in `riot_matches` (migration 0007), so a
+  game is fetched from Riot once however many players of the app were in it, and there's a pool of games for overall
+  stats later. Finished games never change, so rows never expire.
+- **Who asked is never stored.** Riot IDs, PUUIDs and match ids travel in POST bodies (not URLs, which request logs
+  keep); accounts, match lists, rank and mastery go straight through.
+- **Limits.** 120 requests per IP per 10 minutes (hashed, in `share_limits`). When Riot answers 429, the games not
+  fetched yet come back as `pending` with Riot's `retryAfter`, and the app waits and asks again.
+- **The key.** `gh secret set RIOT_API_KEY`, then `gh workflow run riot-key.yml` copies it into the Worker and checks
+  it. A development key expires every 24 hours; without a working key the routes answer 503 and the app says Riot
+  lookups aren't available.
+- **Testing locally:** put `RIOT_API_KEY=RGAPI-…` in `cloud/.dev.vars` (ignored by git), apply the migrations with
+  `--local` and run `wrangler dev --local` as above.
 
 ## Share codes
 

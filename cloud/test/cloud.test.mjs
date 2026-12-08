@@ -9,6 +9,7 @@ import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/
 import { appStoreDays, appStoreSql } from "../collect/app-store.mjs";
 import { create as createShare, claim as claimShare, SHARE_LIFETIME_MS, MAX_SHARE_CHARS, LIMITS } from "../src/share.js";
 import { send as sendFeedback, contact as feedbackContact, issueFor, defuse, FEEDBACK_LIMIT, REPOSITORY } from "../src/feedback.js";
+import { trimMatch, RIOT_LIMIT } from "../src/riot.js";
 
 // Every migration in order, as wrangler applies them.
 const migrations = readdirSync(new URL("../migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
@@ -519,4 +520,168 @@ test("feedback is checked, limited per IP, and says when it isn't set up", async
 test("defuse leaves ordinary text alone", () => {
   assert.equal(defuse("a@b.com and 5 @ 3"), "a@​b.com and 5 @ 3");
   assert.equal(issueFor(report(), false).labels[0], "bug");
+});
+
+// ── Riot match history ────────────────────────────────────────────────────────────────────────────
+
+const PUUID_A = "a".repeat(78), PUUID_B = "b".repeat(78);
+function riotMatch(id, { queue = 420, remake = false, legacy = false } = {}) {
+  const player = (puuid, n, team, position, champion, win) => ({
+    puuid, riotIdGameName: `Player${n}`, riotIdTagline: "NA1", teamId: team, teamPosition: position, championId: champion, win,
+    kills: n, deaths: 2, assists: 3, champLevel: 14, totalMinionsKilled: 150, neutralMinionsKilled: 10, goldEarned: 9000,
+    totalDamageDealtToChampions: 15000, totalDamageTaken: 12000, visionScore: 20, gameEndedInEarlySurrender: remake,
+    item0: 3089, item1: 0, item2: 0, item3: 0, item4: 0, item5: 0, item6: 3340, summoner1Id: 4, summoner2Id: 14,
+    perks: { statPerks: { offense: 5008, flex: 5008, defense: 5001 }, styles: [
+      { style: 8100, selections: [{ perk: 8112 }, { perk: 8139 }, { perk: 8138 }, { perk: 8135 }] },
+      { style: 8300, selections: [{ perk: 8304 }, { perk: 8347 }] }] },
+    challenges: { lots: "of", other: "fields" },
+  });
+  return {
+    metadata: { matchId: id, participants: [PUUID_A, PUUID_B] },
+    info: {
+      platformId: "NA1", queueId: queue, mapId: queue === 450 ? 12 : 11, gameMode: queue === 450 ? "ARAM" : "CLASSIC",
+      gameVersion: "16.23.841.8428", gameStartTimestamp: 1796700000000, gameDuration: legacy ? 1500000 : 1500,
+      ...(legacy ? {} : { gameEndTimestamp: 1796701500000 }),
+      teams: [{ teamId: 100, win: true, bans: [{ championId: 39 }, { championId: -1 }] }, { teamId: 200, win: false, bans: [] }],
+      participants: [player(PUUID_A, 1, 100, "MIDDLE", 103, true), player(PUUID_B, 2, 200, "MIDDLE", 238, false)],
+    },
+  };
+}
+
+/** A fake Riot: records the URLs asked for; answers from <routes> (url regex → body | status number | Response). */
+function fakeRiot(routes) {
+  const calls = [];
+  const fetchFn = async (url, init) => {
+    calls.push({ url, key: init?.headers?.["X-Riot-Token"] });
+    for (const [pattern, answer] of routes) {
+      if (!pattern.test(url)) continue;
+      const value = typeof answer === "function" ? answer(url) : answer;
+      if (value instanceof Response) return value;
+      if (typeof value === "number") return new Response("{}", { status: value });
+      return new Response(JSON.stringify(value), { status: 200 });
+    }
+    return new Response("{}", { status: 404 });
+  };
+  return { fetchFn, calls };
+}
+
+const riotPost = async (env, path, body, ip = "203.0.113.7") => {
+  const r = await handle(new Request("https://meta.example" + path, { method: "POST", body: JSON.stringify(body), headers: { "CF-Connecting-IP": ip } }), env);
+  return { status: r.status, cache: r.headers.get("Cache-Control"), body: await r.json() };
+};
+
+test("a Riot match is trimmed to what the app uses, names and PUUIDs kept", () => {
+  const m = trimMatch(riotMatch("NA1_100"));
+  assert.equal(m.v, 1);
+  assert.deepEqual([m.id, m.platform, m.queue, m.map, m.mode, m.patch, m.duration, m.remake], ["NA1_100", "na1", 420, 11, "CLASSIC", "16.23", 1500, false]);
+  assert.deepEqual(m.teams, [{ id: 100, win: true, bans: [39] }, { id: 200, win: false, bans: [] }], "no-ban turns (-1) are dropped");
+  const p = m.players[0];
+  assert.deepEqual([p.puuid, p.name, p.tag, p.team, p.position, p.champion, p.win, p.cs], [PUUID_A, "Player1", "NA1", 100, "MIDDLE", 103, true, 160]);
+  assert.deepEqual(p.runes, { primary: 8100, secondary: 8300, perks: [8112, 8139, 8138, 8135, 8304, 8347], shards: [5008, 5008, 5001] });
+  assert.deepEqual(p.items, [3089, 0, 0, 0, 0, 0, 3340]);
+  assert.equal(p.challenges, undefined, "everything else is left out");
+  assert.ok(JSON.stringify(m).length < JSON.stringify(riotMatch("NA1_100")).length);
+  assert.equal(trimMatch(riotMatch("NA1_101", { remake: true })).remake, true);
+  assert.equal(trimMatch(riotMatch("NA1_102", { legacy: true })).duration, 1500, "old games' durations were in milliseconds");
+  assert.equal(trimMatch({ metadata: {}, info: {} }), null);
+});
+
+test("Riot routes need the key, POST, a known region and valid ids", async () => {
+  const db = database();
+  assert.equal((await riotPost({ DB: d1(db) }, "/v1/riot/account", { platform: "na1", name: "A", tag: "B" })).status, 503, "no key: unavailable");
+  const { fetchFn } = fakeRiot([]);
+  const env = { DB: d1(db), RIOT_API_KEY: "RGAPI-test", RIOT_FETCH: fetchFn };
+  assert.equal((await handle(new Request("https://meta.example/v1/riot/account"), env)).status, 405, "GET would put ids in the URL");
+  assert.equal((await riotPost(env, "/v1/riot/account", { platform: "mars1", name: "A", tag: "B" })).status, 400);
+  assert.equal((await riotPost(env, "/v1/riot/account", { platform: "na1", name: "", tag: "B" })).status, 400);
+  assert.equal((await riotPost(env, "/v1/riot/match-ids", { platform: "na1", puuid: "short", queues: [420] })).status, 400);
+  assert.equal((await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["EUW1_1"] })).status, 400, "ids of another region");
+  assert.equal((await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: Array.from({ length: 21 }, (_, i) => `NA1_${i}`) })).status, 400);
+  assert.equal((await riotPost(env, "/v1/riot/nope", { platform: "na1" })).status, 404);
+});
+
+test("a Riot ID is looked up on the region's cluster, with the key, and nothing is stored", async () => {
+  const db = database();
+  const { fetchFn, calls } = fakeRiot([[/by-riot-id\/T%20Biggs\/1414$/, { puuid: PUUID_A, gameName: "T Biggs", tagLine: "1414" }]]);
+  const env = { DB: d1(db), RIOT_API_KEY: "RGAPI-test", RIOT_FETCH: fetchFn };
+  const r = await riotPost(env, "/v1/riot/account", { platform: "NA1", name: " T Biggs ", tag: "#1414" });
+  assert.equal(r.status, 200);
+  assert.equal(r.cache, "no-store");
+  assert.deepEqual(r.body, { puuid: PUUID_A, gameName: "T Biggs", tagLine: "1414" });
+  assert.equal(calls[0].url, "https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/T%20Biggs/1414");
+  assert.equal(calls[0].key, "RGAPI-test");
+  assert.equal((await riotPost(env, "/v1/riot/account", { platform: "oc1", name: "Nobody", tag: "OCE" })).body.code, "not_found");
+  assert.match(calls[1].url, /^https:\/\/asia\.api/, "ACCOUNT-V1 isn't on sea");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM riot_matches").get().n, 0);
+});
+
+test("match ids are listed per queue, only the app's queues, capped, from a start time", async () => {
+  const { fetchFn, calls } = fakeRiot([[/queue=420/, ["NA1_3", "NA1_2"]], [/queue=450/, ["NA1_9"]]]);
+  const env = { DB: d1(database()), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn };
+  const r = await riotPost(env, "/v1/riot/match-ids", { platform: "na1", puuid: PUUID_A, queues: [420, 450, 1700, 420], count: 500, startTime: 1796000000 });
+  assert.deepEqual(r.body, { ids: { 420: ["NA1_3", "NA1_2"], 450: ["NA1_9"] } }, "Arena (1700) isn't asked for");
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, `https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/${PUUID_A}/ids?queue=420&count=100&startTime=1796000000`);
+});
+
+test("matches are fetched from Riot once, kept in D1, and served from there after", async () => {
+  const db = database();
+  const { fetchFn, calls } = fakeRiot([[/matches\/NA1_(\d+)$/, url => riotMatch(url.split("/").pop())], ]);
+  const env = { DB: d1(db), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn };
+  const first = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_1", "NA1_2"] });
+  assert.equal(first.status, 200);
+  assert.deepEqual(first.body.matches.map(m => m.id), ["NA1_1", "NA1_2"]);
+  assert.deepEqual(first.body.pending, []);
+  assert.equal(calls.length, 2);
+  const row = db.prepare("SELECT platform, queue, patch, started_at AS startedAt FROM riot_matches WHERE id = 'NA1_1'").get();
+  assert.deepEqual({ ...row }, { platform: "na1", queue: 420, patch: "16.23", startedAt: 1796700000000 });
+  assert.equal(JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_1'").get().data).players[0].name, "Player1", "names are kept");
+
+  const again = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_2", "NA1_1", "NA1_3"] }, "198.51.100.1");
+  assert.deepEqual(again.body.matches.map(m => m.id), ["NA1_2", "NA1_1", "NA1_3"], "in the order asked");
+  assert.equal(calls.length, 3, "only the new game reached Riot");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM riot_matches").get().n, 3);
+});
+
+test("when Riot's rate limit is hit, the rest come back pending with Riot's retry time", async () => {
+  const db = database();
+  let served = 0;
+  const { fetchFn, calls } = fakeRiot([[/matches\/NA1_/, url => ++served > 1 ? new Response("{}", { status: 429, headers: { "Retry-After": "7" } }) : riotMatch(url.split("/").pop())]]);
+  const env = { DB: d1(db), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn };
+  const r = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_1", "NA1_2", "NA1_3"] });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.matches.map(m => m.id), ["NA1_1"]);
+  assert.deepEqual(r.body.pending, ["NA1_2", "NA1_3"]);
+  assert.equal(r.body.retryAfter, 7);
+  assert.equal(calls.length, 2, "no more calls after the 429");
+  const missing = fakeRiot([]);
+  const gone = await riotPost({ ...env, RIOT_FETCH: missing.fetchFn }, "/v1/riot/matches", { platform: "na1", ids: ["NA1_8"] });
+  assert.deepEqual([gone.body.matches, gone.body.pending], [[], []], "a game Riot doesn't have is left out");
+  const busy = fakeRiot([[/by-riot-id/, () => new Response("{}", { status: 429, headers: { "Retry-After": "3" } })]]);
+  const b = await riotPost({ ...env, RIOT_FETCH: busy.fetchFn }, "/v1/riot/account", { platform: "na1", name: "A", tag: "B" });
+  assert.deepEqual([b.status, b.body.code, b.body.retryAfter], [429, "rate_limited", 3]);
+  const expired = fakeRiot([[/by-riot-id/, 403]]);
+  assert.equal((await riotPost({ ...env, RIOT_FETCH: expired.fetchFn }, "/v1/riot/account", { platform: "na1", name: "A", tag: "B" })).status, 503, "a bad or expired key");
+});
+
+test("rank and mastery come from the platform host", async () => {
+  const { fetchFn, calls } = fakeRiot([
+    [/league\/v4\/entries\/by-puuid/, [{ queueType: "RANKED_SOLO_5x5", tier: "GOLD", rank: "II", leaguePoints: 40, wins: 20, losses: 18, puuid: PUUID_A }]],
+    [/champion-masteries\/by-puuid/, [{ championId: 103, championLevel: 12, championPoints: 120000, lastPlayTime: 1796700000000, puuid: PUUID_A }]],
+  ]);
+  const r = await riotPost({ DB: d1(database()), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn }, "/v1/riot/profile", { platform: "euw1", puuid: PUUID_A });
+  assert.deepEqual(r.body, {
+    ranks: [{ queue: "RANKED_SOLO_5x5", tier: "GOLD", division: "II", lp: 40, wins: 20, losses: 18 }],
+    mastery: [{ champion: 103, level: 12, points: 120000, lastPlayed: 1796700000000 }],
+  });
+  assert.ok(calls.every(c => c.url.startsWith("https://euw1.api.riotgames.com/")));
+});
+
+test("Riot lookups are limited per IP", async () => {
+  const { fetchFn } = fakeRiot([[/by-riot-id/, { puuid: PUUID_A, gameName: "A", tagLine: "B" }]]);
+  const env = { DB: d1(database()), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn };
+  for (let i = 0; i < RIOT_LIMIT.max; i++) assert.equal((await riotPost(env, "/v1/riot/account", { platform: "na1", name: "A", tag: "B" })).status, 200);
+  const over = await riotPost(env, "/v1/riot/account", { platform: "na1", name: "A", tag: "B" });
+  assert.deepEqual([over.status, over.body.code], [429, "limited"]);
+  assert.equal((await riotPost(env, "/v1/riot/account", { platform: "na1", name: "A", tag: "B" }, "192.0.2.50")).status, 200, "another IP isn't limited");
 });

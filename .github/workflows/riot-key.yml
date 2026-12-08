@@ -1,0 +1,47 @@
+# Copies the RIOT_API_KEY repository secret into the Cloudflare Worker (cloud/src/riot.js reads it as env.RIOT_API_KEY).
+# Worker secrets stay through deploys, so this runs only when the key changes: a development key expires every 24 hours,
+# a production key doesn't.
+#
+#   gh secret set RIOT_API_KEY          (paste the key; it's never in the repository or a log)
+#   gh workflow run riot-key.yml
+#
+# Without the secret, the Worker's Riot routes answer 503 "not set up", and the app says Riot lookups aren't available.
+name: Riot API key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meta-stats
+  cancel-in-progress: false
+
+jobs:
+  key:
+    if: github.repository == 'tylersbreton/roster-control'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Put the key into the Worker
+        run: |
+          [ -n "$RIOT_API_KEY" ] || { echo "::error::Add the RIOT_API_KEY repository secret first (gh secret set RIOT_API_KEY)."; exit 1; }
+          printf '%s' "$RIOT_API_KEY" | npx --yes wrangler@4.160.1 secret put RIOT_API_KEY
+      - name: Check it works
+        run: |
+          code=$(curl -s -o reply.json -w '%{http_code}' -X POST https://roster-control-meta.tyler-breton.workers.dev/v1/riot/account \
+            -H 'Content-Type: application/json' -d '{"platform":"na1","name":"Riot Phreak","tag":"NA1"}')
+          echo "Riot account lookup: HTTP $code"
+          # 200 (found) or 404 (no such account) both mean the key works; 503 means Riot refused it.
+          [ "$code" = 200 ] || [ "$code" = 404 ] || { cat reply.json; echo "::error::Riot didn't accept the key (expired?)."; exit 1; }

@@ -23,7 +23,7 @@ const reply = (body, status) => new Response(JSON.stringify(body), {
   headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" },
 });
 
-async function ipHash(request) {
+export async function ipHash(request) {
   const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("roster-control-share-ip:" + ip)));
   return [...bytes.slice(0, 12)].map(b => b.toString(16).padStart(2, "0")).join("");
