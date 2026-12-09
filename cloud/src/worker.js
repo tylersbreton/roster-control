@@ -15,7 +15,7 @@
 
 import { create as createShare, claim as claimShare } from "./share.js";
 import { send as sendFeedback, contact as feedbackContact } from "./feedback.js";
-import { handleRiot } from "./riot.js";
+import { handleRiot, handleRiotAdmin } from "./riot.js";
 
 const SOURCE = { name: "OP.GG", url: "https://op.gg/lol/champions" };
 const DEFAULT_TIER = "emerald_plus";
@@ -116,6 +116,7 @@ export async function handle(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type" } });
   const url = new URL(request.url);
   if (url.pathname.startsWith("/v1/riot/")) return await handleRiot(request, env, url.pathname) ?? json({ error: "Not found." }, 404);
+  if (url.pathname.startsWith("/v1/admin/riot/")) return await handleRiotAdmin(request, env, url.pathname) ?? json({ error: "Not found." }, 404);
   if (request.method === "POST" && url.pathname === "/v1/share") return createShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/share/claim") return claimShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/feedback") return sendFeedback(request, env);
@@ -125,7 +126,7 @@ export async function handle(request, env) {
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   const m = /^\/v1\/day\/(\d{4}-\d{2}-\d{2})$/.exec(url.pathname);
