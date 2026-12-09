@@ -423,6 +423,12 @@
   ]
  },
  {
+  "key": "{0} · {1} · about {2}*",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} · {1} · since {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -1291,6 +1297,12 @@
   ]
  },
  {
+  "key": "* Estimated: when one change covers several games, it's spread over them using your typical LP gains and losses (dashed on the chart).",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "**bold**  ·  - bullet  ·  [ ] checkbox",
   "files": [
    "src/RosterControl.UI/Controls/NotesEditor.cs"
@@ -1351,6 +1363,12 @@
   ]
  },
  {
+  "key": "1 game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "1–5 · 0 · Delete",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -1378,6 +1396,12 @@
   "key": "A code is 8 letters and numbers, like K7QM-4XPA (no 0, 1, I, L or O).",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
+  ]
+ },
+ {
+  "key": "A new season: ranks were reset",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {
@@ -3744,7 +3768,8 @@
  {
   "key": "Defeat",
   "files": [
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {
@@ -4202,6 +4227,19 @@
   "key": "Epic Items",
   "files": [
    "src/RosterControl.Core/Rules/ItemCatalog.cs"
+  ]
+ },
+ {
+  "key": "Estimated from your usual LP: this change includes a drop to a lower tier, after which Riot places you at 25, 50 or 75 LP.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Estimated: the app wasn't checking after each of these games, so the change is spread over them using your typical gains and losses.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -4954,6 +4992,12 @@
   ]
  },
  {
+  "key": "History starts",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "How many",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
@@ -5100,6 +5144,12 @@
   "key": "Include champions outside this roster",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
+  ]
+ },
+ {
+  "key": "Includes a drop to a lower tier: Riot then places you at 25, 50 or 75 LP, so the change isn't only the games' LP. Each game shows your usual LP instead.",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -5382,6 +5432,12 @@
   "key": "Language: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Language.cs"
+  ]
+ },
+ {
+  "key": "Last {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {
@@ -6550,7 +6606,25 @@
   ]
  },
  {
+  "key": "No ranked games (a dodge or an adjustment)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "No ranked games (an adjustment)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "No ranked games in this queue this season.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "No ranked games: decay from inactivity",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
@@ -6620,6 +6694,12 @@
   "key": "No support item",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "Nobody was on your team in two or more of these games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {
@@ -6765,6 +6845,13 @@
   "key": "Not valued (no basic item gives only this): ",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Not your usual amount. Riot doesn't say why: autofill protection (Aegis of Valor), a teammate leaving, demotion protection, a dodge or decay can each change LP.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -7327,6 +7414,18 @@
   ]
  },
  {
+  "key": "Over {0} games ({1})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "over {0} games since the last check",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
   "key": "Over the last … games",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
@@ -7641,6 +7740,12 @@
   "key": "Play a few more games for this to say something.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "PLAYED WITH",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -8009,7 +8114,7 @@
   ]
  },
  {
-  "key": "Recorded since {0}. Riot only gives your current rank, so the app saves it each time it checks.",
+  "key": "Recorded since {0}. Riot only gives your current rank, so the app saves it each time it checks: when it starts, every hour, on Refresh and, on Windows with League client integration, a few minutes after each game. Games played while it wasn't running show up as one change.",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
@@ -8298,6 +8403,12 @@
   "key": "Riot account",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Riot doesn't say who queued with you, so this is everyone who was on your team in two or more of these games: friends and players you were matched with again alike.",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -9159,6 +9270,12 @@
   ]
  },
  {
+  "key": "Show every game",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Show everything this item changes",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -9192,6 +9309,12 @@
   "key": "Show win rates",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Show your games together in Match history",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -9856,6 +9979,12 @@
   ]
  },
  {
+  "key": "The app saves your rank when it checks Riot. Games played while it wasn't running show up together as one change.",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "The backup from the share code",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.ShareCodes.cs"
@@ -9932,6 +10061,12 @@
   "key": "The League client didn't give this player a role, so there's nothing to suggest for them.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "The LP this game was worth: the app checked your rank right after it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -10368,6 +10503,12 @@
   ]
  },
  {
+  "key": "Until the app has seen a change game by game, estimates use {0} LP a win or loss.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "Up to date. {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -10437,7 +10578,8 @@
  {
   "key": "Victory",
   "files": [
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {
@@ -10635,6 +10777,12 @@
   ]
  },
  {
+  "key": "With {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "Write your notes for this champion… (- bullets, [ ] checkboxes, **bold**)",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -10762,6 +10910,12 @@
   "key": "You've played {0} in {1} of your recent Summoner's Rift games: {2}.",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs"
+  ]
+ },
+ {
+  "key": "You've played most with {0}: {1} together.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {
@@ -11050,6 +11204,12 @@
   "key": "YOUR TURN",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {

@@ -12,6 +12,10 @@ namespace RosterControl.UI.ViewModels;
 /// <summary>Texts for the player's own records (Settings → Riot account).</summary>
 public static class PlayerStatsFormat
 {
+    /// <summary>"+18 LP", or "+21 LP*" when it's an estimate (the game was part of a change covering several).</summary>
+    public static string LpChange(int change, bool estimated) =>
+        (change > 0 ? "+" : change < 0 ? "−" : "±") + Math.Abs(change).ToString(L.Culture) + " LP" + (estimated ? "*" : "");
+
     /// <summary>"7W 5L"</summary>
     public static string Record(int wins, int losses) => L.F("{0}W {1}L", wins, losses);
 

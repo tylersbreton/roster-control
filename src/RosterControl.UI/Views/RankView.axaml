@@ -4,6 +4,12 @@
              xmlns:c="using:RosterControl.UI.Controls"
              x:Class="RosterControl.UI.Views.RankView"
              x:DataType="vm:RankViewModel">
+  <UserControl.Styles>
+    <!-- A change that covers several games (the app wasn't checking between them) -->
+    <Style Selector="TextBlock.combined">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+    </Style>
+  </UserControl.Styles>
   <ScrollViewer>
     <StackPanel Margin="20,16,20,24" Spacing="12" MaxWidth="1000">
 
@@ -51,6 +57,9 @@
                         XFormat="{Binding DateFormat}" YFormat="{Binding LadderFormat}" IsVisible="{Binding HasChart}" />
           <TextBlock Text="{Binding EmptyText}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding !HasChart}" />
           <TextBlock Text="{Binding SinceText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasChart}" />
+          <TextBlock c:Tr.Text="* Estimated: when one change covers several games, it's spread over them using your typical LP gains and losses (dashed on the chart)."
+                     Classes="caption" FontStyle="Italic" TextWrapping="Wrap" IsVisible="{Binding HasEstimates}" Name="EstimateNote" />
+          <TextBlock Text="{Binding TypicalText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasEstimates}" Name="TypicalLp" />
         </StackPanel>
       </Border>
 
@@ -174,7 +183,8 @@
         <ItemsControl ItemsSource="{Binding Entries}" Name="RankEntries" Grid.IsSharedSizeScope="True">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:RankEntryViewModel">
-              <Grid Margin="8,6">
+              <StackPanel Margin="8,6" Spacing="3">
+              <Grid>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto" SharedSizeGroup="RankWhen" />
                   <ColumnDefinition Width="*" />
@@ -185,9 +195,32 @@
                   <TextBlock Text="{Binding RankText}" FontWeight="SemiBold" TextWrapping="Wrap" />
                   <TextBlock Text="{Binding RecordText}" Classes="caption num" />
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{Binding ChangeText}" Foreground="{Binding ChangeBrush}" FontWeight="Bold" Classes="num"
-                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0" IsVisible="{Binding HasChange}" />
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
+                  <TextBlock Text="{Binding ChangeText}" Foreground="{Binding ChangeBrush}" FontWeight="Bold" Classes="num" HorizontalAlignment="Right" IsVisible="{Binding HasChange}" />
+                  <!-- What the change covers; several games when the app wasn't checking between them -->
+                  <TextBlock Text="{Binding GamesText}" Classes="caption num" HorizontalAlignment="Right" Classes.combined="{Binding IsCombined}"
+                             c:Tr.Tip="The app saves your rank when it checks Riot. Games played while it wasn't running show up together as one change." />
+                </StackPanel>
               </Grid>
+              <!-- Far off the usual: Riot doesn't say why, so the possible reasons -->
+              <TextBlock c:Tr.Text="Not your usual amount. Riot doesn't say why: autofill protection (Aegis of Valor), a teammate leaving, demotion protection, a dodge or decay can each change LP."
+                         Classes="caption" TextWrapping="Wrap" Foreground="{DynamicResource Brush.WarningText}" IsVisible="{Binding IsUnusual}" Margin="0,2,0,0" />
+              <TextBlock c:Tr.Text="Includes a drop to a lower tier: Riot then places you at 25, 50 or 75 LP, so the change isn't only the games' LP. Each game shows your usual LP instead."
+                         Classes="caption" TextWrapping="Wrap" Foreground="{DynamicResource Brush.WarningText}" IsVisible="{Binding IsTierDrop}" Margin="0,2,0,0" />
+              <!-- The games a combined change covers, each with its estimated share, in italics with an asterisk -->
+              <ItemsControl ItemsSource="{Binding Games}" IsVisible="{Binding HasGames}" Margin="0,2,0,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RankGameViewModel">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,1">
+                      <TextBlock Text="{Binding WhenText}" Classes="caption num" FontStyle="Italic" Margin="12,0,14,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding ResultText}" Foreground="{Binding ResultBrush}" FontSize="12" FontStyle="Italic" />
+                      <TextBlock Grid.Column="2" Text="{Binding LpText}" Classes="caption num" FontStyle="Italic" HorizontalAlignment="Right"
+                                 c:Tr.Tip="Estimated: the app wasn't checking after each of these games, so the change is spread over them using your typical gains and losses." />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

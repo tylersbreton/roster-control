@@ -7,8 +7,11 @@ using RosterControl.UI.ViewModels;
 
 namespace RosterControl.UI.Controls;
 
-/// <summary>One point on a <see cref="TrendChart"/>, with the text the hover box shows for it.</summary>
-public sealed record TrendPoint(double X, double Y, string Detail);
+/// <summary>
+/// One point on a <see cref="TrendChart"/>, with the text the hover box shows for it. <see cref="Estimated"/> points
+/// (LP between two checks of the rank) are drawn hollow, and the line to and from them dashed.
+/// </summary>
+public sealed record TrendPoint(double X, double Y, string Detail, bool Estimated = false);
 
 /// <summary>A labelled stretch of the value axis (a rank tier on the LP chart), drawn as a faint line at its start.</summary>
 public sealed record TrendBand(double From, string Label);
@@ -232,9 +235,15 @@ public sealed class TrendChart : Control
             }
         }
         var pen = new Pen(line, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        var dashed = new Pen(line, 1.6, new DashStyle([3, 3], 0), lineCap: PenLineCap.Round);
         for (var i = 1; i < points.Count; i++)
-            context.DrawLine(pen, new Point(Px(points[i - 1].X), Y(points[i - 1].Y)), new Point(Px(points[i].X), Y(points[i].Y)));
+            context.DrawLine(points[i - 1].Estimated || points[i].Estimated ? dashed : pen,
+                new Point(Px(points[i - 1].X), Y(points[i - 1].Y)), new Point(Px(points[i].X), Y(points[i].Y)));
         if (points.Count == 1) context.DrawEllipse(line, null, new Point(Px(points[0].X), Y(points[0].Y)), 4, 4);
+        // Estimated points: hollow, so they read as filled in, not measured.
+        var background = Brush("Brush.Surface", "#0E1622");
+        foreach (var p in points.Where(p => p.Estimated))
+            context.DrawEllipse(background, new Pen(line, 1.4), new Point(Px(p.X), Y(p.Y)), 3, 3);
 
         if (_hover >= 0 && _hover < points.Count)
         {

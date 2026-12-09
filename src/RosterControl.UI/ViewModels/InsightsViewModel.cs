@@ -115,6 +115,11 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
     public ObservableCollection<InsightOpponentViewModel> Struggles { get; } = [];
     [ObservableProperty] private string _opponentsText = "";
 
+    // Played with
+    public ObservableCollection<InsightTeammateViewModel> Teammates { get; } = [];
+    [ObservableProperty] private string _teammatesText = "";
+    public bool HasTeammates => Teammates.Count > 0;
+
     // Goals
     public ObservableCollection<GoalViewModel> Goals { get; } = [];
     public bool HasGoals => Goals.Count > 0;
@@ -184,6 +189,7 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
         Champions.Clear();
         Beats.Clear();
         Struggles.Clear();
+        Teammates.Clear();
         Goals.Clear();
         if (main is null || stats?.History.Account is not { } account)
         {
@@ -281,6 +287,14 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
         OpponentsText = Struggles.Count > 0 ? L.F("Hardest lane for you: {0} ({1}).", Struggles[0].Name, Struggles[0].RecordText)
             : Beats.Count > 0 ? L.F("You beat {0} most ({1}).", Beats[0].Name, Beats[0].RecordText) : L.T("Play a few more games for this to say something.");
 
+        // Played with: players on your team in two or more of these games.
+        foreach (var t in insights.Teammates().Take(10))
+            Teammates.Add(new InsightTeammateViewModel(main, t,
+                t.Champions.Select(k => byKey.GetValueOrDefault(k)).OfType<ChampionInfo>().Select(c => new GameIconViewModel(AssetUrls.ChampionSquare(game.Version, c.ImageFile), c.Name)).ToList()));
+        OnPropertyChanged(nameof(HasTeammates));
+        TeammatesText = Teammates.Count == 0 ? L.T("Nobody was on your team in two or more of these games.")
+            : L.F("You've played most with {0}: {1} together.", Teammates[0].RiotId, Teammates[0].RecordText);
+
         // Your champion most played into an opponent: clicking the opponent opens that champion's matchups.
         string? MostPlayedAgainst(int opponent) => games
             .Where(g => GameRecaps.Opponent(g.Match, g.Me)?.Champion == opponent)
@@ -327,4 +341,21 @@ public sealed partial class InsightOpponentViewModel(IShell shell, ChampionInfo 
 
     [RelayCommand]
     private void Open() => shell.OpenChampion(yourChampion ?? opponent.Id, ChampionTab.Matchups);
+}
+
+/// <summary>A player who was on your team in several games; click lists those games in Match history.</summary>
+public sealed partial class InsightTeammateViewModel(MainWindowViewModel main, Teammate teammate, IReadOnlyList<GameIconViewModel> champions)
+{
+    public string RiotId => teammate.RiotId;
+    public string RecordText { get; } = PlayerStatsFormat.Record(teammate.Wins, teammate.Games - teammate.Wins) + " · " + PlayerStatsFormat.Percent(teammate.WinRate);
+    public IBrush WinRateBrush { get; } = PlayerStatsFormat.Brush(teammate.WinRate);
+    public string LastText { get; } = L.F("Last {0}", L.MonthDay(teammate.LastPlayed.ToLocalTime().DateTime));
+    public IReadOnlyList<GameIconViewModel> Champions { get; } = champions;
+
+    [RelayCommand]
+    private async Task Open()
+    {
+        await main.NavigateAsync(Section.Games);
+        main.Games?.ShowWith(teammate.Puuid, teammate.RiotId);
+    }
 }

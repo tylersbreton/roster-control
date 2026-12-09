@@ -102,6 +102,15 @@ public sealed partial class MainWindowViewModel
     public IReadOnlyList<RankSnapshot> RankSnapshots =>
         RiotAccount is { } a ? _preferences.Get(RankHistoryKey, new List<RankSnapshot>()).Where(s => s.Puuid == a.Puuid).ToList() : [];
 
+    /// <summary>Each ranked game's LP change (Solo/Duo and Flex): exact when the rank was checked right after it, else estimated.</summary>
+    public IReadOnlyDictionary<string, GameLp> LpByMatch()
+    {
+        if (RiotAccount is not { } account) return new Dictionary<string, GameLp>();
+        var snapshots = RankSnapshots;
+        return RankHistory.Queues.SelectMany(q => LpPerGame.For(RiotHistory, snapshots, account.Puuid, q).Games)
+            .GroupBy(g => g.MatchId).ToDictionary(g => g.Key, g => g.First());
+    }
+
     private static string RankText(RiotRank r) => RankText(r.Tier, r.Division, r.Lp);
 
     /// <summary>"Gold II, 40 LP"; "Master, 120 LP" (no division from Master up).</summary>
@@ -301,7 +310,11 @@ public sealed partial class MainWindowViewModel
                     RankChangeKind.Demoted => L.F("Demoted to {0}", name),
                     _ => L.F("Placed in {0}", name),
                 };
-                Notify(NotificationKind.Rank, title, L.F("{0} · {1} LP", QueueName(change.After.Queue), change.After.Lp));
+                var text = L.F("{0} · {1} LP", QueueName(change.After.Queue), change.After.Lp);
+                // Several games since the last check (the app wasn't running): say so, the change isn't one game's.
+                if (change.Before is { } previous && RankHistory.GamesBetween(previous, change.After) is { Games: > 1 } span)
+                    text += " · " + L.F("over {0} games since the last check", span.Games);
+                Notify(NotificationKind.Rank, title, text);
             }
         }
         CheckHabits(account);

@@ -78,6 +78,14 @@ public sealed partial class RankViewModel : ObservableObject, IPage, IPlayerStat
     [ObservableProperty]
     private string _sinceText = "";
 
+    /// <summary>Some LP shown is an estimate (the footnote for the asterisks).</summary>
+    [ObservableProperty]
+    private bool _hasEstimates;
+
+    /// <summary>The usual gain and loss the estimates go by (the player's own, or the default).</summary>
+    [ObservableProperty]
+    private string _typicalText = "";
+
     /// <summary>LP on the chart's axis: the rank at that value ("Gold II").</summary>
     public Func<double, string> LadderFormat { get; } = v => Ladder((int)Math.Round(v));
 
@@ -150,11 +158,24 @@ public sealed partial class RankViewModel : ObservableObject, IPage, IPlayerStat
         HasChart = snapshots.Count > 0;
         EmptyText = IsRanked ? L.T("Your LP history starts with the next refresh.") : L.T("No ranked games in this queue this season.");
         SinceText = snapshots.Count > 0
-            ? L.F("Recorded since {0}. Riot only gives your current rank, so the app saves it each time it checks.", L.MonthDay(snapshots[0].At.ToLocalTime().DateTime))
+            ? L.F("Recorded since {0}. Riot only gives your current rank, so the app saves it each time it checks: when it starts, every hour, on Refresh and, on Windows with League client integration, a few minutes after each game. Games played while it wasn't running show up as one change.", L.MonthDay(snapshots[0].At.ToLocalTime().DateTime))
             : "";
         DateFormat = snapshots.Count > 1 && snapshots[^1].At - snapshots[0].At < TimeSpan.FromDays(2) ? Time : Day;
-        Points = snapshots.Select(s => new TrendPoint(s.At.ToUnixTimeSeconds(), s.Ladder,
-            L.F("{0} · {1}", L.MonthDay(s.At.ToLocalTime().DateTime), MainWindowViewModel.RankText(s.Tier, s.Division, s.Lp)))).ToList();
+        // The snapshots, and between them an estimated point for each game a change covers (drawn dashed and hollow).
+        var (lpPoints, lpGames, typical) = LpPerGame.For(main.RiotHistory, snapshots, main.RiotAccount!.Puuid, Queue);
+        // What the estimates go by, so they can be checked against what the client showed.
+        TypicalText = typical.From > 0
+            ? L.F("Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.", typical.Gain, typical.Loss, typical.From)
+            : L.F("Until the app has seen a change game by game, estimates use {0} LP a win or loss.", LpPerGame.DefaultGain);
+        Points = lpPoints.Select(p =>
+        {
+            var (tier, division, lp) = RankLadder.FromValue(p.Ladder);
+            var when = L.MonthDay(p.At.ToLocalTime().DateTime) + " " + p.At.ToLocalTime().ToString("t", L.Culture);
+            return new TrendPoint(p.At.ToUnixTimeSeconds(), p.Ladder, p.Estimated
+                ? L.F("{0} · {1} · about {2}*", when, p.Win == true ? L.T("Victory") : L.T("Defeat"), MainWindowViewModel.RankText(tier, division, lp))
+                : L.F("{0} · {1}", when, MainWindowViewModel.RankText(tier, division, lp)), p.Estimated);
+        }).ToList();
+        HasEstimates = lpGames.Any(g => g.Estimated) || lpPoints.Any(p => p.Estimated);
         Bands = RankLadder.Steps().Select(s => new TrendBand(s.Value, s.Tier == "MASTER" ? MainWindowViewModel.TierName("MASTER") : MainWindowViewModel.RankName(s.Tier, s.Division))).ToList();
 
         // The changes, newest first, each with its LP difference from the one before.
@@ -162,12 +183,36 @@ public sealed partial class RankViewModel : ObservableObject, IPage, IPlayerStat
         {
             var s = snapshots[i];
             var change = i > 0 ? s.Ladder - snapshots[i - 1].Ladder : (int?)null;
+            // How many ranked games the change covers: several when they were played while the app wasn't checking.
+            var (games, wins) = i > 0 ? RankHistory.GamesBetween(snapshots[i - 1], s) : (0, 0);
+            var kind = i > 0 ? LpPerGame.Kind(snapshots[i - 1], s, typical) : LpSpanKind.Games;
             Entries.Add(new RankEntryViewModel(
                 L.MonthDay(s.At.ToLocalTime().DateTime) + " " + s.At.ToLocalTime().ToString("t", L.Culture),
                 MainWindowViewModel.RankText(s.Tier, s.Division, s.Lp),
                 change is { } c ? (c > 0 ? "+" : c < 0 ? "−" : "±") + Math.Abs(c).ToString(L.Culture) + " LP" : "",
                 Palette.Hex(change is > 0 ? Palette.Good : change is < 0 ? Palette.Bad : Palette.Muted),
-                PlayerStatsFormat.Record(s.Wins, s.Losses)));
+                PlayerStatsFormat.Record(s.Wins, s.Losses))
+            {
+                GamesText = i == 0 ? L.T("History starts") : kind switch
+                {
+                    LpSpanKind.NewSeason => L.T("A new season: ranks were reset"),
+                    LpSpanKind.Decay => L.T("No ranked games: decay from inactivity"),
+                    LpSpanKind.Dodge => L.T("No ranked games (a dodge or an adjustment)"),
+                    LpSpanKind.Adjustment => L.T("No ranked games (an adjustment)"),
+                    _ when games == 1 => L.T("1 game"),
+                    _ => L.F("Over {0} games ({1})", games, PlayerStatsFormat.Record(wins, games - wins)),
+                },
+                IsCombined = games > 1,
+                IsUnusual = kind == LpSpanKind.Unusual,
+                IsTierDrop = kind == LpSpanKind.TierDrop,
+                // The games it covers, each with its estimated share (when they're on the device).
+                Games = i == 0 || games < 2 ? [] : lpGames.Where(g => g.At > snapshots[i - 1].At && g.At <= s.At).OrderByDescending(g => g.At)
+                    .Select(g => new RankGameViewModel(
+                        L.MonthDay(g.At.ToLocalTime().DateTime) + " " + g.At.ToLocalTime().ToString("t", L.Culture),
+                        g.Win ? L.T("Victory") : L.T("Defeat"),
+                        PlayerStatsFormat.LpChange(g.Change, g.Estimated),
+                        Palette.Hex(g.Win ? Palette.Good : Palette.Bad))).ToList(),
+            });
         }
     }
 }
@@ -181,11 +226,24 @@ public sealed partial class RankQueueChoice(string queue, string label) : Observ
     private bool _isSelected;
 }
 
-/// <summary>One change in the LP history.</summary>
+/// <summary>One change in the LP history, with the ranked games it covers.</summary>
 public sealed record RankEntryViewModel(string WhenText, string RankText, string ChangeText, IBrush ChangeBrush, string RecordText)
 {
     public bool HasChange => ChangeText.Length > 0;
+    public string GamesText { get; init; } = "";
+    /// <summary>Several games in one change: the app wasn't checking between them.</summary>
+    public bool IsCombined { get; init; }
+    /// <summary>The games a combined change covers, each with its estimated share.</summary>
+    public IReadOnlyList<RankGameViewModel> Games { get; init; } = [];
+    public bool HasGames => Games.Count > 0;
+    /// <summary>Far off the player's usual gains and losses (Riot doesn't say why): the entry lists the possible reasons.</summary>
+    public bool IsUnusual { get; init; }
+    /// <summary>Includes dropping a tier: Riot places the player at 25, 50 or 75 LP, so the games show the usual LP.</summary>
+    public bool IsTierDrop { get; init; }
 }
+
+/// <summary>One game under a combined LP change: its estimated share ("+21 LP*").</summary>
+public sealed record RankGameViewModel(string WhenText, string ResultText, string LpText, IBrush ResultBrush);
 
 /// <summary>A choice in a picker (its label shown).</summary>
 public sealed record Choice<T>(T Value, string Label)

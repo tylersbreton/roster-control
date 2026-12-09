@@ -483,4 +483,113 @@ public class RiotTests
         Assert.That(Goals.HabitBroken(habit, history, now, TimeZoneInfo.Utc), Is.True);
         Assert.That(Goals.HabitBroken(habit with { Habit = HabitKind.MaxGamesPerDay, Limit = 5 }, history, now, TimeZoneInfo.Utc), Is.False, "3 games today");
     }
+
+    [Test]
+    public void Played_with_counts_teammates_in_two_or_more_games_and_leaves_removed_players_out()
+    {
+        RiotMatch With(long n, bool win, string mate, bool removed = false)
+        {
+            var g = Game(n, 420, 103, 238, win);
+            var friend = Player(removed ? "" : mate, removed ? "" : "Friend" + mate, 100, "JUNGLE", 64, win, 3, 3, 9) with { Removed = removed };
+            return g with { Players = [.. g.Players, friend] };
+        }
+        var history = History(With(1, true, "duo-a"), With(2, false, "duo-a"), With(3, true, "duo-a"), With(4, true, "once-b"), With(5, true, "", removed: true), With(6, true, "", removed: true));
+        var mates = new PlayerInsights(history, _ => true).Teammates();
+        Assert.That(mates.Select(t => (t.Puuid, t.Games, t.Wins)), Is.EqualTo(new[] { ("duo-a", 3, 2) }), "once isn't 'played with'; removed players can't be told apart");
+        Assert.That(mates[0].RiotId, Is.EqualTo("Friendduo-a#NA1"));
+        Assert.That(mates[0].Champions, Is.EqualTo(new[] { 64 }));
+    }
+
+    [Test]
+    public void An_lp_change_says_how_many_ranked_games_it_covers()
+    {
+        var t = DateTimeOffset.UtcNow;
+        var before = new RankSnapshot(Me, "RANKED_SOLO_5x5", "GOLD", "II", 64, 41, 33, t);
+        Assert.That(RankHistory.GamesBetween(before, before with { Lp = 12, Tier = "GOLD", Division = "I", Wins = 43, At = t.AddHours(5) }), Is.EqualTo((2, 2)));
+        Assert.That(RankHistory.GamesBetween(before, before with { Lp = 40, Wins = 42, Losses = 35 }), Is.EqualTo((3, 1)));
+        Assert.That(RankHistory.GamesBetween(before, before with { Lp = 50 }), Is.EqualTo((0, 0)), "decay or an adjustment");
+    }
+
+    [Test]
+    public void Lp_per_game_is_exact_after_one_game_and_estimated_across_several()
+    {
+        var t0 = DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000);
+        RiotMatch Ranked(long n, bool win, double endHours) => Game(n, 420, 103, 238, win, start: t0.AddHours(endHours).ToUnixTimeMilliseconds() - 1500_000);
+        var history = History(Ranked(1, true, 1), Ranked(2, true, 3), Ranked(3, false, 4), Ranked(4, true, 5));
+        RankSnapshot Snap(double hours, string division, int lp, int wins, int losses) => new(Me, "RANKED_SOLO_5x5", "GOLD", division, lp, wins, losses, t0.AddHours(hours));
+        // Checked after game 1 (one win: +22, exact), then not until after games 2-4 (2W 1L: +48 in one change).
+        var snapshots = new[] { Snap(0.5, "II", 42, 40, 33), Snap(1.5, "II", 64, 41, 33), Snap(6, "I", 12, 43, 34) };
+
+        var (points, games, typical) = LpPerGame.For(history, snapshots, Me, "RANKED_SOLO_5x5");
+        Assert.That(typical, Is.EqualTo(new TypicalLp(22, 22, 1)), "no loss seen yet: it mirrors the gain");
+        Assert.That(games.Select(g => (g.MatchId, g.Change, g.Estimated, g.Unusual)), Is.EqualTo(new[]
+        {
+            ("NA1_1", 22, false, false),
+            // Usual gain and loss 22, both moved by 8⅔ so 2 wins and 1 loss make +48: more than a third off, so flagged.
+            ("NA1_2", 31, true, true), ("NA1_3", -14, true, true), ("NA1_4", 31, true, true),
+        }));
+        Assert.That(games.Where(g => g.Estimated).Sum(g => g.Change), Is.EqualTo(48), "the shares add up to the real change");
+        Assert.That(points.Select(p => p.Estimated), Is.EqualTo(new[] { false, false, true, true, false }), "a point for each game between, the last ends at the check");
+
+        // Games not on the device: evenly spread points, no per-game numbers; a change that doesn't fit (decay) is split evenly.
+        var (fewer, none, _) = LpPerGame.For(History(), snapshots, Me, "RANKED_SOLO_5x5");
+        Assert.That((fewer.Count(p => p.Estimated), none.Count), Is.EqualTo((2, 0)));
+        var decay = new[] { Snap(0, "II", 50, 40, 33), Snap(10, "II", 30, 42, 33) };
+        var (_, split, _) = LpPerGame.For(History(Ranked(5, true, 2), Ranked(6, true, 3)), decay, Me, "RANKED_SOLO_5x5");
+        Assert.That(split.Select(g => g.Change), Is.EqualTo(new[] { -10, -10 }), "two wins and −20 overall (decay too): no win share fits, so it's split evenly");
+    }
+
+    [Test]
+    public void Lp_changes_follow_riots_promotion_demotion_and_decay_rules()
+    {
+        var t = DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000);
+        RankSnapshot Snap(string tier, string division, int lp, int wins, int losses, double hours = 0) => new(Me, "RANKED_SOLO_5x5", tier, division, lp, wins, losses, t.AddHours(hours));
+        var usual = new TypicalLp(25, 22, 5);
+        // Promotion keeps the leftover and a division drop lands at 100 minus the shortfall: one scale, 100 LP a division.
+        Assert.That(Snap("GOLD", "II", 15, 41, 30).Ladder - Snap("GOLD", "III", 90, 40, 30).Ladder, Is.EqualTo(25));
+        Assert.That(Snap("SILVER", "IV", 85, 40, 31).Ladder - Snap("SILVER", "III", 5, 40, 30).Ladder, Is.EqualTo(-20));
+        Assert.That(Snap("PLATINUM", "IV", 10, 41, 30).Ladder - Snap("GOLD", "I", 85, 40, 30).Ladder, Is.EqualTo(25), "a tier up keeps the leftover too");
+        Assert.That(LpPerGame.Kind(Snap("GOLD", "III", 90, 40, 30), Snap("GOLD", "II", 15, 41, 30), usual), Is.EqualTo(LpSpanKind.Games));
+        // Dropping a tier lands at 25, 50 or 75 LP: not the game's LP.
+        Assert.That(LpPerGame.Kind(Snap("PLATINUM", "IV", 5, 40, 30), Snap("GOLD", "I", 50, 40, 31), usual), Is.EqualTo(LpSpanKind.TierDrop));
+        Assert.That(LpPerGame.Kind(Snap("MASTER", "I", 10, 40, 30), Snap("DIAMOND", "I", 75, 40, 31), usual), Is.EqualTo(LpSpanKind.TierDrop));
+        // No games: decay only from Diamond (50 a day) and Master up (75); otherwise a dodge or an adjustment.
+        Assert.That(LpPerGame.Kind(Snap("DIAMOND", "II", 60, 40, 30), Snap("DIAMOND", "II", 10, 40, 30), usual), Is.EqualTo(LpSpanKind.Decay));
+        Assert.That(LpPerGame.Kind(Snap("MASTER", "I", 200, 40, 30), Snap("MASTER", "I", 50, 40, 30), usual), Is.EqualTo(LpSpanKind.Decay));
+        Assert.That(LpPerGame.Kind(Snap("GOLD", "II", 60, 40, 30), Snap("GOLD", "II", 50, 40, 30), usual), Is.EqualTo(LpSpanKind.Dodge));
+        Assert.That(LpPerGame.Kind(Snap("GOLD", "II", 60, 40, 30), Snap("GOLD", "II", 70, 40, 30), usual), Is.EqualTo(LpSpanKind.Adjustment));
+        // A new season: the record starts over, so no games can be worked out.
+        Assert.That(LpPerGame.Kind(Snap("GOLD", "II", 60, 40, 30), Snap("SILVER", "I", 0, 3, 2), usual), Is.EqualTo(LpSpanKind.NewSeason));
+        Assert.That(RankHistory.GamesBetween(Snap("GOLD", "II", 60, 40, 30), Snap("SILVER", "I", 0, 3, 2)), Is.EqualTo((0, 0)));
+
+        // A game that dropped a tier shows at least the usual loss (more than the LP that was left), estimated, and
+        // doesn't count toward the usual; the game before it was exact.
+        var t0 = t;
+        RiotMatch Ranked(long n, bool win, double endHours) => Game(n, 420, 103, 238, win, start: t0.AddHours(endHours).ToUnixTimeMilliseconds() - 1500_000);
+        var snapshots = new[] { Snap("PLATINUM", "IV", 30, 40, 30, 0), Snap("PLATINUM", "IV", 9, 40, 31, 1.5), Snap("GOLD", "I", 75, 40, 32, 2.5) };
+        var (_, games, typical) = LpPerGame.For(History(Ranked(1, false, 1), Ranked(2, false, 2)), snapshots, Me, "RANKED_SOLO_5x5");
+        Assert.That(typical, Is.EqualTo(new TypicalLp(21, 21, 1)));
+        Assert.That(games.Select(g => (g.MatchId, g.Change, g.Estimated, g.TierDrop)), Is.EqualTo(new[] { ("NA1_1", -21, false, false), ("NA1_2", -21, true, true) }));
+    }
+
+    [Test]
+    public void The_usual_lp_is_the_players_own_middle_value_leaving_out_protected_games()
+    {
+        Assert.That(LpPerGame.Typical([]), Is.EqualTo(new TypicalLp(LpPerGame.DefaultGain, LpPerGame.DefaultLoss, 0)));
+        // Wins of 24, 25, 26 and a doubled one (50, Aegis of Valor); losses of 21, 23 and a forgiven 0.
+        var singles = new[] { (24, true), (-21, false), (50, true), (25, true), (0, false), (26, true), (-23, false) };
+        Assert.That(LpPerGame.Typical(singles), Is.EqualTo(new TypicalLp(25, 22, 5)), "the doubled win and the free loss don't count");
+        Assert.That(LpPerGame.Typical([(-18, false)]), Is.EqualTo(new TypicalLp(18, 18, 1)), "only losses seen: wins mirror them");
+        // Only the latest changes count: LP per game drifts with MMR.
+        var drift = Enumerable.Range(0, 30).Select(i => (i < 10 ? 10 : 28, true)).Append((-26, false));
+        Assert.That(LpPerGame.Typical(drift).Gain, Is.EqualTo(28));
+
+        var usual = new TypicalLp(25, 22, 5);
+        Assert.That(LpPerGame.IsUnusual(26, 1, 1, usual), Is.False);
+        Assert.That(LpPerGame.IsUnusual(50, 1, 1, usual), Is.True, "a doubled win");
+        Assert.That(LpPerGame.IsUnusual(0, 1, 0, usual), Is.True, "a loss that cost nothing");
+        Assert.That(LpPerGame.IsUnusual(-21 * 2 + 24, 3, 1, usual), Is.False, "1W 2L about as usual");
+        Assert.That(LpPerGame.IsUnusual(75, 3, 2, usual), Is.True, "2W 1L for +75: something gave extra");
+        Assert.That(LpPerGame.IsUnusual(50, 1, 1, new TypicalLp(20, 20, 0)), Is.False, "not until the usual is the player's own");
+    }
 }

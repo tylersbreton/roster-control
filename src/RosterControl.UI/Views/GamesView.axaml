@@ -57,6 +57,10 @@
     <Style Selector="Grid.gameline.narrow TextBlock.champname">
       <Setter Property="MaxWidth" Value="90" />
     </Style>
+    <!-- An estimated LP change -->
+    <Style Selector="v|GamesView TextBlock.estimated">
+      <Setter Property="FontStyle" Value="Italic" />
+    </Style>
     <!-- The ultimate in the skill order -->
     <Style Selector="v|GamesView Border.ult">
       <Setter Property="Background" Value="{DynamicResource Brush.Gold}" />
@@ -161,6 +165,14 @@
         </ItemsControl>
         <TextBox Classes="search" Text="{Binding ChampionQuery}" c:Tr.Placeholder="Champion…" MinWidth="140" MaxWidth="220" VerticalAlignment="Center" />
         <TextBlock Text="{Binding CountText}" Classes="caption num" VerticalAlignment="Center" />
+        <!-- A teammate picked on Insights (Played with), with × to show every game again -->
+        <Button Classes="chip selected" Height="30" IsVisible="{Binding HasWithPlayer}" Command="{Binding ClearWithPlayerCommand}" c:Tr.Tip="Show every game">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="users" Width="13" Height="13" />
+            <TextBlock Text="{Binding WithPlayerText}" VerticalAlignment="Center" />
+            <c:LucideIcon Kind="x" Width="12" Height="12" />
+          </StackPanel>
+        </Button>
         <!-- The day picked on the calendar, with × to show every day again -->
         <Button Classes="chip selected" Height="30" IsVisible="{Binding HasDay}" Command="{Binding ClearDayCommand}" c:Tr.Tip="Show every day">
           <StackPanel Orientation="Horizontal" Spacing="6">
@@ -223,6 +235,9 @@
                           <TextBlock Text="{Binding QueueText}" FontWeight="SemiBold" VerticalAlignment="Center" />
                           <TextBlock Text="{Binding WhenText}" Classes="secondary num" VerticalAlignment="Center" />
                           <TextBlock Text="{Binding DurationText}" Classes="secondary num" VerticalAlignment="Center" />
+                          <!-- Ranked: the LP it was worth; italic with * when estimated (several games in one check) -->
+                          <TextBlock Text="{Binding LpText}" Foreground="{Binding LpBrush}" FontWeight="SemiBold" Classes="num" Classes.estimated="{Binding LpEstimated}"
+                                     VerticalAlignment="Center" IsVisible="{Binding HasLp}" ToolTip.Tip="{Binding LpTip}" />
                         </WrapPanel>
                         <Border Grid.Column="1" CornerRadius="14" Padding="10,3,4,3" Margin="8,0" Background="{DynamicResource Brush.Glass}"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" IsVisible="{Binding HasOpponent}" VerticalAlignment="Center">

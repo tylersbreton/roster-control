@@ -105,7 +105,8 @@ public sealed class FakeRiot : IRiotService
             };
             for (var o = 0; o < others.Length; o++)
             {
-                players.Add(P($"ally-{o}-{i}", $"Teammate{o + 1}", 100, aram ? null : others[o].Role, aram ? aramAllies[o] : others[o].Ally, win, 2 + o, 4, 7 + o, [3078, 3047, 3053, 0, 0, 0, 3364]));
+                // Teammate1 is the same player in every third game (Insights → Played with).
+                players.Add(P(o == 0 && i % 3 == 0 ? "duo-friend" : $"ally-{o}-{i}", $"Teammate{o + 1}", 100, aram ? null : others[o].Role, aram ? aramAllies[o] : others[o].Ally, win, 2 + o, 4, 7 + o, [3078, 3047, 3053, 0, 0, 0, 3364]));
                 players.Add(P($"enemy-{o}-{i}", $"Rival{o + 1}", 200, aram ? null : others[o].Role, aram ? aramEnemies[o] : others[o].Enemy, !win, 3 + o, 5, 6, [3071, 3111, 6333, 0, 0, 0, 3340]));
             }
             // The month's games keep their ids whatever NewerGames is; newer games get higher ones.

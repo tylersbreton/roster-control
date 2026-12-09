@@ -108,6 +108,29 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
 
     partial void OnDayChanged(DateOnly? value) => Refresh();
 
+    /// <summary>A teammate picked on Insights (Played with): only games they were on your team in.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWithPlayer), nameof(WithPlayerText))]
+    private (string Puuid, string RiotId)? _withPlayer;
+
+    public bool HasWithPlayer => WithPlayer is not null;
+    public string WithPlayerText => WithPlayer is { } w ? L.F("With {0}", w.RiotId) : "";
+
+    partial void OnWithPlayerChanged((string Puuid, string RiotId)? value) => Refresh();
+
+    [RelayCommand]
+    private void ClearWithPlayer() => WithPlayer = null;
+
+    /// <summary>Lists the games played with a teammate (from Insights → Played with), other filters cleared.</summary>
+    public void ShowWith(string puuid, string riotId)
+    {
+        ChampionQuery = "";
+        Role = null;
+        Queue = GamesQueue.All;
+        Day = null;
+        WithPlayer = (puuid, riotId);
+    }
+
     partial void OnCalendarDaysChanged(IReadOnlyDictionary<DateOnly, CalendarDay> value) => OnPropertyChanged(nameof(HasCalendar));
 
     /// <summary>Clicking a day shows its games; clicking it again shows them all.</summary>
@@ -143,6 +166,7 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     [RelayCommand]
     private void ClearFilters()
     {
+        WithPlayer = null;
         Day = null;
         ChampionQuery = "";
         Role = null;
@@ -207,6 +231,7 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
             var champion = _byKey.GetValueOrDefault(me.Champion);
             if (query.Length > 0 && champion?.Matches(ChampionQuery) != true) continue;
             if (Role is { } role && (RiotQueues.ModeOf(match.Queue) == RiotGameMode.Aram || me.Role != role)) continue;
+            if (WithPlayer is { } with && !match.Players.Any(p => p.Puuid == with.Puuid && p.Team == me.Team)) continue;
             shown.Add((match, me, champion));
         }
         // The calendar counts what the other filters leave; a picked day then narrows the list and the summary.
@@ -214,8 +239,9 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
             .GroupBy(s => DateOnly.FromDateTime(s.Match.StartedAt.ToLocalTime().DateTime))
             .ToDictionary(g => g.Key, g => new CalendarDay(g.Key, g.Count(), g.Count(x => x.Me.Win)));
         if (Day is { } day) shown = shown.Where(s => DateOnly.FromDateTime(s.Match.StartedAt.ToLocalTime().DateTime) == day).ToList();
+        var lp = Main?.LpByMatch() ?? new Dictionary<string, GameLp>();
         foreach (var (match, me, champion) in shown.Take(MaxRows))
-            Games.Add(new GameRowViewModel(this, game, match, me, _byKey, account.Puuid) { IsExpanded = expanded.Contains(match.Id) });
+            Games.Add(new GameRowViewModel(this, game, match, me, _byKey, account.Puuid) { IsExpanded = expanded.Contains(match.Id), Lp = lp.GetValueOrDefault(match.Id) });
         HasGames = Games.Count > 0;
         EmptyText = stats.History.Matches.Count == 0
             ? (stats.History.Pending > 0 ? L.T("Your games are being fetched…") : L.T("No games yet. Press Refresh in Settings → Riot account."))
@@ -329,6 +355,19 @@ public sealed partial class GameRowViewModel : ObservableObject
         RiotQueues.Aram => L.T("ARAM"),
         _ => L.T("Other"),
     };
+
+    /// <summary>The game's LP change, when known: exact, or estimated (several games in one change) with an asterisk.</summary>
+    public GameLp? Lp { get; init; }
+    public bool HasLp => Lp is not null;
+    public string LpText => Lp is { } lp ? PlayerStatsFormat.LpChange(lp.Change, lp.Estimated) : "";
+    public bool LpEstimated => Lp?.Estimated == true;
+    public IBrush LpBrush => Palette.Hex(Lp is { Change: > 0 } ? Palette.Good : Lp is { Change: < 0 } ? Palette.Bad : Palette.Muted);
+    public string LpTip => Lp?.TierDrop == true
+        ? L.T("Estimated from your usual LP: this change includes a drop to a lower tier, after which Riot places you at 25, 50 or 75 LP.")
+        : (LpEstimated
+        ? L.T("Estimated: the app wasn't checking after each of these games, so the change is spread over them using your typical gains and losses.")
+        : L.T("The LP this game was worth: the app checked your rank right after it."))
+        + (Lp?.Unusual == true ? " " + L.T("Not your usual amount. Riot doesn't say why: autofill protection (Aegis of Valor), a teammate leaving, demotion protection, a dodge or decay can each change LP.") : "");
 
     public string DurationText => TimeSpan.FromSeconds(Match.Duration).ToString(Match.Duration >= 3600 ? @"h\:mm\:ss" : @"m\:ss", L.Culture);
 

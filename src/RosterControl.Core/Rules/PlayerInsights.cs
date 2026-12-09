@@ -16,6 +16,16 @@ public sealed record ChampionPerformance(int Champion, int Games, int Wins, doub
     public double WinRate => Games == 0 ? double.NaN : (double)Wins / Games;
 }
 
+/// <summary>
+/// A player who was on the player's team in several games: their Riot ID as of the newest of them, the games and wins
+/// together, when last, and the champions they played most (Riot keys).
+/// </summary>
+public sealed record Teammate(string Puuid, string Name, string Tag, int Games, int Wins, DateTimeOffset LastPlayed, IReadOnlyList<int> Champions)
+{
+    public double WinRate => Games == 0 ? double.NaN : (double)Wins / Games;
+    public string RiotId => Tag.Length == 0 ? Name : $"{Name}#{Tag}";
+}
+
 /// <summary>The win rate over the last few games, at one game.</summary>
 public sealed record FormPoint(DateTimeOffset At, double WinRate, int Window);
 
@@ -147,6 +157,25 @@ public sealed class PlayerInsights
             .GroupBy(x => x.Opponent!.Champion)
             .Select(g => new Bucket<int>(g.Key, g.Count(), g.Count(x => x.Me.Win)))
             .OrderByDescending(b => b.Games).ThenByDescending(b => b.Wins).ToList();
+
+    /// <summary>
+    /// Players on the player's team in at least <paramref name="atLeast"/> of these games, most games first. Players who
+    /// had their Riot ID removed (shown as "Removed by user") are left out: they can't be told apart.
+    /// </summary>
+    public IReadOnlyList<Teammate> Teammates(int atLeast = 2) =>
+        Games.SelectMany(g => g.Match.Players
+                .Where(p => p.Team == g.Me.Team && p.Puuid.Length > 0 && p.Puuid != _puuid && !p.Removed)
+                .Select(p => (g.Match, g.Me, Mate: p)))
+            .GroupBy(x => x.Mate.Puuid)
+            .Where(g => g.Count() >= atLeast)
+            .Select(g =>
+            {
+                var newest = g.MaxBy(x => x.Match.Start);
+                return new Teammate(g.Key, newest.Mate.Name, newest.Mate.Tag, g.Count(), g.Count(x => x.Me.Win), newest.Match.StartedAt,
+                    g.GroupBy(x => x.Mate.Champion).OrderByDescending(c => c.Count()).Select(c => c.Key).Take(3).ToList());
+            })
+            .OrderByDescending(t => t.Games).ThenByDescending(t => t.Wins).ThenByDescending(t => t.LastPlayed)
+            .ToList();
 
     private Bucket<T> Count<T>(T key, Func<(RiotMatch Match, RiotPlayer Me), bool> where)
     {

@@ -3170,7 +3170,7 @@ public class AppScreenTests
         UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
         Assert.That(Vm.Notifications.Select(n => n.Stored.Kind).Take(3), Is.EqualTo(new[] { NotificationKind.Rank, NotificationKind.PostGame, NotificationKind.PostGame }));
         Assert.That(Vm.Notifications[0].Title, Is.EqualTo("Promoted to Gold I"));
-        Assert.That(Vm.Notifications[0].Text, Is.EqualTo("Ranked Solo/Duo · 12 LP"));
+        Assert.That(Vm.Notifications[0].Text, Is.EqualTo("Ranked Solo/Duo · 12 LP · over 2 games since the last check"), "41W → 43W: two games in one change");
         var recap = Vm.Notifications[1];
         Assert.That(recap.Title, Is.EqualTo("Victory as Ahri"));
         Assert.That(recap.Text, Is.EqualTo("6/3/8, your 7th win against Zed. 4 wins in a row."), "every champion of yours counts: 5 wins against Zed in the month (one on Viktor), and today's two");
@@ -3194,8 +3194,16 @@ public class AppScreenTests
         var rank = Vm.Rank!;
         Assert.That(rank.RankText, Is.EqualTo("Gold I, 12 LP"));
         Assert.That(rank.RecordText, Is.EqualTo("43W 33L · 57%"));
-        Assert.That(rank.Points, Has.Count.EqualTo(2));
+        // The two snapshots, and an estimated point between them for the first of the two games the change covers.
+        Assert.That(rank.Points.Select(p => p.Estimated), Is.EqualTo(new[] { false, true, false }));
+        Assert.That(rank.HasEstimates, Is.True, "the footnote explains the asterisks and the dashes");
+        Assert.That(rank.TypicalText, Is.EqualTo("Until the app has seen a change game by game, estimates use 20 LP a win or loss."), "what the estimates go by");
+        Assert.That(rank.Entries.Any(e => e.IsUnusual), Is.False, "nothing to compare with until the usual is the player's own");
         Assert.That(rank.Entries.Select(e => (e.RankText, e.ChangeText)), Is.EqualTo(new[] { ("Gold I, 12 LP", "+48 LP"), ("Gold II, 64 LP", "") }));
+        // The change covers two games (the app wasn't checking between them), and says so.
+        Assert.That((rank.Entries[0].GamesText, rank.Entries[0].IsCombined), Is.EqualTo(("Over 2 games (2W 0L)", true)));
+        Assert.That(rank.Entries[1].GamesText, Is.EqualTo("History starts"));
+        Assert.That(rank.SinceText, Does.Contain("Games played while it wasn't running show up as one change."));
         rank.SetQueueCommand.Execute(rank.QueueOptions[1]);
         Assert.That(rank.RankText, Is.EqualTo("Silver I, 12 LP"));
         rank.SetQueueCommand.Execute(rank.QueueOptions[0]);
@@ -3242,9 +3250,20 @@ public class AppScreenTests
         insights.SetQueueCommand.Execute(insights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
         Assert.That((insights.ShowRoles, insights.ShowRoleFilter, insights.Role), Is.EqualTo((false, false, (Position?)null)), "no roles in ARAM");
         insights.SetQueueCommand.Execute(insights.QueueOptions[0]);
+        insights.SetRoleCommand.Execute(insights.RoleOptions[0]);
+        // Played with: the teammate in every third game; clicking lists those games.
+        Assert.That(insights.Teammates[0].RiotId, Is.EqualTo("Teammate1#NA1"));
+        Assert.That(insights.TeammatesText, Does.StartWith("You've played most with Teammate1#NA1"));
         Vm.Toasts.Clear();
         UiTestHost.Settle(10);
         Capture("65-insights");
+        UiTestHost.Run(() => insights.Teammates[0].OpenCommand.ExecuteAsync(null));
+        Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
+        Assert.That(Vm.Games!.HasWithPlayer, Is.True);
+        Assert.That(Vm.Games.Games.All(g => g.Match.Players.Any(p => p.Puuid == "duo-friend")), Is.True);
+        Assert.That(Vm.Games.Games.Count, Is.GreaterThanOrEqualTo(2));
+        Vm.Games.ClearWithPlayerCommand.Execute(null);
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
 
         // Match history's calendar: a day picked shows its games.
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));

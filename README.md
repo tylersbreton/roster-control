@@ -294,7 +294,11 @@ rolls a random champion or team in your browser, filtered by role, class and the
   (`cache/riot/`), and *Remove* in Settings deletes them.
 - **Rank** — the other *My history* page: your current Solo/Duo or Flex rank and season record, and your LP charted over
   time with every change listed. Riot only gives the current rank, so the app saves it each time it checks (on the
-  device); the history starts when you connect.
+  device); the history starts when you connect. Each change says how many ranked games it covers (from the season's
+  wins and losses): games played while the app wasn't running show up as one change, "+48 LP · over 3 games". Each of
+  those games gets an estimated share (your typical gain and loss, adjusted to add up to the change), shown in italics
+  with * under the change, as a dashed stretch on the chart, and on the game in Match history; a game the app checked
+  right after shows its exact LP.
 - **Notifications** — the bell in the title bar keeps, on your device, a post-game summary for each new game (*Victory as
   Ahri, 8/2/10, your 4th win against Zed. 3 wins in a row.*: the fact is the most interesting of a streak, the first win
   against that opponent in a while, a personal best on the champion or the record against them), promotions and
@@ -303,7 +307,9 @@ rolls a random champion or team in your browser, filtered by role, class and the
 - **Insights** — the third *My history* page, a chart and a one-line takeaway each: your form (win rate over your last
   20 games, games a week), your champions (record, KDA, CS a minute), when you play (weekday, time of day, game of a
   sitting) and your roles and lane opponents (click one for your matchup notes). Pick Summoner's Rift, a queue or ARAM.
-  Anything with fewer than 3 games is drawn faded and never quoted.
+  Anything with fewer than 3 games is drawn faded and never quoted. Narrow it to one role with the role chips.
+  **Played with** lists the players on your team in two or more of the games, with your record together (Riot doesn't
+  say who queued with you, so repeat matches count too); click one for those games in Match history.
 - **Goals** — on the Rank page: a rank to reach (optionally by a date, with the games to go at your recent win rate), a
   stat (CS or vision a minute, KDA, deaths, kill participation, damage share) or a win rate over your last N games
   (optionally one champion, role or queue), or a playing habit (at most N games a day, or stop after N losses in a
