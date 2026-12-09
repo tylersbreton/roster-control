@@ -36,7 +36,9 @@ if (-not $run) { throw 'The workflow run didn''t appear; check the Actions tab o
 
 gh run watch $run.databaseId --exit-status
 if ($LASTEXITCODE -eq 0) {
-    Write-Host 'Done: the server has the new key and Riot accepts it. Press Refresh in the app.' -ForegroundColor Green
+    # A new secret takes a minute or two to reach every one of Cloudflare's locations; until then some requests still
+    # carry the old key and the app says Riot lookups aren't available.
+    Write-Host 'Done: the server has the new key and Riot accepts it. Give it a minute or two to reach every server, then press Refresh in the app.' -ForegroundColor Green
 } else {
     Write-Host "The workflow failed: run 'gh run view $($run.databaseId) --log-failed' to see why (an expired or mistyped key?)." -ForegroundColor Red
     exit 1
