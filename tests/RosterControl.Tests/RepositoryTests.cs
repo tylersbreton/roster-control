@@ -294,4 +294,70 @@ public class RepositoryTests
         Assert.That(middle.Entries[0].Proficiency, Is.EqualTo(3), "my existing placement isn't changed");
         Assert.That((await _repo.GetRostersAsync()).Count, Is.EqualTo(2), "no new roster when merging");
     }
+
+    [Test]
+    public async Task Backups_carry_my_history_and_restoring_replaces_it()
+    {
+        var prefs = new PreferencesStore(new Factory(_paths.DatabasePath), _repo, NullLogger<PreferencesStore>.Instance);
+        var service = new BackupService(_repo, _paths, NullLogger<BackupService>.Instance, prefs);
+        var me = new RosterControl.Core.GameData.RiotAccount("euw1", "puuid-me", "Me", "EUW");
+        var t = new DateTimeOffset(2026, 12, 1, 20, 0, 0, TimeSpan.Zero);
+        prefs.Set<RosterControl.Core.GameData.RiotAccount?>("riot.account", me);
+        prefs.Set("riot.region", "euw1");
+        prefs.Set("riot.rankHistory", new List<RosterControl.Core.Rules.RankSnapshot>
+        {
+            new("puuid-me", "RANKED_SOLO_5x5", "GOLD", "II", 40, 10, 8, t),
+            new("puuid-me", "RANKED_SOLO_5x5", "GOLD", "II", 62, 11, 8, t.AddHours(1)),
+        });
+        prefs.Set("ui.language", "fr-FR");
+        using var ms = new MemoryStream();
+        await service.ExportAsync(ms, "16.23.1");
+        ms.Position = 0;
+        var backup = await BackupService.ReadAsync(ms);
+        Assert.That(backup.History!.Keys, Is.EquivalentTo(new[] { "riot.account", "riot.region", "riot.rankHistory" }), "no goals set; settings stay out");
+        Assert.That(BackupService.HistorySummary(backup), Is.EqualTo(("Me#EUW", 2, 0)));
+
+        // Another account, its history and goals, and a different language on the device: restoring replaces the
+        // history (goals the backup doesn't have go too) and leaves the settings alone.
+        prefs.Set<RosterControl.Core.GameData.RiotAccount?>("riot.account", new("na1", "puuid-other", "Other", "NA1"));
+        prefs.Set("riot.region", "na1");
+        prefs.Set("riot.rankHistory", new List<RosterControl.Core.Rules.RankSnapshot> { new("puuid-other", "RANKED_SOLO_5x5", "IRON", "IV", 0, 1, 1, t) });
+        prefs.SetJson("riot.goals", "[{\"Puuid\":\"puuid-other\"}]");
+        prefs.Set("ui.language", "ko-KR");
+        await service.ImportAsync(backup, "16.23.1");
+
+        Assert.That(prefs.Get<RosterControl.Core.GameData.RiotAccount?>("riot.account", null), Is.EqualTo(me));
+        Assert.That(prefs.Get("riot.region", ""), Is.EqualTo("euw1"));
+        Assert.That(prefs.Get("riot.rankHistory", new List<RosterControl.Core.Rules.RankSnapshot>()).Select(s => s.Lp), Is.EqualTo(new[] { 40, 62 }));
+        Assert.That(prefs.GetJson("riot.goals"), Is.Null);
+        Assert.That(prefs.Get("ui.language", ""), Is.EqualTo("ko-KR"));
+
+        // Saved to the database, not only in memory: a fresh store reads the same.
+        var reread = new PreferencesStore(new Factory(_paths.DatabasePath), _repo, NullLogger<PreferencesStore>.Instance);
+        Assert.That((reread.GetJson("riot.goals"), reread.Get("riot.region", "")), Is.EqualTo(((string?)null, "euw1")));
+    }
+
+    [Test]
+    public async Task A_backup_without_my_history_leaves_the_devices_alone()
+    {
+        var prefs = new PreferencesStore(new Factory(_paths.DatabasePath), _repo, NullLogger<PreferencesStore>.Instance);
+        var service = new BackupService(_repo, _paths, NullLogger<BackupService>.Instance, prefs);
+        // Made with no Riot account linked: no history in it.
+        using var ms = new MemoryStream();
+        await service.ExportAsync(ms, "16.23.1");
+        ms.Position = 0;
+        var backup = await BackupService.ReadAsync(ms);
+        Assert.That((backup.History, BackupService.HistorySummary(backup)), Is.EqualTo(((Dictionary<string, System.Text.Json.JsonElement>?)null, ((string, int, int)?)null)));
+
+        prefs.Set("riot.region", "kr");
+        prefs.SetJson("riot.rankHistory", "[]");
+        await service.ImportAsync(backup, "16.23.1");
+        Assert.That((prefs.Get("riot.region", ""), prefs.GetJson("riot.rankHistory")), Is.EqualTo(("kr", "[]")));
+
+        // Backups from before 1.17 (no "history"), and ones with members this version doesn't know, still read: the
+        // same rule lets versions before 1.17 read backups that have My history.
+        var json = """{"application":"Roster Control","schemaVersion":1,"exportedAt":"2026-01-01T00:00:00Z","groups":[],"profiles":[],"matchups":[],"builds":[],"somethingNewer":{"a":1}}""";
+        var old = await BackupService.ReadAsync(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json)));
+        Assert.That(old.History, Is.Null);
+    }
 }

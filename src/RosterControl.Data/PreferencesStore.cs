@@ -69,6 +69,30 @@ public sealed class PreferencesStore : IDisposable
         _flushTimer.Change(TimeSpan.FromMilliseconds(600), Timeout.InfiniteTimeSpan);
     }
 
+    /// <summary>A preference's saved JSON as is (null when it isn't set): for backups, which carry a few without knowing their types.</summary>
+    public string? GetJson(string key)
+    {
+        if (!_loaded) Load();
+        return _values.TryGetValue(key, out var json) ? json : null;
+    }
+
+    /// <summary>Sets a preference's JSON as is, or removes it (null).</summary>
+    public void SetJson(string key, string? json)
+    {
+        if (!_loaded) Load();
+        if (json is null)
+        {
+            if (!_values.TryRemove(key, out _)) return;
+        }
+        else
+        {
+            if (_values.TryGetValue(key, out var existing) && existing == json) return;
+            _values[key] = json;
+        }
+        _dirty[key] = 0;
+        _flushTimer.Change(TimeSpan.FromMilliseconds(600), Timeout.InfiniteTimeSpan);
+    }
+
     public async Task FlushAsync(CancellationToken ct)
     {
         if (_dirty.IsEmpty) return;
@@ -81,7 +105,12 @@ public sealed class PreferencesStore : IDisposable
             var existing = await db.Preferences.Where(p => keys.Contains(p.Key)).ToDictionaryAsync(p => p.Key, ct).ConfigureAwait(false);
             foreach (var key in keys)
             {
-                if (!_values.TryGetValue(key, out var value)) continue;
+                if (!_values.TryGetValue(key, out var value))
+                {
+                    // Removed (SetJson null).
+                    if (existing.TryGetValue(key, out var gone)) db.Preferences.Remove(gone);
+                    continue;
+                }
                 if (existing.TryGetValue(key, out var row)) row.ValueJson = value;
                 else db.Preferences.Add(new Preference { Key = key, ValueJson = value });
             }

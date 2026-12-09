@@ -53,6 +53,8 @@
   "Your first win against {0}.": "{0}に初勝利。",
   "Your LP history starts with the next refresh.": "LPの推移は次の更新から記録されます。",
   "Your stats from {0}'s games disappear from the app, and the games and LP history saved on this device are deleted. You can connect again any time.": "{0}の試合から集計した統計がアプリから消え、この端末に保存された試合とLPの推移は削除されます。いつでも再接続できます。",
-  "Your team's gold lead": "チームのゴールド差"
+  "Your team's gold lead": "チームのゴールド差",
+  "It also has My history, which replaces this device's: the Riot account {0}, LP history points: {1}, goals: {2}.": "自分の記録も含まれており、この端末のものと置き換わります：Riotアカウント {0}、LPの推移のポイント：{1}、目標：{2}。",
+  "With a Riot account linked, backups also carry it with its LP history and goals: Riot only gives your current rank, so the history can't be fetched again.": "Riotアカウントを連携している場合、バックアップにはアカウントとLPの推移、目標も含まれます。Riotは現在のランクしか提供しないため、履歴は再取得できません。"
  }
 }

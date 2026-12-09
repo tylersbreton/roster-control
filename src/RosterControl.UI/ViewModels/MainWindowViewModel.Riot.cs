@@ -159,6 +159,37 @@ public sealed partial class MainWindowViewModel
 #pragma warning restore MVVMTK0034
     }
 
+    /// <summary>
+    /// After restoring a backup with My history: its Riot account, region, LP history and goals are now this device's.
+    /// Another account's games saved here are deleted (the restored one's are fetched again from the server).
+    /// </summary>
+    internal async Task ReloadRiotAfterRestoreAsync()
+    {
+        var before = RiotAccount;
+        _riotRefresh?.Cancel();
+        _riotTimer?.Stop();
+        var platform = _preferences.Get(RiotRegionKey, "na1");
+        SelectedRiotRegion = RiotRegions.FirstOrDefault(r => r.Region.Platform == platform) ?? RiotRegions[0];
+        var account = _riot.IsConfigured ? _preferences.Get<RiotAccount?>(RiotAccountKey, null) : null;
+        if (before is not null && before.Puuid != account?.Puuid)
+        {
+            RiotHistory = RiotHistory.Empty;
+            PlayerStats = null;
+            try
+            {
+                await _riot.ClearAsync(CancellationToken.None);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Couldn't delete the saved Riot games");
+            }
+        }
+        RiotAccount = account;
+        IsRiotBusy = false;
+        StartRiot();
+        GoalsChanged();
+    }
+
     /// <summary>After startup: reads the saved games, then checks for new ones (at most hourly), and again every hour.</summary>
     private void StartRiot()
     {

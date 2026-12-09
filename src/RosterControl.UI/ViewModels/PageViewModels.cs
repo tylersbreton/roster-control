@@ -479,6 +479,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         ? L.F("Export everything (groups, proficiencies, builds, matchups, notes, tags) as a backup file: choose Save to Files, AirDrop, Mail or another app. Import one to replace your current data. A backup is also saved automatically once a day (the last 10 are kept) in Files → {0} → Roster Control → Backups. To move everything to another device, send it with a code.", L.T(location))
         : L.T("Export everything (groups, proficiencies, builds, matchups, notes, tags) to a JSON file, or import one to replace your current data. An automatic backup is written once a day (the last 10 are kept). To move everything to another device, send it with a code.");
 
+    /// <summary>What backups carry of My history (under the backup help).</summary>
+    public string BackupHistoryText => L.T("With a Riot account linked, backups also carry it with its LP history and goals: Riot only gives your current rank, so the history can't be fetched again.");
+
     [RelayCommand]
     private async Task RefreshGameDataAsync()
     {
@@ -552,7 +555,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     {
         var champions = backup.Groups.Sum(g => g.Entries.Count);
         var ok = await _main.ConfirmAsync(L.T("Replace all data?"),
-            L.F("{0} contains {1} groups, {2} roster placements, {3} builds and {4} matchups (exported {5:g}).\n\nYour current data will be replaced. A safety backup is saved first.", source, backup.Groups.Count, champions, backup.Builds.Count, backup.Matchups.Count, backup.ExportedAt),
+            L.F("{0} contains {1} groups, {2} roster placements, {3} builds and {4} matchups (exported {5:g}).\n\nYour current data will be replaced. A safety backup is saved first.", source, backup.Groups.Count, champions, backup.Builds.Count, backup.Matchups.Count, backup.ExportedAt)
+            + (BackupService.HistorySummary(backup) is { } history
+                ? "\n\n" + L.F("It also has My history, which replaces this device's: the Riot account {0}, LP history points: {1}, goals: {2}.", history.RiotId, history.RankChecks, history.Goals)
+                : ""),
             L.T("Replace and import"));
         if (!ok) return;
         IsBusy = true;
@@ -560,6 +566,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         {
             await _main.Saves.FlushAsync();
             await _backups.ImportAsync(backup, _main.Game.Version);
+            if (backup.History is not null) await _main.ReloadRiotAfterRestoreAsync();
             await _main.ResetPagesAsync();
             _main.ShowToast(L.T("Backup imported"), ToastKind.Success);
         }

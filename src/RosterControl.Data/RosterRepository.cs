@@ -747,6 +747,13 @@ public sealed class RosterBackup
     public List<ChampionProfile> Profiles { get; set; } = [];
     public List<Matchup> Matchups { get; set; } = [];
     public List<Build> Builds { get; set; } = [];
+    /// <summary>
+    /// My history (1.17+): the linked Riot account, its region, LP history and goals, as the preferences hold them (by
+    /// key, see <see cref="BackupService.HistoryKeys"/>). Riot only gives the current rank, so LP history can't be
+    /// fetched again. Null when the backup has none (made before 1.17, or with no account linked): restoring then leaves
+    /// the device's alone. Older versions skip it (unknown members are ignored), so the schema version stays 1.
+    /// </summary>
+    public Dictionary<string, System.Text.Json.JsonElement>? History { get; set; }
 }
 
 public sealed class BackupRoster

@@ -5180,6 +5180,12 @@
   ]
  },
  {
+  "key": "It also has My history, which replaces this device's: the Riot account {0}, LP history points: {1}, goals: {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
   "key": "Item",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
@@ -10780,6 +10786,12 @@
   "key": "With {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "With a Riot account linked, backups also carry it with its LP history and goals: Riot only gives your current rank, so the history can't be fetched again.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
   ]
  },
  {

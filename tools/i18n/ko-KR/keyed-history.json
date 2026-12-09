@@ -53,6 +53,8 @@
   "Your first win against {0}.": "{0} 상대 첫 승리.",
   "Your LP history starts with the next refresh.": "LP 기록은 다음 새로 고침부터 시작됩니다.",
   "Your stats from {0}'s games disappear from the app, and the games and LP history saved on this device are deleted. You can connect again any time.": "{0}의 게임에서 나온 통계가 앱에서 사라지고, 이 기기에 저장된 게임과 LP 기록이 삭제됩니다. 언제든 다시 연결할 수 있습니다.",
-  "Your team's gold lead": "우리 팀 골드 차이"
+  "Your team's gold lead": "우리 팀 골드 차이",
+  "It also has My history, which replaces this device's: the Riot account {0}, LP history points: {1}, goals: {2}.": "내 기록도 들어 있으며, 이 기기의 기록을 대체합니다: Riot 계정 {0}, LP 기록 지점: {1}, 목표: {2}.",
+  "With a Riot account linked, backups also carry it with its LP history and goals: Riot only gives your current rank, so the history can't be fetched again.": "Riot 계정을 연결하면 백업에 계정과 LP 기록, 목표도 포함됩니다. Riot은 현재 티어만 제공하므로 기록을 다시 가져올 수 없습니다."
  }
 }

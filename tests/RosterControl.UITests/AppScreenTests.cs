@@ -3333,6 +3333,15 @@ public class AppScreenTests
         window = Window();
         Riot.NewerGames = 0;
 
+        // A backup now carries the account, its LP history and goals (restored after removing, below).
+        var backups = UiTestHost.Services.GetRequiredService<BackupService>();
+        var riotId = Vm.RiotAccount!.RiotId;
+        var checks = Vm.RankSnapshots.Count;
+        var goals = Vm.GoalViewModels().Count;
+        using var backupStream = new MemoryStream();
+        UiTestHost.Run(() => backups.ExportAsync(backupStream, "16.23.1"));
+        Assert.That(checks, Is.GreaterThan(0));
+
         // Remove: asks, then everything of it goes.
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
         var removing = Vm.RemoveRiotCommand.ExecuteAsync(null);
@@ -3347,6 +3356,24 @@ public class AppScreenTests
         Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<RiotAccount?>("riot.account", null), Is.Null);
         Assert.That(Vm.RankSnapshots, Is.Empty);
         Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get("riot.rankHistory", new List<RosterControl.Core.Rules.RankSnapshot>()), Is.Empty, "the LP history goes too");
+
+        // Restoring the backup brings them back (Riot only gives the current rank, so the history couldn't be fetched).
+        backupStream.Position = 0;
+        var backup = UiTestHost.Run(() => BackupService.ReadAsync(backupStream));
+        var restoring = Vm.Settings!.ImportBackupAsync(backup, "The backup");
+        WaitFor(() => Vm.Dialog is not null);
+        Assert.That(Vm.Dialog!.Message, Does.EndWith($"It also has My history, which replaces this device's: the Riot account {riotId}, LP history points: {checks}, goals: {goals}."));
+        Vm.Dialog.ConfirmCommand.Execute(null);
+        UiTestHost.Run(() => restoring);
+        Assert.That((Vm.HasRiotAccount, Vm.RiotAccount?.RiotId, Vm.RankSnapshots.Count, Vm.GoalViewModels().Count), Is.EqualTo((true, riotId, checks, goals)));
+        Assert.That(Riot.Clears, Is.EqualTo(1), "nothing to clear: no other account was linked");
+
+        // Leave no account for the tests after this one.
+        var removingAgain = Vm.RemoveRiotCommand.ExecuteAsync(null);
+        WaitFor(() => Vm.Dialog is not null);
+        Vm.Dialog!.ConfirmCommand.Execute(null);
+        UiTestHost.Run(() => removingAgain);
+        Assert.That(Vm.HasRiotAccount, Is.False);
     }
 
     [AvaloniaTest, Order(60)]

@@ -53,6 +53,8 @@
   "Your first win against {0}.": "你第一次戰勝{0}。",
   "Your LP history starts with the next refresh.": "你的勝點記錄將從下次重新整理開始。",
   "Your stats from {0}'s games disappear from the app, and the games and LP history saved on this device are deleted. You can connect again any time.": "來自 {0} 對局的統計資料將從應用中消失，儲存在這臺裝置上的對局和勝點記錄也會被刪除。你隨時可以重新連線。",
-  "Your team's gold lead": "你方的經濟領先"
+  "Your team's gold lead": "你方的經濟領先",
+  "It also has My history, which replaces this device's: the Riot account {0}, LP history points: {1}, goals: {2}.": "其中還有「我的記錄」，會取代此裝置上的：Riot 帳號 {0}，勝點記錄點數：{1}，目標：{2}。",
+  "With a Riot account linked, backups also carry it with its LP history and goals: Riot only gives your current rank, so the history can't be fetched again.": "連結 Riot 帳號時，備份還會包含該帳號及其勝點記錄和目標：Riot 只提供你目前的牌位，所以記錄無法重新取得。"
  }
 }

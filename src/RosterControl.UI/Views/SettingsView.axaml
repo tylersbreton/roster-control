@@ -150,6 +150,7 @@
           <StackPanel Grid.Column="1" Spacing="8">
             <TextBlock c:Tr.Text="Backup &amp; restore" Classes="title" />
             <TextBlock Classes="secondary" TextWrapping="Wrap" Text="{Binding BackupHelpText}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding BackupHistoryText}" />
             <TextBlock Text="{Binding BackupStatus}" Classes="caption" />
             <WrapPanel ItemSpacing="8" LineSpacing="6">
               <Button Classes="primary small" Command="{Binding ExportCommand}" IsEnabled="{Binding !IsBusy}">

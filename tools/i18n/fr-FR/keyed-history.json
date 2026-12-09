@@ -56,6 +56,8 @@
   "Your first win against {0}.": "Votre première victoire contre {0}.",
   "Your LP history starts with the next refresh.": "Votre historique de PL commence à la prochaine actualisation.",
   "Your stats from {0}'s games disappear from the app, and the games and LP history saved on this device are deleted. You can connect again any time.": "Vos statistiques des parties de {0} disparaissent de l'application, et les parties et l'historique de PL enregistrés sur cet appareil sont supprimés. Vous pouvez vous reconnecter à tout moment.",
-  "Your team's gold lead": "Avance en or de votre équipe"
+  "Your team's gold lead": "Avance en or de votre équipe",
+  "It also has My history, which replaces this device's: the Riot account {0}, LP history points: {1}, goals: {2}.": "Elle contient aussi Mon historique, qui remplace celui de cet appareil : le compte Riot {0}, points de l'historique des PL : {1}, objectifs : {2}.",
+  "With a Riot account linked, backups also carry it with its LP history and goals: Riot only gives your current rank, so the history can't be fetched again.": "Avec un compte Riot lié, les sauvegardes l'incluent aussi avec son historique de PL et ses objectifs : Riot ne donne que votre rang actuel, donc l'historique ne peut pas être récupéré à nouveau."
  }
 }
