@@ -94,6 +94,7 @@
   "You win {0} from {1} and {2} from {3}.": "{1}에는 승률 {0}, {3}에는 {2}입니다.",
   "You win {0} in {1} and {2} in {3}.": "{1}에서 승률 {0}, {3}에서 {2}입니다.",
   "You win {0} on {1} and {2} on {3}.": "{1}에는 승률 {0}, {3}에는 {2}입니다.",
-  "Your first two games of a sitting: {0}. From the fourth on: {1}.": "연속 플레이 첫 두 게임: {0}. 네 번째 게임부터: {1}."
+  "Your first two games of a sitting: {0}. From the fourth on: {1}.": "연속 플레이 첫 두 게임: {0}. 네 번째 게임부터: {1}.",
+  "No games in this queue and role yet.": "아직 이 큐와 포지션의 게임이 없습니다."
  }
 }

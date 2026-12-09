@@ -42,7 +42,33 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
             new InsightsQueueChoice(InsightsQueue.Aram, L.T("ARAM")),
         ];
         QueueOptions[0].IsSelected = true;
+        RoleOptions = new ObservableCollection<FilterOption>(
+            new[] { new FilterOption(L.T("All roles"), null, iconKind: "layout-grid") }
+                .Concat(PositionInfo.All.Select(p => new FilterOption(p.DisplayName(), p, AssetUrls.PositionIcon(p)))));
+        RoleOptions[0].IsSelected = true;
     }
+
+    /// <summary>Summoner's Rift roles to narrow the page to (not for ARAM).</summary>
+    public ObservableCollection<FilterOption> RoleOptions { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowRoleChart))]
+    private Position? _role;
+
+    /// <summary>The role chips: roles don't apply to ARAM.</summary>
+    public bool ShowRoleFilter => Queue != InsightsQueue.Aram;
+
+    /// <summary>The by-role chart, when every role is shown (with one role picked it would be a single bar).</summary>
+    public bool ShowRoleChart => Role is null;
+
+    partial void OnRoleChanged(Position? value)
+    {
+        foreach (var o in RoleOptions) o.IsSelected = Equals(o.Value as Position?, value);
+        Refresh();
+    }
+
+    [RelayCommand]
+    private void SetRole(FilterOption option) => Role = option.Value as Position?;
 
     public string Title => L.T("Insights");
     public MainWindowViewModel? Main => _shell as MainWindowViewModel;
@@ -99,7 +125,10 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
     partial void OnQueueChanged(InsightsQueue value)
     {
         foreach (var q in QueueOptions) q.IsSelected = q.Queue == value;
-        Refresh();
+        OnPropertyChanged(nameof(ShowRoleFilter));
+        // ARAM has no roles: a picked role goes (and refreshes the page), else refresh here.
+        if (value == InsightsQueue.Aram && Role is not null) Role = null;
+        else Refresh();
     }
 
     [RelayCommand]
@@ -165,10 +194,11 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
         }
         var game = _shell.Game;
         var byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
-        var insights = new PlayerInsights(stats.History, m => InQueue(Queue, m));
+        var role = Queue == InsightsQueue.Aram ? null : Role;
+        var insights = new PlayerInsights(stats.History, m => InQueue(Queue, m) && (role is null || m.Player(account.Puuid)?.Role == role));
         var games = insights.Games;
         HasGames = games.Count > 0;
-        EmptyText = L.T("No games in this queue yet.");
+        EmptyText = role is null ? L.T("No games in this queue yet.") : L.T("No games in this queue and role yet.");
         foreach (var goal in main.GoalViewModels()) Goals.Add(goal);
         OnPropertyChanged(nameof(HasGoals));
         if (!HasGames) return;

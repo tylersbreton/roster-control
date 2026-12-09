@@ -1024,6 +1024,7 @@
  "No cost": "無消耗",
  "No games": "沒有對局",
  "No games for this yet.": "還沒有相關對局。",
+ "No games in this queue and role yet.": "這個佇列和位置還沒有對局。",
  "No games in this queue yet.": "這個佇列還沒有對局。",
  "No games match these filters.": "沒有符合這些篩選條件的對局。",
  "No games yet. Press Refresh in Settings → Riot account.": "還沒有對局。請在“設定”→“Riot 賬號”中點選“重新整理”。",

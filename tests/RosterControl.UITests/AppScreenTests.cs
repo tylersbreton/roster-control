@@ -3233,8 +3233,14 @@ public class AppScreenTests
         Assert.That((insights.WeekdayBars.Count, insights.TimeBars.Count, insights.SessionBars.Count), Is.EqualTo((7, 6, 5)));
         Assert.That(insights.Beats.Select(o => o.Name), Does.Contain("Syndra"), "3W 0L in lane against her");
         Assert.That(insights.Goals, Has.Count.EqualTo(3));
+        // One role: only games played there; the by-role chart gives way to the opponents.
+        insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Top)));
+        Assert.That((insights.HasGames, insights.ShowRoleChart), Is.EqualTo((false, false)), "no Top games in the made-up month");
+        insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
+        Assert.That(insights.HasGames, Is.True);
+        Assert.That(insights.Champions.Select(c => c.Name), Does.Contain("Ahri").And.Not.Contain("Lux"), "Lux was only played in ARAM");
         insights.SetQueueCommand.Execute(insights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
-        Assert.That(insights.ShowRoles, Is.False);
+        Assert.That((insights.ShowRoles, insights.ShowRoleFilter, insights.Role), Is.EqualTo((false, false, (Position?)null)), "no roles in ARAM");
         insights.SetQueueCommand.Execute(insights.QueueOptions[0]);
         Vm.Toasts.Clear();
         UiTestHost.Settle(10);

@@ -94,6 +94,7 @@
   "You win {0} from {1} and {2} from {3}.": "{1}は勝率{0}、{3}は{2}です。",
   "You win {0} in {1} and {2} in {3}.": "{1}では勝率{0}、{3}では{2}です。",
   "You win {0} on {1} and {2} on {3}.": "{1}は勝率{0}、{3}は{2}です。",
-  "Your first two games of a sitting: {0}. From the fourth on: {1}.": "連続プレイの最初の2試合：{0}。4試合目以降：{1}。"
+  "Your first two games of a sitting: {0}. From the fourth on: {1}.": "連続プレイの最初の2試合：{0}。4試合目以降：{1}。",
+  "No games in this queue and role yet.": "このキューとロールの試合はまだありません。"
  }
 }

@@ -1024,6 +1024,7 @@
  "No cost": "无消耗",
  "No games": "没有对局",
  "No games for this yet.": "还没有相关对局。",
+ "No games in this queue and role yet.": "这个队列和位置还没有对局。",
  "No games in this queue yet.": "这个队列还没有对局。",
  "No games match these filters.": "没有符合这些筛选条件的对局。",
  "No games yet. Press Refresh in Settings → Riot account.": "还没有对局。请在“设置”→“Riot 账号”中点击“刷新”。",

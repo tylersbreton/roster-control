@@ -94,6 +94,7 @@
   "You win {0} from {1} and {2} from {3}.": "{1}勝率 {0}，{3}勝率 {2}。",
   "You win {0} in {1} and {2} in {3}.": "{1}勝率 {0}，{3}勝率 {2}。",
   "You win {0} on {1} and {2} on {3}.": "{1}勝率 {0}，{3}勝率 {2}。",
-  "Your first two games of a sitting: {0}. From the fourth on: {1}.": "連續對局的前兩場：{0}。第四場起：{1}。"
+  "Your first two games of a sitting: {0}. From the fourth on: {1}.": "連續對局的前兩場：{0}。第四場起：{1}。",
+  "No games in this queue and role yet.": "這個佇列和位置還沒有對局。"
  }
 }

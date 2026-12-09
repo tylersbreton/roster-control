@@ -1024,6 +1024,7 @@
  "No cost": "コストなし",
  "No games": "試合なし",
  "No games for this yet.": "まだ対象の試合がありません。",
+ "No games in this queue and role yet.": "このキューとロールの試合はまだありません。",
  "No games in this queue yet.": "このキューの試合はまだありません。",
  "No games match these filters.": "この絞り込みに合う試合はありません。",
  "No games yet. Press Refresh in Settings → Riot account.": "まだ試合がありません。「設定」→「Riotアカウント」で「更新」を押してください。",

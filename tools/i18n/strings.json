@@ -1760,6 +1760,7 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
    "src/RosterControl.UI/Views/RoleFilterBar.axaml"
   ]
@@ -1805,6 +1806,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
@@ -6447,6 +6449,12 @@
   "key": "No games for this yet.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "No games in this queue and role yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {

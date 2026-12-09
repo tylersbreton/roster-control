@@ -18,6 +18,21 @@
         </Grid>
       </Button>
     </DataTemplate>
+    <DataTemplate x:Key="Opponents" x:DataType="vm:InsightsViewModel">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{Binding OpponentsText}" Classes="takeaway" />
+        <Grid ColumnDefinitions="*,12,*">
+          <StackPanel Spacing="2">
+            <TextBlock c:Tr.Text="YOU BEAT" Classes="overline" />
+            <ItemsControl ItemsSource="{Binding Beats}" ItemTemplate="{StaticResource OpponentRow}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="2">
+            <TextBlock c:Tr.Text="HARDEST LANES" Classes="overline" />
+            <ItemsControl ItemsSource="{Binding Struggles}" ItemTemplate="{StaticResource OpponentRow}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </DataTemplate>
   </UserControl.Resources>
   <UserControl.Styles>
     <Style Selector="TextBlock.takeaway">
@@ -45,6 +60,20 @@
             <DataTemplate x:DataType="vm:InsightsQueueChoice">
               <Button Classes="chip" Classes.selected="{Binding IsSelected}" Height="30" Content="{Binding Label}"
                       Command="{Binding $parent[UserControl].((vm:InsightsViewModel)DataContext).SetQueueCommand}" CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl ItemsSource="{Binding RoleOptions}" IsVisible="{Binding ShowRoleFilter}" VerticalAlignment="Center" Name="InsightsRoles">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FilterOption">
+              <Button Classes="chip" Classes.selected="{Binding IsSelected}" ToolTip.Tip="{Binding Label}" Height="30" MinWidth="40"
+                      Command="{Binding $parent[UserControl].((vm:InsightsViewModel)DataContext).SetRoleCommand}" CommandParameter="{Binding}">
+                <Panel>
+                  <c:AssetImage Source="{Binding IconUrl}" Width="17" Height="17" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIconUrl}" />
+                  <TextBlock c:Tr.Text="All" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding HasIconKind}" Foreground="{Binding $parent[Button].Foreground}" />
+                </Panel>
+              </Button>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -137,25 +166,15 @@
         <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowRoles}" Name="InsightsMatchups">
           <StackPanel Spacing="4">
             <TextBlock c:Tr.Text="ROLES AND MATCHUPS" Classes="overline" />
-            <Grid ColumnDefinitions="*,20,*" c:Responsive.StackBelow="680">
-              <StackPanel Spacing="2">
+            <!-- Every role: the by-role chart beside the opponents; one role picked: the opponents across the card -->
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Opponents}" IsVisible="{Binding !ShowRoleChart}" />
+            <Grid ColumnDefinitions="*,20,*" c:Responsive.StackBelow="680" IsVisible="{Binding ShowRoleChart}">
+              <StackPanel Spacing="2" IsVisible="{Binding ShowRoleChart}">
                 <TextBlock c:Tr.Text="By role" Classes="secondary" FontWeight="SemiBold" />
                 <TextBlock Text="{Binding RoleText}" Classes="caption" TextWrapping="Wrap" />
                 <c:BarChart Height="130" Bars="{Binding RoleBars}" Max="1" Reference="0.5" />
               </StackPanel>
-              <StackPanel Grid.Column="2" Spacing="6">
-                <TextBlock Text="{Binding OpponentsText}" Classes="takeaway" />
-                <Grid ColumnDefinitions="*,12,*">
-                  <StackPanel Spacing="2">
-                    <TextBlock c:Tr.Text="YOU BEAT" Classes="overline" />
-                    <ItemsControl ItemsSource="{Binding Beats}" ItemTemplate="{StaticResource OpponentRow}" />
-                  </StackPanel>
-                  <StackPanel Grid.Column="2" Spacing="2">
-                    <TextBlock c:Tr.Text="HARDEST LANES" Classes="overline" />
-                    <ItemsControl ItemsSource="{Binding Struggles}" ItemTemplate="{StaticResource OpponentRow}" />
-                  </StackPanel>
-                </Grid>
-              </StackPanel>
+              <ContentControl Grid.Column="2" Content="{Binding}" ContentTemplate="{StaticResource Opponents}" IsVisible="{Binding ShowRoleChart}" />
             </Grid>
           </StackPanel>
         </Border>

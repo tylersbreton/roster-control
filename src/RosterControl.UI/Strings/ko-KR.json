@@ -1024,6 +1024,7 @@
  "No cost": "소모값 없음",
  "No games": "게임 없음",
  "No games for this yet.": "아직 해당하는 게임이 없습니다.",
+ "No games in this queue and role yet.": "아직 이 큐와 포지션의 게임이 없습니다.",
  "No games in this queue yet.": "아직 이 큐의 게임이 없습니다.",
  "No games match these filters.": "이 필터에 맞는 게임이 없습니다.",
  "No games yet. Press Refresh in Settings → Riot account.": "아직 게임이 없습니다. 설정 → Riot 계정에서 새로 고침을 누르세요.",

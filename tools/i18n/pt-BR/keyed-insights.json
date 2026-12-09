@@ -103,6 +103,7 @@
   "You win {0} from {1} and {2} from {3}.": "Você vence {0} das {1} e {2} das {3}.",
   "You win {0} in {1} and {2} in {3}.": "Você vence {0} em {1} e {2} em {3}.",
   "You win {0} on {1} and {2} on {3}.": "Você vence {0} em {1} e {2} em {3}.",
-  "Your first two games of a sitting: {0}. From the fourth on: {1}.": "Suas duas primeiras partidas de uma sessão: {0}. A partir da quarta: {1}."
+  "Your first two games of a sitting: {0}. From the fourth on: {1}.": "Suas duas primeiras partidas de uma sessão: {0}. A partir da quarta: {1}.",
+  "No games in this queue and role yet.": "Ainda não há partidas nesta fila e rota."
  }
 }
