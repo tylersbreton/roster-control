@@ -161,11 +161,16 @@ public sealed class TrendChart : Control
         }
         else
         {
+            string? previousY = null;
             for (var v = min; v <= max + step / 2; v += step)
             {
                 var y = Y(v);
                 context.DrawLine(grid, new Point(left, y), new Point(left + width, y));
-                var label = Text(FormatY(v), 10.5, muted);
+                // A label like the one below it (two lines in one rank division) is left off.
+                var formatted = FormatY(v);
+                if (formatted == previousY) continue;
+                previousY = formatted;
+                var label = Text(formatted, 10.5, muted);
                 context.DrawText(label, new Point(left - 8 - label.Width, y - label.Height / 2));
             }
         }

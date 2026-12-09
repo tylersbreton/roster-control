@@ -95,6 +95,10 @@ your iPhone's camera, or send a whole backup the same way. Available everywhere 
 |---|---|
 | ![](docs/images/63-notifications.png) | ![](docs/images/64-rank.png) |
 
+| Insights: form, champions, when you play, roles and matchups | A champion's Builds tab: what you actually built, saved in one click |
+|---|---|
+| ![](docs/images/65-insights.png) | ![](docs/images/66-builds-from-your-games.png) |
+
 | Pool check: who your role group has no answer to (sample stats) | Counter picks filled in with OP.GG win rates |
 |---|---|
 | ![](docs/images/53-pool-check.png) | ![](docs/images/52-counter-picks-opgg.png) |
@@ -296,6 +300,19 @@ rolls a random champion or team in your browser, filtered by role, class and the
   against that opponent in a while, a personal best on the champion or the record against them), promotions and
   demotions, a new patch, an app update ready, and Riot refreshes that failed. After time away, games from the last 24
   hours get a summary each and older ones one line. Click one to open its game, Rank, or the update.
+- **Insights** — the third *My history* page, a chart and a one-line takeaway each: your form (win rate over your last
+  20 games, games a week), your champions (record, KDA, CS a minute), when you play (weekday, time of day, game of a
+  sitting) and your roles and lane opponents (click one for your matchup notes). Pick Summoner's Rift, a queue or ARAM.
+  Anything with fewer than 3 games is drawn faded and never quoted.
+- **Goals** — on the Rank page: a rank to reach (optionally by a date, with the games to go at your recent win rate), a
+  stat (CS or vision a minute, KDA, deaths, kill participation, damage share) or a win rate over your last N games
+  (optionally one champion, role or queue), or a playing habit (at most N games a day, or stop after N losses in a
+  row). Each shows its progress and a chart; a broken habit gets one notification a day. Kept on the device.
+- **Calendar** — the top of Match history: a square a day, green for winning days and red for losing ones, stronger
+  for more games; click a day to list its games.
+- **Your builds from your games** — a champion's Builds tab lists the builds you actually played (finished items,
+  keystone and secondary tree) with your record; *Save as build* turns one into a build with its full rune page,
+  items and spells.
 - **Sidebar groups** — *Prepare* (Rosters, Counter Picks, Draft, Random pick), *My history* (Match history, Rank: every
   page about your own games goes here) and *Library* (Champions, Items, Runes, Champion stats). The More menu on iPhone
   uses the same groups.

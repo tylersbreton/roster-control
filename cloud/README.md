@@ -126,7 +126,7 @@ asks `src/riot.js`, which asks Riot's API with the Worker secret `RIOT_API_KEY`.
 |---|---|---|
 | `/v1/riot/account {platform, name, tag}` | ACCOUNT-V1 by Riot ID → PUUID | No |
 | `/v1/riot/match-ids {platform, puuid, queues, count, startTime?}` | MATCH-V5 ids per queue (420, 440, 400, 450) | No |
-| `/v1/riot/matches {platform, ids, self?}` (up to 20) | MATCH-V5 match, only for ids not in D1 | Yes: `riot_matches` |
+| `/v1/riot/matches {platform, ids, self?}` (up to 10) | MATCH-V5 match, only for ids not in D1 | Yes: `riot_matches` |
 | `/v1/riot/profile {platform, puuid}` | LEAGUE-V4 + CHAMPION-MASTERY-V4 by PUUID | No (the app keeps its own LP history) |
 | `/v1/riot/timeline {platform, id}` | MATCH-V5 timeline, only if not in D1; asked when a game is opened | Yes: `riot_timelines` |
 
@@ -134,6 +134,11 @@ asks `src/riot.js`, which asks Riot's API with the Worker secret `RIOT_API_KEY`.
   as of that game, champion, role, result, KDA, items, runes, spells) and kept in `riot_matches` (migration 0007), so a
   game is fetched from Riot once however many players of the app were in it, and there's a pool of games for overall
   stats later. Finished games never change, so rows never expire.
+- **Riot's whole answer is kept too** (migration 0009): each game's and timeline's full response, gzipped and
+  base64-encoded in `raw`, beside the trimmed copy in `data` (format 2: each player's `stats` and each team's
+  `objectives`). New fields can be added to the trimmed copy later from `raw`, without asking Riot again. Rows from
+  before (no `raw`, format 1) are fetched again the next time they're asked for. Parsing and gzipping is CPU work, so
+  `matches` takes 10 ids a request; at a larger scale the Workers paid plan (more CPU time a request) may be needed.
 - **Timelines.** Fetched only when a player opens a game, then kept like the games (`trimTimeline`, migration 0008):
   each player's gold, CS, XP and level a minute, item purchases, skill level-ups, kills and objectives, with players
   numbered 0-9 in the game's order and no PUUIDs or names.

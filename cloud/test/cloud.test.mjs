@@ -9,7 +9,7 @@ import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/
 import { appStoreDays, appStoreSql } from "../collect/app-store.mjs";
 import { create as createShare, claim as claimShare, SHARE_LIFETIME_MS, MAX_SHARE_CHARS, LIMITS } from "../src/share.js";
 import { send as sendFeedback, contact as feedbackContact, issueFor, defuse, FEEDBACK_LIMIT, REPOSITORY } from "../src/feedback.js";
-import { trimMatch, trimTimeline, puuidHash, RIOT_LIMIT } from "../src/riot.js";
+import { trimMatch, trimTimeline, puuidHash, pack, unpack, RIOT_LIMIT, MAX_IDS } from "../src/riot.js";
 
 // Every migration in order, as wrangler applies them.
 const migrations = readdirSync(new URL("../migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
@@ -535,7 +535,8 @@ function riotMatch(id, { queue = 420, remake = false, legacy = false } = {}) {
     perks: { statPerks: { offense: 5008, flex: 5008, defense: 5001 }, styles: [
       { style: 8100, selections: [{ perk: 8112 }, { perk: 8139 }, { perk: 8138 }, { perk: 8135 }] },
       { style: 8300, selections: [{ perk: 8304 }, { perk: 8347 }] }] },
-    challenges: { lots: "of", other: "fields" },
+    challenges: { lots: "of", other: "fields", killParticipation: 0.55, laneMinionsFirst10Minutes: 61 },
+    pentaKills: n === 1 ? 1 : 0, firstBloodKill: n === 1, wardsPlaced: 12, totalTimeSpentDead: 45,
   });
   return {
     metadata: { matchId: id, participants: [PUUID_A, PUUID_B] },
@@ -543,7 +544,8 @@ function riotMatch(id, { queue = 420, remake = false, legacy = false } = {}) {
       platformId: "NA1", queueId: queue, mapId: queue === 450 ? 12 : 11, gameMode: queue === 450 ? "ARAM" : "CLASSIC",
       gameVersion: "16.23.841.8428", gameStartTimestamp: 1796700000000, gameDuration: legacy ? 1500000 : 1500,
       ...(legacy ? {} : { gameEndTimestamp: 1796701500000 }),
-      teams: [{ teamId: 100, win: true, bans: [{ championId: 39 }, { championId: -1 }] }, { teamId: 200, win: false, bans: [] }],
+      teams: [{ teamId: 100, win: true, bans: [{ championId: 39 }, { championId: -1 }], objectives: { dragon: { first: true, kills: 3 }, baron: { first: false, kills: 0 } } },
+        { teamId: 200, win: false, bans: [] }],
       participants: [player(PUUID_A, 1, 100, "MIDDLE", 103, true), player(PUUID_B, 2, 200, "MIDDLE", 238, false)],
     },
   };
@@ -573,14 +575,17 @@ const riotPost = async (env, path, body, ip = "203.0.113.7") => {
 
 test("a Riot match is trimmed to what the app uses, names and PUUIDs kept", () => {
   const m = trimMatch(riotMatch("NA1_100"));
-  assert.equal(m.v, 1);
+  assert.equal(m.v, 2);
   assert.deepEqual([m.id, m.platform, m.queue, m.map, m.mode, m.patch, m.duration, m.remake], ["NA1_100", "na1", 420, 11, "CLASSIC", "16.23", 1500, false]);
-  assert.deepEqual(m.teams, [{ id: 100, win: true, bans: [39] }, { id: 200, win: false, bans: [] }], "no-ban turns (-1) are dropped");
+  assert.deepEqual(m.teams, [{ id: 100, win: true, bans: [39], objectives: { dragon: { first: true, kills: 3 }, baron: { first: false, kills: 0 } } },
+    { id: 200, win: false, bans: [], objectives: {} }], "no-ban turns (-1) are dropped");
   const p = m.players[0];
   assert.deepEqual([p.puuid, p.name, p.tag, p.team, p.position, p.champion, p.win, p.cs], [PUUID_A, "Player1", "NA1", 100, "MIDDLE", 103, true, 160]);
   assert.deepEqual(p.runes, { primary: 8100, secondary: 8300, perks: [8112, 8139, 8138, 8135, 8304, 8347], shards: [5008, 5008, 5001] });
   assert.deepEqual(p.items, [3089, 0, 0, 0, 0, 0, 3340]);
-  assert.equal(p.challenges, undefined, "everything else is left out");
+  assert.equal(p.challenges, undefined, "the rest is in raw, not here");
+  assert.deepEqual([p.stats.pentaKills, p.stats.firstBlood, p.stats.wardsPlaced, p.stats.timeDead, p.stats.killParticipation, p.stats.csAt10],
+    [1, true, 12, 45, 0.55, 61]);
   assert.ok(JSON.stringify(m).length < JSON.stringify(riotMatch("NA1_100")).length);
   assert.equal(trimMatch(riotMatch("NA1_101", { remake: true })).remake, true);
   assert.equal(trimMatch(riotMatch("NA1_102", { legacy: true })).duration, 1500, "old games' durations were in milliseconds");
@@ -640,18 +645,38 @@ test("matches are fetched from Riot once, kept in D1, and served from there afte
   assert.deepEqual({ ...row }, { platform: "na1", queue: 420, patch: "16.23", startedAt: 1796700000000 });
   assert.equal(JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_1'").get().data).players[0].name, "Player1", "names are kept");
 
+  // Riot's whole response is kept too, compressed.
+  const raw = await unpack(db.prepare("SELECT raw FROM riot_matches WHERE id = 'NA1_1'").get().raw);
+  assert.deepEqual(raw, riotMatch("NA1_1"));
+
   // A full request of games nobody fetched yet: stored in several statements (D1's 100-value limit).
-  const twenty = Array.from({ length: 20 }, (_, i) => `NA1_${100 + i}`);
-  const full = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: twenty });
+  const full = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: Array.from({ length: MAX_IDS }, (_, i) => `NA1_${100 + i}`) });
   assert.equal(full.status, 200);
-  assert.equal(full.body.matches.length, 20);
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM riot_matches").get().n, 22);
+  assert.equal(full.body.matches.length, MAX_IDS);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM riot_matches").get().n, 2 + MAX_IDS);
   calls.length = 2;
 
   const again = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_2", "NA1_1", "NA1_3"] }, "198.51.100.1");
   assert.deepEqual(again.body.matches.map(m => m.id), ["NA1_2", "NA1_1", "NA1_3"], "in the order asked");
   assert.equal(calls.length, 3, "only the new game reached Riot");
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM riot_matches").get().n, 23);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM riot_matches").get().n, 3 + MAX_IDS);
+
+  // A game stored in the old format (no raw, version 1) is fetched again, once, and replaced.
+  db.prepare("UPDATE riot_matches SET raw = NULL, data = ?1 WHERE id = 'NA1_2'").run(JSON.stringify({ ...trimMatch(riotMatch("NA1_2")), v: 1 }));
+  calls.length = 0;
+  const upgraded = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_2"] });
+  assert.equal(upgraded.body.matches[0].v, 2);
+  assert.equal(calls.length, 1);
+  assert.ok(db.prepare("SELECT raw FROM riot_matches WHERE id = 'NA1_2'").get().raw);
+  await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_2"] });
+  assert.equal(calls.length, 1, "then served from D1");
+});
+
+test("pack and unpack round-trip Riot's response", async () => {
+  const value = riotMatch("NA1_5");
+  const packed = await pack(value);
+  assert.ok(packed.length < JSON.stringify(value).length, "smaller than the JSON");
+  assert.deepEqual(await unpack(packed), value);
 });
 
 test("when Riot's rate limit is hit, the rest come back pending with Riot's retry time", async () => {
@@ -724,10 +749,16 @@ test("removing a player takes their Riot ID out of every stored game, and games 
   assert.equal(removed.ph, await puuidHash(PUUID_B));
   assert.equal(stored.players[0].name, "Player1", "the other players are untouched");
   assert.ok(!db.prepare("SELECT data FROM riot_matches").all().some(row => row.data.includes(PUUID_B) || row.data.includes("Player2")));
+  for (const row of db.prepare("SELECT raw FROM riot_matches").all()) {
+    const text = JSON.stringify(await unpack(row.raw));
+    assert.ok(!text.includes(PUUID_B) && !text.includes("Player2"), "Riot's whole response is scrubbed too");
+    assert.ok(text.includes("Player1"), "and only of them");
+  }
 
   await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_3"] });
   const later = JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_3'").get().data);
   assert.equal(later.players[1].removed, true, "a game stored after the removal is redacted too");
+  assert.ok(!JSON.stringify(await unpack(db.prepare("SELECT raw FROM riot_matches WHERE id = 'NA1_3'").get().raw)).includes(PUUID_B));
 
   // Their own app still finds itself, in its own reply only.
   const own = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_1"], self: PUUID_B });

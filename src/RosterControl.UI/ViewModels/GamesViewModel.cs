@@ -6,6 +6,7 @@ using RosterControl.Core.Abstractions;
 using RosterControl.Core.GameData;
 using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
+using RosterControl.UI.Controls;
 
 namespace RosterControl.UI.ViewModels;
 
@@ -92,6 +93,29 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     [ObservableProperty]
     private bool _hasSummary;
 
+    /// <summary>The calendar: games and wins a day, for the games the other filters leave.</summary>
+    [ObservableProperty]
+    private IReadOnlyDictionary<DateOnly, CalendarDay> _calendarDays = new Dictionary<DateOnly, CalendarDay>();
+
+    /// <summary>A day picked on the calendar: the list shows only its games.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDay), nameof(DayText))]
+    private DateOnly? _day;
+
+    public bool HasDay => Day is not null;
+    public string DayText => Day is { } d ? L.MonthDay(d.ToDateTime(TimeOnly.MinValue)) : "";
+    public bool HasCalendar => CalendarDays.Count > 0;
+
+    partial void OnDayChanged(DateOnly? value) => Refresh();
+
+    partial void OnCalendarDaysChanged(IReadOnlyDictionary<DateOnly, CalendarDay> value) => OnPropertyChanged(nameof(HasCalendar));
+
+    /// <summary>Clicking a day shows its games; clicking it again shows them all.</summary>
+    public void PickDay(DateOnly day) => Day = Day == day ? null : day;
+
+    [RelayCommand]
+    private void ClearDay() => Day = null;
+
     /// <summary>Roles don't apply to ARAM, so the role bar hides there.</summary>
     public bool ShowRoles => Queue != GamesQueue.Aram;
 
@@ -119,6 +143,7 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     [RelayCommand]
     private void ClearFilters()
     {
+        Day = null;
         ChampionQuery = "";
         Role = null;
         Queue = GamesQueue.All;
@@ -167,6 +192,7 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
         if (stats?.History.Account is not { } account)
         {
             HasGames = HasSummary = false;
+            CalendarDays = new Dictionary<DateOnly, CalendarDay>();
             EmptyText = L.T("Connect your Riot account in Settings to see your games here.");
             CountText = "";
             return;
@@ -183,6 +209,11 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
             if (Role is { } role && (RiotQueues.ModeOf(match.Queue) == RiotGameMode.Aram || me.Role != role)) continue;
             shown.Add((match, me, champion));
         }
+        // The calendar counts what the other filters leave; a picked day then narrows the list and the summary.
+        CalendarDays = shown.Where(s => !s.Match.Remake)
+            .GroupBy(s => DateOnly.FromDateTime(s.Match.StartedAt.ToLocalTime().DateTime))
+            .ToDictionary(g => g.Key, g => new CalendarDay(g.Key, g.Count(), g.Count(x => x.Me.Win)));
+        if (Day is { } day) shown = shown.Where(s => DateOnly.FromDateTime(s.Match.StartedAt.ToLocalTime().DateTime) == day).ToList();
         foreach (var (match, me, champion) in shown.Take(MaxRows))
             Games.Add(new GameRowViewModel(this, game, match, me, _byKey, account.Puuid) { IsExpanded = expanded.Contains(match.Id) });
         HasGames = Games.Count > 0;

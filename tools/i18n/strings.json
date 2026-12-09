@@ -423,6 +423,12 @@
   ]
  },
  {
+  "key": "{0} · {1} · since {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} · {1} build notes",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -444,6 +450,12 @@
   "key": "{0} · {1} LP",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "{0} · {1} over the last {2} games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {
@@ -546,6 +558,12 @@
   "key": "{0} {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} {1} over my last {2} games{3}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -701,7 +719,10 @@
   "key": "{0} games",
   "plural": "{0} game",
   "files": [
+   "src/RosterControl.UI/Controls/CalendarHeatmap.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs"
   ]
@@ -890,15 +911,46 @@
   ]
  },
  {
+  "key": "{0} KDA · {1} CS/min",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} kills",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
+  "key": "{0} losses in a row",
+  "plural": "{0} loss in a row",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "{0} losses in a row; your goal is to stop after {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
   "key": "{0} losses in a row.",
   "files": [
    "src/RosterControl.Core/Rules/GameRecaps.cs"
+  ]
+ },
+ {
+  "key": "{0} LP to go · about {1} games at your recent win rate",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "{0} LP to go · not climbing at your recent win rate",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -1311,6 +1363,12 @@
   ]
  },
  {
+  "key": "5th+",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
   "key": "A champ select started in the League client. Track it here? Picks, bans and roles fill in as they happen, replacing the draft on this page.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
@@ -1330,9 +1388,27 @@
   ]
  },
  {
+  "key": "A playing habit",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "A small always-on-top window with one champion's build: runes, items, summoner spells and skill order. Open it from a champion page, a roster card's right-click menu, Ctrl+K, or the shortcut below from any app (e.g. during champ select).",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "A stat",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "A win rate",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {
@@ -1384,6 +1460,18 @@
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.Core/Rules/ItemCatalog.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "About {0} games a week; your busiest week had {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "About the same throughout.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {
@@ -1544,6 +1632,12 @@
   "key": "ADD ENEMY",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
+  ]
+ },
+ {
+  "key": "Add goal",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -1779,6 +1873,12 @@
   ]
  },
  {
+  "key": "Any champion",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "Any champion (no role data)",
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs"
@@ -1812,6 +1912,7 @@
   "key": "Any role",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
   ]
  },
@@ -1844,6 +1945,9 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs",
    "src/RosterControl.UI/Views/ItemSetView.axaml"
   ]
@@ -1899,6 +2003,31 @@
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs"
+  ]
+ },
+ {
+  "key": "At least",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "At most",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "At most {0} games a day",
+  "plural": "At most {0} game a day",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "At most this many games a day",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {
@@ -2151,6 +2280,18 @@
   ]
  },
  {
+  "key": "Best: {0}, {1} in {2} games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Best: {0}, {1} in {2} games. Holding you back: {3}, {4} in {5}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
   "key": "BETTER HERE, OUTSIDE YOUR POOL",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -2342,10 +2483,40 @@
   ]
  },
  {
+  "key": "By (optional)",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "By class",
   "files": [
    "src/RosterControl.UI/Views/LibraryView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "By day of the week",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "By game of a sitting",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "By role",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "By time of day",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -2377,6 +2548,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/Shared.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
+   "src/RosterControl.UI/Views/RankView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
@@ -2396,7 +2568,8 @@
   "key": "Champion",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
-   "src/RosterControl.UI/Views/DraftView.axaml"
+   "src/RosterControl.UI/Views/DraftView.axaml",
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -2497,6 +2670,7 @@
  {
   "key": "CHAMPIONS",
   "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/LibraryView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml"
   ]
@@ -2920,6 +3094,12 @@
   "key": "Connect",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Connect your Riot account in Settings to see insights from your games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {
@@ -3397,6 +3577,12 @@
   ]
  },
  {
+  "key": "CS a minute",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
   "key": "CS at {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -3533,6 +3719,12 @@
   "key": "Data storage",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "deaths a game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -3677,6 +3869,12 @@
   "key": "Display",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Division",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -4306,6 +4504,12 @@
   ]
  },
  {
+  "key": "FORM",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "FORMULAS",
   "files": [
    "src/RosterControl.UI/Views/RunesView.axaml"
@@ -4355,6 +4559,18 @@
   ]
  },
  {
+  "key": "FROM YOUR GAMES",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "From your games ({0})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "Full screen · leave full screen",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -4382,6 +4598,12 @@
   "key": "Games",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "GAMES A WEEK",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -4418,6 +4640,19 @@
   "key": "Global shortcut opens quick look from anywhere",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Goal",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "GOALS",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml",
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -4555,6 +4790,24 @@
   "key": "Group options",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Habit",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "Hardest lane for you: {0} ({1}).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "HARDEST LANES",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -4699,6 +4952,12 @@
   ]
  },
  {
+  "key": "How many",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "Howling Abyss items",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
@@ -4839,6 +5098,21 @@
   "key": "Include champions outside this roster",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
+  ]
+ },
+ {
+  "key": "Insights",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Insights — patterns in your games: form, champions, when you play, matchups",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
@@ -5025,9 +5299,21 @@
   ]
  },
  {
+  "key": "KDA",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
   "key": "Keep this window on top of other windows (works over the game in borderless mode)",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Kept today ({0})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -5058,6 +5344,12 @@
   "key": "KEYSTONES",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "kill participation",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -5094,6 +5386,30 @@
   "key": "Last {0} days. OP.GG's numbers cover the patch so far, so they change slowly.",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "Last {0} games: {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Last 20 games: {0}, about the same as the 20 before.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Last 20 games: {0}, down from {1} the 20 before.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Last 20 games: {0}, up from {1} the 20 before.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {
@@ -5460,6 +5776,12 @@
   "key": "Mana Regen per 5 seconds",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
+  ]
+ },
+ {
+  "key": "Manage goals",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -5897,6 +6219,12 @@
   ]
  },
  {
+  "key": "New goal",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "New group",
   "files": [
    "src/RosterControl.Data/RosterRepository.cs",
@@ -6109,6 +6437,25 @@
   ]
  },
  {
+  "key": "No games",
+  "files": [
+   "src/RosterControl.UI/Controls/CalendarHeatmap.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "No games for this yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "No games in this queue yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
   "key": "No games match these filters.",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
@@ -6118,6 +6465,12 @@
   "key": "No games yet. Press Refresh in Settings → Riot account.",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "No goals yet. Set one on the Rank page: a rank to reach, a stat, a win rate or a playing habit.",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -6302,7 +6655,10 @@
  {
   "key": "Normal draft",
   "files": [
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {
@@ -6467,6 +6823,12 @@
   "key": "NOTIFICATIONS",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Now {0} over {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -6847,6 +7209,7 @@
   "key": "Open Settings",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
@@ -6901,6 +7264,12 @@
   ]
  },
  {
+  "key": "Open your matchup notes against this champion",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "Opened from the local cache for a fast start. {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -6947,6 +7316,18 @@
   "key": "Outlined cells break the usual rank limits (basic abilities: max rank ≤ half your level; ultimate at 6 / 11 / 16).",
   "files": [
    "src/RosterControl.UI/Views/SpellsSkillsView.axaml"
+  ]
+ },
+ {
+  "key": "Over the last … games",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "Over today ({0})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -7023,6 +7404,12 @@
   ]
  },
  {
+  "key": "Page · patterns in your games: form, champions, when you play, matchups",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
   "key": "Page · side by side",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -7035,7 +7422,7 @@
   ]
  },
  {
-  "key": "Page · your rank and LP over time",
+  "key": "Page · your rank and LP over time, and your goals",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
   ]
@@ -7124,6 +7511,12 @@
   "key": "PATH",
   "files": [
    "src/RosterControl.UI/Views/RunesView.axaml"
+  ]
+ },
+ {
+  "key": "Percent stats (kill participation, damage share) are typed as percents.",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -7234,6 +7627,12 @@
   "key": "Platinum",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "Play a few more games for this to say something.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {
@@ -7364,6 +7763,12 @@
   ]
  },
  {
+  "key": "Queue",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "Quick look",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml",
@@ -7487,6 +7892,8 @@
   "key": "Ranked Flex",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
@@ -7495,6 +7902,8 @@
   "key": "Ranked Solo/Duo",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
@@ -7534,6 +7943,30 @@
   "key": "Re-download",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "Reach {0} in {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "Reach {0} in {1} by {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "Reach a rank",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "Reached!",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -7688,6 +8121,12 @@
   "key": "Remove from this group",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Remove this goal",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -7906,6 +8345,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
+   "src/RosterControl.UI/Views/RankView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
@@ -7939,6 +8379,12 @@
   "key": "Roles",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "ROLES AND MATCHUPS",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -8248,6 +8694,12 @@
   ]
  },
  {
+  "key": "Save as build",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
   "key": "Save as image…",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml.cs"
@@ -8296,6 +8748,12 @@
   ]
  },
  {
+  "key": "Save this as one of your builds for the champion",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
   "key": "Save this pick as an image (PNG)",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -8325,6 +8783,12 @@
   "key": "Saved {0}{1}. Send it to anyone with Roster Control.",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
+  ]
+ },
+ {
+  "key": "Saved as a build: change its name or add a skill order whenever you like.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
   ]
  },
  {
@@ -8525,6 +8989,12 @@
   ]
  },
  {
+  "key": "Set a rank to reach, a stat to average, a win rate, or a playing habit, and see how you're doing as you play.",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "Set as default for {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
@@ -8591,6 +9061,12 @@
   "key": "Share it with a code (works once, for 30 minutes) or save a file. Notes are never included.",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
+  ]
+ },
+ {
+  "key": "share of your team's damage",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -8666,6 +9142,12 @@
   "key": "Show each champion's OP.GG Emerald+ win rate in its group's role (groups with a role)",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Show every day",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {
@@ -8944,6 +9426,12 @@
   ]
  },
  {
+  "key": "Stat",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "Stat shard",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
@@ -9017,6 +9505,19 @@
   ]
  },
  {
+  "key": "Stop after {0} losses in a row",
+  "plural": "Stop after {0} loss in a row",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "Stop after this many losses in a row",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "Stop charting this opponent",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
@@ -9068,6 +9569,8 @@
   "key": "Summoner's Rift",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
   ]
  },
@@ -9215,6 +9718,12 @@
   ]
  },
  {
+  "key": "Target",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "Team",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -9324,6 +9833,12 @@
   "key": "That roster file is damaged or isn't a roster file.",
   "files": [
    "src/RosterControl.Core/Rules/RosterShareFile.cs"
+  ]
+ },
+ {
+  "key": "That's {0} games today; your goal is at most {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -9675,13 +10190,20 @@
  {
   "key": "Tier",
   "files": [
-   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+   "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
   "key": "TIER",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Time for a break?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
@@ -9826,6 +10348,12 @@
   ]
  },
  {
+  "key": "Unranked in this queue.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
   "key": "Untick every group of this roster",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -9917,6 +10445,12 @@
   ]
  },
  {
+  "key": "vision score a minute",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
   "key": "Void",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -9981,6 +10515,12 @@
   ]
  },
  {
+  "key": "Week of {0} · {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
   "key": "What happened, and what did you expect? Steps to make it happen again help a lot.",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
@@ -10019,6 +10559,12 @@
   ]
  },
  {
+  "key": "WHEN YOU PLAY",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "WHICH ROLE DO YOU PLAY?",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -10037,6 +10583,12 @@
   ]
  },
  {
+  "key": "Win {0} of my last {1} games{2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
   "key": "Win rate",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
@@ -10048,6 +10600,12 @@
   "key": "WIN RATE",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "Win rate (%)",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -10103,6 +10661,18 @@
   ]
  },
  {
+  "key": "YOU BEAT",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "You beat {0} most ({1}).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
   "key": "You can carry {0} items (plus a trinket). Move the extras to a situational block.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
@@ -10124,6 +10694,24 @@
   "key": "You have the latest version",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "You win {0} from {1} and {2} from {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "You win {0} in {1} and {2} in {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "You win {0} on {1} and {2} on {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {
@@ -10226,6 +10814,12 @@
   "key": "Your first game as {0} in your last {1} games.",
   "files": [
    "src/RosterControl.Core/Rules/GameRecaps.cs"
+  ]
+ },
+ {
+  "key": "Your first two games of a sitting: {0}. From the fourth on: {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
  {

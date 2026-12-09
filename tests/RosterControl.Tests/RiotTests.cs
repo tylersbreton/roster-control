@@ -47,7 +47,7 @@ public class RiotTests
 
     /// <summary>A game as the Worker serves it: me (<paramref name="mine"/>) against <paramref name="theirs"/> in the same role.</summary>
     private static RiotMatch Game(long number, int queue, int mine, int theirs, bool win, string? position = "MIDDLE", bool remake = false, long start = 0) => new(
-        1, $"NA1_{number}", "na1", queue, queue == RiotQueues.Aram ? 12 : 11, queue == RiotQueues.Aram ? "ARAM" : "CLASSIC", "16.23.1", "16.23",
+        RiotMatch.Format, $"NA1_{number}", "na1", queue, queue == RiotQueues.Aram ? 12 : 11, queue == RiotQueues.Aram ? "ARAM" : "CLASSIC", "16.23.1", "16.23",
         start == 0 ? 1_796_000_000_000 + number * 3_600_000 : start, 1500, remake,
         [new RiotTeam(100, win, []), new RiotTeam(200, !win, [])],
         [Player(Me, "TBiggs", 100, position, mine, win, kills: 5, deaths: 2, assists: 7), Player(Them, "Other", 200, position, theirs, !win, 1, 5, 2)]);
@@ -177,7 +177,7 @@ public class RiotTests
         Assert.That(history.Matches[0].Id, Is.EqualTo("NA1_100"), "newest first");
         Assert.That(history.Ranks.Single().Tier, Is.EqualTo("BRONZE"));
         Assert.That(history.Mastery.Single().Champion, Is.EqualTo(103));
-        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(3), "20 games a request");
+        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(6), "10 games a request");
         Assert.That(_http.Requests.All(r => r.Method == HttpMethod.Post && !r.RequestUri!.ToString().Contains(Me)), Is.True, "the PUUID is never in an address");
         Assert.That(Body("v1/riot/match-ids"), Does.Contain("\"queues\":[420,440,400,450]").And.Contain("\"count\":50"));
 
@@ -214,7 +214,7 @@ public class RiotTests
         Assert.That(history.Matches.Select(m => m.Id).Distinct().Count(), Is.EqualTo(150));
         Assert.That(_http.Count("v1/riot/match-ids"), Is.EqualTo(2), "a second page for the queue that filled the first");
         Assert.That(Body("v1/riot/match-ids"), Does.Contain("\"queues\":[420]").And.Contain("\"start\":100"), "only that queue asks again");
-        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(5), "the 100 new games, 20 a request");
+        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(10), "the 100 new games, 10 a request");
     }
 
     [Test]
@@ -396,5 +396,91 @@ public class RiotTests
         var json = """{"puuid":"","name":"","tag":"","team":200,"position":"MIDDLE","champion":238,"win":false,"kills":1,"deaths":5,"assists":2,"level":14,"cs":150,"gold":9000,"damage":15000,"taken":12000,"vision":20,"items":[0,0,0,0,0,0,0],"spells":[4,14],"runes":null,"removed":true,"ph":"abc"}""";
         var player = JsonSerializer.Deserialize<RiotPlayer>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
         Assert.That((player.Removed, player.Name, player.Champion), Is.EqualTo((true, "", 238)));
+    }
+
+    // ── Insights, played builds, goals ─────────────────────────────────────────────────────────────
+
+    /// <summary>Games at given local times (UTC here), each 25 minutes, oldest first.</summary>
+    private static RiotHistory At(params (DateTime Start, int Mine, int Theirs, bool Win)[] games) =>
+        History([.. games.Select((g, i) => Game(i + 1, 420, g.Mine, g.Theirs, g.Win, start: new DateTimeOffset(g.Start, TimeSpan.Zero).ToUnixTimeMilliseconds()))]);
+
+    [Test]
+    public void Insights_count_weekdays_sittings_champions_and_opponents()
+    {
+        var monday = new DateTime(2026, 11, 30, 20, 0, 0);
+        var history = At(
+            (monday, 103, 238, true), (monday.AddMinutes(30), 103, 238, true), (monday.AddMinutes(60), 103, 157, false), (monday.AddMinutes(90), 103, 157, false),
+            (monday.AddDays(5), 86, 238, true), (monday.AddDays(5).AddHours(3), 86, 238, false));
+        var insights = new PlayerInsights(history, _ => true, TimeZoneInfo.Utc);
+
+        Assert.That(insights.Games, Has.Count.EqualTo(6));
+        var weekdays = insights.Weekdays();
+        Assert.That((weekdays[0].Key, weekdays[0].Games, weekdays[0].Wins), Is.EqualTo((DayOfWeek.Monday, 4, 2)));
+        Assert.That((weekdays[5].Key, weekdays[5].Games), Is.EqualTo((DayOfWeek.Saturday, 2)));
+        Assert.That(insights.TimesOfDay()[5].Games, Is.EqualTo(6), "all six start between 20:00 and 24:00");
+        // Monday's four games are one sitting; Saturday's two are three hours apart: two sittings.
+        Assert.That(insights.Sessions().Select(s => s.Count), Is.EqualTo(new[] { 4, 1, 1 }));
+        Assert.That(insights.SessionGames().Select(b => (b.Games, b.Wins)), Is.EqualTo(new[] { (3, 2), (1, 1), (1, 0), (1, 0), (0, 0) }));
+        Assert.That(insights.Champions().Select(c => (c.Champion, c.Games, c.Wins)), Is.EqualTo(new[] { (103, 4, 2), (86, 2, 1) }));
+        Assert.That(insights.Opponents().Select(o => (o.Key, o.Games, o.Wins)), Is.EqualTo(new[] { (238, 4, 3), (157, 2, 0) }));
+        Assert.That(insights.Weeks().Select(w => w.Games), Is.EqualTo(new[] { 6 }), "the same Monday-to-Sunday week");
+        Assert.That(insights.Form().Select(p => p.WinRate), Is.EqualTo(new[] { 3 / 5.0, 3 / 6.0 }), "from the fifth game");
+        Assert.That(insights.Days(), Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public void Played_builds_group_by_finished_items_and_runes_and_save_as_a_build()
+    {
+        static ItemInfo Info(int id, ItemTier tier) => new(id.ToString(), "Item " + id, "", "", 3000, [], [], [], "", true, true, tier);
+        ItemInfo? Item(int id) => id switch
+        {
+            3089 or 6655 or 3135 => Info(id, ItemTier.Legendary),
+            3020 => Info(id, ItemTier.Boots),
+            _ => Info(id, ItemTier.Basic),
+        };
+        RiotMatch With(long n, bool win, params int[] items)
+        {
+            var g = Game(n, 420, 103, 238, win);
+            return g with { Players = [g.Players[0] with { Items = [.. items, 3340] }, g.Players[1]] };
+        }
+        var history = History(With(1, true, 6655, 3020, 3089, 0, 0, 0), With(2, true, 3089, 6655, 3020, 0, 0, 0), With(3, false, 6655, 3135, 0, 0, 0, 0), With(4, true, 1056, 0, 0, 0, 0, 0));
+        var builds = PlayedBuilds.For(history, 103, null, Item);
+        Assert.That(builds.Select(b => (b.Games, b.Wins)), Is.EqualTo(new[] { (2, 2), (1, 0) }), "the same items in any order are one build; a game without two finished items isn't one");
+        Assert.That(builds[0].Items, Is.EqualTo(new[] { 3089, 6655, 3020 }), "the newest game's inventory order");
+
+        var build = PlayedBuilds.ToBuild(builds[0], "Ahri", "From your games", "16.23.1", key => key == 4 ? "SummonerFlash" : "SummonerDot");
+        Assert.That(build.Runes.PrimaryPerks, Is.EqualTo(new[] { 8112, 8139, 8138, 8135 }));
+        Assert.That(build.Runes.SubPerks, Is.EqualTo(new[] { 8304, 8347 }));
+        Assert.That(build.Runes.Shards, Is.EqualTo(new[] { 5008, 5008, 5001 }));
+        Assert.That(build.Items.Blocks[1].Items, Is.EqualTo(new[] { "3089", "6655", "3020" }));
+        Assert.That(build.SummonerSpells, Is.EqualTo(new[] { "SummonerFlash", "SummonerDot" }));
+    }
+
+    [Test]
+    public void Goals_measure_stats_win_rates_ranks_and_habits()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var today = now.UtcDateTime.Date.AddHours(1);
+        var history = At([.. Enumerable.Range(0, 10).Select(i => (today.AddDays(-10 + i), 103, 238, i % 3 != 0)),
+            (today.AddMinutes(30), 103, 238, false), (today.AddMinutes(60), 103, 238, false), (today.AddMinutes(90), 103, 238, false)]);
+        history = history with { Ranks = [new RiotRank("RANKED_SOLO_5x5", "GOLD", "II", 50, 40, 30)] };
+
+        // KDA: every game is 5/2/7 = 6.0.
+        var kda = Goals.Progress(new Goal("k", Me, GoalKind.Stat, now, Stat: GoalStat.Kda, Target: 4, LastGames: 5), history, [], now, TimeZoneInfo.Utc);
+        Assert.That((kda.Current, kda.Reached, kda.Games), Is.EqualTo((6.0, true, 5)));
+        Assert.That(kda.Points, Has.Count.EqualTo(13));
+
+        var wins = Goals.Progress(new Goal("w", Me, GoalKind.WinRate, now, Target: 0.6, LastGames: 10), history, [], now, TimeZoneInfo.Utc);
+        Assert.That(wins.Current, Is.EqualTo(0.4).Within(1e-9), "4 of the last 10");
+        Assert.That(wins.Reached, Is.False);
+
+        var rank = Goals.Progress(new Goal("r", Me, GoalKind.Rank, now.AddDays(-30), Tier: "PLATINUM", Division: "IV"), history, [], now, TimeZoneInfo.Utc);
+        Assert.That((rank.Current, rank.Target), Is.EqualTo((1450.0, 1600.0)), "Gold II 50 LP: Gold from 1200, II from +200");
+        Assert.That(rank.GamesNeeded, Is.Null, "at 46% recently, not climbing");
+
+        var habit = new Goal("h", Me, GoalKind.Habit, now, Habit: HabitKind.StopAfterLosses, Limit: 3);
+        Assert.That(Goals.Progress(habit, history, [], now, TimeZoneInfo.Utc).Current, Is.EqualTo(3));
+        Assert.That(Goals.HabitBroken(habit, history, now, TimeZoneInfo.Utc), Is.True);
+        Assert.That(Goals.HabitBroken(habit with { Habit = HabitKind.MaxGamesPerDay, Limit = 5 }, history, now, TimeZoneInfo.Utc), Is.False, "3 games today");
     }
 }

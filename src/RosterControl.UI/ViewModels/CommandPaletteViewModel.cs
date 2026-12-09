@@ -191,7 +191,8 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
         if (_main.HasRiotAccount)
         {
             yield return new PaletteItem(L.T("Match history"), L.T("Page · your games from your Riot account, with the full scoreboard of each"), null, "history", () => _ = _main.NavigateAsync(Section.Games));
-            yield return new PaletteItem(L.T("Rank"), L.T("Page · your rank and LP over time"), null, "trending-up", () => _ = _main.NavigateAsync(Section.Rank));
+            yield return new PaletteItem(L.T("Rank"), L.T("Page · your rank and LP over time, and your goals"), null, "trending-up", () => _ = _main.NavigateAsync(Section.Rank));
+            yield return new PaletteItem(L.T("Insights"), L.T("Page · patterns in your games: form, champions, when you play, matchups"), null, "chart-line", () => _ = _main.NavigateAsync(Section.Insights));
         }
         yield return new PaletteItem(L.T("Items"), L.T("Page · Ctrl+5 · gold efficiency and your builds per item"), null, "shopping-bag", () => _ = _main.NavigateAsync(Section.Items));
         yield return new PaletteItem(L.T("Runes"), L.T("Page · Ctrl+6 · formulas and your builds per rune"), null, "sparkles", () => _ = _main.NavigateAsync(Section.Runes));

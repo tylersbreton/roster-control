@@ -19,6 +19,8 @@ public partial class GamesView : UserControl
         };
     }
 
+    private void OnDayClicked(object? sender, Controls.DayClickedEventArgs e) => _vm?.PickDay(e.Day);
+
     /// <summary>A post-game notification opened a game: scroll it into view once its scoreboard is laid out.</summary>
     private void OnShowRequested(object? sender, GameRowViewModel row) =>
         Dispatcher.UIThread.Post(() =>

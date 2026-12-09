@@ -304,6 +304,8 @@ public sealed partial class MainWindowViewModel
                 Notify(NotificationKind.Rank, title, L.F("{0} · {1} LP", QueueName(change.After.Queue), change.After.Lp));
             }
         }
+        CheckHabits(account);
+        GoalsChanged();
     }
 
     [RelayCommand]
@@ -320,6 +322,7 @@ public sealed partial class MainWindowViewModel
         _preferences.Set(RankHistoryKey, _preferences.Get(RankHistoryKey, new List<RankSnapshot>()).Where(s => s.Puuid != account.Puuid).ToList());
         var summarized = _preferences.Get(SummarizedKey, new Dictionary<string, long>());
         if (summarized.Remove(account.Puuid)) _preferences.Set(SummarizedKey, summarized);
+        ForgetGoals(account.Puuid);
         RiotAccount = null;
         RiotHistory = RiotHistory.Empty;
         PlayerStats = null;

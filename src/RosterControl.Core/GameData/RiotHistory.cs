@@ -54,7 +54,7 @@ public static class RiotQueues
     public static RiotGameMode? ModeOf(int queue) => queue == Aram ? RiotGameMode.Aram : Rift.Contains(queue) ? RiotGameMode.Rift : null;
 }
 
-/// <summary>One game, as the Worker keeps it (cloud/src/riot.js trimMatch, version 1). Durations are in seconds.</summary>
+/// <summary>One game, as the Worker keeps it (cloud/src/riot.js trimMatch, version <see cref="Format"/>). Durations are in seconds.</summary>
 public sealed record RiotMatch(
     int V,
     string Id,
@@ -68,14 +68,37 @@ public sealed record RiotMatch(
     int Duration,
     bool Remake,
     IReadOnlyList<RiotTeam> Teams,
-    IReadOnlyList<RiotPlayer> Players)
+    IReadOnlyList<RiotPlayer> Players,
+    bool Surrender = false)
 {
+    /// <summary>The format the app reads: 2 added each player's <see cref="RiotPlayer.Stats"/> and each team's objectives.</summary>
+    public const int Format = 2;
+
     public DateTimeOffset StartedAt => DateTimeOffset.FromUnixTimeMilliseconds(Start);
 
     public RiotPlayer? Player(string puuid) => Players.FirstOrDefault(p => p.Puuid == puuid);
 }
 
-public sealed record RiotTeam(int Id, bool Win, IReadOnlyList<int> Bans);
+/// <summary>
+/// A team: result, bans, and <see cref="Objectives"/> by Riot's name (baron, champion, dragon, horde, inhibitor,
+/// riftHerald, tower, atakhan): whether they took the first, and how many.
+/// </summary>
+public sealed record RiotTeam(int Id, bool Win, IReadOnlyList<int> Bans, IReadOnlyDictionary<string, RiotObjective>? Objectives = null)
+{
+    public RiotObjective Objective(string name) => Objectives?.GetValueOrDefault(name) ?? new RiotObjective(false, 0);
+}
+
+public sealed record RiotObjective(bool First, int Kills);
+
+/// <summary>The rest of a player's line (format 2): multikills, firsts, vision, objectives, kinds of damage, a few of Riot's "challenges".</summary>
+public sealed record RiotPlayerStats(
+    int DoubleKills = 0, int TripleKills = 0, int QuadraKills = 0, int PentaKills = 0, int LargestMultiKill = 0, int LargestKillingSpree = 0,
+    bool FirstBlood = false, bool FirstBloodAssist = false, bool FirstTower = false,
+    int WardsPlaced = 0, int WardsKilled = 0, int ControlWards = 0, int TimeDead = 0, int ObjectiveDamage = 0, int TurretDamage = 0,
+    int Turrets = 0, int Dragons = 0, int Barons = 0, int Stolen = 0, int Heal = 0, int Shield = 0, int Cc = 0, int Mitigated = 0,
+    int Physical = 0, int Magic = 0, int TrueDamage = 0, int LaneCs = 0, int JungleCs = 0, int GoldSpent = 0, int Xp = 0,
+    double KillParticipation = 0, double DamageShare = 0, int SoloKills = 0, int CsAt10 = 0, double MaxCsLead = 0, double LaneLead = 0,
+    int SkillshotsHit = 0, int SkillshotsDodged = 0);
 
 public sealed record RiotRunes(int Primary, int Secondary, IReadOnlyList<int> Perks, IReadOnlyList<int> Shards);
 
@@ -104,7 +127,8 @@ public sealed record RiotPlayer(
     IReadOnlyList<int> Items,
     IReadOnlyList<int> Spells,
     RiotRunes? Runes,
-    bool Removed = false)
+    bool Removed = false,
+    RiotPlayerStats? Stats = null)
 {
     /// <summary>The role, as the app's <see cref="Model.Position"/>; null in ARAM or when Riot couldn't tell.</summary>
     public Position? Role => Position switch

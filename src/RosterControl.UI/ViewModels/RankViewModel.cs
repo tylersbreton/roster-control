@@ -3,6 +3,7 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RosterControl.Core.GameData;
+using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
 using RosterControl.UI.Controls;
 
@@ -28,6 +29,21 @@ public sealed partial class RankViewModel : ObservableObject, IPage, IPlayerStat
     public MainWindowViewModel? Main => _shell as MainWindowViewModel;
     public IReadOnlyList<RankQueueChoice> QueueOptions { get; }
     public ObservableCollection<RankEntryViewModel> Entries { get; } = [];
+    public ObservableCollection<GoalViewModel> Goals { get; } = [];
+    public bool HasGoals => Goals.Count > 0;
+
+    /// <summary>The form for a new goal while it's open.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEditingGoal))]
+    private GoalEditorViewModel? _goalEditor;
+
+    public bool IsEditingGoal => GoalEditor is not null;
+
+    [RelayCommand]
+    private void NewGoal()
+    {
+        if (Main is { } main) GoalEditor = new GoalEditorViewModel(main, () => GoalEditor = null);
+    }
 
     [ObservableProperty]
     private string _queue = "RANKED_SOLO_5x5";
@@ -104,6 +120,9 @@ public sealed partial class RankViewModel : ObservableObject, IPage, IPlayerStat
         var main = Main;
         HasAccount = main?.RiotAccount is not null;
         Entries.Clear();
+        Goals.Clear();
+        foreach (var goal in main?.GoalViewModels() ?? []) Goals.Add(goal);
+        OnPropertyChanged(nameof(HasGoals));
         if (main is null || !HasAccount)
         {
             IsRanked = HasChart = false;
@@ -166,4 +185,142 @@ public sealed partial class RankQueueChoice(string queue, string label) : Observ
 public sealed record RankEntryViewModel(string WhenText, string RankText, string ChangeText, IBrush ChangeBrush, string RecordText)
 {
     public bool HasChange => ChangeText.Length > 0;
+}
+
+/// <summary>A choice in a picker (its label shown).</summary>
+public sealed record Choice<T>(T Value, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>
+/// Adding a goal (the Rank page): pick the kind, then its fields: a rank (queue, tier, division, optional date); a stat
+/// (which, target, over how many games, optionally a queue, champion and role); a win rate (target, games, scope); or a
+/// habit (at most N games a day, or stop after N losses).
+/// </summary>
+public sealed partial class GoalEditorViewModel : ObservableObject
+{
+    private readonly MainWindowViewModel _main;
+    private readonly Action _close;
+
+    public GoalEditorViewModel(MainWindowViewModel main, Action close)
+    {
+        _main = main;
+        _close = close;
+        Kinds = [new(GoalKind.Rank, L.T("Reach a rank")), new(GoalKind.Stat, L.T("A stat")), new(GoalKind.WinRate, L.T("A win rate")), new(GoalKind.Habit, L.T("A playing habit"))];
+        RankQueues = [new("RANKED_SOLO_5x5", L.T("Ranked Solo/Duo")), new("RANKED_FLEX_SR", L.T("Ranked Flex"))];
+        Tiers = RankLadder.Tiers.Select(t => new Choice<string>(t, MainWindowViewModel.TierName(t))).ToList();
+        Divisions = RankLadder.Divisions.Select(d => new Choice<string>(d, d)).ToList();
+        Stats = Enum.GetValues<GoalStat>().Select(s => new Choice<GoalStat>(s, GoalViewModel.StatName(s))).ToList();
+        Habits = [new(HabitKind.MaxGamesPerDay, L.T("At most this many games a day")), new(HabitKind.StopAfterLosses, L.T("Stop after this many losses in a row"))];
+        Queues = [new(0, L.T("Summoner's Rift")), new(RiotQueues.RankedSolo, L.T("Ranked Solo/Duo")), new(RiotQueues.RankedFlex, L.T("Ranked Flex")),
+            new(RiotQueues.NormalDraft, L.T("Normal draft")), new(RiotQueues.Aram, L.T("ARAM"))];
+        Roles = [new(null, L.T("Any role")), .. PositionInfo.All.Select(p => new Choice<Position?>(p, p.DisplayName()))];
+        // Champions played (Rift and ARAM), most played first.
+        var played = main.PlayerStats?.History is { Account.Puuid: { } puuid } history
+            ? history.Matches.Select(m => m.Player(puuid)?.Champion ?? 0).Where(k => k > 0).GroupBy(k => k).OrderByDescending(g => g.Count()).Select(g => g.Key)
+            : [];
+        var byKey = main.Game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
+        Champions = [new(null, L.T("Any champion")), .. played.Where(byKey.ContainsKey).Select(k => new Choice<int?>(k, byKey[k].Name))];
+        _kind = Kinds[0];
+        _rankQueue = RankQueues[0];
+        // A rank goal starts one division above the current one.
+        var current = main.RiotHistory.Ranks.FirstOrDefault(r => r.Queue == "RANKED_SOLO_5x5");
+        var next = current is null ? 12 : Math.Min(28, RankLadder.Step(current.Tier, current.Division) + 1);
+        _tier = Tiers[Math.Min(7, next / 4)];
+        _division = Divisions[next >= 28 ? 0 : next % 4];
+        _stat = Stats[0];
+        _habit = Habits[0];
+        _queue = Queues[0];
+        _role = Roles[0];
+        _champion = Champions[0];
+    }
+
+    public IReadOnlyList<Choice<GoalKind>> Kinds { get; }
+    public IReadOnlyList<Choice<string>> RankQueues { get; }
+    public IReadOnlyList<Choice<string>> Tiers { get; }
+    public IReadOnlyList<Choice<string>> Divisions { get; }
+    public IReadOnlyList<Choice<GoalStat>> Stats { get; }
+    public IReadOnlyList<Choice<HabitKind>> Habits { get; }
+    public IReadOnlyList<Choice<int>> Queues { get; }
+    public IReadOnlyList<Choice<Position?>> Roles { get; }
+    public IReadOnlyList<Choice<int?>> Champions { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRank), nameof(IsStat), nameof(IsWinRate), nameof(IsHabit), nameof(HasScope))]
+    private Choice<GoalKind> _kind;
+
+    [ObservableProperty] private Choice<string> _rankQueue;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDivision))]
+    private Choice<string> _tier;
+
+    [ObservableProperty] private Choice<string> _division;
+    [ObservableProperty] private DateTime? _by;
+    [ObservableProperty] private Choice<GoalStat> _stat;
+    [ObservableProperty] private decimal? _target = 7;
+    [ObservableProperty] private decimal? _winRate = 55;
+    [ObservableProperty] private decimal? _lastGames = 20;
+    [ObservableProperty] private Choice<HabitKind> _habit;
+    [ObservableProperty] private decimal? _limit = 5;
+    [ObservableProperty] private Choice<int> _queue;
+    [ObservableProperty] private Choice<Position?> _role;
+    [ObservableProperty] private Choice<int?> _champion;
+
+    public bool IsRank => Kind.Value == GoalKind.Rank;
+    public bool IsStat => Kind.Value == GoalKind.Stat;
+    public bool IsWinRate => Kind.Value == GoalKind.WinRate;
+    public bool IsHabit => Kind.Value == GoalKind.Habit;
+    public bool HasScope => IsStat || IsWinRate;
+    public bool HasDivision => !RankLadder.IsApex(Tier.Value);
+
+    /// <summary>A sensible target when the stat changes (7 CS a minute, 3 KDA, 5 deaths…).</summary>
+    partial void OnStatChanged(Choice<GoalStat> value) => Target = value.Value switch
+    {
+        GoalStat.CsPerMinute => 7,
+        GoalStat.Kda => 3,
+        GoalStat.Deaths => 5,
+        GoalStat.VisionPerMinute => 1,
+        GoalStat.KillParticipation => 55,
+        _ => 25,
+    };
+
+    private static bool IsPercent(GoalStat stat) => stat is GoalStat.KillParticipation or GoalStat.DamageShare;
+
+    /// <summary>Percent stats are typed as percents (55) but stored as fractions (0.55).</summary>
+    public bool StatIsPercent => IsPercent(Stat.Value);
+
+    [RelayCommand]
+    private void Save()
+    {
+        var account = _main.RiotAccount;
+        if (account is null) return;
+        var lastGames = (int)Math.Clamp(LastGames ?? 20, 3, 500);
+        var goal = new Goal(Guid.NewGuid().ToString("N"), account.Puuid, Kind.Value, DateTimeOffset.UtcNow)
+        {
+            RankQueue = RankQueue.Value,
+            Tier = Tier.Value,
+            Division = HasDivision ? Division.Value : "I",
+            By = By is { } by ? DateOnly.FromDateTime(by) : null,
+            Stat = Stat.Value,
+            Target = Kind.Value switch
+            {
+                GoalKind.Stat => (double)(Target ?? 0) / (IsPercent(Stat.Value) ? 100 : 1),
+                GoalKind.WinRate => (double)(WinRate ?? 50) / 100,
+                _ => 0,
+            },
+            LastGames = lastGames,
+            Queue = Queue.Value,
+            Champion = Champion.Value,
+            Role = Role.Value,
+            Habit = Habit.Value,
+            Limit = (int)Math.Clamp(Limit ?? 5, 1, 50),
+        };
+        _main.AddGoal(goal);
+        _close();
+    }
+
+    [RelayCommand]
+    private void Cancel() => _close();
 }

@@ -33,6 +33,7 @@ public enum Section
     Draft,
     Games,
     Rank,
+    Insights,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -162,7 +163,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -203,6 +204,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsDraftSection => CurrentSection == Section.Draft;
     public bool IsGamesSection => CurrentSection == Section.Games;
     public bool IsRankSection => CurrentSection == Section.Rank;
+    public bool IsInsightsSection => CurrentSection == Section.Insights;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
     public string PatchText => _game is null ? "" : L.F("Patch data {0}", _game.Version);
 
@@ -263,6 +265,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public DraftViewModel? Draft { get; private set; }
     public GamesViewModel? Games { get; private set; }
     public RankViewModel? Rank { get; private set; }
+    public InsightsViewModel? Insights { get; private set; }
     public SettingsViewModel? Settings { get; private set; }
 
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
@@ -465,6 +468,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Draft = new DraftViewModel(this);
         Games = new GamesViewModel(this);
         Rank = new RankViewModel(this);
+        Insights = new InsightsViewModel(this);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
         CanGoBack = false;
@@ -529,6 +533,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Draft => Draft,
             Section.Games => Games,
             Section.Rank => Rank,
+            Section.Insights => Insights,
             Section.Settings => Settings,
             _ => CurrentPage,
         };

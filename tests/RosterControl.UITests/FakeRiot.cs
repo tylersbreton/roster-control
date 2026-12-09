@@ -110,7 +110,7 @@ public sealed class FakeRiot : IRiotService
             }
             // The month's games keep their ids whatever NewerGames is; newer games get higher ones.
             var id = i < NewerGames ? 6_000_000_000L + NewerGames - i : 5_000_000_000L + i - NewerGames;
-            games.Add(new RiotMatch(1, $"NA1_{id}", account.Platform, queue, aram ? 12 : 11, aram ? "ARAM" : "CLASSIC", "16.23.1", "16.23",
+            games.Add(new RiotMatch(RiotMatch.Format, $"NA1_{id}", account.Platform, queue, aram ? 12 : 11, aram ? "ARAM" : "CLASSIC", "16.23.1", "16.23",
                 i < NewerGames ? Now - (i + 1) * 40 * 60_000L : Now - (i - NewerGames + 1) * Day / 2, 1500 + 37 * i, false, [new RiotTeam(100, win, [KeyOf("Zed"), KeyOf("Yasuo")]), new RiotTeam(200, !win, [KeyOf("Katarina")])], players));
         }
         return games;

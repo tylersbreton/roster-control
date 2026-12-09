@@ -94,10 +94,74 @@ public sealed partial class ChampionDetailViewModel : IPlayerStatsPage
 
     public void OnPlayerStatsChanged()
     {
-        foreach (var name in new[] { nameof(HasPlayerStats), nameof(HasRiftStats), nameof(HasAramStats), nameof(HasMastery), nameof(RiftText), nameof(RiftBrush), nameof(AramText), nameof(MasteryText) })
+        foreach (var name in new[] { nameof(HasPlayerStats), nameof(HasRiftStats), nameof(HasAramStats), nameof(HasMastery), nameof(RiftText), nameof(RiftBrush), nameof(AramText), nameof(MasteryText), nameof(PlayedBuilds), nameof(HasPlayedBuilds) })
             OnPropertyChanged(name);
         Matchups.OnPlayerStatsChanged();
     }
+
+    /// <summary>Builds tab → "From your games": what the player actually built on the champion, most played first.</summary>
+    public IReadOnlyList<PlayedBuildViewModel> PlayedBuilds
+    {
+        get
+        {
+            if (_shell.PlayerStats?.History is not { } history) return [];
+            var game = _shell.Game;
+            return Core.Rules.PlayedBuilds.For(history, Champion.Key, null, key => game.Item(key.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+                .Take(5).Select(b => new PlayedBuildViewModel(this, game, b)).ToList();
+        }
+    }
+
+    public bool HasPlayedBuilds => PlayedBuilds.Count > 0;
+
+    /// <summary>Saves a build the player played as one of the champion's builds, and opens it.</summary>
+    internal async Task SavePlayedBuildAsync(Core.Rules.PlayedBuild played)
+    {
+        var game = _shell.Game;
+        var build = Core.Rules.PlayedBuilds.ToBuild(played, Champion.Id,
+            L.F("From your games ({0})", PlayerStatsFormat.Record(played.Wins, played.Games - played.Wins)), game.Version, key => game.SpellByKey(key)?.Id);
+        build.Id = await _shell.Repository.SaveBuildAsync(build);
+        var vm = Track(new BuildViewModel(_shell, build));
+        Builds.Add(vm);
+        SelectedBuild = vm;
+        NotifyBuilds();
+        _shell.MarkDirty();
+        _shell.ShowToast(L.T("Saved as a build: change its name or add a skill order whenever you like."), ToastKind.Success);
+    }
+}
+
+/// <summary>One build the player played: items, keystone and secondary tree, spells, record; Save makes it a build.</summary>
+public sealed partial class PlayedBuildViewModel
+{
+    private readonly ChampionDetailViewModel _owner;
+
+    public PlayedBuildViewModel(ChampionDetailViewModel owner, GameDataSnapshot game, Core.Rules.PlayedBuild played)
+    {
+        _owner = owner;
+        Played = played;
+        Items = played.Items.Select(id => game.Item(id.ToString(System.Globalization.CultureInfo.InvariantCulture)) is { } item
+            ? new GameIconViewModel(AssetUrls.Item(game.Version, item.Id), item.Name) : new GameIconViewModel(null, "")).ToList();
+        var keystone = played.Runes.Perks.Count > 0 ? game.Rune(played.Runes.Perks[0]) : null;
+        KeystoneIconUrl = keystone is null ? null : AssetUrls.Rune(keystone.IconPath);
+        KeystoneName = keystone?.Name ?? "";
+        var tree = game.Tree(played.Runes.Secondary);
+        TreeIconUrl = tree is null ? null : AssetUrls.Rune(tree.IconPath);
+        RecordText = PlayerStatsFormat.Record(played.Wins, played.Games - played.Wins) + " · " + PlayerStatsFormat.Percent(played.WinRate);
+        RecordBrush = PlayerStatsFormat.Brush(played.WinRate);
+        RoleIconUrl = played.Role is { } r ? AssetUrls.PositionIcon(r) : null;
+    }
+
+    public Core.Rules.PlayedBuild Played { get; }
+    public IReadOnlyList<GameIconViewModel> Items { get; }
+    public string? KeystoneIconUrl { get; }
+    public string KeystoneName { get; }
+    public string? TreeIconUrl { get; }
+    public string RecordText { get; }
+    public IBrush RecordBrush { get; }
+    public string? RoleIconUrl { get; }
+    public bool HasRole => RoleIconUrl is not null;
+
+    [RelayCommand]
+    private Task Save() => _owner.SavePlayedBuildAsync(Played);
 }
 
 /// <summary>Champion page → Matchups: lane opponents from the player's own games.</summary>

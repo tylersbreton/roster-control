@@ -245,7 +245,7 @@
     <!-- ── Builds ───────────────────────────────────────────────────────────────────────── -->
     <Grid Grid.Row="2" ColumnDefinitions="264,12,*" IsVisible="{Binding IsBuildsTab}" c:Responsive.StackBelow="700">
       <Border Classes="card" Padding="0">
-        <Grid RowDefinitions="Auto,*">
+        <Grid RowDefinitions="Auto,*,Auto">
           <Grid ColumnDefinitions="*,Auto" Margin="14,12,10,8">
             <TextBlock c:Tr.Text="SAVED BUILDS" Classes="overline" VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
@@ -327,6 +327,35 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
+          <!-- From your games (Riot account): what you actually finished building, with your record; Save makes it a build -->
+          <StackPanel Grid.Row="2" Margin="8,4,8,10" Spacing="4" IsVisible="{Binding HasPlayedBuilds}" Name="PlayedBuilds">
+            <Border Classes="divider" Margin="6,0,6,6" />
+            <TextBlock c:Tr.Text="FROM YOUR GAMES" Classes="overline" Margin="6,0,0,2" />
+            <ItemsControl ItemsSource="{Binding PlayedBuilds}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PlayedBuildViewModel">
+                  <Border Classes="tile" Padding="8,7" Margin="0,0,0,4">
+                    <StackPanel Spacing="5">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Panel Width="24" Height="24" Margin="0,0,8,0" ToolTip.Tip="{Binding KeystoneName}">
+                          <c:AssetImage Source="{Binding KeystoneIconUrl}" Width="24" Height="24" CornerRadius="12" />
+                          <c:AssetImage Source="{Binding TreeIconUrl}" Width="11" Height="11" CornerRadius="6" ShowPlaceholder="False" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-3,-2" />
+                        </Panel>
+                        <TextBlock Grid.Column="1" Text="{Binding RecordText}" Foreground="{Binding RecordBrush}" FontWeight="SemiBold" Classes="num" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Classes="ghost small" Command="{Binding SaveCommand}" c:Tr.Content="Save as build" c:Tr.Tip="Save this as one of your builds for the champion" />
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="2" LineSpacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:GameIconViewModel"><c:AssetImage Source="{Binding Url}" Width="22" Height="22" CornerRadius="3" ToolTip.Tip="{Binding Name}" /></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
         </Grid>
       </Border>
 

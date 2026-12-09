@@ -37,3 +37,5 @@ lang-ja-JP-champion
 60-champion-your-games
 63-notifications
 64-rank
+65-insights
+66-builds-from-your-games

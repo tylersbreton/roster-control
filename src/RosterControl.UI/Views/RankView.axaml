@@ -54,6 +54,121 @@
         </StackPanel>
       </Border>
 
+      <!-- Goals: a rank to reach, a stat, a win rate, a playing habit; each with its progress and a chart -->
+      <Border Classes="card" Padding="16,12" IsVisible="{Binding HasAccount}" Name="GoalsCard">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock c:Tr.Text="GOALS" Classes="overline" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="small" Command="{Binding NewGoalCommand}" IsVisible="{Binding !IsEditingGoal}" Name="NewGoalButton">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="plus" Width="13" Height="13" />
+                <TextBlock c:Tr.Text="New goal" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <TextBlock c:Tr.Text="Set a rank to reach, a stat to average, a win rate, or a playing habit, and see how you're doing as you play."
+                     Classes="secondary" TextWrapping="Wrap">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="!HasGoals" />
+                <Binding Path="!IsEditingGoal" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+
+          <!-- The new goal's form: its kind, then the fields that kind needs (they wrap on narrow screens) -->
+          <Border IsVisible="{Binding IsEditingGoal}" CornerRadius="8" Padding="12" Background="{DynamicResource Brush.SurfaceSunken}" Name="GoalEditor">
+            <StackPanel Spacing="10" DataContext="{Binding GoalEditor}" x:DataType="vm:GoalEditorViewModel">
+              <WrapPanel ItemSpacing="12" LineSpacing="10">
+                <StackPanel Spacing="3" MinWidth="160">
+                  <TextBlock c:Tr.Text="Goal" Classes="caption" />
+                  <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch" Name="GoalKind" />
+                </StackPanel>
+                <!-- A rank -->
+                <StackPanel Spacing="3" MinWidth="150" IsVisible="{Binding IsRank}">
+                  <TextBlock c:Tr.Text="Queue" Classes="caption" />
+                  <ComboBox ItemsSource="{Binding RankQueues}" SelectedItem="{Binding RankQueue}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="3" MinWidth="130" IsVisible="{Binding IsRank}">
+                  <TextBlock c:Tr.Text="Tier" Classes="caption" />
+                  <ComboBox ItemsSource="{Binding Tiers}" SelectedItem="{Binding Tier}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="3" MinWidth="80" IsVisible="{Binding IsRank}">
+                  <TextBlock c:Tr.Text="Division" Classes="caption" />
+                  <ComboBox ItemsSource="{Binding Divisions}" SelectedItem="{Binding Division}" IsEnabled="{Binding HasDivision}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="3" MinWidth="150" IsVisible="{Binding IsRank}">
+                  <TextBlock c:Tr.Text="By (optional)" Classes="caption" />
+                  <CalendarDatePicker SelectedDate="{Binding By}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <!-- A stat -->
+                <StackPanel Spacing="3" MinWidth="170" IsVisible="{Binding IsStat}">
+                  <TextBlock c:Tr.Text="Stat" Classes="caption" />
+                  <ComboBox ItemsSource="{Binding Stats}" SelectedItem="{Binding Stat}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="3" MinWidth="110" IsVisible="{Binding IsStat}">
+                  <TextBlock c:Tr.Text="Target" Classes="caption" />
+                  <NumericUpDown Value="{Binding Target}" Minimum="0" Maximum="1000" Increment="0.5" FormatString="0.##" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <!-- A win rate -->
+                <StackPanel Spacing="3" MinWidth="110" IsVisible="{Binding IsWinRate}">
+                  <TextBlock c:Tr.Text="Win rate (%)" Classes="caption" />
+                  <NumericUpDown Value="{Binding WinRate}" Minimum="1" Maximum="100" Increment="1" FormatString="0" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="3" MinWidth="110" IsVisible="{Binding HasScope}">
+                  <TextBlock c:Tr.Text="Over the last … games" Classes="caption" />
+                  <NumericUpDown Value="{Binding LastGames}" Minimum="3" Maximum="500" Increment="5" FormatString="0" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="3" MinWidth="150" IsVisible="{Binding HasScope}">
+                  <TextBlock c:Tr.Text="Queue" Classes="caption" />
+                  <ComboBox ItemsSource="{Binding Queues}" SelectedItem="{Binding Queue}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="3" MinWidth="150" IsVisible="{Binding HasScope}">
+                  <TextBlock c:Tr.Text="Champion" Classes="caption" />
+                  <ComboBox ItemsSource="{Binding Champions}" SelectedItem="{Binding Champion}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="3" MinWidth="120" IsVisible="{Binding HasScope}">
+                  <TextBlock c:Tr.Text="Role" Classes="caption" />
+                  <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding Role}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <!-- A habit -->
+                <StackPanel Spacing="3" MinWidth="220" IsVisible="{Binding IsHabit}">
+                  <TextBlock c:Tr.Text="Habit" Classes="caption" />
+                  <ComboBox ItemsSource="{Binding Habits}" SelectedItem="{Binding Habit}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="3" MinWidth="90" IsVisible="{Binding IsHabit}">
+                  <TextBlock c:Tr.Text="How many" Classes="caption" />
+                  <NumericUpDown Value="{Binding Limit}" Minimum="1" Maximum="50" Increment="1" FormatString="0" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </WrapPanel>
+              <TextBlock c:Tr.Text="Percent stats (kill participation, damage share) are typed as percents." Classes="caption" IsVisible="{Binding StatIsPercent}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="primary" Command="{Binding SaveCommand}" c:Tr.Content="Add goal" Name="SaveGoal" />
+                <Button Classes="ghost" Command="{Binding CancelCommand}" c:Tr.Content="Cancel" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding Goals}" Name="GoalsList">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="14" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:GoalViewModel">
+                <StackPanel Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="ghost icon" Command="{Binding RemoveCommand}" c:Tr.Tip="Remove this goal"><c:LucideIcon Kind="x" Width="14" Height="14" /></Button>
+                  </Grid>
+                  <ProgressBar Value="{Binding Percent}" Maximum="100" Height="6" Foreground="{Binding StateBrush}" Background="{DynamicResource Brush.SurfaceHover}" />
+                  <TextBlock Text="{Binding ProgressText}" Classes="caption" TextWrapping="Wrap" />
+                  <c:TrendChart Height="100" Points="{Binding Points}" Bands="{Binding Bands}" Baseline="{Binding Baseline}" XFormat="{Binding DateFormat}" YFormat="{Binding ValueFormat}"
+                                MinSpan="0.1" IsVisible="{Binding HasChart}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
       <!-- Every change, newest first -->
       <Border Classes="card" Padding="8" IsVisible="{Binding HasChart}">
         <ItemsControl ItemsSource="{Binding Entries}" Name="RankEntries" Grid.IsSharedSizeScope="True">

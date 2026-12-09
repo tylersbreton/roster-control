@@ -161,7 +161,19 @@
         </ItemsControl>
         <TextBox Classes="search" Text="{Binding ChampionQuery}" c:Tr.Placeholder="Champion…" MinWidth="140" MaxWidth="220" VerticalAlignment="Center" />
         <TextBlock Text="{Binding CountText}" Classes="caption num" VerticalAlignment="Center" />
+        <!-- The day picked on the calendar, with × to show every day again -->
+        <Button Classes="chip selected" Height="30" IsVisible="{Binding HasDay}" Command="{Binding ClearDayCommand}" c:Tr.Tip="Show every day">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding DayText}" VerticalAlignment="Center" />
+            <c:LucideIcon Kind="x" Width="12" Height="12" />
+          </StackPanel>
+        </Button>
       </WrapPanel>
+
+      <!-- When you played: a square a day, green for a winning day and red for a losing one; click a day for its games -->
+      <Border Classes="card" Padding="14,10" IsVisible="{Binding HasCalendar}" Name="GamesCalendar">
+        <c:CalendarHeatmap Days="{Binding CalendarDays}" Selected="{Binding Day}" DayClicked="OnDayClicked" Name="Calendar" />
+      </Border>
 
       <!-- Nothing to show -->
       <Border Classes="card" Padding="18,16" IsVisible="{Binding HasAccount}" Name="GamesEmpty">

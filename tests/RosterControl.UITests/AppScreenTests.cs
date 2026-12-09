@@ -3199,9 +3199,74 @@ public class AppScreenTests
         rank.SetQueueCommand.Execute(rank.QueueOptions[1]);
         Assert.That(rank.RankText, Is.EqualTo("Silver I, 12 LP"));
         rank.SetQueueCommand.Execute(rank.QueueOptions[0]);
+
+        // Goals: a rank (one division up from where you are), a stat and a habit, set with the form on the Rank page.
+        rank.NewGoalCommand.Execute(null);
+        Assert.That(rank.IsEditingGoal, Is.True);
+        Assert.That((rank.GoalEditor!.Tier.Value, rank.GoalEditor.Division.Value), Is.EqualTo(("PLATINUM", "IV")), "the next division up from Gold I");
+        rank.GoalEditor.SaveCommand.Execute(null);
+        rank.NewGoalCommand.Execute(null);
+        rank.GoalEditor!.Kind = rank.GoalEditor.Kinds.First(k => k.Value == GoalKind.Stat);
+        Assert.That((rank.GoalEditor.IsStat, rank.GoalEditor.IsRank, rank.GoalEditor.Target), Is.EqualTo((true, false, 7m)));
+        rank.GoalEditor.Target = 8;
+        rank.GoalEditor.Champion = rank.GoalEditor.Champions.First(c => c.Label == "Ahri");
+        rank.GoalEditor.SaveCommand.Execute(null);
+        rank.NewGoalCommand.Execute(null);
+        rank.GoalEditor!.Kind = rank.GoalEditor.Kinds.First(k => k.Value == GoalKind.Habit);
+        rank.GoalEditor.Habit = rank.GoalEditor.Habits.First(h => h.Value == HabitKind.MaxGamesPerDay);
+        rank.GoalEditor.Limit = 1;
+        rank.GoalEditor.SaveCommand.Execute(null);
+        Assert.That(rank.Goals.Select(g => g.Title), Is.EqualTo(new[] { "Reach Platinum IV in Ranked Solo/Duo", "At least 8.0 CS a minute over my last 20 games (Ahri)", "At most 1 game a day" }));
+        Assert.That(rank.Goals[0].ProgressText, Does.StartWith("88 LP to go"));
+        // Today's games (the fake's newest are minutes old, so near midnight they're yesterday's): over 1 is over the goal.
+        var todays = Vm.RiotHistory.Matches.Count(m => !m.Remake && m.StartedAt.ToLocalTime().Date == DateTimeOffset.Now.Date);
+        Assert.That(rank.Goals[2].ProgressText, Is.EqualTo(todays > 1 ? $"Over today ({todays} games)" : todays == 1 ? "Kept today (1 game)" : "Kept today (0 games)"));
         Vm.Toasts.Clear();
         UiTestHost.Settle(10);
         Capture("64-rank");
+
+        // Insights: form, champions, when you play, matchups, and the goals.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+        var insights = Vm.Insights!;
+        Assert.That(insights.HasGames, Is.True);
+        Assert.That(insights.Champions[0].Name, Is.EqualTo("Ahri"));
+        Assert.That((insights.WeekdayBars.Count, insights.TimeBars.Count, insights.SessionBars.Count), Is.EqualTo((7, 6, 5)));
+        Assert.That(insights.Beats.Select(o => o.Name), Does.Contain("Syndra"), "3W 0L in lane against her");
+        Assert.That(insights.Goals, Has.Count.EqualTo(3));
+        insights.SetQueueCommand.Execute(insights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
+        Assert.That(insights.ShowRoles, Is.False);
+        insights.SetQueueCommand.Execute(insights.QueueOptions[0]);
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("65-insights");
+
+        // Match history's calendar: a day picked shows its games.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+        var history = Vm.Games!;
+        Assert.That(history.HasCalendar, Is.True);
+        var newest = DateOnly.FromDateTime(history.Games[0].Match.StartedAt.ToLocalTime().DateTime);
+        history.PickDay(newest);
+        Assert.That(history.Games.All(g => DateOnly.FromDateTime(g.Match.StartedAt.ToLocalTime().DateTime) == newest), Is.True);
+        Assert.That(history.Games.Count, Is.EqualTo(history.CalendarDays[newest].Games));
+        history.PickDay(newest);
+        Assert.That(history.HasDay, Is.False, "clicking the day again shows them all");
+
+        // A champion's Builds tab: what you built in your games, saved as a build in one click.
+        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+        UiTestHost.Settle(20);
+        var ahriPage = (ChampionDetailViewModel)Vm.CurrentPage!;
+        WaitFor(() => ahriPage.HasPlayedBuilds);
+        var played = ahriPage.PlayedBuilds[0];
+        Assert.That(played.Items.Count, Is.EqualTo(4), "Luden's, Sorcerer's Shoes, Rabadon's, Void Staff");
+        var buildCount = ahriPage.Builds.Count;
+        UiTestHost.Run(() => played.SaveCommand.ExecuteAsync(null));
+        Assert.That(ahriPage.Builds, Has.Count.EqualTo(buildCount + 1));
+        Assert.That(ahriPage.SelectedBuild!.Name, Does.StartWith("From your games ("));
+        Assert.That(ahriPage.SelectedBuild.Model.Runes.PrimaryPerks[0], Is.EqualTo(8112));
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("66-builds-from-your-games");
+        UiTestHost.Run(() => Vm.Repository.DeleteBuildAsync(ahriPage.SelectedBuild.Model.Id));
         _window?.Close();
         _window = null;
         foreach (var device in Devices.Where(d => d.Name is "iphone" or "ipad-mini"))
@@ -3215,6 +3280,15 @@ public class AppScreenTests
                 UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
                 UiTestHost.Settle(6);
                 deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-rank.png"));
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+                UiTestHost.Settle(6);
+                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-insights.png"));
+                deviceWindow.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsWhen").BringIntoView();
+                UiTestHost.Settle(4);
+                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-insights-when.png"));
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+                UiTestHost.Settle(6);
+                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games-calendar.png"));
                 Vm.ToggleNotificationsCommand.Execute(null);
                 UiTestHost.Settle(4);
                 deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-notifications.png"));

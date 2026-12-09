@@ -20,7 +20,7 @@ namespace RosterControl.Integrations;
 /// </list>
 /// The first refresh lists the newest <see cref="NewestGames"/> games of each mode; later ones list every game since the
 /// newest one saved (100 a page, up to <see cref="MaxPages"/> pages a queue), so a week away doesn't leave a gap. The games
-/// not on the device yet are fetched (20 a request, waiting when Riot's rate limit says so), then rank and mastery. Games
+/// not on the device yet are fetched (10 a request, waiting when Riot's rate limit says so), then rank and mastery. Games
 /// fetched before stay, so the history grows from there.
 /// </summary>
 public sealed class RiotClient : IRiotService
@@ -31,9 +31,10 @@ public sealed class RiotClient : IRiotService
     internal const int MaxPages = 5;
     /// <summary>Later refreshes list from this long before the newest saved game (games overlapping it aren't missed).</summary>
     private static readonly TimeSpan Overlap = TimeSpan.FromHours(1);
-    internal const string CacheFormat = "1";
+    /// <summary>The device's cache folder: 2 since games carry format 2 (the format-1 folder is left behind, then cleared).</summary>
+    internal const string CacheFormat = "2";
     internal static readonly TimeSpan CheckInterval = TimeSpan.FromHours(1);
-    private const int ChunkSize = 20;
+    private const int ChunkSize = 10;
     private const int MaxRounds = 12;
     private static readonly TimeSpan MaxWait = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(60);
@@ -83,6 +84,7 @@ public sealed class RiotClient : IRiotService
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            DropOldFormat();
             var now = _time.GetUtcNow();
             var saved = ReadPlayer(account.Puuid) ?? new PlayerFile(null, [], [], []);
             var fresh = saved.CheckedAt is { } checkedAt && now - checkedAt < CheckInterval && now >= checkedAt;
@@ -110,7 +112,7 @@ public sealed class RiotClient : IRiotService
                 pending = missing.Count;
                 if (missing.Count > 0) progress?.Report(Build(account, saved with { Games = games }, pending, null));
 
-                // 2. Those games, 20 a request; when Riot's limit is reached, wait as long as it says and go on.
+                // 2. Those games, 10 a request; when Riot's limit is reached, wait as long as it says and go on.
                 for (var round = 0; missing.Count > 0 && round < MaxRounds; round++)
                 {
                     var retryAfter = TimeSpan.Zero;
@@ -131,7 +133,7 @@ public sealed class RiotClient : IRiotService
                         await ThrowIfFailedAsync(response, cancellationToken).ConfigureAwait(false);
                         var reply = await response.Content.ReadFromJsonAsync<MatchesReply>(Json, cancellationToken).ConfigureAwait(false);
                         foreach (var match in reply?.Matches ?? [])
-                            if (match.V == 1 && chunk.Contains(match.Id)) WriteAtomic(MatchPath(match.Id), JsonSerializer.Serialize(match, Json));
+                            if (match.V == RiotMatch.Format && chunk.Contains(match.Id)) WriteAtomic(MatchPath(match.Id), JsonSerializer.Serialize(match, Json));
                         stillMissing.AddRange(reply?.Pending ?? []);
                         if (reply?.RetryAfter is { } seconds) retryAfter = TimeSpan.FromSeconds(Math.Clamp(seconds, 1, MaxWait.TotalSeconds));
                         // Games Riot no longer has are dropped from the account's list.
@@ -228,6 +230,21 @@ public sealed class RiotClient : IRiotService
         }
     }
 
+    /// <summary>Games saved in an older format are fetched again (the server has them): their folder goes.</summary>
+    private void DropOldFormat()
+    {
+        try
+        {
+            if (!Directory.Exists(_root)) return;
+            foreach (var dir in Directory.GetDirectories(_root).Where(d => Path.GetFileName(d) != CacheFormat))
+                Directory.Delete(dir, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(ex, "Riot: couldn't delete the older saved games");
+        }
+    }
+
     public async Task ClearAsync(CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -258,7 +275,7 @@ public sealed class RiotClient : IRiotService
             if (!File.Exists(path)) continue;
             try
             {
-                if (JsonSerializer.Deserialize<RiotMatch>(File.ReadAllText(path), Json) is { V: 1 } match) matches.Add(match);
+                if (JsonSerializer.Deserialize<RiotMatch>(File.ReadAllText(path), Json) is { V: RiotMatch.Format } match) matches.Add(match);
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
             {

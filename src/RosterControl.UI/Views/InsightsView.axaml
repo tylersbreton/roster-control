@@ -1,0 +1,189 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.InsightsView"
+             x:DataType="vm:InsightsViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="OpponentRow" x:DataType="vm:InsightOpponentViewModel">
+      <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="2,3" Command="{Binding OpenCommand}"
+              c:Tr.Tip="Open your matchup notes against this champion">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:AssetImage Source="{Binding IconUrl}" Width="22" Height="22" CornerRadius="5" Zoom="1.1" />
+          <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Text="{Binding RecordText}" Classes="caption num" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="SemiBold" Classes="num" />
+          </StackPanel>
+        </Grid>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="TextBlock.takeaway">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,2,0,6" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer>
+    <StackPanel Margin="20,16,20,24" Spacing="12" MaxWidth="1100">
+
+      <!-- No account: where to connect one -->
+      <Border Classes="card" Padding="18,16" IsVisible="{Binding !HasAccount}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding EmptyText}" Classes="secondary" TextWrapping="Wrap" />
+          <Button Classes="primary" HorizontalAlignment="Left" Command="{Binding OpenSettingsCommand}" c:Tr.Content="Open Settings" />
+        </StackPanel>
+      </Border>
+
+      <!-- Queue, and what the page counts -->
+      <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding HasAccount}">
+        <ItemsControl ItemsSource="{Binding QueueOptions}" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:InsightsQueueChoice">
+              <Button Classes="chip" Classes.selected="{Binding IsSelected}" Height="30" Content="{Binding Label}"
+                      Command="{Binding $parent[UserControl].((vm:InsightsViewModel)DataContext).SetQueueCommand}" CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding SummaryText}" Classes="caption num" VerticalAlignment="Center" IsVisible="{Binding HasGames}" />
+      </WrapPanel>
+
+      <Border Classes="card" Padding="18,16" IsVisible="{Binding HasAccount}" Name="InsightsEmpty">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="HasAccount" />
+            <Binding Path="!HasGames" />
+          </MultiBinding>
+        </Border.IsVisible>
+        <TextBlock Text="{Binding EmptyText}" Classes="secondary" TextWrapping="Wrap" />
+      </Border>
+
+      <StackPanel Spacing="12" IsVisible="{Binding HasGames}">
+        <!-- Form: the last 20 games' win rate at each game, and games a week -->
+        <Border Classes="card" Padding="16,12" Name="InsightsForm">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="FORM" Classes="overline" />
+            <TextBlock Text="{Binding FormText}" Classes="takeaway" />
+            <c:TrendChart Height="160" Points="{Binding FormPoints}" Baseline="0.5" MinSpan="0.2" YFormat="{Binding PercentFormat}" XFormat="{Binding DateFormat}" />
+            <TextBlock c:Tr.Text="GAMES A WEEK" Classes="overline" Margin="0,10,0,0" />
+            <TextBlock Text="{Binding WeeksText}" Classes="caption" TextWrapping="Wrap" />
+            <c:BarChart Height="110" Bars="{Binding WeekBars}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Champions: record, KDA, CS a minute, and a bar for how much each is played -->
+        <Border Classes="card" Padding="16,12" Name="InsightsChampions">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="CHAMPIONS" Classes="overline" />
+            <TextBlock Text="{Binding ChampionsText}" Classes="takeaway" />
+            <ItemsControl ItemsSource="{Binding Champions}" Grid.IsSharedSizeScope="True">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InsightChampionViewModel">
+                  <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,4" Command="{Binding OpenCommand}" Opacity="{Binding RowOpacity}">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="InsightName" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="InsightRecord" />
+                        <ColumnDefinition Width="*" MinWidth="40" />
+                      </Grid.ColumnDefinitions>
+                      <c:AssetImage Source="{Binding IconUrl}" Width="28" Height="28" CornerRadius="6" Zoom="1.1" />
+                      <StackPanel Grid.Column="1" Margin="10,0,14,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding DetailText}" Classes="caption num" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <TextBlock Text="{Binding RecordText}" Classes="num" />
+                        <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="Bold" Classes="num" />
+                      </StackPanel>
+                      <ProgressBar Grid.Column="3" Value="{Binding Share}" Maximum="100" Height="6" MinWidth="40" VerticalAlignment="Center" Foreground="{Binding WinRateBrush}"
+                                   Background="{DynamicResource Brush.SurfaceHover}" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- When you play: weekday, time of day, game of a sitting (side by side, stacked on narrow screens) -->
+        <Border Classes="card" Padding="16,12" Name="InsightsWhen">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="WHEN YOU PLAY" Classes="overline" />
+            <Grid ColumnDefinitions="*,20,*,20,*" c:Responsive.StackBelow="760">
+              <StackPanel Spacing="2">
+                <TextBlock c:Tr.Text="By day of the week" Classes="secondary" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding WeekdayText}" Classes="caption" TextWrapping="Wrap" MinHeight="32" />
+                <c:BarChart Height="130" Bars="{Binding WeekdayBars}" Max="1" Reference="0.5" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="2">
+                <TextBlock c:Tr.Text="By time of day" Classes="secondary" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding TimeText}" Classes="caption" TextWrapping="Wrap" MinHeight="32" />
+                <c:BarChart Height="130" Bars="{Binding TimeBars}" Max="1" Reference="0.5" />
+              </StackPanel>
+              <StackPanel Grid.Column="4" Spacing="2">
+                <TextBlock c:Tr.Text="By game of a sitting" Classes="secondary" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding SessionText}" Classes="caption" TextWrapping="Wrap" MinHeight="32" />
+                <c:BarChart Height="130" Bars="{Binding SessionBars}" Max="1" Reference="0.5" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Roles and lane opponents -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowRoles}" Name="InsightsMatchups">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="ROLES AND MATCHUPS" Classes="overline" />
+            <Grid ColumnDefinitions="*,20,*" c:Responsive.StackBelow="680">
+              <StackPanel Spacing="2">
+                <TextBlock c:Tr.Text="By role" Classes="secondary" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding RoleText}" Classes="caption" TextWrapping="Wrap" />
+                <c:BarChart Height="130" Bars="{Binding RoleBars}" Max="1" Reference="0.5" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="6">
+                <TextBlock Text="{Binding OpponentsText}" Classes="takeaway" />
+                <Grid ColumnDefinitions="*,12,*">
+                  <StackPanel Spacing="2">
+                    <TextBlock c:Tr.Text="YOU BEAT" Classes="overline" />
+                    <ItemsControl ItemsSource="{Binding Beats}" ItemTemplate="{StaticResource OpponentRow}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="2">
+                    <TextBlock c:Tr.Text="HARDEST LANES" Classes="overline" />
+                    <ItemsControl ItemsSource="{Binding Struggles}" ItemTemplate="{StaticResource OpponentRow}" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Goals: where each stands (set them on the Rank page) -->
+        <Border Classes="card" Padding="16,12" Name="InsightsGoals">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock c:Tr.Text="GOALS" Classes="overline" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="small" Command="{Binding OpenGoalsCommand}" c:Tr.Content="Manage goals" />
+            </Grid>
+            <TextBlock c:Tr.Text="No goals yet. Set one on the Rank page: a rank to reach, a stat, a win rate or a playing habit." Classes="secondary"
+                       TextWrapping="Wrap" IsVisible="{Binding !HasGoals}" />
+            <ItemsControl ItemsSource="{Binding Goals}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:GoalViewModel">
+                  <StackPanel Spacing="3">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <ProgressBar Value="{Binding Percent}" Maximum="100" Height="6" Foreground="{Binding StateBrush}" Background="{DynamicResource Brush.SurfaceHover}" />
+                    <TextBlock Text="{Binding ProgressText}" Classes="caption" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

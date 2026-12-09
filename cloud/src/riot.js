@@ -5,7 +5,7 @@
 //   POST /v1/riot/match-ids  {"platform", "puuid", "queues": [420, 440, 400, 450], "count": 50, "startTime"?: <epoch s>,
 //                             "start"?: <offset, for the next page>}
 //                                                                                     → {ids: {"420": [...], ...}}
-//   POST /v1/riot/matches    {"platform", "ids": [up to 20 match ids], "self"?: <the asking player's PUUID>}
+//   POST /v1/riot/matches    {"platform", "ids": [up to 10 match ids], "self"?: <the asking player's PUUID>}
 //                                                                                     → {matches: [...], pending: [...],
 //                                                                                        retryAfter?: <seconds>}
 //   POST /v1/riot/profile    {"platform", "puuid"}                                    → {ranks: [...], mastery: [...]}
@@ -37,10 +37,12 @@ const accountCluster = platform => PLATFORMS[platform] === "sea" ? "asia" : PLAT
 
 /** The queues the app reads: ranked solo/duo, ranked flex, normal draft (Summoner's Rift) and ARAM, kept apart. */
 export const QUEUES = [420, 440, 400, 450];
-export const MAX_IDS = 20;            // match ids per /v1/riot/matches request
+export const MAX_IDS = 10;            // match ids per /v1/riot/matches request (each is parsed, trimmed and gzipped: CPU)
 export const MAX_COUNT = 100;         // match ids per queue per /v1/riot/match-ids request (Riot's own maximum)
 export const RIOT_LIMIT = { windowMs: 10 * 60 * 1000, max: 120 }; // requests per IP per 10 minutes
-const ROWS_PER_INSERT = 5;            // 35 values a statement (7 a game), well under D1's 100 bound values
+const ROWS_PER_INSERT = 5;            // 40 values a statement (8 a game), well under D1's 100 bound values
+/** The trimmed game's format. 2 added each player's "stats" and each team's "objectives"; older rows are fetched again. */
+export const MATCH_VERSION = 2;
 
 const PUUID = /^[A-Za-z0-9_-]{60,100}$/;
 const TIMELINE_VERSION = 1;
@@ -67,13 +69,13 @@ async function riot(env, host, path) {
   return response.json();
 }
 
-/** What the app keeps of a MATCH-V5 game (~3 KB of Riot's ~80 KB). Version 1. */
+/** What the app reads of a MATCH-V5 game (~6 KB of Riot's ~80 KB; the whole response is kept too, as raw). */
 export function trimMatch(match) {
   const i = match?.info;
   if (!i || !Array.isArray(i.participants) || i.participants.length === 0) return null;
   const style = (p, n) => p.perks?.styles?.[n];
   return {
-    v: 1,
+    v: MATCH_VERSION,
     id: match.metadata.matchId,
     platform: String(i.platformId ?? "").toLowerCase(),
     queue: i.queueId,
@@ -86,7 +88,12 @@ export function trimMatch(match) {
     duration: i.gameEndTimestamp ? i.gameDuration : Math.round(i.gameDuration / 1000),
     // A remake (ended early by vote): not a real result, so the app leaves it out of stats.
     remake: i.participants.some(p => p.gameEndedInEarlySurrender),
-    teams: (i.teams ?? []).map(t => ({ id: t.teamId, win: !!t.win, bans: (t.bans ?? []).map(b => b.championId).filter(c => c > 0) })),
+    surrender: i.participants.some(p => p.gameEndedInSurrender),
+    teams: (i.teams ?? []).map(t => ({
+      id: t.teamId, win: !!t.win, bans: (t.bans ?? []).map(b => b.championId).filter(c => c > 0),
+      // First and count of each: baron, champion (kills), dragon, horde (void grubs), inhibitor, riftHerald, tower, atakhan.
+      objectives: Object.fromEntries(Object.entries(t.objectives ?? {}).map(([k, o]) => [k, { first: !!o?.first, kills: o?.kills ?? 0 }])),
+    })),
     players: i.participants.map(p => ({
       puuid: p.puuid,
       name: p.riotIdGameName ?? p.summonerName ?? "",
@@ -110,6 +117,7 @@ export function trimMatch(match) {
         perks: [...(style(p, 0)?.selections ?? []), ...(style(p, 1)?.selections ?? [])].map(s => s.perk),
         shards: [p.perks?.statPerks?.offense ?? 0, p.perks?.statPerks?.flex ?? 0, p.perks?.statPerks?.defense ?? 0],
       },
+      stats: playerStats(p),
     })),
   };
 }
@@ -158,17 +166,22 @@ export async function puuidHash(puuid) {
 /** A player taken out at their request: Riot ID and PUUID gone, the hash kept so their own app can still find them. */
 export const redact = (player, hash) => ({ ...player, puuid: "", name: "", tag: "", removed: true, ph: hash });
 
-/** Takes removed players out of games about to be stored (riot_removed is small: one read). */
-async function redactRemoved(db, games) {
+/** Takes removed players out of games about to be stored, and out of Riot's whole response (riot_removed is small: one read). */
+async function redactRemoved(db, games, raws = new Map()) {
   const { results } = await db.prepare("SELECT puuid_hash AS h FROM riot_removed").all();
   if (results.length === 0) return;
   const removed = new Set(results.map(r => r.h));
-  for (const game of games)
+  for (const game of games) {
+    const gone = [];
     game.players = await Promise.all(game.players.map(async p => {
       if (!p.puuid) return p;
       const hash = await puuidHash(p.puuid);
-      return removed.has(hash) ? redact(p, hash) : p;
+      if (!removed.has(hash)) return p;
+      gone.push(p.puuid);
+      return redact(p, hash);
     }));
+    if (gone.length > 0 && raws.has(game.id)) redactRaw(raws.get(game.id), gone);
+  }
 }
 
 /** The asking player's own entry, if they were removed: their PUUID back in this reply only (never stored). */
@@ -178,6 +191,54 @@ async function restoreSelf(games, self) {
   return games.map(g => g.players.some(p => p.removed && p.ph === hash)
     ? { ...g, players: g.players.map(p => (p.removed && p.ph === hash ? { ...p, puuid: self } : p)) }
     : g);
+}
+
+/** The rest of a player's line (format 2): multikills, firsts, vision, objectives, damage kinds, and a few of Riot's "challenges". */
+function playerStats(p) {
+  const c = p.challenges ?? {};
+  const n = v => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  return {
+    doubleKills: n(p.doubleKills), tripleKills: n(p.tripleKills), quadraKills: n(p.quadraKills), pentaKills: n(p.pentaKills),
+    largestMultiKill: n(p.largestMultiKill), largestKillingSpree: n(p.largestKillingSpree),
+    firstBlood: !!p.firstBloodKill, firstBloodAssist: !!p.firstBloodAssist, firstTower: !!(p.firstTowerKill || p.firstTowerAssist),
+    wardsPlaced: n(p.wardsPlaced), wardsKilled: n(p.wardsKilled), controlWards: n(p.visionWardsBoughtInGame),
+    timeDead: n(p.totalTimeSpentDead), objectiveDamage: n(p.damageDealtToObjectives), turretDamage: n(p.damageDealtToBuildings),
+    turrets: n(p.turretKills), dragons: n(p.dragonKills), barons: n(p.baronKills), stolen: n(p.objectivesStolen),
+    heal: n(p.totalHeal), shield: n(p.totalDamageShieldedOnTeammates), cc: n(p.timeCCingOthers), mitigated: n(p.damageSelfMitigated),
+    physical: n(p.physicalDamageDealtToChampions), magic: n(p.magicDamageDealtToChampions), trueDamage: n(p.trueDamageDealtToChampions),
+    laneCs: n(p.totalMinionsKilled), jungleCs: n(p.neutralMinionsKilled), goldSpent: n(p.goldSpent), xp: n(p.champExperience),
+    killParticipation: n(c.killParticipation), damageShare: n(c.teamDamagePercentage), soloKills: n(c.soloKills),
+    csAt10: n(c.laneMinionsFirst10Minutes), maxCsLead: n(c.maxCsAdvantageOnLaneOpponent), laneLead: n(c.earlyLaningPhaseGoldExpAdvantage),
+    skillshotsHit: n(c.skillshotsHit), skillshotsDodged: n(c.skillshotsDodged),
+  };
+}
+
+/** Riot's whole response, gzipped and base64-encoded, for the raw column. */
+export async function pack(value) {
+  const stream = new Blob([JSON.stringify(value)]).stream().pipeThrough(new CompressionStream("gzip"));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+
+export async function unpack(text) {
+  const bytes = Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+
+/** Takes players out of Riot's whole response (a match or a timeline): PUUIDs, Riot IDs, summoner names and ids. */
+export function redactRaw(raw, puuids) {
+  const gone = new Set(puuids);
+  if (Array.isArray(raw?.metadata?.participants)) raw.metadata.participants = raw.metadata.participants.map(p => (gone.has(p) ? "" : p));
+  for (const p of raw?.info?.participants ?? []) {
+    if (!gone.has(p.puuid)) continue;
+    p.puuid = "";
+    for (const key of ["riotIdGameName", "riotIdName", "riotIdTagline", "summonerName", "summonerId", "profileIcon", "summonerLevel"]) if (key in p) delete p[key];
+    p.removed = true;
+  }
+  return raw;
 }
 
 async function readBody(request) {
@@ -241,29 +302,33 @@ async function matches(body, platform, env, now) {
   if (ids.length === 0 || ids.length > MAX_IDS || ids.some(id => typeof id !== "string" || MATCH_ID.exec(id)?.[1] !== prefix))
     return reply({ error: `Ask for 1 to ${MAX_IDS} match ids of this region.` }, 400);
   const placeholders = ids.map((_, i) => `?${i + 1}`).join(", ");
-  const { results } = await env.DB.prepare(`SELECT id, data FROM riot_matches WHERE id IN (${placeholders})`).bind(...ids).all();
-  const found = new Map(results.map(r => [r.id, JSON.parse(r.data)]));
-  const fresh = [], pending = [];
+  const { results } = await env.DB.prepare(`SELECT id, data FROM riot_matches WHERE id IN (${placeholders}) AND raw IS NOT NULL`).bind(...ids).all();
+  const found = new Map(results.map(r => [r.id, JSON.parse(r.data)]).filter(([, m]) => m.v === MATCH_VERSION));
+  const fresh = [], pending = [], raws = new Map();
   let retryAfter = null;
   for (const id of ids.filter(id => !found.has(id))) {
     if (retryAfter !== null) { pending.push(id); continue; }
     try {
-      const trimmed = trimMatch(await riot(env, PLATFORMS[platform], `/lol/match/v5/matches/${id}`));
-      if (trimmed) { found.set(id, trimmed); fresh.push(trimmed); }
+      const raw = await riot(env, PLATFORMS[platform], `/lol/match/v5/matches/${id}`);
+      const trimmed = trimMatch(raw);
+      if (trimmed) { found.set(id, trimmed); fresh.push(trimmed); raws.set(trimmed.id, raw); }
     } catch (e) {
       if (!(e instanceof RiotError) || e.status !== 429) throw e;
       retryAfter = e.retryAfter;
       pending.push(id);
     }
   }
-  if (fresh.length > 0) await redactRemoved(env.DB, fresh);
+  if (fresh.length > 0) await redactRemoved(env.DB, fresh, raws);
   // A few statements for all of them: D1 takes at most 100 bound values per statement (7 a game), and a Worker gets
   // few D1 queries per request on the free plan.
   for (let i = 0; i < fresh.length; i += ROWS_PER_INSERT) {
     const rows = fresh.slice(i, i + ROWS_PER_INSERT);
-    const values = rows.map((_, r) => `(${Array.from({ length: 7 }, (_, c) => `?${r * 7 + c + 1}`).join(", ")})`).join(", ");
-    await env.DB.prepare(`INSERT INTO riot_matches (id, platform, queue, patch, started_at, data, fetched_at) VALUES ${values} ON CONFLICT (id) DO NOTHING`)
-      .bind(...rows.flatMap(m => [m.id, m.platform || platform, m.queue, m.patch, m.start ?? 0, JSON.stringify(m), now])).run();
+    const values = rows.map((_, r) => `(${Array.from({ length: 8 }, (_, c) => `?${r * 8 + c + 1}`).join(", ")})`).join(", ");
+    const packed = await Promise.all(rows.map(m => pack(raws.get(m.id))));
+    // A row in the old format is replaced; one stored meanwhile by another request is left as it is.
+    await env.DB.prepare(`INSERT INTO riot_matches (id, platform, queue, patch, started_at, data, raw, fetched_at) VALUES ${values}
+      ON CONFLICT (id) DO UPDATE SET data = excluded.data, raw = excluded.raw, fetched_at = excluded.fetched_at WHERE riot_matches.raw IS NULL`)
+      .bind(...rows.flatMap((m, r) => [m.id, m.platform || platform, m.queue, m.patch, m.start ?? 0, JSON.stringify(m), packed[r], now])).run();
   }
   // A game Riot doesn't have (404) is simply left out.
   const self = typeof body.self === "string" && PUUID.test(body.self) ? body.self : null;
@@ -288,10 +353,21 @@ async function timeline(body, platform, env, now) {
   if (MATCH_ID.exec(id)?.[1] !== platform.toUpperCase()) return reply({ error: "Ask for a match id of this region." }, 400);
   const row = await env.DB.prepare("SELECT data FROM riot_timelines WHERE id = ?1").bind(id).first();
   if (row) return reply({ timeline: JSON.parse(row.data) });
-  const trimmed = trimTimeline(await riot(env, PLATFORMS[platform], `/lol/match/v5/matches/${id}/timeline`));
+  const raw = await riot(env, PLATFORMS[platform], `/lol/match/v5/matches/${id}/timeline`);
+  const trimmed = trimTimeline(raw);
   if (!trimmed) return reply({ error: "Riot has no timeline for this game.", code: "not_found" }, 404);
   trimmed.id = id;
-  await env.DB.prepare("INSERT INTO riot_timelines (id, data, fetched_at) VALUES (?1, ?2, ?3) ON CONFLICT (id) DO NOTHING").bind(id, JSON.stringify(trimmed), now).run();
+  // Its participants list has PUUIDs: removed players are taken out.
+  const { results } = await env.DB.prepare("SELECT puuid_hash AS h FROM riot_removed").all();
+  if (results.length > 0) {
+    const removed = new Set(results.map(r => r.h));
+    const puuids = [...(raw.metadata?.participants ?? []), ...(raw.info?.participants ?? []).map(p => p.puuid)].filter(Boolean);
+    const gone = [];
+    for (const p of new Set(puuids)) if (removed.has(await puuidHash(p))) gone.push(p);
+    if (gone.length > 0) redactRaw(raw, gone);
+  }
+  await env.DB.prepare("INSERT INTO riot_timelines (id, data, raw, fetched_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (id) DO NOTHING")
+    .bind(id, JSON.stringify(trimmed), await pack(raw), now).run();
   return reply({ timeline: trimmed });
 }
 
@@ -335,13 +411,17 @@ export async function handleRiotAdmin(request, env, path, now = Date.now()) {
   const hash = await puuidHash(puuid);
   await env.DB.prepare("INSERT INTO riot_removed (puuid_hash, removed_at) VALUES (?1, ?2) ON CONFLICT (puuid_hash) DO NOTHING").bind(hash, now).run();
   // Every stored game with them in it (a full scan: removals are rare).
-  const { results } = await env.DB.prepare("SELECT id, data FROM riot_matches WHERE instr(data, ?1) > 0").bind(`"${puuid}"`).all();
+  const { results } = await env.DB.prepare("SELECT id, data, raw FROM riot_matches WHERE instr(data, ?1) > 0").bind(`"${puuid}"`).all();
   const updates = [];
   for (const row of results) {
     const game = JSON.parse(row.data);
     if (!game.players.some(p => p.puuid === puuid)) continue;
     game.players = game.players.map(p => (p.puuid === puuid ? redact(p, hash) : p));
-    updates.push(env.DB.prepare("UPDATE riot_matches SET data = ?1 WHERE id = ?2").bind(JSON.stringify(game), row.id));
+    const raw = row.raw ? await pack(redactRaw(await unpack(row.raw), [puuid])) : null;
+    updates.push(env.DB.prepare("UPDATE riot_matches SET data = ?1, raw = ?2 WHERE id = ?3").bind(JSON.stringify(game), raw, row.id));
+    // The game's timeline, if anyone opened it: its raw copy lists PUUIDs (the trimmed one doesn't).
+    const timeline = await env.DB.prepare("SELECT raw FROM riot_timelines WHERE id = ?1").bind(row.id).first();
+    if (timeline?.raw) updates.push(env.DB.prepare("UPDATE riot_timelines SET raw = ?1 WHERE id = ?2").bind(await pack(redactRaw(await unpack(timeline.raw), [puuid])), row.id));
   }
   for (let i = 0; i < updates.length; i += UPDATES_PER_BATCH) await env.DB.batch(updates.slice(i, i + UPDATES_PER_BATCH));
   return reply({ games: updates.length });
