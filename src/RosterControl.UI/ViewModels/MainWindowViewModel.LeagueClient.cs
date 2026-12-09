@@ -46,6 +46,8 @@ public sealed partial class MainWindowViewModel
         _preferences.Set<bool?>(LeagueClientKey, value);
         _client.SetEnabled(value);
         if (!value && Draft is { IsTracking: true } draft) draft.ClientEnded(stopped: true);
+        // The overlays page says whether your champion can show.
+        Overlays?.OnOverlayDataChanged();
     }
 
     private async Task OnLeagueClientChangedAsync()

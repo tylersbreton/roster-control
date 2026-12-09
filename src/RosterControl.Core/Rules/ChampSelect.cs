@@ -3,6 +3,12 @@ using RosterControl.Core.Model;
 
 namespace RosterControl.Core.Rules;
 
+/// <summary>
+/// The champion you're playing in the game under way, as the League client says (Windows only, read only): its numeric
+/// key (Data Dragon "key") and the skin's number (0: the base skin; a chroma's number has no art of its own).
+/// </summary>
+public sealed record InGameChampion(int ChampionKey, int SkinNum);
+
 /// <summary>A player on your team in a synced champ select, at their place in the team's pick order.</summary>
 /// <param name="Slot">Their pick in your team's order, 0–4 (B1…B5 or R1…R5).</param>
 /// <param name="ChampionKey">The locked-in champion's numeric key (Data Dragon "key"), or 0.</param>

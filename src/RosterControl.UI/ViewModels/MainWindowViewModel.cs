@@ -34,6 +34,7 @@ public enum Section
     Games,
     Rank,
     Insights,
+    Overlays,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -104,6 +105,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         InitLeagueClient();
         InitRiot(riot);
         InitNotifications();
+        InitOverlays();
     }
 
     /// <summary>Raised when every page is rebuilt (patch update, import) so cached views can be dropped.</summary>
@@ -163,7 +165,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsOverlaysSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -205,6 +207,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsGamesSection => CurrentSection == Section.Games;
     public bool IsRankSection => CurrentSection == Section.Rank;
     public bool IsInsightsSection => CurrentSection == Section.Insights;
+    public bool IsOverlaysSection => CurrentSection == Section.Overlays;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
     public string PatchText => _game is null ? "" : L.F("Patch data {0}", _game.Version);
 
@@ -266,6 +269,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public GamesViewModel? Games { get; private set; }
     public RankViewModel? Rank { get; private set; }
     public InsightsViewModel? Insights { get; private set; }
+    public OverlaysViewModel? Overlays { get; private set; }
     public SettingsViewModel? Settings { get; private set; }
 
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
@@ -419,6 +423,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             ShowWhatsNewAfterUpdate();
             AskAboutLeagueClientOnce();
             StartRiot();
+            ApplyOverlayServer();
             _ = Task.Run(() => _backups.RunAutomaticBackupAsync(_game.Version));
             _ = Task.Run(CleanExchangeFolder);
             foreach (var warning in _gameData.Status?.Warnings ?? []) ShowToast(warning, ToastKind.Warning);
@@ -469,6 +474,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Games = new GamesViewModel(this);
         Rank = new RankViewModel(this);
         Insights = new InsightsViewModel(this);
+        Overlays = OverlaysSupported ? new OverlaysViewModel(this) : null;
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
         CanGoBack = false;
@@ -534,6 +540,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Games => Games,
             Section.Rank => Rank,
             Section.Insights => Insights,
+            Section.Overlays => ShowOverlays ? Overlays : null,
             Section.Settings => Settings,
             _ => CurrentPage,
         };

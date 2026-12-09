@@ -269,8 +269,9 @@ public static class AssetUrls
     public const string CommunityDragonClash = "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/";
 
     public static string ChampionSquare(string version, string imageFile) => $"{DataDragon}cdn/{version}/img/champion/{imageFile}";
-    public static string ChampionCentered(string championId) => $"{DataDragon}cdn/img/champion/centered/{championId}_0.jpg";
-    public static string ChampionSplash(string championId) => $"{DataDragon}cdn/img/champion/splash/{championId}_0.jpg";
+    /// <summary>A skin's splash art cropped around the champion (1280×720); skin 0 is the base skin.</summary>
+    public static string ChampionCentered(string championId, int skin = 0) => $"{DataDragon}cdn/img/champion/centered/{championId}_{skin}.jpg";
+    public static string ChampionSplash(string championId, int skin = 0) => $"{DataDragon}cdn/img/champion/splash/{championId}_{skin}.jpg";
     public static string Item(string version, string itemId) => $"{DataDragon}cdn/{version}/img/item/{itemId}.png";
     public static string Rune(string iconPath) => $"{DataDragon}cdn/img/{iconPath}";
     public static string Spell(string version, string imageFile) => $"{DataDragon}cdn/{version}/img/spell/{imageFile}";

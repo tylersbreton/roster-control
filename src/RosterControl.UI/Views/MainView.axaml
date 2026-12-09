@@ -293,6 +293,7 @@
     <DataTemplate DataType="vm:GamesViewModel"><v:GamesView /></DataTemplate>
     <DataTemplate DataType="vm:RankViewModel"><v:RankView /></DataTemplate>
     <DataTemplate DataType="vm:InsightsViewModel"><v:InsightsView /></DataTemplate>
+    <DataTemplate DataType="vm:OverlaysViewModel"><v:OverlaysView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
     <DataTemplate DataType="vm:ChampionDetailViewModel"><v:ChampionView /></DataTemplate>
     <DataTemplate DataType="vm:CompareViewModel"><v:CompareView /></DataTemplate>
@@ -538,6 +539,13 @@
                   <StackPanel Orientation="Horizontal" Spacing="12">
                     <c:LucideIcon Kind="chart-line" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
                     <TextBlock c:Tr.Text="Insights" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsOverlaysSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Overlays}"
+                             IsVisible="{Binding ShowOverlays}" c:Tr.Tip="Stream overlays — a live W/L counter and rank badge for OBS" Name="NavOverlays">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <c:LucideIcon Kind="monitor" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                    <TextBlock c:Tr.Text="Stream overlays" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                   </StackPanel>
                 </RadioButton>
               </StackPanel>

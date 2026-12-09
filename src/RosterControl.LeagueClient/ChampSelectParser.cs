@@ -32,6 +32,29 @@ public static class ChampSelectParser
         }
     }
 
+    /// <summary>
+    /// Your champion and skin in a champ select session (any map or mode: the stream overlays show it in the game that
+    /// follows): "myTeam"'s entry for "localPlayerCellId", its "championId" and "selectedSkinId". Null when not picked yet.
+    /// </summary>
+    public static (int Champion, int SkinId)? LocalPick(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var s = doc.RootElement;
+            if (s.ValueKind != JsonValueKind.Object) return null;
+            var local = Int(s, "localPlayerCellId", -1);
+            foreach (var p in Items(s, "myTeam"))
+                if (Int(p, "cellId", -1) == local && Int(p, "championId") is var champion and > 0)
+                    return (champion, Int(p, "selectedSkinId"));
+            return null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     public static ChampSelectState? Parse(JsonElement s)
     {
         if (s.ValueKind != JsonValueKind.Object) return null;

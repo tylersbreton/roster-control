@@ -1,0 +1,667 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.OverlaysView"
+             x:DataType="vm:OverlaysViewModel">
+  <UserControl.Styles>
+    <!-- The header's status pill: a dot colored by the server's state -->
+    <Style Selector="Ellipse.status">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="Fill" Value="{DynamicResource Brush.TextMuted}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Ellipse.status.ready">
+      <Setter Property="Fill" Value="{DynamicResource Brush.Teal}" />
+    </Style>
+    <Style Selector="Ellipse.status.live">
+      <Setter Property="Fill" Value="{DynamicResource Brush.Good}" />
+    </Style>
+    <Style Selector="Ellipse.status.error">
+      <Setter Property="Fill" Value="{DynamicResource Brush.Warning}" />
+    </Style>
+
+    <!-- A square with an icon, at the start of a card or a setting -->
+    <Style Selector="Border.icontile">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="{DynamicResource Brush.TealSoft}" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.icontile c|LucideIcon">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Teal}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.icontile.small">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.icontile.small c|LucideIcon">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+    </Style>
+
+    <!-- The OBS steps' numbers -->
+    <Style Selector="Border.stepnum">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource Brush.TealSoft}" />
+      <Setter Property="Margin" Value="0,0,12,0" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.stepnum TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TealText}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- A section that opens and closes: icon, title, a summary of its settings, and a chevron -->
+    <Style Selector="ToggleButton.disclosure">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8,8" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ToggleButton.disclosure /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    </Style>
+    <Style Selector="ToggleButton.disclosure:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    </Style>
+    <Style Selector="ToggleButton.disclosure:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    </Style>
+    <Style Selector="ToggleButton.disclosure:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+    </Style>
+    <Style Selector="ToggleButton.disclosure c|LucideIcon.chevron">
+      <Setter Property="RenderTransform" Value="rotate(0deg)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ToggleButton.disclosure:checked c|LucideIcon.chevron">
+      <Setter Property="RenderTransform" Value="rotate(180deg)" />
+    </Style>
+
+    <!-- The preview's backdrop: a stream-like scene the transparent overlay sits on -->
+    <Style Selector="Border.stage">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="MinHeight" Value="150" />
+      <Setter Property="Padding" Value="18,16" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#1B3A4B" Offset="0" />
+          <GradientStop Color="#27304F" Offset="0.45" />
+          <GradientStop Color="#3B2248" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <!-- One overlay's link: the address, Copy and Open -->
+    <DataTemplate x:Key="Link" x:DataType="x:String">
+      <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2">
+        <TextBox Text="{Binding Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas,Menlo,monospace" FontSize="12.5" MinWidth="0" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" c:Tr.Tip="Copy the link"
+                Command="{Binding $parent[UserControl].((vm:OverlaysViewModel)DataContext).CopyCommand}" CommandParameter="{Binding}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="copy" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+            <TextBlock c:Tr.Text="Copy" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="2" Margin="6,0,0,0" c:Tr.Tip="Open it in your browser to see it"
+                Command="{Binding $parent[UserControl].((vm:OverlaysViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}">
+          <c:LucideIcon Kind="external-link" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+        </Button>
+      </Grid>
+    </DataTemplate>
+
+    <!-- An overlay's look: preset, layout, font, size, colors, background, effects -->
+    <DataTemplate x:Key="StyleEditor" x:DataType="vm:OverlayStyleViewModel">
+      <StackPanel Spacing="12">
+        <WrapPanel ItemSpacing="12" LineSpacing="8">
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Look" Classes="caption" />
+            <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding Preset}" MinWidth="120" />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Layout" Classes="caption" />
+            <ComboBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding Layout}" MinWidth="130" />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Alignment" Classes="caption" />
+            <ComboBox ItemsSource="{Binding Aligns}" SelectedItem="{Binding Align}" MinWidth="110" />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Your champion in a game" Classes="caption" />
+            <ComboBox ItemsSource="{Binding Champions}" SelectedItem="{Binding Champion}" MinWidth="140" />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Font" Classes="caption" />
+            <AutoCompleteBox Text="{Binding Font}" ItemsSource="{Binding Fonts}" FilterMode="StartsWith" MinWidth="170" MinimumPrefixLength="0"
+                             c:Tr.Tip="Any font installed on the PC running OBS" />
+          </StackPanel>
+        </WrapPanel>
+        <TextBlock Text="{Binding $parent[UserControl].((vm:OverlaysViewModel)DataContext).ChampionNote}" IsVisible="{Binding ShowsChampion}"
+                   Classes="caption" TextWrapping="Wrap" Margin="0,-4,0,0" />
+        <WrapPanel ItemSpacing="16" LineSpacing="8">
+          <StackPanel Spacing="1" MinWidth="200">
+            <Grid ColumnDefinitions="*,Auto"><TextBlock c:Tr.Text="Size" Classes="caption" /><TextBlock Grid.Column="1" Text="{Binding SizeText}" Classes="caption num" /></Grid>
+            <Slider Minimum="50" Maximum="300" TickFrequency="10" IsSnapToTickEnabled="True" Value="{Binding Size}" />
+          </StackPanel>
+          <StackPanel Spacing="1" MinWidth="200">
+            <Grid ColumnDefinitions="*,Auto"><TextBlock c:Tr.Text="Background" Classes="caption" /><TextBlock Grid.Column="1" Text="{Binding OpacityText}" Classes="caption num" /></Grid>
+            <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding BackgroundOpacity}" />
+          </StackPanel>
+          <StackPanel Spacing="1" MinWidth="200">
+            <Grid ColumnDefinitions="*,Auto"><TextBlock c:Tr.Text="Corners" Classes="caption" /><TextBlock Grid.Column="1" Text="{Binding RadiusText}" Classes="caption num" /></Grid>
+            <Slider Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Radius}" />
+          </StackPanel>
+        </WrapPanel>
+        <WrapPanel ItemSpacing="12" LineSpacing="8">
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Text" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Width="22" Height="22" CornerRadius="11" Background="{Binding TextBrush}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" /><TextBox Text="{Binding Text}" Width="92" FontFamily="Consolas,Menlo,monospace" /></StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Secondary text" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Width="22" Height="22" CornerRadius="11" Background="{Binding MutedBrush}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" /><TextBox Text="{Binding Muted}" Width="92" FontFamily="Consolas,Menlo,monospace" /></StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Accent" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Width="22" Height="22" CornerRadius="11" Background="{Binding AccentBrush}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" /><TextBox Text="{Binding Accent}" Width="92" FontFamily="Consolas,Menlo,monospace" /></StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Wins" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Width="22" Height="22" CornerRadius="11" Background="{Binding WinBrush}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" /><TextBox Text="{Binding Win}" Width="92" FontFamily="Consolas,Menlo,monospace" /></StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Losses" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Width="22" Height="22" CornerRadius="11" Background="{Binding LossBrush}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" /><TextBox Text="{Binding Loss}" Width="92" FontFamily="Consolas,Menlo,monospace" /></StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="Background color" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="6"><Border Width="22" Height="22" CornerRadius="11" Background="{Binding BackgroundBrush}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" /><TextBox Text="{Binding Background}" Width="92" FontFamily="Consolas,Menlo,monospace" /></StackPanel>
+          </StackPanel>
+        </WrapPanel>
+        <WrapPanel ItemSpacing="16" LineSpacing="6">
+          <CheckBox IsChecked="{Binding Shadow}" c:Tr.Content="Text shadow" />
+          <CheckBox IsChecked="{Binding Border}" c:Tr.Content="Accent border" />
+          <CheckBox IsChecked="{Binding Animate}" c:Tr.Content="Animate changes" />
+          <Button Classes="ghost small" Command="{Binding ResetLookCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="rotate-ccw" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+              <TextBlock c:Tr.Text="Reset the look" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- When an overlay is on screen: always or now and then, and the transitions it comes and goes with -->
+    <DataTemplate x:Key="TimingEditor" x:DataType="vm:OverlayTimingViewModel">
+      <StackPanel Spacing="12">
+        <WrapPanel ItemSpacing="12" LineSpacing="8">
+          <StackPanel Spacing="3">
+            <TextBlock c:Tr.Text="On screen" Classes="caption" />
+            <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" MinWidth="150" Name="OverlayTimingMode" />
+          </StackPanel>
+          <Button VerticalAlignment="Bottom" Command="{Binding ShowNowCommand}"
+                  c:Tr.Tip="Brings it up on the stream now; when it's always shown, plays its entrance again">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="eye" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+              <TextBlock c:Tr.Text="Show now" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+        <StackPanel Spacing="8" IsVisible="{Binding IsPeriodic}">
+          <WrapPanel ItemSpacing="16" LineSpacing="8">
+            <StackPanel Spacing="1" MinWidth="200">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock c:Tr.Text="Shown for" Classes="caption" /><TextBlock Grid.Column="1" Text="{Binding ShowSecondsText}" Classes="caption num" /></Grid>
+              <Slider Minimum="5" Maximum="120" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding ShowSeconds}" />
+            </StackPanel>
+            <StackPanel Spacing="1" MinWidth="200">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock c:Tr.Text="Every" Classes="caption" /><TextBlock Grid.Column="1" Text="{Binding EveryMinutesText}" Classes="caption num" /></Grid>
+              <Slider Minimum="1" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding EveryMinutes}" />
+            </StackPanel>
+          </WrapPanel>
+          <CheckBox IsChecked="{Binding ShowOnChange}" c:Tr.Content="Also show it when it changes (a game ends, a new rank)" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock c:Tr.Text="Transitions" Classes="caption" />
+          <ItemsControl ItemsSource="{Binding Transitions}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:OverlayTransitionChoice">
+                <ToggleButton Classes="chip" IsChecked="{Binding IsSelected}" Height="30" Content="{Binding Label}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock c:Tr.Text="With several picked, one of them at random each time it comes in or goes out." Classes="caption" TextWrapping="Wrap" IsVisible="{Binding SeveralTransitions}" />
+          <TextBlock c:Tr.Text="None picked: it fades." Classes="caption" Foreground="{DynamicResource Brush.WarningText}" IsVisible="{Binding NoTransitionPicked}" />
+        </StackPanel>
+        <StackPanel Spacing="1" MaxWidth="320" HorizontalAlignment="Left" MinWidth="200">
+          <Grid ColumnDefinitions="*,Auto"><TextBlock c:Tr.Text="Transition length" Classes="caption" /><TextBlock Grid.Column="1" Text="{Binding TransitionText}" Classes="caption num" /></Grid>
+          <Slider Minimum="200" Maximum="3000" TickFrequency="100" IsSnapToTickEnabled="True" Value="{Binding TransitionMs}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Margin="20,16,20,24" Spacing="14" MaxWidth="1100">
+
+      <!-- Header: what this is, and whether it's running -->
+      <Border Classes="card" Padding="20,18">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Classes="icontile" Width="48" Height="48" CornerRadius="12" Margin="0,0,14,0">
+            <c:LucideIcon Kind="monitor" Width="24" Height="24" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+            <TextBlock c:Tr.Text="Stream overlays" FontSize="22" FontWeight="Bold" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                       c:Tr.Text="Live overlays for OBS: a win/loss counter and a rank badge that update by themselves after each game. The app serves them as web pages with a transparent background; add each one to OBS as a Browser Source." />
+          </StackPanel>
+          <Border Grid.Column="2" Classes="pill" Padding="10,4" Margin="14,0,0,0" VerticalAlignment="Top" Name="OverlayStatusPill">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Classes="status" Classes.ready="{Binding IsReady}" Classes.live="{Binding IsLive}" Classes.error="{Binding HasError}" />
+              <TextBlock Text="{Binding StatusBadge}" FontWeight="SemiBold" FontSize="12.5" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- The server: on/off, the network, the port; applied with Save -->
+      <Border Classes="card" Padding="20,16">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="zap" /></Border>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <TextBlock c:Tr.Text="Turn on the overlays" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding StatusText}" Classes="caption" TextWrapping="Wrap" Classes.warning="{Binding HasError}" Name="OverlayStatus" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2" IsChecked="{Binding Enabled}" OnContent="{x:Null}" OffContent="{x:Null}" VerticalAlignment="Center" Margin="12,0,0,0" Name="OverlaysToggle" />
+          </Grid>
+          <Border Classes="divider" />
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="share-2" /></Border>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <TextBlock c:Tr.Text="Allow OBS on another PC on my network (a streaming PC)" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         c:Tr.Text="Windows may ask whether Roster Control can use the network: allow it on private networks. Only devices on your own network can reach the overlays, and only with the link." />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2" IsChecked="{Binding AllowNetwork}" OnContent="{x:Null}" OffContent="{x:Null}" VerticalAlignment="Center" Margin="12,0,0,0" />
+          </Grid>
+          <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="44,0,0,0" IsVisible="{Binding ShowNetworkHost}">
+            <TextBlock c:Tr.Text="Address the links use" VerticalAlignment="Center" Classes="secondary" />
+            <ComboBox ItemsSource="{Binding NetworkHosts}" SelectedItem="{Binding NetworkHost}" MinWidth="170" Name="OverlayNetworkHost"
+                      c:Tr.Tip="This PC's address on your network, or its name. The name keeps working when the router gives this PC a new address." />
+          </WrapPanel>
+          <TextBlock Classes="caption" TextWrapping="Wrap" Margin="44,0,0,0" IsVisible="{Binding NoNetworkAddress}" Foreground="{DynamicResource Brush.WarningText}"
+                     c:Tr.Text="This PC isn't on a network right now, so there's no link for another PC." />
+          <Border Classes="divider" />
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="key-round" /></Border>
+            <WrapPanel Grid.Column="1" ItemSpacing="10" LineSpacing="6" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock c:Tr.Text="Port" VerticalAlignment="Center" FontWeight="SemiBold" />
+                <TextBox Text="{Binding PortText}" Width="90" Classes="num" />
+              </StackPanel>
+              <TextBlock Text="{Binding PortError}" Classes="caption" Foreground="{DynamicResource Brush.WarningText}" VerticalAlignment="Center" IsVisible="{Binding PortError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Button Classes="ghost small" VerticalAlignment="Center" Command="{Binding NewLinksCommand}" c:Tr.Tip="New addresses for both overlays; the current links stop working">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="refresh-cw" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+                  <TextBlock c:Tr.Text="Make new links" />
+                </StackPanel>
+              </Button>
+            </WrapPanel>
+          </Grid>
+          <WrapPanel ItemSpacing="10" LineSpacing="6">
+            <Button Classes="primary" Command="{Binding SaveServerCommand}" Name="OverlaySave">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="check" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+                <TextBlock c:Tr.Text="Save" />
+              </StackPanel>
+            </Button>
+            <Button Command="{Binding UndoServerChangesCommand}" IsVisible="{Binding HasUnsavedChanges}" c:Tr.Content="Undo changes" />
+            <TextBlock c:Tr.Text="Not saved yet: the overlays keep their current settings until you press Save." Classes="caption" TextWrapping="Wrap"
+                       VerticalAlignment="Center" Foreground="{DynamicResource Brush.WarningText}" IsVisible="{Binding HasUnsavedChanges}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- How to add one to OBS: numbered steps, closed until opened -->
+      <Border Classes="card" Padding="12,8">
+        <StackPanel>
+          <ToggleButton Classes="disclosure" Name="ObsHelp" IsChecked="{Binding StepsOpen}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="circle-help" /></Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                <TextBlock c:Tr.Text="How to add an overlay to OBS" FontWeight="SemiBold" />
+                <TextBlock c:Tr.Text="Six steps, about a minute" Classes="caption" />
+              </StackPanel>
+              <c:LucideIcon Grid.Column="2" Classes="chevron" Kind="chevron-down" Width="16" Height="16" VerticalAlignment="Center" />
+            </Grid>
+          </ToggleButton>
+          <StackPanel Spacing="10" Margin="52,6,8,10" IsVisible="{Binding #ObsHelp.IsChecked}">
+            <Grid ColumnDefinitions="Auto,*"><Border Classes="stepnum"><TextBlock Text="1" /></Border>
+              <TextBlock Grid.Column="1" TextWrapping="Wrap" c:Tr.Text="Turn on the overlays above and press Save, then press Copy next to the overlay you want." /></Grid>
+            <Grid ColumnDefinitions="Auto,*"><Border Classes="stepnum"><TextBlock Text="2" /></Border>
+              <TextBlock Grid.Column="1" TextWrapping="Wrap" c:Tr.Text="In OBS, in the Sources box of your scene, press + and choose Browser. Name it (for example &quot;W/L counter&quot;) and press OK." /></Grid>
+            <Grid ColumnDefinitions="Auto,*"><Border Classes="stepnum"><TextBlock Text="3" /></Border>
+              <TextBlock Grid.Column="1" TextWrapping="Wrap" c:Tr.Text="Paste the link into URL. Set Width to 800 and Height to 300 (the overlay sits in the top-left corner; make it bigger for the Large look or a bigger size)." /></Grid>
+            <Grid ColumnDefinitions="Auto,*"><Border Classes="stepnum"><TextBlock Text="4" /></Border>
+              <TextBlock Grid.Column="1" TextWrapping="Wrap" c:Tr.Text="Leave Custom CSS as it is (it keeps the background transparent) and press OK. Drag and resize the overlay where you want it on the stream." /></Grid>
+            <Grid ColumnDefinitions="Auto,*"><Border Classes="stepnum"><TextBlock Text="5" /></Border>
+              <TextBlock Grid.Column="1" TextWrapping="Wrap" c:Tr.Text="OBS on another PC (a streaming PC): turn on Allow OBS on another PC and press Save, keep both PCs on the same network, then copy the link again: it now has this PC's network address instead of 127.0.0.1, and works on both PCs." /></Grid>
+            <Grid ColumnDefinitions="Auto,*"><Border Classes="stepnum"><TextBlock Text="6" /></Border>
+              <TextBlock Grid.Column="1" TextWrapping="Wrap" c:Tr.Text="To have an overlay pop up now and then instead of staying on screen, set it under On screen and transitions below. Keep the source visible in OBS: the overlay hides and shows itself." /></Grid>
+            <TextBlock TextWrapping="Wrap" Classes="caption"
+                       c:Tr.Text="The overlays update by themselves: keep Roster Control running while you stream. With League client integration on, the counter changes the moment a game ends; otherwise when Riot publishes the game, a minute or two later. Changes to the look show up in OBS at once." />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- W/L counter -->
+      <Border Classes="card" Padding="20,18">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="icontile" Margin="0,0,14,0"><c:LucideIcon Kind="trophy" /></Border>
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock c:Tr.Text="W/L COUNTER" Classes="overline" />
+              <TextBlock Text="{Binding RecordText}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Name="OverlayRecordText" />
+              <TextBlock Text="{Binding RecordNote}" IsVisible="{Binding RecordNote, Converter={x:Static ObjectConverters.IsNotNull}}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Preview -->
+          <Border Classes="stage" Name="RecordPreview">
+            <Grid>
+              <Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="240" HorizontalAlignment="{Binding RecordStyle.PreviewAlign}" VerticalAlignment="Center">
+                <LayoutTransformControl LayoutTransform="{Binding RecordStyle.PreviewTransform}">
+                  <Border Background="{Binding RecordStyle.PanelBrush}" CornerRadius="{Binding RecordStyle.PanelRadius}" BorderBrush="{Binding RecordStyle.PanelBorderBrush}"
+                          BorderThickness="2" ClipToBounds="True" TextElement.FontFamily="{Binding RecordStyle.PreviewFont}">
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="*,*,*,*">
+                    <!-- Your champion's splash art on the side away from the text, shaded so the text stays readable -->
+                    <c:AssetImage Grid.Column="{Binding RecordStyle.SplashColumn}" Grid.ColumnSpan="{Binding RecordStyle.SplashColumnSpan}" Grid.RowSpan="{Binding RecordStyle.SplashRowSpan}"
+                                  Width="{Binding RecordStyle.SplashWidth}" HorizontalAlignment="{Binding RecordStyle.SplashAlign}" OpacityMask="{Binding RecordStyle.SplashMask}"
+                                  Source="{Binding RecordChampion.Splash}" FallbackSource="{Binding RecordChampion.SplashBase}" IsVisible="{Binding RecordStyle.ShowsSplash}"
+                                  DecodeWidth="800" CornerRadius="0" ShowPlaceholder="False" FocusY="0.3" />
+                    <Border Grid.ColumnSpan="4" Grid.RowSpan="4" Background="{Binding RecordStyle.SplashShade}" IsVisible="{Binding RecordStyle.ShowsSplash}" />
+                    <StackPanel Grid.ColumnSpan="4" Grid.RowSpan="4" Orientation="{Binding RecordStyle.PanelOrientation}" Spacing="14" Margin="{Binding RecordStyle.PanelPadding}">
+                    <!-- Your champion's icon first -->
+                    <Border Width="{Binding RecordStyle.PortraitPx}" Height="{Binding RecordStyle.PortraitPx}" CornerRadius="8" BorderBrush="{Binding RecordStyle.AccentBrush}" BorderThickness="2"
+                            ClipToBounds="True" IsVisible="{Binding RecordStyle.ShowsIcon}" VerticalAlignment="Center" HorizontalAlignment="Center">
+                      <c:AssetImage Source="{Binding RecordChampion.Icon}" DecodeWidth="120" CornerRadius="6" />
+                    </Border>
+                    <Panel Effect="{Binding RecordStyle.PreviewShadow}" VerticalAlignment="Center">
+                      <!-- Bar: one line -->
+                      <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding RecordStyle.IsBar}">
+                        <TextBlock Text="{Binding RecordPreviewLabel}" IsVisible="{Binding HasRecordPreviewLabel}" FontSize="{Binding RecordStyle.LabelPx}" Foreground="{Binding RecordStyle.MutedBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding RecordPreview.WinsShort}" FontSize="{Binding RecordStyle.BigPx}" Foreground="{Binding RecordStyle.WinBrush}" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="–" FontSize="{Binding RecordStyle.BigPx}" Foreground="{Binding RecordStyle.MutedBrush}" FontWeight="Bold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding RecordPreview.LossesShort}" FontSize="{Binding RecordStyle.BigPx}" Foreground="{Binding RecordStyle.LossBrush}" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding RecordPreview.WinRate}" IsVisible="{Binding RecordPreview.WinRate, Converter={x:Static ObjectConverters.IsNotNull}}" FontSize="{Binding RecordStyle.SmallPx}" Foreground="{Binding RecordStyle.MutedBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding RecordPreview.Lp}" IsVisible="{Binding RecordPreview.Lp, Converter={x:Static ObjectConverters.IsNotNull}}" FontSize="{Binding RecordStyle.SmallPx}" Foreground="{Binding RecordPreviewLpBrush}" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <!-- Card and Large -->
+                      <StackPanel Spacing="4" IsVisible="{Binding !RecordStyle.IsBar}" HorizontalAlignment="{Binding RecordStyle.ContentAlign}">
+                        <TextBlock Text="{Binding RecordPreviewLabel}" IsVisible="{Binding RecordStyle.IsCard}" FontSize="{Binding RecordStyle.LabelPx}" Foreground="{Binding RecordStyle.MutedBrush}" FontWeight="SemiBold" HorizontalAlignment="{Binding RecordStyle.ContentAlign}" />
+                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="{Binding RecordStyle.ContentAlign}">
+                          <TextBlock Text="{Binding RecordPreview.Wins}" FontSize="{Binding RecordStyle.BigPx}" Foreground="{Binding RecordStyle.WinBrush}" FontWeight="ExtraBold" />
+                          <TextBlock Text="–" FontSize="{Binding RecordStyle.BigPx}" Foreground="{Binding RecordStyle.MutedBrush}" FontWeight="Bold" />
+                          <TextBlock Text="{Binding RecordPreview.Losses}" FontSize="{Binding RecordStyle.BigPx}" Foreground="{Binding RecordStyle.LossBrush}" FontWeight="ExtraBold" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="{Binding RecordStyle.ContentAlign}">
+                          <TextBlock Text="{Binding RecordPreview.WinRate}" IsVisible="{Binding RecordPreview.WinRate, Converter={x:Static ObjectConverters.IsNotNull}}" FontSize="{Binding RecordStyle.SmallPx}" Foreground="{Binding RecordStyle.MutedBrush}" />
+                          <TextBlock Text="{Binding RecordPreview.Lp}" IsVisible="{Binding RecordPreview.Lp, Converter={x:Static ObjectConverters.IsNotNull}}" FontSize="{Binding RecordStyle.SmallPx}" Foreground="{Binding RecordPreviewLpBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding RecordPreviewLabel}" IsVisible="{Binding RecordStyle.IsLarge}" FontSize="{Binding RecordStyle.LabelPx}" Foreground="{Binding RecordStyle.MutedBrush}" FontWeight="SemiBold" HorizontalAlignment="{Binding RecordStyle.ContentAlign}" />
+                      </StackPanel>
+                    </Panel>
+                    </StackPanel>
+                    </Grid>
+                  </Border>
+                </LayoutTransformControl>
+              </Viewbox>
+              <Border Classes="pill" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="8,2" Opacity="0.85"
+                      c:Tr.Tip="Close to what OBS shows. Open the link in your browser to see the overlay itself.">
+                <TextBlock c:Tr.Text="PREVIEW" Classes="overline muted" FontSize="10" />
+              </Border>
+            </Grid>
+          </Border>
+
+          <StackPanel Spacing="3">
+            <TextBlock Text="{Binding LinkCaption}" Classes="caption" />
+            <ContentControl Content="{Binding RecordUrl}" ContentTemplate="{StaticResource Link}" />
+          </StackPanel>
+
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <StackPanel Spacing="3">
+              <TextBlock c:Tr.Text="Label (optional)" Classes="caption" />
+              <TextBox Text="{Binding Label}" MinWidth="200" MaxLength="40" c:Tr.Placeholder="Today, This stream…" />
+            </StackPanel>
+            <Button VerticalAlignment="Bottom" Command="{Binding ResetCommand}" c:Tr.Tip="Start counting again from now" Name="OverlayReset">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="rotate-ccw" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+                <TextBlock c:Tr.Text="Reset to 0-0" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="Games that count" Classes="caption" />
+            <ItemsControl ItemsSource="{Binding RecordQueues}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:OverlayQueueChoice">
+                  <ToggleButton Classes="chip" IsChecked="{Binding IsSelected}" Height="30" Content="{Binding Label}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock c:Tr.Text="Pick at least one queue." Classes="caption" Foreground="{DynamicResource Brush.WarningText}" IsVisible="{Binding NoQueuePicked}" />
+            <TextBlock c:Tr.Text="Remakes never count." Classes="caption" />
+          </StackPanel>
+          <WrapPanel ItemSpacing="16" LineSpacing="6">
+            <CheckBox IsChecked="{Binding RecordWinRate}" c:Tr.Content="Show the win rate" />
+            <CheckBox IsChecked="{Binding RecordLpChange}" c:Tr.Content="Show the LP change since the reset (ranked)" />
+          </WrapPanel>
+
+          <Border Classes="divider" />
+          <StackPanel Spacing="2">
+            <ToggleButton Classes="disclosure" Name="RecordTimingToggle">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="clock" /></Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                  <TextBlock c:Tr.Text="On screen and transitions" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding RecordTiming.Summary}" Classes="caption" />
+                </StackPanel>
+                <c:LucideIcon Grid.Column="2" Classes="chevron" Kind="chevron-down" Width="16" Height="16" VerticalAlignment="Center" />
+              </Grid>
+            </ToggleButton>
+            <ContentControl Content="{Binding RecordTiming}" ContentTemplate="{StaticResource TimingEditor}" Margin="52,6,8,8" IsVisible="{Binding #RecordTimingToggle.IsChecked}" />
+            <ToggleButton Classes="disclosure" Name="RecordLookToggle">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="sliders-horizontal" /></Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                  <TextBlock c:Tr.Text="Look" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding RecordStyle.Summary}" Classes="caption" />
+                </StackPanel>
+                <c:LucideIcon Grid.Column="2" Classes="chevron" Kind="chevron-down" Width="16" Height="16" VerticalAlignment="Center" />
+              </Grid>
+            </ToggleButton>
+            <ContentControl Content="{Binding RecordStyle}" ContentTemplate="{StaticResource StyleEditor}" Margin="52,6,8,8" IsVisible="{Binding #RecordLookToggle.IsChecked}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Rank badge -->
+      <Border Classes="card" Padding="20,18">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="icontile" Margin="0,0,14,0"><c:LucideIcon Kind="crown" /></Border>
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock c:Tr.Text="RANK BADGE" Classes="overline" />
+              <TextBlock Text="{Binding BadgeRankText}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Preview -->
+          <Border Classes="stage" Name="BadgePreview">
+            <Grid>
+              <Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="260" HorizontalAlignment="{Binding BadgeStyle.PreviewAlign}" VerticalAlignment="Center">
+                <LayoutTransformControl LayoutTransform="{Binding BadgeStyle.PreviewTransform}">
+                  <Border Background="{Binding BadgeStyle.PanelBrush}" CornerRadius="{Binding BadgeStyle.PanelRadius}" BorderBrush="{Binding BadgeStyle.PanelBorderBrush}"
+                          BorderThickness="2" ClipToBounds="True" TextElement.FontFamily="{Binding BadgeStyle.PreviewFont}">
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="*,*,*,*">
+                    <!-- Your champion's splash art on the side away from the text, shaded so the text stays readable -->
+                    <c:AssetImage Grid.Column="{Binding BadgeStyle.SplashColumn}" Grid.ColumnSpan="{Binding BadgeStyle.SplashColumnSpan}" Grid.RowSpan="{Binding BadgeStyle.SplashRowSpan}"
+                                  Width="{Binding BadgeStyle.SplashWidth}" HorizontalAlignment="{Binding BadgeStyle.SplashAlign}" OpacityMask="{Binding BadgeStyle.SplashMask}"
+                                  Source="{Binding BadgeChampion.Splash}" FallbackSource="{Binding BadgeChampion.SplashBase}" IsVisible="{Binding BadgeStyle.ShowsSplash}"
+                                  DecodeWidth="800" CornerRadius="0" ShowPlaceholder="False" FocusY="0.3" />
+                    <Border Grid.ColumnSpan="4" Grid.RowSpan="4" Background="{Binding BadgeStyle.SplashShade}" IsVisible="{Binding BadgeStyle.ShowsSplash}" />
+                    <StackPanel Grid.ColumnSpan="4" Grid.RowSpan="4" Orientation="{Binding BadgeStyle.PanelOrientation}" Spacing="14" Effect="{Binding BadgeStyle.PreviewShadow}" Margin="{Binding BadgeStyle.PanelPadding}">
+                      <Border Width="{Binding BadgeStyle.PortraitPx}" Height="{Binding BadgeStyle.PortraitPx}" CornerRadius="8" BorderBrush="{Binding BadgeStyle.AccentBrush}" BorderThickness="2"
+                              ClipToBounds="True" IsVisible="{Binding BadgeStyle.ShowsIcon}" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <c:AssetImage Source="{Binding BadgeChampion.Icon}" DecodeWidth="120" CornerRadius="6" />
+                      </Border>
+                      <Image Source="{Binding BadgePreview.Emblem}" Width="{Binding BadgeStyle.EmblemPx}" IsVisible="{Binding BadgePreview.HasEmblem}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      <StackPanel Spacing="3" VerticalAlignment="Center" HorizontalAlignment="{Binding BadgeStyle.ContentAlign}">
+                        <!-- Name, rank, stats and champions: one line in the bar look, stacked otherwise -->
+                        <StackPanel Orientation="{Binding BadgeStyle.LineOrientation}" Spacing="{Binding BadgeStyle.LineSpacing}" HorizontalAlignment="{Binding BadgeStyle.ContentAlign}">
+                          <TextBlock Text="{Binding BadgePreview.Data.Name}" IsVisible="{Binding BadgePreview.HasName}" FontSize="{Binding BadgeStyle.BasePx}" Foreground="{Binding BadgeStyle.TextBrush}" FontWeight="ExtraBold" VerticalAlignment="Center" HorizontalAlignment="{Binding BadgeStyle.ContentAlign}" />
+                          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding BadgePreview.HasRank}" VerticalAlignment="Center" HorizontalAlignment="{Binding BadgeStyle.ContentAlign}">
+                            <TextBlock Text="{Binding BadgePreview.Data.Rank}" FontSize="{Binding BadgeStyle.BasePx}" Foreground="{Binding BadgeStyle.AccentBrush}" FontWeight="ExtraBold" />
+                            <TextBlock Text="{Binding BadgePreview.Data.Lp}" FontSize="{Binding BadgeStyle.BasePx}" Foreground="{Binding BadgeStyle.MutedBrush}" FontWeight="ExtraBold" />
+                          </StackPanel>
+                          <ItemsControl ItemsSource="{Binding BadgePreview.Stats}" IsVisible="{Binding BadgePreview.HasStats}" FontSize="{Binding BadgeStyle.SmallPx}"
+                                        Foreground="{Binding BadgeStyle.MutedBrush}" VerticalAlignment="Center" HorizontalAlignment="{Binding BadgeStyle.ContentAlign}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:OverlayPreviewStat">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                  <TextBlock Text="{Binding Label}" />
+                                  <TextBlock Text="{Binding Value}" Foreground="{Binding Brush}" FontWeight="ExtraBold" />
+                                </StackPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <ItemsControl ItemsSource="{Binding BadgePreview.Data.Champions}" IsVisible="{Binding BadgePreview.HasChampions}" FontSize="{Binding BadgeStyle.SmallPx}"
+                                        Foreground="{Binding BadgeStyle.TextBrush}" VerticalAlignment="Center" HorizontalAlignment="{Binding BadgeStyle.ContentAlign}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:OverlayChampion">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                  <Border CornerRadius="6" ClipToBounds="True" Width="{Binding $parent[UserControl].((vm:OverlaysViewModel)DataContext).BadgeStyle.ChampPx}"
+                                          Height="{Binding $parent[UserControl].((vm:OverlaysViewModel)DataContext).BadgeStyle.ChampPx}">
+                                    <c:AssetImage Source="{Binding Icon}" DecodeWidth="64" />
+                                  </Border>
+                                  <TextBlock Text="{Binding Value}" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                        <TextBlock Text="{Binding BadgePreview.Data.Note}" IsVisible="{Binding BadgePreview.HasNote}" FontSize="{Binding BadgeStyle.NotePx}" Foreground="{Binding BadgeStyle.MutedBrush}" HorizontalAlignment="{Binding BadgeStyle.ContentAlign}" />
+                      </StackPanel>
+                    </StackPanel>
+                    </Grid>
+                  </Border>
+                </LayoutTransformControl>
+              </Viewbox>
+              <Border Classes="pill" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="8,2" Opacity="0.85"
+                      c:Tr.Tip="Close to what OBS shows. Open the link in your browser to see the overlay itself.">
+                <TextBlock c:Tr.Text="PREVIEW" Classes="overline muted" FontSize="10" />
+              </Border>
+            </Grid>
+          </Border>
+
+          <StackPanel Spacing="3">
+            <TextBlock Text="{Binding LinkCaption}" Classes="caption" />
+            <ContentControl Content="{Binding BadgeUrl}" ContentTemplate="{StaticResource Link}" />
+          </StackPanel>
+
+          <WrapPanel ItemSpacing="12" LineSpacing="8">
+            <StackPanel Spacing="3">
+              <TextBlock c:Tr.Text="Queue" Classes="caption" />
+              <ComboBox ItemsSource="{Binding BadgeQueues}" SelectedItem="{Binding BadgeQueue}" MinWidth="160" />
+            </StackPanel>
+            <StackPanel Spacing="3">
+              <TextBlock c:Tr.Text="Name shown (blank: your Riot ID's name)" Classes="caption" />
+              <TextBox Text="{Binding NameOverride}" MinWidth="220" MaxLength="40" PlaceholderText="{Binding NamePlaceholder}" />
+            </StackPanel>
+            <StackPanel Spacing="3">
+              <TextBlock c:Tr.Text="Top champions" Classes="caption" />
+              <ComboBox ItemsSource="{Binding TopChampionChoices}" SelectedItem="{Binding TopChampions}" MinWidth="90" />
+            </StackPanel>
+          </WrapPanel>
+          <WrapPanel ItemSpacing="16" LineSpacing="6">
+            <CheckBox IsChecked="{Binding ShowEmblem}" c:Tr.Content="Rank emblem" />
+            <CheckBox IsChecked="{Binding ShowName}" c:Tr.Content="Name" />
+            <CheckBox IsChecked="{Binding ShowRank}" c:Tr.Content="Rank and LP" />
+            <CheckBox IsChecked="{Binding ShowSeasonRecord}" c:Tr.Content="Season W-L and win rate" />
+            <CheckBox IsChecked="{Binding ShowLpToday}" c:Tr.Content="LP change today" />
+            <CheckBox IsChecked="{Binding ShowKda}" c:Tr.Content="KDA" />
+            <CheckBox IsChecked="{Binding ShowCsPerMinute}" c:Tr.Content="CS per minute" />
+          </WrapPanel>
+          <TextBlock Classes="caption" TextWrapping="Wrap"
+                     c:Tr.Text="The season W-L and the rank come from Riot. KDA, CS per minute and top champions come from your games in that queue that the app has, and the badge says how many. The LP change today is from the app's rank checks, so games played while it wasn't running show up together." />
+
+          <Border Classes="divider" />
+          <StackPanel Spacing="2">
+            <ToggleButton Classes="disclosure" Name="BadgeTimingToggle">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="clock" /></Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                  <TextBlock c:Tr.Text="On screen and transitions" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding BadgeTiming.Summary}" Classes="caption" />
+                </StackPanel>
+                <c:LucideIcon Grid.Column="2" Classes="chevron" Kind="chevron-down" Width="16" Height="16" VerticalAlignment="Center" />
+              </Grid>
+            </ToggleButton>
+            <ContentControl Content="{Binding BadgeTiming}" ContentTemplate="{StaticResource TimingEditor}" Margin="52,6,8,8" IsVisible="{Binding #BadgeTimingToggle.IsChecked}" />
+            <ToggleButton Classes="disclosure" Name="BadgeLookToggle">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="sliders-horizontal" /></Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                  <TextBlock c:Tr.Text="Look" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding BadgeStyle.Summary}" Classes="caption" />
+                </StackPanel>
+                <c:LucideIcon Grid.Column="2" Classes="chevron" Kind="chevron-down" Width="16" Height="16" VerticalAlignment="Center" />
+              </Grid>
+            </ToggleButton>
+            <ContentControl Content="{Binding BadgeStyle}" ContentTemplate="{StaticResource StyleEditor}" Margin="52,6,8,8" IsVisible="{Binding #BadgeLookToggle.IsChecked}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="caption" TextWrapping="Wrap" Margin="4,0"
+                 c:Tr.Text="Rank emblems are Riot Games' own, from its developer site. Roster Control isn't endorsed by Riot Games." />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -329,6 +329,7 @@ public sealed partial class MainWindowViewModel
             {
                 _preferences.Set(RankHistoryKey, snapshots);
                 Rank?.OnPlayerStatsChanged();
+                PublishOverlays();
             }
             foreach (var change in changes)
             {

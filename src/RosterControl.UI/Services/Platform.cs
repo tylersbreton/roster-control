@@ -265,6 +265,15 @@ public interface ILeagueClient
     /// <summary>Raised on the UI thread when a game ends (its end-of-game screen), so new games can be fetched.</summary>
     event EventHandler? GameEnded;
 
+    /// <summary>Raised on the UI thread with the result the end-of-game screen shows (the stream overlay's counter), when it says.</summary>
+    event EventHandler<Core.Rules.ClientGameResult>? GameFinished;
+
+    /// <summary>The champion you're playing in the game under way (the stream overlays); null outside a game or when watching is off.</summary>
+    Core.Rules.InGameChampion? InGame { get; }
+
+    /// <summary>Raised on the UI thread when <see cref="InGame"/> changes.</summary>
+    event EventHandler? InGameChanged;
+
     /// <summary>Starts or stops watching the client.</summary>
     void SetEnabled(bool enabled);
 }
@@ -282,6 +291,20 @@ public sealed class NoLeagueClient : ILeagueClient
     }
 
     public event EventHandler? GameEnded
+    {
+        add { }
+        remove { }
+    }
+
+    public event EventHandler<Core.Rules.ClientGameResult>? GameFinished
+    {
+        add { }
+        remove { }
+    }
+
+    public Core.Rules.InGameChampion? InGame => null;
+
+    public event EventHandler? InGameChanged
     {
         add { }
         remove { }

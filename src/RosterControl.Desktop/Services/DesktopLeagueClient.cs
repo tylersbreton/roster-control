@@ -20,12 +20,21 @@ public sealed class DesktopLeagueClient : ILeagueClient, IDisposable
             Changed?.Invoke(this, EventArgs.Empty);
         });
         _watcher.GameEnded += () => Dispatcher.UIThread.Post(() => GameEnded?.Invoke(this, EventArgs.Empty));
+        _watcher.GameFinished += result => Dispatcher.UIThread.Post(() => GameFinished?.Invoke(this, result));
+        _watcher.InGameChanged += champion => Dispatcher.UIThread.Post(() =>
+        {
+            InGame = champion;
+            InGameChanged?.Invoke(this, EventArgs.Empty);
+        });
     }
 
     public bool IsSupported => true;
     public ChampSelectState? Current { get; private set; }
     public event EventHandler? Changed;
     public event EventHandler? GameEnded;
+    public event EventHandler<ClientGameResult>? GameFinished;
+    public InGameChampion? InGame { get; private set; }
+    public event EventHandler? InGameChanged;
 
     public void SetEnabled(bool enabled)
     {

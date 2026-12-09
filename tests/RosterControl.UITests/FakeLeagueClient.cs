@@ -18,6 +18,25 @@ public sealed class FakeLeagueClient : ILeagueClient
     /// <summary>Plays the end of a game (the client's end-of-game screen).</summary>
     public void EndGame() => GameEnded?.Invoke(this, EventArgs.Empty);
 
+    public event EventHandler<ClientGameResult>? GameFinished;
+
+    /// <summary>A game ends with the end-of-game screen showing its result.</summary>
+    public void FinishGame(ClientGameResult result)
+    {
+        GameEnded?.Invoke(this, EventArgs.Empty);
+        GameFinished?.Invoke(this, result);
+    }
+
+    public InGameChampion? InGame { get; private set; }
+    public event EventHandler? InGameChanged;
+
+    /// <summary>A game starts with <paramref name="champion"/> (null: it ended).</summary>
+    public void SetInGame(InGameChampion? champion)
+    {
+        InGame = champion;
+        InGameChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public void SetEnabled(bool enabled) => Enabled = enabled;
 
     public void Set(ChampSelectState? state)

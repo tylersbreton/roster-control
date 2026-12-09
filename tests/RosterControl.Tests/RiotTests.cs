@@ -592,4 +592,73 @@ public class RiotTests
         Assert.That(LpPerGame.IsUnusual(75, 3, 2, usual), Is.True, "2W 1L for +75: something gave extra");
         Assert.That(LpPerGame.IsUnusual(50, 1, 1, new TypicalLp(20, 20, 0)), Is.False, "not until the usual is the player's own");
     }
+
+    [Test]
+    public void The_overlay_counter_counts_games_since_the_reset_in_the_picked_queues()
+    {
+        // Games 1-5 end an hour apart (game n ends at 1_796_000_000_000 + n hours + 25 min).
+        var history = History(Game(1, 420, 103, 238, true), Game(2, 420, 103, 238, false), Game(3, 440, 103, 238, true),
+            Game(4, 420, 103, 238, true, remake: true), Game(5, 450, 103, 238, false));
+        var reset = DateTimeOffset.FromUnixTimeMilliseconds(1_796_000_000_000 + 3_600_000 + 1_600_000); // after game 1 ended
+        var solo = new RecordOverlay { ResetAt = reset, Queues = [RiotQueues.RankedSolo] };
+        Assert.That(OverlayRecord.Count(history, Me, solo, []), Is.EqualTo((0, 1, 0)), "game 1 was before the reset; the remake never counts");
+        var ranked = new RecordOverlay { ResetAt = reset, Queues = [RiotQueues.RankedSolo, RiotQueues.RankedFlex] };
+        Assert.That(OverlayRecord.Count(history, Me, ranked, []), Is.EqualTo((1, 1, 0)));
+        var other = new RecordOverlay { ResetAt = default, Queues = [OverlayQueues.Other] };
+        Assert.That(OverlayRecord.Count(History(Game(6, 490, 103, 238, true), Game(7, 420, 103, 238, true)), Me, other, []), Is.EqualTo((1, 0, 0)), "Quickplay is an other queue; Solo/Duo isn't");
+
+        // A game the client said ended counts until Riot has it, then Riot's copy replaces it (no double count).
+        var now = DateTimeOffset.UtcNow;
+        var fromClient = new[] { new ClientGameResult(9, 420, true, false, now), new ClientGameResult(2, 420, false, false, now), new ClientGameResult(10, 420, false, true, now) };
+        Assert.That(OverlayRecord.Count(history, Me, solo, fromClient), Is.EqualTo((1, 1, 1)), "game 9 waits for Riot; game 2 is Riot's already; 10 was a remake");
+        Assert.That(OverlayRecord.GameId("NA1_5683061920"), Is.EqualTo(5683061920));
+
+        // The same game reported twice counts once.
+        Assert.That(OverlayRecord.Count(history, Me, solo, [.. fromClient, fromClient[0]]), Is.EqualTo((1, 1, 1)));
+
+        // Reset pressed between Riot's end of game and the client's report: the client counted it, and so does Riot's copy.
+        var riotEnd = DateTimeOffset.FromUnixTimeMilliseconds(1_796_000_000_000 + 3 * 3_600_000 + 1_500_000); // game 3 (Flex, a win)
+        var between = new RecordOverlay { ResetAt = riotEnd.AddSeconds(5), Queues = [RiotQueues.RankedFlex] };
+        var reported = new ClientGameResult(3, 440, true, false, riotEnd.AddSeconds(20));
+        Assert.That(OverlayRecord.Count(History(), Me, between, [reported]), Is.EqualTo((1, 0, 1)), "the client's report, before Riot has it");
+        Assert.That(OverlayRecord.Count(history, Me, between, [reported]), Is.EqualTo((1, 0, 0)), "Riot's copy: still 1-0, not 2-0 and not 0-0");
+        Assert.That(OverlayRecord.Count(history, Me, between, []), Is.EqualTo((0, 0, 0)), "without the client's report, Riot's end time decides");
+    }
+
+    [Test]
+    public void The_overlays_lp_change_is_from_the_last_check_before_the_reset()
+    {
+        var t = new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
+        RankSnapshot Snap(double hours, int lp) => new(Me, "RANKED_SOLO_5x5", "GOLD", "II", lp, 40, 30, t.AddHours(hours));
+        var snapshots = new[] { Snap(-5, 10), Snap(-1, 30), Snap(1, 55), Snap(2, 41) };
+        Assert.That(OverlayRecord.LpChangeSince(snapshots, Me, "RANKED_SOLO_5x5", t), Is.EqualTo(11), "from 30 (before) to 41 (now)");
+        Assert.That(OverlayRecord.LpChangeSince(snapshots, Me, "RANKED_SOLO_5x5", t.AddHours(-10)), Is.EqualTo(31), "history starts later: from its first check");
+        Assert.That(OverlayRecord.LpChangeSince(snapshots, Me, "RANKED_FLEX_SR", t), Is.Null);
+    }
+
+    [Test]
+    public void Overlay_looks_are_kept_in_range()
+    {
+        var style = new OverlayStyle { Preset = "huge", Layout = "diagonal", Align = "up", Font = "Comic<script>", Size = 900, BackgroundOpacity = -4, Radius = 99, Text = "#abc", Win = "green", Background = "12ab9F" };
+        style.Normalize();
+        Assert.That((style.Preset, style.Layout, style.Align, style.Font, style.Size, style.BackgroundOpacity, style.Radius), Is.EqualTo(("card", "horizontal", "left", "Comicscript", 300, 0, 40)));
+        Assert.That((style.Text, style.Win, style.Background), Is.EqualTo(("#AABBCC", "#4ADE80", "#12AB9F")));
+        Assert.That(style.Champion, Is.EqualTo(OverlayChampionModes.Off), "your champion: off until chosen");
+        style.Champion = "hologram";
+        style.Normalize();
+        Assert.That(style.Champion, Is.EqualTo(OverlayChampionModes.Off));
+        style.Champion = OverlayChampionModes.Splash;
+        style.Normalize();
+        Assert.That(style.Champion, Is.EqualTo("splash"));
+
+        // When it's on screen: times in range, unknown transitions dropped, and a fade when none is left.
+        var timing = new OverlayTiming { Periodic = true, ShowSeconds = 1, EveryMinutes = 999, TransitionMs = 10, Transitions = ["wipe", "explode", "wipe", "pop"] };
+        timing.Normalize();
+        Assert.That((timing.ShowSeconds, timing.EveryMinutes, timing.TransitionMs), Is.EqualTo((3, 120, 200)));
+        Assert.That(timing.Transitions, Is.EqualTo(new[] { "wipe", "pop" }));
+        timing.Transitions = ["explode"];
+        timing.Normalize();
+        Assert.That(timing.Transitions, Is.EqualTo(new[] { "fade" }));
+    }
 }
+

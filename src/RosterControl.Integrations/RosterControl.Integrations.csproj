@@ -8,6 +8,10 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Stream overlays: the page OBS loads, and Riot's ranked emblems (from its developer site, trimmed to 320 px) -->
+    <EmbeddedResource Include="Overlays\**\*.html;Overlays\**\*.png" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="RosterControl.Tests" />
   </ItemGroup>
 </Project>

@@ -186,6 +186,38 @@ public class LeagueClientTests
     }
 
     [Test]
+    public void The_champion_you_play_comes_from_the_game_and_your_pick()
+    {
+        Assert.That(LeagueClientWatcher.IsInGame("InProgress") && LeagueClientWatcher.IsInGame("GameStart") && LeagueClientWatcher.IsInGame("Reconnect"), Is.True);
+        Assert.That(LeagueClientWatcher.IsInGame("ChampSelect") || LeagueClientWatcher.IsInGame("EndOfGame") || LeagueClientWatcher.IsInGame(null), Is.False);
+        Assert.That(LeagueClientWatcher.ParsePuuid("""{"puuid":"me-123","gameName":"x"}"""), Is.EqualTo("me-123"));
+        Assert.That(LeagueClientWatcher.ParsePuuid("not json"), Is.Null);
+
+        // Yours by PUUID among every player's selection, with the skin.
+        var session = """
+            {"phase":"InProgress","gameData":{"gameId":1,"playerChampionSelections":[
+              {"puuid":"someone","championId":103,"selectedSkinIndex":4},
+              {"puuid":"me-123","championId":222,"selectedSkinIndex":1}],
+              "teamOne":[{"puuid":"me-123","championId":222}],"teamTwo":[]}}
+            """;
+        Assert.That(LeagueClientWatcher.ParseInGame(session, "me-123", null), Is.EqualTo(new InGameChampion(222, 1)));
+        // Only the team list says: the champion, and the skin from your pick when it's the same champion.
+        var teams = """{"gameData":{"teamOne":[{"puuid":"me-123","championId":222}],"teamTwo":[]}}""";
+        Assert.That(LeagueClientWatcher.ParseInGame(teams, "me-123", (222, 222007)), Is.EqualTo(new InGameChampion(222, 7)));
+        Assert.That(LeagueClientWatcher.ParseInGame(teams, "me-123", (103, 103004)), Is.EqualTo(new InGameChampion(222, 0)), "traded away: the game's champion");
+        // The session doesn't say (or no PUUID): your champ select pick.
+        Assert.That(LeagueClientWatcher.ParseInGame("""{"gameData":{}}""", "me-123", (157, 157002)), Is.EqualTo(new InGameChampion(157, 2)));
+        Assert.That(LeagueClientWatcher.ParseInGame(session, null, (157, 0)), Is.EqualTo(new InGameChampion(157, 0)));
+        Assert.That(LeagueClientWatcher.ParseInGame(null, "me-123", null), Is.Null);
+        Assert.That(LeagueClientWatcher.ParseInGame("{", "me-123", null), Is.Null);
+
+        // Your pick in champ select: any map, the local player's cell.
+        var select = """{"localPlayerCellId":2,"benchEnabled":true,"myTeam":[{"cellId":1,"championId":12,"selectedSkinId":12001},{"cellId":2,"championId":222,"selectedSkinId":222003}]}""";
+        Assert.That(ChampSelectParser.LocalPick(select), Is.EqualTo(((int, int)?)(222, 222003)));
+        Assert.That(ChampSelectParser.LocalPick("""{"localPlayerCellId":2,"myTeam":[{"cellId":2,"championId":0}]}"""), Is.Null, "not picked yet");
+    }
+
+    [Test]
     public void Only_Summoners_Rift_drafts_count()
     {
         Assert.That(ChampSelectParser.IsSummonersRift(Gameflow(11, "CLASSIC", 420)), Is.True, "ranked solo/duo");

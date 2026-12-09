@@ -3333,6 +3333,188 @@ public class AppScreenTests
         window = Window();
         Riot.NewerGames = 0;
 
+        // Stream overlays: in the sidebar with an account; off (nothing listening) until turned on and saved; then OBS
+        // (here a plain HTTP client) gets the page and its live state. A free port, so a copy of the app running on this
+        // PC doesn't get in the way.
+        Assert.That(Vm.ShowOverlays, Is.True);
+        Assert.That(window.GetVisualDescendants().OfType<RadioButton>().First(b => b.Name == "NavOverlays").IsVisible, Is.True);
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Overlays));
+        var overlays = Vm.Overlays!;
+        Assert.That((overlays.Enabled, Vm.OverlaysRunning, overlays.HasUnsavedChanges), Is.EqualTo((false, false, false)), "off by default, even with an account");
+        Assert.That(overlays.StatusText, Is.EqualTo("Off: turn it on and press Save to use the links in OBS."));
+        Assert.That(overlays.StepsOpen, Is.False, "the OBS steps start closed");
+
+        // Allowing the network changes the links to this PC's network address (or its name), not 127.0.0.1; undone, not saved.
+        overlays.AllowNetwork = true;
+        Assert.That((overlays.HasUnsavedChanges, overlays.SaveServerCommand.CanExecute(null), Vm.OverlaysRunning), Is.EqualTo((true, true, false)));
+        if (overlays.HasNetworkHosts)
+        {
+            Assert.That(overlays.RecordUrl, Does.StartWith($"http://{overlays.NetworkHosts[0]}:"));
+            Assert.That(overlays.LinkCaption, Is.EqualTo("Link (works on this PC and from another PC on your network)"));
+            overlays.NetworkHost = overlays.NetworkHosts[^1];
+            Assert.That(overlays.RecordUrl, Does.StartWith($"http://{overlays.NetworkHosts[^1]}:"), "the PC's name");
+            overlays.NetworkHost = overlays.NetworkHosts[0];
+        }
+        overlays.UndoServerChangesCommand.Execute(null);
+        Assert.That((overlays.AllowNetwork, overlays.HasUnsavedChanges), Is.EqualTo((false, false)));
+        Assert.That(overlays.RecordUrl, Does.StartWith("http://127.0.0.1:"));
+        Assert.That(overlays.LinkCaption, Is.EqualTo("Link (works on this PC)"));
+        var freePort = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        freePort.Start();
+        var port = ((System.Net.IPEndPoint)freePort.LocalEndpoint).Port;
+        freePort.Stop();
+        overlays.PortText = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        overlays.PortText = "80";
+        Assert.That(overlays.PortError, Is.EqualTo("A number from 1024 to 65535."));
+        overlays.PortText = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.That(overlays.PortError, Is.Null);
+        overlays.Enabled = true;
+        Assert.That(Vm.OverlaysRunning, Is.False, "not until saved");
+        Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<OverlaySettings?>("overlays", null)!.Enabled, Is.False);
+        overlays.SaveServerCommand.Execute(null);
+        try
+        {
+            Assert.That(Vm.OverlaysRunning, Is.True, Vm.OverlayError);
+            Assert.That(overlays.HasUnsavedChanges, Is.False);
+            Assert.That(overlays.RecordUrl, Does.Match($@"^http://127\.0\.0\.1:{port}/k/[0-9a-f]{{24}}/record$"));
+            Assert.That(overlays.StatusText, Is.EqualTo("On. No overlay is open yet."));
+            UiTestHost.Run(() => overlays.CopyCommand.ExecuteAsync(overlays.RecordUrl));
+            UiTestHost.Settle(3);
+            Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("Link copied. Paste it into the Browser Source's URL in OBS."));
+            Assert.That(UiTestHost.Run(() => Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!)), Is.EqualTo(overlays.RecordUrl));
+
+            // Reset: 0-0 from now. The League client's result counts at once (Riot publishes the game a minute or two
+            // later); a remake never counts.
+            overlays.ResetCommand.Execute(null);
+            Assert.That(Vm.OverlayRecordCount(), Is.EqualTo((0, 0, 0)));
+            League.FinishGame(new ClientGameResult(5555001, RiotQueues.RankedSolo, true, false, DateTimeOffset.UtcNow));
+            League.FinishGame(new ClientGameResult(5555002, RiotQueues.RankedSolo, false, true, DateTimeOffset.UtcNow));
+            League.FinishGame(new ClientGameResult(5555003, RiotQueues.Aram, false, false, DateTimeOffset.UtcNow));
+            UiTestHost.Settle(2);
+            Assert.That(Vm.OverlayRecordCount(), Is.EqualTo((1, 0, 1)), "the win counts; the remake and the ARAM game (not picked) don't");
+            Assert.That(overlays.RecordText, Does.StartWith("1W 0L since "));
+            Assert.That(overlays.RecordNote, Is.EqualTo("The newest game is from the League client until Riot publishes it, a minute or two after it ends."));
+            overlays.Label = "Today";
+
+            // What OBS gets: the page (no-store, transparent) and the live state over its event stream.
+            using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) })
+            {
+                var overlayPage = Task.Run(() => http.GetStringAsync(overlays.RecordUrl)).GetAwaiter().GetResult();
+                Assert.That(overlayPage, Does.Contain("EventSource"));
+                Assert.That(Task.Run(() => http.GetAsync(overlays.RecordUrl.Replace("/k/", "/k/0"))).GetAwaiter().GetResult().StatusCode,
+                    Is.EqualTo(System.Net.HttpStatusCode.NotFound), "a wrong key gets nothing");
+                var first = Task.Run(async () =>
+                {
+                    using var response = await http.GetAsync(overlays.RecordUrl + "/events", HttpCompletionOption.ResponseHeadersRead);
+                    using var reader = new StreamReader(await response.Content.ReadAsStreamAsync());
+                    while (await reader.ReadLineAsync() is { } line)
+                        if (line.StartsWith("data:", StringComparison.Ordinal)) return line[5..];
+                    return "";
+                }).GetAwaiter().GetResult();
+                using var state = System.Text.Json.JsonDocument.Parse(first);
+                var record = state.RootElement.GetProperty("record");
+                Assert.That((record.GetProperty("wins").GetInt32(), record.GetProperty("losses").GetInt32(), record.GetProperty("label").GetString()),
+                    Is.EqualTo((1, 0, "Today")));
+                var emblem = Task.Run(() => http.GetAsync(overlays.BadgeUrl.Replace("/badge", "/emblem/gold.png"))).GetAwaiter().GetResult();
+                Assert.That(emblem.Content.Headers.ContentType?.MediaType, Is.EqualTo("image/png"));
+            }
+
+            // The badge: the rank, a name of the streamer's choosing, and the season record.
+            overlays.NameOverride = "tbiggs_live";
+            var badge = System.Text.Json.JsonSerializer.Serialize(Vm.BadgeOverlayState(), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+            Assert.That(badge, Does.Contain("\"name\":\"tbiggs_live\"").And.Contain("\"rank\":\"Gold I\"").And.Contain("\"emblem\":\"emblem/gold.png\""));
+            Assert.That(badge, Does.Contain("43W 33L"));
+            // Now and then, with transitions: what the page is given to time and animate it, and Show now.
+            var timing = overlays.BadgeTiming;
+            Assert.That((timing.IsPeriodic, timing.Transitions.Where(t => t.IsSelected).Select(t => t.Value)), Is.EqualTo((false, new[] { "fade" })));
+            timing.Mode = timing.Modes[1];
+            timing.EveryMinutes = 10;
+            timing.Transitions.First(t => t.Value == "fade").IsSelected = false;
+            Assert.That(timing.NoTransitionPicked, Is.True);
+            timing.Transitions.First(t => t.Value == "wipe").IsSelected = true;
+            timing.Transitions.First(t => t.Value == "flip").IsSelected = true;
+            Assert.That((timing.NoTransitionPicked, timing.SeveralTransitions), Is.EqualTo((false, true)));
+            using (var badgeState = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(Vm.BadgeOverlayState(), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))))
+            {
+                var t = badgeState.RootElement.GetProperty("timing");
+                Assert.That((t.GetProperty("periodic").GetBoolean(), t.GetProperty("everyMinutes").GetInt32(), t.GetProperty("showSeconds").GetInt32()), Is.EqualTo((true, 10, 20)));
+                Assert.That(t.GetProperty("transitions").EnumerateArray().Select(x => x.GetString()), Is.EqualTo(new[] { "flip", "wipe" }));
+                Assert.That(badgeState.RootElement.GetProperty("showNow").GetInt32(), Is.Zero);
+            }
+            timing.ShowNowCommand.Execute(null);
+            Assert.That(System.Text.Json.JsonSerializer.Serialize(Vm.BadgeOverlayState(), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)), Does.Contain("\"showNow\":1"));
+            Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<OverlaySettings?>("overlays", null)!.Badge.Timing.Periodic, Is.True, "saved");
+            // As it opens: the OBS steps and every section closed.
+            Assert.That(window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Where(x => x.Classes.Contains("disclosure")).All(x => x.IsChecked != true), Is.True);
+            UiTestHost.Settle(6);
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(2);
+            Capture("67-stream-overlays");
+            // The badge's On screen and transitions, open.
+            var timingToggle = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Single(x => x.Name == "BadgeTimingToggle");
+            timingToggle.IsChecked = true;
+            UiTestHost.Settle(4);
+            window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Single(x => x.Name == "BadgeLookToggle").BringIntoView();
+            UiTestHost.Settle(4);
+            Capture("68-stream-overlays-timing");
+
+            // Your champion in a game: splash art behind the counter, the icon on the badge; from the League client.
+            var clientWasOn = Vm.LeagueClientEnabled;
+            try
+            {
+                Vm.LeagueClientEnabled = false;
+                overlays.RecordStyle.Champion = overlays.RecordStyle.Champions.First(c => c.Value == OverlayChampionModes.Splash);
+                overlays.BadgeStyle.Champion = overlays.BadgeStyle.Champions.First(c => c.Value == OverlayChampionModes.Icon);
+                Assert.That(overlays.ChampionNote, Does.StartWith("Needs League client integration"));
+                Assert.That(overlays.RecordStyle.Summary, Does.EndWith("· Splash art"));
+                Vm.LeagueClientEnabled = true;
+                Assert.That(overlays.ChampionNote, Does.StartWith("Shows while you're in a game. The preview uses "), "an example outside a game");
+                Assert.That((overlays.RecordChampion, overlays.BadgeChampion), Is.Not.EqualTo(((OverlayChampionArt?)null, (OverlayChampionArt?)null)));
+                var web = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+                Assert.That(System.Text.Json.JsonSerializer.Serialize(Vm.RecordOverlayState(), web), Does.Contain("\"champion\":null"), "not on the stream outside a game");
+
+                var jinx = Vm.Game.Champions.First();
+                League.SetInGame(new InGameChampion(jinx.Key, 1));
+                UiTestHost.Settle(2);
+                Assert.That(overlays.ChampionNote, Is.EqualTo($"In a game as {jinx.Name}: it's on the overlays now."));
+                using (var recordState = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(Vm.RecordOverlayState(), web)))
+                {
+                    var champion = recordState.RootElement.GetProperty("champion");
+                    Assert.That(champion.GetProperty("splash").GetString(), Does.EndWith($"/centered/{jinx.Id}_1.jpg"));
+                    Assert.That(champion.GetProperty("splashBase").GetString(), Does.EndWith($"/centered/{jinx.Id}_0.jpg"), "a chroma's art falls back to the base skin");
+                    Assert.That(recordState.RootElement.GetProperty("style").GetProperty("champion").GetString(), Is.EqualTo("splash"));
+                }
+                Assert.That(System.Text.Json.JsonSerializer.Serialize(Vm.BadgeOverlayState(), web), Does.Contain(jinx.ImageFile));
+                Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<OverlaySettings?>("overlays", null)!.Record.Style.Champion, Is.EqualTo("splash"), "saved");
+                window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Single(x => x.Name == "BadgeTimingToggle").IsChecked = false;
+                UiTestHost.Settle(2);
+                window.GetVisualDescendants().OfType<Border>().Single(x => x.Name == "RecordPreview").BringIntoView();
+                UiTestHost.Settle(6);
+                Capture("69-stream-overlays-champion");
+
+                // The game ends: off the stream.
+                League.SetInGame(null);
+                Assert.That(System.Text.Json.JsonSerializer.Serialize(Vm.BadgeOverlayState(), web), Does.Contain("\"champion\":null"));
+            }
+            finally
+            {
+                League.SetInGame(null);
+                overlays.RecordStyle.Champion = overlays.RecordStyle.Champions[0];
+                overlays.BadgeStyle.Champion = overlays.BadgeStyle.Champions[0];
+                Vm.LeagueClientEnabled = clientWasOn;
+            }
+
+            // Resetting again starts from 0-0 again: the client's game was before it.
+            overlays.ResetCommand.Execute(null);
+            Assert.That(Vm.OverlayRecordCount(), Is.EqualTo((0, 0, 0)));
+        }
+        finally
+        {
+            overlays.Enabled = false;
+            overlays.SaveServerCommand.Execute(null);
+        }
+        Assert.That(Vm.OverlaysRunning, Is.False);
+
         // A backup now carries the account, its LP history and goals (restored after removing, below).
         var backups = UiTestHost.Services.GetRequiredService<BackupService>();
         var riotId = Vm.RiotAccount!.RiotId;

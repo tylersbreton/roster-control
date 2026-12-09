@@ -140,8 +140,32 @@ public sealed class LeagueClientWatcher : IDisposable
     /// <summary>A game just ended (the client's game flow reached its end-of-game screen): new games can be fetched.</summary>
     public event Action? GameEnded;
 
+    /// <summary>
+    /// The result of the game that just ended, as the client's end-of-game screen shows it (for the stream overlay's
+    /// counter, before Riot's match data has the game). Not raised when the client doesn't say.
+    /// </summary>
+    public event Action<ClientGameResult>? GameFinished;
+
     /// <summary>The client's game flow phase last seen outside champ select ("InProgress", "EndOfGame"…).</summary>
     private string? _phase;
+
+    /// <summary>The champion you're playing in the game under way (the stream overlays), or null outside a game.</summary>
+    public InGameChampion? InGame { get; private set; }
+
+    /// <summary>Raised (on a background thread) when <see cref="InGame"/> changes: a game started or ended.</summary>
+    public event Action<InGameChampion?>? InGameChanged;
+
+    /// <summary>Your champion and skin in the last champ select (any map or mode), for when the game's session doesn't say.</summary>
+    private (int Champion, int SkinId)? _lastPick;
+
+    /// <summary>The player's PUUID on this client (from lol-summoner), found once per connection.</summary>
+    private string? _puuid;
+
+    /// <summary>Tries to read the champion in this game so far (a few, while the client is still loading it).</summary>
+    private int _inGameTries;
+
+    /// <summary>Game flow phases while a game is on.</summary>
+    internal static bool IsInGame(string? phase) => phase is "GameStart" or "InProgress" or "Reconnect";
 
     public void Start()
     {
@@ -169,6 +193,7 @@ public sealed class LeagueClientWatcher : IDisposable
             }
         }
         Publish(null);
+        PublishInGame(null);
     }
 
     public void Dispose() => Stop();
@@ -190,12 +215,14 @@ public sealed class LeagueClientWatcher : IDisposable
                     {
                         connection?.Dispose();
                         connection = Connection.Find(ct);
+                        _puuid = null;
                         if (connection is not null) _logger.LogInformation("Found the League client");
                     }
                     if (connection is null)
                     {
                         rift = null;
                         Publish(null);
+                        PublishInGame(null);
                     }
                     else
                     {
@@ -203,6 +230,7 @@ public sealed class LeagueClientWatcher : IDisposable
                         if (response.IsSuccessStatusCode)
                         {
                             var session = await response.Content.ReadAsStringAsync(ct);
+                            _lastPick = ChampSelectParser.LocalPick(session) ?? _lastPick;
                             rift ??= await IsSummonersRiftAsync(connection.Http, ct);
                             Publish(rift == true ? ChampSelectParser.Parse(session) : null);
                             delay = TimeSpan.FromSeconds(rift is null ? 2 : 1);
@@ -229,6 +257,7 @@ public sealed class LeagueClientWatcher : IDisposable
                     connection = null;
                     rift = null;
                     Publish(null);
+                    PublishInGame(null);
                 }
                 try
                 {
@@ -256,7 +285,159 @@ public sealed class LeagueClientWatcher : IDisposable
         _phase = phase;
         bool stopped;
         lock (_gate) stopped = _stopped;
-        if (ended && !stopped) GameEnded?.Invoke();
+        if (stopped) return;
+        await CheckInGameAsync(http, phase, ct);
+        if (!ended) return;
+        GameEnded?.Invoke();
+        try
+        {
+            using var eog = await http.GetAsync("lol-end-of-game/v1/eog-stats-block", ct);
+            using var session = await http.GetAsync("lol-gameflow/v1/session", ct);
+            var result = ParseEndOfGame(eog.IsSuccessStatusCode ? await eog.Content.ReadAsStringAsync(ct) : null,
+                session.IsSuccessStatusCode ? await session.Content.ReadAsStringAsync(ct) : null, DateTimeOffset.UtcNow);
+            if (result is not null) GameFinished?.Invoke(result);
+            else _logger.LogInformation("The end-of-game screen didn't give a result");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
+        {
+            _logger.LogDebug(ex, "Couldn't read the end-of-game screen");
+        }
+    }
+
+    /// <summary>Reads the champion you're playing as a game starts (once it's known), and forgets it as the game ends.</summary>
+    private async Task CheckInGameAsync(HttpClient http, string? phase, CancellationToken ct)
+    {
+        if (!IsInGame(phase))
+        {
+            _inGameTries = 0;
+            // Between games: the next game's champion comes from its own champ select or session.
+            if (phase is not null && phase != "ChampSelect") _lastPick = null;
+            PublishInGame(null);
+            return;
+        }
+        if (InGame is not null || _inGameTries >= 5) return;
+        _inGameTries++;
+        try
+        {
+            if (_puuid is null)
+            {
+                using var me = await http.GetAsync("lol-summoner/v1/current-summoner", ct);
+                if (me.IsSuccessStatusCode) _puuid = ParsePuuid(await me.Content.ReadAsStringAsync(ct));
+            }
+            using var session = await http.GetAsync("lol-gameflow/v1/session", ct);
+            var json = session.IsSuccessStatusCode ? await session.Content.ReadAsStringAsync(ct) : null;
+            var champion = ParseInGame(json, _puuid, _lastPick);
+            if (champion is not null) _logger.LogInformation("In a game as champion {Champion}", champion.ChampionKey);
+            PublishInGame(champion);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
+        {
+            _logger.LogDebug(ex, "Couldn't read the game's champion");
+        }
+    }
+
+    /// <summary>The "puuid" of lol-summoner/v1/current-summoner, or null.</summary>
+    internal static string? ParsePuuid(string? json)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(json)) return null;
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            return doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object && doc.RootElement.TryGetProperty("puuid", out var p)
+                && p.GetString() is { Length: > 0 } puuid ? puuid : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The champion and skin you're playing, from the game flow session's "playerChampionSelections" (yours by PUUID;
+    /// else your team list's champion), falling back to your last champ select pick. Null when neither says.
+    /// </summary>
+    internal static InGameChampion? ParseInGame(string? sessionJson, string? puuid, (int Champion, int SkinId)? lastPick)
+    {
+        InGameChampion? FromPick() => lastPick is { Champion: > 0 } p ? new InGameChampion(p.Champion, p.SkinId / 1000 == p.Champion ? p.SkinId % 1000 : 0) : null;
+        try
+        {
+            if (string.IsNullOrEmpty(sessionJson) || string.IsNullOrEmpty(puuid)) return FromPick();
+            using var doc = System.Text.Json.JsonDocument.Parse(sessionJson);
+            if (!doc.RootElement.TryGetProperty("gameData", out var data) || data.ValueKind != System.Text.Json.JsonValueKind.Object) return FromPick();
+            static bool Mine(System.Text.Json.JsonElement e, string puuid) =>
+                e.ValueKind == System.Text.Json.JsonValueKind.Object && e.TryGetProperty("puuid", out var p) && p.ValueKind == System.Text.Json.JsonValueKind.String && p.GetString() == puuid;
+            static int Int(System.Text.Json.JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.TryGetInt32(out var i) ? i : 0;
+            if (data.TryGetProperty("playerChampionSelections", out var picks) && picks.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var pick in picks.EnumerateArray())
+                    if (Mine(pick, puuid) && Int(pick, "championId") is var champion and > 0)
+                        return new InGameChampion(champion, Math.Max(0, Int(pick, "selectedSkinIndex")));
+            foreach (var team in new[] { "teamOne", "teamTwo" })
+                if (data.TryGetProperty(team, out var players) && players.ValueKind == System.Text.Json.JsonValueKind.Array)
+                    foreach (var player in players.EnumerateArray())
+                        if (Mine(player, puuid) && Int(player, "championId") is var champion and > 0)
+                            return lastPick is { } p && p.Champion == champion ? FromPick() : new InGameChampion(champion, 0);
+            return FromPick();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return FromPick();
+        }
+    }
+
+    private void PublishInGame(InGameChampion? champion)
+    {
+        lock (_gate)
+        {
+            if (champion is not null && _stopped) return;
+            if (champion == InGame) return;
+            InGame = champion;
+        }
+        InGameChanged?.Invoke(champion);
+    }
+
+    /// <summary>
+    /// The game's id, queue, result and whether it was a remake, from the end-of-game stats (lol-end-of-game) and the game
+    /// flow session (lol-gameflow, for the queue). Null when either doesn't say who won or which game it was.
+    /// </summary>
+    internal static ClientGameResult? ParseEndOfGame(string? eogJson, string? sessionJson, DateTimeOffset now)
+    {
+        try
+        {
+            long? gameId = null;
+            int queue = 0;
+            bool? win = null;
+            var remake = false;
+            if (!string.IsNullOrEmpty(sessionJson))
+            {
+                using var session = System.Text.Json.JsonDocument.Parse(sessionJson);
+                if (session.RootElement.TryGetProperty("gameData", out var data) && data.ValueKind == System.Text.Json.JsonValueKind.Object)
+                {
+                    if (data.TryGetProperty("gameId", out var id) && id.TryGetInt64(out var g) && g > 0) gameId = g;
+                    if (data.TryGetProperty("queue", out var q) && q.ValueKind == System.Text.Json.JsonValueKind.Object && q.TryGetProperty("id", out var qid) && qid.TryGetInt32(out var qi)) queue = qi;
+                }
+            }
+            if (string.IsNullOrEmpty(eogJson)) return null;
+            using var eog = System.Text.Json.JsonDocument.Parse(eogJson);
+            var root = eog.RootElement;
+            if (root.TryGetProperty("gameId", out var eid) && eid.TryGetInt64(out var e) && e > 0) gameId = e;
+            if (queue == 0 && root.TryGetProperty("queueId", out var eq) && eq.TryGetInt32(out var eqi)) queue = eqi;
+            if (root.TryGetProperty("gameEndedInEarlySurrender", out var early) && early.ValueKind == System.Text.Json.JsonValueKind.True) remake = true;
+            if (root.TryGetProperty("teams", out var teams) && teams.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var team in teams.EnumerateArray())
+                    if (team.TryGetProperty("isPlayerTeam", out var mine) && mine.ValueKind == System.Text.Json.JsonValueKind.True
+                        && team.TryGetProperty("isWinningTeam", out var won) && won.ValueKind is System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False)
+                        win = won.GetBoolean();
+            if (win is null && root.TryGetProperty("localPlayer", out var local) && local.TryGetProperty("stats", out var stats) && stats.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                if (stats.TryGetProperty("WIN", out var w) && w.TryGetInt32(out var wi) && wi > 0) win = true;
+                else if (stats.TryGetProperty("LOSE", out var l) && l.TryGetInt32(out var li) && li > 0) win = false;
+            }
+            return gameId is { } game && win is { } result ? new ClientGameResult(game, queue, result, remake, now) : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The phase just became "EndOfGame" (once per game, not on every poll of the end screen).</summary>
