@@ -264,6 +264,8 @@ public partial class MainView : UserControl
         if (_vm is not null) _vm.IsMoreOpen = false;
     }
 
+    private void OnNotificationsBackdropPressed(object? sender, PointerPressedEventArgs e) => _vm?.CloseNotificationsCommand.Execute(null);
+
     private void OnShortcutKeyDown(object? sender, KeyEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;

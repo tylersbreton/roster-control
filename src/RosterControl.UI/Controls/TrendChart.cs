@@ -1,0 +1,247 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using RosterControl.UI.ViewModels;
+
+namespace RosterControl.UI.Controls;
+
+/// <summary>One point on a <see cref="TrendChart"/>, with the text the hover box shows for it.</summary>
+public sealed record TrendPoint(double X, double Y, string Detail);
+
+/// <summary>A labelled stretch of the value axis (a rank tier on the LP chart), drawn as a faint line at its start.</summary>
+public sealed record TrendBand(double From, string Label);
+
+/// <summary>
+/// A line over a numeric axis: a game's gold lead minute by minute (<see cref="Baseline"/> 0, the area above it in the
+/// good colour and below in the bad one), or LP over time (<see cref="Bands"/> for the tiers). Hovering shows the
+/// nearest point's <see cref="TrendPoint.Detail"/>. Sized by its container: no fixed width.
+/// </summary>
+public sealed class TrendChart : Control
+{
+    public static readonly StyledProperty<IReadOnlyList<TrendPoint>?> PointsProperty =
+        AvaloniaProperty.Register<TrendChart, IReadOnlyList<TrendPoint>?>(nameof(Points));
+
+    public static readonly StyledProperty<IReadOnlyList<TrendBand>?> BandsProperty =
+        AvaloniaProperty.Register<TrendChart, IReadOnlyList<TrendBand>?>(nameof(Bands));
+
+    /// <summary>A value to split the fill at (0 for a lead); NaN for a plain line.</summary>
+    public static readonly StyledProperty<double> BaselineProperty =
+        AvaloniaProperty.Register<TrendChart, double>(nameof(Baseline), double.NaN);
+
+    /// <summary>Axis labels. Default: the number as is.</summary>
+    public static readonly StyledProperty<Func<double, string>?> XFormatProperty =
+        AvaloniaProperty.Register<TrendChart, Func<double, string>?>(nameof(XFormat));
+
+    public static readonly StyledProperty<Func<double, string>?> YFormatProperty =
+        AvaloniaProperty.Register<TrendChart, Func<double, string>?>(nameof(YFormat));
+
+    /// <summary>The smallest value range shown, so a flat line doesn't look like a cliff.</summary>
+    public static readonly StyledProperty<double> MinSpanProperty =
+        AvaloniaProperty.Register<TrendChart, double>(nameof(MinSpan), 1);
+
+    private const double Right = 12, Top = 10, Bottom = 24;
+    private int _hover = -1;
+
+    static TrendChart()
+    {
+        AffectsRender<TrendChart>(PointsProperty, BandsProperty, BaselineProperty, XFormatProperty, YFormatProperty, MinSpanProperty);
+    }
+
+    public TrendChart()
+    {
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
+
+    public IReadOnlyList<TrendPoint>? Points { get => GetValue(PointsProperty); set => SetValue(PointsProperty, value); }
+    public IReadOnlyList<TrendBand>? Bands { get => GetValue(BandsProperty); set => SetValue(BandsProperty, value); }
+    public double Baseline { get => GetValue(BaselineProperty); set => SetValue(BaselineProperty, value); }
+    public Func<double, string>? XFormat { get => GetValue(XFormatProperty); set => SetValue(XFormatProperty, value); }
+    public Func<double, string>? YFormat { get => GetValue(YFormatProperty); set => SetValue(YFormatProperty, value); }
+    public double MinSpan { get => GetValue(MinSpanProperty); set => SetValue(MinSpanProperty, value); }
+
+    /// <summary>The point under the pointer (-1 for none); exposed for tests.</summary>
+    public int HoverIndex => _hover;
+
+    protected override Size MeasureOverride(Size availableSize) =>
+        new(double.IsInfinity(availableSize.Width) ? 400 : availableSize.Width, double.IsInfinity(availableSize.Height) ? 160 : Math.Min(availableSize.Height, 160));
+
+    private List<TrendPoint> Clean() => (Points ?? []).Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).OrderBy(p => p.X).ToList();
+
+    private string FormatX(double v) => XFormat?.Invoke(v) ?? v.ToString("0", CultureInfo.CurrentCulture);
+    private string FormatY(double v) => YFormat?.Invoke(v) ?? v.ToString("0", CultureInfo.CurrentCulture);
+
+    private IBrush Brush(string key, string fallback) =>
+        this.TryFindResource(key, ActualThemeVariant, out var value) && value is IBrush brush ? brush : new SolidColorBrush(Color.Parse(fallback));
+
+    private static FormattedText Text(string text, double size, IBrush brush, FontWeight weight = FontWeight.Normal) =>
+        new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, FontStyle.Normal, weight), size, brush);
+
+    private (double Left, double MinX, double MaxX, double MinY, double MaxY, double Step) Layout(List<TrendPoint> points)
+    {
+        var minX = points[0].X;
+        var maxX = points[^1].X;
+        var low = points.Min(p => p.Y);
+        var high = points.Max(p => p.Y);
+        if (double.IsFinite(Baseline)) { low = Math.Min(low, Baseline); high = Math.Max(high, Baseline); }
+        if (high - low < MinSpan) { var mid = (low + high) / 2; low = mid - MinSpan / 2; high = mid + MinSpan / 2; }
+        var (min, max, step) = LevelChart.NiceRange(low, high);
+        var muted = Brush("Brush.TextMuted", "#7D7A70");
+        var labels = Enumerable.Range(0, (int)Math.Round((max - min) / step) + 1).Select(i => FormatY(min + i * step));
+        var bandLabels = (Bands ?? []).Select(b => b.Label);
+        var left = labels.Concat(bandLabels).Select(t => Text(t, 10.5, muted).Width).DefaultIfEmpty(20).Max() + 12;
+        return (Math.Min(left, Bounds.Width / 3), minX, maxX, min, max, step);
+    }
+
+    private double PlotWidth(double left) => Math.Max(1, Bounds.Width - left - Right);
+    private double PlotHeight => Math.Max(1, Bounds.Height - Top - Bottom);
+
+    private static double X(double x, double left, double width, double minX, double maxX) =>
+        maxX > minX ? left + (x - minX) / (maxX - minX) * width : left + width / 2;
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var points = Clean();
+        var hover = -1;
+        if (points.Count > 0)
+        {
+            var (left, minX, maxX, _, _, _) = Layout(points);
+            var px = e.GetPosition(this).X;
+            var best = double.MaxValue;
+            for (var i = 0; i < points.Count; i++)
+            {
+                var d = Math.Abs(X(points[i].X, left, PlotWidth(left), minX, maxX) - px);
+                if (d < best && d < 40) { best = d; hover = i; }
+            }
+        }
+        if (hover == _hover) return;
+        _hover = hover;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        _hover = -1;
+        InvalidateVisual();
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+        var points = Clean();
+        var muted = Brush("Brush.TextMuted", "#7D7A70");
+        context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        if (Bounds.Width < 60 || Bounds.Height < 40) return;
+        if (points.Count == 0)
+        {
+            var empty = Text(L.T("No numbers yet."), 12, muted);
+            context.DrawText(empty, new Point((Bounds.Width - empty.Width) / 2, (Bounds.Height - empty.Height) / 2));
+            return;
+        }
+        var (left, minX, maxX, min, max, step) = Layout(points);
+        var width = PlotWidth(left);
+        double Y(double v) => Top + PlotHeight - (v - min) / (max - min) * PlotHeight;
+        double Px(double x) => X(x, left, width, minX, maxX);
+
+        // Value grid, or the bands (tiers) when there are any.
+        var grid = new Pen(Brush("Brush.BorderSubtle", "#2A2E35"), 1);
+        var bands = (Bands ?? []).Where(b => b.From >= min && b.From <= max).ToList();
+        if (bands.Count > 0)
+        {
+            foreach (var b in bands)
+            {
+                var y = Y(b.From);
+                context.DrawLine(grid, new Point(left, y), new Point(left + width, y));
+                var label = Text(b.Label, 10.5, muted);
+                context.DrawText(label, new Point(left - 8 - label.Width, y - label.Height));
+            }
+        }
+        else
+        {
+            for (var v = min; v <= max + step / 2; v += step)
+            {
+                var y = Y(v);
+                context.DrawLine(grid, new Point(left, y), new Point(left + width, y));
+                var label = Text(FormatY(v), 10.5, muted);
+                context.DrawText(label, new Point(left - 8 - label.Width, y - label.Height / 2));
+            }
+        }
+
+        // X axis: first, last, and as many between as fit.
+        context.DrawLine(new Pen(Brush("Brush.Border", "#3C3C41"), 1), new Point(left, Top + PlotHeight), new Point(left + width, Top + PlotHeight));
+        var firstLabel = Text(FormatX(minX), 10.5, muted);
+        var lastLabel = Text(FormatX(maxX), 10.5, muted);
+        var slot = Math.Max(firstLabel.Width, lastLabel.Width) + 16;
+        var count = Math.Clamp((int)(width / slot), 1, 6);
+        string? previous = null;
+        for (var i = 0; i <= count; i++)
+        {
+            var xv = count == 0 ? minX : minX + (maxX - minX) * i / count;
+            if (i > 0 && i < count && maxX - minX <= 0) continue;
+            // The same label twice (several points on one day) is shown once.
+            var formatted = FormatX(xv);
+            if (formatted == previous) continue;
+            previous = formatted;
+            var label = Text(formatted, 10.5, muted);
+            context.DrawText(label, new Point(Math.Max(left - 2, Math.Min(Px(xv) - label.Width / 2, Bounds.Width - label.Width)), Top + PlotHeight + 5));
+            if (maxX <= minX) break;
+        }
+
+        // Fill to the baseline (a lead in the good colour, a deficit in the bad one), then the line.
+        var line = Brush("Brush.Gold", "#C8AA6E");
+        if (double.IsFinite(Baseline) && points.Count > 1)
+        {
+            var baseY = Y(Baseline);
+            context.DrawLine(new Pen(Brush("Brush.BorderStrong", "#5B5A56"), 1, new DashStyle([4, 4], 0)), new Point(left, baseY), new Point(left + width, baseY));
+            var good = Color.Parse(Palette.Good);
+            var bad = Color.Parse(Palette.Bad);
+            for (var i = 1; i < points.Count; i++)
+            {
+                var a = points[i - 1];
+                var b = points[i];
+                var segment = new List<(double X, double Y)> { (a.X, a.Y) };
+                // Split where the line crosses the baseline, so each part is filled in its own colour.
+                if ((a.Y - Baseline) * (b.Y - Baseline) < 0)
+                    segment.Add((a.X + (b.X - a.X) * (Baseline - a.Y) / (b.Y - a.Y), Baseline));
+                segment.Add((b.X, b.Y));
+                for (var j = 1; j < segment.Count; j++)
+                {
+                    var (x1, y1) = segment[j - 1];
+                    var (x2, y2) = segment[j];
+                    var above = (y1 + y2) / 2 >= Baseline;
+                    var c = above ? good : bad;
+                    var geometry = new StreamGeometry();
+                    using (var g = geometry.Open())
+                    {
+                        g.BeginFigure(new Point(Px(x1), baseY), true);
+                        g.LineTo(new Point(Px(x1), Y(y1)));
+                        g.LineTo(new Point(Px(x2), Y(y2)));
+                        g.LineTo(new Point(Px(x2), baseY));
+                        g.EndFigure(true);
+                    }
+                    context.DrawGeometry(new SolidColorBrush(Color.FromArgb(0x40, c.R, c.G, c.B)), null, geometry);
+                }
+            }
+        }
+        var pen = new Pen(line, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        for (var i = 1; i < points.Count; i++)
+            context.DrawLine(pen, new Point(Px(points[i - 1].X), Y(points[i - 1].Y)), new Point(Px(points[i].X), Y(points[i].Y)));
+        if (points.Count == 1) context.DrawEllipse(line, null, new Point(Px(points[0].X), Y(points[0].Y)), 4, 4);
+
+        if (_hover >= 0 && _hover < points.Count)
+        {
+            var p = points[_hover];
+            var hx = Px(p.X);
+            context.DrawLine(new Pen(Brush("Brush.BorderStrong", "#5B5A56"), 1), new Point(hx, Top), new Point(hx, Top + PlotHeight));
+            context.DrawEllipse(line, null, new Point(hx, Y(p.Y)), 4.5, 4.5);
+            var text = Text(p.Detail, 11.5, Brush("Brush.TextPrimary", "#F0E6D2"));
+            var box = new Rect(Math.Clamp(hx + 10, left, Math.Max(left, Bounds.Width - text.Width - 16)), Top, text.Width + 12, text.Height + 8);
+            if (hx + 10 + box.Width > Bounds.Width) box = box.WithX(Math.Max(left, hx - 10 - box.Width));
+            context.DrawRectangle(Brush("Brush.SurfaceElevated", "#1E2328"), new Pen(Brush("Brush.Border", "#3C3C41"), 1), box, 6, 6);
+            context.DrawText(text, new Point(box.X + 6, box.Y + 4));
+        }
+    }
+}

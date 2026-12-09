@@ -79,7 +79,11 @@ public sealed record RiotTeam(int Id, bool Win, IReadOnlyList<int> Bans);
 
 public sealed record RiotRunes(int Primary, int Secondary, IReadOnlyList<int> Perks, IReadOnlyList<int> Shards);
 
-/// <summary>One player in a game: their Riot ID as of that game, champion (Riot's numeric key), role and result.</summary>
+/// <summary>
+/// One player in a game: their Riot ID as of that game, champion (Riot's numeric key), role and result.
+/// <see cref="Removed"/>: the player asked to have their Riot ID taken out of the stored games (docs/privacy/), so
+/// <see cref="Puuid"/>, <see cref="Name"/> and <see cref="Tag"/> are empty; the rest of their line stays.
+/// </summary>
 public sealed record RiotPlayer(
     string Puuid,
     string Name,
@@ -99,7 +103,8 @@ public sealed record RiotPlayer(
     int Vision,
     IReadOnlyList<int> Items,
     IReadOnlyList<int> Spells,
-    RiotRunes? Runes)
+    RiotRunes? Runes,
+    bool Removed = false)
 {
     /// <summary>The role, as the app's <see cref="Model.Position"/>; null in ARAM or when Riot couldn't tell.</summary>
     public Position? Role => Position switch
@@ -112,6 +117,46 @@ public sealed record RiotPlayer(
         _ => null,
     };
 }
+
+/// <summary>
+/// A game's timeline, as the Worker keeps it (cloud/src/riot.js trimTimeline, version 1), fetched only when the game is
+/// opened. Players are numbered 0-9 in <see cref="RiotMatch.Players"/>' order; times are seconds from the start.
+/// </summary>
+public sealed record RiotTimeline(int V, string Id, IReadOnlyList<RiotTimelineFrame> Frames, IReadOnlyList<RiotTimelineEvent> Events)
+{
+    /// <summary>The frame at or just before a time (frames are a minute apart).</summary>
+    public RiotTimelineFrame? At(int seconds) => Frames.LastOrDefault(f => f.T <= seconds + 30);
+}
+
+/// <summary>Each player's [gold, CS, XP, level] at <see cref="T"/>.</summary>
+public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> P)
+{
+    private int Value(int player, int index) => player >= 0 && player < P.Count && P[player].Count > index ? P[player][index] : 0;
+    public int Gold(int player) => Value(player, 0);
+    public int Cs(int player) => Value(player, 1);
+    public int Xp(int player) => Value(player, 2);
+    public int Level(int player) => Value(player, 3);
+}
+
+/// <summary>
+/// One timeline event. <see cref="K"/>: "buy", "sell", "undo" (<see cref="Item"/>), "skill" (<see cref="Slot"/> 1-4 for
+/// Q W E R), "kill" (<see cref="P"/> killed <see cref="Victim"/>), "monster" (<see cref="Monster"/>: DRAGON,
+/// BARON_NASHOR, RIFTHERALD, HORDE…) or "building" (<see cref="Team"/> lost it). <see cref="P"/> is -1 when no player did it.
+/// </summary>
+public sealed record RiotTimelineEvent(
+    int T,
+    string K,
+    int P = -1,
+    int Item = 0,
+    int After = 0,
+    int Slot = 0,
+    int Victim = -1,
+    IReadOnlyList<int>? Assists = null,
+    int Team = 0,
+    string? Monster = null,
+    string? Sub = null,
+    string? Building = null,
+    string? Lane = null);
 
 /// <summary>A ranked queue's standing (RANKED_SOLO_5x5, RANKED_FLEX_SR).</summary>
 public sealed record RiotRank(string Queue, string Tier, string Division, int Lp, int Wins, int Losses);

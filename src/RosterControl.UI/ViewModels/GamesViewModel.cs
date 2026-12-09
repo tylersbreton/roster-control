@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RosterControl.Core.Abstractions;
 using RosterControl.Core.GameData;
 using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
@@ -45,7 +46,7 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
         QueueOptions[0].IsSelected = true;
     }
 
-    public string Title => L.T("Games||page");
+    public string Title => L.T("Match history");
     public IReadOnlyList<GamesQueueChoice> QueueOptions { get; }
     public ObservableCollection<FilterOption> RoleOptions { get; }
     public ObservableCollection<GameRowViewModel> Games { get; } = [];
@@ -133,6 +134,19 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     }
 
     public void OnPlayerStatsChanged() => Refresh();
+
+    /// <summary>A game to bring into view (a post-game notification); the view scrolls to it.</summary>
+    public event EventHandler<GameRowViewModel>? ShowRequested;
+
+    /// <summary>Opens one game (from its post-game notification): filters cleared, its scoreboard open, scrolled to.</summary>
+    public void ShowMatch(string matchId)
+    {
+        if (Queue != GamesQueue.All || Role is not null || ChampionQuery.Length > 0) ClearFilters();
+        else Refresh();
+        if (Games.FirstOrDefault(g => g.Match.Id == matchId) is not { } row) return;
+        row.IsExpanded = true;
+        ShowRequested?.Invoke(this, row);
+    }
 
     internal static bool InQueue(GamesQueue queue, int riotQueue) => queue switch
     {
@@ -224,6 +238,7 @@ public sealed partial class GameRowViewModel : ObservableObject
     private readonly GameDataSnapshot _game;
     private readonly IReadOnlyDictionary<int, ChampionInfo> _byKey;
     private readonly string _puuid;
+    private readonly RiotPlayer? _opponent;
     private IReadOnlyList<GameTeamViewModel>? _teams;
 
     public GameRowViewModel(GamesViewModel owner, GameDataSnapshot game, RiotMatch match, RiotPlayer me, IReadOnlyDictionary<int, ChampionInfo> byKey, string puuid)
@@ -235,6 +250,7 @@ public sealed partial class GameRowViewModel : ObservableObject
         Match = match;
         Me = new GamePlayerViewModel(game, match, me, byKey, isYou: true);
         var opponent = me.Role is { } role ? match.Players.FirstOrDefault(p => p.Team != me.Team && p.Role == role) : null;
+        _opponent = opponent;
         Opponent = opponent is not null && byKey.GetValueOrDefault(opponent.Champion) is { } oc ? oc : null;
         OpponentIconUrl = Opponent is { } o ? AssetUrls.ChampionSquare(game.Version, o.ImageFile) : null;
         SplashUrl = Me.Champion is { } c ? AssetUrls.ChampionCentered(c.Id) : null;
@@ -317,7 +333,53 @@ public sealed partial class GameRowViewModel : ObservableObject
 
     partial void OnIsExpandedChanged(bool value)
     {
-        if (value) OnPropertyChanged(nameof(Teams));
+        if (!value) return;
+        OnPropertyChanged(nameof(Teams));
+        // The timeline is a big extra request, so it's only fetched when a game is opened (and then kept).
+        _ = LoadTimelineAsync();
+    }
+
+    /// <summary>The game's timeline (lane, gold lead, skill order, purchases), once loaded.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTimeline))]
+    private GameTimelineViewModel? _timeline;
+
+    [ObservableProperty]
+    private bool _isTimelineLoading;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTimelineError))]
+    private string? _timelineError;
+
+    public bool HasTimeline => Timeline is not null;
+    public bool HasTimelineError => TimelineError is not null;
+
+    /// <summary>Remakes have no timeline worth showing.</summary>
+    public bool ShowTimelineArea => !Remake;
+
+    [RelayCommand]
+    private Task RetryTimeline() => LoadTimelineAsync();
+
+    internal async Task LoadTimelineAsync()
+    {
+        if (Timeline is not null || IsTimelineLoading || Remake || _owner.Main is not { } main) return;
+        IsTimelineLoading = true;
+        TimelineError = null;
+        try
+        {
+            var timeline = await main.LoadTimelineAsync(Match);
+            var players = Match.Players.ToList();
+            Timeline = new GameTimelineViewModel(_game, Match, timeline, players.IndexOf(Me.Player),
+                _opponent is null ? -1 : players.IndexOf(_opponent), Opponent?.Name);
+        }
+        catch (RiotException ex)
+        {
+            TimelineError = ex.Message;
+        }
+        finally
+        {
+            IsTimelineLoading = false;
+        }
     }
 
     [RelayCommand]
@@ -397,7 +459,8 @@ public sealed class GamePlayerViewModel
     public string? RoleIconUrl { get; }
     public bool HasRole => RoleIconUrl is not null;
     public int Level => Player.Level;
-    public string RiotId => Player.Name.Length == 0 ? L.T("Unknown player") : Player.Tag.Length == 0 ? Player.Name : $"{Player.Name}#{Player.Tag}";
+    public string RiotId => Player.Removed && !IsYou ? L.T("Removed by user")
+        : Player.Name.Length == 0 ? L.T("Unknown player") : Player.Tag.Length == 0 ? Player.Name : $"{Player.Name}#{Player.Tag}";
     public string KdaText => $"{Player.Kills} / {Player.Deaths} / {Player.Assists}";
     public string KdaRatioText => L.F("{0} KDA", ((double)(Player.Kills + Player.Assists) / Math.Max(1, Player.Deaths)).ToString("0.0", L.Culture));
     public string CsText { get; }

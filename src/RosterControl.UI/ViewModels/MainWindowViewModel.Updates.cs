@@ -36,7 +36,12 @@ public sealed partial class MainWindowViewModel
     private void OnUpdateStateChanged()
     {
         var ready = _updates.State == AppUpdateState.ReadyToRestart;
-        if (ready && !IsAppUpdateReady) ShowToast(L.F("Roster Control {0} is ready — click “Restart to update” when convenient.", _updates.AvailableVersion), ToastKind.Success);
+        if (ready && !IsAppUpdateReady)
+        {
+            ShowToast(L.F("Roster Control {0} is ready — click “Restart to update” when convenient.", _updates.AvailableVersion), ToastKind.Success);
+            Notify(NotificationKind.Update, L.F("Version {0} ready", _updates.AvailableVersion),
+                L.T("A new version of Roster Control has been downloaded. Restart to install it — your data is kept."), toast: false);
+        }
         IsAppUpdateReady = ready;
         AppUpdateText = ready ? L.F("Version {0} ready", _updates.AvailableVersion) : "";
         Settings?.RefreshUpdateStatus();

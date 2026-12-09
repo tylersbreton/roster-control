@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.RankView"
+             x:DataType="vm:RankViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="20,16,20,24" Spacing="12" MaxWidth="1000">
+
+      <!-- No account: where to connect one -->
+      <Border Classes="card" Padding="18,16" IsVisible="{Binding !HasAccount}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding EmptyText}" Classes="secondary" TextWrapping="Wrap" />
+          <Button Classes="primary" HorizontalAlignment="Left" Command="{Binding OpenSettingsCommand}" c:Tr.Content="Open Settings" />
+        </StackPanel>
+      </Border>
+
+      <!-- Queue -->
+      <ItemsControl ItemsSource="{Binding QueueOptions}" IsVisible="{Binding HasAccount}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:RankQueueChoice">
+            <Button Classes="chip" Classes.selected="{Binding IsSelected}" Height="30" Content="{Binding Label}"
+                    Command="{Binding $parent[UserControl].((vm:RankViewModel)DataContext).SetQueueCommand}" CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Current rank and the season's record -->
+      <Border Classes="card" Padding="16,12" IsVisible="{Binding HasAccount}" Name="RankSummary">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="2">
+            <TextBlock c:Tr.Text="CURRENT RANK" Classes="overline" />
+            <TextBlock Text="{Binding RankText}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding RecordText}" Foreground="{Binding RecordBrush}" FontWeight="SemiBold" Classes="num" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="small" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding Main.RefreshRiotCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="refresh-cw" Width="13" Height="13" />
+              <TextBlock c:Tr.Text="Refresh" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- LP over time -->
+      <Border Classes="card" Padding="16,12" IsVisible="{Binding HasAccount}">
+        <StackPanel Spacing="8">
+          <TextBlock c:Tr.Text="LP HISTORY" Classes="overline" />
+          <c:TrendChart Name="RankChart" Height="220" Points="{Binding Points}" Bands="{Binding Bands}" MinSpan="150"
+                        XFormat="{Binding DateFormat}" YFormat="{Binding LadderFormat}" IsVisible="{Binding HasChart}" />
+          <TextBlock Text="{Binding EmptyText}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding !HasChart}" />
+          <TextBlock Text="{Binding SinceText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasChart}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Every change, newest first -->
+      <Border Classes="card" Padding="8" IsVisible="{Binding HasChart}">
+        <ItemsControl ItemsSource="{Binding Entries}" Name="RankEntries" Grid.IsSharedSizeScope="True">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RankEntryViewModel">
+              <Grid Margin="8,6">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="RankWhen" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="RankChange" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding WhenText}" Classes="caption num" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding RankText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding RecordText}" Classes="caption num" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding ChangeText}" Foreground="{Binding ChangeBrush}" FontWeight="Bold" Classes="num"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0" IsVisible="{Binding HasChange}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

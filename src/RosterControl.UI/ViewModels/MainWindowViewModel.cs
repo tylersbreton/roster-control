@@ -32,6 +32,7 @@ public enum Section
     Random,
     Draft,
     Games,
+    Rank,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -101,6 +102,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Review = new PatchReviewState(OpenPatchReview);
         InitLeagueClient();
         InitRiot(riot);
+        InitNotifications();
     }
 
     /// <summary>Raised when every page is rebuilt (patch update, import) so cached views can be dropped.</summary>
@@ -160,7 +162,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -200,6 +202,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsCountersSection => CurrentSection == Section.Counters;
     public bool IsDraftSection => CurrentSection == Section.Draft;
     public bool IsGamesSection => CurrentSection == Section.Games;
+    public bool IsRankSection => CurrentSection == Section.Rank;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
     public string PatchText => _game is null ? "" : L.F("Patch data {0}", _game.Version);
 
@@ -244,6 +247,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         _logger.LogInformation("New patch {Version} available", newer);
         NewPatchVersion = newer;
         ShowToast(L.F("Patch {0} is out — {1} “Update” in the title bar to load the new champions, items and runes.", newer, Services.DeviceInfo.Click), ToastKind.Info);
+        Notify(NotificationKind.Patch, NewPatchText, L.T("Load the new patch's champions, items and runes. Your rosters and builds are kept."), toast: false);
     }
 
     [RelayCommand]
@@ -258,6 +262,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public CounterPicksViewModel? Counters { get; private set; }
     public DraftViewModel? Draft { get; private set; }
     public GamesViewModel? Games { get; private set; }
+    public RankViewModel? Rank { get; private set; }
     public SettingsViewModel? Settings { get; private set; }
 
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
@@ -459,6 +464,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Counters = new CounterPicksViewModel(this);
         Draft = new DraftViewModel(this);
         Games = new GamesViewModel(this);
+        Rank = new RankViewModel(this);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
         CanGoBack = false;
@@ -522,6 +528,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Counters => Counters,
             Section.Draft => Draft,
             Section.Games => Games,
+            Section.Rank => Rank,
             Section.Settings => Settings,
             _ => CurrentPage,
         };

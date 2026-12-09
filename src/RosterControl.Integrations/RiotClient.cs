@@ -16,6 +16,7 @@ namespace RosterControl.Integrations;
 /// <list type="bullet">
 /// <item><c>matches/&lt;match id&gt;.json</c>: each game, shared by any account on this device that played it.</item>
 /// <item><c>players/&lt;hash of the PUUID&gt;.json</c>: the account's game ids, rank and mastery, and when they were checked.</item>
+/// <item><c>timelines/&lt;match id&gt;.json</c>: a game's timeline, fetched only when the game is opened.</item>
 /// </list>
 /// The first refresh lists the newest <see cref="NewestGames"/> games of each mode; later ones list every game since the
 /// newest one saved (100 a page, up to <see cref="MaxPages"/> pages a queue), so a week away doesn't leave a gap. The games
@@ -119,7 +120,8 @@ public sealed class RiotClient : IRiotService
                     {
                         asked += chunk.Length;
                         if (retryAfter > TimeSpan.Zero) { stillMissing.AddRange(chunk); continue; }
-                        using var response = await PostAsync("v1/riot/matches", new { platform = account.Platform, ids = chunk }, cancellationToken).ConfigureAwait(false);
+                        // "self": if this player had their Riot ID removed from the server's games, their own entry still comes back as theirs.
+                        using var response = await PostAsync("v1/riot/matches", new { platform = account.Platform, ids = chunk, self = account.Puuid }, cancellationToken).ConfigureAwait(false);
                         if (response.StatusCode == HttpStatusCode.TooManyRequests && await ErrorAsync(response, cancellationToken).ConfigureAwait(false) is { Code: "rate_limited" } busy)
                         {
                             retryAfter = TimeSpan.FromSeconds(Math.Clamp(busy.RetryAfter ?? 10, 1, MaxWait.TotalSeconds));
@@ -194,6 +196,38 @@ public sealed class RiotClient : IRiotService
         return result;
     }
 
+    public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken)
+    {
+        var path = Path.Combine(Dir, "timelines", SafeName(matchId) + ".json");
+        try
+        {
+            if (File.Exists(path) && JsonSerializer.Deserialize<RiotTimeline>(await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false), Json) is { V: 1 } saved)
+                return saved;
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(ex, "Riot: ignoring the unreadable timeline of {Id}", matchId);
+        }
+        // Riot's rate limit: wait as it says (briefly) and ask once more.
+        for (var attempt = 0; ; attempt++)
+        {
+            using var response = await PostAsync("v1/riot/timeline", new { platform, id = matchId }, cancellationToken).ConfigureAwait(false);
+            if (response.StatusCode == HttpStatusCode.TooManyRequests && attempt == 0 &&
+                await ErrorAsync(response, cancellationToken).ConfigureAwait(false) is { Code: "rate_limited" } busy && (busy.RetryAfter ?? 10) <= 15)
+            {
+                await _delay(TimeSpan.FromSeconds(Math.Max(1, busy.RetryAfter ?? 10)), cancellationToken).ConfigureAwait(false);
+                continue;
+            }
+            if (response.StatusCode == HttpStatusCode.NotFound) throw new RiotException(L.T("Riot has no timeline for this game."), notFound: true);
+            await ThrowIfFailedAsync(response, cancellationToken).ConfigureAwait(false);
+            var reply = await response.Content.ReadFromJsonAsync<TimelineReply>(Json, cancellationToken).ConfigureAwait(false);
+            if (reply?.Timeline is not { V: 1 } timeline) throw new RiotException(L.T("Riot sent an answer that couldn't be read; try again later."));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            WriteAtomic(path, JsonSerializer.Serialize(timeline, Json));
+            return timeline;
+        }
+    }
+
     public async Task ClearAsync(CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -237,10 +271,12 @@ public sealed class RiotClient : IRiotService
 
     private static long Number(string id) => long.TryParse(id.AsSpan(id.IndexOf('_') + 1), out var n) ? n : 0;
 
+    private static string SafeName(string id) => string.Concat(id.Where(c => char.IsAsciiLetterOrDigit(c) || c == '_'));
+
     private string MatchPath(string id)
     {
         Directory.CreateDirectory(Path.Combine(Dir, "matches"));
-        return Path.Combine(Dir, "matches", string.Concat(id.Where(c => char.IsAsciiLetterOrDigit(c) || c == '_')) + ".json");
+        return Path.Combine(Dir, "matches", SafeName(id) + ".json");
     }
 
     /// <summary>PUUIDs are case-sensitive and Windows file names aren't, so the file is named by a hash.</summary>
@@ -315,6 +351,7 @@ public sealed class RiotClient : IRiotService
     private sealed record MatchesReply(List<RiotMatch>? Matches, List<string>? Pending, int? RetryAfter);
     private sealed record ProfileReply(List<RiotRank>? Ranks, List<RiotMastery>? Mastery);
     private sealed record ErrorReply(string? Error, string? Code, int? RetryAfter);
+    private sealed record TimelineReply(RiotTimeline? Timeline);
 
     /// <summary>What's saved per account. <see cref="CheckedAt"/> is the last refresh that got every game.</summary>
     internal sealed record PlayerFile(DateTimeOffset? CheckedAt, List<string> Games, IReadOnlyList<RiotRank> Ranks, IReadOnlyList<RiotMastery> Mastery);

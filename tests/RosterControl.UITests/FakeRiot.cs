@@ -18,6 +18,16 @@ public sealed class FakeRiot : IRiotService
     /// <summary>When set, refreshes keep the games but report this error (as a failed server request does).</summary>
     public string? FailWith { get; set; }
     public int Clears { get; private set; }
+
+    /// <summary>Games played since the made-up month: this many more Ahri-vs-Zed wins, the newest minutes ago (post-game summaries).</summary>
+    public int NewerGames { get; set; }
+
+    /// <summary>The Solo/Duo standing a refresh reports (the LP history records changes).</summary>
+    public RiotRank Solo { get; set; } = new("RANKED_SOLO_5x5", "GOLD", "II", 64, 41, 33);
+
+    /// <summary>While set, timelines wait for it (to see the loading mask).</summary>
+    public TaskCompletionSource? TimelineGate { get; set; }
+    public int TimelineRequests { get; private set; }
     public bool IsConfigured => true;
     public string CacheFolder => Path.Combine(Path.GetTempPath(), "rostercontrol-uitests-riot");
 
@@ -29,10 +39,28 @@ public sealed class FakeRiot : IRiotService
     public Task<RiotHistory> GetHistoryAsync(RiotAccount account, bool forceRefresh, IProgress<RiotHistory>? progress, CancellationToken cancellationToken)
     {
         Refreshes++;
-        return Task.FromResult(new RiotHistory(account, Games(account), [new RiotRank("RANKED_SOLO_5x5", "GOLD", "II", 64, 41, 33), new RiotRank("RANKED_FLEX_SR", "SILVER", "I", 12, 9, 7)],
+        return Task.FromResult(new RiotHistory(account, Games(account), [Solo, new RiotRank("RANKED_FLEX_SR", "SILVER", "I", 12, 9, 7)],
             [new RiotMastery(KeyOf("Ahri"), 21, 245_310, Now - Day), new RiotMastery(KeyOf("Orianna"), 9, 78_420, Now - 3 * Day), new RiotMastery(KeyOf("Syndra"), 6, 41_200, Now - 20 * Day),
              new RiotMastery(KeyOf("Lux"), 12, 96_000, Now - 9 * Day)],
             FailWith is null ? DateTimeOffset.Now : null, 0, FailWith));
+    }
+
+    /// <summary>A made-up 25 minutes: you (player 0) a little ahead of your lane opponent (player 1), your build and skill order.</summary>
+    public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken)
+    {
+        TimelineRequests++;
+        if (TimelineGate is { } gate) await gate.Task.WaitAsync(cancellationToken);
+        var frames = Enumerable.Range(0, 26).Select(m => new RiotTimelineFrame(m * 60, Enumerable.Range(0, 10).Select(i => (IReadOnlyList<int>)
+            [500 + m * (380 + (i == 0 ? 45 : 0) - (i == 1 ? 15 : 0)) + (m > 14 && i == 1 ? 600 : 0), m * 7 + (i == 0 ? m / 3 : 0), m * 420, Math.Min(18, 1 + m * 7 / 10)]).ToList())).ToList();
+        var events = new List<RiotTimelineEvent>
+        {
+            new(10, "buy", 0, Item: 1056), new(11, "buy", 0, Item: 2003), new(12, "buy", 0, Item: 2003), new(13, "undo", 0, Item: 2003),
+            new(480, "buy", 0, Item: 1052), new(482, "buy", 0, Item: 1052), new(900, "buy", 0, Item: 6655), new(1200, "buy", 0, Item: 3020), new(1500, "buy", 0, Item: 3089),
+            new(400, "kill", 0, Victim: 1, Assists: [2]), new(700, "monster", 2, Team: 100, Monster: "DRAGON", Sub: "FIRE_DRAGON"),
+        };
+        string[] order = ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "W", "R", "W", "W", "E", "E", "R", "E", "E"];
+        events.AddRange(order.Select((k, level) => new RiotTimelineEvent(60 + level * 80, "skill", 0, Slot: "QWER".IndexOf(k, StringComparison.Ordinal) + 1)));
+        return new RiotTimeline(1, matchId, frames, events);
     }
 
     public Task ClearAsync(CancellationToken cancellationToken)
@@ -62,6 +90,7 @@ public sealed class FakeRiot : IRiotService
         string[] aramAllies = ["Garen", "LeeSin", "Jinx", "Thresh"], aramEnemies = ["Darius", "Vi", "Caitlyn", "Lulu"];
         var runes = new RiotRunes(8100, 8300, [8112, 8139, 8138, 8135, 8304, 8347], [5008, 5008, 5001]);
         var games = new List<RiotMatch>();
+        plan = [.. Enumerable.Repeat(("Ahri", "MIDDLE", "Zed", true, 420), NewerGames), .. plan];
         for (var i = 0; i < plan.Length; i++)
         {
             var (mine, role, theirs, win, queue) = plan[i];
@@ -79,8 +108,10 @@ public sealed class FakeRiot : IRiotService
                 players.Add(P($"ally-{o}-{i}", $"Teammate{o + 1}", 100, aram ? null : others[o].Role, aram ? aramAllies[o] : others[o].Ally, win, 2 + o, 4, 7 + o, [3078, 3047, 3053, 0, 0, 0, 3364]));
                 players.Add(P($"enemy-{o}-{i}", $"Rival{o + 1}", 200, aram ? null : others[o].Role, aram ? aramEnemies[o] : others[o].Enemy, !win, 3 + o, 5, 6, [3071, 3111, 6333, 0, 0, 0, 3340]));
             }
-            games.Add(new RiotMatch(1, $"NA1_{5_000_000_000L + i}", account.Platform, queue, aram ? 12 : 11, aram ? "ARAM" : "CLASSIC", "16.23.1", "16.23",
-                Now - (i + 1) * Day / 2, 1500 + 37 * i, false, [new RiotTeam(100, win, [KeyOf("Zed"), KeyOf("Yasuo")]), new RiotTeam(200, !win, [KeyOf("Katarina")])], players));
+            // The month's games keep their ids whatever NewerGames is; newer games get higher ones.
+            var id = i < NewerGames ? 6_000_000_000L + NewerGames - i : 5_000_000_000L + i - NewerGames;
+            games.Add(new RiotMatch(1, $"NA1_{id}", account.Platform, queue, aram ? 12 : 11, aram ? "ARAM" : "CLASSIC", "16.23.1", "16.23",
+                i < NewerGames ? Now - (i + 1) * 40 * 60_000L : Now - (i - NewerGames + 1) * Day / 2, 1500 + 37 * i, false, [new RiotTeam(100, win, [KeyOf("Zed"), KeyOf("Yasuo")]), new RiotTeam(200, !win, [KeyOf("Katarina")])], players));
         }
         return games;
     }

@@ -289,4 +289,112 @@ public class RiotTests
         await client.ClearAsync(CancellationToken.None);
         Assert.That(Directory.Exists(client.CacheFolder), Is.False);
     }
+
+    // ── Post-game summaries, LP history, timelines, removed players ─────────────────────────────────
+
+    private static readonly Dictionary<int, string> Names = new() { [103] = "Ahri", [238] = "Zed", [157] = "Yasuo", [86] = "Garen" };
+    private static string? Name(int key) => Names.GetValueOrDefault(key);
+    private const long Hour = 3_600_000;
+
+    [Test]
+    public void A_post_game_summary_counts_wins_against_that_opponent_and_adds_the_best_fact()
+    {
+        var now = DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000);
+        long At(double hoursAgo) => now.ToUnixTimeMilliseconds() - (long)(hoursAgo * Hour);
+        // Three wins against Zed weeks ago, a loss, then today's win: the first against Zed in 20 days.
+        var history = History(
+            Game(1, 420, 103, 238, true, start: At(24 * 22)), Game(2, 420, 103, 238, true, start: At(24 * 21)), Game(3, 420, 103, 238, true, start: At(24 * 20)),
+            Game(4, 420, 103, 157, false, start: At(30)), Game(5, 420, 103, 238, false, start: At(28)),
+            Game(6, 420, 103, 238, true, start: At(2)));
+        var (recaps, rollup) = GameRecaps.For(history, At(29), now, Name);
+
+        Assert.That(recaps.Select(r => r.MatchId), Is.EqualTo(new[] { "NA1_6" }), "only games from the last 24 hours get their own summary");
+        Assert.That(recaps[0].Title, Is.EqualTo("Victory as Ahri"));
+        Assert.That(recaps[0].Text, Is.EqualTo("5/2/7, your 4th win against Zed. First win against Zed in 19 days."));
+        Assert.That(rollup, Is.Not.Null, "the loss to Zed 28 hours ago is in the roll-up");
+        Assert.That(rollup!.Games, Is.EqualTo(1));
+        Assert.That(rollup.Text, Does.StartWith("1 more game since"));
+    }
+
+    [Test]
+    public void Streaks_and_firsts_are_noticed_and_aram_stays_apart()
+    {
+        var now = DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000);
+        long At(double hoursAgo) => now.ToUnixTimeMilliseconds() - (long)(hoursAgo * Hour);
+        var streak = History(Game(1, 420, 103, 157, true, start: At(5)), Game(2, 420, 103, 157, true, start: At(4)), Game(3, 420, 103, 157, true, start: At(3)));
+        Assert.That(GameRecaps.For(streak, At(3.5), now, Name).Recaps[0].Text, Does.EndWith("3 wins in a row."));
+
+        var ended = History(Game(1, 420, 103, 157, false, start: At(5)), Game(2, 420, 103, 157, false, start: At(4)), Game(3, 420, 103, 157, false, start: At(3)),
+            Game(4, 420, 103, 157, true, start: At(1)));
+        Assert.That(GameRecaps.For(ended, At(2), now, Name).Recaps[0].Text, Is.EqualTo("5/2/7, your 1st win against Yasuo. Ends a 3-game losing streak."));
+
+        // ARAM: no lane opponent, and the Rift's streak doesn't carry over.
+        var aram = History(Game(1, 420, 103, 157, true, start: At(5)), Game(2, 420, 103, 157, true, start: At(4)), Game(3, 420, 103, 157, true, start: At(3)),
+            Game(4, RiotQueues.Aram, 86, 103, true, null, start: At(1)));
+        var recap = GameRecaps.For(aram, At(2), now, Name).Recaps.Single();
+        Assert.That((recap.Title, recap.Text), Is.EqualTo(("Victory as Garen", "5/2/7 in ARAM.")));
+
+        // Remakes don't get one.
+        Assert.That(GameRecaps.For(History(Game(1, 420, 103, 238, false, remake: true, start: At(1))), At(2), now, Name).Recaps, Is.Empty);
+    }
+
+    [TestCase(1, "1st")]
+    [TestCase(2, "2nd")]
+    [TestCase(3, "3rd")]
+    [TestCase(11, "11th")]
+    [TestCase(22, "22nd")]
+    [TestCase(113, "113th")]
+    public void English_ordinals(int n, string expected) => Assert.That(RosterControl.Core.Localization.L.Ordinal(n), Is.EqualTo(expected));
+
+    [Test]
+    public void The_lp_history_records_changes_and_notices_promotions()
+    {
+        var history = new List<RankSnapshot>();
+        var t0 = DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000);
+        RiotRank Solo(string tier, string division, int lp, int wins) => new("RANKED_SOLO_5x5", tier, division, lp, wins, 10);
+
+        var first = RankHistory.Record(history, Me, [Solo("GOLD", "I", 80, 20)], t0);
+        Assert.That(first.Single().Kind, Is.EqualTo(RankChangeKind.Placed));
+        Assert.That(RankHistory.Record(history, Me, [Solo("GOLD", "I", 80, 20)], t0.AddHours(1)), Is.Empty);
+        Assert.That(history, Has.Count.EqualTo(1), "an unchanged rank isn't saved again");
+
+        RankHistory.Record(history, Me, [Solo("GOLD", "I", 99, 21)], t0.AddHours(2));
+        var up = RankHistory.Record(history, Me, [Solo("PLATINUM", "IV", 15, 22)], t0.AddHours(3)).Single();
+        Assert.That((up.Kind, up.Before!.Tier, up.After.Tier), Is.EqualTo((RankChangeKind.Promoted, "GOLD", "PLATINUM")));
+        var down = RankHistory.Record(history, Me, [Solo("GOLD", "I", 75, 22)], t0.AddHours(4)).Single();
+        Assert.That(down.Kind, Is.EqualTo(RankChangeKind.Demoted));
+        Assert.That(history.Select(s => s.Ladder), Is.EqualTo(new[] { 1580, 1599, 1615, 1575 }), "one scale across tiers: Gold I 99 LP is just under Platinum IV 0");
+        Assert.That(RankLadder.Value("MASTER", "I", 120), Is.EqualTo(2920));
+        Assert.That(RankLadder.Value("CHALLENGER", "I", 900), Is.EqualTo(3700), "Master and up share one LP ladder");
+    }
+
+    [Test]
+    public async Task A_timeline_is_asked_for_once_and_then_read_from_the_device()
+    {
+        var calls = 0;
+        _http.Routes[Base + "v1/riot/timeline"] = _ =>
+        {
+            calls++;
+            return Ok(new { timeline = new { v = 1, id = "NA1_7", frames = new[] { new { t = 0, p = new[] { new[] { 500, 0, 0, 1 } } } },
+                events = new object[] { new { t = 10, k = "buy", p = 0, item = 1056 }, new { t = 90, k = "skill", p = 0, slot = 1 } } } });
+        };
+        var timeline = await Client().GetTimelineAsync("na1", "NA1_7", CancellationToken.None);
+        Assert.That(timeline.Events.Select(e => (e.K, e.Item, e.Slot)), Is.EqualTo(new[] { ("buy", 1056, 0), ("skill", 0, 1) }));
+        Assert.That(timeline.Frames[0].Gold(0), Is.EqualTo(500));
+        Assert.That(Body("v1/riot/timeline"), Does.Contain("\"id\":\"NA1_7\""));
+        var again = await Client().GetTimelineAsync("na1", "NA1_7", CancellationToken.None);
+        Assert.That((calls, again.Events.Count), Is.EqualTo((1, 2)), "the second time comes from the device");
+
+        _http.Routes[Base + "v1/riot/timeline"] = _ => new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("{\"code\":\"not_found\"}") };
+        var ex = await Assert.ThrowsAsync<RiotException>(() => Client().GetTimelineAsync("na1", "NA1_8", CancellationToken.None));
+        Assert.That(ex!.NotFound, Is.True);
+    }
+
+    [Test]
+    public void A_removed_player_reads_as_removed()
+    {
+        var json = """{"puuid":"","name":"","tag":"","team":200,"position":"MIDDLE","champion":238,"win":false,"kills":1,"deaths":5,"assists":2,"level":14,"cs":150,"gold":9000,"damage":15000,"taken":12000,"vision":20,"items":[0,0,0,0,0,0,0],"spells":[4,14],"runes":null,"removed":true,"ph":"abc"}""";
+        var player = JsonSerializer.Deserialize<RiotPlayer>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        Assert.That((player.Removed, player.Name, player.Champion), Is.EqualTo((true, "", 238)));
+    }
 }

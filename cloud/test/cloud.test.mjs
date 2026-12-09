@@ -9,7 +9,7 @@ import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/
 import { appStoreDays, appStoreSql } from "../collect/app-store.mjs";
 import { create as createShare, claim as claimShare, SHARE_LIFETIME_MS, MAX_SHARE_CHARS, LIMITS } from "../src/share.js";
 import { send as sendFeedback, contact as feedbackContact, issueFor, defuse, FEEDBACK_LIMIT, REPOSITORY } from "../src/feedback.js";
-import { trimMatch, RIOT_LIMIT } from "../src/riot.js";
+import { trimMatch, trimTimeline, puuidHash, RIOT_LIMIT } from "../src/riot.js";
 
 // Every migration in order, as wrangler applies them.
 const migrations = readdirSync(new URL("../migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
@@ -695,4 +695,88 @@ test("Riot lookups are limited per IP", async () => {
   const over = await riotPost(env, "/v1/riot/account", { platform: "na1", name: "A", tag: "B" });
   assert.deepEqual([over.status, over.body.code], [429, "limited"]);
   assert.equal((await riotPost(env, "/v1/riot/account", { platform: "na1", name: "A", tag: "B" }, "192.0.2.50")).status, 200, "another IP isn't limited");
+});
+
+const adminPost = async (env, body, token = "admin-secret") => {
+  const r = await handle(new Request("https://meta.example/v1/admin/riot/remove", { method: "POST", body: JSON.stringify(body), headers: { Authorization: `Bearer ${token}` } }), env);
+  return { status: r.status, body: await r.json() };
+};
+
+test("removing a player takes their Riot ID out of every stored game, and games stored later, but keeps the games", async () => {
+  const db = database();
+  const { fetchFn } = fakeRiot([
+    [/by-riot-id\/Player2\/NA1$/, { puuid: PUUID_B, gameName: "Player2", tagLine: "NA1" }],
+    [/matches\/NA1_(\d+)$/, url => riotMatch(url.split("/").pop())],
+  ]);
+  const env = { DB: d1(db), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn, RIOT_ADMIN_TOKEN: "admin-secret" };
+  await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_1", "NA1_2"] });
+
+  assert.equal((await adminPost({ DB: d1(db) }, { puuid: PUUID_B })).status, 503, "no admin token set: unavailable");
+  assert.equal((await adminPost(env, { puuid: PUUID_B }, "wrong")).status, 401);
+  assert.equal((await handle(new Request("https://meta.example/v1/admin/riot/remove"), env)).status, 405);
+  const r = await adminPost(env, { platform: "na1", name: "Player2", tag: "NA1" });
+  assert.deepEqual([r.status, r.body], [200, { games: 2 }]);
+
+  const stored = JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_1'").get().data);
+  assert.equal(stored.players.length, 2, "the game is kept");
+  const removed = stored.players[1];
+  assert.deepEqual([removed.puuid, removed.name, removed.tag, removed.removed, removed.champion], ["", "", "", true, 238]);
+  assert.equal(removed.ph, await puuidHash(PUUID_B));
+  assert.equal(stored.players[0].name, "Player1", "the other players are untouched");
+  assert.ok(!db.prepare("SELECT data FROM riot_matches").all().some(row => row.data.includes(PUUID_B) || row.data.includes("Player2")));
+
+  await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_3"] });
+  const later = JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_3'").get().data);
+  assert.equal(later.players[1].removed, true, "a game stored after the removal is redacted too");
+
+  // Their own app still finds itself, in its own reply only.
+  const own = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_1"], self: PUUID_B });
+  assert.equal(own.body.matches[0].players[1].puuid, PUUID_B);
+  const other = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_1"], self: PUUID_A });
+  assert.equal(other.body.matches[0].players[1].puuid, "");
+  assert.ok(!JSON.stringify(db.prepare("SELECT data FROM riot_matches").all()).includes(PUUID_B), "never written back");
+  assert.equal((await adminPost(env, { puuid: PUUID_B })).body.games, 0, "removing again changes nothing");
+});
+
+function riotTimeline(id) {
+  const frame = (minute, events = []) => ({
+    timestamp: minute * 60000 + 21,
+    participantFrames: { 1: { totalGold: 500 + minute * 400, minionsKilled: minute * 8, jungleMinionsKilled: 0, xp: minute * 450, level: 1 + minute },
+      2: { totalGold: 500 + minute * 350, minionsKilled: minute * 7, jungleMinionsKilled: 1, xp: minute * 400, level: 1 + minute } },
+    events,
+  });
+  return {
+    metadata: { matchId: id, participants: [PUUID_A, PUUID_B] },
+    info: { frameInterval: 60000, participants: [{ participantId: 1, puuid: PUUID_A }, { participantId: 2, puuid: PUUID_B }], frames: [
+      frame(0, [{ type: "ITEM_PURCHASED", timestamp: 2000, participantId: 1, itemId: 1056 }, { type: "SKILL_LEVEL_UP", timestamp: 90000, participantId: 1, skillSlot: 1, levelUpType: "NORMAL" }]),
+      frame(1, [{ type: "CHAMPION_KILL", timestamp: 100000, killerId: 1, victimId: 2, assistingParticipantIds: [] },
+        { type: "ITEM_UNDO", timestamp: 101000, participantId: 2, beforeId: 1055, afterId: 0 }, { type: "WARD_PLACED", timestamp: 102000 },
+        { type: "ELITE_MONSTER_KILL", timestamp: 110000, killerId: 1, killerTeamId: 100, monsterType: "DRAGON", monsterSubType: "FIRE_DRAGON" },
+        { type: "BUILDING_KILL", timestamp: 115000, teamId: 200, buildingType: "TOWER_BUILDING", laneType: "MID_LANE" }]),
+    ] },
+  };
+}
+
+test("a timeline is trimmed to numbered players, fetched once and kept", async () => {
+  const t = trimTimeline(riotTimeline("NA1_9"));
+  assert.equal(t.v, 1);
+  assert.deepEqual(t.frames[1].p[0], [900, 8, 450, 2]);
+  assert.deepEqual(t.frames[1].p[1], [850, 8, 400, 2], "jungle camps count as CS");
+  assert.deepEqual(t.frames[1].p[5], [0, 0, 0, 1], "players Riot didn't send");
+  assert.deepEqual(t.events.map(e => e.k), ["buy", "skill", "kill", "undo", "monster", "building"], "wards aren't kept");
+  assert.deepEqual(t.events[2], { t: 100, k: "kill", p: 0, victim: 1, assists: [] });
+  assert.ok(!JSON.stringify(t).includes(PUUID_A), "no PUUIDs");
+
+  const db = database();
+  const { fetchFn, calls } = fakeRiot([[/matches\/NA1_9\/timeline$/, riotTimeline("NA1_9")]]);
+  const env = { DB: d1(db), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn };
+  const first = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.timeline.events.length, 6);
+  assert.equal(calls[0].url, "https://americas.api.riotgames.com/lol/match/v5/matches/NA1_9/timeline");
+  const again = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" }, "198.51.100.9");
+  assert.deepEqual(again.body, first.body);
+  assert.equal(calls.length, 1, "the second ask is answered from D1");
+  assert.equal((await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "EUW1_9" })).status, 400);
+  assert.equal((await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_404" })).status, 404);
 });

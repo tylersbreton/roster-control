@@ -57,6 +57,13 @@
     <Style Selector="Grid.gameline.narrow TextBlock.champname">
       <Setter Property="MaxWidth" Value="90" />
     </Style>
+    <!-- The ultimate in the skill order -->
+    <Style Selector="v|GamesView Border.ult">
+      <Setter Property="Background" Value="{DynamicResource Brush.Gold}" />
+    </Style>
+    <Style Selector="v|GamesView Border.ult > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.SurfaceDeep}" />
+    </Style>
     <!-- Your line in the scoreboard -->
     <Style Selector="v|GamesView Border.player.you">
       <Setter Property="Background" Value="{DynamicResource Brush.TealSoft}" />
@@ -272,6 +279,90 @@
 
                 <!-- The scoreboard: both teams, yours first -->
                 <Border Grid.Row="1" Grid.Column="1" IsVisible="{Binding IsExpanded}" Background="{DynamicResource Brush.SurfaceSunken}" Padding="12,10,12,12">
+                <StackPanel Spacing="14">
+                <!-- The game's timeline, fetched only now that it's open: a loading mask, an error with Retry, or the lane,
+                     the gold lead, your skill order and your items -->
+                <Panel IsVisible="{Binding ShowTimelineArea}">
+                  <Border Name="TimelineLoading" IsVisible="{Binding IsTimelineLoading}" CornerRadius="8" Padding="12" Background="{DynamicResource Brush.Surface}">
+                    <StackPanel Spacing="10">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <ProgressBar IsIndeterminate="True" MinWidth="60" MaxWidth="140" Height="3" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Gold}" />
+                        <TextBlock c:Tr.Text="Loading the game's timeline from Riot…" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <!-- The shape of what's coming, dimmed -->
+                      <Grid ColumnDefinitions="3*,16,2*" Opacity="0.45" c:Responsive.StackBelow="640">
+                        <StackPanel Spacing="8">
+                          <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Border Height="40" MinWidth="96" CornerRadius="6" Background="{DynamicResource Brush.SurfaceHover}" />
+                            <Border Height="40" MinWidth="96" CornerRadius="6" Background="{DynamicResource Brush.SurfaceHover}" />
+                            <Border Height="40" MinWidth="96" CornerRadius="6" Background="{DynamicResource Brush.SurfaceHover}" />
+                          </WrapPanel>
+                          <Border Height="120" CornerRadius="6" Background="{DynamicResource Brush.SurfaceHover}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="8">
+                          <Border Height="24" CornerRadius="6" Background="{DynamicResource Brush.SurfaceHover}" />
+                          <Border Height="88" CornerRadius="6" Background="{DynamicResource Brush.SurfaceHover}" />
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                  <Border IsVisible="{Binding HasTimelineError}" CornerRadius="8" Padding="12,10" Background="{DynamicResource Brush.Surface}">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding TimelineError}" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Classes="small" Margin="10,0,0,0" Command="{Binding RetryTimelineCommand}" c:Tr.Content="Try again" />
+                    </Grid>
+                  </Border>
+                  <Grid Name="TimelineContent" IsVisible="{Binding HasTimeline}" ColumnDefinitions="3*,16,2*" c:Responsive.StackBelow="640">
+                    <StackPanel Spacing="8">
+                      <ItemsControl ItemsSource="{Binding Timeline.Stats, FallbackValue={x:Null}}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TimelineStatViewModel">
+                            <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                              <StackPanel>
+                                <TextBlock Text="{Binding Label}" Classes="caption" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                  <TextBlock Text="{Binding Value}" FontWeight="SemiBold" Classes="num" />
+                                  <TextBlock Text="{Binding Difference}" Foreground="{Binding DifferenceBrush}" FontWeight="SemiBold" Classes="num" IsVisible="{Binding HasDifference}" />
+                                </StackPanel>
+                              </StackPanel>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Text="{Binding Timeline.ChartTitle, FallbackValue=''}" Classes="overline" Margin="0,4,0,0" />
+                      <c:TrendChart Height="140" Points="{Binding Timeline.GoldPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="1000"
+                                    XFormat="{Binding Timeline.MinuteFormat, FallbackValue={x:Null}}" YFormat="{Binding Timeline.GoldFormat, FallbackValue={x:Null}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="8">
+                      <TextBlock c:Tr.Text="SKILL ORDER" Classes="overline" IsVisible="{Binding Timeline.HasSkills, FallbackValue=False}" />
+                      <ItemsControl ItemsSource="{Binding Timeline.Skills, FallbackValue={x:Null}}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="3" LineSpacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TimelineSkillViewModel">
+                            <Border Width="22" Height="22" CornerRadius="4" Background="{DynamicResource Brush.Surface}" Classes.ult="{Binding IsUltimate}" ToolTip.Tip="{Binding Level}">
+                              <TextBlock Text="{Binding Letter}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock c:Tr.Text="ITEMS IN ORDER" Classes="overline" Margin="0,4,0,0" IsVisible="{Binding Timeline.HasTrips, FallbackValue=False}" />
+                      <ItemsControl ItemsSource="{Binding Timeline.Trips, FallbackValue={x:Null}}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TimelineTripViewModel">
+                            <StackPanel Spacing="2">
+                              <TextBlock Text="{Binding TimeText}" Classes="caption num" />
+                              <ItemsControl ItemsSource="{Binding Items}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              </ItemsControl>
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Grid>
+                </Panel>
                 <ItemsControl ItemsSource="{Binding Teams}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
@@ -336,6 +427,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                </StackPanel>
                 </Border>
               </Grid>
             </Border>

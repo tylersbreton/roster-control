@@ -87,9 +87,13 @@ your iPhone's camera, or send a whole backup the same way. Available everywhere 
 |---|---|
 | ![](docs/images/54-draft.png) | ![](docs/images/54-draft-league-client.png) |
 
-| Games: your own games from your Riot ID, with the full scoreboard | Your record on a champion: the Rift and ARAM apart, and against each opponent |
+| Match history: your own games from your Riot ID, each with its scoreboard and timeline | Your record on a champion: the Rift and ARAM apart, and against each opponent |
 |---|---|
 | ![](docs/images/62-games.png) | ![](docs/images/60-champion-your-games.png) |
+
+| Notifications: post-game summaries, rank changes and app notices | Rank: your LP over time |
+|---|---|
+| ![](docs/images/63-notifications.png) | ![](docs/images/64-rank.png) |
 
 | Pool check: who your role group has no answer to (sample stats) | Counter picks filled in with OP.GG win rates |
 |---|---|
@@ -271,9 +275,11 @@ rolls a random champion or team in your browser, filtered by role, class and the
   it completely: nothing looks for the client or connects to it. The code is in
   `src/RosterControl.LeagueClient`, which only the Windows app includes.
 - **Your games (Riot ID, optional)** — add your Riot ID and region in *Settings → Riot account* (no password or Riot
-  login) and the **Games** page lists your recent ranked solo/duo, ranked flex, normal draft and ARAM games: result,
-  champion, KDA, CS, items, runes and lane opponent, with each game's full scoreboard a click away, a summary (record,
-  average KDA, most played) and filters by queue, role and champion. The rest of the app uses them too: a champion's
+  login) and **Match history** (under *My history* in the sidebar) lists your recent ranked solo/duo, ranked flex,
+  normal draft and ARAM games: result, champion, KDA, CS, items, runes and lane opponent, a summary (record, average
+  KDA, most played) and filters by queue, role and champion. Click a game for its full scoreboard and its **timeline**,
+  fetched only then (and kept): your CS and gold against your lane opponent at 10 and 15 minutes, your gold lead minute
+  by minute, your skill order and your items in the order you bought them. The rest of the app uses them too: a champion's
   page shows your Summoner's Rift and ARAM games apart (ARAM never counts toward Rift stats) and your mastery, roster
   cards show your games on each champion in that role, Matchups, Counter Picks and Draft show your record against the
   enemies, and Rosters suggests champions you play or have high mastery on that aren't in the roster. Games refresh at
@@ -282,6 +288,17 @@ rolls a random champion or team in your browser, filtered by role, class and the
   key: it asks the project's server (`/v1/riot/*` in [cloud/](cloud/README.md#riot-match-history)), which stores each
   game once for every player who was in it and never records who asked. Games are also kept on your device
   (`cache/riot/`), and *Remove* in Settings deletes them.
+- **Rank** — the other *My history* page: your current Solo/Duo or Flex rank and season record, and your LP charted over
+  time with every change listed. Riot only gives the current rank, so the app saves it each time it checks (on the
+  device); the history starts when you connect.
+- **Notifications** — the bell in the title bar keeps, on your device, a post-game summary for each new game (*Victory as
+  Ahri, 8/2/10, your 4th win against Zed. 3 wins in a row.*: the fact is the most interesting of a streak, the first win
+  against that opponent in a while, a personal best on the champion or the record against them), promotions and
+  demotions, a new patch, an app update ready, and Riot refreshes that failed. After time away, games from the last 24
+  hours get a summary each and older ones one line. Click one to open its game, Rank, or the update.
+- **Sidebar groups** — *Prepare* (Rosters, Counter Picks, Draft, Random pick), *My history* (Match history, Rank: every
+  page about your own games goes here) and *Library* (Champions, Items, Runes, Champion stats). The More menu on iPhone
+  uses the same groups.
 - **Champions library** — every champion with roster/build/matchup badges; filter by role, class, your tags; sort A–Z,
   newest, by class, or by OP.GG's win, pick or ban rate (in the role you filter by, else each champion's main role).
 - **Runes** — every rune and stat shard by path and slot, with its description, its formulas from the game files
@@ -369,7 +386,7 @@ Everything is local to each copy of the app, in the `data` folder **of the folde
 
 | Path | Content |
 |---|---|
-| `data\roster.db` | SQLite database (groups, placements, builds, matchups, notes, preferences) |
+| `data\roster.db` | SQLite database (groups, placements, builds, matchups, notes, preferences; your notifications and LP history are preferences) |
 | `data\backups\` | Automatic daily backups, safety backups taken before an import, and `before-upgrade-*.db` copies of the database taken before an update changes its format (last 5 kept) |
 | `data\cache\` | Downloaded game data and images, and your games from Riot in `riot\` (safe to delete; re-downloaded). *Settings* shows its size and can clear the images. |
 | `data\logs\` | Daily rolling logs (10 days) |

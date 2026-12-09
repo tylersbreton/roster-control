@@ -155,7 +155,7 @@ public sealed partial class MainWindowViewModel
     public bool ShowSidebarLabels => Layout == ShellLayout.Expanded && !SidebarCollapsed;
 
     /// <summary>The bottom tab bar's "More" is highlighted while one of its pages is open.</summary>
-    public bool IsMoreSection => CurrentSection is Section.Draft or Section.Games or Section.Counters or Section.Stats or Section.Random or Section.Settings;
+    public bool IsMoreSection => CurrentSection is Section.Draft or Section.Games or Section.Rank or Section.Counters or Section.Stats or Section.Random or Section.Settings;
 
     partial void OnLayoutChanged(ShellLayout value)
     {
@@ -169,7 +169,8 @@ public sealed partial class MainWindowViewModel
     public string MoreTabText => CurrentSection switch
     {
         Section.Draft => L.T("Draft"),
-        Section.Games => L.T("Games||page"),
+        Section.Games => L.T("Match history"),
+        Section.Rank => L.T("Rank"),
         Section.Counters => L.T("Counter Picks"),
         Section.Stats => L.T("Stats"),
         Section.Random => L.T("Random"),

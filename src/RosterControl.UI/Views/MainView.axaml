@@ -291,6 +291,7 @@
     <DataTemplate DataType="vm:CounterPicksViewModel"><v:CounterPicksView /></DataTemplate>
     <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
     <DataTemplate DataType="vm:GamesViewModel"><v:GamesView /></DataTemplate>
+    <DataTemplate DataType="vm:RankViewModel"><v:RankView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
     <DataTemplate DataType="vm:ChampionDetailViewModel"><v:ChampionView /></DataTemplate>
     <DataTemplate DataType="vm:CompareViewModel"><v:CompareView /></DataTemplate>
@@ -371,6 +372,17 @@
           </Button>
 
           <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,12,0">
+            <!-- Notifications: post-game summaries, rank changes and app notices, with the unread count -->
+            <Button Name="NotificationsButton" Classes="ghost icon" WindowDecorationProperties.ElementRole="User" Command="{Binding ToggleNotificationsCommand}"
+                    c:Tr.Tip="Notifications" IsVisible="{Binding !IsLoading}">
+              <Panel>
+                <c:LucideIcon Kind="bell" />
+                <Border IsVisible="{Binding HasUnreadNotifications}" Background="{DynamicResource Brush.Bad}" CornerRadius="7" MinWidth="14" Height="14" Padding="3,0"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-7,0" IsHitTestVisible="False">
+                  <TextBlock Text="{Binding UnreadNotificationsText}" FontSize="9" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+              </Panel>
+            </Button>
             <Button Name="CompactSearchButton" Classes="ghost icon" Command="{Binding OpenPaletteCommand}" c:Tr.Tip="Search champions, pages and actions">
               <Button.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -477,13 +489,52 @@
               </RadioButton>
             </StackPanel>
             <StackPanel Spacing="2">
-              <TextBlock c:Tr.Text="MY ROSTER" Classes="overline muted" Margin="11,8,0,8" IsVisible="{Binding ShowSidebarLabels}" />
+              <TextBlock c:Tr.Text="PREPARE" Classes="overline muted" Margin="11,8,0,8" IsVisible="{Binding ShowSidebarLabels}" />
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}" c:Tr.Tip="Rosters — drag champions into groups">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                   <c:LucideIcon Kind="layout-grid" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
                   <TextBlock c:Tr.Text="Rosters" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}" c:Tr.Tip="Counter picks — what should I play into this?">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="swords" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock c:Tr.Text="Counter Picks" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}" c:Tr.Tip="Draft — champ select: your best pick at every step (Ctrl+9)">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="list-ordered" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock c:Tr.Text="Draft" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}" c:Tr.Tip="Random pick — roll a champion from your groups or every champion">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <c:LucideIcon Kind="dices" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <TextBlock c:Tr.Text="Random pick" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <!-- Your own games and rank (Settings → Riot account): everything about your game history goes here -->
+              <StackPanel Spacing="2" IsVisible="{Binding HasRiotAccount}">
+                <TextBlock c:Tr.Text="MY HISTORY" Classes="overline muted" Margin="11,14,0,8" IsVisible="{Binding ShowSidebarLabels}" />
+                <Border Classes="divider" Margin="8,8" IsVisible="{Binding !ShowSidebarLabels}" />
+                <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsGamesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Games}"
+                             c:Tr.Tip="Match history — your games from your Riot account, with the full scoreboard of each" Name="NavGames">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <c:LucideIcon Kind="history" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                    <TextBlock c:Tr.Text="Match history" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRankSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rank}"
+                             c:Tr.Tip="Rank — your rank and LP over time, from your Riot account" Name="NavRank">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <c:LucideIcon Kind="trending-up" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                    <TextBlock c:Tr.Text="Rank" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  </StackPanel>
+                </RadioButton>
+              </StackPanel>
+              <TextBlock c:Tr.Text="LIBRARY" Classes="overline muted" Margin="11,14,0,8" IsVisible="{Binding ShowSidebarLabels}" />
+              <Border Classes="divider" Margin="8,8" IsVisible="{Binding !ShowSidebarLabels}" />
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}" c:Tr.Tip="All champions, builds and notes">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                   <c:LucideIcon Kind="library-big" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
@@ -508,31 +559,6 @@
                   <TextBlock c:Tr.Text="Champion stats" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}" c:Tr.Tip="Random pick — roll a champion from your groups or every champion">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="dices" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                  <TextBlock c:Tr.Text="Random pick" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                </StackPanel>
-              </RadioButton>
-              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}" c:Tr.Tip="Counter picks — what should I play into this?">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="swords" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                  <TextBlock c:Tr.Text="Counter Picks" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                </StackPanel>
-              </RadioButton>
-              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}" c:Tr.Tip="Draft — champ select: your best pick at every step (Ctrl+9)">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="list-ordered" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                  <TextBlock c:Tr.Text="Draft" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                </StackPanel>
-              </RadioButton>
-              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsGamesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Games}"
-                           IsVisible="{Binding HasRiotAccount}" c:Tr.Tip="Games — your games from your Riot account, with the full scoreboard of each" Name="NavGames">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="trophy" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                  <TextBlock c:Tr.Text="Games||page" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                </StackPanel>
-              </RadioButton>
             </StackPanel>
           </DockPanel>
         </Border>
@@ -546,21 +572,28 @@
         <Border Background="{DynamicResource Brush.Overlay}" PointerPressed="OnMoreBackdropPressed" />
         <Border Name="MoreSheet" Classes="card" Padding="6" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}">
           <StackPanel Spacing="2">
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="list-ordered" /><TextBlock c:Tr.Text="Draft" /></StackPanel>
-            </RadioButton>
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsGamesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Games}"
-                         IsVisible="{Binding HasRiotAccount}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="trophy" /><TextBlock c:Tr.Text="Games||page" /></StackPanel>
-            </RadioButton>
+            <TextBlock c:Tr.Text="PREPARE" Classes="overline muted" Margin="14,6,0,4" />
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="swords" /><TextBlock c:Tr.Text="Counter Picks" /></StackPanel>
             </RadioButton>
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsStatsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Stats}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="table" /><TextBlock c:Tr.Text="Champion stats" /></StackPanel>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="list-ordered" /><TextBlock c:Tr.Text="Draft" /></StackPanel>
             </RadioButton>
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="dices" /><TextBlock c:Tr.Text="Random pick" /></StackPanel>
+            </RadioButton>
+            <StackPanel Spacing="2" IsVisible="{Binding HasRiotAccount}">
+              <TextBlock c:Tr.Text="MY HISTORY" Classes="overline muted" Margin="14,10,0,4" />
+              <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsGamesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Games}">
+                <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="history" /><TextBlock c:Tr.Text="Match history" /></StackPanel>
+              </RadioButton>
+              <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsRankSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rank}">
+                <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="trending-up" /><TextBlock c:Tr.Text="Rank" /></StackPanel>
+              </RadioButton>
+            </StackPanel>
+            <TextBlock c:Tr.Text="LIBRARY" Classes="overline muted" Margin="14,10,0,4" />
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsStatsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Stats}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="table" /><TextBlock c:Tr.Text="Champion stats" /></StackPanel>
             </RadioButton>
             <Border Classes="divider" Margin="8,4" />
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsSettingsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Settings}">
@@ -569,6 +602,46 @@
             <TextBlock Text="{Binding PatchText}" Classes="caption num" Margin="14,6,14,4" />
           </StackPanel>
         </Border>
+      </Panel>
+
+      <!-- ── Notifications: the bell's list, on the right (the whole width on a phone) ──────── -->
+      <Panel Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsNotificationsOpen}" Name="NotificationsPanel">
+        <Border Background="{DynamicResource Brush.Overlay}" PointerPressed="OnNotificationsBackdropPressed" />
+        <Grid ColumnDefinitions="*,Auto" Margin="8">
+          <Border Grid.Column="1" Classes="card" MaxWidth="420" VerticalAlignment="Top" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}">
+            <DockPanel>
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="14,8,6,4">
+                <TextBlock c:Tr.Text="NOTIFICATIONS" Classes="overline" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="ghost small" c:Tr.Content="Clear all" Command="{Binding ClearNotificationsCommand}" IsVisible="{Binding HasNotifications}" />
+                <Button Grid.Column="2" Classes="ghost icon" Command="{Binding CloseNotificationsCommand}" c:Tr.Tip="Close"><c:LucideIcon Kind="x" /></Button>
+              </Grid>
+              <TextBlock DockPanel.Dock="Top" c:Tr.Text="Nothing yet. Post-game summaries, rank changes and app notices show up here." Classes="secondary"
+                         TextWrapping="Wrap" Margin="14,4,14,14" IsVisible="{Binding !HasNotifications}" />
+              <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Notifications}" Name="NotificationsList" Margin="0,0,0,6">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NotificationViewModel">
+                      <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="14,8"
+                              Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).OpenNotificationCommand}" CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource Brush.SurfaceHover}" VerticalAlignment="Top">
+                            <c:LucideIcon Kind="{Binding Icon}" Width="15" Height="15" Foreground="{Binding AccentBrush}" />
+                          </Border>
+                          <StackPanel Grid.Column="1" Margin="10,0" Spacing="1">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Text}" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding WhenText}" Classes="caption" />
+                          </StackPanel>
+                          <Ellipse Grid.Column="2" Width="8" Height="8" Fill="{DynamicResource Brush.Teal}" IsVisible="{Binding !IsRead}" VerticalAlignment="Top" Margin="0,6,0,0" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+        </Grid>
       </Panel>
 
       <!-- ── Phones: bottom tab bar ────────────────────────────────────────────────────────── -->

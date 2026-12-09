@@ -126,19 +126,30 @@ asks `src/riot.js`, which asks Riot's API with the Worker secret `RIOT_API_KEY`.
 |---|---|---|
 | `/v1/riot/account {platform, name, tag}` | ACCOUNT-V1 by Riot ID → PUUID | No |
 | `/v1/riot/match-ids {platform, puuid, queues, count, startTime?}` | MATCH-V5 ids per queue (420, 440, 400, 450) | No |
-| `/v1/riot/matches {platform, ids}` (up to 20) | MATCH-V5 match, only for ids not in D1 | Yes: `riot_matches` |
-| `/v1/riot/profile {platform, puuid}` | LEAGUE-V4 + CHAMPION-MASTERY-V4 by PUUID | No |
+| `/v1/riot/matches {platform, ids, self?}` (up to 20) | MATCH-V5 match, only for ids not in D1 | Yes: `riot_matches` |
+| `/v1/riot/profile {platform, puuid}` | LEAGUE-V4 + CHAMPION-MASTERY-V4 by PUUID | No (the app keeps its own LP history) |
+| `/v1/riot/timeline {platform, id}` | MATCH-V5 timeline, only if not in D1; asked when a game is opened | Yes: `riot_timelines` |
 
 - **The game store.** Every game fetched is trimmed (`trimMatch`: from ~80 KB to ~5 KB: each player's PUUID and Riot ID
   as of that game, champion, role, result, KDA, items, runes, spells) and kept in `riot_matches` (migration 0007), so a
   game is fetched from Riot once however many players of the app were in it, and there's a pool of games for overall
   stats later. Finished games never change, so rows never expire.
+- **Timelines.** Fetched only when a player opens a game, then kept like the games (`trimTimeline`, migration 0008):
+  each player's gold, CS, XP and level a minute, item purchases, skill level-ups, kills and objectives, with players
+  numbered 0-9 in the game's order and no PUUIDs or names.
+- **Removing a player** (the privacy policy's promise): `.\tools\riot-remove.ps1 "Name#TAG" na1` (or `-Puuid`) calls
+  `POST /v1/admin/riot/remove` with the `RIOT_ADMIN_TOKEN` secret. Their Riot ID and PUUID are replaced in every stored
+  game (`removed: true`, shown as "Removed by user"), and `riot_removed` (a SHA-256 of the PUUID) does the same for games
+  stored later. The games stay: the other nine players didn't ask. The asking app sends `self` (its own PUUID) with
+  `matches`, so a removed player's own app still finds them, in that reply only. The script's first run makes the
+  token: kept on the PC (DPAPI), set as the repository secret, and copied into the Worker by `riot-key.yml`.
 - **Who asked is never stored.** Riot IDs, PUUIDs and match ids travel in POST bodies (not URLs, which request logs
   keep); accounts, match lists, rank and mastery go straight through.
 - **Limits.** 120 requests per IP per 10 minutes (hashed, in `share_limits`). When Riot answers 429, the games not
   fetched yet come back as `pending` with Riot's `retryAfter`, and the app waits and asks again.
-- **The key.** `gh secret set RIOT_API_KEY`, then `gh workflow run riot-key.yml` copies it into the Worker and checks
-  it. A development key expires every 24 hours; without a working key the routes answer 503 and the app says Riot
+- **The key.** `.\tools\riot-key.ps1` asks for it (hidden), sets the `RIOT_API_KEY` secret, runs `riot-key.yml` (which
+  copies it into the Worker and checks it) and waits for the result. By hand: `gh secret set RIOT_API_KEY`, then
+  `gh workflow run riot-key.yml`. A development key expires every 24 hours; without a working key the routes answer 503 and the app says Riot
   lookups aren't available.
 - **Testing locally:** put `RIOT_API_KEY=RGAPI-…` in `cloud/.dev.vars` (ignored by git), apply the migrations with
   `--local` and run `wrangler dev --local` as above.

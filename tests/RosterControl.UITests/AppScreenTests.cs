@@ -70,6 +70,9 @@ public class AppScreenTests
             UiTestHost.Run(() => Vm.Rosters!.ReloadAsync());
             WarmImages();
         }
+        // The test data's patch is older than the live one, so a "new patch" notification is always there: read, so the
+        // bell's unread badge doesn't show in every screenshot.
+        Vm.MarkNotificationsRead();
         UiTestHost.Settle();
         return _window;
     }
@@ -3055,8 +3058,39 @@ public class AppScreenTests
         Assert.That(games.Games[0].Teams[0].Players.Single(p => p.IsYou).RiotId, Is.EqualTo("TBiggs#1414"));
         Assert.That(games.Games[0].Teams[1].Players.Select(p => p.RiotId), Does.Contain("Opponent#NA1"));
         Assert.That(games.Games[0].Teams[0].Bans.Select(b => b.Name), Is.EqualTo(new[] { "Zed", "Yasuo" }));
+
+        // Opening a game fetches its timeline (once): the lane at 10 and 15 minutes, the gold lead, skill order and items.
+        WaitFor(() => games.Games[0].HasTimeline);
+        var timeline = games.Games[0].Timeline!;
+        Assert.That(timeline.Stats.Select(t => t.Label), Is.EqualTo(new[] { "CS at 10", "Gold at 10", "CS at 15", "Gold at 15" }));
+        Assert.That(timeline.Stats[0].Value, Is.EqualTo("73 vs 70"));
+        Assert.That(timeline.Stats[0].Difference, Is.EqualTo("+3"));
+        Assert.That(timeline.ChartTitle, Is.EqualTo("Gold lead over Zed"));
+        Assert.That(timeline.GoldPoints, Has.Count.EqualTo(26));
+        Assert.That(string.Concat(timeline.Skills.Select(k => k.Letter)), Is.EqualTo("QWEQQRQWQWRWWEEREE"));
+        Assert.That(timeline.Trips.Select(t => (t.TimeText, t.Items.Count)), Is.EqualTo(new[] { ("0:10", 1), ("8:00", 2), ("15:00", 1), ("20:00", 1), ("25:00", 1) }),
+            "potions (and the undone one) aren't the build; buys a minute apart are one trip");
+        games.Games[0].IsExpanded = false;
+        games.Games[0].IsExpanded = true;
+        Assert.That(Riot.TimelineRequests, Is.EqualTo(1), "fetched once");
+        // While Riot is slow, the opened game shows a loading mask instead.
+        Riot.TimelineGate = new TaskCompletionSource();
+        games.Games[1].IsExpanded = true;
+        UiTestHost.Settle(5);
+        Assert.That(games.Games[1].IsTimelineLoading, Is.True);
+        Assert.That(window.GetVisualDescendants().OfType<Border>().Any(b => b.Name == "TimelineLoading" && b.IsEffectivelyVisible), Is.True, "the mask shows");
+        Riot.TimelineGate.SetResult();
+        Riot.TimelineGate = null;
+        WaitFor(() => games.Games[1].HasTimeline);
+        games.Games[1].IsExpanded = false;
+        // A player who had their Riot ID removed reads as such.
+        var byKey = Vm.Game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
+        var someone = games.Games[0].Match.Players[1];
+        Assert.That(new GamePlayerViewModel(Vm.Game, games.Games[0].Match, someone with { Puuid = "", Name = "", Tag = "", Removed = true }, byKey, isYou: false).RiotId,
+            Is.EqualTo("Removed by user"));
         UiTestHost.Settle(10);
-        Vm.Toasts.Clear(); // the README and website show this: no leftover notices
+        Vm.Toasts.Clear(); // the README and website show this: no leftover notices, nothing unread
+        Vm.MarkNotificationsRead();
         UiTestHost.Settle(1);
         Capture("62-games");
         games.SetQueueCommand.Execute(games.QueueOptions.First(q => q.Queue == GamesQueue.Aram));
@@ -3126,6 +3160,80 @@ public class AppScreenTests
         Assert.That(draft.Options.First(o => o.Champion.Id == "Ahri").YourText, Is.EqualTo("You: 8W 4L in Middle"));
         Assert.That(draft.Options.Where(o => o.Champion.Id is not ("Ahri" or "Orianna" or "Syndra" or "Viktor")).All(o => !o.HasYourText), Is.True, "only champions you've played");
 
+        // New games: a summary each in the notifications (the newest also as a toast), and the LP history records the promotion.
+        Assert.That(window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text),
+            Is.SupersetOf(new[] { "PREPARE", "MY HISTORY", "LIBRARY" }), "the sidebar's groups");
+        IEnumerable<NotificationViewModel> Riots() => Vm.Notifications.Where(n => n.Stored.Kind is not (NotificationKind.Patch or NotificationKind.Update));
+        Assert.That(Riots().Select(n => n.Stored.Kind), Is.EqualTo(new[] { NotificationKind.Riot }), "the failed refresh earlier; the account's first games aren't news");
+        Riot.NewerGames = 2;
+        Riot.Solo = new RiotRank("RANKED_SOLO_5x5", "GOLD", "I", 12, 43, 33);
+        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+        Assert.That(Vm.Notifications.Select(n => n.Stored.Kind).Take(3), Is.EqualTo(new[] { NotificationKind.Rank, NotificationKind.PostGame, NotificationKind.PostGame }));
+        Assert.That(Vm.Notifications[0].Title, Is.EqualTo("Promoted to Gold I"));
+        Assert.That(Vm.Notifications[0].Text, Is.EqualTo("Ranked Solo/Duo · 12 LP"));
+        var recap = Vm.Notifications[1];
+        Assert.That(recap.Title, Is.EqualTo("Victory as Ahri"));
+        Assert.That(recap.Text, Is.EqualTo("6/3/8, your 7th win against Zed. 4 wins in a row."), "every champion of yours counts: 5 wins against Zed in the month (one on Viktor), and today's two");
+        Assert.That(Vm.UnreadNotifications, Is.EqualTo(3));
+        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+        Assert.That(Riots().Count(), Is.EqualTo(4), "a game gets one summary");
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+        Vm.ToggleNotificationsCommand.Execute(null);
+        UiTestHost.Settle(10);
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(2);
+        Assert.That(window.GetVisualDescendants().OfType<Panel>().Any(x => x.Name == "NotificationsPanel" && x.IsEffectivelyVisible), Is.True);
+        Capture("63-notifications");
+        // A summary opens its game.
+        UiTestHost.Run(() => Vm.OpenNotificationCommand.ExecuteAsync(recap));
+        Assert.That((Vm.CurrentSection, Vm.IsNotificationsOpen, Vm.UnreadNotifications), Is.EqualTo((Section.Games, false, 0)), "closing marks them read");
+        Assert.That(Vm.Games!.Games.First(g => g.Match.Id == recap.Stored.MatchId).IsExpanded, Is.True);
+
+        // Rank: the current rank and the LP history (from connecting, a point each time it changed).
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
+        var rank = Vm.Rank!;
+        Assert.That(rank.RankText, Is.EqualTo("Gold I, 12 LP"));
+        Assert.That(rank.RecordText, Is.EqualTo("43W 33L · 57%"));
+        Assert.That(rank.Points, Has.Count.EqualTo(2));
+        Assert.That(rank.Entries.Select(e => (e.RankText, e.ChangeText)), Is.EqualTo(new[] { ("Gold I, 12 LP", "+48 LP"), ("Gold II, 64 LP", "") }));
+        rank.SetQueueCommand.Execute(rank.QueueOptions[1]);
+        Assert.That(rank.RankText, Is.EqualTo("Silver I, 12 LP"));
+        rank.SetQueueCommand.Execute(rank.QueueOptions[0]);
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("64-rank");
+        _window?.Close();
+        _window = null;
+        foreach (var device in Devices.Where(d => d.Name is "iphone" or "ipad-mini"))
+        {
+            DeviceInfo.IsTouch = true;
+            DeviceInfo.IsPhone = device.Phone;
+            var deviceWindow = new Window { Content = new MainView { DataContext = Vm }, Width = device.Width, Height = device.Height };
+            deviceWindow.Show();
+            try
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
+                UiTestHost.Settle(6);
+                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-rank.png"));
+                Vm.ToggleNotificationsCommand.Execute(null);
+                UiTestHost.Settle(4);
+                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-notifications.png"));
+                Vm.CloseNotificationsCommand.Execute(null);
+                Vm.ToggleMoreCommand.Execute(null);
+                UiTestHost.Settle(4);
+                if (device.Phone || device.Name == "iphone") deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-more.png"));
+                Vm.IsMoreOpen = false;
+            }
+            finally
+            {
+                deviceWindow.Close();
+                DeviceInfo.IsTouch = false;
+                DeviceInfo.IsPhone = false;
+            }
+        }
+        window = Window();
+        Riot.NewerGames = 0;
+
         // Remove: asks, then everything of it goes.
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
         var removing = Vm.RemoveRiotCommand.ExecuteAsync(null);
@@ -3138,6 +3246,8 @@ public class AppScreenTests
         Assert.That(ahri.HasPlayerStat, Is.False);
         Assert.That(Vm.Games!.HasAccount, Is.False);
         Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<RiotAccount?>("riot.account", null), Is.Null);
+        Assert.That(Vm.RankSnapshots, Is.Empty);
+        Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get("riot.rankHistory", new List<RosterControl.Core.Rules.RankSnapshot>()), Is.Empty, "the LP history goes too");
     }
 
     [AvaloniaTest, Order(60)]

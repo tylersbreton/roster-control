@@ -17,6 +17,10 @@ public sealed partial class MainWindowViewModel
 {
     private const string RiotAccountKey = "riot.account";
     private const string RiotRegionKey = "riot.region";
+    /// <summary>Per account (PUUID): the start of the newest game already summarised (epoch ms), so each game gets one summary.</summary>
+    private const string SummarizedKey = "riot.summarizedThrough";
+    /// <summary>The LP history (<see cref="RankSnapshot"/>s), kept on the device: Riot only gives the current rank.</summary>
+    private const string RankHistoryKey = "riot.rankHistory";
     private IRiotService _riot = null!;
     private CancellationTokenSource? _riotRefresh;
     private DispatcherTimer? _riotTimer;
@@ -94,9 +98,25 @@ public sealed partial class MainWindowViewModel
 
     public string? RiotError => IsRiotBusy ? null : RiotHistory.Error;
 
-    private static string RankText(RiotRank r)
+    /// <summary>The account's LP history, oldest first (the Rank page).</summary>
+    public IReadOnlyList<RankSnapshot> RankSnapshots =>
+        RiotAccount is { } a ? _preferences.Get(RankHistoryKey, new List<RankSnapshot>()).Where(s => s.Puuid == a.Puuid).ToList() : [];
+
+    private static string RankText(RiotRank r) => RankText(r.Tier, r.Division, r.Lp);
+
+    /// <summary>"Gold II, 40 LP"; "Master, 120 LP" (no division from Master up).</summary>
+    internal static string RankText(string tierId, string division, int lp)
     {
-        var tier = r.Tier switch
+        var tier = TierName(tierId);
+        return RankLadder.IsApex(tierId) ? L.F("{0}, {1} LP", tier, lp) : L.F("{0} {1}, {2} LP", tier, division, lp);
+    }
+
+    /// <summary>"Gold II" ("Master" from Master up).</summary>
+    internal static string RankName(string tierId, string division) => RankLadder.IsApex(tierId) ? TierName(tierId) : TierName(tierId) + " " + division;
+
+    internal static string TierName(string tierId)
+    {
+        return tierId switch
         {
             "IRON" => L.T("Iron"),
             "BRONZE" => L.T("Bronze"),
@@ -111,10 +131,13 @@ public sealed partial class MainWindowViewModel
             { Length: > 0 } t => char.ToUpperInvariant(t[0]) + t[1..].ToLowerInvariant(),
             _ => "",
         };
-        // Master and above have no division.
-        var apex = r.Tier is "MASTER" or "GRANDMASTER" or "CHALLENGER";
-        return apex ? L.F("{0}, {1} LP", tier, r.Lp) : L.F("{0} {1}, {2} LP", tier, r.Division, r.Lp);
     }
+
+    internal static string QueueName(string queue) => queue == "RANKED_SOLO_5x5" ? L.T("Ranked Solo/Duo") : L.T("Ranked Flex");
+
+    /// <summary>A game's timeline, when its scoreboard is opened (kept on the device and the server once fetched).</summary>
+    public Task<RiotTimeline> LoadTimelineAsync(RiotMatch match, CancellationToken cancellationToken = default) =>
+        _riot.GetTimelineAsync(match.Platform.Length > 0 ? match.Platform : RiotAccount?.Platform ?? "na1", match.Id, cancellationToken);
 
     private void InitRiot(IRiotService riot)
     {
@@ -198,7 +221,11 @@ public sealed partial class MainWindowViewModel
         {
             var progress = new Progress<RiotHistory>(h => { if (!cts.IsCancellationRequested) ShowRiotHistory(h); });
             var history = await _riot.GetHistoryAsync(account, force, progress, cts.Token);
-            if (!cts.IsCancellationRequested && RiotAccount == account) ShowRiotHistory(history);
+            if (!cts.IsCancellationRequested && RiotAccount == account)
+            {
+                ShowRiotHistory(history);
+                AfterRiotRefresh(account, history);
+            }
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -222,17 +249,77 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(RiotGamesText));
     }
 
+    /// <summary>
+    /// After a refresh: a summary for each new game (a roll-up for older ones), the rank recorded for the LP history
+    /// (with a notification for a promotion or demotion), and a notification if the refresh failed.
+    /// </summary>
+    private void AfterRiotRefresh(RiotAccount account, RiotHistory history)
+    {
+        if (history.Error is { } error)
+            Notify(NotificationKind.Riot, L.T("Couldn't refresh your games"), error, toast: false);
+
+        // Post-game summaries: the first time an account is seen, its games are just the starting point.
+        var summarized = _preferences.Get(SummarizedKey, new Dictionary<string, long>());
+        var newest = history.Matches.Count > 0 ? history.Matches.Max(m => m.Start) : 0;
+        if (!summarized.TryGetValue(account.Puuid, out var since))
+        {
+            summarized[account.Puuid] = newest;
+            _preferences.Set(SummarizedKey, summarized);
+        }
+        else if (newest > since && _game is { } game)
+        {
+            var names = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First().Name);
+            var (recaps, rollup) = GameRecaps.For(history, since, DateTimeOffset.UtcNow, key => names.GetValueOrDefault(key));
+            if (rollup is not null) Notify(NotificationKind.Rollup, rollup.Title, rollup.Text, toast: recaps.Count == 0);
+            // Oldest first, so the newest ends up on top; a toast only for the newest.
+            foreach (var recap in recaps.Reverse())
+                Notify(NotificationKind.PostGame, recap.Title, recap.Text, recap.MatchId, recap.Win, toast: recap == recaps[0], at: recap.PlayedAt);
+            summarized[account.Puuid] = newest;
+            _preferences.Set(SummarizedKey, summarized);
+        }
+
+        // LP history: only from a refresh that got the rank (an error keeps the old one).
+        if (history.Error is null)
+        {
+            var snapshots = _preferences.Get(RankHistoryKey, new List<RankSnapshot>());
+            var hadHistory = snapshots.Any(s => s.Puuid == account.Puuid);
+            var before = snapshots.Count;
+            var changes = RankHistory.Record(snapshots, account.Puuid, history.Ranks, DateTimeOffset.UtcNow);
+            if (snapshots.Count != before || changes.Count > 0)
+            {
+                _preferences.Set(RankHistoryKey, snapshots);
+                Rank?.OnPlayerStatsChanged();
+            }
+            foreach (var change in changes)
+            {
+                // The first rank seen is the history's start, not news; a queue placed later is.
+                if (change.Kind == RankChangeKind.Placed && !hadHistory) continue;
+                var name = RankName(change.After.Tier, change.After.Division);
+                var title = change.Kind switch
+                {
+                    RankChangeKind.Promoted => L.F("Promoted to {0}", name),
+                    RankChangeKind.Demoted => L.F("Demoted to {0}", name),
+                    _ => L.F("Placed in {0}", name),
+                };
+                Notify(NotificationKind.Rank, title, L.F("{0} · {1} LP", QueueName(change.After.Queue), change.After.Lp));
+            }
+        }
+    }
+
     [RelayCommand]
     private async Task RemoveRiotAsync()
     {
         if (RiotAccount is not { } account) return;
         var remove = await ConfirmAsync(L.T("Remove your Riot account?"),
-            L.F("Your stats from {0}'s games disappear from the app and the games saved on this device are deleted. You can connect again any time.", account.RiotId),
+            L.F("Your stats from {0}'s games disappear from the app, and the games and LP history saved on this device are deleted. You can connect again any time.", account.RiotId),
             L.T("Remove"));
         if (!remove) return;
         _riotRefresh?.Cancel();
         _riotTimer?.Stop();
         _preferences.Set<RiotAccount?>(RiotAccountKey, null);
+        _preferences.Set(RankHistoryKey, _preferences.Get(RankHistoryKey, new List<RankSnapshot>()).Where(s => s.Puuid != account.Puuid).ToList());
+        var summarized = _preferences.Get(SummarizedKey, new Dictionary<string, long>());
+        if (summarized.Remove(account.Puuid)) _preferences.Set(SummarizedKey, summarized);
         RiotAccount = null;
         RiotHistory = RiotHistory.Empty;
         PlayerStats = null;

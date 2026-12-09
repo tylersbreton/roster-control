@@ -37,6 +37,20 @@ public static class L
     public static string P(string one, string other, long count, params object?[] more) =>
         string.Format(Culture, Pluralizer(one, other, count), [count, .. more]);
 
+    /// <summary>
+    /// A count as an ordinal in the language, for "your {0} win": "4th" (English), "4e" / "1re" (French), "4.ª" (Spanish),
+    /// "4ª" (Portuguese); a plain number where the translation carries the ordinal itself ("4번째", "第4", "4勝目").
+    /// The Romance forms are feminine, to agree with "win" and "loss" (victoire, victoria, vitória; défaite, derrota).
+    /// </summary>
+    public static string Ordinal(long n) => Culture.TwoLetterISOLanguageName switch
+    {
+        "en" => n + ((n % 100) is 11 or 12 or 13 ? "th" : (n % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" }),
+        "fr" => n == 1 ? "1re" : n + "e",
+        "es" => n + ".ª",
+        "pt" => n + "ª",
+        _ => n.ToString(Culture),
+    };
+
     /// <inheritdoc cref="MonthDay(DateTime)"/>
     public static string MonthDay(DateOnly day) => MonthDay(day.ToDateTime(TimeOnly.MinValue));
 
