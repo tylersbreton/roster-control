@@ -41,11 +41,19 @@ export const MAX_IDS = 10;            // match ids per /v1/riot/matches request 
 export const MAX_COUNT = 100;         // match ids per queue per /v1/riot/match-ids request (Riot's own maximum)
 export const RIOT_LIMIT = { windowMs: 10 * 60 * 1000, max: 120 }; // requests per IP per 10 minutes
 const ROWS_PER_INSERT = 5;            // 40 values a statement (8 a game), well under D1's 100 bound values
-/** The trimmed game's format. 2 added each player's "stats" and each team's "objectives"; older rows are fetched again. */
-export const MATCH_VERSION = 2;
+/**
+ * The trimmed game's format. 2 added each player's "stats" and each team's "objectives" (older rows, kept without Riot's
+ * whole answer, are fetched again); 3 added support and vision figures to "stats" (rows in format 2 are trimmed again
+ * from the whole answer kept beside them, without asking Riot).
+ */
+export const MATCH_VERSION = 3;
 
 const PUUID = /^[A-Za-z0-9_-]{60,100}$/;
-const TIMELINE_VERSION = 2;
+const TIMELINE_VERSION = 3;
+/** The support quest items (World Atlas, Runic Compass, Bounty of Worlds and the finished ones): their upgrades are kept. */
+const QUEST_ITEMS = new Set([3865, 3866, 3867, 3869, 3870, 3871, 3872, 3873, 3874, 3875, 3876, 3877]);
+/** Riot's ward types, shortened; other types (UNDEFINED, Teemo's mushrooms…) aren't kept. */
+const WARDS = { YELLOW_TRINKET: "trinket", SIGHT_WARD: "sight", CONTROL_WARD: "control", BLUE_TRINKET: "blue" };
 const MATCH_ID = /^([A-Z0-9]{2,5})_(\d{1,20})$/;
 
 const reply = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -123,10 +131,12 @@ export function trimMatch(match) {
 }
 
 /**
- * What the app keeps of a MATCH-V5 timeline (version 2). Players are numbered 0-9 in the game's order (the same order
+ * What the app keeps of a MATCH-V5 timeline (version 3). Players are numbered 0-9 in the game's order (the same order
  * as trimMatch's players), with no PUUIDs or names; times are in seconds. Frames are a minute apart: each player's
- * [gold, CS, XP, level]. Events: item purchases, sales and undos, skill level-ups, kills, epic monsters, buildings and
- * (from version 2) reaching levels 6, 11 and 16, for the race to the ultimate.
+ * [gold, CS, XP, level] and, from version 3, their map position [x, y]. Events: item purchases, sales and undos, skill
+ * level-ups, kills, epic monsters, buildings, (from version 2) reaching levels 6, 11 and 16, for the race to the
+ * ultimate, and (from version 3) where each kill happened, wards placed ("ward") and destroyed ("unward"), and the
+ * support quest item's upgrades ("gone": the item it upgraded from).
  */
 export function trimTimeline(raw) {
   const info = raw?.info;
@@ -137,7 +147,9 @@ export function trimTimeline(raw) {
     t: seconds(f.timestamp),
     p: Array.from({ length: 10 }, (_, i) => {
       const pf = f.participantFrames?.[String(i + 1)];
-      return pf ? [pf.totalGold ?? 0, (pf.minionsKilled ?? 0) + (pf.jungleMinionsKilled ?? 0), pf.xp ?? 0, pf.level ?? 1] : [0, 0, 0, 1];
+      return pf
+        ? [pf.totalGold ?? 0, (pf.minionsKilled ?? 0) + (pf.jungleMinionsKilled ?? 0), pf.xp ?? 0, pf.level ?? 1, pf.position?.x ?? 0, pf.position?.y ?? 0]
+        : [0, 0, 0, 1, 0, 0];
     }),
   }));
   const events = [];
@@ -149,7 +161,10 @@ export function trimTimeline(raw) {
         case "ITEM_SOLD": events.push({ t, k: "sell", p: who(e.participantId), item: e.itemId }); break;
         case "ITEM_UNDO": events.push({ t, k: "undo", p: who(e.participantId), item: e.beforeId ?? 0, after: e.afterId ?? 0 }); break;
         case "SKILL_LEVEL_UP": if (e.levelUpType !== "EVOLVE") events.push({ t, k: "skill", p: who(e.participantId), slot: e.skillSlot }); break;
-        case "CHAMPION_KILL": events.push({ t, k: "kill", p: who(e.killerId), victim: who(e.victimId), assists: (e.assistingParticipantIds ?? []).map(who) }); break;
+        case "CHAMPION_KILL": events.push({ t, k: "kill", p: who(e.killerId), victim: who(e.victimId), assists: (e.assistingParticipantIds ?? []).map(who), x: e.position?.x ?? 0, y: e.position?.y ?? 0 }); break;
+        case "WARD_PLACED": if (WARDS[e.wardType]) events.push({ t, k: "ward", p: who(e.creatorId), ward: WARDS[e.wardType] }); break;
+        case "WARD_KILL": if (WARDS[e.wardType]) events.push({ t, k: "unward", p: who(e.killerId), ward: WARDS[e.wardType] }); break;
+        case "ITEM_DESTROYED": if (QUEST_ITEMS.has(e.itemId)) events.push({ t, k: "gone", p: who(e.participantId), item: e.itemId }); break;
         case "ELITE_MONSTER_KILL": events.push({ t, k: "monster", p: who(e.killerId), team: e.killerTeamId ?? 0, monster: e.monsterType ?? "", sub: e.monsterSubType ?? null }); break;
         case "LEVEL_UP": if ([6, 11, 16].includes(e.level)) events.push({ t, k: "level", p: who(e.participantId), level: e.level }); break;
         case "BUILDING_KILL": events.push({ t, k: "building", team: e.teamId ?? 0, building: e.buildingType ?? "", lane: e.laneType ?? null }); break;
@@ -195,7 +210,10 @@ async function restoreSelf(games, self) {
     : g);
 }
 
-/** The rest of a player's line (format 2): multikills, firsts, vision, objectives, damage kinds, and a few of Riot's "challenges". */
+/**
+ * The rest of a player's line: multikills, firsts, vision, objectives, damage kinds, and a few of Riot's "challenges"
+ * (format 2); support and vision figures (format 3).
+ */
 function playerStats(p) {
   const c = p.challenges ?? {};
   const n = v => (typeof v === "number" && Number.isFinite(v) ? v : 0);
@@ -212,6 +230,11 @@ function playerStats(p) {
     killParticipation: n(c.killParticipation), damageShare: n(c.teamDamagePercentage), soloKills: n(c.soloKills),
     csAt10: n(c.laneMinionsFirst10Minutes), maxCsLead: n(c.maxCsAdvantageOnLaneOpponent), laneLead: n(c.earlyLaningPhaseGoldExpAdvantage),
     skillshotsHit: n(c.skillshotsHit), skillshotsDodged: n(c.skillshotsDodged),
+    // Format 3: support and vision.
+    controlWardsPlaced: n(p.detectorWardsPlaced), healOnTeammates: n(p.totalHealsOnTeammates), saves: n(c.saveAllyFromDeath),
+    questInTime: !!c.completeSupportQuestInTime, visionPerMinute: n(c.visionScorePerMinute),
+    visionAdvantage: n(c.visionScoreAdvantageLaneOpponent), controlCoverage: n(c.controlWardTimeCoverageInRiverOrEnemyHalf),
+    wardTakedowns: n(c.wardTakedowns), immobilizations: n(c.enemyChampionImmobilizations), healShield: n(c.effectiveHealAndShielding),
   };
 }
 
@@ -304,8 +327,23 @@ async function matches(body, platform, env, now) {
   if (ids.length === 0 || ids.length > MAX_IDS || ids.some(id => typeof id !== "string" || MATCH_ID.exec(id)?.[1] !== prefix))
     return reply({ error: `Ask for 1 to ${MAX_IDS} match ids of this region.` }, 400);
   const placeholders = ids.map((_, i) => `?${i + 1}`).join(", ");
-  const { results } = await env.DB.prepare(`SELECT id, data FROM riot_matches WHERE id IN (${placeholders}) AND raw IS NOT NULL`).bind(...ids).all();
-  const found = new Map(results.map(r => [r.id, JSON.parse(r.data)]).filter(([, m]) => m.v === MATCH_VERSION));
+  const { results } = await env.DB.prepare(`SELECT id, data, raw FROM riot_matches WHERE id IN (${placeholders}) AND raw IS NOT NULL`).bind(...ids).all();
+  const found = new Map();
+  const retrimmed = [];
+  for (const row of results) {
+    const kept = JSON.parse(row.data);
+    if (kept.v === MATCH_VERSION) { found.set(row.id, kept); continue; }
+    if (kept.v < 2) continue;
+    // Kept in an older format beside Riot's whole answer: trimmed again from it (no new call to Riot). Players taken out
+    // at their request stay out: the whole answer was scrubbed too, and their hash is carried over.
+    const again = trimMatch(await unpack(row.raw));
+    if (!again) continue;
+    again.id = row.id;
+    again.players = again.players.map((p, i) => (kept.players[i]?.removed ? redact(p, kept.players[i].ph) : p));
+    found.set(row.id, again);
+    retrimmed.push(env.DB.prepare("UPDATE riot_matches SET data = ?1 WHERE id = ?2").bind(JSON.stringify(again), row.id));
+  }
+  if (retrimmed.length > 0) await env.DB.batch(retrimmed);
   const fresh = [], pending = [], raws = new Map();
   let retryAfter = null;
   for (const id of ids.filter(id => !found.has(id))) {
