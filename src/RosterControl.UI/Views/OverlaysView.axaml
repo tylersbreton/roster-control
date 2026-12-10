@@ -807,8 +807,7 @@
                   <ItemsControl ItemsSource="{Binding SlideChoices}" MaxWidth="340">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:OverlayTypeChoice">
-                        <Button Classes="typechoice" Click="OnChoiceClick" Content="{Binding}" ContentTemplate="{StaticResource TypeChoice}"
-                                Command="{Binding $parent[ItemsControl].((vm:OverlayItemViewModel)DataContext).AddSlideCommand}" CommandParameter="{Binding Type}" />
+                        <Button Classes="typechoice" Click="OnSlideChoiceClick" Content="{Binding}" ContentTemplate="{StaticResource TypeChoice}" />
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
@@ -1019,8 +1018,7 @@
                     <ItemsControl ItemsSource="{Binding AddChoices}" MaxWidth="360">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:OverlayTypeChoice">
-                          <Button Classes="typechoice" Click="OnChoiceClick" Content="{Binding}" ContentTemplate="{StaticResource TypeChoice}"
-                                  Command="{Binding $parent[UserControl].((vm:OverlaysViewModel)DataContext).AddCommand}" CommandParameter="{Binding Type}" />
+                          <Button Classes="typechoice" Click="OnAddChoiceClick" Content="{Binding}" ContentTemplate="{StaticResource TypeChoice}" />
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>

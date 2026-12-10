@@ -36,9 +36,29 @@ public partial class OverlaysView : UserControl
         OverlayEditor.Margin = OverlayGallery.Margin = new Avalonia.Thickness(0, narrow ? 12 : 0, 0, 0);
     }
 
-    /// <summary>A type picked in an Add menu: the menu closes (the button's command adds it).</summary>
-    private void OnChoiceClick(object? sender, RoutedEventArgs e)
+    /// <summary>A type picked in "Add": the overlay is added, then the menu closes.</summary>
+    /// <remarks>
+    /// Done here rather than with a bound Command: closing the menu takes its buttons off the screen, and a binding
+    /// that reaches out of the menu ($parent) then lets go of the command before the button gets to run it.
+    /// </remarks>
+    private void OnAddChoiceClick(object? sender, RoutedEventArgs e)
     {
+        if (sender is Control { DataContext: OverlayTypeChoice choice } && DataContext is OverlaysViewModel vm)
+            vm.AddCommand.Execute(choice.Type);
+        CloseMenus(e);
+    }
+
+    /// <summary>A type picked in a carousel's "Add slide": the slide is added to the open carousel, then the menu closes.</summary>
+    private void OnSlideChoiceClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: OverlayTypeChoice choice } && DataContext is OverlaysViewModel { Selected: { } item })
+            item.AddSlideCommand.Execute(choice.Type);
+        CloseMenus(e);
+    }
+
+    private void CloseMenus(RoutedEventArgs e)
+    {
+        e.Handled = true;
         foreach (var button in this.GetVisualDescendants().OfType<Button>())
             if (button.Flyout is { IsOpen: true } flyout) flyout.Hide();
     }

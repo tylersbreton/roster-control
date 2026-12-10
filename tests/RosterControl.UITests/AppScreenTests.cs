@@ -3343,6 +3343,20 @@ public class AppScreenTests
         var web = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
         string State(OverlayItemViewModel item) => System.Text.Json.JsonSerializer.Serialize(Vm.OverlayState(item.Item), web);
         System.Text.Json.JsonDocument StateDoc(OverlayItemViewModel item) => System.Text.Json.JsonDocument.Parse(State(item));
+        // Opens an "Add" button's menu and clicks a type in it, as a person does; the menu then closes.
+        static void PickFromMenu(Window window, string buttonName, string type)
+        {
+            UiTestHost.Settle(4);
+            var button = window.GetVisualDescendants().OfType<Button>().First(b => b.Name == buttonName && b.IsEffectivelyVisible);
+            var flyout = (Flyout)button.Flyout!;
+            flyout.ShowAt(button);
+            UiTestHost.Settle(4);
+            var choice = ((Control)flyout.Content!).GetVisualDescendants().OfType<Button>()
+                .First(b => b.DataContext is OverlayTypeChoice c && c.Type == type);
+            choice.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            UiTestHost.Settle(4);
+            Assert.That(flyout.IsOpen, Is.False, "the menu closes once a type is picked");
+        }
         OverlaySettings Saved() => UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<OverlaySettings?>("overlays", null)!;
         Assert.That((overlays.Enabled, Vm.OverlaysRunning, overlays.HasUnsavedChanges), Is.EqualTo((false, false, false)), "off by default, even with an account");
         Assert.That(overlays.StatusText, Is.EqualTo("Off: turn it on and press Save to use the links in OBS."));
@@ -3606,11 +3620,12 @@ public class AppScreenTests
             Capture("73-stream-overlays-randomizer");
 
             // A carousel: its own slides in turn, each with its own look; no randomizer among them.
-            overlays.AddCommand.Execute(OverlayTypes.Carousel);
+            // Added the way a person does: "Add", then the type in its menu (and likewise "Add slide").
+            PickFromMenu(window, "AddOverlay", OverlayTypes.Carousel);
             var carousel = overlays.Selected!;
             Assert.That((carousel.IsCarousel, carousel.Slides.Select(s => s.Type)), Is.EqualTo((true, new[] { "record", "badge" })));
             Assert.That(carousel.SlideChoices.Select(c => c.Type), Is.EqualTo(OverlayTypes.Slides));
-            carousel.AddSlideCommand.Execute(OverlayTypes.LastGame);
+            PickFromMenu(window, "AddSlide", OverlayTypes.LastGame);
             Assert.That((carousel.Slides.Count, carousel.SelectedSlide?.Type), Is.EqualTo((3, "lastgame")));
             carousel.MoveSlideUpCommand.Execute(carousel.SelectedSlide);
             carousel.Slides[0].Style.Accent = "#60A5FA";
