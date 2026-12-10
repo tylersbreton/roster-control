@@ -143,8 +143,8 @@ public sealed record RiotPlayer(
 }
 
 /// <summary>
-/// A game's timeline, as the Worker keeps it (cloud/src/riot.js trimTimeline, version 1), fetched only when the game is
-/// opened. Players are numbered 0-9 in <see cref="RiotMatch.Players"/>' order; times are seconds from the start.
+/// A game's timeline, as the Worker keeps it (cloud/src/riot.js trimTimeline, version 1 or 2), fetched in the background
+/// for the lane report and when the game is opened. Players are numbered 0-9 in <see cref="RiotMatch.Players"/>' order; times are seconds from the start.
 /// </summary>
 public sealed record RiotTimeline(int V, string Id, IReadOnlyList<RiotTimelineFrame> Frames, IReadOnlyList<RiotTimelineEvent> Events)
 {
@@ -165,7 +165,8 @@ public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> 
 /// <summary>
 /// One timeline event. <see cref="K"/>: "buy", "sell", "undo" (<see cref="Item"/>), "skill" (<see cref="Slot"/> 1-4 for
 /// Q W E R), "kill" (<see cref="P"/> killed <see cref="Victim"/>), "monster" (<see cref="Monster"/>: DRAGON,
-/// BARON_NASHOR, RIFTHERALD, HORDE…) or "building" (<see cref="Team"/> lost it). <see cref="P"/> is -1 when no player did it.
+/// BARON_NASHOR, RIFTHERALD, HORDE…), "building" (<see cref="Team"/> lost it) or, from timeline version 2, "level"
+/// (<see cref="P"/> reached <see cref="Level"/>). <see cref="P"/> is -1 when no player did it.
 /// </summary>
 public sealed record RiotTimelineEvent(
     int T,
@@ -180,7 +181,8 @@ public sealed record RiotTimelineEvent(
     string? Monster = null,
     string? Sub = null,
     string? Building = null,
-    string? Lane = null);
+    string? Lane = null,
+    int Level = 0);
 
 /// <summary>A ranked queue's standing (RANKED_SOLO_5x5, RANKED_FLEX_SR).</summary>
 public sealed record RiotRank(string Queue, string Tier, string Division, int Lp, int Wins, int Losses);

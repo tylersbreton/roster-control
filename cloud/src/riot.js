@@ -12,8 +12,8 @@
 //   POST /v1/riot/timeline   {"platform", "id": <match id>}                           → {timeline: {...}}
 //
 // Every game fetched is kept in D1 (riot_matches, trimmed by trimMatch), so a game is fetched from Riot once, however
-// many players of the app were in it; so is a game's timeline (riot_timelines, trimTimeline), fetched only when someone
-// opens that game. Rank and mastery are never stored here (the privacy policy says so): the app keeps its own. Riot
+// many players of the app were in it; so is a game's timeline (riot_timelines, trimTimeline), which the app asks for in
+// the background for its player's games and when a game is opened. Rank and mastery are never stored here (the privacy policy says so): the app keeps its own. Riot
 // IDs, PUUIDs and match ids travel in POST bodies, never in URLs, so request logs don't show who asked for what;
 // nothing here stores who asked. Requests are limited per IP (hashed, as for share codes), and when Riot's own rate
 // limit is reached, the games not fetched yet come back as "pending" with Riot's retry time.
@@ -45,7 +45,7 @@ const ROWS_PER_INSERT = 5;            // 40 values a statement (8 a game), well 
 export const MATCH_VERSION = 2;
 
 const PUUID = /^[A-Za-z0-9_-]{60,100}$/;
-const TIMELINE_VERSION = 1;
+const TIMELINE_VERSION = 2;
 const MATCH_ID = /^([A-Z0-9]{2,5})_(\d{1,20})$/;
 
 const reply = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -123,9 +123,10 @@ export function trimMatch(match) {
 }
 
 /**
- * What the app keeps of a MATCH-V5 timeline (version 1). Players are numbered 0-9 in the game's order (the same order
+ * What the app keeps of a MATCH-V5 timeline (version 2). Players are numbered 0-9 in the game's order (the same order
  * as trimMatch's players), with no PUUIDs or names; times are in seconds. Frames are a minute apart: each player's
- * [gold, CS, XP, level]. Events: item purchases, sales and undos, skill level-ups, kills, epic monsters and buildings.
+ * [gold, CS, XP, level]. Events: item purchases, sales and undos, skill level-ups, kills, epic monsters, buildings and
+ * (from version 2) reaching levels 6, 11 and 16, for the race to the ultimate.
  */
 export function trimTimeline(raw) {
   const info = raw?.info;
@@ -150,6 +151,7 @@ export function trimTimeline(raw) {
         case "SKILL_LEVEL_UP": if (e.levelUpType !== "EVOLVE") events.push({ t, k: "skill", p: who(e.participantId), slot: e.skillSlot }); break;
         case "CHAMPION_KILL": events.push({ t, k: "kill", p: who(e.killerId), victim: who(e.victimId), assists: (e.assistingParticipantIds ?? []).map(who) }); break;
         case "ELITE_MONSTER_KILL": events.push({ t, k: "monster", p: who(e.killerId), team: e.killerTeamId ?? 0, monster: e.monsterType ?? "", sub: e.monsterSubType ?? null }); break;
+        case "LEVEL_UP": if ([6, 11, 16].includes(e.level)) events.push({ t, k: "level", p: who(e.participantId), level: e.level }); break;
         case "BUILDING_KILL": events.push({ t, k: "building", team: e.teamId ?? 0, building: e.buildingType ?? "", lane: e.laneType ?? null }); break;
       }
     }
@@ -351,8 +353,20 @@ async function profile(body, platform, env) {
 async function timeline(body, platform, env, now) {
   const id = typeof body.id === "string" ? body.id : "";
   if (MATCH_ID.exec(id)?.[1] !== platform.toUpperCase()) return reply({ error: "Ask for a match id of this region." }, 400);
-  const row = await env.DB.prepare("SELECT data FROM riot_timelines WHERE id = ?1").bind(id).first();
-  if (row) return reply({ timeline: JSON.parse(row.data) });
+  const row = await env.DB.prepare("SELECT data, raw FROM riot_timelines WHERE id = ?1").bind(id).first();
+  if (row) {
+    const kept = JSON.parse(row.data);
+    if (kept.v >= TIMELINE_VERSION) return reply({ timeline: kept });
+    // Kept in an older version: trimmed again from Riot's whole answer, kept beside it (no new call to Riot).
+    if (row.raw) {
+      const again = trimTimeline(await unpack(row.raw));
+      if (again) {
+        again.id = id;
+        await env.DB.prepare("UPDATE riot_timelines SET data = ?1 WHERE id = ?2").bind(JSON.stringify(again), id).run();
+        return reply({ timeline: again });
+      }
+    }
+  }
   const raw = await riot(env, PLATFORMS[platform], `/lol/match/v5/matches/${id}/timeline`);
   const trimmed = trimTimeline(raw);
   if (!trimmed) return reply({ error: "Riot has no timeline for this game.", code: "not_found" }, 404);
@@ -366,7 +380,7 @@ async function timeline(body, platform, env, now) {
     for (const p of new Set(puuids)) if (removed.has(await puuidHash(p))) gone.push(p);
     if (gone.length > 0) redactRaw(raw, gone);
   }
-  await env.DB.prepare("INSERT INTO riot_timelines (id, data, raw, fetched_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (id) DO NOTHING")
+  await env.DB.prepare("INSERT INTO riot_timelines (id, data, raw, fetched_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (id) DO UPDATE SET data = excluded.data, raw = excluded.raw, fetched_at = excluded.fetched_at")
     .bind(id, JSON.stringify(trimmed), await pack(raw), now).run();
   return reply({ timeline: trimmed });
 }

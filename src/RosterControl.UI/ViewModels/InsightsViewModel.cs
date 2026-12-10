@@ -22,7 +22,7 @@ public enum InsightsQueue
 /// <summary>
 /// Insights (My history): patterns in the player's own games, each a chart with a one-line takeaway: form over time and
 /// games a week, champions (record, KDA, CS a minute), when they play (weekday, time of day, game of a sitting), roles and
-/// lane opponents, and the goals they set. A bucket with fewer than <see cref="Few"/> games is drawn faded and never
+/// lane opponents, the early game from the games' timelines, and the goals they set. A bucket with fewer than <see cref="Few"/> games is drawn faded and never
 /// quoted in a takeaway. Works over however many games are stored.
 /// </summary>
 public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPage
@@ -196,6 +196,7 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
             HasGames = false;
             EmptyText = L.T("Connect your Riot account in Settings to see insights from your games.");
             OnPropertyChanged(nameof(HasGoals));
+            RefreshEarly();
             return;
         }
         var game = _shell.Game;
@@ -207,7 +208,11 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
         EmptyText = role is null ? L.T("No games in this queue yet.") : L.T("No games in this queue and role yet.");
         foreach (var goal in main.GoalViewModels()) Goals.Add(goal);
         OnPropertyChanged(nameof(HasGoals));
-        if (!HasGames) return;
+        if (!HasGames)
+        {
+            RefreshEarly();
+            return;
+        }
         SummaryText = L.F("{0} · {1} · since {2}", L.P("{0} game", "{0} games", games.Count),
             PlayerStatsFormat.Record(insights.Wins, games.Count - insights.Wins), L.MonthDay(games[0].Match.StartedAt.ToLocalTime().DateTime));
 
@@ -294,6 +299,8 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
         OnPropertyChanged(nameof(HasTeammates));
         TeammatesText = Teammates.Count == 0 ? L.T("Nobody was on your team in two or more of these games.")
             : L.F("You've played most with {0}: {1} together.", Teammates[0].RiotId, Teammates[0].RecordText);
+
+        RefreshEarly();
 
         // Your champion most played into an opponent: clicking the opponent opens that champion's matchups.
         string? MostPlayedAgainst(int opponent) => games

@@ -128,10 +128,13 @@ public interface IRiotService
     Task<RiotHistory> GetHistoryAsync(RiotAccount account, bool forceRefresh, IProgress<RiotHistory>? progress, CancellationToken cancellationToken);
 
     /// <summary>
-    /// A game's timeline, asked for only when the game is opened: from the device if it was fetched before, otherwise
-    /// through the server (which keeps it too). Throws <see cref="RiotException"/> with a message for the user.
+    /// A game's timeline (when the game is opened, and in the background for the lane report): from the device if it
+    /// was fetched before, otherwise through the server (which keeps it too). Throws <see cref="RiotException"/> with a message for the user.
     /// </summary>
     Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken);
+
+    /// <summary>A game's timeline if it's on the device already (null otherwise); never asks the server.</summary>
+    RiotTimeline? GetSavedTimeline(string matchId);
 
     /// <summary>Deletes the saved games and profile (Settings → Remove).</summary>
     Task ClearAsync(CancellationToken cancellationToken);

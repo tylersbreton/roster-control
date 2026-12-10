@@ -145,8 +145,12 @@ public sealed partial class MainWindowViewModel
     internal static string QueueName(string queue) => queue == "RANKED_SOLO_5x5" ? L.T("Ranked Solo/Duo") : L.T("Ranked Flex");
 
     /// <summary>A game's timeline, when its scoreboard is opened (kept on the device and the server once fetched).</summary>
-    public Task<RiotTimeline> LoadTimelineAsync(RiotMatch match, CancellationToken cancellationToken = default) =>
-        _riot.GetTimelineAsync(match.Platform.Length > 0 ? match.Platform : RiotAccount?.Platform ?? "na1", match.Id, cancellationToken);
+    public async Task<RiotTimeline> LoadTimelineAsync(RiotMatch match, CancellationToken cancellationToken = default)
+    {
+        var timeline = await _riot.GetTimelineAsync(match.Platform.Length > 0 ? match.Platform : RiotAccount?.Platform ?? "na1", match.Id, cancellationToken);
+        AddLaneReport(match, timeline);
+        return timeline;
+    }
 
     private void InitRiot(IRiotService riot)
     {
@@ -175,6 +179,7 @@ public sealed partial class MainWindowViewModel
         {
             RiotHistory = RiotHistory.Empty;
             PlayerStats = null;
+            ClearLaneReports();
             try
             {
                 await _riot.ClearAsync(CancellationToken.None);
@@ -264,7 +269,10 @@ public sealed partial class MainWindowViewModel
             if (!cts.IsCancellationRequested && RiotAccount == account)
             {
                 ShowRiotHistory(history);
-                AfterRiotRefresh(account, history);
+                var newGames = AfterRiotRefresh(account, history);
+                UpdateLaneReports(account, history);
+                // Roster suggestions: only when new games came in (they're what a suggestion is based on).
+                if (newGames) await SuggestAsync(account, history);
             }
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -293,7 +301,8 @@ public sealed partial class MainWindowViewModel
     /// After a refresh: a summary for each new game (a roll-up for older ones), the rank recorded for the LP history
     /// (with a notification for a promotion or demotion), and a notification if the refresh failed.
     /// </summary>
-    private void AfterRiotRefresh(RiotAccount account, RiotHistory history)
+    /// <returns>Whether the refresh brought games the app hadn't seen (or the account's first).</returns>
+    private bool AfterRiotRefresh(RiotAccount account, RiotHistory history)
     {
         if (history.Error is { } error)
             Notify(NotificationKind.Riot, L.T("Couldn't refresh your games"), error, toast: false);
@@ -301,13 +310,16 @@ public sealed partial class MainWindowViewModel
         // Post-game summaries: the first time an account is seen, its games are just the starting point.
         var summarized = _preferences.Get(SummarizedKey, new Dictionary<string, long>());
         var newest = history.Matches.Count > 0 ? history.Matches.Max(m => m.Start) : 0;
+        var newGames = false;
         if (!summarized.TryGetValue(account.Puuid, out var since))
         {
+            newGames = history.Matches.Count > 0;
             summarized[account.Puuid] = newest;
             _preferences.Set(SummarizedKey, summarized);
         }
         else if (newest > since && _game is { } game)
         {
+            newGames = true;
             var names = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First().Name);
             var (recaps, rollup) = GameRecaps.For(history, since, DateTimeOffset.UtcNow, key => names.GetValueOrDefault(key));
             if (rollup is not null) Notify(NotificationKind.Rollup, rollup.Title, rollup.Text, toast: recaps.Count == 0);
@@ -351,6 +363,7 @@ public sealed partial class MainWindowViewModel
         }
         CheckHabits(account);
         GoalsChanged();
+        return newGames;
     }
 
     [RelayCommand]
@@ -371,6 +384,7 @@ public sealed partial class MainWindowViewModel
         RiotAccount = null;
         RiotHistory = RiotHistory.Empty;
         PlayerStats = null;
+        ClearLaneReports();
         IsRiotBusy = false;
         try
         {

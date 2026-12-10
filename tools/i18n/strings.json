@@ -462,6 +462,12 @@
   ]
  },
  {
+  "key": "{0} · {1} gold at 15 over the last {2} games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "{0} · {1} LP",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
@@ -576,6 +582,12 @@
   ]
  },
  {
+  "key": "{0} {1} games in the last {2} days, {3} won. Added as {4}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
   "key": "{0} {1} over my last {2} games{3}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
@@ -606,6 +618,12 @@
   ]
  },
  {
+  "key": "{0} a game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "{0} across {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
@@ -628,6 +646,13 @@
   "plural": "{0} ARAM game",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "{0} assists",
+  "plural": "{0} assist",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -715,6 +740,13 @@
   ]
  },
  {
+  "key": "{0} deaths",
+  "plural": "{0} death",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} didn't respond in time. Check your internet connection.",
   "files": [
    "src/RosterControl.Integrations/NetworkErrors.cs"
@@ -744,6 +776,7 @@
   "files": [
    "src/RosterControl.UI/Controls/CalendarHeatmap.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
@@ -943,8 +976,16 @@
  },
  {
   "key": "{0} kills",
+  "plural": "{0} kill",
   "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} later",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -1012,6 +1053,13 @@
   ]
  },
  {
+  "key": "{0} more games are on the way.",
+  "plural": "{0} more game is on the way.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "{0} more games since {1}: {2}.",
   "plural": "{0} more game since {1}: {2}.",
   "files": [
@@ -1030,6 +1078,12 @@
   "plural": "{0} new placement",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} of {1} early deaths",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
   ]
  },
  {
@@ -1192,6 +1246,12 @@
   ]
  },
  {
+  "key": "{0} sooner",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} stat shards",
   "plural": "{0} stat shard",
   "files": [
@@ -1329,6 +1389,12 @@
   ]
  },
  {
+  "key": "{0}: {1} → {2}?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
   "key": "{0}: {1} at level {2} → {3} at 18",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
@@ -1347,9 +1413,21 @@
   ]
  },
  {
+  "key": "{0}: good against {1}?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
   "key": "{0}: open the champion page",
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0}: weak against {1}?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
   ]
  },
  {
@@ -1716,6 +1794,12 @@
   ]
  },
  {
+  "key": "Add {0} to {1}?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
   "key": "Add {0} to enemy team",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
@@ -1946,9 +2030,21 @@
   ]
  },
  {
+  "key": "against your lane opponent, on average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "AH",
   "files": [
    "src/RosterControl.Core/Rules/BuildTotals.cs"
+  ]
+ },
+ {
+  "key": "Ahead at 15",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
   ]
  },
  {
@@ -2182,9 +2278,21 @@
   ]
  },
  {
+  "key": "Applied",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Notifications.cs"
+  ]
+ },
+ {
   "key": "Applies when playing:",
   "files": [
    "src/RosterControl.UI/Views/MatchupsView.axaml"
+  ]
+ },
+ {
+  "key": "Apply",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
@@ -2523,6 +2631,18 @@
   ]
  },
  {
+  "key": "before 14:00",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
+  "key": "Before 14:00: {0} · {1} · {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Best and worst matchups first",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
@@ -2765,6 +2885,12 @@
   "key": "By (optional)",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "By champion",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -3921,6 +4047,13 @@
  {
   "key": "CS at {0}",
   "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
+  "key": "CS lead over {0}",
+  "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
@@ -4216,6 +4349,18 @@
   ]
  },
  {
+  "key": "Dismiss",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Dismissed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Notifications.cs"
+  ]
+ },
+ {
   "key": "Display",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -4242,6 +4387,7 @@
  {
   "key": "Done",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/SelectionToolbar.axaml"
@@ -4405,6 +4551,25 @@
   "key": "EARLIER PICKS",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "Early deaths",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
+  "key": "Early deaths by cause",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "EARLY GAME",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -4815,6 +4980,12 @@
   ]
  },
  {
+  "key": "Fetching your games' timelines…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "Fighter",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
@@ -4874,9 +5045,40 @@
   ]
  },
  {
+  "key": "First blood",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
+  "key": "First dragon",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "First pick for this group",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs"
+  ]
+ },
+ {
+  "key": "First Rift Herald",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "First tower",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "First Void Grubs",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -4953,6 +5155,12 @@
   ]
  },
  {
+  "key": "From {0} of {1} games' timelines.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "From {0}'s {1} group",
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs"
@@ -4987,6 +5195,12 @@
   "key": "From your games ({0})",
   "files": [
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "From your games: {0}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
   ]
  },
  {
@@ -5121,7 +5335,8 @@
  {
   "key": "Gold at {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
   ]
  },
  {
@@ -5134,6 +5349,12 @@
   "key": "Gold efficiency %",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "Gold lead at 15, last 10 games",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -5541,9 +5762,22 @@
   ]
  },
  {
+  "key": "in {0} games",
+  "plural": "in {0} game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "In a game as {0}: it's on the overlays now.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "In lane",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -5819,6 +6053,12 @@
   "key": "Jungle companions are for the jungle.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "Jungle gank",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -6120,6 +6360,18 @@
   "key": "Level {0}: {1} — unusual for this level (check rank limits)",
   "files": [
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Level 6",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Level 6 first",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
   ]
  },
  {
@@ -6695,6 +6947,12 @@
   ]
  },
  {
+  "key": "Most early deaths: {0} ({1} of {2}).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "MOST PLAYED",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
@@ -7142,6 +7400,12 @@
   ]
  },
  {
+  "key": "No deaths before 14:00 in these games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "No games",
   "files": [
    "src/RosterControl.UI/Controls/CalendarHeatmap.cs",
@@ -7213,6 +7477,12 @@
   "key": "No keystone",
   "files": [
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.cs"
+  ]
+ },
+ {
+  "key": "No longer applies",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Notifications.cs"
   ]
  },
  {
@@ -7583,7 +7853,7 @@
   ]
  },
  {
-  "key": "Nothing yet. Post-game summaries, rank changes and app notices show up here.",
+  "key": "Nothing yet. Post-game summaries, rank changes, roster suggestions and app notices show up here.",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
@@ -8505,6 +8775,7 @@
  {
   "key": "Play a few more games for this to say something.",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
@@ -9333,6 +9604,12 @@
   "key": "RISKY PICKS",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
+  ]
+ },
+ {
+  "key": "Roam or skirmish",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -11372,6 +11649,12 @@
   ]
  },
  {
+  "key": "Their team",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Theme",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -11565,6 +11848,12 @@
   ]
  },
  {
+  "key": "together",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Toggle compact roster cards",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -11599,6 +11888,12 @@
   "key": "Total cost of this block",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
+  ]
+ },
+ {
+  "key": "Tower or minions",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -12075,6 +12370,13 @@
   ]
  },
  {
+  "key": "XP at {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "Yesterday {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
@@ -12145,6 +12447,18 @@
   ]
  },
  {
+  "key": "You were in on it",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "you were in on it · your team got it {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
   "key": "You win {0} from {1} and {2} from {3}.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -12160,6 +12474,24 @@
   "key": "You win {0} on {1} and {2} on {3}.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "You won {0} of {1} {2} games as {3} against {4}. Adds it to {3}'s matchup notes.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
+  "key": "You won {0} of your last {1} {2} games on {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
+  "key": "You won {0} of your last {1} games on {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
   ]
  },
  {
@@ -12184,6 +12516,12 @@
   "key": "You're {0} on {1}.",
   "files": [
    "src/RosterControl.Core/Rules/GameRecaps.cs"
+  ]
+ },
+ {
+  "key": "You're ahead at 15 in {0} of games, by {1} gold on average.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
   ]
  },
  {
@@ -12421,6 +12759,12 @@
   ]
  },
  {
+  "key": "Your roster changed since: this suggestion no longer applies.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
   "key": "Your rosters, builds and notes are stored on this device, inside the app, and included in its iCloud or computer backups. To move them to another device, use Backup & restore below.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -12466,6 +12810,12 @@
   "key": "YOUR TAG",
   "files": [
    "src/RosterControl.UI/Views/LibraryView.axaml"
+  ]
+ },
+ {
+  "key": "Your team",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {

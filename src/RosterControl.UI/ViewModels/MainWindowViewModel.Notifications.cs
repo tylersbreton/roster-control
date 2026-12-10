@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RosterControl.Core.Rules;
 
 namespace RosterControl.UI.ViewModels;
 
@@ -19,11 +20,19 @@ public enum NotificationKind
     Update,
     /// <summary>A Riot refresh that failed; opens Settings → Riot account.</summary>
     Riot,
+    /// <summary>A roster change the player's games point to (<see cref="Core.Rules.RosterSuggestions"/>), with Apply and Dismiss.</summary>
+    Suggestion,
 }
 
-/// <summary>A notification as saved (preferences "notifications"), in the language it was made in.</summary>
+/// <summary>
+/// A notification as saved (preferences "notifications"), in the language it was made in. A suggestion carries the
+/// change it suggests and, once acted on, its <see cref="Outcome"/>.
+/// </summary>
 public sealed record StoredNotification(string Id, NotificationKind Kind, DateTimeOffset At, string Title, string Text,
-    string? MatchId = null, bool? Win = null, bool Read = false);
+    string? MatchId = null, bool? Win = null, bool Read = false, RosterSuggestion? Suggestion = null, SuggestionOutcome? Outcome = null);
+
+/// <summary>What became of a suggestion.</summary>
+public enum SuggestionOutcome { Applied, Dismissed, Stale }
 
 /// <summary>
 /// The notifications area: the bell in the title bar opens a list of what happened while you weren't looking: post-game
@@ -62,19 +71,20 @@ public sealed partial class MainWindowViewModel
     }
 
     private void SaveNotifications() =>
-        _preferences.Set(NotificationsKey, Notifications.Select(n => n.Stored with { Read = n.IsRead }).ToList());
+        _preferences.Set(NotificationsKey, Notifications.Select(n => n.Stored with { Read = n.IsRead, Outcome = n.Outcome }).ToList());
 
     /// <summary>
     /// Adds a notification at the top (and a toast, unless the caller already showed one). A game's summary is added
     /// once, and the same Riot error at most once a day.
     /// </summary>
-    public void Notify(NotificationKind kind, string title, string text, string? matchId = null, bool? win = null, bool toast = true, DateTimeOffset? at = null)
+    public void Notify(NotificationKind kind, string title, string text, string? matchId = null, bool? win = null, bool toast = true, DateTimeOffset? at = null,
+        RosterSuggestion? suggestion = null)
     {
         // The same Riot error on every hourly check (an expired key overnight) is noted once a day.
         if (kind == NotificationKind.Riot && Notifications.Any(n => n.Stored.Kind == kind && n.Stored.Text == text &&
                 (!n.IsRead || DateTimeOffset.UtcNow - n.Stored.At < TimeSpan.FromDays(1)))) return;
         if (matchId is not null && Notifications.Any(n => n.Stored.MatchId == matchId && n.Stored.Kind == kind)) return;
-        var stored = new StoredNotification(Guid.NewGuid().ToString("N"), kind, at ?? DateTimeOffset.UtcNow, title, text, matchId, win);
+        var stored = new StoredNotification(Guid.NewGuid().ToString("N"), kind, at ?? DateTimeOffset.UtcNow, title, text, matchId, win, Suggestion: suggestion);
         Notifications.Insert(0, new NotificationViewModel(stored));
         while (Notifications.Count > MaxNotifications) Notifications.RemoveAt(Notifications.Count - 1);
         CountUnread();
@@ -154,6 +164,12 @@ public sealed partial class MainWindowViewModel
             case NotificationKind.Riot:
                 await NavigateAsync(Section.Settings);
                 break;
+            case NotificationKind.Suggestion when notification.Stored.Suggestion is { Kind: SuggestionKind.Matchup } s:
+                OpenChampion(s.Champion, ChampionTab.Matchups);
+                break;
+            case NotificationKind.Suggestion:
+                await NavigateAsync(Section.Rosters);
+                break;
         }
     }
 }
@@ -166,6 +182,23 @@ public sealed partial class NotificationViewModel(StoredNotification stored) : O
     [ObservableProperty]
     private bool _isRead = stored.Read;
 
+    /// <summary>A suggestion's fate: null while it waits for Apply or Dismiss.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAct), nameof(OutcomeText), nameof(HasOutcome))]
+    private SuggestionOutcome? _outcome = stored.Outcome;
+
+    public bool IsSuggestion => Stored.Suggestion is not null;
+    public bool CanAct => IsSuggestion && Outcome is null;
+    public bool HasOutcome => Outcome is not null;
+
+    public string OutcomeText => Outcome switch
+    {
+        SuggestionOutcome.Applied => L.T("Applied"),
+        SuggestionOutcome.Dismissed => L.T("Dismissed"),
+        SuggestionOutcome.Stale => L.T("No longer applies"),
+        _ => "",
+    };
+
     public string Title => Stored.Title;
     public string Text => Stored.Text;
 
@@ -176,6 +209,7 @@ public sealed partial class NotificationViewModel(StoredNotification stored) : O
         NotificationKind.Rank => "trending-up",
         NotificationKind.Patch => "sparkles",
         NotificationKind.Update => "download",
+        NotificationKind.Suggestion => "lightbulb",
         _ => "triangle-alert",
     };
 
@@ -183,7 +217,7 @@ public sealed partial class NotificationViewModel(StoredNotification stored) : O
     {
         NotificationKind.PostGame => Stored.Win == true ? Palette.Good : Palette.Bad,
         NotificationKind.Riot => "#E6B85C",
-        NotificationKind.Rank or NotificationKind.Patch => Palette.Gold,
+        NotificationKind.Rank or NotificationKind.Patch or NotificationKind.Suggestion => Palette.Gold,
         _ => Palette.Teal,
     });
 

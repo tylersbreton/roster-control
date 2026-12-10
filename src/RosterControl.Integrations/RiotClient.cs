@@ -16,7 +16,7 @@ namespace RosterControl.Integrations;
 /// <list type="bullet">
 /// <item><c>matches/&lt;match id&gt;.json</c>: each game, shared by any account on this device that played it.</item>
 /// <item><c>players/&lt;hash of the PUUID&gt;.json</c>: the account's game ids, rank and mastery, and when they were checked.</item>
-/// <item><c>timelines/&lt;match id&gt;.json</c>: a game's timeline, fetched only when the game is opened.</item>
+/// <item><c>timelines/&lt;match id&gt;.json</c>: a game's timeline, fetched in the background for the lane report and when the game is opened.</item>
 /// </list>
 /// The first refresh lists the newest <see cref="NewestGames"/> games of each mode; later ones list every game since the
 /// newest one saved (100 a page, up to <see cref="MaxPages"/> pages a queue), so a week away doesn't leave a gap. The games
@@ -198,18 +198,29 @@ public sealed class RiotClient : IRiotService
         return result;
     }
 
-    public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken)
+    /// <summary>Timeline versions the app reads: 2 added level-ups.</summary>
+    private static bool Readable(RiotTimeline? timeline) => timeline is { V: 1 or 2 };
+
+    private string TimelinePath(string matchId) => Path.Combine(Dir, "timelines", SafeName(matchId) + ".json");
+
+    public RiotTimeline? GetSavedTimeline(string matchId)
     {
-        var path = Path.Combine(Dir, "timelines", SafeName(matchId) + ".json");
+        var path = TimelinePath(matchId);
         try
         {
-            if (File.Exists(path) && JsonSerializer.Deserialize<RiotTimeline>(await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false), Json) is { V: 1 } saved)
-                return saved;
+            if (File.Exists(path) && JsonSerializer.Deserialize<RiotTimeline>(File.ReadAllText(path), Json) is { } saved && Readable(saved)) return saved;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
             _logger.LogWarning(ex, "Riot: ignoring the unreadable timeline of {Id}", matchId);
         }
+        return null;
+    }
+
+    public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken)
+    {
+        var path = TimelinePath(matchId);
+        if (GetSavedTimeline(matchId) is { } saved) return saved;
         // Riot's rate limit: wait as it says (briefly) and ask once more.
         for (var attempt = 0; ; attempt++)
         {
@@ -223,7 +234,7 @@ public sealed class RiotClient : IRiotService
             if (response.StatusCode == HttpStatusCode.NotFound) throw new RiotException(L.T("Riot has no timeline for this game."), notFound: true);
             await ThrowIfFailedAsync(response, cancellationToken).ConfigureAwait(false);
             var reply = await response.Content.ReadFromJsonAsync<TimelineReply>(Json, cancellationToken).ConfigureAwait(false);
-            if (reply?.Timeline is not { V: 1 } timeline) throw new RiotException(L.T("Riot sent an answer that couldn't be read; try again later."));
+            if (reply?.Timeline is not { } timeline || !Readable(timeline)) throw new RiotException(L.T("Riot sent an answer that couldn't be read; try again later."));
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             WriteAtomic(path, JsonSerializer.Serialize(timeline, Json));
             return timeline;

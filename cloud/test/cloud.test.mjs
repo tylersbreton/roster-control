@@ -783,18 +783,20 @@ function riotTimeline(id) {
       frame(1, [{ type: "CHAMPION_KILL", timestamp: 100000, killerId: 1, victimId: 2, assistingParticipantIds: [] },
         { type: "ITEM_UNDO", timestamp: 101000, participantId: 2, beforeId: 1055, afterId: 0 }, { type: "WARD_PLACED", timestamp: 102000 },
         { type: "ELITE_MONSTER_KILL", timestamp: 110000, killerId: 1, killerTeamId: 100, monsterType: "DRAGON", monsterSubType: "FIRE_DRAGON" },
-        { type: "BUILDING_KILL", timestamp: 115000, teamId: 200, buildingType: "TOWER_BUILDING", laneType: "MID_LANE" }]),
+        { type: "BUILDING_KILL", timestamp: 115000, teamId: 200, buildingType: "TOWER_BUILDING", laneType: "MID_LANE" },
+        { type: "LEVEL_UP", timestamp: 116000, participantId: 1, level: 5 }, { type: "LEVEL_UP", timestamp: 117500, participantId: 1, level: 6 }]),
     ] },
   };
 }
 
 test("a timeline is trimmed to numbered players, fetched once and kept", async () => {
   const t = trimTimeline(riotTimeline("NA1_9"));
-  assert.equal(t.v, 1);
+  assert.equal(t.v, 2);
   assert.deepEqual(t.frames[1].p[0], [900, 8, 450, 2]);
   assert.deepEqual(t.frames[1].p[1], [850, 8, 400, 2], "jungle camps count as CS");
   assert.deepEqual(t.frames[1].p[5], [0, 0, 0, 1], "players Riot didn't send");
-  assert.deepEqual(t.events.map(e => e.k), ["buy", "skill", "kill", "undo", "monster", "building"], "wards aren't kept");
+  assert.deepEqual(t.events.map(e => e.k), ["buy", "skill", "kill", "undo", "monster", "building", "level"], "wards (and levels other than 6, 11 and 16) aren't kept");
+  assert.deepEqual(t.events[6], { t: 118, k: "level", p: 0, level: 6 });
   assert.deepEqual(t.events[2], { t: 100, k: "kill", p: 0, victim: 1, assists: [] });
   assert.ok(!JSON.stringify(t).includes(PUUID_A), "no PUUIDs");
 
@@ -803,11 +805,21 @@ test("a timeline is trimmed to numbered players, fetched once and kept", async (
   const env = { DB: d1(db), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn };
   const first = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" });
   assert.equal(first.status, 200);
-  assert.equal(first.body.timeline.events.length, 6);
+  assert.equal(first.body.timeline.events.length, 7);
   assert.equal(calls[0].url, "https://americas.api.riotgames.com/lol/match/v5/matches/NA1_9/timeline");
   const again = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" }, "198.51.100.9");
   assert.deepEqual(again.body, first.body);
   assert.equal(calls.length, 1, "the second ask is answered from D1");
   assert.equal((await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "EUW1_9" })).status, 400);
   assert.equal((await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_404" })).status, 404);
+
+  // One kept as version 1: trimmed again from the whole answer kept beside it, without asking Riot.
+  const asked = calls.length;
+  const v1 = { ...first.body.timeline, v: 1, events: first.body.timeline.events.filter(e => e.k !== "level") };
+  await env.DB.prepare("UPDATE riot_timelines SET data = ?1 WHERE id = ?2").bind(JSON.stringify(v1), "NA1_9").run();
+  const upgraded = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" });
+  assert.equal(upgraded.body.timeline.v, 2);
+  assert.ok(upgraded.body.timeline.events.some(e => e.k === "level"));
+  assert.equal(calls.length, asked, "no new call to Riot");
+  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM riot_timelines WHERE id = ?1").bind("NA1_9").first()).data).v, 2, "kept upgraded");
 });

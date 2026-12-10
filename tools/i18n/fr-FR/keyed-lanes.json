@@ -1,0 +1,73 @@
+{
+ "entries": {
+  "{0} · {1} gold at 15 over the last {2} games": "{0} · {1} d'or à 15 min sur les {2} dernières parties",
+  "{0} {1} games in the last {2} days, {3} won. Added as {4}.": "{0} parties en {1} ces {2} derniers jours, {3} gagnées. Ajouté en {4}.",
+  "{0} a game": "{0} par partie",
+  "{0} assists": {
+   "one": "{0} assistance",
+   "other": "{0} assistances"
+  },
+  "{0} deaths": {
+   "one": "{0} mort",
+   "other": "{0} morts"
+  },
+  "{0} later": "{0} plus tard",
+  "{0} more games are on the way.": {
+   "one": "{0} partie de plus arrive.",
+   "other": "{0} parties de plus arrivent."
+  },
+  "{0} of {1} early deaths": "{0} des {1} morts en début de partie",
+  "{0} sooner": "{0} plus tôt",
+  "{0}: {1} → {2}?": "{0} : {1} → {2} ?",
+  "{0}: good against {1}?": "{0} : bon contre {1} ?",
+  "{0}: weak against {1}?": "{0} : faible contre {1} ?",
+  "Add {0} to {1}?": "Ajouter {0} à {1} ?",
+  "against your lane opponent, on average": "contre votre adversaire de voie, en moyenne",
+  "Ahead at 15": "En avance à 15 min",
+  "Applied": "Appliquée",
+  "Apply": "Appliquer",
+  "before 14:00": "avant 14:00",
+  "Before 14:00: {0} · {1} · {2}": "Avant 14:00 : {0} · {1} · {2}",
+  "By champion": "Par champion",
+  "CS lead over {0}": "Avance en CS sur {0}",
+  "Dismiss": "Ignorer",
+  "Dismissed": "Ignorée",
+  "Early deaths": "Morts en début de partie",
+  "Early deaths by cause": "Morts en début de partie par cause",
+  "EARLY GAME": "DÉBUT DE PARTIE",
+  "Fetching your games' timelines…": "Récupération des chronologies de vos parties…",
+  "First blood": "Premier sang",
+  "First dragon": "Premier dragon",
+  "First Rift Herald": "Premier Héraut de la Faille",
+  "First tower": "Première tourelle",
+  "First Void Grubs": "Premières Larves du Néant",
+  "From {0} of {1} games' timelines.": "D'après les chronologies de {0} parties sur {1}.",
+  "From your games: {0}.": "D'après vos parties : {0}.",
+  "Gold lead at 15, last 10 games": "Avance en or à 15 min, 10 dernières parties",
+  "in {0} games": {
+   "one": "sur {0} partie",
+   "other": "sur {0} parties"
+  },
+  "In lane": "En voie",
+  "Jungle gank": "Gank de la jungle",
+  "Level 6": "Niveau 6",
+  "Level 6 first": "Niveau 6 en premier",
+  "Most early deaths: {0} ({1} of {2}).": "La plupart des morts en début de partie : {0} ({1} sur {2}).",
+  "No deaths before 14:00 in these games.": "Aucune mort avant 14:00 dans ces parties.",
+  "No longer applies": "Ne s'applique plus",
+  "Nothing yet. Post-game summaries, rank changes, roster suggestions and app notices show up here.": "Rien pour l'instant. Les résumés de parties, les changements de rang, les suggestions pour votre roster et les avis de l'application apparaissent ici.",
+  "Roam or skirmish": "Roaming ou escarmouche",
+  "Their team": "Équipe adverse",
+  "together": "en même temps",
+  "Tower or minions": "Tourelle ou sbires",
+  "XP at {0}": "XP à {0} min",
+  "You were in on it": "Vous y avez participé",
+  "you were in on it · your team got it {0}": "auxquels vous avez participé · votre équipe l'a eu dans {0} des cas",
+  "You won {0} of {1} {2} games as {3} against {4}. Adds it to {3}'s matchup notes.": "Vous avez gagné {0} parties sur {1} en {2} avec {3} contre {4}. L'ajoute aux notes d'affrontement de {3}.",
+  "You won {0} of your last {1} {2} games on {3}.": "Vous avez gagné {0} de vos {1} dernières parties en {2} avec {3}.",
+  "You won {0} of your last {1} games on {2}.": "Vous avez gagné {0} de vos {1} dernières parties avec {2}.",
+  "You're ahead at 15 in {0} of games, by {1} gold on average.": "Vous êtes en avance à 15 min dans {0} des parties, de {1} d'or en moyenne.",
+  "Your roster changed since: this suggestion no longer applies.": "Votre roster a changé depuis : cette suggestion ne s'applique plus.",
+  "Your team": "Votre équipe"
+ }
+}

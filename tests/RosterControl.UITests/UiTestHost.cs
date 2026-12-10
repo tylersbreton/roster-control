@@ -52,6 +52,9 @@ public static class UiTestHost
             services.AddSingleton<IRiotService>(new FakeRiot());
         });
         App.Host = _host;
+        // Timelines in the background only where a test checks them (and then without waiting between them).
+        RosterControl.UI.ViewModels.MainWindowViewModel.FetchTimelinesInBackground = false;
+        RosterControl.UI.ViewModels.MainWindowViewModel.TimelineSpacing = TimeSpan.Zero;
         var log = new StreamWriter(Path.Combine(Root, "avalonia-uitests.log"), append: false) { AutoFlush = true };
         Dispatcher.UIThread.UnhandledException += (_, e) => log.WriteLine("UNHANDLED: " + e.Exception);
         return AppBuilder.Configure<App>()

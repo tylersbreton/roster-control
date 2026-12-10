@@ -46,10 +46,21 @@ public sealed class FakeRiot : IRiotService
     }
 
     /// <summary>A made-up 25 minutes: you (player 0) a little ahead of your lane opponent (player 1), your build and skill order.</summary>
+    /// <summary>Timelines "on the device": the ones fetched so far.</summary>
+    public Dictionary<string, RiotTimeline> SavedTimelines { get; } = [];
+
+    public RiotTimeline? GetSavedTimeline(string matchId) => SavedTimelines.GetValueOrDefault(matchId);
+
     public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken)
     {
+        if (SavedTimelines.TryGetValue(matchId, out var saved)) return saved;
         TimelineRequests++;
         if (TimelineGate is { } gate) await gate.Task.WaitAsync(cancellationToken);
+        return SavedTimelines[matchId] = MakeTimeline(matchId);
+    }
+
+    private static RiotTimeline MakeTimeline(string matchId)
+    {
         var frames = Enumerable.Range(0, 26).Select(m => new RiotTimelineFrame(m * 60, Enumerable.Range(0, 10).Select(i => (IReadOnlyList<int>)
             [500 + m * (380 + (i == 0 ? 45 : 0) - (i == 1 ? 15 : 0)) + (m > 14 && i == 1 ? 600 : 0), m * 7 + (i == 0 ? m / 3 : 0), m * 420, Math.Min(18, 1 + m * 7 / 10)]).ToList())).ToList();
         var events = new List<RiotTimelineEvent>
@@ -66,6 +77,7 @@ public sealed class FakeRiot : IRiotService
     public Task ClearAsync(CancellationToken cancellationToken)
     {
         Clears++;
+        SavedTimelines.Clear();
         return Task.CompletedTask;
     }
 

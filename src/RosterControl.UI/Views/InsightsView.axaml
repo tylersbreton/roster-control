@@ -179,6 +179,72 @@
           </StackPanel>
         </Border>
 
+        <!-- Early game (Summoner's Rift): the lane report over the games' timelines, fetched in the background -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowEarly}" Name="InsightsEarly">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="EARLY GAME" Classes="overline" />
+            <TextBlock Text="{Binding EarlyText}" Classes="takeaway" />
+            <TextBlock Text="{Binding EarlyCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasEarly}" Margin="0,6,0,0">
+              <ItemsControl ItemsSource="{Binding EarlyTiles}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InsightTileViewModel">
+                    <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.Surface}" MinWidth="120" MaxWidth="220" ToolTip.Tip="{Binding Detail}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Label}" Classes="caption" />
+                        <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="Bold" Foreground="{Binding ValueBrush}" Classes="num" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid ColumnDefinitions="3*,20,2*" c:Responsive.StackBelow="680">
+                <StackPanel Spacing="2">
+                  <TextBlock c:Tr.Text="Gold lead at 15, last 10 games" Classes="secondary" FontWeight="SemiBold" />
+                  <c:TrendChart Height="140" Points="{Binding EarlyPoints}" Baseline="0" MinSpan="500" YFormat="{Binding GoldFormat}" XFormat="{Binding DateFormat}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="2">
+                  <TextBlock c:Tr.Text="Early deaths by cause" Classes="secondary" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding DeathText}" Classes="caption" TextWrapping="Wrap" />
+                  <c:BarChart Height="120" Bars="{Binding DeathBars}" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Spacing="2" IsVisible="{Binding HasLaneChampions}">
+                <TextBlock c:Tr.Text="By champion" Classes="secondary" FontWeight="SemiBold" />
+                <ItemsControl ItemsSource="{Binding LaneChampions}" Grid.IsSharedSizeScope="True">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InsightLaneChampionViewModel">
+                      <Grid Margin="2,3">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="LaneCs" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="LaneGold" />
+                        </Grid.ColumnDefinitions>
+                        <c:AssetImage Source="{Binding IconUrl}" Width="22" Height="22" CornerRadius="5" Zoom="1.1" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding GamesText}" Classes="caption" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="0,0,14,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding CsLabel}" Classes="caption" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding CsText}" Classes="num" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding GoldLabel}" Classes="caption" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding GoldText}" Foreground="{Binding GoldBrush}" FontWeight="SemiBold" Classes="num" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
         <!-- Played with: players on your team in two or more of these games; click for the games together -->
         <Border Classes="card" Padding="16,12" Name="InsightsPlayedWith">
           <StackPanel Spacing="4">

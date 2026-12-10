@@ -384,6 +384,15 @@ public class RiotTests
         Assert.That(Body("v1/riot/timeline"), Does.Contain("\"id\":\"NA1_7\""));
         var again = await Client().GetTimelineAsync("na1", "NA1_7", CancellationToken.None);
         Assert.That((calls, again.Events.Count), Is.EqualTo((1, 2)), "the second time comes from the device");
+        Assert.That(Client().GetSavedTimeline("NA1_7")?.Events.Count, Is.EqualTo(2), "on the device, without asking");
+        Assert.That(Client().GetSavedTimeline("NA1_9"), Is.Null);
+
+        // Version 2 adds level-ups.
+        _http.Routes[Base + "v1/riot/timeline"] = _ => Ok(new { timeline = new { v = 2, id = "NA1_9", frames = new[] { new { t = 0, p = new[] { new[] { 500, 0, 0, 1 } } } },
+            events = new object[] { new { t = 371, k = "level", p = 0, level = 6 } } } });
+        var v2 = await Client().GetTimelineAsync("na1", "NA1_9", CancellationToken.None);
+        Assert.That(v2.Events.Single().Level, Is.EqualTo(6));
+        Assert.That(Client().GetSavedTimeline("NA1_9")?.V, Is.EqualTo(2));
 
         _http.Routes[Base + "v1/riot/timeline"] = _ => new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("{\"code\":\"not_found\"}") };
         var ex = await Assert.ThrowsAsync<RiotException>(() => Client().GetTimelineAsync("na1", "NA1_8", CancellationToken.None));

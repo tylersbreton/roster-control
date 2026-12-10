@@ -360,6 +360,48 @@
                       <TextBlock Text="{Binding Timeline.ChartTitle, FallbackValue=''}" Classes="overline" Margin="0,4,0,0" />
                       <c:TrendChart Height="140" Points="{Binding Timeline.GoldPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="1000"
                                     XFormat="{Binding Timeline.MinuteFormat, FallbackValue={x:Null}}" YFormat="{Binding Timeline.GoldFormat, FallbackValue={x:Null}}" />
+                      <TextBlock Text="{Binding Timeline.CsChartTitle, FallbackValue=''}" Classes="overline" Margin="0,4,0,0" IsVisible="{Binding Timeline.HasCsChart, FallbackValue=False}" />
+                      <c:TrendChart Height="110" Points="{Binding Timeline.CsPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="20" IsVisible="{Binding Timeline.HasCsChart, FallbackValue=False}"
+                                    XFormat="{Binding Timeline.MinuteFormat, FallbackValue={x:Null}}" YFormat="{Binding Timeline.CsFormat, FallbackValue={x:Null}}" />
+
+                      <!-- Summoner's Rift: the early game, before 14 minutes -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Timeline.ShowEarly, FallbackValue=False}" Name="EarlyGame">
+                        <TextBlock c:Tr.Text="EARLY GAME" Classes="overline" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Timeline.EarlySummary, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Timeline.EarlyDeaths, FallbackValue={x:Null}}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineDeathViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                  <TextBlock Text="{Binding TimeText}" Classes="num caption" VerticalAlignment="Center" MinWidth="34" />
+                                  <TextBlock Grid.Column="1" Text="{Binding CauseText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" />
+                                  <ItemsControl Grid.Column="2" ItemsSource="{Binding By}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                  </ItemsControl>
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Timeline.Firsts, FallbackValue={x:Null}}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineFirstViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <StackPanel>
+                                  <TextBlock Text="{Binding Label}" Classes="caption" />
+                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{Binding TimeText}" Classes="num" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding TeamText}" Foreground="{Binding TeamBrush}" FontWeight="SemiBold" />
+                                    <c:LucideIcon Kind="user" Width="12" Height="12" IsVisible="{Binding Involved}" c:Tr.Tip="You were in on it" VerticalAlignment="Center" />
+                                  </StackPanel>
+                                </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="8">
                       <TextBlock c:Tr.Text="SKILL ORDER" Classes="overline" IsVisible="{Binding Timeline.HasSkills, FallbackValue=False}" />

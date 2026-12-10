@@ -3062,7 +3062,7 @@ public class AppScreenTests
         // Opening a game fetches its timeline (once): the lane at 10 and 15 minutes, the gold lead, skill order and items.
         WaitFor(() => games.Games[0].HasTimeline);
         var timeline = games.Games[0].Timeline!;
-        Assert.That(timeline.Stats.Select(t => t.Label), Is.EqualTo(new[] { "CS at 10", "Gold at 10", "CS at 15", "Gold at 15" }));
+        Assert.That(timeline.Stats.Select(t => t.Label), Is.EqualTo(new[] { "CS at 10", "Gold at 10", "XP at 10", "CS at 15", "Gold at 15", "XP at 15", "Level 6" }));
         Assert.That(timeline.Stats[0].Value, Is.EqualTo("73 vs 70"));
         Assert.That(timeline.Stats[0].Difference, Is.EqualTo("+3"));
         Assert.That(timeline.ChartTitle, Is.EqualTo("Gold lead over Zed"));
@@ -3163,7 +3163,11 @@ public class AppScreenTests
         // New games: a summary each in the notifications (the newest also as a toast), and the LP history records the promotion.
         Assert.That(window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text),
             Is.SupersetOf(new[] { "PREPARE", "MY HISTORY", "LIBRARY" }), "the sidebar's groups");
-        IEnumerable<NotificationViewModel> Riots() => Vm.Notifications.Where(n => n.Stored.Kind is not (NotificationKind.Patch or NotificationKind.Update));
+        IEnumerable<NotificationViewModel> Riots() => Vm.Notifications.Where(n => n.Stored.Kind is not (NotificationKind.Patch or NotificationKind.Update or NotificationKind.Suggestion));
+        // Roster suggestions from the games: Ahri is 4-1 against Zed in mid, with no matchup note for it yet.
+        var suggestion = Vm.Notifications.Single(n => n.IsSuggestion);
+        Assert.That((suggestion.Title, suggestion.Text), Is.EqualTo(("Ahri: good against Zed?", "You won 4 of 5 Middle games as Ahri against Zed. Adds it to Ahri's matchup notes.")));
+        Assert.That(suggestion.CanAct, Is.True);
         Assert.That(Riots().Select(n => n.Stored.Kind), Is.EqualTo(new[] { NotificationKind.Riot }), "the failed refresh earlier; the account's first games aren't news");
         Riot.NewerGames = 2;
         Riot.Solo = new RiotRank("RANKED_SOLO_5x5", "GOLD", "I", 12, 43, 33);
@@ -3188,6 +3192,28 @@ public class AppScreenTests
         UiTestHost.Run(() => Vm.OpenNotificationCommand.ExecuteAsync(recap));
         Assert.That((Vm.CurrentSection, Vm.IsNotificationsOpen, Vm.UnreadNotifications), Is.EqualTo((Section.Games, false, 0)), "closing marks them read");
         Assert.That(Vm.Games!.Games.First(g => g.Match.Id == recap.Stored.MatchId).IsExpanded, Is.True);
+        Assert.That(Vm.Notifications.Count(n => n.IsSuggestion), Is.EqualTo(1), "made once: not again with the new games");
+
+        // Apply: the matchup note is written (and the suggestion says so); a stale one says it no longer applies; Dismiss.
+        UiTestHost.Run(() => Vm.ApplySuggestionCommand.ExecuteAsync(suggestion));
+        Assert.That((suggestion.Outcome, suggestion.CanAct, suggestion.OutcomeText), Is.EqualTo(((SuggestionOutcome?)SuggestionOutcome.Applied, false, "Applied")));
+        var noted = UiTestHost.Run(() => Repo.GetMatchupsAsync("Ahri")).Single(m => m.OpponentId == "Zed");
+        Assert.That((noted.Kind, noted.Role, noted.Note), Is.EqualTo((MatchupKind.GoodAgainst, (Position?)Position.Middle, "From your games: 4W 1L.")));
+        UiTestHost.Run(() => Repo.DeleteMatchupAsync(noted.Id));
+        Vm.Notify(NotificationKind.Suggestion, "Ahri: Main → Secondary?", "…", toast: false,
+            suggestion: new RosterSuggestion("test:stale", SuggestionKind.Demote, "Ahri", Position.Middle, 12, 3, EntryId: 999999, GroupId: 1, From: ChampionPriority.Main, To: ChampionPriority.Secondary));
+        var stale = Vm.Notifications[0];
+        UiTestHost.Run(() => Vm.ApplySuggestionCommand.ExecuteAsync(stale));
+        Assert.That(stale.Outcome, Is.EqualTo(SuggestionOutcome.Stale), "no such entry any more");
+        Vm.Notify(NotificationKind.Suggestion, "Add Garen to Middle?", "…", toast: false,
+            suggestion: new RosterSuggestion("test:dismiss", SuggestionKind.Add, "Garen", Position.Middle, 5, 3, GroupId: 1, To: ChampionPriority.Pocket));
+        var dismissed = Vm.Notifications[0];
+        Vm.DismissSuggestionCommand.Execute(dismissed);
+        Assert.That(dismissed.Outcome, Is.EqualTo(SuggestionOutcome.Dismissed));
+        Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<List<StoredNotification>>("notifications", [])
+            .Where(n => n.Suggestion is not null).Select(n => n.Outcome), Is.EqualTo(new SuggestionOutcome?[] { SuggestionOutcome.Dismissed, SuggestionOutcome.Stale, SuggestionOutcome.Applied }), "kept");
+        Vm.Notifications.Remove(dismissed);
+        Vm.Notifications.Remove(stale);
 
         // Rank: the current rank and the LP history (from connecting, a point each time it changed).
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
@@ -3251,6 +3277,27 @@ public class AppScreenTests
         Assert.That((insights.ShowRoles, insights.ShowRoleFilter, insights.Role), Is.EqualTo((false, false, (Position?)null)), "no roles in ARAM");
         insights.SetQueueCommand.Execute(insights.QueueOptions[0]);
         insights.SetRoleCommand.Execute(insights.RoleOptions[0]);
+        // Early game: the games' timelines, fetched in the background after a refresh, then averaged.
+        MainWindowViewModel.FetchTimelinesInBackground = true;
+        try
+        {
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
+            WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0 && insights.HasEarly);
+        }
+        finally
+        {
+            MainWindowViewModel.FetchTimelinesInBackground = false;
+        }
+        Assert.That(insights.EarlyCoverageText, Does.StartWith("From ").And.Not.Contain("on the way"));
+        Assert.That(insights.EarlyTiles.Select(t => t.Label), Is.EqualTo(new[] { "CS at 10", "XP at 10", "Gold at 15", "Ahead at 15", "Level 6 first", "Early deaths", "First blood" }));
+        Assert.That(insights.DeathBars, Has.Count.EqualTo(4));
+        Assert.That(insights.EarlyPoints, Is.Not.Empty);
+        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsEarly").BringIntoView();
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("74-insights-early-game");
+        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
         // Played with: the teammate in every third game; clicking lists those games.
         Assert.That(insights.Teammates[0].RiotId, Is.EqualTo("Teammate1#NA1"));
         Assert.That(insights.TeammatesText, Does.StartWith("You've played most with Teammate1#NA1"));

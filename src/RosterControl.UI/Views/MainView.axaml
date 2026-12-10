@@ -634,7 +634,7 @@
                 <Button Grid.Column="1" Classes="ghost small" c:Tr.Content="Clear all" Command="{Binding ClearNotificationsCommand}" IsVisible="{Binding HasNotifications}" />
                 <Button Grid.Column="2" Classes="ghost icon" Command="{Binding CloseNotificationsCommand}" c:Tr.Tip="Close"><c:LucideIcon Kind="x" /></Button>
               </Grid>
-              <TextBlock DockPanel.Dock="Top" c:Tr.Text="Nothing yet. Post-game summaries, rank changes and app notices show up here." Classes="secondary"
+              <TextBlock DockPanel.Dock="Top" c:Tr.Text="Nothing yet. Post-game summaries, rank changes, roster suggestions and app notices show up here." Classes="secondary"
                          TextWrapping="Wrap" Margin="14,4,14,14" IsVisible="{Binding !HasNotifications}" />
               <ScrollViewer>
                 <ItemsControl ItemsSource="{Binding Notifications}" Name="NotificationsList" Margin="0,0,0,6">
@@ -649,6 +649,14 @@
                           <StackPanel Grid.Column="1" Margin="10,0" Spacing="1">
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding Text}" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" />
+                            <!-- A suggestion: Apply or Dismiss, then what became of it -->
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,2" IsVisible="{Binding CanAct}">
+                              <Button Classes="primary small" c:Tr.Content="Apply"
+                                      Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).ApplySuggestionCommand}" CommandParameter="{Binding}" />
+                              <Button Classes="small" c:Tr.Content="Dismiss"
+                                      Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).DismissSuggestionCommand}" CommandParameter="{Binding}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding OutcomeText}" Classes="caption" FontWeight="SemiBold" IsVisible="{Binding HasOutcome}" />
                             <TextBlock Text="{Binding WhenText}" Classes="caption" />
                           </StackPanel>
                           <Ellipse Grid.Column="2" Width="8" Height="8" Fill="{DynamicResource Brush.Teal}" IsVisible="{Binding !IsRead}" VerticalAlignment="Top" Margin="0,6,0,0" />
