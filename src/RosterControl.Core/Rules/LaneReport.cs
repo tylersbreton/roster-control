@@ -49,6 +49,7 @@ public sealed class LaneReport
         Match = match;
         Me = me;
         Opponent = opponent;
+        TimelineVersion = timeline.V;
         var players = match.Players;
         var myTeam = Valid(me) ? players[me].Team : 100;
         bool Enemy(int p) => Valid(p) && players[p].Team != myTeam;
@@ -113,6 +114,9 @@ public sealed class LaneReport
             firsts.Add(new GameFirst(FirstKind.Tower, tower.T, tower.Team != myTeam, false));
         Firsts = firsts;
 
+        // The bottom lane's own report: the support quest, the pair, vision, roams.
+        Support = role is Position.Support or Position.Bottom ? new SupportReport(match, timeline, me, opponent) : null;
+
         bool Valid(int p) => p >= 0 && p < players.Count;
     }
 
@@ -120,6 +124,10 @@ public sealed class LaneReport
     public int Me { get; }
     public int Opponent { get; }
     public bool HasOpponent => Opponent >= 0;
+    /// <summary>The timeline's version (3 has positions and wards).</summary>
+    public int TimelineVersion { get; }
+    /// <summary>For the bottom lane (support or ADC): the support report; null otherwise.</summary>
+    public SupportReport? Support { get; }
     public IReadOnlyList<LaneSnapshot> Snapshots { get; }
     public LaneSnapshot? At(int minute) => Snapshots.FirstOrDefault(s => s.Minute == minute);
 

@@ -32,6 +32,13 @@ public sealed partial class MainWindowViewModel
     /// <summary>Raised when <see cref="LaneReports"/> or <see cref="TimelinesPending"/> change.</summary>
     public event EventHandler? LaneReportsChanged;
 
+    /// <summary>
+    /// The timeline version a game needs: 3 (positions, wards, the support quest) for the bottom lane (the support
+    /// report), any for the rest. Older ones on the device are fetched again (the server trims them again, no Riot call).
+    /// </summary>
+    internal static int WantedTimelineVersion(RiotMatch match, string? puuid) =>
+        puuid is not null && HasLanes(match) && match.Player(puuid)?.Role is Core.Model.Position.Support or Core.Model.Position.Bottom ? 3 : 0;
+
     /// <summary>Summoner's Rift games with roles: the ones a lane report means something for.</summary>
     internal static bool HasLanes(RiotMatch match) => !match.Remake && match.Map == 11 && match.Players.Any(p => p.Role is not null);
 
@@ -46,7 +53,8 @@ public sealed partial class MainWindowViewModel
     /// <summary>A timeline fetched for an opened game counts for the lane report too.</summary>
     private void AddLaneReport(RiotMatch match, RiotTimeline timeline)
     {
-        if (RiotAccount is not { } account || _lanePuuid != account.Puuid || !HasLanes(match) || _laneReports.ContainsKey(match.Id)) return;
+        if (RiotAccount is not { } account || _lanePuuid != account.Puuid || !HasLanes(match)) return;
+        if (_laneReports.TryGetValue(match.Id, out var had) && had.TimelineVersion >= timeline.V) return;
         if (Report(match, timeline, account.Puuid) is not { } report) return;
         _laneReports[match.Id] = report;
         LaneReportsChanged?.Invoke(this, EventArgs.Empty);
@@ -78,17 +86,24 @@ public sealed partial class MainWindowViewModel
         try
         {
             // The ones on the device (files: off the UI thread).
-            var wanted = games.Where(g => !_laneReports.ContainsKey(g.Id) && !_noTimeline.Contains(g.Id)).ToList();
+            var wanted = games.Where(g => !_noTimeline.Contains(g.Id)
+                && (!_laneReports.TryGetValue(g.Id, out var had) || had.TimelineVersion < WantedTimelineVersion(g, account.Puuid))).ToList();
             var (saved, missing) = await Task.Run(() =>
             {
                 var found = new List<LaneReport>();
                 var rest = new List<RiotMatch>();
+                var older = new List<RiotMatch>();
                 foreach (var game in wanted)
                 {
-                    if (_riot.GetSavedTimeline(game.Id) is { } timeline) { if (Report(game, timeline, account.Puuid) is { } r) found.Add(r); }
+                    if (_riot.GetSavedTimeline(game.Id) is { } timeline)
+                    {
+                        if (Report(game, timeline, account.Puuid) is { } r) found.Add(r);
+                        // Saved before the support report's version: fetched again after the missing ones.
+                        if (timeline.V < WantedTimelineVersion(game, account.Puuid)) older.Add(game);
+                    }
                     else rest.Add(game);
                 }
-                return (found, rest);
+                return (found, rest.Concat(older).ToList());
             }, ct);
             if (ct.IsCancellationRequested) return;
             foreach (var report in saved) _laneReports[report.Match.Id] = report;
@@ -103,7 +118,8 @@ public sealed partial class MainWindowViewModel
                 if (ct.IsCancellationRequested || RiotAccount?.Puuid != account.Puuid) return;
                 try
                 {
-                    var timeline = await _riot.GetTimelineAsync(game.Platform.Length > 0 ? game.Platform : account.Platform, game.Id, ct);
+                    var timeline = await _riot.GetTimelineAsync(game.Platform.Length > 0 ? game.Platform : account.Platform, game.Id, ct,
+                        WantedTimelineVersion(game, account.Puuid));
                     if (ct.IsCancellationRequested) return;
                     if (Report(game, timeline, account.Puuid) is { } report) _laneReports[game.Id] = report;
                 }

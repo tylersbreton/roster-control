@@ -620,7 +620,8 @@
  {
   "key": "{0} a game",
   "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -659,6 +660,12 @@
   "key": "{0} base + {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} before 14:00, {1} with a takedown or an objective.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -759,6 +766,13 @@
   ]
  },
  {
+  "key": "{0} dragons",
+  "plural": "{0} dragon",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
   "key": "{0} even or unknown",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
@@ -777,6 +791,7 @@
    "src/RosterControl.UI/Controls/CalendarHeatmap.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
@@ -1081,6 +1096,13 @@
   ]
  },
  {
+  "key": "{0} objectives",
+  "plural": "{0} objective",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} of {1} early deaths",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
@@ -1165,6 +1187,13 @@
   "key": "{0} risky",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} roams",
+  "plural": "{0} roam",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -1280,6 +1309,20 @@
   ]
  },
  {
+  "key": "{0} support games",
+  "plural": "{0} support game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "{0} takedowns",
+  "plural": "{0} takedown",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} to open",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
@@ -1296,6 +1339,12 @@
   "plural": "{0} transition",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "{0} vision score a minute on average.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -1361,6 +1410,12 @@
   "key": "{0} without matchup notes",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0}–{1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -1788,6 +1843,12 @@
   ]
  },
  {
+  "key": "ADC CS {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Add",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -2030,6 +2091,12 @@
   ]
  },
  {
+  "key": "against the enemy support, on average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
   "key": "against your lane opponent, on average",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
@@ -2128,6 +2195,13 @@
   "key": "All tiers",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Allies saved",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -2388,6 +2462,12 @@
   ]
  },
  {
+  "key": "Atakhan",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Att. speed",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
@@ -2589,6 +2669,12 @@
   ]
  },
  {
+  "key": "Baron Nashor",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Base Health Regen",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
@@ -2633,7 +2719,14 @@
  {
   "key": "before 14:00",
   "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "before 14:00 · {0} with a takedown or an objective",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -2762,6 +2855,31 @@
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Bottom lane champions you played with in three or more games: your win rate together, and the bottom lane's gold lead at 15.",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Bottom lane gold at {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "Bottom lane gold lead over {0} and {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "bought",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -2967,6 +3085,24 @@
   "key": "Carousel",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+  ]
+ },
+ {
+  "key": "Caught out",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "Caught out in the river",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Caught out in their jungle",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -3573,6 +3709,13 @@
   "files": [
    "src/RosterControl.Core/Rules/ItemCatalog.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Control wards",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -4209,6 +4352,12 @@
   ]
  },
  {
+  "key": "deaths in the river or their jungle, no fight around",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
   "key": "Default build for {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
@@ -4394,6 +4543,18 @@
   ]
  },
  {
+  "key": "done first {0} {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "done, on average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
   "key": "Double-click to rename",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -4466,6 +4627,18 @@
   "key": "Drag items here",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
+  ]
+ },
+ {
+  "key": "Dragon",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Dragon setup",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -5161,9 +5334,21 @@
   ]
  },
  {
+  "key": "From {0}, {1} of them with timelines.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
   "key": "From {0}'s {1} group",
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs"
+  ]
+ },
+ {
+  "key": "from death",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -5336,7 +5521,8 @@
   "key": "Gold at {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -5513,6 +5699,18 @@
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Healing and shielding",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "Healing and shielding on allies",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -5765,7 +5963,8 @@
   "key": "in {0} games",
   "plural": "in {0} game",
   "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -6139,6 +6338,12 @@
   "key": "kill participation",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "Kill participation",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -7565,6 +7770,12 @@
   ]
  },
  {
+  "key": "No roams before 14:00: you stayed on the bottom side.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "No role",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -7835,6 +8046,12 @@
   ]
  },
  {
+  "key": "nothing came of it",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Nothing matches.",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -7895,6 +8112,12 @@
   ]
  },
  {
+  "key": "of {0} with your ward in the 90 s before",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
   "key": "Off",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
@@ -7937,6 +8160,18 @@
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "on allies",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "on average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -8776,6 +9011,7 @@
   "key": "Play a few more games for this to say something.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
@@ -8934,6 +9170,12 @@
   "key": "Q",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Quest in time",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -9541,6 +9783,12 @@
   ]
  },
  {
+  "key": "Rift Herald",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Right",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
@@ -9589,6 +9837,12 @@
   ]
  },
  {
+  "key": "Riot records where everyone is once a minute, so a short roam can be missed. Caught out: a death in the river or their jungle with no other kill nearby.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Riot sent an answer that couldn't be read; try again later.",
   "files": [
    "src/RosterControl.Integrations/RiotClient.cs"
@@ -9610,6 +9864,24 @@
   "key": "Roam or skirmish",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Roams",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "Roams count the minutes you were seen away from the bottom side before 14:00 (Riot records places once a minute, so a short roam can be missed).",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Roams, deaths caught out and dragon setup need the newer timelines, which are on the way.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -11092,10 +11364,30 @@
   ]
  },
  {
+  "key": "SUPPORT",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "Support development",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Support quest",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "support quest done in time (Riot's measure)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -11420,6 +11712,12 @@
   "key": "The draft suggests picks from a roster group with a role (Top, Jungle, Middle, Bottom or Support). Give one of your groups a role on the Rosters page.",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "The enemy support out-visions you by {0} on average.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -12121,15 +12419,40 @@
   ]
  },
  {
+  "key": "Vision a minute",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "Vision score",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
   "key": "vision score a minute",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
+  "key": "vision score, on average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
   "key": "Void",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Void Grubs",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -12173,6 +12496,24 @@
   "key": "Waiting for approval: the tip goes through once it's approved.",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Wards destroyed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Wards placed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Wards placed: lead over {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -12274,6 +12615,7 @@
   "key": "Win rate",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
    "src/RosterControl.UI/Views/MetaView.axaml"
   ]
@@ -12405,6 +12747,18 @@
   ]
  },
  {
+  "key": "you and your ADC",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "you and your ADC · ahead {0} {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
   "key": "YOU BEAT",
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml"
@@ -12429,6 +12783,12 @@
   ]
  },
  {
+  "key": "you died",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "You have no goals yet: add one on the Rank page (My history).",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -12444,6 +12804,12 @@
   "key": "You have the latest version",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "You out-vision the enemy support by {0} on average.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
  {
@@ -12552,6 +12918,19 @@
   "key": "Your {0} opponent isn't picked yet. Without OP.GG's numbers, only your matchup notes rank your champions.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "your ADC died {0} times",
+  "plural": "your ADC died",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your ADCs",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -12882,6 +13261,12 @@
   "key": "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your wards: {0} · team {1} · theirs {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {

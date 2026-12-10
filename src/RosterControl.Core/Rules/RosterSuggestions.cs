@@ -105,13 +105,16 @@ public static class RosterSuggestions
             }
         }
 
-        // Matchup notes for roster champions against the same lane opponent.
+        // Matchup notes for roster champions against the same lane opponent; in the bottom lane, against either enemy
+        // there (the ADC and the support both face both).
         var rostered = groups.SelectMany(g => g.Entries).Select(e => e.ChampionId).ToHashSet();
         var noted = matchups.Select(m => (m.ChampionId, m.OpponentId)).ToHashSet();
+        static bool Faces(Position me, Position? them) =>
+            them == me || (me is Position.Bottom or Position.Support && them is Position.Bottom or Position.Support);
         var lanes = rift.Where(g => rostered.Contains(g.Champion))
-            .Select(g => (g.Champion, g.Role, g.Me.Win, Opponent: g.Match.Players.FirstOrDefault(p => p.Team != g.Me.Team && p.Role == g.Role)))
-            .Where(g => g.Opponent is not null && championId(g.Opponent.Champion) is not null)
-            .GroupBy(g => (g.Champion, Opponent: championId(g.Opponent!.Champion)!, g.Role));
+            .SelectMany(g => g.Match.Players.Where(p => p.Team != g.Me.Team && Faces(g.Role, p.Role)).Select(o => (g.Champion, g.Role, g.Me.Win, Opponent: o)))
+            .Where(g => championId(g.Opponent.Champion) is not null)
+            .GroupBy(g => (g.Champion, Opponent: championId(g.Opponent.Champion)!, g.Role));
         foreach (var pair in lanes)
         {
             var played = pair.Count();

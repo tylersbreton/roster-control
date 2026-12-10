@@ -37,6 +37,8 @@ public sealed class RiotClient : IRiotService
     private const int ChunkSize = 10;
     private const int MaxRounds = 12;
     private static readonly TimeSpan MaxWait = TimeSpan.FromMinutes(2);
+    /// <summary>Games saved in an older format fetched again per refresh, at most (the server has them: no Riot calls).</summary>
+    internal const int UpgradesPerRefresh = 50;
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(60);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -146,7 +148,11 @@ public sealed class RiotClient : IRiotService
                     if (missing.Count > 0 && retryAfter > TimeSpan.Zero) await _delay(retryAfter, cancellationToken).ConfigureAwait(false);
                 }
 
-                // 3. Rank and mastery.
+                // 3. Games saved in an older format, again in the current one (the server trims them again from what it
+                //    kept), a few chunks a refresh; the old copy stays until the new one is in.
+                await UpgradeAsync(account, games, cancellationToken).ConfigureAwait(false);
+
+                // 4. Rank and mastery.
                 using (var response = await PostAsync("v1/riot/profile", new { platform = account.Platform, puuid = account.Puuid }, cancellationToken).ConfigureAwait(false))
                 {
                     await ThrowIfFailedAsync(response, cancellationToken).ConfigureAwait(false);
@@ -167,6 +173,41 @@ public sealed class RiotClient : IRiotService
         finally
         {
             _gate.Release();
+        }
+    }
+
+    /// <summary>Asks again for games saved in an older format; stops quietly at the first problem (the next refresh goes on).</summary>
+    private async Task UpgradeAsync(RiotAccount account, List<string> games, CancellationToken cancellationToken)
+    {
+        var outdated = new List<string>();
+        foreach (var id in games.OrderByDescending(Number))
+        {
+            var path = MatchPath(id);
+            try
+            {
+                if (File.Exists(path) && JsonSerializer.Deserialize<VersionOnly>(File.ReadAllText(path), Json) is { V: < RiotMatch.Format }) outdated.Add(id);
+            }
+            catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Riot: couldn't read game {Id}", id);
+            }
+            if (outdated.Count >= UpgradesPerRefresh) break;
+        }
+        try
+        {
+            foreach (var chunk in outdated.Chunk(ChunkSize))
+            {
+                using var response = await PostAsync("v1/riot/matches", new { platform = account.Platform, ids = chunk, self = account.Puuid }, cancellationToken).ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode) return;
+                var reply = await response.Content.ReadFromJsonAsync<MatchesReply>(Json, cancellationToken).ConfigureAwait(false);
+                foreach (var match in reply?.Matches ?? [])
+                    if (match.V == RiotMatch.Format && chunk.Contains(match.Id)) WriteAtomic(MatchPath(match.Id), JsonSerializer.Serialize(match, Json));
+                if (reply?.Pending is { Count: > 0 }) return;
+            }
+        }
+        catch (Exception ex) when (ex is RiotException or JsonException)
+        {
+            _logger.LogInformation("Riot: older saved games will be updated at the next refresh ({Error})", ex.Message);
         }
     }
 
@@ -198,8 +239,10 @@ public sealed class RiotClient : IRiotService
         return result;
     }
 
-    /// <summary>Timeline versions the app reads: 2 added level-ups.</summary>
-    private static bool Readable(RiotTimeline? timeline) => timeline is { V: 1 or 2 };
+    /// <summary>Timeline versions the app reads: 2 added level-ups, 3 positions, wards and the support quest.</summary>
+    internal const int TimelineVersion = 3;
+
+    private static bool Readable(RiotTimeline? timeline) => timeline is { V: >= 1 and <= TimelineVersion };
 
     private string TimelinePath(string matchId) => Path.Combine(Dir, "timelines", SafeName(matchId) + ".json");
 
@@ -217,10 +260,26 @@ public sealed class RiotClient : IRiotService
         return null;
     }
 
-    public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken)
+    public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken, int minVersion = 0)
+    {
+        var saved = GetSavedTimeline(matchId);
+        if (saved is not null && saved.V >= minVersion) return saved;
+        try
+        {
+            var fetched = await FetchTimelineAsync(platform, matchId, cancellationToken).ConfigureAwait(false);
+            // The server hadn't the newer version yet: the saved one is as good.
+            return saved is not null && fetched.V <= saved.V ? saved : fetched;
+        }
+        catch (RiotException) when (saved is not null)
+        {
+            // Asked only for a newer version: the older one still shows the game.
+            return saved;
+        }
+    }
+
+    private async Task<RiotTimeline> FetchTimelineAsync(string platform, string matchId, CancellationToken cancellationToken)
     {
         var path = TimelinePath(matchId);
-        if (GetSavedTimeline(matchId) is { } saved) return saved;
         // Riot's rate limit: wait as it says (briefly) and ask once more.
         for (var attempt = 0; ; attempt++)
         {
@@ -286,7 +345,7 @@ public sealed class RiotClient : IRiotService
             if (!File.Exists(path)) continue;
             try
             {
-                if (JsonSerializer.Deserialize<RiotMatch>(File.ReadAllText(path), Json) is { V: RiotMatch.Format } match) matches.Add(match);
+                if (JsonSerializer.Deserialize<RiotMatch>(File.ReadAllText(path), Json) is { } match && RiotMatch.Readable(match.V)) matches.Add(match);
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
             {
@@ -380,6 +439,7 @@ public sealed class RiotClient : IRiotService
     private sealed record ProfileReply(List<RiotRank>? Ranks, List<RiotMastery>? Mastery);
     private sealed record ErrorReply(string? Error, string? Code, int? RetryAfter);
     private sealed record TimelineReply(RiotTimeline? Timeline);
+    private sealed record VersionOnly(int V);
 
     /// <summary>What's saved per account. <see cref="CheckedAt"/> is the last refresh that got every game.</summary>
     internal sealed record PlayerFile(DateTimeOffset? CheckedAt, List<string> Games, IReadOnlyList<RiotRank> Ranks, IReadOnlyList<RiotMastery> Mastery);

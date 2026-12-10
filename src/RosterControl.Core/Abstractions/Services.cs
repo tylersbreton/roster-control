@@ -129,9 +129,10 @@ public interface IRiotService
 
     /// <summary>
     /// A game's timeline (when the game is opened, and in the background for the lane report): from the device if it
-    /// was fetched before, otherwise through the server (which keeps it too). Throws <see cref="RiotException"/> with a message for the user.
+    /// was fetched before (in <paramref name="minVersion"/> or later), otherwise through the server (which keeps it too).
+    /// Throws <see cref="RiotException"/> with a message for the user.
     /// </summary>
-    Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken);
+    Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken, int minVersion = 0);
 
     /// <summary>A game's timeline if it's on the device already (null otherwise); never asks the server.</summary>
     RiotTimeline? GetSavedTimeline(string matchId);

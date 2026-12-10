@@ -245,6 +245,63 @@
           </StackPanel>
         </Border>
 
+        <!-- Support: games played as support, their own figures and the timelines' -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowSupport}" Name="InsightsSupport">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="SUPPORT" Classes="overline" />
+            <TextBlock Text="{Binding SupportText}" Classes="takeaway" />
+            <TextBlock Text="{Binding SupportCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasSupport}" Margin="0,6,0,0">
+              <ItemsControl ItemsSource="{Binding SupportTiles}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InsightTileViewModel">
+                    <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.Surface}" MinWidth="120" MaxWidth="220" ToolTip.Tip="{Binding Detail}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Label}" Classes="caption" />
+                        <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="Bold" Foreground="{Binding ValueBrush}" Classes="num" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Spacing="2" IsVisible="{Binding HasSupportPartners}">
+                <TextBlock c:Tr.Text="Your ADCs" Classes="secondary" FontWeight="SemiBold" />
+                <TextBlock c:Tr.Text="Bottom lane champions you played with in three or more games: your win rate together, and the bottom lane's gold lead at 15." Classes="caption" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding SupportPartners}" Grid.IsSharedSizeScope="True">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InsightLaneChampionViewModel">
+                      <Grid Margin="2,3">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="PartnerWin" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="PartnerGold" />
+                        </Grid.ColumnDefinitions>
+                        <c:AssetImage Source="{Binding IconUrl}" Width="22" Height="22" CornerRadius="5" Zoom="1.1" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding GamesText}" Classes="caption" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="0,0,14,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding CsLabel}" Classes="caption" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding CsText}" Classes="num" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding GoldLabel}" Classes="caption" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding GoldText}" Foreground="{Binding GoldBrush}" FontWeight="SemiBold" Classes="num" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <TextBlock c:Tr.Text="Roams count the minutes you were seen away from the bottom side before 14:00 (Riot records places once a minute, so a short roam can be missed)." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
         <!-- Played with: players on your team in two or more of these games; click for the games together -->
         <Border Classes="card" Padding="16,12" Name="InsightsPlayedWith">
           <StackPanel Spacing="4">

@@ -3380,6 +3380,73 @@ public class AppScreenTests
         window = Window();
         Riot.NewerGames = 0;
 
+        // Support: a few older games as Thresh. The game's timeline swaps CS for the support's figures (the quest race,
+        // the bottom lane pair, vision), with roams, a death caught out and the wards before the dragon; Insights has a
+        // Support card with the ADCs played with.
+        Riot.SupportGames = 4;
+        MainWindowViewModel.FetchTimelinesInBackground = true;
+        try
+        {
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
+            WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0);
+        }
+        finally
+        {
+            MainWindowViewModel.FetchTimelinesInBackground = false;
+        }
+        Assert.That(Vm.LaneReports.Count(r => r.Support is not null), Is.EqualTo(4));
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+        Vm.Games!.ChampionQuery = "thresh";
+        UiTestHost.Settle(4);
+        var supportGame = Vm.Games.Games[0];
+        Assert.That(supportGame.Me.ChampionName, Is.EqualTo("Thresh"));
+        supportGame.IsExpanded = true;
+        WaitFor(() => supportGame.HasTimeline);
+        var supportTimeline = supportGame.Timeline!;
+        Assert.That(supportTimeline.IsSupport, Is.True);
+        Assert.That(supportTimeline.Stats.Select(t => t.Label), Is.EqualTo(new[]
+        {
+            "Bottom lane gold at 10", "XP at 10", "Bottom lane gold at 15", "XP at 15", "Level 6", "Support quest", "Vision score", "Wards placed",
+            "Control wards", "Wards destroyed", "Healing and shielding on allies", "Allies saved",
+        }));
+        Assert.That(supportTimeline.Stats.Single(t => t.Label == "Support quest").Difference, Is.EqualTo("0:40 sooner"));
+        Assert.That(supportTimeline.ChartTitle, Is.EqualTo("Bottom lane gold lead over Caitlyn and Lulu"));
+        Assert.That(supportTimeline.CsChartTitle, Is.EqualTo("Wards placed: lead over Lulu"));
+        Assert.That(supportTimeline.Roams.Select(r => (r.TimeText, r.Text)), Is.EqualTo(new[] { ("6:00–9:00", "1 takedown") }));
+        Assert.That(supportTimeline.CaughtOut.Select(c => (c.TimeText, c.CauseText)), Is.EqualTo(new[] { ("23:20", "Caught out in their jungle") }));
+        Assert.That(supportTimeline.Setups.Select(st => (st.Label, st.WardsText)), Is.EqualTo(new[] { ("Dragon", "Your wards: 2 · team 2 · theirs 0") }));
+        Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "SupportGame" && sp.IsEffectivelyVisible), Is.True);
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("75-games-support");
+        window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "SupportGame").BringIntoView();
+        UiTestHost.Settle(6);
+        Capture("75-games-support-roams");
+        Vm.Games.ChampionQuery = "";
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+        var supportInsights = Vm.Insights!;
+        supportInsights.SetRoleCommand.Execute(supportInsights.RoleOptions.First(o => Equals(o.Value, Position.Support)));
+        WaitFor(() => supportInsights.HasSupport);
+        Assert.That(supportInsights.SupportCoverageText, Is.EqualTo("From 4 support games, 4 of them with timelines."));
+        Assert.That(supportInsights.SupportTiles.Select(t => t.Label), Is.EqualTo(new[]
+        {
+            "Vision a minute", "Vision score", "Control wards", "Kill participation", "Healing and shielding", "Allies saved", "Quest in time",
+            "Support quest", "Bottom lane gold at 15", "Roams", "Caught out", "Dragon setup",
+        }));
+        Assert.That(supportInsights.SupportPartners.Select(p => p.Name), Is.EqualTo(new[] { "Jinx" }));
+        Assert.That(supportInsights.EarlyTiles.Select(t => t.Label), Does.Not.Contain("CS at 10"), "a support's CS says little");
+        UiTestHost.Settle(6);
+        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsSupport" && b.IsEffectivelyVisible).BringIntoView();
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("76-insights-support");
+        supportInsights.SetRoleCommand.Execute(supportInsights.RoleOptions[0]);
+        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+        Riot.SupportGames = 0;
+        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+        UiTestHost.Settle(4);
+
         // Stream overlays: in the sidebar with an account; off (nothing listening) until turned on and saved; then OBS
         // (here a plain HTTP client) gets each overlay's page and its live state. A free port, so a copy of the app running
         // on this PC doesn't get in the way.

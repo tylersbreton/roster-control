@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using RosterControl.Core.GameData;
+using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
 using RosterControl.UI.Controls;
 
@@ -41,6 +42,7 @@ public sealed partial class InsightsViewModel
 
     internal void RefreshEarly()
     {
+        RefreshSupport();
         LaneChampions.Clear();
         OnPropertyChanged(nameof(HasLaneChampions));
         var main = Main;
@@ -76,7 +78,9 @@ public sealed partial class InsightsViewModel
         string Of(int games) => L.P("in {0} game", "in {0} games", games);
         EarlyTiles =
         [
-            new(L.F("CS at {0}", 10), Signed(trends.CsLeadAt10, "0.0"), L.T("against your lane opponent, on average"), Lead(trends.CsLeadAt10)),
+            // A support's CS says little: the Support card has their figures.
+            .. role == Position.Support ? Array.Empty<InsightTileViewModel>()
+                : [new(L.F("CS at {0}", 10), Signed(trends.CsLeadAt10, "0.0"), L.T("against your lane opponent, on average"), Lead(trends.CsLeadAt10))],
             new(L.F("XP at {0}", 10), Signed(trends.XpLeadAt10, "N0"), L.T("against your lane opponent, on average"), Lead(trends.XpLeadAt10)),
             new(L.F("Gold at {0}", 15), Signed(trends.GoldLeadAt15, "N0"), L.T("against your lane opponent, on average"), Lead(trends.GoldLeadAt15)),
             new(L.T("Ahead at 15"), Pct(trends.AheadAt15), Of(trends.GamesAt15), Share(trends.AheadAt15)),

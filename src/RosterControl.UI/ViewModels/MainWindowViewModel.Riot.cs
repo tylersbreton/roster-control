@@ -147,7 +147,8 @@ public sealed partial class MainWindowViewModel
     /// <summary>A game's timeline, when its scoreboard is opened (kept on the device and the server once fetched).</summary>
     public async Task<RiotTimeline> LoadTimelineAsync(RiotMatch match, CancellationToken cancellationToken = default)
     {
-        var timeline = await _riot.GetTimelineAsync(match.Platform.Length > 0 ? match.Platform : RiotAccount?.Platform ?? "na1", match.Id, cancellationToken);
+        var timeline = await _riot.GetTimelineAsync(match.Platform.Length > 0 ? match.Platform : RiotAccount?.Platform ?? "na1", match.Id, cancellationToken,
+            WantedTimelineVersion(match, RiotAccount?.Puuid));
         AddLaneReport(match, timeline);
         return timeline;
     }

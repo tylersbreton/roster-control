@@ -361,7 +361,7 @@
                       <c:TrendChart Height="140" Points="{Binding Timeline.GoldPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="1000"
                                     XFormat="{Binding Timeline.MinuteFormat, FallbackValue={x:Null}}" YFormat="{Binding Timeline.GoldFormat, FallbackValue={x:Null}}" />
                       <TextBlock Text="{Binding Timeline.CsChartTitle, FallbackValue=''}" Classes="overline" Margin="0,4,0,0" IsVisible="{Binding Timeline.HasCsChart, FallbackValue=False}" />
-                      <c:TrendChart Height="110" Points="{Binding Timeline.CsPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="20" IsVisible="{Binding Timeline.HasCsChart, FallbackValue=False}"
+                      <c:TrendChart Height="110" Points="{Binding Timeline.CsPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="{Binding Timeline.CsMinSpan, FallbackValue=20}" IsVisible="{Binding Timeline.HasCsChart, FallbackValue=False}"
                                     XFormat="{Binding Timeline.MinuteFormat, FallbackValue={x:Null}}" YFormat="{Binding Timeline.CsFormat, FallbackValue={x:Null}}" />
 
                       <!-- Summoner's Rift: the early game, before 14 minutes -->
@@ -401,6 +401,59 @@
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                      </StackPanel>
+
+                      <!-- A support's game: roams, deaths caught out, wards before objectives -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Timeline.HasSupportPlaces, FallbackValue=False}" Name="SupportGame">
+                        <TextBlock c:Tr.Text="SUPPORT" Classes="overline" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Timeline.RoamSummary, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Timeline.Roams, FallbackValue={x:Null}}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineRoamViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                  <TextBlock Text="{Binding TimeText}" Classes="num caption" VerticalAlignment="Center" MinWidth="70" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0" TextWrapping="Wrap" />
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Timeline.CaughtOut, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.HasCaughtOut, FallbackValue=False}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineDeathViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                  <TextBlock Text="{Binding TimeText}" Classes="num caption" VerticalAlignment="Center" MinWidth="34" />
+                                  <TextBlock Grid.Column="1" Text="{Binding CauseText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" />
+                                  <ItemsControl Grid.Column="2" ItemsSource="{Binding By}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                  </ItemsControl>
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Timeline.Setups, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.HasSetups, FallbackValue=False}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineSetupViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <StackPanel>
+                                  <TextBlock Text="{Binding Label}" Classes="caption" />
+                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{Binding TimeText}" Classes="num" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding TeamText}" Foreground="{Binding TeamBrush}" FontWeight="SemiBold" />
+                                  </StackPanel>
+                                  <TextBlock Text="{Binding WardsText}" Classes="caption" />
+                                </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock c:Tr.Text="Riot records where everyone is once a minute, so a short roam can be missed. Caught out: a death in the river or their jungle with no other kill nearby." Classes="caption" TextWrapping="Wrap" />
                       </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="8">

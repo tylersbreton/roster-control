@@ -22,6 +22,10 @@ public sealed class FakeRiot : IRiotService
     /// <summary>Games played since the made-up month: this many more Ahri-vs-Zed wins, the newest minutes ago (post-game summaries).</summary>
     public int NewerGames { get; set; }
 
+    /// <summary>This many older games as a support (Thresh, with Jinx, against Caitlyn and Lulu), after the month's.</summary>
+    public int SupportGames { get; set; }
+    private readonly HashSet<string> _supportIds = [];
+
     /// <summary>The Solo/Duo standing a refresh reports (the LP history records changes).</summary>
     public RiotRank Solo { get; set; } = new("RANKED_SOLO_5x5", "GOLD", "II", 64, 41, 33);
 
@@ -51,27 +55,43 @@ public sealed class FakeRiot : IRiotService
 
     public RiotTimeline? GetSavedTimeline(string matchId) => SavedTimelines.GetValueOrDefault(matchId);
 
-    public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken)
+    public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken, int minVersion = 0)
     {
-        if (SavedTimelines.TryGetValue(matchId, out var saved)) return saved;
+        if (SavedTimelines.TryGetValue(matchId, out var saved) && saved.V >= minVersion) return saved;
         TimelineRequests++;
         if (TimelineGate is { } gate) await gate.Task.WaitAsync(cancellationToken);
-        return SavedTimelines[matchId] = MakeTimeline(matchId);
+        return SavedTimelines[matchId] = MakeTimeline(matchId, _supportIds.Contains(matchId));
     }
 
-    private static RiotTimeline MakeTimeline(string matchId)
+    /// <summary>
+    /// A made-up 25 minutes: you (player 0) a little ahead of your lane opponent (player 1), your build and skill order.
+    /// As a support: in the bottom lane but at mid at 7 and 8 minutes (a roam, with a kill), wards before the dragon, the
+    /// support quest done before the enemy support, and a death alone in their jungle at 23:20.
+    /// </summary>
+    private static RiotTimeline MakeTimeline(string matchId, bool support)
     {
+        (int X, int Y) Place(int player, int minute) =>
+            support && player == 0 && minute is 7 or 8 ? (7_400, 7_400) : player % 2 == 0 ? (12_000, 2_500) : (13_000, 3_200);
         var frames = Enumerable.Range(0, 26).Select(m => new RiotTimelineFrame(m * 60, Enumerable.Range(0, 10).Select(i => (IReadOnlyList<int>)
-            [500 + m * (380 + (i == 0 ? 45 : 0) - (i == 1 ? 15 : 0)) + (m > 14 && i == 1 ? 600 : 0), m * 7 + (i == 0 ? m / 3 : 0), m * 420, Math.Min(18, 1 + m * 7 / 10)]).ToList())).ToList();
+            [500 + m * (380 + (i == 0 ? 45 : 0) - (i == 1 ? 15 : 0)) + (m > 14 && i == 1 ? 600 : 0), m * 7 + (i == 0 ? m / 3 : 0), m * 420, Math.Min(18, 1 + m * 7 / 10),
+             Place(i, m).X, Place(i, m).Y]).ToList())).ToList();
         var events = new List<RiotTimelineEvent>
         {
             new(10, "buy", 0, Item: 1056), new(11, "buy", 0, Item: 2003), new(12, "buy", 0, Item: 2003), new(13, "undo", 0, Item: 2003),
             new(480, "buy", 0, Item: 1052), new(482, "buy", 0, Item: 1052), new(900, "buy", 0, Item: 6655), new(1200, "buy", 0, Item: 3020), new(1500, "buy", 0, Item: 3089),
-            new(400, "kill", 0, Victim: 1, Assists: [2]), new(700, "monster", 2, Team: 100, Monster: "DRAGON", Sub: "FIRE_DRAGON"),
+            new(400, "kill", 0, Victim: 1, Assists: [2], X: 7_300, Y: 7_500), new(700, "monster", 2, Team: 100, Monster: "DRAGON", Sub: "FIRE_DRAGON"),
         };
         string[] order = ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "W", "R", "W", "W", "E", "E", "R", "E", "E"];
         events.AddRange(order.Select((k, level) => new RiotTimelineEvent(60 + level * 80, "skill", 0, Slot: "QWER".IndexOf(k, StringComparison.Ordinal) + 1)));
-        return new RiotTimeline(1, matchId, frames, events);
+        if (support)
+        {
+            events.AddRange(new[] { 200, 400, 640, 650, 900, 1100, 1300 }.Select(t => new RiotTimelineEvent(t, "ward", 0, Ward: t == 640 ? "control" : "trinket")));
+            events.AddRange(new[] { 300, 700, 1000 }.Select(t => new RiotTimelineEvent(t, "ward", 1, Ward: "sight")));
+            events.AddRange([new(500, "unward", 0, Ward: "sight"), new(1200, "unward", 0, Ward: "trinket"),
+                new(420, "gone", 0, Item: 3865), new(450, "gone", 1, Item: 3865), new(760, "gone", 0, Item: 3866), new(800, "gone", 1, Item: 3866),
+                new(1400, "kill", 1, Victim: 0, Assists: [], X: 10_500, Y: 7_500)]);
+        }
+        return new RiotTimeline(3, matchId, frames, events);
     }
 
     public Task ClearAsync(CancellationToken cancellationToken)
@@ -97,6 +117,7 @@ public sealed class FakeRiot : IRiotService
             ("Viktor", "MIDDLE", "Zed", true, 420), ("Viktor", "MIDDLE", "Yasuo", true, 420), ("Viktor", "MIDDLE", "Ahri", false, 400),
             ("Ahri", "", "Lux", true, 450), ("Ahri", "", "Jinx", false, 450), ("Lux", "", "Ahri", true, 450), ("Jinx", "", "Garen", false, 450), ("Garen", "", "Darius", true, 450),
         };
+        plan = [.. plan, .. Enumerable.Range(0, SupportGames).Select(n => ("Thresh", "UTILITY", "Lulu", n % 4 != 2, 420))];
         // The other eight players: fixed champions per role, made-up Riot IDs.
         (string Role, string Ally, string Enemy)[] others = [("TOP", "Garen", "Darius"), ("JUNGLE", "LeeSin", "Vi"), ("BOTTOM", "Jinx", "Caitlyn"), ("UTILITY", "Thresh", "Lulu")];
         string[] aramAllies = ["Garen", "LeeSin", "Jinx", "Thresh"], aramEnemies = ["Darius", "Vi", "Caitlyn", "Lulu"];
@@ -107,22 +128,32 @@ public sealed class FakeRiot : IRiotService
         {
             var (mine, role, theirs, win, queue) = plan[i];
             var aram = queue == 450;
+            var supporting = role == "UTILITY";
             RiotPlayer P(string puuid, string name, int team, string? position, string champion, bool won, int k, int d, int a, int[] items) =>
                 new(puuid, name, puuid == account.Puuid ? account.TagLine : "NA1", team, position, KeyOf(champion), won, k, d, a, 13 + (k + a) % 5, 140 + 7 * (k + d), 9000 + 300 * k, 12000 + 900 * k + 400 * a, 15000, 24,
                     items, puuid == account.Puuid ? [4, 14] : [4, team == 100 ? 12 : 7], runes);
             var players = new List<RiotPlayer>
             {
-                P(account.Puuid, account.GameName, 100, aram ? null : role, mine, win, 6 + i % 5, 3 + i % 3, 8 + i % 4, [6655, 3020, 3089, 3135, 0, 0, 3340]),
+                supporting
+                    ? P(account.Puuid, account.GameName, 100, role, mine, win, 1, 4, 14, [3876, 3117, 3190, 0, 0, 0, 3364]) with
+                    {
+                        Vision = 58,
+                        Stats = new RiotPlayerStats(ControlWards: 5, Shield: 5_200, HealOnTeammates: 1_800, Saves: 1, QuestInTime: true, VisionPerMinute: 2.2, KillParticipation: 0.62),
+                    }
+                    : P(account.Puuid, account.GameName, 100, aram ? null : role, mine, win, 6 + i % 5, 3 + i % 3, 8 + i % 4, [6655, 3020, 3089, 3135, 0, 0, 3340]),
                 P($"enemy-mid-{i}", "Opponent", 200, aram ? null : role, theirs, !win, 4, 6, 5, [3142, 3111, 6692, 0, 0, 0, 3364]),
             };
             for (var o = 0; o < others.Length; o++)
             {
+                // As a support, the other support slot is the mid lane.
+                var other = supporting && others[o].Role == "UTILITY" ? (Role: "MIDDLE", Ally: "Orianna", Enemy: "Syndra") : others[o];
                 // Teammate1 is the same player in every third game (Insights → Played with).
-                players.Add(P(o == 0 && i % 3 == 0 ? "duo-friend" : $"ally-{o}-{i}", $"Teammate{o + 1}", 100, aram ? null : others[o].Role, aram ? aramAllies[o] : others[o].Ally, win, 2 + o, 4, 7 + o, [3078, 3047, 3053, 0, 0, 0, 3364]));
-                players.Add(P($"enemy-{o}-{i}", $"Rival{o + 1}", 200, aram ? null : others[o].Role, aram ? aramEnemies[o] : others[o].Enemy, !win, 3 + o, 5, 6, [3071, 3111, 6333, 0, 0, 0, 3340]));
+                players.Add(P(o == 0 && i % 3 == 0 ? "duo-friend" : $"ally-{o}-{i}", $"Teammate{o + 1}", 100, aram ? null : other.Role, aram ? aramAllies[o] : other.Ally, win, 2 + o, 4, 7 + o, [3078, 3047, 3053, 0, 0, 0, 3364]));
+                players.Add(P($"enemy-{o}-{i}", $"Rival{o + 1}", 200, aram ? null : other.Role, aram ? aramEnemies[o] : other.Enemy, !win, 3 + o, 5, 6, [3071, 3111, 6333, 0, 0, 0, 3340]));
             }
             // The month's games keep their ids whatever NewerGames is; newer games get higher ones.
             var id = i < NewerGames ? 6_000_000_000L + NewerGames - i : 5_000_000_000L + i - NewerGames;
+            if (supporting) _supportIds.Add($"NA1_{id}");
             games.Add(new RiotMatch(RiotMatch.Format, $"NA1_{id}", account.Platform, queue, aram ? 12 : 11, aram ? "ARAM" : "CLASSIC", "16.23.1", "16.23",
                 i < NewerGames ? Now - (i + 1) * 40 * 60_000L : Now - (i - NewerGames + 1) * Day / 2, 1500 + 37 * i, false, [new RiotTeam(100, win, [KeyOf("Zed"), KeyOf("Yasuo")]), new RiotTeam(200, !win, [KeyOf("Katarina")])], players));
         }

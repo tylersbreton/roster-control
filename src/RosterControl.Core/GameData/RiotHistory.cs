@@ -71,8 +71,17 @@ public sealed record RiotMatch(
     IReadOnlyList<RiotPlayer> Players,
     bool Surrender = false)
 {
-    /// <summary>The format the app reads: 2 added each player's <see cref="RiotPlayer.Stats"/> and each team's objectives.</summary>
-    public const int Format = 2;
+    /// <summary>
+    /// The format the app asks for: 2 added each player's <see cref="RiotPlayer.Stats"/> and each team's objectives, 3
+    /// support and vision figures in the stats. Games saved in format 2 are still read (those figures are 0) and fetched
+    /// again in format 3 in the background.
+    /// </summary>
+    public const int Format = 3;
+
+    /// <summary>The oldest format the app still reads.</summary>
+    public const int OldestFormat = 2;
+
+    public static bool Readable(int v) => v is >= OldestFormat and <= Format;
 
     public DateTimeOffset StartedAt => DateTimeOffset.FromUnixTimeMilliseconds(Start);
 
@@ -90,7 +99,12 @@ public sealed record RiotTeam(int Id, bool Win, IReadOnlyList<int> Bans, IReadOn
 
 public sealed record RiotObjective(bool First, int Kills);
 
-/// <summary>The rest of a player's line (format 2): multikills, firsts, vision, objectives, kinds of damage, a few of Riot's "challenges".</summary>
+/// <summary>
+/// The rest of a player's line (format 2): multikills, firsts, vision, objectives, kinds of damage, a few of Riot's
+/// "challenges"; and (format 3) support and vision figures: control wards placed, healing on teammates, allies saved
+/// from death, the support quest done in time, vision score a minute and against the lane opponent, control ward
+/// coverage of the river and the enemy half, wards taken down, enemies immobilized, effective healing and shielding.
+/// </summary>
 public sealed record RiotPlayerStats(
     int DoubleKills = 0, int TripleKills = 0, int QuadraKills = 0, int PentaKills = 0, int LargestMultiKill = 0, int LargestKillingSpree = 0,
     bool FirstBlood = false, bool FirstBloodAssist = false, bool FirstTower = false,
@@ -98,7 +112,9 @@ public sealed record RiotPlayerStats(
     int Turrets = 0, int Dragons = 0, int Barons = 0, int Stolen = 0, int Heal = 0, int Shield = 0, int Cc = 0, int Mitigated = 0,
     int Physical = 0, int Magic = 0, int TrueDamage = 0, int LaneCs = 0, int JungleCs = 0, int GoldSpent = 0, int Xp = 0,
     double KillParticipation = 0, double DamageShare = 0, int SoloKills = 0, int CsAt10 = 0, double MaxCsLead = 0, double LaneLead = 0,
-    int SkillshotsHit = 0, int SkillshotsDodged = 0);
+    int SkillshotsHit = 0, int SkillshotsDodged = 0,
+    int ControlWardsPlaced = 0, int HealOnTeammates = 0, int Saves = 0, bool QuestInTime = false, double VisionPerMinute = 0,
+    double VisionAdvantage = 0, double ControlCoverage = 0, int WardTakedowns = 0, int Immobilizations = 0, int HealShield = 0);
 
 public sealed record RiotRunes(int Primary, int Secondary, IReadOnlyList<int> Perks, IReadOnlyList<int> Shards);
 
@@ -143,7 +159,7 @@ public sealed record RiotPlayer(
 }
 
 /// <summary>
-/// A game's timeline, as the Worker keeps it (cloud/src/riot.js trimTimeline, version 1 or 2), fetched in the background
+/// A game's timeline, as the Worker keeps it (cloud/src/riot.js trimTimeline, version 1 to 3), fetched in the background
 /// for the lane report and when the game is opened. Players are numbered 0-9 in <see cref="RiotMatch.Players"/>' order; times are seconds from the start.
 /// </summary>
 public sealed record RiotTimeline(int V, string Id, IReadOnlyList<RiotTimelineFrame> Frames, IReadOnlyList<RiotTimelineEvent> Events)
@@ -152,7 +168,7 @@ public sealed record RiotTimeline(int V, string Id, IReadOnlyList<RiotTimelineFr
     public RiotTimelineFrame? At(int seconds) => Frames.LastOrDefault(f => f.T <= seconds + 30);
 }
 
-/// <summary>Each player's [gold, CS, XP, level] at <see cref="T"/>.</summary>
+/// <summary>Each player's [gold, CS, XP, level] at <see cref="T"/>, and from version 3 their map position [x, y] (0, 0 when unknown).</summary>
 public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> P)
 {
     private int Value(int player, int index) => player >= 0 && player < P.Count && P[player].Count > index ? P[player][index] : 0;
@@ -160,13 +176,17 @@ public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> 
     public int Cs(int player) => Value(player, 1);
     public int Xp(int player) => Value(player, 2);
     public int Level(int player) => Value(player, 3);
+    public int X(int player) => Value(player, 4);
+    public int Y(int player) => Value(player, 5);
 }
 
 /// <summary>
 /// One timeline event. <see cref="K"/>: "buy", "sell", "undo" (<see cref="Item"/>), "skill" (<see cref="Slot"/> 1-4 for
 /// Q W E R), "kill" (<see cref="P"/> killed <see cref="Victim"/>), "monster" (<see cref="Monster"/>: DRAGON,
-/// BARON_NASHOR, RIFTHERALD, HORDE…), "building" (<see cref="Team"/> lost it) or, from timeline version 2, "level"
-/// (<see cref="P"/> reached <see cref="Level"/>). <see cref="P"/> is -1 when no player did it.
+/// BARON_NASHOR, RIFTHERALD, HORDE…), "building" (<see cref="Team"/> lost it), from timeline version 2 "level"
+/// (<see cref="P"/> reached <see cref="Level"/>), and from version 3 "ward" and "unward" (<see cref="P"/> placed or
+/// destroyed a <see cref="Ward"/>: trinket, sight, control, blue) and "gone" (a support quest <see cref="Item"/>
+/// upgraded); kills then carry their place (<see cref="X"/>, <see cref="Y"/>). <see cref="P"/> is -1 when no player did it.
 /// </summary>
 public sealed record RiotTimelineEvent(
     int T,
@@ -182,7 +202,10 @@ public sealed record RiotTimelineEvent(
     string? Sub = null,
     string? Building = null,
     string? Lane = null,
-    int Level = 0);
+    int Level = 0,
+    string? Ward = null,
+    int X = 0,
+    int Y = 0);
 
 /// <summary>A ranked queue's standing (RANKED_SOLO_5x5, RANKED_FLEX_SR).</summary>
 public sealed record RiotRank(string Queue, string Tier, string Division, int Lp, int Wins, int Losses);

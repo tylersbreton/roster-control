@@ -197,6 +197,37 @@ public class RiotTests
     }
 
     [Test]
+    public async Task Games_saved_in_format_2_are_still_read_and_fetched_again_in_format_3()
+    {
+        var games = Enumerable.Range(1, 3).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, true)).ToList();
+        ServeWorker(new() { [420] = ["NA1_3", "NA1_2", "NA1_1"] }, games);
+        await Client().GetHistoryAsync(Account, false, null, CancellationToken.None);
+        foreach (var file in Directory.GetFiles(Path.Combine(_paths.CacheDirectory, "riot", RiotClient.CacheFormat, "matches")))
+        {
+            var node = JsonNode.Parse(File.ReadAllText(file))!;
+            node["v"] = 2;
+            File.WriteAllText(file, node.ToJsonString());
+        }
+
+        // Read as they are (the newer figures are 0); the server failing to update them isn't an error.
+        _http.Routes[Base + "v1/riot/matches"] = _ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("{\"code\":\"unavailable\"}") };
+        var offline = await Client().GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That((offline.Matches.Count, offline.Error), Is.EqualTo((3, (string?)null)));
+        Assert.That(offline.Matches.All(m => m.V == 2), Is.True);
+
+        // Then asked for again, all in one request, and kept in format 3; after that, not asked for again.
+        ServeWorker(new() { [420] = ["NA1_3", "NA1_2", "NA1_1"] }, games);
+        _http.Requests.Clear();
+        var updated = await Client().GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(1));
+        Assert.That(Body("v1/riot/matches"), Does.Contain("\"ids\":[\"NA1_3\",\"NA1_2\",\"NA1_1\"]"));
+        Assert.That(updated.Matches.All(m => m.V == RiotMatch.Format), Is.True);
+        _http.Requests.Clear();
+        await Client().GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(0));
+    }
+
+    [Test]
     public async Task After_a_week_away_every_game_since_the_last_refresh_is_fetched()
     {
         var games = Enumerable.Range(1, 50).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, true)).ToList();
@@ -393,6 +424,15 @@ public class RiotTests
         var v2 = await Client().GetTimelineAsync("na1", "NA1_9", CancellationToken.None);
         Assert.That(v2.Events.Single().Level, Is.EqualTo(6));
         Assert.That(Client().GetSavedTimeline("NA1_9")?.V, Is.EqualTo(2));
+
+        // A game needing version 3 (positions, wards, the support quest): asked for again; if the server can't, the saved one does.
+        _http.Routes[Base + "v1/riot/timeline"] = _ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("{\"code\":\"unavailable\"}") };
+        Assert.That((await Client().GetTimelineAsync("na1", "NA1_9", CancellationToken.None, minVersion: 3)).V, Is.EqualTo(2));
+        _http.Routes[Base + "v1/riot/timeline"] = _ => Ok(new { timeline = new { v = 3, id = "NA1_9", frames = new[] { new { t = 0, p = new[] { new[] { 500, 0, 0, 1, 554, 581 } } } },
+            events = new object[] { new { t = 371, k = "level", p = 0, level = 6 }, new { t = 400, k = "ward", p = 0, ward = "control" }, new { t = 420, k = "kill", p = 0, victim = 1, x = 7000, y = 7100 } } } });
+        var v3 = await Client().GetTimelineAsync("na1", "NA1_9", CancellationToken.None, minVersion: 3);
+        Assert.That((v3.V, v3.Frames[0].X(0), v3.Frames[0].Y(0), v3.Events[1].Ward, v3.Events[2].X), Is.EqualTo((3, 554, 581, "control", 7000)));
+        Assert.That(Client().GetSavedTimeline("NA1_9")?.V, Is.EqualTo(3), "kept in the newer version");
 
         _http.Routes[Base + "v1/riot/timeline"] = _ => new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("{\"code\":\"not_found\"}") };
         var ex = await Assert.ThrowsAsync<RiotException>(() => Client().GetTimelineAsync("na1", "NA1_8", CancellationToken.None));

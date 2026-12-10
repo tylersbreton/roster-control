@@ -1,0 +1,83 @@
+{
+ "entries": {
+  "{0} before 14:00, {1} with a takedown or an objective.": "{0} antes del 14:00, {1} con un derribo o un objetivo.",
+  "{0} dragons": {
+   "one": "{0} dragón",
+   "other": "{0} dragones"
+  },
+  "{0} objectives": {
+   "one": "{0} objetivo",
+   "other": "{0} objetivos"
+  },
+  "{0} roams": {
+   "one": "{0} roaming",
+   "other": "{0} roamings"
+  },
+  "{0} support games": {
+   "one": "{0} partida de soporte",
+   "other": "{0} partidas de soporte"
+  },
+  "{0} takedowns": {
+   "one": "{0} derribo",
+   "other": "{0} derribos"
+  },
+  "{0} vision score a minute on average.": "{0} de puntuación de visión por minuto, en promedio.",
+  "{0}–{1}": "{0}–{1}",
+  "ADC CS {0}": "CS del tirador {0}",
+  "against the enemy support, on average": "contra el soporte enemigo, en promedio",
+  "Allies saved": "Aliados salvados",
+  "Atakhan": "Atakhan",
+  "Baron Nashor": "Barón Nashor",
+  "before 14:00 · {0} with a takedown or an objective": "antes del 14:00 · {0} con un derribo o un objetivo",
+  "Bottom lane champions you played with in three or more games: your win rate together, and the bottom lane's gold lead at 15.": "Campeones de la línea inferior con los que jugaste tres partidas o más: tu porcentaje de victorias juntos y la ventaja de oro de la línea inferior al minuto 15.",
+  "Bottom lane gold at {0}": "Oro de la línea inferior al {0}",
+  "Bottom lane gold lead over {0} and {1}": "Ventaja de oro de la línea inferior sobre {0} y {1}",
+  "bought": "compradas",
+  "Caught out": "Atrapado",
+  "Caught out in the river": "Atrapado en el río",
+  "Caught out in their jungle": "Atrapado en su jungla",
+  "Control wards": "Guardianes de control",
+  "deaths in the river or their jungle, no fight around": "muertes en el río o en su jungla, sin pelea alrededor",
+  "done first {0} {1}": "terminada antes {0} {1}",
+  "done, on average": "terminada, en promedio",
+  "Dragon": "Dragón",
+  "Dragon setup": "Preparación del dragón",
+  "From {0}, {1} of them with timelines.": "De {0}, {1} con línea de tiempo.",
+  "from death": "de la muerte",
+  "Healing and shielding": "Curación y escudos",
+  "Healing and shielding on allies": "Curación y escudos a aliados",
+  "Kill participation": "Participación en asesinatos",
+  "No roams before 14:00: you stayed on the bottom side.": "Sin roamings antes del 14:00: te quedaste en el lado inferior.",
+  "nothing came of it": "no dio resultado",
+  "of {0} with your ward in the 90 s before": "de {0} con tu guardián en los 90 s previos",
+  "on allies": "a aliados",
+  "on average": "en promedio",
+  "Quest in time": "Misión a tiempo",
+  "Rift Herald": "Heraldo de la Grieta",
+  "Riot records where everyone is once a minute, so a short roam can be missed. Caught out: a death in the river or their jungle with no other kill nearby.": "Riot registra dónde está cada jugador una vez por minuto, así que un roaming corto puede no verse. Atrapado: una muerte en el río o en su jungla sin otra muerte cerca.",
+  "Roams": "Roamings",
+  "Roams count the minutes you were seen away from the bottom side before 14:00 (Riot records places once a minute, so a short roam can be missed).": "Los roamings cuentan los minutos en que se te vio lejos del lado inferior antes del 14:00 (Riot registra las posiciones una vez por minuto, así que un roaming corto puede no verse).",
+  "Roams, deaths caught out and dragon setup need the newer timelines, which are on the way.": "Los roamings, las muertes por quedar atrapado y la preparación del dragón necesitan las líneas de tiempo nuevas, que están en camino.",
+  "SUPPORT": "SOPORTE",
+  "Support quest": "Misión de soporte",
+  "support quest done in time (Riot's measure)": "misión de soporte terminada a tiempo (medida de Riot)",
+  "The enemy support out-visions you by {0} on average.": "El soporte enemigo te supera en visión por {0} en promedio.",
+  "Vision a minute": "Visión por minuto",
+  "Vision score": "Puntuación de visión",
+  "vision score, on average": "puntuación de visión, en promedio",
+  "Void Grubs": "Larvas del Vacío",
+  "Wards destroyed": "Guardianes destruidos",
+  "Wards placed": "Guardianes colocados",
+  "Wards placed: lead over {0}": "Guardianes colocados: ventaja sobre {0}",
+  "you and your ADC": "tú y tu tirador",
+  "you and your ADC · ahead {0} {1}": "tú y tu tirador · por delante {0} {1}",
+  "you died": "moriste",
+  "You out-vision the enemy support by {0} on average.": "Superas en visión al soporte enemigo por {0} en promedio.",
+  "your ADC died {0} times": {
+   "one": "tu tirador murió",
+   "other": "tu tirador murió {0} veces"
+  },
+  "Your ADCs": "Tus tiradores",
+  "Your wards: {0} · team {1} · theirs {2}": "Tus guardianes: {0} · equipo {1} · rivales {2}"
+ }
+}

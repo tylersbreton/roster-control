@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Media;
 using RosterControl.Core.GameData;
+using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
 using RosterControl.UI.Controls;
 
@@ -10,7 +11,8 @@ namespace RosterControl.UI.ViewModels;
 /// What a game's timeline adds to its scoreboard: your lane against your opponent at
 /// 10 and 15 minutes (CS, gold, XP) and the race to level 6, your gold and CS leads minute by minute (your team's gold
 /// in ARAM), on Summoner's Rift your deaths before 14 minutes and who was in on them, your early kills and the game's
-/// firsts, your skill order and what you bought when.
+/// firsts, your skill order and what you bought when. As a support, the CS figures give way to the support quest race,
+/// the bottom lane pair's gold against theirs, vision, roams, deaths caught out and the wards placed before objectives.
 /// </summary>
 public sealed class GameTimelineViewModel
 {
@@ -27,11 +29,20 @@ public sealed class GameTimelineViewModel
         // Lane at 10 and 15 minutes (only if the game got there), and the race to 6.
         var report = new LaneReport(match, timeline, me, opponent);
         Report = report;
+        var support = me >= 0 && match.Players[me].Role == Position.Support ? report.Support : null;
+        IsSupport = support is not null;
+        var byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
+        string? NameOf(int player) => player >= 0 && player < match.Players.Count ? byKey.GetValueOrDefault(match.Players[player].Champion)?.Name : null;
         var stats = new List<TimelineStatViewModel>();
         foreach (var at in report.Snapshots)
         {
-            stats.Add(Stat(L.F("CS at {0}", at.Minute), at.Cs, at.OpponentCs, gold: false));
-            stats.Add(Stat(L.F("Gold at {0}", at.Minute), at.Gold, at.OpponentGold, gold: true));
+            if (support?.PairAt(at.Minute) is { } pair)
+                stats.Add(Stat(L.F("Bottom lane gold at {0}", at.Minute), pair.Gold, pair.TheirGold, gold: true));
+            else if (support is null)
+            {
+                stats.Add(Stat(L.F("CS at {0}", at.Minute), at.Cs, at.OpponentCs, gold: false));
+                stats.Add(Stat(L.F("Gold at {0}", at.Minute), at.Gold, at.OpponentGold, gold: true));
+            }
             stats.Add(Stat(L.F("XP at {0}", at.Minute), at.Xp, at.OpponentXp, gold: true));
         }
         if (report.MyLevel6 is { } six)
@@ -42,10 +53,40 @@ public sealed class GameTimelineViewModel
                     Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted)));
             else stats.Add(new TimelineStatViewModel(L.T("Level 6"), Clock(six), "", Palette.Hex(Palette.Muted)));
         }
+        if (support is not null)
+        {
+            if (support.MyQuest.Done is { } done)
+            {
+                if (support.QuestLead is { } lead)
+                    stats.Add(new TimelineStatViewModel(L.T("Support quest"), L.F("{0} vs {1}", Clock(done), Clock(support.OpponentQuest!.Done!.Value)),
+                        lead == 0 ? L.T("together") : lead > 0 ? L.F("{0} sooner", Clock(lead)) : L.F("{0} later", Clock(-lead)),
+                        Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted)));
+                else stats.Add(new TimelineStatViewModel(L.T("Support quest"), Clock(done), "", Palette.Hex(Palette.Muted)));
+            }
+            stats.Add(Stat(L.T("Vision score"), support.Vision, support.OpponentVision, gold: false));
+            if (support.HasWards) stats.Add(Stat(L.T("Wards placed"), support.WardsPlaced, support.Opponent >= 0 ? support.OpponentWardsPlaced : null, gold: false));
+            stats.Add(new TimelineStatViewModel(L.T("Control wards"), support.ControlWards.ToString(L.Culture), "", Palette.Hex(Palette.Muted)));
+            if (support.HasWards) stats.Add(new TimelineStatViewModel(L.T("Wards destroyed"), support.WardsCleared.ToString(L.Culture), "", Palette.Hex(Palette.Muted)));
+            if (support.HealShield > 0)
+                stats.Add(new TimelineStatViewModel(L.T("Healing and shielding on allies"), support.HealShield.ToString("N0", L.Culture), "", Palette.Hex(Palette.Muted)));
+            if (support.Saves > 0)
+                stats.Add(new TimelineStatViewModel(L.T("Allies saved"), support.Saves.ToString(L.Culture), "", Palette.Hex(Palette.Good)));
+        }
         Stats = stats;
 
-        // CS lead minute by minute, beside the gold lead.
-        if (lane && opponentName is not null)
+        // CS lead minute by minute, beside the gold lead (a support's: wards placed against the enemy support).
+        CsMinSpan = 20;
+        if (support is { WardLead.Count: > 1 } && opponentName is not null)
+        {
+            CsChartTitle = L.F("Wards placed: lead over {0}", opponentName);
+            CsMinSpan = 6;
+            CsPoints = support.WardLead.Select(p =>
+            {
+                var minute = p.T / 60.0;
+                return new TrendPoint(minute, p.Lead, L.F("{0} min: {1}", Math.Round(minute).ToString(L.Culture), Signed(p.Lead)));
+            }).ToList();
+        }
+        else if (support is null && lane && opponentName is not null)
         {
             CsChartTitle = L.F("CS lead over {0}", opponentName);
             CsPoints = report.CsLead.Select(p =>
@@ -63,7 +104,6 @@ public sealed class GameTimelineViewModel
 
         // Summoner's Rift: the early game (before 14 minutes).
         ShowEarly = match.Map == 11 && me >= 0;
-        var byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
         GameIconViewModel Icon(int player) =>
             byKey.GetValueOrDefault(match.Players[player].Champion) is { } c
                 ? new GameIconViewModel(AssetUrls.ChampionSquare(game.Version, c.ImageFile), c.Name)
@@ -75,10 +115,36 @@ public sealed class GameTimelineViewModel
         Firsts = report.Firsts.Select(f => new TimelineFirstViewModel(FirstText(f.Kind), Clock(f.T),
             f.Ours ? L.T("Your team") : L.T("Their team"), f.Involved, Palette.Hex(f.Ours ? Palette.Good : Palette.Bad))).ToList();
 
-        ChartTitle = lane && opponentName is not null ? L.F("Gold lead over {0}", opponentName) : L.T("Your team's gold lead");
+        // A support's roams, deaths caught out, and wards before objectives (timeline version 3).
+        HasSupportPlaces = support is { HasWards: true };
+        Roams = support?.Roams.Select(r =>
+        {
+            var parts = new List<string>();
+            if (r.Takedowns > 0) parts.Add(L.P("{0} takedown", "{0} takedowns", r.Takedowns));
+            if (r.Objectives > 0) parts.Add(L.P("{0} objective", "{0} objectives", r.Objectives));
+            if (r.Deaths > 0) parts.Add(L.T("you died"));
+            if (r.PartnerDeaths > 0) parts.Add(L.P("your ADC died", "your ADC died {0} times", r.PartnerDeaths));
+            if (r.PartnerCsSwing is { } swing && swing != 0) parts.Add(L.F("ADC CS {0}", Signed(swing)));
+            if (parts.Count == 0) parts.Add(L.T("nothing came of it"));
+            var bad = !r.Paid && (r.Deaths > 0 || r.PartnerDeaths > 0);
+            return new TimelineRoamViewModel(L.F("{0}–{1}", Clock(r.From), Clock(r.To)), string.Join(" · ", parts),
+                Palette.Hex(r.Paid ? Palette.Good : bad ? Palette.Bad : Palette.Muted));
+        }).ToList() ?? [];
+        RoamSummary = support is null ? ""
+            : Roams.Count == 0 ? L.T("No roams before 14:00: you stayed on the bottom side.")
+            : L.F("{0} before 14:00, {1} with a takedown or an objective.", L.P("{0} roam", "{0} roams", Roams.Count), support.Roams.Count(r => r.Paid));
+        CaughtOut = support?.CaughtOut.Select(c => new TimelineDeathViewModel(Clock(c.T),
+            c.River ? L.T("Caught out in the river") : L.T("Caught out in their jungle"), c.By.Select(Icon).ToList())).ToList() ?? [];
+        Setups = support?.Setups.Select(s => new TimelineSetupViewModel(MonsterText(s.Monster), Clock(s.T), s.Ours ? L.T("Your team") : L.T("Their team"),
+            Palette.Hex(s.Ours ? Palette.Good : Palette.Bad), L.F("Your wards: {0} · team {1} · theirs {2}", s.YourWards, s.TeamWards, s.EnemyWards))).ToList() ?? [];
+
+        // A support's bottom lane pair, as one, against theirs.
+        var pairChart = support is { Partner: >= 0, EnemyBottom: >= 0 } && lane && NameOf(support.Partner) is { } partnerName && NameOf(support.EnemyBottom) is { } enemyBottom;
+        ChartTitle = pairChart ? L.F("Bottom lane gold lead over {0} and {1}", NameOf(support!.EnemyBottom)!, opponentName ?? "")
+            : lane && opponentName is not null ? L.F("Gold lead over {0}", opponentName) : L.T("Your team's gold lead");
         GoldPoints = timeline.Frames.Select(f =>
         {
-            var lead = Gold(f);
+            var lead = pairChart ? f.Gold(me) + f.Gold(support!.Partner) - f.Gold(support.EnemyBottom) - f.Gold(opponent) : Gold(f);
             var minute = f.T / 60.0;
             return new TrendPoint(minute, lead, L.F("{0} min: {1}", Math.Round(minute).ToString(L.Culture), Signed(lead)));
         }).ToList();
@@ -117,6 +183,17 @@ public sealed class GameTimelineViewModel
     }
 
     public LaneReport Report { get; }
+    /// <summary>You played support: the CS figures give way to the support's.</summary>
+    public bool IsSupport { get; }
+    /// <summary>A support game whose timeline has positions and wards (version 3).</summary>
+    public bool HasSupportPlaces { get; }
+    public string RoamSummary { get; }
+    public IReadOnlyList<TimelineRoamViewModel> Roams { get; }
+    public IReadOnlyList<TimelineDeathViewModel> CaughtOut { get; }
+    public bool HasCaughtOut => CaughtOut.Count > 0;
+    public IReadOnlyList<TimelineSetupViewModel> Setups { get; }
+    public bool HasSetups => Setups.Count > 0;
+    public double CsMinSpan { get; }
     public IReadOnlyList<TimelineStatViewModel> Stats { get; }
     public bool HasStats => Stats.Count > 0;
     public string CsChartTitle { get; }
@@ -147,6 +224,16 @@ public sealed class GameTimelineViewModel
         EarlyDeathCause.Jungler => L.T("Jungle gank"),
         EarlyDeathCause.Roam => L.T("Roam or skirmish"),
         _ => L.T("Tower or minions"),
+    };
+
+    internal static string MonsterText(string monster) => monster switch
+    {
+        "DRAGON" => L.T("Dragon"),
+        "RIFTHERALD" => L.T("Rift Herald"),
+        "HORDE" => L.T("Void Grubs"),
+        "BARON_NASHOR" => L.T("Baron Nashor"),
+        "ATAKHAN" => L.T("Atakhan"),
+        _ => monster,
     };
 
     internal static string FirstText(FirstKind kind) => kind switch
@@ -182,6 +269,12 @@ public sealed record TimelineDeathViewModel(string TimeText, string CauseText, I
 
 /// <summary>"First dragon · 7:00 · Your team", and whether you were in on it.</summary>
 public sealed record TimelineFirstViewModel(string Label, string TimeText, string TeamText, bool Involved, IBrush TeamBrush);
+
+/// <summary>A roam: "6:00–8:00", what came of it, and a colour for how it went.</summary>
+public sealed record TimelineRoamViewModel(string TimeText, string Text, IBrush Brush);
+
+/// <summary>An epic monster: "Dragon · 6:12 · Your team", and the wards placed in the 90 s before.</summary>
+public sealed record TimelineSetupViewModel(string Label, string TimeText, string TeamText, IBrush TeamBrush, string WardsText);
 
 /// <summary>One level of the skill order.</summary>
 public sealed record TimelineSkillViewModel(int Level, string Letter, bool IsUltimate);
