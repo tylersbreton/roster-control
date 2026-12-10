@@ -128,7 +128,7 @@ asks `src/riot.js`, which asks Riot's API with the Worker secret `RIOT_API_KEY`.
 | `/v1/riot/match-ids {platform, puuid, queues, count, startTime?}` | MATCH-V5 ids per queue (420, 440, 400, 450) | No |
 | `/v1/riot/matches {platform, ids, self?}` (up to 10) | MATCH-V5 match, only for ids not in D1 | Yes: `riot_matches` |
 | `/v1/riot/profile {platform, puuid}` | LEAGUE-V4 + CHAMPION-MASTERY-V4 by PUUID | No (the app keeps its own LP history) |
-| `/v1/riot/timeline {platform, id}` | MATCH-V5 timeline, only if not in D1; asked when a game is opened | Yes: `riot_timelines` |
+| `/v1/riot/timeline {platform, id}` | MATCH-V5 timeline, only if not in D1; asked for the player's games in the background and when a game is opened | Yes: `riot_timelines` |
 
 - **The game store.** Every game fetched is trimmed (`trimMatch`: from ~80 KB to ~5 KB: each player's PUUID and Riot ID
   as of that game, champion, role, result, KDA, items, runes, spells) and kept in `riot_matches` (migration 0007), so a
@@ -139,9 +139,11 @@ asks `src/riot.js`, which asks Riot's API with the Worker secret `RIOT_API_KEY`.
   `objectives`). New fields can be added to the trimmed copy later from `raw`, without asking Riot again. Rows from
   before (no `raw`, format 1) are fetched again the next time they're asked for. Parsing and gzipping is CPU work, so
   `matches` takes 10 ids a request; at a larger scale the Workers paid plan (more CPU time a request) may be needed.
-- **Timelines.** Fetched only when a player opens a game, then kept like the games (`trimTimeline`, migration 0008):
-  each player's gold, CS, XP and level a minute, item purchases, skill level-ups, kills and objectives, with players
-  numbered 0-9 in the game's order and no PUUIDs or names.
+- **Timelines.** The app asks for its player's Summoner's Rift games' timelines in the background after a refresh (one at
+  a time, 1.5 s apart) and when a game is opened; each is kept like the games (`trimTimeline`, migration 0008): each
+  player's gold, CS, XP and level a minute, item purchases, skill level-ups, kills, objectives and (version 2) reaching
+  levels 6, 11 and 16, with players numbered 0-9 in the game's order and no PUUIDs or names. A row kept in an older
+  version is trimmed again from its `raw` copy when asked for, without asking Riot.
 - **Removing a player** (the privacy policy's promise): `.\tools\riot-remove.ps1 "Name#TAG" na1` (or `-Puuid`) calls
   `POST /v1/admin/riot/remove` with the `RIOT_ADMIN_TOKEN` secret. Their Riot ID and PUUID are replaced in every stored
   game (`removed: true`, shown as "Removed by user"), and `riot_removed` (a SHA-256 of the PUUID) does the same for games
