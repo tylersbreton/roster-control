@@ -53,8 +53,27 @@ public class OverlayServerTests
         server.Publish("record", """{"kind":"record","record":{"wins":3,"losses":1}}""");
         Assert.That(await NextData(), Does.Contain("\"wins\":3"), "only its own overlay's changes");
 
+        // Removed in the app: its open page is told, and its link stops working; the others keep theirs.
+        server.Publish("a1b2c3d4", """{"kind":"goal"}""");
+        Assert.That((await http.GetAsync("k/abc123def456/a1b2c3d4")).StatusCode, Is.EqualTo(HttpStatusCode.OK), "any overlay's id");
+        server.Retain(["a1b2c3d4", "badge"]);
+        Assert.That(await NextData(), Is.EqualTo("""{"removed":true}"""));
+        Assert.That((await http.GetAsync("k/abc123def456/record")).StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        Assert.That((await http.GetAsync("k/abc123def456/a1b2c3d4")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
         server.Stop();
         Assert.That(server.IsRunning, Is.False);
+    }
+
+    [Test]
+    public void Routes_need_the_key_and_a_published_overlay()
+    {
+        static bool Known(string id) => id is "record" or "a1b2c3d4";
+        Assert.That(OverlayServer.Route("/k/key1/a1b2c3d4", "key1", Known), Is.EqualTo(new OverlayServer.RouteMatch(OverlayServer.RouteKind.Page, "a1b2c3d4")));
+        Assert.That(OverlayServer.Route("/k/key1/record/events", "key1", Known), Is.EqualTo(new OverlayServer.RouteMatch(OverlayServer.RouteKind.Events, "record")));
+        Assert.That(OverlayServer.Route("/k/key1/ffff0000", "key1", Known).Kind, Is.EqualTo(OverlayServer.RouteKind.None), "not published");
+        Assert.That(OverlayServer.Route("/k/key2/record", "key1", Known).Kind, Is.EqualTo(OverlayServer.RouteKind.None));
+        Assert.That(OverlayServer.Route("/k/key1/emblem/gold.png", "key1", Known).Kind, Is.EqualTo(OverlayServer.RouteKind.Emblem));
     }
 
     [Test]
@@ -82,5 +101,13 @@ public class OverlayServerTests
         Assert.That(LeagueClientWatcher.ParseEndOfGame(remake, null, now)!.Remake, Is.True);
         Assert.That(LeagueClientWatcher.ParseEndOfGame("""{"gameId":79}""", null, now), Is.Null, "no result: wait for Riot");
         Assert.That(LeagueClientWatcher.ParseEndOfGame("not json", session, now), Is.Null);
+
+        // For the last game overlay: the champion, K/D/A, CS (lane + jungle) and length, when the client gives them.
+        var full = """
+            {"gameId":80,"gameLength":1721,"localPlayer":{"championId":103,"stats":{"WIN":1,"CHAMPIONS_KILLED":9,"NUM_DEATHS":2,"ASSISTS":11,
+             "MINIONS_KILLED":190,"NEUTRAL_MINIONS_KILLED":22}}}
+            """;
+        Assert.That(LeagueClientWatcher.ParseEndOfGame(full, session, now),
+            Is.EqualTo(new Core.Rules.ClientGameResult(80, 420, true, false, now, 103, 9, 2, 11, 212, 1721)));
     }
 }

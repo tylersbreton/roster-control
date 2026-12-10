@@ -52,6 +52,8 @@ public sealed partial class MainWindowViewModel
     {
         Rank?.OnPlayerStatsChanged();
         Insights?.OnPlayerStatsChanged();
+        // A goal overlay follows them.
+        PublishOverlays();
     }
 
     /// <summary>After a refresh: a nudge (once a day) for each habit the newest games broke.</summary>

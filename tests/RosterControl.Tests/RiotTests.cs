@@ -659,6 +659,122 @@ public class RiotTests
         timing.Transitions = ["explode"];
         timing.Normalize();
         Assert.That(timing.Transitions, Is.EqualTo(new[] { "fade" }));
+        Assert.That(timing.Mode, Is.EqualTo(OverlayTimingModes.Periodic), "the old Periodic switch becomes the mode");
+        Assert.That(new OverlayTiming { Mode = "sometimes" }.Also(t => t.Normalize()).Mode, Is.EqualTo(OverlayTimingModes.Always));
+    }
+
+    [Test]
+    public void The_two_overlays_of_before_become_list_items_keeping_their_links()
+    {
+        // Saved by 1.17's first overlays: one counter, one badge, each with its look and timing.
+        const string saved = """
+            {"Enabled":true,"Port":47300,"Key":"0123456789abcdef01234567",
+             "Record":{"Label":"Today","Queues":[420,440],"ShowWinRate":true,"Style":{"Preset":"bar","Accent":"#112233"},"Timing":{"Periodic":true,"EveryMinutes":7}},
+             "Badge":{"NameOverride":"tbiggs_live","Style":{"Champion":"icon"}}}
+            """;
+        var settings = System.Text.Json.JsonSerializer.Deserialize<OverlaySettings>(saved)!;
+        settings.Migrate(type => "Name of " + type);
+        Assert.That(settings.Items!.Select(i => (i.Id, i.Type, i.Name)), Is.EqualTo(new[]
+            { ("record", "record", "Name of record"), ("badge", "badge", "Name of badge") }), "the old links (…/record, …/badge) keep working");
+        var record = settings.Items[0];
+        Assert.That((record.Record!.Label, record.Record.ShowWinRate, record.Record.Queues), Is.EqualTo(("Today", true, new List<int> { 420, 440 })));
+        Assert.That((record.Style.Preset, record.Style.Accent, record.Timing.Mode, record.Timing.EveryMinutes), Is.EqualTo(("bar", "#112233", "periodic", 7)));
+        Assert.That((record.Record.Style, record.Record.Timing, record.Badge), Is.EqualTo(((OverlayStyle?)null, (OverlayTiming?)null, (BadgeOverlay?)null)),
+            "moved to the item, not kept twice");
+        Assert.That((settings.Items[1].Badge!.NameOverride, settings.Items[1].Style.Champion), Is.EqualTo(("tbiggs_live", "icon")));
+        Assert.That((settings.Record, settings.Badge), Is.EqualTo(((RecordOverlay?)null, (BadgeOverlay?)null)));
+
+        // Saved again and read back: the same list, nothing of the old shape.
+        var again = System.Text.Json.JsonSerializer.Serialize(settings);
+        Assert.That(again, Does.Not.Contain("\"Periodic\""));
+        var reread = System.Text.Json.JsonSerializer.Deserialize<OverlaySettings>(again)!;
+        reread.Migrate(type => "x");
+        Assert.That(reread.Items!.Select(i => (i.Id, i.Name, i.Timing.Mode)), Is.EqualTo(new[] { ("record", "Name of record", "periodic"), ("badge", "Name of badge", "always") }));
+
+        // A new install starts with none; removing them all keeps none.
+        var fresh = new OverlaySettings();
+        fresh.Migrate(type => type);
+        Assert.That(fresh.Items, Is.Empty);
+    }
+
+    [Test]
+    public void Overlay_items_keep_their_own_settings_and_valid_ids()
+    {
+        var goal = OverlayItem.Create(OverlayTypes.Goal, "My goal");
+        Assert.That(OverlayIds.IsValid(goal.Id), Is.True);
+        Assert.That((goal.Goal, goal.Record, goal.Slides), Is.EqualTo((goal.Goal, (RecordOverlay?)null, (List<OverlaySlide>?)null)));
+        Assert.That(goal.Goal, Is.Not.Null);
+        Assert.That(goal.Timing.Mode, Is.EqualTo(OverlayTimingModes.Always));
+        Assert.That(OverlayItem.Create(OverlayTypes.LastGame, "x").Timing.Mode, Is.EqualTo(OverlayTimingModes.Change), "the last game pops up after each game");
+        var roll = OverlayItem.Create(OverlayTypes.Randomizer, "x");
+        Assert.That((roll.Timing.Mode, roll.Style.Preset), Is.EqualTo((OverlayTimingModes.Change, OverlayPresets.Large)));
+
+        // A carousel: record and badge to start, its own slide time; only the types a slide can be.
+        var carousel = OverlayItem.Create(OverlayTypes.Carousel, "Rotation");
+        Assert.That(carousel.Slides!.Select(s => s.Type), Is.EqualTo(new[] { "record", "badge" }));
+        carousel.Slides.Add(new OverlaySlide { Type = OverlayTypes.Randomizer });
+        carousel.Slides.Add(new OverlaySlide { Type = OverlayTypes.Streak, Record = new RecordOverlay(), Style = new OverlayStyle { Champion = "splash" } });
+        carousel.SlideSeconds = 1;
+        carousel.Normalize();
+        Assert.That(carousel.Slides.Select(s => s.Type), Is.EqualTo(new[] { "record", "badge", "streak" }), "no randomizer in a carousel");
+        Assert.That((carousel.Slides[2].Record, carousel.Slides[2].Streak is not null, carousel.Slides[2].Style.Champion), Is.EqualTo(((RecordOverlay?)null, true, "splash")));
+        Assert.That(carousel.SlideSeconds, Is.EqualTo(OverlayItem.MinSlideSeconds));
+        var lastGame = new OverlaySlide { Type = OverlayTypes.LastGame, Style = new OverlayStyle { Champion = "icon" } };
+        lastGame.Normalize();
+        Assert.That(lastGame.Style.Champion, Is.EqualTo(OverlayChampionModes.Off), "the last game shows its own champion, not the one you're playing");
+
+        // A copy is its own: a new id, the same settings, nothing shared.
+        var copy = carousel.Duplicate("Rotation 2");
+        Assert.That((copy.Id == carousel.Id, copy.Name, copy.Slides!.Count), Is.EqualTo((false, "Rotation 2", 3)));
+        copy.Slides[0].Record!.Label = "changed";
+        Assert.That(carousel.Slides[0].Record!.Label, Is.Empty);
+
+        // Ids: kept when valid and unique; else new. Names: never blank, never too long.
+        var settings = new OverlaySettings
+        {
+            Items = [new OverlayItem { Id = "badge", Type = "badge" }, new OverlayItem { Id = "badge", Type = "badge" }, new OverlayItem { Id = "emblem", Type = "badge" },
+                new OverlayItem { Id = "Bad Id!", Type = "hologram", Name = new string('n', 60) }],
+        };
+        settings.Migrate(type => "The " + type);
+        Assert.That(settings.Items!.Select(i => i.Id).Distinct().Count(), Is.EqualTo(4));
+        Assert.That(settings.Items.All(i => OverlayIds.IsValid(i.Id)), Is.True);
+        Assert.That(settings.Items[0].Id, Is.EqualTo("badge"));
+        Assert.That((settings.Items[0].Name, settings.Items[3].Type, settings.Items[3].Name.Length), Is.EqualTo(("The badge", "record", OverlayItem.MaxNameLength)));
+    }
+
+    [Test]
+    public void Streaks_and_the_last_game_come_from_riots_games_and_the_clients_newest()
+    {
+        // Games 1-6 an hour apart: W, L, W (Flex), W, W, then an ARAM loss.
+        var history = History(Game(1, 420, 103, 238, true), Game(2, 420, 103, 238, false), Game(3, 440, 103, 238, true),
+            Game(4, 420, 103, 238, true), Game(5, 420, 103, 238, true), Game(6, 450, 103, 238, false), Game(7, 420, 103, 238, false, remake: true));
+        int[] solo = [RiotQueues.RankedSolo], ranked = [RiotQueues.RankedSolo, RiotQueues.RankedFlex];
+        Assert.That(OverlayStreaks.Current(history, Me, solo, []), Is.EqualTo((2, true)), "games 5 and 4; the remake and ARAM don't count or break it");
+        Assert.That(OverlayStreaks.Current(history, Me, ranked, []), Is.EqualTo((3, true)), "Flex game 3 too");
+        Assert.That(OverlayStreaks.Current(history, Me, [RiotQueues.Aram], []), Is.EqualTo((1, false)));
+        Assert.That(OverlayStreaks.Current(History(), Me, solo, []), Is.EqualTo((0, false)));
+
+        // The client's newest game, before Riot has it: a loss ends the streak.
+        var after = DateTimeOffset.FromUnixTimeMilliseconds(1_796_000_000_000 + 9 * 3_600_000);
+        ClientGameResult[] lost = [new(99, 420, false, false, after, 103, 2, 7, 4, 140, 1500)];
+        Assert.That(OverlayStreaks.Current(history, Me, solo, lost), Is.EqualTo((1, false)));
+
+        var last = OverlayGames.Last(history, Me, solo, lost)!;
+        Assert.That((last.GameId, last.Win, last.Match, last.Client!.Kills), Is.EqualTo(((long?)99, false, (RiotMatch?)null, (int?)2)));
+        var riots = OverlayGames.Last(history, Me, solo, [])!;
+        Assert.That((riots.GameId, riots.Win, riots.Me is not null), Is.EqualTo(((long?)5, true, true)), "Riot's newest in the queue, not the remake");
+        Assert.That(OverlayGames.Last(history, Me, [1700], []), Is.Null);
+        // Riot's copy replaces the client's report: once, not twice.
+        Assert.That(OverlayGames.Recent(history, Me, [new ClientGameResult(5, 420, true, false, after)]).Count(g => g.GameId == 5), Is.EqualTo(1));
+    }
+}
+
+internal static class TestExtensions
+{
+    public static T Also<T>(this T value, Action<T> action)
+    {
+        action(value);
+        return value;
     }
 }
 

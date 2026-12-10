@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text.Json.Serialization;
 using RosterControl.Core.GameData;
 
 namespace RosterControl.Core.Rules;
@@ -22,14 +24,203 @@ public sealed class OverlaySettings
     /// <summary>A random part of every overlay's address, so only someone given the link can load it.</summary>
     public string Key { get; set; } = "";
 
-    public RecordOverlay Record { get; set; } = new();
-    public BadgeOverlay Badge { get; set; } = new();
+    /// <summary>
+    /// The overlays and carousels the streamer added, in the list's order, each with its own link. Null in settings
+    /// saved before there could be several (<see cref="Migrate"/> fills it from <see cref="Record"/> and <see cref="Badge"/>).
+    /// </summary>
+    public List<OverlayItem>? Items { get; set; }
+
+    /// <summary>Settings saved with the one W/L counter and one badge: read once, moved into <see cref="Items"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RecordOverlay? Record { get; set; }
+
+    /// <inheritdoc cref="Record"/>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BadgeOverlay? Badge { get; set; }
+
+    /// <summary>
+    /// Brings saved settings up to date: the one W/L counter and badge become the first two overlays (keeping their
+    /// links, /record and /badge), then everything is put back in range and each overlay has an address of its own.
+    /// </summary>
+    /// <param name="name">An overlay type's name, for overlays moved over (in the app's language).</param>
+    public void Migrate(Func<string, string> name)
+    {
+        if (Items is null)
+        {
+            Items = [];
+            if (Record is { } record)
+            {
+                Items.Add(new OverlayItem
+                {
+                    Id = OverlayTypes.Record, Name = name(OverlayTypes.Record), Type = OverlayTypes.Record, Record = record,
+                    Style = record.Style ?? OverlayStyle.ForType(OverlayTypes.Record), Timing = record.Timing ?? OverlayTiming.ForType(OverlayTypes.Record),
+                });
+            }
+            if (Badge is { } badge)
+            {
+                Items.Add(new OverlayItem
+                {
+                    Id = OverlayTypes.Badge, Name = name(OverlayTypes.Badge), Type = OverlayTypes.Badge, Badge = badge,
+                    Style = badge.Style ?? OverlayStyle.ForType(OverlayTypes.Badge), Timing = badge.Timing ?? OverlayTiming.ForType(OverlayTypes.Badge),
+                });
+            }
+        }
+        Record = null;
+        Badge = null;
+        Items.RemoveAll(i => i is null);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in Items)
+        {
+            item.Normalize();
+            if (!OverlayIds.IsValid(item.Id) || !ids.Add(item.Id))
+            {
+                item.Id = OverlayIds.New();
+                ids.Add(item.Id);
+            }
+            if (item.Name.Length == 0) item.Name = name(item.Type);
+        }
+    }
 }
 
 public static class OverlayServerDefaults
 {
     public const int Port = 47_247;
     public const int MinPort = 1024, MaxPort = 65_535;
+}
+
+/// <summary>What an overlay shows. A carousel takes turns showing slides of the others (not the randomizer).</summary>
+public static class OverlayTypes
+{
+    public const string Record = "record", Badge = "badge", LastGame = "lastgame", Goal = "goal", Streak = "streak", Randomizer = "randomizer", Carousel = "carousel";
+
+    /// <summary>In the order "Add overlay" lists them.</summary>
+    public static readonly IReadOnlyList<string> All = [Record, Badge, LastGame, Goal, Streak, Randomizer, Carousel];
+
+    /// <summary>What a carousel's slides can be: the randomizer belongs in a scene of its own.</summary>
+    public static readonly IReadOnlyList<string> Slides = [Record, Badge, LastGame, Goal, Streak];
+
+    /// <summary>The ones that can show the champion you're playing (the last game and the randomizer have their own art).</summary>
+    public static bool ShowsInGameChampion(string type) => type is Record or Badge or Goal or Streak;
+}
+
+/// <summary>An overlay's address in its link: /k/{key}/{id}.</summary>
+public static class OverlayIds
+{
+    /// <summary>8 random lowercase hex digits.</summary>
+    public static string New() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4));
+
+    /// <summary>1 to 32 lowercase letters, digits and dashes, and not a name the server uses itself.</summary>
+    public static bool IsValid(string? id) =>
+        id is { Length: > 0 and <= 32 } && id.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-') && id != "emblem" && id != "events";
+}
+
+/// <summary>What an overlay or a carousel's slide shows (<see cref="Type"/>, and that type's settings) and how it looks.</summary>
+public class OverlayContent
+{
+    /// <summary><see cref="OverlayTypes"/>; fixed once added.</summary>
+    public string Type { get; set; } = OverlayTypes.Record;
+
+    public OverlayStyle Style { get; set; } = new();
+
+    // The type's own settings: only the one for Type is set.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RecordOverlay? Record { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BadgeOverlay? Badge { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public LastGameOverlay? LastGame { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public GoalOverlay? Goal { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public StreakOverlay? Streak { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RandomizerOverlay? Randomizer { get; set; }
+
+    /// <summary>Values out of range or missing (an edited preferences file, an older version) put back in range.</summary>
+    public virtual void Normalize()
+    {
+        if (!OverlayTypes.All.Contains(Type)) Type = OverlayTypes.Record;
+        Style ??= OverlayStyle.ForType(Type);
+        Style.Normalize();
+        Record = Type == OverlayTypes.Record ? (Record ?? new RecordOverlay()).Normalized() : null;
+        Badge = Type == OverlayTypes.Badge ? (Badge ?? new BadgeOverlay()).Normalized() : null;
+        LastGame = Type == OverlayTypes.LastGame ? (LastGame ?? new LastGameOverlay()).Normalized() : null;
+        Goal = Type == OverlayTypes.Goal ? (Goal ?? new GoalOverlay()).Normalized() : null;
+        Streak = Type == OverlayTypes.Streak ? (Streak ?? new StreakOverlay()).Normalized() : null;
+        Randomizer = Type == OverlayTypes.Randomizer ? (Randomizer ?? new RandomizerOverlay()).Normalized() : null;
+        if (!OverlayTypes.ShowsInGameChampion(Type)) Style.Champion = OverlayChampionModes.Off;
+    }
+}
+
+/// <summary>One of a carousel's slides: its own content and look.</summary>
+public sealed class OverlaySlide : OverlayContent
+{
+    public static OverlaySlide Create(string type)
+    {
+        var slide = new OverlaySlide { Type = type, Style = OverlayStyle.ForType(type) };
+        slide.Normalize();
+        return slide;
+    }
+
+    public OverlaySlide Copy() => OverlayCopy.Of(this);
+}
+
+/// <summary>An overlay (or a carousel of slides) with its own link, name, and when it's on screen.</summary>
+public sealed class OverlayItem : OverlayContent
+{
+    /// <summary>Its part of the link (<see cref="OverlayIds"/>).</summary>
+    public string Id { get; set; } = "";
+
+    /// <summary>Its name in the app's list ("W/L counter", "Bottom bar").</summary>
+    public string Name { get; set; } = "";
+
+    public OverlayTiming Timing { get; set; } = new();
+
+    /// <summary>A carousel's slides, in turn; null for the other types.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<OverlaySlide>? Slides { get; set; }
+
+    /// <summary>A carousel: how long each slide stays before the next comes in, in seconds.</summary>
+    public int SlideSeconds { get; set; } = 10;
+
+    public const int MinSlideSeconds = 3, MaxSlideSeconds = 120, MaxNameLength = 40;
+
+    public bool IsCarousel => Type == OverlayTypes.Carousel;
+
+    public static OverlayItem Create(string type, string name)
+    {
+        var item = new OverlayItem { Id = OverlayIds.New(), Name = name, Type = type, Style = OverlayStyle.ForType(type), Timing = OverlayTiming.ForType(type) };
+        if (type == OverlayTypes.Carousel) item.Slides = [OverlaySlide.Create(OverlayTypes.Record), OverlaySlide.Create(OverlayTypes.Badge)];
+        item.Normalize();
+        return item;
+    }
+
+    /// <summary>A copy with a new link (Duplicate).</summary>
+    public OverlayItem Duplicate(string name)
+    {
+        var copy = OverlayCopy.Of(this);
+        copy.Id = OverlayIds.New();
+        copy.Name = name;
+        return copy;
+    }
+
+    public override void Normalize()
+    {
+        base.Normalize();
+        Name = (Name ?? "").Trim();
+        if (Name.Length > MaxNameLength) Name = Name[..MaxNameLength];
+        Timing ??= OverlayTiming.ForType(Type);
+        Timing.Normalize();
+        SlideSeconds = Math.Clamp(SlideSeconds, MinSlideSeconds, MaxSlideSeconds);
+        if (IsCarousel)
+        {
+            Slides = (Slides ?? []).Where(s => s is not null && OverlayTypes.Slides.Contains(s.Type)).ToList();
+            foreach (var slide in Slides) slide.Normalize();
+        }
+        else Slides = null;
+    }
+}
+
+internal static class OverlayCopy
+{
+    private static readonly System.Text.Json.JsonSerializerOptions Options = new();
+
+    /// <summary>A deep copy, through JSON (as the settings are saved).</summary>
+    public static T Of<T>(T value) => System.Text.Json.JsonSerializer.Deserialize<T>(System.Text.Json.JsonSerializer.Serialize(value, Options), Options)!;
 }
 
 /// <summary>Wins and losses since the streamer's last Reset, in the queues they pick.</summary>
@@ -47,9 +238,36 @@ public sealed class RecordOverlay
     public bool ShowWinRate { get; set; }
     public bool ShowLpChange { get; set; }
 
-    public OverlayStyle Style { get; set; } = OverlayStyle.ForRecord();
+    /// <summary>A "3 win streak" tag from <see cref="OverlayStreaks.Shown"/> games in a row (in these queues).</summary>
+    public bool ShowStreak { get; set; }
 
-    public OverlayTiming Timing { get; set; } = new();
+    /// <summary>The tag shows losing streaks too.</summary>
+    public bool StreakLosses { get; set; } = true;
+
+    /// <summary>Settings saved before there could be several overlays kept the look here (now <see cref="OverlayContent.Style"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OverlayStyle? Style { get; set; }
+
+    /// <summary>Settings saved before there could be several overlays kept the timing here (now <see cref="OverlayItem.Timing"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OverlayTiming? Timing { get; set; }
+
+    public RecordOverlay Normalized()
+    {
+        Style = null;
+        Timing = null;
+        Label = Trim(Label, 40);
+        Queues ??= [RiotQueues.RankedSolo];
+        // Counting starts when the counter is first set up.
+        if (ResetAt == default) ResetAt = DateTimeOffset.UtcNow;
+        return this;
+    }
+
+    internal static string Trim(string? text, int max)
+    {
+        var value = text ?? "";
+        return value.Length > max ? value[..max] : value;
+    }
 }
 
 /// <summary>The current rank with its emblem, the player's (or streamer's) name and a few season stats.</summary>
@@ -72,9 +290,119 @@ public sealed class BadgeOverlay
     /// <summary>Most played champions in the queue (0 to 3), each with its win rate.</summary>
     public int TopChampions { get; set; }
 
-    public OverlayStyle Style { get; set; } = OverlayStyle.ForBadge();
+    /// <inheritdoc cref="RecordOverlay.Style"/>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OverlayStyle? Style { get; set; }
 
-    public OverlayTiming Timing { get; set; } = new();
+    /// <inheritdoc cref="RecordOverlay.Timing"/>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OverlayTiming? Timing { get; set; }
+
+    public BadgeOverlay Normalized()
+    {
+        Style = null;
+        Timing = null;
+        if (Queue is not ("RANKED_SOLO_5x5" or "RANKED_FLEX_SR")) Queue = "RANKED_SOLO_5x5";
+        NameOverride = RecordOverlay.Trim(NameOverride, 40);
+        TopChampions = Math.Clamp(TopChampions, 0, 3);
+        return this;
+    }
+}
+
+/// <summary>The game you played last: champion, result, KDA, CS and LP. By default it pops up when a game ends.</summary>
+public sealed class LastGameOverlay
+{
+    /// <summary>Which games it shows (as the W/L counter's queues); every queue by default.</summary>
+    public List<int> Queues { get; set; } = [.. OverlayQueues.Named, OverlayQueues.Other];
+
+    /// <summary>The champion as <see cref="OverlayChampionModes"/>: its splash art behind the card (default), its icon, or neither.</summary>
+    public string Art { get; set; } = OverlayChampionModes.Splash;
+
+    /// <summary>Shown above the result ("Last game"); blank for none.</summary>
+    public string Label { get; set; } = "";
+
+    public bool ShowKda { get; set; } = true;
+    public bool ShowCs { get; set; } = true;
+
+    /// <summary>The LP the game was worth (ranked), from the app's rank checks: marked "about" when they spanned several games.</summary>
+    public bool ShowLp { get; set; } = true;
+
+    public bool ShowDuration { get; set; }
+    public bool ShowQueue { get; set; }
+
+    public LastGameOverlay Normalized()
+    {
+        Queues ??= [.. OverlayQueues.Named, OverlayQueues.Other];
+        if (!OverlayChampionModes.All.Contains(Art)) Art = OverlayChampionModes.Splash;
+        Label = RecordOverlay.Trim(Label, 40);
+        return this;
+    }
+}
+
+/// <summary>How far along one of your goals is (the Rank page's goals): its title, where it stands, and a bar.</summary>
+public sealed class GoalOverlay
+{
+    /// <summary>The goal's id; blank for the first goal not reached yet (or the first, when all are).</summary>
+    public string GoalId { get; set; } = "";
+
+    public bool ShowBar { get; set; } = true;
+
+    /// <summary>Shown above the goal ("Goal"); blank for none.</summary>
+    public string Label { get; set; } = "";
+
+    public GoalOverlay Normalized()
+    {
+        GoalId ??= "";
+        Label = RecordOverlay.Trim(Label, 40);
+        return this;
+    }
+}
+
+/// <summary>"4 win streak": shown while you've won (or lost) a few in a row, hidden otherwise.</summary>
+public sealed class StreakOverlay
+{
+    public List<int> Queues { get; set; } = [RiotQueues.RankedSolo];
+
+    /// <summary>Games in a row before it shows.</summary>
+    public int MinGames { get; set; } = OverlayStreaks.Shown;
+
+    /// <summary>Losing streaks show too.</summary>
+    public bool ShowLosses { get; set; } = true;
+
+    public string Label { get; set; } = "";
+
+    public const int MinMinGames = 2, MaxMinGames = 10;
+
+    public StreakOverlay Normalized()
+    {
+        Queues ??= [RiotQueues.RankedSolo];
+        MinGames = Math.Clamp(MinGames, MinMinGames, MaxMinGames);
+        Label = RecordOverlay.Trim(Label, 40);
+        return this;
+    }
+}
+
+/// <summary>Your rolls on the Random pick page, on the stream: a reel spins and lands on the pick (or the team's five).</summary>
+public sealed class RandomizerOverlay
+{
+    /// <summary><see cref="OverlayChampionModes"/>: the pick's splash art (default) or its icon.</summary>
+    public string Art { get; set; } = OverlayChampionModes.Splash;
+
+    /// <summary>The reel spins before the pick shows.</summary>
+    public bool Spin { get; set; } = true;
+
+    /// <summary>Team rolls show too (all five), not just single picks.</summary>
+    public bool ShowTeams { get; set; } = true;
+
+    /// <summary>Shown above the pick ("Random pick"); blank for none.</summary>
+    public string Label { get; set; } = "";
+
+    public RandomizerOverlay Normalized()
+    {
+        if (Art is not (OverlayChampionModes.Splash or OverlayChampionModes.Icon)) Art = OverlayChampionModes.Splash;
+        Label = RecordOverlay.Trim(Label, 40);
+        return this;
+    }
 }
 
 /// <summary>How an overlay looks: a preset layout, then every part of it adjustable. Colors are #RRGGBB.</summary>
@@ -119,8 +447,10 @@ public sealed class OverlayStyle
     /// </summary>
     public string Champion { get; set; } = OverlayChampionModes.Off;
 
-    public static OverlayStyle ForRecord() => new() { Preset = OverlayPresets.Card };
-    public static OverlayStyle ForBadge() => new() { Preset = OverlayPresets.Card };
+    /// <summary>A new overlay's look: a card; the randomizer's pick large, stacked and centered.</summary>
+    public static OverlayStyle ForType(string type) => type == OverlayTypes.Randomizer
+        ? new() { Preset = OverlayPresets.Large, Layout = "vertical", Align = "center" }
+        : new() { Preset = OverlayPresets.Card };
 
     public const int MinSize = 50, MaxSize = 300;
 
@@ -146,13 +476,18 @@ public sealed class OverlayStyle
 }
 
 /// <summary>
-/// When an overlay is on screen: always, or now and then (shown for a while every few minutes, and when its figures
-/// change), and how it comes and goes: one of the picked transitions at random each time.
+/// When an overlay is on screen (<see cref="OverlayTimingModes"/>): always, now and then (shown for a while every few
+/// minutes, and when its figures change), or only when they change; and how it comes and goes: one of the picked
+/// transitions at random each time.
 /// </summary>
 public sealed class OverlayTiming
 {
-    /// <summary>Shown now and then rather than all the time.</summary>
-    public bool Periodic { get; set; }
+    /// <summary><see cref="OverlayTimingModes"/>; blank in settings saved before there were three (then <see cref="Periodic"/> says).</summary>
+    public string Mode { get; set; } = "";
+
+    /// <summary>Settings saved before <see cref="Mode"/>: shown now and then rather than all the time.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Periodic { get; set; }
 
     /// <summary>How long it stays each time, in seconds.</summary>
     public int ShowSeconds { get; set; } = 20;
@@ -171,15 +506,49 @@ public sealed class OverlayTiming
 
     public const int MinShowSeconds = 3, MaxShowSeconds = 600, MinEveryMinutes = 1, MaxEveryMinutes = 120, MinTransitionMs = 200, MaxTransitionMs = 3000;
 
+    [JsonIgnore]
+    public bool IsPeriodic => Mode == OverlayTimingModes.Periodic;
+
+    /// <summary>A new overlay's timing: the last game and the randomizer come up when there's something new; the rest stay.</summary>
+    public static OverlayTiming ForType(string type)
+    {
+        var timing = type switch
+        {
+            OverlayTypes.LastGame => new OverlayTiming { Mode = OverlayTimingModes.Change, ShowSeconds = 25 },
+            OverlayTypes.Randomizer => new OverlayTiming { Mode = OverlayTimingModes.Change, ShowSeconds = 15, Transitions = [OverlayTransitions.Pop] },
+            OverlayTypes.Carousel => new OverlayTiming { Mode = OverlayTimingModes.Always, Transitions = [OverlayTransitions.SlideUp, OverlayTransitions.Fade] },
+            _ => new OverlayTiming { Mode = OverlayTimingModes.Always },
+        };
+        timing.Normalize();
+        return timing;
+    }
+
     /// <summary>Values out of range or unknown (an edited preferences file) put back in range; no transition picked is a fade.</summary>
     public void Normalize()
     {
+        if (!OverlayTimingModes.All.Contains(Mode)) Mode = Periodic == true ? OverlayTimingModes.Periodic : OverlayTimingModes.Always;
+        Periodic = null;
         ShowSeconds = Math.Clamp(ShowSeconds, MinShowSeconds, MaxShowSeconds);
         EveryMinutes = Math.Clamp(EveryMinutes, MinEveryMinutes, MaxEveryMinutes);
         TransitionMs = Math.Clamp(TransitionMs, MinTransitionMs, MaxTransitionMs);
         Transitions = (Transitions ?? []).Where(OverlayTransitions.All.Contains).Distinct().ToList();
         if (Transitions.Count == 0) Transitions = [OverlayTransitions.Fade];
     }
+}
+
+/// <summary>When an overlay is on screen.</summary>
+public static class OverlayTimingModes
+{
+    /// <summary>All the time (while it has something to show).</summary>
+    public const string Always = "always";
+
+    /// <summary>For a while every few minutes, and (optionally) when its figures change.</summary>
+    public const string Periodic = "periodic";
+
+    /// <summary>Only for a while when its figures change: a game ended, a roll landed.</summary>
+    public const string Change = "change";
+
+    public static readonly IReadOnlyList<string> All = [Always, Periodic, Change];
 }
 
 /// <summary>How an overlay comes in and goes out (the page plays each backwards to go out).</summary>
@@ -230,7 +599,8 @@ public static class OverlayQueues
 /// A game's result read from the League client's end-of-game screen (Windows, with the integration on), before Riot's
 /// match data has it (a minute or two). Counted until the game arrives from Riot, which then replaces it.
 /// </summary>
-public sealed record ClientGameResult(long GameId, int Queue, bool Win, bool Remake, DateTimeOffset EndedAt);
+public sealed record ClientGameResult(long GameId, int Queue, bool Win, bool Remake, DateTimeOffset EndedAt,
+    int? Champion = null, int? Kills = null, int? Deaths = null, int? Assists = null, int? Cs = null, int? Duration = null);
 
 public static class OverlayRecord
 {
@@ -285,5 +655,59 @@ public static class OverlayRecord
         var start = mine.LastOrDefault(s => s.At <= since) ?? mine[0];
         var end = mine[^1];
         return start == end ? 0 : end.Ladder - start.Ladder;
+    }
+}
+
+/// <summary>
+/// A game as the overlays see it: Riot's (<see cref="Match"/>), or one the League client reported that Riot hasn't
+/// published yet (<see cref="Client"/>, with what its end-of-game screen said).
+/// </summary>
+public sealed record OverlayGame(long? GameId, int Queue, bool Win, DateTimeOffset EndedAt, RiotMatch? Match, RiotPlayer? Me, ClientGameResult? Client);
+
+/// <summary>Your recent games for the overlays: Riot's plus the client's reports, each game once, newest first, no remakes.</summary>
+public static class OverlayGames
+{
+    public static IReadOnlyList<OverlayGame> Recent(RiotHistory history, string puuid, IEnumerable<ClientGameResult> fromClient)
+    {
+        var games = new List<OverlayGame>();
+        var known = new HashSet<long>();
+        var reported = fromClient.GroupBy(g => g.GameId).ToDictionary(g => g.Key, g => g.Last());
+        foreach (var match in history.Matches)
+        {
+            var id = OverlayRecord.GameId(match.Id);
+            if (id is { } k) known.Add(k);
+            if (match.Remake || match.Player(puuid) is not { } me) continue;
+            var ended = id is { } g && reported.TryGetValue(g, out var client) ? client.EndedAt : match.StartedAt.AddSeconds(match.Duration);
+            games.Add(new OverlayGame(id, match.Queue, me.Win, ended, match, me, null));
+        }
+        foreach (var game in reported.Values)
+            if (!known.Contains(game.GameId) && !game.Remake)
+                games.Add(new OverlayGame(game.GameId, game.Queue, game.Win, game.EndedAt, null, null, game));
+        return games.OrderByDescending(g => g.EndedAt).ToList();
+    }
+
+    /// <summary>The newest game in <paramref name="queues"/>; null without one.</summary>
+    public static OverlayGame? Last(RiotHistory history, string puuid, IReadOnlyCollection<int> queues, IEnumerable<ClientGameResult> fromClient) =>
+        Recent(history, puuid, fromClient).FirstOrDefault(g => OverlayQueues.Counts(queues, g.Queue));
+}
+
+public static class OverlayStreaks
+{
+    /// <summary>Games in a row before a streak shows (the W/L counter's tag; the streak overlay's default).</summary>
+    public const int Shown = 3;
+
+    /// <summary>The current run of wins (or losses) in <paramref name="queues"/>, newest game backwards; (0, false) without games.</summary>
+    public static (int Count, bool Win) Current(RiotHistory history, string puuid, IReadOnlyCollection<int> queues, IEnumerable<ClientGameResult> fromClient)
+    {
+        var count = 0;
+        bool? win = null;
+        foreach (var game in OverlayGames.Recent(history, puuid, fromClient))
+        {
+            if (!OverlayQueues.Counts(queues, game.Queue)) continue;
+            win ??= game.Win;
+            if (game.Win != win) break;
+            count++;
+        }
+        return (count, win ?? false);
     }
 }

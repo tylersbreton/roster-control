@@ -152,7 +152,17 @@ public sealed partial class RandomPickViewModel
         Seats.Clear();
         foreach (var seat in seats) Seats.Add(new TeamSeatViewModel(seat, this));
         OnPropertyChanged(nameof(ShowTeam));
+        ShowTeamOnOverlays(null);
         await SpinAsync(Seats.ToList(), id);
+    }
+
+    /// <summary>The team on the stream's randomizer overlays (<paramref name="rerolled"/>: the one seat rolled again).</summary>
+    private void ShowTeamOnOverlays(int? rerolled)
+    {
+        var picks = Seats.Where(s => s.Seat.Pick is not null).Select(s => new RandomRollPick(s.Seat.Pick!.ChampionId, s.Seat.Role)).ToList();
+        if (picks.Count == 0) return;
+        var pool = _champions.Keys.OrderBy(_ => Random.Next()).Take(40).ToList();
+        _shell.ShowRollOnOverlays(new RandomRoll(true, picks, pool, rerolled));
     }
 
     /// <summary>Each seat's portrait flicks through champions it could get, slowing down; seats stop one after another.</summary>
@@ -204,6 +214,8 @@ public sealed partial class RandomPickViewModel
         try
         {
             seat.Replace(next);
+            // Its place among the seats with a pick: the overlay's list has only those
+            ShowTeamOnOverlays(Seats.Where(s => s.Seat.Pick is not null).ToList().IndexOf(seat));
             await SpinAsync([seat], id);
         }
         finally

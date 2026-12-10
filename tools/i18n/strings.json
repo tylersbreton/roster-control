@@ -406,6 +406,7 @@
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs",
@@ -421,7 +422,7 @@
  {
   "key": "{0} · {1} · {2}",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -684,7 +685,15 @@
  {
   "key": "{0} CS",
   "files": [
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+  ]
+ },
+ {
+  "key": "{0} CS · {1}/min",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -915,7 +924,9 @@
  {
   "key": "{0} KDA",
   "files": [
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -937,10 +948,18 @@
   ]
  },
  {
+  "key": "{0} loss streak",
+  "plural": "{0} loss streak",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+  ]
+ },
+ {
   "key": "{0} losses in a row",
   "plural": "{0} loss in a row",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -964,7 +983,8 @@
  {
   "key": "{0} LP to go · about {1} games at your recent win rate",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -976,7 +996,7 @@
  {
   "key": "{0} min",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -1072,7 +1092,7 @@
  {
   "key": "{0} px",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -1117,13 +1137,20 @@
  {
   "key": "{0} s",
   "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
   ]
  },
  {
   "key": "{0} s every {1} min",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "{0} s when it changes",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -1153,6 +1180,13 @@
  },
  {
   "key": "{0} since {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "{0} slides",
+  "plural": "{0} slide",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
   ]
@@ -1201,7 +1235,7 @@
   "key": "{0} transitions",
   "plural": "{0} transition",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -1237,9 +1271,24 @@
   ]
  },
  {
+  "key": "{0} win streak",
+  "plural": "{0} win streak",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "{0} wins {1} of {2:N0} {3} games ({4})",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} wins in a row",
+  "plural": "{0} win in a row",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -1337,7 +1386,7 @@
  {
   "key": "{0}%",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -1369,6 +1418,12 @@
   "files": [
    "src/RosterControl.Core/Rules/GameRecaps.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "* Estimated: the app's rank checks spanned several games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
  {
@@ -1655,6 +1710,12 @@
   ]
  },
  {
+  "key": "Add",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Add {0} to enemy team",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
@@ -1721,6 +1782,12 @@
   ]
  },
  {
+  "key": "Add as many as you like, each with its own link: put each one where you want it on the stream, or rotate several in one spot with a carousel.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Add block",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
@@ -1762,6 +1829,12 @@
   "key": "Add roster",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Add slide",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -1808,6 +1881,12 @@
   "key": "Add to group",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Add your first overlay",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -1920,6 +1999,12 @@
   ]
  },
  {
+  "key": "All overlays",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "All paths",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
@@ -1983,13 +2068,13 @@
  {
   "key": "Always",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
   "key": "Always on screen",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -2109,7 +2194,8 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs",
    "src/RosterControl.UI/Views/ItemSetView.axaml"
@@ -2391,7 +2477,7 @@
  {
   "key": "Bar",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -2529,7 +2615,7 @@
  {
   "key": "Blur",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -2748,13 +2834,19 @@
  {
   "key": "Card",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Carousel",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
  {
   "key": "Center",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -2774,6 +2866,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/Views/DraftView.axaml",
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
@@ -3244,6 +3337,24 @@
   "key": "Combine cost {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
+  ]
+ },
+ {
+  "key": "Comes up for a while every few minutes, then goes.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Comes up when a slide's figures change (a game ends, a new rank), turns through its slides, then goes.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Comes up when its figures change (a game ends, a new rank, a roll), then goes after the time below.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -3797,7 +3908,8 @@
  {
   "key": "CS",
   "files": [
-   "src/RosterControl.UI/Views/GamesView.axaml"
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -3979,6 +4091,7 @@
   "key": "Defeat",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
@@ -4117,7 +4230,7 @@
  {
   "key": "Don't show",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -4224,7 +4337,8 @@
  {
   "key": "Duplicate",
   "files": [
-   "src/RosterControl.UI/Views/ChampionView.axaml"
+   "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -4243,6 +4357,12 @@
   "key": "Duplicate in {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
+  ]
+ },
+ {
+  "key": "Duplicate the slide",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -4267,6 +4387,18 @@
   "key": "Each side counts the items ticked for its build in the calculator (or its core items), finished at the levels set on the Abilities tab. Listed stats only, no passives.",
   "files": [
    "src/RosterControl.UI/ViewModels/CompareViewModel.Curve.cs"
+  ]
+ },
+ {
+  "key": "Each slide on screen for",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Earlier",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -4661,7 +4793,7 @@
  {
   "key": "Fade",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -4762,7 +4894,7 @@
  {
   "key": "Flip",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -4811,6 +4943,13 @@
   "key": "Friend's name",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "From {0} games in a row",
+  "plural": "From {0} game in a row",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -4875,6 +5014,12 @@
   ]
  },
  {
+  "key": "Game length",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Games",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
@@ -4884,6 +5029,12 @@
   "key": "GAMES A WEEK",
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Games it shows",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -4931,7 +5082,15 @@
  {
   "key": "Goal",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "Goal, This season…",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -5202,6 +5361,42 @@
   ]
  },
  {
+  "key": "hidden now",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "HIDDEN NOW · EXAMPLE",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Hidden now ({0}). It shows from {1} in a row. The preview is an example.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Hidden now. It shows from {0} in a row. The preview is an example.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Hidden until you play a game in these queues. The preview is an example.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Hidden until you set a goal on the Rank page. The preview is an example.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "Hide champions that are already in a group",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -5244,6 +5439,12 @@
   ]
  },
  {
+  "key": "How far along one of your goals is, with a bar.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
   "key": "How many",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
@@ -5276,7 +5477,7 @@
  {
   "key": "Icon",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -5577,6 +5778,18 @@
   ]
  },
  {
+  "key": "Its link stops working: remove its Browser Source from OBS too.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "Its name in this list (and a good name for its Browser Source in OBS)",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Jade",
   "files": [
    "src/RosterControl.UI/Services/AppTheme.cs",
@@ -5727,7 +5940,7 @@
  {
   "key": "Large",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -5767,8 +5980,21 @@
   ]
  },
  {
+  "key": "Last game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+  ]
+ },
+ {
+  "key": "Last game, GG…",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Later",
   "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
@@ -5831,7 +6057,7 @@
  {
   "key": "Left",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -5977,7 +6203,7 @@
   ]
  },
  {
-  "key": "Live overlays for OBS: a win/loss counter and a rank badge that update by themselves after each game. The app serves them as web pages with a transparent background; add each one to OBS as a Browser Source.",
+  "key": "Live overlays for OBS that update by themselves: a win/loss counter, your rank, your last game, a goal, a streak, your random picks, or a carousel of them. The app serves each as a web page with a transparent background; add it to OBS as a Browser Source.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -6063,6 +6289,18 @@
   ]
  },
  {
+  "key": "Losing streaks too",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Loss streak",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+  ]
+ },
+ {
   "key": "Losses",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -6072,6 +6310,12 @@
   "key": "Lowest",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "LP (ranked)",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -6440,7 +6684,8 @@
   "key": "More",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
-   "src/RosterControl.UI/Views/MainView.axaml"
+   "src/RosterControl.UI/Views/MainView.axaml",
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -6472,7 +6717,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
-   "src/RosterControl.UI/Views/ItemSetView.axaml"
+   "src/RosterControl.UI/Views/ItemSetView.axaml",
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -6561,7 +6807,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
-   "src/RosterControl.UI/Views/ItemSetView.axaml"
+   "src/RosterControl.UI/Views/ItemSetView.axaml",
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -6653,7 +6900,7 @@
   ]
  },
  {
-  "key": "New addresses for both overlays; the current links stop working",
+  "key": "New addresses for every overlay; the current links stop working",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -7006,6 +7253,12 @@
   ]
  },
  {
+  "key": "No overlays yet. Add one: each gets its own link for OBS.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "No ranked games (a dodge or an adjustment)",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
@@ -7079,6 +7332,12 @@
   ]
  },
  {
+  "key": "No slides yet: add one.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "No stats yet. They're published every night at midnight Eastern; check your internet connection if this stays empty.",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
@@ -7106,7 +7365,7 @@
   "key": "None",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
   ]
@@ -7153,7 +7412,8 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
@@ -7349,7 +7609,7 @@
  {
   "key": "Now and then",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -7407,6 +7667,12 @@
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "On fire, Ranked…",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -7536,6 +7802,12 @@
   "key": "only the developer sees it, to reply.",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
+  ]
+ },
+ {
+  "key": "Only when it changes",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -7879,13 +8151,14 @@
   "key": "Other",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
   "key": "Other queues",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -8283,7 +8556,7 @@
  {
   "key": "Pop",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -8461,6 +8734,18 @@
   ]
  },
  {
+  "key": "Random pick, Chat's pick…",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Randomizer",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+  ]
+ },
+ {
   "key": "Range",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
@@ -8520,9 +8805,9 @@
   ]
  },
  {
-  "key": "RANK BADGE",
+  "key": "Rank badge",
   "files": [
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
  {
@@ -8549,8 +8834,9 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
@@ -8560,8 +8846,9 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
@@ -8605,7 +8892,8 @@
  {
   "key": "Reach {0} in {1}",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -8735,10 +9023,12 @@
   "key": "Remove",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
    "src/RosterControl.UI/Views/CounterPicksView.axaml",
    "src/RosterControl.UI/Views/DraftView.axaml",
    "src/RosterControl.UI/Views/ItemSetView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml",
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/SelectionToolbar.axaml",
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -8754,6 +9044,12 @@
   "key": "Remove {0} from the roster",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+  ]
+ },
+ {
+  "key": "Remove {0}?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
   ]
  },
  {
@@ -8790,6 +9086,12 @@
   "key": "Remove from this group",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Remove the slide",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -8970,7 +9272,7 @@
  {
   "key": "Right",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -9146,6 +9448,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "Rolls a random champion on the overlay now, to see it while you set it up",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -9850,6 +10158,12 @@
   ]
  },
  {
+  "key": "Show a streak of 3 or more",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Show again",
   "files": [
    "src/RosterControl.UI/Views/BuildEditorView.axaml"
@@ -9904,6 +10218,12 @@
   ]
  },
  {
+  "key": "Show the progress bar",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Show the scoreboard",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
@@ -9952,6 +10272,24 @@
   ]
  },
  {
+  "key": "Shows",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Shows each roll on the Random pick page as it happens. It's best in a scene of its own (or on the stream while you roll).",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Shows when you roll on the Random pick page. Press Test roll to try it; the preview is an example.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "Shows while you're in a game.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
@@ -9959,6 +10297,12 @@
  },
  {
   "key": "Shows while you're in a game. The preview uses {0} as an example.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "Shows while you've won or lost a few in a row.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
   ]
@@ -9972,7 +10316,7 @@
  {
   "key": "Side by side",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -10039,25 +10383,31 @@
  {
   "key": "Slide down",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
   "key": "Slide from the left",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
   "key": "Slide from the right",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
   "key": "Slide up",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "SLIDES",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -10203,15 +10553,21 @@
   ]
  },
  {
+  "key": "Spin a reel before the pick shows",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Splash art",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
   "key": "Stacked",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -10324,6 +10680,18 @@
   ]
  },
  {
+  "key": "Stays on screen (while it has something to show).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Stays on screen, turning through its slides.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "Still practising",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs"
@@ -10358,6 +10726,12 @@
   "key": "Stop following the League client and enter the draft by hand",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Streak",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
  {
@@ -10508,6 +10882,12 @@
   ]
  },
  {
+  "key": "Takes turns showing several of these, each with its own look.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
   "key": "Tank",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
@@ -10565,6 +10945,7 @@
  {
   "key": "Team",
   "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
   ]
  },
@@ -10600,6 +10981,12 @@
   ]
  },
  {
+  "key": "Team rolls too (all five)",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Tell us anything.",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
@@ -10611,6 +10998,12 @@
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Test roll",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -10711,6 +11104,12 @@
   ]
  },
  {
+  "key": "The carousel also uses them between its slides.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "The champ select ended. Its draft stays here until you start a new one.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -10759,9 +11158,21 @@
   ]
  },
  {
+  "key": "The first goal not reached yet",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "The game files have no formula for {0}; its description above is all there is.",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "The goal it showed was removed: pick another. The preview is an example.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -10798,7 +11209,7 @@
  {
   "key": "The newest game is from the League client until Riot publishes it, a minute or two after it ends.",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -10973,6 +11384,12 @@
   ]
  },
  {
+  "key": "They take turns, each with its own settings and look. A slide with nothing to show right now (no streak, no game yet) is skipped.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "This backup was made by a newer version of Roster Control.",
   "files": [
    "src/RosterControl.Data/BackupService.cs"
@@ -11124,7 +11541,7 @@
   ]
  },
  {
-  "key": "To have an overlay pop up now and then instead of staying on screen, set it under On screen and transitions below. Keep the source visible in OBS: the overlay hides and shows itself.",
+  "key": "To have an overlay pop up now and then, or only when it changes, instead of staying on screen, set it under On screen and transitions. Keep the source visible in OBS: the overlay hides and shows itself.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -11235,7 +11652,7 @@
   ]
  },
  {
-  "key": "Turn on the overlays above and press Save, then press Copy next to the overlay you want.",
+  "key": "Turn on the overlays above and press Save. Add an overlay below (or pick one from your list), then press Copy next to its link.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -11298,7 +11715,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
@@ -11391,6 +11808,8 @@
   "key": "Victory",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
@@ -11450,9 +11869,9 @@
   ]
  },
  {
-  "key": "W/L COUNTER",
+  "key": "W/L counter",
   "files": [
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
  {
@@ -11595,6 +12014,13 @@
   ]
  },
  {
+  "key": "Win streak",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "Windows may ask whether Roster Control can use the network: allow it on private networks. Only devices on your own network can reach the overlays, and only with the link.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -11607,9 +12033,15 @@
   ]
  },
  {
-  "key": "Wipe",
+  "key": "Wins and losses since you reset it, in the queues you pick.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "Wipe",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -11622,6 +12054,12 @@
   "key": "With a Riot account linked, backups also carry it with its LP history and goals: Riot only gives your current rank, so the history can't be fetched again.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "With League client integration on, it shows the moment a game ends; otherwise when Riot publishes the game, a minute or two later. The LP comes from the app's rank checks: when they spanned several games it's an estimate, marked with *.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -11686,6 +12124,12 @@
   "key": "You can only carry one pair. Put the alternative in a situational block.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "You have no goals yet: add one on the Rank page (My history).",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -11875,6 +12319,12 @@
   ]
  },
  {
+  "key": "Your last game's champion, result, KDA, CS and LP. Pops up when a game ends.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
   "key": "Your LP history starts with the next refresh.",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
@@ -11890,6 +12340,12 @@
   "key": "YOUR MATCHUP NOTES",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "YOUR OVERLAYS",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -11941,6 +12397,12 @@
   ]
  },
  {
+  "key": "Your rank with its emblem, your name and season stats.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
   "key": "YOUR RECORD",
   "files": [
    "src/RosterControl.UI/Views/MatchupsView.axaml"
@@ -11950,6 +12412,12 @@
   "key": "Your role, and the roster group your picks come from",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Your rolls from Random pick: a reel spins and lands on the pick.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
   ]
  },
  {
@@ -12069,7 +12537,7 @@
  {
   "key": "Zoom",
   "files": [
-   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },

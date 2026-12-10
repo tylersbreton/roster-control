@@ -272,6 +272,9 @@ public sealed partial class RandomPickViewModel : ObservableObject, IPage, IKeyb
             return;
         }
         if (RandomPicker.Pick(candidates, Random) is not { } pick) return;
+        // The stream's randomizer overlays spin along and land on the same pick.
+        _shell.ShowRollOnOverlays(new RandomRoll(false, [new RandomRollPick(pick.ChampionId, pick.Placements.Select(p => p.Group.Role).FirstOrDefault(r => r is not null))],
+            candidates.Select(c => c.ChampionId).ToList()));
         var id = ++_rollId;
         IsRolling = true;
         RollCommand.NotifyCanExecuteChanged();

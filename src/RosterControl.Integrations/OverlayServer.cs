@@ -10,14 +10,12 @@ namespace RosterControl.Integrations;
 
 /// <summary>
 /// Serves the stream overlays to OBS Browser Sources: a small read-only HTTP server on this PC (or, when allowed, the
-/// local network). Every address starts with a random key (<c>/k/{key}/record</c>), so only someone given the link can
-/// load an overlay. A page gets its data as server-sent events (<c>…/events</c>): the latest state at once, then each
+/// local network). Every address starts with a random key (<c>/k/{key}/{overlay id}</c>), so only someone given the link
+/// can load an overlay; an overlay that isn't published (one the streamer removed) isn't found. A page gets its data as server-sent events (<c>…/events</c>): the latest state at once, then each
 /// change. Only GET, one short request per connection (events stay open), nothing is written or run.
 /// </summary>
 public sealed class OverlayServer : IDisposable
 {
-    public static readonly IReadOnlyList<string> Overlays = ["record", "badge"];
-
     private const int MaxRequestBytes = 8 * 1024;
     private const int MaxEventClients = 32;
     private static readonly TimeSpan Heartbeat = TimeSpan.FromSeconds(15);
@@ -84,8 +82,20 @@ public sealed class OverlayServer : IDisposable
     /// <summary>An overlay's latest state (JSON), sent to its pages now and to each page that connects later.</summary>
     public void Publish(string overlay, string json)
     {
+        if (_states.TryGetValue(overlay, out var current) && current == json) return;
         _states[overlay] = json;
         foreach (var client in _clients.Keys.Where(c => c.Overlay == overlay)) _ = client.SendAsync(json);
+    }
+
+    /// <summary>Only these overlays stay: the others' links stop working and their open pages are told they were removed.</summary>
+    public void Retain(IReadOnlyCollection<string> overlays)
+    {
+        foreach (var gone in _states.Keys.Where(k => !overlays.Contains(k)).ToList())
+        {
+            _states.TryRemove(gone, out _);
+            foreach (var client in _clients.Keys.Where(c => c.Overlay == gone))
+                _ = client.SendAsync("{\"removed\":true}").ContinueWith(_ => client.Close(), TaskScheduler.Default);
+        }
     }
 
     /// <summary>The address of an overlay on <paramref name="host"/> (127.0.0.1, or this PC's address on the network).</summary>
@@ -158,7 +168,7 @@ public sealed class OverlayServer : IDisposable
                 await WriteAsync(stream, 405, "text/plain", "Only GET"u8.ToArray(), method == "HEAD", ct).ConfigureAwait(false);
                 return;
             }
-            var route = Route(path, _key);
+            var route = Route(path, _key, _states.ContainsKey);
             switch (route)
             {
                 case { Kind: RouteKind.Page }:
@@ -220,15 +230,19 @@ public sealed class OverlayServer : IDisposable
 
     internal readonly record struct RouteMatch(RouteKind Kind, string? Overlay);
 
-    /// <summary>What a path asks for: /k/{key}/{overlay}, /k/{key}/{overlay}/events or /k/{key}/emblem/{tier}.png. The key must match.</summary>
-    internal static RouteMatch Route(string path, string key)
+    /// <summary>
+    /// What a path asks for: /k/{key}/{overlay}, /k/{key}/{overlay}/events or /k/{key}/emblem/{tier}.png. The key must
+    /// match, and the overlay be one that's published (<paramref name="known"/>).
+    /// </summary>
+    internal static RouteMatch Route(string path, string key, Func<string, bool> known)
     {
         var query = path.IndexOf('?');
         if (query >= 0) path = path[..query];
         var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length < 3 || parts[0] != "k" || key.Length == 0 || !FixedTimeEquals(parts[1], key)) return default;
-        if (parts.Length == 3 && Overlays.Contains(parts[2])) return new(RouteKind.Page, parts[2]);
-        if (parts.Length == 4 && Overlays.Contains(parts[2]) && parts[3] == "events") return new(RouteKind.Events, parts[2]);
+        var overlay = Core.Rules.OverlayIds.IsValid(parts[2]) && known(parts[2]) ? parts[2] : null;
+        if (parts.Length == 3 && overlay is not null) return new(RouteKind.Page, overlay);
+        if (parts.Length == 4 && overlay is not null && parts[3] == "events") return new(RouteKind.Events, overlay);
         if (parts.Length == 4 && parts[2] == "emblem" && parts[3].EndsWith(".png", StringComparison.Ordinal))
             return new(RouteKind.Emblem, parts[3][..^4]);
         return default;

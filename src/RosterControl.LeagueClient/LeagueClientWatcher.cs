@@ -427,12 +427,29 @@ public sealed class LeagueClientWatcher : IDisposable
                     if (team.TryGetProperty("isPlayerTeam", out var mine) && mine.ValueKind == System.Text.Json.JsonValueKind.True
                         && team.TryGetProperty("isWinningTeam", out var won) && won.ValueKind is System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False)
                         win = won.GetBoolean();
-            if (win is null && root.TryGetProperty("localPlayer", out var local) && local.TryGetProperty("stats", out var stats) && stats.ValueKind == System.Text.Json.JsonValueKind.Object)
+            // The champion and the line (the last-game overlay shows them before Riot publishes the game): what the screen has.
+            int? champion = null, kills = null, deaths = null, assists = null, cs = null, duration = null;
+            if (root.TryGetProperty("gameLength", out var length) && length.TryGetInt32(out var seconds) && seconds > 0) duration = seconds;
+            if (root.TryGetProperty("localPlayer", out var local) && local.ValueKind == System.Text.Json.JsonValueKind.Object)
             {
-                if (stats.TryGetProperty("WIN", out var w) && w.TryGetInt32(out var wi) && wi > 0) win = true;
-                else if (stats.TryGetProperty("LOSE", out var l) && l.TryGetInt32(out var li) && li > 0) win = false;
+                if (local.TryGetProperty("championId", out var c) && c.TryGetInt32(out var ci) && ci > 0) champion = ci;
+                if (local.TryGetProperty("stats", out var stats) && stats.ValueKind == System.Text.Json.JsonValueKind.Object)
+                {
+                    int? Stat(string name) => stats.TryGetProperty(name, out var v) && v.TryGetInt32(out var n) ? n : null;
+                    if (win is null)
+                    {
+                        if (Stat("WIN") > 0) win = true;
+                        else if (Stat("LOSE") > 0) win = false;
+                    }
+                    kills = Stat("CHAMPIONS_KILLED");
+                    deaths = Stat("NUM_DEATHS");
+                    assists = Stat("ASSISTS");
+                    if (Stat("MINIONS_KILLED") is { } lane) cs = lane + (Stat("NEUTRAL_MINIONS_KILLED") ?? 0);
+                }
             }
-            return gameId is { } game && win is { } result ? new ClientGameResult(game, queue, result, remake, now) : null;
+            return gameId is { } game && win is { } result
+                ? new ClientGameResult(game, queue, result, remake, now, champion, kills, deaths, assists, cs, duration)
+                : null;
         }
         catch (System.Text.Json.JsonException)
         {

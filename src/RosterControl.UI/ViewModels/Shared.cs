@@ -94,6 +94,9 @@ public interface IShell
     /// <summary>Settings → Display: no animations.</summary>
     bool ReduceMotion { get; }
 
+    /// <summary>A roll on the Random pick page: the randomizer stream overlays show it (spinning, then the pick).</summary>
+    void ShowRollOnOverlays(RandomRoll roll);
+
     /// <summary>Shows the quick-look window, with <paramref name="championId"/> (default build for <paramref name="role"/>) or the search box.</summary>
     void OpenQuickLook(string? championId = null, Position? role = null, int? buildId = null);
 
