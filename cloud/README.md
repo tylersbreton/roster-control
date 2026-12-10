@@ -136,13 +136,15 @@ asks `src/riot.js`, which asks Riot's API with the Worker secret `RIOT_API_KEY`.
   stats later. Finished games never change, so rows never expire.
 - **Riot's whole answer is kept too** (migration 0009): each game's and timeline's full response, gzipped and
   base64-encoded in `raw`, beside the trimmed copy in `data` (format 2: each player's `stats` and each team's
-  `objectives`). New fields can be added to the trimmed copy later from `raw`, without asking Riot again. Rows from
-  before (no `raw`, format 1) are fetched again the next time they're asked for. Parsing and gzipping is CPU work, so
+  `objectives`; format 3: support and vision figures in `stats`). New fields are added to the trimmed copy later from
+  `raw`, without asking Riot again: a format 2 row is trimmed again when asked for. Rows from before (no `raw`, format
+  1) are fetched again the next time they're asked for. Parsing and gzipping is CPU work, so
   `matches` takes 10 ids a request; at a larger scale the Workers paid plan (more CPU time a request) may be needed.
 - **Timelines.** The app asks for its player's Summoner's Rift games' timelines in the background after a refresh (one at
   a time, 1.5 s apart) and when a game is opened; each is kept like the games (`trimTimeline`, migration 0008): each
-  player's gold, CS, XP and level a minute, item purchases, skill level-ups, kills, objectives and (version 2) reaching
-  levels 6, 11 and 16, with players numbered 0-9 in the game's order and no PUUIDs or names. A row kept in an older
+  player's gold, CS, XP and level a minute, item purchases, skill level-ups, kills, objectives, (version 2) reaching
+  levels 6, 11 and 16, and (version 3) each player's map position a minute, where kills happened, wards placed and
+  destroyed and the support quest item's upgrades, with players numbered 0-9 in the game's order and no PUUIDs or names. A row kept in an older
   version is trimmed again from its `raw` copy when asked for, without asking Riot.
 - **Removing a player** (the privacy policy's promise): `.\tools\riot-remove.ps1 "Name#TAG" na1` (or `-Puuid`) calls
   `POST /v1/admin/riot/remove` with the `RIOT_ADMIN_TOKEN` secret. Their Riot ID and PUUID are replaced in every stored
