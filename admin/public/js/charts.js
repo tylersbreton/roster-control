@@ -71,12 +71,12 @@ export const tip = {
   hide() { tipNode?.classList.remove("show"); },
 };
 
-/** Clean axis ticks from 0 to at least max. */
+/** Clean axis ticks from 0 to at least max. Everything charted here is a count, so steps are whole numbers. */
 export function niceTicks(max, count = 4) {
   if (!(max > 0)) return [0, 1];
   const raw = max / count;
   const mag = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) ?? 10 * mag;
+  const step = Math.max(1, [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) ?? 10 * mag);
   const ticks = [];
   for (let v = 0; v <= max + step * 0.999; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
   return ticks.length > 1 ? ticks : [0, step];
@@ -218,6 +218,8 @@ export function timeChart(container, { x, series, stacked = true, height = 220, 
     const line = svg("path", { fill: "none", stroke: color(s.color), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, root);
     return { s, points, from, area, line };
   });
+  // One time so far: a line needs two, so each series gets a dot there instead.
+  const lone = x.length === 1 ? layers.map(L => svg("circle", { class: "hover-dot", r: 4, fill: color(L.s.color) }, root)) : [];
   const edge = live ? liveEdge(root) : null;
   animate(root, mem?.points ? TWEEN_MS : TWEEN_MS + 250, t => {
     for (const L of layers) {
@@ -227,6 +229,7 @@ export function timeChart(container, { x, series, stacked = true, height = 220, 
       if (L.area) L.area.setAttribute("d", d + cur.map((_, i) => { const c = cur[cur.length - 1 - i]; return `L${c.x.toFixed(1)},${c.lo.toFixed(1)}`; }).join("") + "Z");
       L.points.forEach((p, i) => shown.set(p.k, cur[i]));
     }
+    lone.forEach((dot, k) => { const c = shown.get(layers[k].points[0].k); dot.setAttribute("cx", c.x.toFixed(1)); dot.setAttribute("cy", c.hi.toFixed(1)); });
     if (edge) {
       const c = shown.get(layers.at(-1).points.at(-1).k);
       edge.setAttribute("transform", `translate(${c.x.toFixed(1)},${c.hi.toFixed(1)})`);

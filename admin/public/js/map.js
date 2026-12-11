@@ -47,12 +47,16 @@ export const countryName = code => {
   try { return names.of(code) ?? code; } catch { return code; }
 };
 
-/** Six bins on a log scale (sequential, one hue); 0 has no fill step of its own. */
+/** Up to six bins on a log scale (sequential, one hue); 0 has no fill step of its own. */
 export function bins(max) {
   if (!(max > 0)) return [1];
   const steps = 6, top = Math.log10(max + 1);
-  return Array.from({ length: steps }, (_, i) => Math.max(1, Math.round(10 ** ((top * (i + 1)) / steps) - 1)));
+  // Small numbers give the same step more than once (up to 1, up to 1…): each only once.
+  return [...new Set(Array.from({ length: steps }, (_, i) => Math.max(1, Math.round(10 ** ((top * (i + 1)) / steps) - 1))))];
 }
+/** Which of the six color steps bin i of n gets: spread over all six, the top bin always the strongest. */
+const shade = (i, n) => Math.round(((i + 1) * 6) / n);
+
 const views = new WeakMap();
 const hash = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
@@ -118,7 +122,7 @@ function update(view, options) {
   const fillOf = n => {
     if (!n) return "var(--no-data)";
     const i = thresholds.findIndex(t => n <= t);
-    return `var(--seq-${(i < 0 ? thresholds.length - 1 : i) + 1})`;
+    return `var(--seq-${shade(i < 0 ? thresholds.length - 1 : i, thresholds.length)})`;
   };
   for (const [id, path] of view.paths) {
     const n = counts.get(id) ?? 0;
@@ -159,7 +163,7 @@ function update(view, options) {
   }
   view.scale.replaceChildren(...[h("span", { class: "lbl" }, `${label}:`),
     h("span", { class: "sw", style: "background:var(--no-data)" }), h("span", { class: "lbl" }, "0"),
-    thresholds.map((t, i) => h("span", { class: "sw", style: `background:var(--seq-${i + 1})` })),
+    thresholds.map((t, i) => h("span", { class: "sw", style: `background:var(--seq-${shade(i, thresholds.length)})` })),
     h("span", { class: "lbl" }, `up to ${fmt.compact(thresholds.at(-1))}`),
     recent.size ? h("span", { class: "lbl" }, "· pulsing: active in the last 5 minutes, bigger for more") : null].flat().filter(Boolean));
 }
