@@ -50,6 +50,7 @@ public static class UiTestHost
             services.AddSingleton<IMetaStatsService>(new FakeMetaStats());
             services.AddSingleton<IShareCodeService>(new FakeShareCodes());
             services.AddSingleton<IFeedbackService>(new FakeFeedback());
+            services.AddSingleton<IErrorReportService>(new FakeErrorReports());
             services.AddSingleton<RosterControl.UI.Services.ITipJar>(new FakeTipJar());
             services.AddSingleton<RosterControl.UI.Services.ILeagueClient>(new FakeLeagueClient());
         });

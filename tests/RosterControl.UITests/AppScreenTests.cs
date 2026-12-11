@@ -3099,6 +3099,82 @@ public class AppScreenTests
     private static FakeTipJar Tips => (FakeTipJar)UiTestHost.Services.GetRequiredService<RosterControl.UI.Services.ITipJar>();
 
     /// <summary>
+    /// Error reports are opt-in: an error offers "Send report" (nothing is sent before), a sent one offers "Always send";
+    /// "Always" sends without asking, "Never" drops them, the same error is offered once, network errors never. Reports
+    /// carry no folders, emails or Riot IDs. A crash is saved and offered on the next launch.
+    /// </summary>
+    [AvaloniaTest, Order(62)]
+    public void Error_reports_are_sent_only_when_agreed()
+    {
+        Window();
+        var service = (FakeErrorReports)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IErrorReportService>();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        UiTestHost.Settle(3);
+        Assert.That(Vm.ErrorReportMode, Is.EqualTo(ErrorReportMode.Ask), "asks by default");
+        Assert.That(Vm.ErrorReportsAsk, Is.True);
+
+        static Exception Thrown(Exception e)
+        {
+            try { throw e; } catch (Exception caught) { return caught; }
+        }
+        var report = ErrorReportSink.Build(Thrown(new InvalidOperationException(@"Couldn't read C:\Users\ana\Documents\roster.json for ana@example.com (Ana#EUW)")),
+            "RosterControl.UI.ViewModels.DraftViewModel")!;
+        Assert.That(report.Type, Is.EqualTo("System.InvalidOperationException"));
+        Assert.That(report.Message, Is.EqualTo(@"Couldn't read …\roster.json for <email> (<riot id>)"));
+        Assert.That(report.Where, Is.EqualTo("DraftViewModel"));
+        Assert.That(report.Stack, Does.Contain("Error_reports_are_sent_only_when_agreed").And.Not.Contain(Environment.UserName.Length >= 3 ? Environment.UserName : "\0"));
+        Assert.That(ErrorReportSink.Build(new HttpRequestException("offline"), null), Is.Null, "network errors aren't bugs");
+        Assert.That(ErrorReportSink.Build(new Exception("x", new TaskCanceledException()), null), Is.Null);
+
+        // Ask: a toast; nothing leaves before "Send report".
+        Vm.Toasts.Clear();
+        UiTestHost.Run(() => Vm.OnErrorAsync(report, crashed: false));
+        UiTestHost.Settle(2);
+        var ask = Vm.Toasts.Single(t => t.ActionText == "Send report");
+        Assert.That(service.Sent, Is.Empty);
+        UiTestHost.Run(() => Vm.RunToastActionCommand.ExecuteAsync(ask));
+        UiTestHost.Settle(2);
+        Assert.That(service.Sent.Single(), Is.EqualTo(report));
+        var always = Vm.Toasts.Single(t => t.ActionText == "Always send");
+        UiTestHost.Run(() => Vm.RunToastActionCommand.ExecuteAsync(always));
+        Assert.That((Vm.ErrorReportMode, Vm.ErrorReportsAlways), Is.EqualTo((ErrorReportMode.Always, true)));
+
+        // Always: sent without a toast; the same error only once a session.
+        Vm.Toasts.Clear();
+        UiTestHost.Run(() => Vm.OnErrorAsync(report, crashed: false));
+        var other = report with { Type = "System.ArgumentException" };
+        UiTestHost.Run(() => Vm.OnErrorAsync(other, crashed: false));
+        UiTestHost.Settle(2);
+        Assert.That(service.Sent, Has.Count.EqualTo(2));
+        Assert.That(Vm.Toasts, Is.Empty);
+
+        // Never: nothing.
+        Vm.ErrorReportsNever = true;
+        UiTestHost.Run(() => Vm.OnErrorAsync(report with { Type = "System.FormatException" }, crashed: false));
+        Assert.That(service.Sent, Has.Count.EqualTo(2));
+
+        // The log sink: errors are offered, a crash is saved for the next launch.
+        var folder = Path.Combine(UiTestHost.Root, "error-sink-test");
+        if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        var sink = new ErrorReportSink { PendingFolder = folder };
+        using (var logger = new Serilog.LoggerConfiguration().WriteTo.Sink(sink).CreateLogger())
+        {
+            logger.Warning(Thrown(new InvalidOperationException("only a warning")), "Not reported");
+            logger.ForContext("SourceContext", "RosterControl.UI.ViewModels.InsightsViewModel").Error(Thrown(new InvalidOperationException("boom")), "Failed");
+            logger.Fatal(Thrown(new NullReferenceException()), "Unhandled exception");
+        }
+        var captured = new List<RosterControl.Core.Abstractions.ErrorReport>();
+        sink.Captured += (_, r) => captured.Add(r);
+        Assert.That(captured.Select(r => (r.Message, r.Where)), Is.EqualTo(new[] { ("boom", "InsightsViewModel") }), "errors before anyone listened are kept");
+        var crash = ErrorReportSink.TakePending(folder);
+        Assert.That(crash?.Type, Is.EqualTo("System.NullReferenceException"));
+        Assert.That(ErrorReportSink.TakePending(folder), Is.Null, "offered once");
+
+        Vm.ErrorReportsAsk = true;
+        Vm.Toasts.Clear();
+    }
+
+    /// <summary>
     /// Support development: Windows links to GitHub Sponsors; where payments must go through the store (iOS), it opens the
     /// tip sheet instead, with the store's tips and prices. A tip thanks the person; cancelling the store's sheet changes
     /// nothing; a tip waiting for a parent's approval says so; failures say so; a failed load can be tried again.

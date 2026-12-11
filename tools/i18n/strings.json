@@ -1556,6 +1556,13 @@
   ]
  },
  {
+  "key": "Always send",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs",
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "always-on-top build window",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -1698,6 +1705,12 @@
   "key": "AS",
   "files": [
    "src/RosterControl.Core/Rules/BuildTotals.cs"
+  ]
+ },
+ {
+  "key": "Ask each time",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -3648,6 +3661,12 @@
   ]
  },
  {
+  "key": "Error reports",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Every ability at max rank (no build chosen).",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
@@ -5381,6 +5400,12 @@
   "key": "Name, e.g. Flex, Clash or ARAM",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Never send",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -7358,6 +7383,12 @@
   ]
  },
  {
+  "key": "Roster Control closed because of an error last time. Send an error report? It has the error and the app version, nothing about you.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
+  ]
+ },
+ {
   "key": "Roster Control is free, with no ads. If it helps you, a tip keeps it going.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
@@ -7783,6 +7814,12 @@
   ]
  },
  {
+  "key": "Send report",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
+  ]
+ },
+ {
   "key": "Send this roster to friends, your team or your other device, with a code or as a file",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -8104,6 +8141,12 @@
   "key": "Something went wrong while starting: ",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.cs"
+  ]
+ },
+ {
+  "key": "Something went wrong. Send an error report? It has the error and the app version, nothing about you.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
   ]
  },
  {
@@ -8523,6 +8566,12 @@
   ]
  },
  {
+  "key": "Thanks, the report was sent. Send future ones without asking?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
+  ]
+ },
+ {
   "key": "Thanks! It's issue #{0} on GitHub, where you can follow what happens with it.",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
@@ -8623,6 +8672,12 @@
   "key": "The draft suggests picks from a roster group with a role (Top, Jungle, Middle, Bottom or Support). Give one of your groups a role on the Rosters page.",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "The error report couldn't be sent. Check the internet connection.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
   ]
  },
  {
@@ -9222,6 +9277,12 @@
   "key": "What's sent with it",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "When something goes wrong, Roster Control can send a report so it gets fixed: the error, where in the app it happened, the app version and the kind of device. Folders, email addresses and Riot IDs are taken out, and nothing says who sent it.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {

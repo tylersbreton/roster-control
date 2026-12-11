@@ -240,6 +240,23 @@
         </Grid>
       </Border>
 
+      <!-- Error reports (opt-in: asks each time by default) -->
+      <Border Classes="card" Padding="18,16" Name="ErrorReportsCard">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Brush.TealSoft}" VerticalAlignment="Top" Margin="0,0,14,0">
+            <c:LucideIcon Kind="bug" Width="18" Height="18" Foreground="{DynamicResource Brush.Teal}" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="8">
+            <TextBlock c:Tr.Text="Error reports" Classes="title" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                       c:Tr.Text="When something goes wrong, Roster Control can send a report so it gets fixed: the error, where in the app it happened, the app version and the kind of device. Folders, email addresses and Riot IDs are taken out, and nothing says who sent it." />
+            <RadioButton GroupName="ErrorReports" c:Tr.Content="Ask each time" IsChecked="{Binding Shell.ErrorReportsAsk}" Name="ErrorReportsAsk" />
+            <RadioButton GroupName="ErrorReports" c:Tr.Content="Always send" IsChecked="{Binding Shell.ErrorReportsAlways}" Name="ErrorReportsAlways" />
+            <RadioButton GroupName="ErrorReports" c:Tr.Content="Never send" IsChecked="{Binding Shell.ErrorReportsNever}" Name="ErrorReportsNever" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
       <!-- Quick look -->
       <Border Classes="card" Padding="18,16" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
         <Grid ColumnDefinitions="Auto,*">

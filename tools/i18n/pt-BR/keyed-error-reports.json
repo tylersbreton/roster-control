@@ -1,0 +1,14 @@
+{
+ "entries": {
+  "Always send": "Sempre enviar",
+  "Ask each time": "Perguntar sempre",
+  "Error reports": "Relatórios de erro",
+  "Never send": "Nunca enviar",
+  "Roster Control closed because of an error last time. Send an error report? It has the error and the app version, nothing about you.": "O Roster Control fechou por causa de um erro da última vez. Enviar um relatório de erro? Ele tem o erro e a versão do aplicativo, nada sobre você.",
+  "Send report": "Enviar relatório",
+  "Something went wrong. Send an error report? It has the error and the app version, nothing about you.": "Algo deu errado. Enviar um relatório de erro? Ele tem o erro e a versão do aplicativo, nada sobre você.",
+  "Thanks, the report was sent. Send future ones without asking?": "Obrigado, o relatório foi enviado. Enviar os próximos sem perguntar?",
+  "The error report couldn't be sent. Check the internet connection.": "Não foi possível enviar o relatório de erro. Verifique sua conexão com a internet.",
+  "When something goes wrong, Roster Control can send a report so it gets fixed: the error, where in the app it happened, the app version and the kind of device. Folders, email addresses and Riot IDs are taken out, and nothing says who sent it.": "Quando algo dá errado, o Roster Control pode enviar um relatório para que seja corrigido: o erro, em que parte do aplicativo aconteceu, a versão do aplicativo e o tipo de dispositivo. Pastas, endereços de e-mail e Riot IDs são removidos, e nada indica quem o enviou."
+ }
+}

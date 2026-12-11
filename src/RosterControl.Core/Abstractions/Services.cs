@@ -107,3 +107,17 @@ public interface IFeedbackService
 
 public sealed class FeedbackException(string message, Exception? inner = null) : Exception(message, inner);
 
+
+/// <summary>
+/// An error report, sent only when the user agrees (Settings → Error reports: ask each time, always, never). Already
+/// scrubbed (<see cref="Rules.ErrorReports.Scrub"/>): no folders, emails or Riot IDs. <paramref name="Where"/> is the
+/// part of the app that logged it ("DraftViewModel").
+/// </summary>
+public sealed record ErrorReport(string Type, string Message, string Stack, string Where);
+
+/// <summary>Sends error reports to the project's Worker (<c>POST /v1/errors</c>, cloud/src/errors.js).</summary>
+public interface IErrorReportService
+{
+    /// <summary>False when it couldn't be sent (no connection, limited); never throws.</summary>
+    Task<bool> SendAsync(ErrorReport report, CancellationToken cancellationToken = default);
+}

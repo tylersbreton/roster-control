@@ -1,0 +1,14 @@
+{
+ "entries": {
+  "Always send": "常に送信",
+  "Ask each time": "毎回確認する",
+  "Error reports": "エラーレポート",
+  "Never send": "送信しない",
+  "Roster Control closed because of an error last time. Send an error report? It has the error and the app version, nothing about you.": "前回、エラーのため Roster Control が終了しました。エラーレポートを送信しますか？含まれるのはエラーとアプリのバージョンだけで、あなたに関する情報は含まれません。",
+  "Send report": "レポートを送信",
+  "Something went wrong. Send an error report? It has the error and the app version, nothing about you.": "問題が発生しました。エラーレポートを送信しますか？含まれるのはエラーとアプリのバージョンだけで、あなたに関する情報は含まれません。",
+  "Thanks, the report was sent. Send future ones without asking?": "ありがとうございます。レポートを送信しました。今後は確認せずに送信しますか？",
+  "The error report couldn't be sent. Check the internet connection.": "エラーレポートを送信できませんでした。インターネット接続を確認してください。",
+  "When something goes wrong, Roster Control can send a report so it gets fixed: the error, where in the app it happened, the app version and the kind of device. Folders, email addresses and Riot IDs are taken out, and nothing says who sent it.": "問題が起きたとき、Roster Control は修正のためにレポートを送信できます。内容はエラー、アプリ内で起きた場所、アプリのバージョン、デバイスの種類です。フォルダー、メールアドレス、Riot ID は取り除かれ、誰が送ったかはわかりません。"
+ }
+}

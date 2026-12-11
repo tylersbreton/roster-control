@@ -1,0 +1,14 @@
+{
+ "entries": {
+  "Always send": "始终发送",
+  "Ask each time": "每次询问",
+  "Error reports": "错误报告",
+  "Never send": "从不发送",
+  "Roster Control closed because of an error last time. Send an error report? It has the error and the app version, nothing about you.": "Roster Control 上次因出错而关闭。要发送错误报告吗？报告只包含错误和应用版本，不含任何关于你的信息。",
+  "Send report": "发送报告",
+  "Something went wrong. Send an error report? It has the error and the app version, nothing about you.": "出错了。要发送错误报告吗？报告只包含错误和应用版本，不含任何关于你的信息。",
+  "Thanks, the report was sent. Send future ones without asking?": "谢谢，报告已发送。以后不再询问，直接发送？",
+  "The error report couldn't be sent. Check the internet connection.": "无法发送错误报告。请检查网络连接。",
+  "When something goes wrong, Roster Control can send a report so it gets fixed: the error, where in the app it happened, the app version and the kind of device. Folders, email addresses and Riot IDs are taken out, and nothing says who sent it.": "出现问题时，Roster Control 可以发送报告以便修复：错误内容、在应用中发生的位置、应用版本和设备类型。文件夹、电子邮件地址和 Riot ID 会被移除，也不会显示是谁发送的。"
+ }
+}

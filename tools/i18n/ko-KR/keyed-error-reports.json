@@ -1,0 +1,14 @@
+{
+ "entries": {
+  "Always send": "항상 보내기",
+  "Ask each time": "매번 묻기",
+  "Error reports": "오류 보고서",
+  "Never send": "보내지 않기",
+  "Roster Control closed because of an error last time. Send an error report? It has the error and the app version, nothing about you.": "지난번에 오류로 Roster Control이 종료되었습니다. 오류 보고서를 보낼까요? 오류와 앱 버전만 들어 있고, 사용자에 대한 정보는 없습니다.",
+  "Send report": "보고서 보내기",
+  "Something went wrong. Send an error report? It has the error and the app version, nothing about you.": "문제가 생겼습니다. 오류 보고서를 보낼까요? 오류와 앱 버전만 들어 있고, 사용자에 대한 정보는 없습니다.",
+  "Thanks, the report was sent. Send future ones without asking?": "감사합니다. 보고서를 보냈습니다. 앞으로는 묻지 않고 보낼까요?",
+  "The error report couldn't be sent. Check the internet connection.": "오류 보고서를 보내지 못했습니다. 인터넷 연결을 확인하세요.",
+  "When something goes wrong, Roster Control can send a report so it gets fixed: the error, where in the app it happened, the app version and the kind of device. Folders, email addresses and Riot IDs are taken out, and nothing says who sent it.": "문제가 생기면 Roster Control이 수정에 도움이 되도록 보고서를 보낼 수 있습니다. 오류, 앱에서 발생한 위치, 앱 버전, 기기 종류가 들어갑니다. 폴더, 이메일 주소, Riot ID는 제거되며, 누가 보냈는지 알 수 있는 정보는 없습니다."
+ }
+}
