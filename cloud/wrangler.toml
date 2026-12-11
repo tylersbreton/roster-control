@@ -11,5 +11,10 @@ database_name = "roster-control-meta"
 database_id = "set-by-workflow"
 migrations_dir = "migrations"
 
+# Request counts for the admin dashboard (src/usage.js); the dataset is made on the first write.
+[[analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "roster_control_usage"
+
 [observability]
 enabled = true

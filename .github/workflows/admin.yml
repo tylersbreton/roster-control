@@ -1,0 +1,129 @@
+# The admin dashboard (admin/): a Cloudflare Pages site behind Cloudflare Access, at roster-control-admin.pages.dev.
+# A push to main that changes admin/, the Worker's code it reads (cloud/src, cloud/migrations) or this file tests it,
+# sets up Access (only the ADMIN_EMAILS get in), and deploys. "Run workflow" redeploys, e.g. after changing ADMIN_EMAILS.
+#
+# Repository secrets (Settings → Secrets and variables → Actions); see admin/README.md:
+#   CLOUDFLARE_ACCOUNT_ID       (already there for the Worker)
+#   CLOUDFLARE_API_TOKEN        (already there: finds the database)
+#   CLOUDFLARE_ADMIN_TOKEN      Cloudflare Pages: Edit; Access: Apps and Policies: Edit; Access: Organizations,
+#                               Identity Providers, and Groups: Edit
+#   CLOUDFLARE_ANALYTICS_TOKEN  Account Analytics: Read (the dashboard reads Cloudflare's numbers with it; nothing else)
+#   ADMIN_EMAILS                the admins' emails, comma-separated
+name: Admin dashboard
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["admin/**", "cloud/src/**", "cloud/migrations/**", "tools/admin-access.mjs", ".github/workflows/admin.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-dashboard
+  cancel-in-progress: false
+
+env:
+  WRANGLER: npx --yes wrangler@4.160.1
+  DATABASE: roster-control-meta
+  PROJECT: roster-control-admin
+
+jobs:
+  deploy:
+    if: github.repository == 'tylersbreton/roster-control'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Tests
+        run: |
+          node --test admin/test/admin.test.mjs
+          node --test cloud/test/cloud.test.mjs
+
+      - name: Check secrets
+        id: secrets
+        env:
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          B: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          C: ${{ secrets.CLOUDFLARE_ADMIN_TOKEN }}
+          D: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          E: ${{ secrets.ADMIN_EMAILS }}
+        run: |
+          missing=""
+          [ -n "$A" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"; [ -n "$B" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$C" ] || missing="$missing CLOUDFLARE_ADMIN_TOKEN"; [ -n "$D" ] || missing="$missing CLOUDFLARE_ANALYTICS_TOKEN"
+          [ -n "$E" ] || missing="$missing ADMIN_EMAILS"
+          if [ -z "$missing" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          message="Add the repository secrets:$missing (see admin/README.md)."
+          # A push before the dashboard is set up isn't a failure; a manual run is.
+          if [ "${{ github.event_name }}" = "push" ]; then echo "::notice::$message"; else echo "::error::$message"; exit 1; fi
+
+      - name: Find the database
+        if: steps.secrets.outputs.go == 'true'
+        working-directory: admin
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          id=$($WRANGLER d1 list --json | jq -r --arg n "$DATABASE" '.[] | select(.name == $n) | .uuid')
+          [ -n "$id" ] || { echo "::error::No $DATABASE database (the Meta stats workflow makes it)."; exit 1; }
+          sed -i "s/^database_id = .*/database_id = \"$id\"/" wrangler.toml
+          echo "DATABASE_ID=$id" >> "$GITHUB_ENV"
+
+      # Before the first deploy, so the site is never up without Access (it also refuses everything without it).
+      - name: Set up Cloudflare Access
+        id: access
+        if: steps.secrets.outputs.go == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ADMIN_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_TOKEN }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+        run: node tools/admin-access.mjs --github-output "$GITHUB_OUTPUT"
+
+      - name: Create the Pages project
+        if: steps.secrets.outputs.go == 'true'
+        working-directory: admin
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if ! $WRANGLER pages project list --json | jq -e --arg p "$PROJECT" 'any(.[]; .["Project Name"] == $p or .name == $p)' > /dev/null; then
+            $WRANGLER pages project create "$PROJECT" --production-branch main
+          fi
+
+      - name: Secrets for the dashboard
+        if: steps.secrets.outputs.go == 'true'
+        working-directory: admin
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ANALYTICS: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+        run: |
+          put() { printf '%s' "$2" | $WRANGLER pages secret put "$1" --project-name "$PROJECT" > /dev/null; }
+          put CF_ACCOUNT_ID "$CLOUDFLARE_ACCOUNT_ID"
+          put CF_ANALYTICS_TOKEN "$ANALYTICS"
+          put DATABASE_ID "$DATABASE_ID"
+          put ACCESS_TEAM_DOMAIN "${{ steps.access.outputs.team_domain }}"
+          put ACCESS_AUD "${{ steps.access.outputs.aud }}"
+
+      - name: Deploy
+        if: steps.secrets.outputs.go == 'true'
+        working-directory: admin
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: $WRANGLER pages deploy --project-name "$PROJECT" --branch main --commit-dirty=true
+
+      - name: Check it's locked
+        if: steps.secrets.outputs.go == 'true'
+        run: |
+          # Without signing in, Access answers with its login page (or the site's own 403); never the dashboard's data.
+          code=$(curl -s -o body.txt -w '%{http_code}' "https://$PROJECT.pages.dev/api/all")
+          if grep -q '"usage"' body.txt; then echo "::error::The dashboard's data is reachable without signing in."; exit 1; fi
+          echo "Unauthenticated /api/all answered $code without data."

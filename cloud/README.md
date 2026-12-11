@@ -194,3 +194,23 @@ Setup (two repository secrets; the workflow copies them into the Worker on its n
 
 Without the token the form says feedback isn't set up yet.
 
+
+## Usage counts
+
+Every request the Worker answers is counted in Workers Analytics Engine (`USAGE` binding, dataset
+`roster_control_usage`, `src/usage.js`) for the [admin dashboard](../admin/README.md): its kind (`meta.days`,
+`riot.matches`, `share.claim`...), the country and state/region Cloudflare puts on the request, the app's platform and
+version from its User-Agent (`RosterControl/<version> (<Platform>; <os>)`; apps up to 1.16 send `RosterControl/1.0` and
+count as "1.16 or older"), the status, whether the cache answered, and how long it took. No IP, city or identifier.
+Analytics Engine keeps it for 90 days. Counting never fails a request.
+
+## Error reports
+
+- **From the apps** (opt-in): `POST /v1/errors {version, platform, os, type, message, stack, where}` (`src/errors.js`).
+  The Worker scrubs folder paths, emails and Riot IDs again, groups the report under a fingerprint of the type and the
+  stack's method names (`app_errors`), and counts it per day, version and platform (`app_error_days`, kept 180 days).
+  Limited to 20 an hour per IP (hashed). Answers 202.
+- **From the Worker itself**: an exception in a request is logged to `worker_errors` / `worker_error_days` by kind, and
+  the request answers 503.
+
+Both show on the admin dashboard; nothing is filed on GitHub.
