@@ -44,12 +44,13 @@ const ROWS_PER_INSERT = 5;            // 40 values a statement (8 a game), well 
 /**
  * The trimmed game's format. 2 added each player's "stats" and each team's "objectives" (older rows, kept without Riot's
  * whole answer, are fetched again); 3 added support and vision figures to "stats", 4 ARAM's snowball hits and poro
- * explosions (rows in format 2 or 3 are trimmed again from the whole answer kept beside them, without asking Riot).
+ * explosions, 5 jungle figures (rows in format 2 to 4 are trimmed again from the whole answer kept beside them, without
+ * asking Riot).
  */
-export const MATCH_VERSION = 4;
+export const MATCH_VERSION = 5;
 
 const PUUID = /^[A-Za-z0-9_-]{60,100}$/;
-const TIMELINE_VERSION = 3;
+const TIMELINE_VERSION = 4;
 /** The support quest items (World Atlas, Runic Compass, Bounty of Worlds and the finished ones): their upgrades are kept. */
 const QUEST_ITEMS = new Set([3865, 3866, 3867, 3869, 3870, 3871, 3872, 3873, 3874, 3875, 3876, 3877]);
 /** Riot's ward types, shortened; other types (UNDEFINED, Teemo's mushrooms…) aren't kept. */
@@ -131,12 +132,14 @@ export function trimMatch(match) {
 }
 
 /**
- * What the app keeps of a MATCH-V5 timeline (version 3). Players are numbered 0-9 in the game's order (the same order
+ * What the app keeps of a MATCH-V5 timeline (version 4). Players are numbered 0-9 in the game's order (the same order
  * as trimMatch's players), with no PUUIDs or names; times are in seconds. Frames are a minute apart: each player's
  * [gold, CS, XP, level] and, from version 3, their map position [x, y]. Events: item purchases, sales and undos, skill
  * level-ups, kills, epic monsters, buildings, (from version 2) reaching levels 6, 11 and 16, for the race to the
  * ultimate, and (from version 3) where each kill happened, wards placed ("ward") and destroyed ("unward"), and the
- * support quest item's upgrades ("gone": the item it upgraded from).
+ * support quest item's upgrades ("gone": the item it upgraded from); and (from version 4) each player's jungle CS in the
+ * frames (after the position: [gold, CS, XP, level, x, y, jungle CS], CS still counting both), and who helped take an
+ * epic monster and where.
  */
 export function trimTimeline(raw) {
   const info = raw?.info;
@@ -148,8 +151,9 @@ export function trimTimeline(raw) {
     p: Array.from({ length: 10 }, (_, i) => {
       const pf = f.participantFrames?.[String(i + 1)];
       return pf
-        ? [pf.totalGold ?? 0, (pf.minionsKilled ?? 0) + (pf.jungleMinionsKilled ?? 0), pf.xp ?? 0, pf.level ?? 1, pf.position?.x ?? 0, pf.position?.y ?? 0]
-        : [0, 0, 0, 1, 0, 0];
+        ? [pf.totalGold ?? 0, (pf.minionsKilled ?? 0) + (pf.jungleMinionsKilled ?? 0), pf.xp ?? 0, pf.level ?? 1, pf.position?.x ?? 0, pf.position?.y ?? 0,
+           pf.jungleMinionsKilled ?? 0]
+        : [0, 0, 0, 1, 0, 0, 0];
     }),
   }));
   const events = [];
@@ -165,7 +169,8 @@ export function trimTimeline(raw) {
         case "WARD_PLACED": if (WARDS[e.wardType]) events.push({ t, k: "ward", p: who(e.creatorId), ward: WARDS[e.wardType] }); break;
         case "WARD_KILL": if (WARDS[e.wardType]) events.push({ t, k: "unward", p: who(e.killerId), ward: WARDS[e.wardType] }); break;
         case "ITEM_DESTROYED": if (QUEST_ITEMS.has(e.itemId)) events.push({ t, k: "gone", p: who(e.participantId), item: e.itemId }); break;
-        case "ELITE_MONSTER_KILL": events.push({ t, k: "monster", p: who(e.killerId), team: e.killerTeamId ?? 0, monster: e.monsterType ?? "", sub: e.monsterSubType ?? null }); break;
+        case "ELITE_MONSTER_KILL": events.push({ t, k: "monster", p: who(e.killerId), team: e.killerTeamId ?? 0, monster: e.monsterType ?? "", sub: e.monsterSubType ?? null,
+          assists: (e.assistingParticipantIds ?? []).map(who), x: e.position?.x ?? 0, y: e.position?.y ?? 0 }); break;
         case "LEVEL_UP": if ([6, 11, 16].includes(e.level)) events.push({ t, k: "level", p: who(e.participantId), level: e.level }); break;
         case "BUILDING_KILL": events.push({ t, k: "building", team: e.teamId ?? 0, building: e.buildingType ?? "", lane: e.laneType ?? null }); break;
       }
@@ -212,11 +217,13 @@ async function restoreSelf(games, self) {
 
 /**
  * The rest of a player's line: multikills, firsts, vision, objectives, damage kinds, and a few of Riot's "challenges"
- * (format 2); support and vision figures (format 3); ARAM's snowball (Mark) hits and poro explosions (format 4).
+ * (format 2); support and vision figures (format 3); ARAM's snowball (Mark) hits and poro explosions (format 4); jungle
+ * figures (format 5): camps on each side, jungle CS at 10, buffs and objectives stolen, scuttles, epic monsters.
  */
 function playerStats(p) {
   const c = p.challenges ?? {};
   const n = v => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  const i = v => Math.round(n(v));
   return {
     doubleKills: n(p.doubleKills), tripleKills: n(p.tripleKills), quadraKills: n(p.quadraKills), pentaKills: n(p.pentaKills),
     largestMultiKill: n(p.largestMultiKill), largestKillingSpree: n(p.largestKillingSpree),
@@ -237,6 +244,11 @@ function playerStats(p) {
     wardTakedowns: n(c.wardTakedowns), immobilizations: n(c.enemyChampionImmobilizations), healShield: n(c.effectiveHealAndShielding),
     // Format 4: ARAM.
     snowballs: n(c.snowballsHit), poros: n(c.poroExplosions),
+    // Format 5: jungle (whole numbers: Riot gives some challenges with decimals).
+    allyJungle: i(p.totalAllyJungleMinionsKilled), enemyJungle: i(p.totalEnemyJungleMinionsKilled), jungleCsAt10: i(c.jungleCsBefore10Minutes),
+    buffsStolen: i(c.buffsStolen), scuttles: i(c.scuttleCrabKills), firstScuttles: i(c.initialCrabCount), epicSteals: i(c.epicMonsterSteals),
+    epicOnSpawn: i(c.epicMonsterKillsWithin30SecondsOfSpawn), earlyGankKills: i(c.killsOnLanersEarlyJungleAsJungler),
+    dragonTakedowns: i(c.dragonTakedowns), heraldTakedowns: i(c.riftHeraldTakedowns), baronTakedowns: i(c.baronTakedowns), grubs: i(c.voidMonsterKill),
   };
 }
 
