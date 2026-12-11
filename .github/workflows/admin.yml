@@ -76,16 +76,7 @@ jobs:
           sed -i "s/^database_id = .*/database_id = \"$id\"/" wrangler.toml
           echo "DATABASE_ID=$id" >> "$GITHUB_ENV"
 
-      # Before the first deploy, so the site is never up without Access (it also refuses everything without it).
-      - name: Set up Cloudflare Access
-        id: access
-        if: steps.secrets.outputs.go == 'true'
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_ADMIN_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_TOKEN }}
-          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
-        run: node tools/admin-access.mjs --github-output "$GITHUB_OUTPUT"
-
+      # An empty project serves nothing; the first deploy comes after Access.
       - name: Create the Pages project
         if: steps.secrets.outputs.go == 'true'
         working-directory: admin
@@ -96,6 +87,17 @@ jobs:
           if ! $WRANGLER pages project list --json | jq -e --arg p "$PROJECT" 'any(.[]; .["Project Name"] == $p or .name == $p)' > /dev/null; then
             $WRANGLER pages project create "$PROJECT" --production-branch main
           fi
+
+      # Before the first deploy, so the site is never up without Access (it also refuses everything without it). After the
+      # project exists: Access only takes a pages.dev address that belongs to one of the account's projects.
+      - name: Set up Cloudflare Access
+        id: access
+        if: steps.secrets.outputs.go == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ADMIN_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_TOKEN }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+        run: node tools/admin-access.mjs --github-output "$GITHUB_OUTPUT"
 
       - name: Secrets for the dashboard
         if: steps.secrets.outputs.go == 'true'
