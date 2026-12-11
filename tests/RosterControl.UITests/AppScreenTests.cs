@@ -317,7 +317,7 @@ public class AppScreenTests
         page.SelectedBuild = old;
         old.EditorTab = 1;
         var items = old.Items;
-        for (var i = 0; i < 200 && !items.HasPatchChanges; i++) UiTestHost.Settle(1);
+        UiTestHost.WaitUntil(() => items.HasPatchChanges, 5);
         TestContext.Out.WriteLine(items.PatchChangeSummary);
         Assert.That(items.HasPatchChanges, Is.True, "some of these items changed between 16.10 and the current patch");
         Capture("04b-items-changed-since-patch");
@@ -682,7 +682,7 @@ public class AppScreenTests
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
         Vm.Palette.Open();
         Vm.Palette.Query = "charm";
-        for (var i = 0; i < 100 && !Vm.Palette.Results.Any(r => r.Subtitle.Contains("notes")); i++) UiTestHost.Settle(2);
+        UiTestHost.WaitUntil(() => Vm.Palette.Results.Any(r => r.Subtitle.Contains("notes")), 5);
         var hit = Vm.Palette.Results.FirstOrDefault(r => r.Subtitle == "Ahri · champion notes");
         Assert.That(hit, Is.Not.Null, string.Join(" | ", Vm.Palette.Results.Select(r => r.Title + " / " + r.Subtitle)));
         Assert.That(hit!.Title, Does.Contain("charm"));
@@ -928,11 +928,7 @@ public class AppScreenTests
                 window.MouseMove(new Point(start.X + (outside.X - start.X) * i / 10, start.Y + (outside.Y - start.Y) * i / 10), RawInputModifiers.LeftMouseButton);
                 UiTestHost.Settle(1);
             }
-            for (var i = 0; i < 25 && scroller.Offset.X <= 0; i++)
-            {
-                Thread.Sleep(45);
-                UiTestHost.Settle(2);
-            }
+            UiTestHost.WaitUntil(() => scroller.Offset.X > 0, 5);
             Assert.That(scroller.Offset.X, Is.GreaterThan(0), "kept scrolling with the pointer outside the window");
         }
         finally
@@ -983,11 +979,7 @@ public class AppScreenTests
         var page = (ChampionDetailViewModel)Vm.CurrentPage!;
         Assert.That(page.IsAbilitiesTab, Is.True);
         var abilities = page.Abilities;
-        for (var i = 0; i < 300 && !abilities.Abilities.Any(a => a.HasValues); i++)
-        {
-            Thread.Sleep(30);
-            UiTestHost.Settle(1);
-        }
+        UiTestHost.WaitUntil(() => abilities.Abilities.Any(a => a.HasValues), 17);
         Assert.That(abilities.Abilities.Select(a => a.Slot), Is.EqualTo(new[] { 'P', 'Q', 'W', 'E', 'R' }));
         var q = abilities.Abilities.Single(a => a.Slot == 'Q');
         Assert.That(q.Stats.Select(st => st.Label), Is.EqualTo(new[] { "Cooldown", "Cost", "Range" }));
@@ -999,11 +991,7 @@ public class AppScreenTests
         page.SelectedTab = (int)ChampionTab.Builds;
         page.SelectedBuild!.EditorTab = 2;
         var spells = page.SelectedBuild.SpellsSkills;
-        for (var i = 0; i < 200 && spells.SkillRows[0].Detail?.HasValues != true; i++)
-        {
-            Thread.Sleep(20);
-            UiTestHost.Settle(1);
-        }
+        UiTestHost.WaitUntil(() => spells.SkillRows[0].Detail?.HasValues == true, 9);
         Assert.That(spells.SkillRows[0].Detail!.Values, Is.Not.Empty);
         page.SelectedBuild.EditorTab = 0;
         page.SelectedTab = (int)ChampionTab.Builds;
@@ -1016,11 +1004,7 @@ public class AppScreenTests
         Vm.OpenQuickLook("Ahri", Position.Middle);
         UiTestHost.Settle(10);
         var quick = Vm.QuickLook;
-        for (var i = 0; i < 200 && quick.SelectedBuild is null; i++)
-        {
-            Thread.Sleep(20);
-            UiTestHost.Settle(1);
-        }
+        UiTestHost.WaitUntil(() => quick.SelectedBuild is not null, 9);
         var ql = window.QuickLookWindow!;
         Assert.That(ql.IsVisible, Is.True);
         Assert.That(ql.Topmost, Is.True, "always on top by default");
@@ -1032,11 +1016,7 @@ public class AppScreenTests
         // Switch to the full build (the seeded default "vs Assassins" has no skill order).
         quick.SelectBuildCommand.Execute(quick.Builds.First(b => b.Build.Name == "Standard"));
         Assert.That(quick.SelectedBuild!.Build.Name, Is.EqualTo("Standard"));
-        for (var i = 0; i < 200 && !quick.MaxOrder.Any(m => m.HasAbility); i++)
-        {
-            Thread.Sleep(20);
-            UiTestHost.Settle(1);
-        }
+        UiTestHost.WaitUntil(() => quick.MaxOrder.Any(m => m.HasAbility), 9);
         Assert.That(quick.Blocks.Single(b => b.IsCore).Name, Is.EqualTo("Core Build"));
         Assert.That(quick.CoreTotals, Does.Contain("gold"));
         Assert.That(quick.SkillCells, Has.Count.EqualTo(18));
@@ -1098,11 +1078,7 @@ public class AppScreenTests
         var page = (ChampionDetailViewModel)Vm.CurrentPage!;
         var calc = page.Abilities.Calculator!;
         Assert.That(calc, Is.Not.Null, "Ahri has base stats");
-        for (var i = 0; i < 300 && (page.Abilities.RuneNumbers is null || !page.Abilities.Abilities.Any(a => a.HasValues)); i++)
-        {
-            Thread.Sleep(30);
-            UiTestHost.Settle(1);
-        }
+        UiTestHost.WaitUntil(() => page.Abilities.RuneNumbers is not null && page.Abilities.Abilities.Any(a => a.HasValues), 17);
         calc.SelectedChoice = calc.BuildChoices.First(c => c.Name == "Standard");
         calc.Level = 11;
         UiTestHost.Settle(3);
@@ -1316,11 +1292,7 @@ public class AppScreenTests
         UiTestHost.Settle(5);
         var page = (ChampionDetailViewModel)Vm.CurrentPage!;
         var calc = page.Abilities.Calculator!;
-        for (var i = 0; i < 300 && (page.Abilities.RuneNumbers is null || !page.Abilities.Abilities.Any(a => a.HasValues)); i++)
-        {
-            Thread.Sleep(30);
-            UiTestHost.Settle(1);
-        }
+        UiTestHost.WaitUntil(() => page.Abilities.RuneNumbers is not null && page.Abilities.Abilities.Any(a => a.HasValues), 17);
         calc.SelectedChoice = calc.BuildChoices.First(c => c.Name == "Standard");
         calc.Level = 11;
         // Earlier tests may have ticked other items: count just the core block.
@@ -1419,11 +1391,7 @@ public class AppScreenTests
         Vm.OpenCompare("Ahri", "Veigar");
         UiTestHost.Settle(40);
         var page = (CompareViewModel)Vm.CurrentPage!;
-        for (var i = 0; i < 100 && !page.HasCurve; i++)
-        {
-            Thread.Sleep(30);
-            UiTestHost.Settle(1);
-        }
+        UiTestHost.WaitUntil(() => page.HasCurve, 6);
         Assert.That(page.HasCurve, Is.True);
         Assert.That(page.CurveSeries, Has.Count.EqualTo(2));
         Assert.That(page.CurveMetrics.All(m => m.IsStat), Is.True, "two champions compare stats");
@@ -1439,11 +1407,7 @@ public class AppScreenTests
         Vm.OpenCompare("Ahri", "Ahri");
         UiTestHost.Settle(40);
         var same = (CompareViewModel)Vm.CurrentPage!;
-        for (var i = 0; i < 200 && !same.CurveMetrics.Any(m => !m.IsStat); i++)
-        {
-            Thread.Sleep(30);
-            UiTestHost.Settle(1);
-        }
+        UiTestHost.WaitUntil(() => same.CurveMetrics.Any(m => !m.IsStat), 11);
         Assert.That(same.CurveMetrics.Any(m => m.Group == CalcMetric.AbilitiesGroup), Is.True);
     }
 
@@ -1504,11 +1468,7 @@ public class AppScreenTests
         UiTestHost.Settle(10);
         Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Runes));
         var runes = Vm.Runes!;
-        for (var i = 0; i < 300 && !runes.HasFormulas; i++)
-        {
-            Thread.Sleep(30);
-            UiTestHost.Settle(1);
-        }
+        UiTestHost.WaitUntil(() => runes.HasFormulas, 17);
         Assert.That(runes.Selected!.Name, Is.EqualTo("Electrocute"));
         Assert.That(runes.Formulas, Is.Not.Empty, "formulas from the game files, as text");
         Assert.That(runes.UsageRows.Select(u => u.Text), Has.Some.EqualTo("Ahri · Standard"));
@@ -4047,12 +4007,12 @@ public class AppScreenTests
         Assert.That(Vm.ShareCode.What, Is.EqualTo("everything (a full backup)"));
         Vm.ShareCode.Close();
         var receive = Vm.ReceiveLinkAsync(new Uri("rostercontrol://share/" + backupCode));
-        for (var i = 0; i < 100 && Vm.Dialog is null; i++) UiTestHost.Settle(1);
+        UiTestHost.WaitUntil(() => Vm.Dialog is not null, 5);
         Assert.That(Vm.Dialog?.Title, Is.EqualTo("Replace all data?"));
         Assert.That(Vm.Dialog!.Message, Does.StartWith("The backup from the share code contains"));
         Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Settings));
         Vm.Dialog.CancelCommand.Execute(null);
-        for (var i = 0; i < 100 && !receive.IsCompleted; i++) UiTestHost.Settle(1);
+        UiTestHost.WaitUntil(() => receive.IsCompleted, 5);
         Assert.That(receive.IsCompletedSuccessfully, Is.True);
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
     }
@@ -4179,6 +4139,82 @@ public class AppScreenTests
     // ── Tips ───────────────────────────────────────────────────────────────────────────────────────
 
     private static FakeTipJar Tips => (FakeTipJar)UiTestHost.Services.GetRequiredService<RosterControl.UI.Services.ITipJar>();
+
+    /// <summary>
+    /// Error reports are opt-in: an error offers "Send report" (nothing is sent before), a sent one offers "Always send";
+    /// "Always" sends without asking, "Never" drops them, the same error is offered once, network errors never. Reports
+    /// carry no folders, emails or Riot IDs. A crash is saved and offered on the next launch.
+    /// </summary>
+    [AvaloniaTest, Order(62)]
+    public void Error_reports_are_sent_only_when_agreed()
+    {
+        Window();
+        var service = (FakeErrorReports)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IErrorReportService>();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        UiTestHost.Settle(3);
+        Assert.That(Vm.ErrorReportMode, Is.EqualTo(ErrorReportMode.Ask), "asks by default");
+        Assert.That(Vm.ErrorReportsAsk, Is.True);
+
+        static Exception Thrown(Exception e)
+        {
+            try { throw e; } catch (Exception caught) { return caught; }
+        }
+        var report = ErrorReportSink.Build(Thrown(new InvalidOperationException(@"Couldn't read C:\Users\ana\Documents\roster.json for ana@example.com (Ana#EUW)")),
+            "RosterControl.UI.ViewModels.DraftViewModel")!;
+        Assert.That(report.Type, Is.EqualTo("System.InvalidOperationException"));
+        Assert.That(report.Message, Is.EqualTo(@"Couldn't read …\roster.json for <email> (<riot id>)"));
+        Assert.That(report.Where, Is.EqualTo("DraftViewModel"));
+        Assert.That(report.Stack, Does.Contain("Error_reports_are_sent_only_when_agreed").And.Not.Contain(Environment.UserName.Length >= 3 ? Environment.UserName : "\0"));
+        Assert.That(ErrorReportSink.Build(new HttpRequestException("offline"), null), Is.Null, "network errors aren't bugs");
+        Assert.That(ErrorReportSink.Build(new Exception("x", new TaskCanceledException()), null), Is.Null);
+
+        // Ask: a toast; nothing leaves before "Send report".
+        Vm.Toasts.Clear();
+        UiTestHost.Run(() => Vm.OnErrorAsync(report, crashed: false));
+        UiTestHost.Settle(2);
+        var ask = Vm.Toasts.Single(t => t.ActionText == "Send report");
+        Assert.That(service.Sent, Is.Empty);
+        UiTestHost.Run(() => Vm.RunToastActionCommand.ExecuteAsync(ask));
+        UiTestHost.Settle(2);
+        Assert.That(service.Sent.Single(), Is.EqualTo(report));
+        var always = Vm.Toasts.Single(t => t.ActionText == "Always send");
+        UiTestHost.Run(() => Vm.RunToastActionCommand.ExecuteAsync(always));
+        Assert.That((Vm.ErrorReportMode, Vm.ErrorReportsAlways), Is.EqualTo((ErrorReportMode.Always, true)));
+
+        // Always: sent without a toast; the same error only once a session.
+        Vm.Toasts.Clear();
+        UiTestHost.Run(() => Vm.OnErrorAsync(report, crashed: false));
+        var other = report with { Type = "System.ArgumentException" };
+        UiTestHost.Run(() => Vm.OnErrorAsync(other, crashed: false));
+        UiTestHost.Settle(2);
+        Assert.That(service.Sent, Has.Count.EqualTo(2));
+        Assert.That(Vm.Toasts, Is.Empty);
+
+        // Never: nothing.
+        Vm.ErrorReportsNever = true;
+        UiTestHost.Run(() => Vm.OnErrorAsync(report with { Type = "System.FormatException" }, crashed: false));
+        Assert.That(service.Sent, Has.Count.EqualTo(2));
+
+        // The log sink: errors are offered, a crash is saved for the next launch.
+        var folder = Path.Combine(UiTestHost.Root, "error-sink-test");
+        if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        var sink = new ErrorReportSink { PendingFolder = folder };
+        using (var logger = new Serilog.LoggerConfiguration().WriteTo.Sink(sink).CreateLogger())
+        {
+            logger.Warning(Thrown(new InvalidOperationException("only a warning")), "Not reported");
+            logger.ForContext("SourceContext", "RosterControl.UI.ViewModels.InsightsViewModel").Error(Thrown(new InvalidOperationException("boom")), "Failed");
+            logger.Fatal(Thrown(new NullReferenceException()), "Unhandled exception");
+        }
+        var captured = new List<RosterControl.Core.Abstractions.ErrorReport>();
+        sink.Captured += (_, r) => captured.Add(r);
+        Assert.That(captured.Select(r => (r.Message, r.Where)), Is.EqualTo(new[] { ("boom", "InsightsViewModel") }), "errors before anyone listened are kept");
+        var crash = ErrorReportSink.TakePending(folder);
+        Assert.That(crash?.Type, Is.EqualTo("System.NullReferenceException"));
+        Assert.That(ErrorReportSink.TakePending(folder), Is.Null, "offered once");
+
+        Vm.ErrorReportsAsk = true;
+        Vm.Toasts.Clear();
+    }
 
     /// <summary>
     /// Support development: Windows links to GitHub Sponsors; where payments must go through the store (iOS), it opens the

@@ -10,12 +10,18 @@
 //   POST /v1/share, POST /v1/share/claim   share codes: encrypted rosters and backups for 30 minutes, single use
 //   POST /v1/feedback                      the app's feedback form: files a GitHub issue (feedback.js)
 //   POST /v1/riot/...                      a player's own Riot match history, rank and mastery (riot.js)
+//   POST /v1/errors                        an app's error report, sent when its user agrees (errors.js)
+//
+// Every request is counted for the admin dashboard (usage.js: what was asked, country and region, app platform and
+// version, status; no IP or identifier), and the Worker's own unexpected errors are kept (errors.js).
 //
 // Responses are cached at Cloudflare's edge so repeated requests don't reach the database.
 
 import { create as createShare, claim as claimShare } from "./share.js";
 import { send as sendFeedback, contact as feedbackContact } from "./feedback.js";
 import { handleRiot, handleRiotAdmin } from "./riot.js";
+import { report as reportError, logWorkerError } from "./errors.js";
+import { kindOf, record } from "./usage.js";
 
 const SOURCE = { name: "OP.GG", url: "https://op.gg/lol/champions" };
 const DEFAULT_TIER = "emerald_plus";
@@ -120,13 +126,14 @@ export async function handle(request, env) {
   if (request.method === "POST" && url.pathname === "/v1/share") return createShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/share/claim") return claimShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/feedback") return sendFeedback(request, env);
+  if (request.method === "POST" && url.pathname === "/v1/errors") return reportError(request, env);
   const contact = /^\/v1\/feedback\/contact\/(\d{1,9})$/.exec(url.pathname);
   if (request.method === "GET" && contact) return feedbackContact(request, env, Number(contact[1]));
   if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "Only GET is supported here." }, 405);
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   const m = /^\/v1\/day\/(\d{4}-\d{2}-\d{2})$/.exec(url.pathname);
@@ -140,17 +147,24 @@ export async function handle(request, env) {
 
 export default {
   async fetch(request, env, ctx) {
+    const started = Date.now();
+    const kind = request.method === "OPTIONS" ? "preflight" : kindOf(new URL(request.url).pathname);
+    const done = (response, cached = false) => {
+      record(env, request, { kind, status: response.status, ms: Date.now() - started, cached });
+      return response;
+    };
     const cache = typeof caches !== "undefined" && request.method === "GET" ? caches.default : null;
     const hit = cache ? await cache.match(request) : null;
-    if (hit) return hit;
+    if (hit) return done(hit, true);
     let response;
     try {
       response = await handle(request, env);
     } catch (e) {
       console.error(e);
-      return json({ error: "The service isn't available right now.", code: "server_error" }, 503);
+      ctx.waitUntil(logWorkerError(env, kind, e));
+      return done(json({ error: "The service isn't available right now.", code: "server_error" }, 503));
     }
     if (cache && response.ok && response.headers.get("Cache-Control")?.startsWith("public")) ctx.waitUntil(cache.put(request, response.clone()));
-    return response;
+    return done(response);
   },
 };

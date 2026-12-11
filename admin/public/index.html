@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Roster Control · Admin</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><b>ROSTER CONTROL</b><span>Admin dashboard</span></div>
+    <span class="status" id="status" data-state="loading" title="The ring fills until the next live refresh"><span class="beat" aria-hidden="true"><svg viewBox="0 0 20 20"><circle class="track" cx="10" cy="10" r="8.5"/><circle class="progress" cx="10" cy="10" r="8.5" pathLength="100"/></svg><i></i></span><span class="text">Loading…</span></span>
+    <button class="btn accent" id="reload" hidden></button>
+    <div class="controls">
+      <div class="segmented" id="ranges" role="group" aria-label="Time range">
+        <button data-range="1h">1 hour</button><button data-range="24h">24 hours</button><button data-range="7d">7 days</button><button data-range="30d">30 days</button><button data-range="90d">90 days</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="auto" checked> Auto-refresh</label>
+      <button class="btn" id="refresh">Refresh</button>
+      <button class="btn" id="theme" aria-label="Switch light or dark">◐</button>
+    </div>
+    <span class="who" id="who"></span>
+  </div>
+
+  <main>
+    <div id="demo"></div>
+    <p class="note">Live from Cloudflare, GitHub and the Worker's database when the page loads and as it refreshes. Roster Control has no accounts and sends no identifiers: requests are counted, people aren't. Locations are countries and states or provinces, never cities or addresses.</p>
+
+    <div class="grid">
+      <section class="card span-12" id="tiles" aria-label="Headline numbers"><div class="body minitiles"></div></section>
+
+      <h2 class="section">Activity</h2>
+      <section class="card span-12" id="map">
+        <header><div><h3>Where requests come from</h3><div class="sub" id="map-sub"></div></div>
+          <div class="tools"><select id="map-kind" aria-label="Which requests"></select><button class="btn" data-table="map">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-8" id="requests">
+        <header><div><h3>Requests over time</h3><div class="sub">What the apps asked the Worker for, grouped</div></div><div class="tools"><button class="btn" data-table="requests">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-4" id="lasthour">
+        <header><div><h3>Last hour <span class="asof live">live</span></h3><div class="sub">Requests a minute, refreshed every 10 seconds</div></div><div class="tools"><button class="btn" data-table="lasthour">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-6" id="actions">
+        <header><div><h3>What the apps do</h3><div class="sub">Requests by kind, with failures, cache hits and time taken</div></div><div class="tools"><button class="btn" data-table="actions">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-3" id="platforms">
+        <header><div><h3>Platforms</h3><div class="sub">From the apps' requests</div></div><div class="tools"><button class="btn" data-table="platforms">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-3" id="versions">
+        <header><div><h3>App versions</h3><div class="sub">From the apps' requests</div></div><div class="tools"><button class="btn" data-table="versions">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+
+      <h2 class="section">Downloads</h2>
+      <section class="card span-7" id="windows">
+        <header><div><h3>Windows <span class="asof live" id="windows-asof">live</span></h3><div class="sub">GitHub release downloads with automated ones backed out (all time)</div></div><div class="tools"><button class="btn" data-table="windows">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-5" id="appstore">
+        <header><div><h3>iPhone and iPad <span class="asof" id="appstore-asof"></span></h3><div class="sub">App Store units a day from Apple's daily sales report (Pacific days; Apple publishes a day the next morning)</div></div><div class="tools"><button class="btn" data-table="appstore">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+
+      <h2 class="section">Stored data</h2>
+      <section class="card span-7" id="stored">
+        <header><div><h3>What the database holds</h3><div class="sub">Counts only</div></div><div class="tools"><button class="btn" data-table="stored">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-5" id="cloudflare">
+        <header><div><h3>Worker and database <span class="asof" id="cloudflare-asof"></span></h3><div class="sub">Cloudflare's own counts: requests and failures by hour, database queries by day</div></div><div class="tools"><button class="btn" data-table="cloudflare">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+
+      <h2 class="section">Errors and health</h2>
+      <section class="card span-7" id="apperrors">
+        <header><div><h3>App error reports</h3><div class="sub">Sent by people who agreed to send them; grouped by kind. Click a row for the stack.</div></div><div class="tools"><button class="btn" data-table="apperrors">Table</button></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-5" id="health">
+        <header><div><h3>Health</h3><div class="sub">Freshness of each source and the last scheduled runs</div></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-4" id="workererrors">
+        <header><div><h3>Worker errors</h3><div class="sub">Requests that threw, grouped</div></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-4" id="runs">
+        <header><div><h3>GitHub Actions <span class="asof live">live</span></h3><div class="sub">Latest run of each workflow, and failures</div></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-4" id="bugs">
+        <header><div><h3>Bug reports from the app <span class="asof live">live</span></h3><div class="sub">Open GitHub issues sent with Send feedback</div></div></header>
+        <div class="body"></div>
+      </section>
+    </div>
+    <footer>Roster Control admin · data sources: Cloudflare Workers Analytics Engine and GraphQL analytics, Cloudflare D1, GitHub, Apple's sales reports (recorded each morning).</footer>
+  </main>
+</body>
+</html>

@@ -2,6 +2,7 @@ using Avalonia;
 using Microsoft.Extensions.Hosting;
 using RosterControl.Core.Abstractions;
 using RosterControl.UI;
+using RosterControl.UI.Services;
 using Serilog;
 using Serilog.Events;
 
@@ -24,7 +25,16 @@ internal static class Program
             .WriteTo.File(Path.Combine(paths.LogDirectory, "roster-.log"), rollingInterval: RollingInterval.Day, retainedFileCountLimit: 10,
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
             .WriteTo.Debug()
+            // Errors that could become a report, if the user agrees (Settings → Error reports); crashes wait for the next launch.
+            .WriteTo.Sink(ErrorReportSink.Instance)
             .CreateLogger();
+        ErrorReportSink.Instance.PendingFolder = paths.Root;
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
+            Log.CloseAndFlush();
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) => Log.Error(e.Exception, "Unobserved task exception");
 
         IHost? host = null;
         try

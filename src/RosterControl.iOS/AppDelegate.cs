@@ -61,9 +61,16 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
             .Enrich.FromLogContext()
             .WriteTo.File(Path.Combine(paths.LogDirectory, "roster-.log"), rollingInterval: RollingInterval.Day, retainedFileCountLimit: 10,
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
+            // Errors that could become a report, if the user agrees (Settings → Error reports); crashes wait for the next launch.
+            .WriteTo.Sink(ErrorReportSink.Instance)
             .CreateLogger();
+        ErrorReportSink.Instance.PendingFolder = paths.Root;
         Log.Information("Roster Control (iOS) starting; data folder {Root}", paths.Root);
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
+            Log.CloseAndFlush();
+        };
         TaskScheduler.UnobservedTaskException += (_, e) => Log.Error(e.Exception, "Unobserved task exception");
 
         // Tips: the payment queue is watched from launch, as Apple asks (a tip approved later still gets finished).

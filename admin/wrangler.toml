@@ -1,0 +1,12 @@
+# The admin dashboard: a Cloudflare Pages site (public/ + functions/) behind Cloudflare Access. Deployed by
+# .github/workflows/admin.yml, which fills in database_id and sets the secrets (see README.md). No secrets here.
+name = "roster-control-admin"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+# The Worker's database, read here. The dashboard writes only its own two tables: admin_usage (what it has used of
+# Cloudflare's free daily allowances) and admin_cache (its costliest answers). See lib/budget.mjs.
+[[d1_databases]]
+binding = "DB"
+database_name = "roster-control-meta"
+database_id = "set-by-workflow"

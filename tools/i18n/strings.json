@@ -2422,6 +2422,13 @@
   ]
  },
  {
+  "key": "Always send",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs",
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "always-on-top build window",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -2602,6 +2609,12 @@
   "key": "AS",
   "files": [
    "src/RosterControl.Core/Rules/BuildTotals.cs"
+  ]
+ },
+ {
+  "key": "Ask each time",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -5228,6 +5241,12 @@
   ]
  },
  {
+  "key": "Error reports",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Estimated from your usual LP: this change includes a drop to a lower tier, after which Riot places you at 25, 50 or 75 LP.",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
@@ -7816,6 +7835,12 @@
   "key": "Needs League client integration: turn it on in Settings. The overlays show your champion while you're in a game.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "Never send",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -10627,6 +10652,12 @@
   ]
  },
  {
+  "key": "Roster Control closed because of an error last time. Send an error report? It has the error and the app version, nothing about you.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
+  ]
+ },
+ {
   "key": "Roster Control is free, with no ads. If it helps you, a tip keeps it going.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
@@ -11116,6 +11147,12 @@
   "key": "Send feedback…",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Send report",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
   ]
  },
  {
@@ -11654,6 +11691,12 @@
   "key": "Something went wrong while starting: ",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.cs"
+  ]
+ },
+ {
+  "key": "Something went wrong. Send an error report? It has the error and the app version, nothing about you.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
   ]
  },
  {
@@ -12237,6 +12280,12 @@
   ]
  },
  {
+  "key": "Thanks, the report was sent. Send future ones without asking?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
+  ]
+ },
+ {
   "key": "Thanks! It's issue #{0} on GitHub, where you can follow what happens with it.",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
@@ -12361,6 +12410,12 @@
   "key": "The enemy support out-visions you by {0} on average.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "The error report couldn't be sent. Check the internet connection.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.ErrorReports.cs"
   ]
  },
  {
@@ -13255,6 +13310,12 @@
   "key": "What's sent with it",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "When something goes wrong, Roster Control can send a report so it gets fixed: the error, where in the app it happened, the app version and the kind of device. Folders, email addresses and Riot IDs are taken out, and nothing says who sent it.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {

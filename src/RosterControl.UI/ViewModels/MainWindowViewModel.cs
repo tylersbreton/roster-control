@@ -60,9 +60,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private Func<TopLevel?>? _topLevel;
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
-        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, ILeagueClient leagueClient, IRiotService riot, ILogger<MainWindowViewModel> logger)
+        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, ILeagueClient leagueClient, IRiotService riot, IErrorReportService errorReports, ILogger<MainWindowViewModel> logger)
     {
         _gameData = gameData;
+        _errorReports = errorReports;
         _client = leagueClient;
         _shares = shares;
         _feedbackService = feedback;
@@ -106,6 +107,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         InitRiot(riot);
         InitNotifications();
         InitOverlays();
+        InitErrorReports();
     }
 
     /// <summary>Raised when every page is rebuilt (patch update, import) so cached views can be dropped.</summary>
@@ -424,6 +426,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             AskAboutLeagueClientOnce();
             StartRiot();
             ApplyOverlayServer();
+            OfferCrashReport();
             _ = Task.Run(() => _backups.RunAutomaticBackupAsync(_game.Version));
             _ = Task.Run(CleanExchangeFolder);
             foreach (var warning in _gameData.Status?.Warnings ?? []) ShowToast(warning, ToastKind.Warning);

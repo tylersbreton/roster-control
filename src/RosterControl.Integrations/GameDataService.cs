@@ -394,8 +394,8 @@ public static class IntegrationsServiceCollectionExtensions
     public static IServiceCollection AddRosterIntegrations(this IServiceCollection services)
     {
         // Singletons (not typed clients, which are transient): the caches keep in-flight and missing-file state.
-        services.AddHttpClient("data", c => c.DefaultRequestHeaders.UserAgent.ParseAdd("RosterControl/1.0"));
-        services.AddHttpClient("images", c => c.DefaultRequestHeaders.UserAgent.ParseAdd("RosterControl/1.0"));
+        services.AddHttpClient("data", c => c.DefaultRequestHeaders.UserAgent.ParseAdd(ClientIdentity.PlainUserAgent));
+        services.AddHttpClient("images", c => c.DefaultRequestHeaders.UserAgent.ParseAdd(ClientIdentity.PlainUserAgent));
         services.AddSingleton(sp => new GameDataClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("data"),
             sp.GetRequiredService<IAppPaths>(),
@@ -405,17 +405,18 @@ public static class IntegrationsServiceCollectionExtensions
             sp.GetRequiredService<IAppPaths>(),
             sp.GetRequiredService<ILogger<AssetCache>>()));
         services.AddSingleton<IGameDataService, GameDataService>();
-        services.AddHttpClient("meta", c => c.DefaultRequestHeaders.UserAgent.ParseAdd("RosterControl/1.0"))
+        // The project's Worker: the version and platform, counted without any identifier (ClientIdentity).
+        services.AddHttpClient("meta", c => c.DefaultRequestHeaders.UserAgent.ParseAdd(ClientIdentity.UserAgent))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.All });
         services.AddSingleton<IMetaStatsService>(sp => new MetaStatsClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("meta"),
             sp.GetRequiredService<IAppPaths>(),
             sp.GetRequiredService<ILogger<MetaStatsClient>>()));
-        services.AddHttpClient("share", c => c.DefaultRequestHeaders.UserAgent.ParseAdd("RosterControl/1.0"));
+        services.AddHttpClient("share", c => c.DefaultRequestHeaders.UserAgent.ParseAdd(ClientIdentity.UserAgent));
         services.AddSingleton<IShareCodeService>(sp => new ShareCodeClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<ShareCodeClient>>()));
-        services.AddHttpClient("riot", c => c.DefaultRequestHeaders.UserAgent.ParseAdd("RosterControl/1.0"))
+        services.AddHttpClient("riot", c => c.DefaultRequestHeaders.UserAgent.ParseAdd(ClientIdentity.UserAgent))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.All });
         services.AddSingleton<IRiotService>(sp => new RiotClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("riot"),
@@ -424,6 +425,9 @@ public static class IntegrationsServiceCollectionExtensions
         services.AddSingleton<IFeedbackService>(sp => new FeedbackClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<FeedbackClient>>()));
+        services.AddSingleton<IErrorReportService>(sp => new ErrorReportClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
+            sp.GetRequiredService<ILogger<ErrorReportClient>>()));
         return services;
     }
 }

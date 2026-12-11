@@ -9,6 +9,8 @@ import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/
 import { appStoreDays, appStoreSql } from "../collect/app-store.mjs";
 import { create as createShare, claim as claimShare, SHARE_LIFETIME_MS, MAX_SHARE_CHARS, LIMITS } from "../src/share.js";
 import { send as sendFeedback, contact as feedbackContact, issueFor, defuse, FEEDBACK_LIMIT, REPOSITORY } from "../src/feedback.js";
+import { kindOf as requestKind, clientOf, record } from "../src/usage.js";
+import { report as reportError, scrub, framesOf, logWorkerError, ERROR_LIMIT } from "../src/errors.js";
 import { trimMatch, trimTimeline, puuidHash, pack, unpack, RIOT_LIMIT, MAX_IDS, MATCH_VERSION } from "../src/riot.js";
 
 // Every migration in order, as wrangler applies them.
@@ -877,3 +879,97 @@ test("a timeline is trimmed to numbered players, fetched once and kept", async (
   assert.deepEqual(fromV2.body.timeline, first.body.timeline);
   assert.equal(calls.length, asked, "still no new call to Riot");
 });
+
+// ---- Admin dashboard: request counts and errors ----
+
+test("requests are named by what they ask for; unknown paths are 'other'", () => {
+  assert.equal(requestKind("/v1/day/2026-11-30"), "meta.day");
+  assert.equal(requestKind("/v1/riot/matches"), "riot.matches");
+  assert.equal(requestKind("/v1/share/claim"), "share.claim");
+  assert.equal(requestKind("/v1/errors"), "errors");
+  assert.equal(requestKind("/v1/admin/riot/remove"), "admin");
+  assert.equal(requestKind("/wp-login.php"), "other");
+});
+
+test("the app's platform and version come from its User-Agent; older apps can't be told apart", () => {
+  assert.deepEqual(clientOf("RosterControl/1.17.0 (Windows; 10.0.26100)"), { platform: "windows", version: "1.17.0" });
+  assert.deepEqual(clientOf("RosterControl/1.17.0 (iOS; 26.1)"), { platform: "ios", version: "1.17.0" });
+  assert.deepEqual(clientOf("RosterControl/1.0"), { platform: "app", version: "1.16 or older" });
+  assert.deepEqual(clientOf("Mozilla/5.0 (Windows NT 10.0)"), { platform: "browser", version: "" });
+  assert.deepEqual(clientOf(null), { platform: "other", version: "" });
+});
+
+test("each request is counted with no IP or identifier, and counting never breaks a request", async () => {
+  const points = [];
+  const env = { DB: d1(database()), USAGE: { writeDataPoint: p => points.push(p) } };
+  const request = new Request("https://meta.example/v1/days", { headers: { "User-Agent": "RosterControl/1.17.0 (Windows; 10.0)", "CF-Connecting-IP": "203.0.113.9" } });
+  Object.defineProperty(request, "cf", { value: { country: "CA", region: "Quebec", city: "Montreal", latitude: "45.5" } });
+  const response = await worker.fetch(request, env, { waitUntil() {} });
+  assert.equal(response.status, 200);
+  assert.equal(points.length, 1);
+  assert.deepEqual(points[0].blobs, ["meta.days", "CA", "Quebec", "windows", "1.17.0", "200", "miss"]);
+  assert.equal(points[0].doubles[0], 1);
+  assert.equal(JSON.stringify(points).includes("203.0.113.9"), false, "no IP");
+  assert.equal(JSON.stringify(points).includes("Montreal"), false, "no city");
+
+  record({ USAGE: { writeDataPoint() { throw new Error("full"); } } }, request, { kind: "x", status: 200, ms: 1 });
+  const plain = await worker.fetch(new Request("https://meta.example/v1/days"), { DB: env.DB }, { waitUntil() {} });
+  assert.equal(plain.status, 200, "no USAGE binding: still answers");
+});
+
+test("paths, emails and Riot IDs are taken out of error reports", () => {
+  assert.equal(scrub(String.raw`at Foo() in C:\Users\ana\src\RosterControl.UI\Foo.cs:line 12`), String.raw`at Foo() in …\Foo.cs:line 12`);
+  assert.equal(scrub("Could not find /Users/ana/Library/Roster/data.db"), "Could not find …/data.db");
+  assert.equal(scrub("mail ana.b@example.com now"), "mail <email> now");
+  assert.equal(scrub("No Riot account is called Faker#KR1 on Korea"), "No Riot account is called <riot id> on Korea");
+  assert.equal(scrub("Value cannot be null. (Parameter 'source')"), "Value cannot be null. (Parameter 'source')");
+});
+
+test("an error report is grouped by kind and counted by day, version and platform", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const stack = "   at RosterControl.UI.ViewModels.InsightsViewModel.Refresh() in C:\\Users\\ana\\x\\Insights.cs:line 40\n   at System.Threading.Tasks.Task.Run()";
+  const send = (body, ip = "198.51.100.1", now = Date.UTC(2026, 11, 11, 12)) => reportError(new Request("https://meta.example/v1/errors", {
+    method: "POST", headers: { "CF-Connecting-IP": ip }, body: typeof body === "string" ? body : JSON.stringify(body) }), env, now);
+  const base = { version: "1.17.0", platform: "windows", os: "Windows 10.0.26100", type: "System.NullReferenceException", message: "Object reference not set", stack, where: "Insights" };
+  assert.equal((await send(base)).status, 202);
+  assert.equal((await send({ ...base, version: "1.17.1", stack: stack.replace("line 40", "line 41") })).status, 202, "same kind: lines don't matter");
+  assert.equal((await send({ ...base, platform: "ios", type: "System.InvalidOperationException" })).status, 202);
+  const kinds = db.prepare("SELECT type, count, last_version, frames, stack FROM app_errors ORDER BY count DESC").all();
+  assert.equal(kinds.length, 2);
+  assert.equal(kinds[0].count, 2);
+  assert.equal(kinds[0].last_version, "1.17.1");
+  assert.equal(kinds[0].frames, "at RosterControl.UI.ViewModels.InsightsViewModel.Refresh()");
+  assert.equal(kinds[0].stack.includes("ana"), false, "no user folder");
+  const days = db.prepare("SELECT day, version, platform, count FROM app_error_days ORDER BY version, platform").all().map(r => ({ ...r }));
+  assert.deepEqual(days, [
+    { day: "2026-12-11", version: "1.17.0", platform: "ios", count: 1 },
+    { day: "2026-12-11", version: "1.17.0", platform: "windows", count: 1 },
+    { day: "2026-12-11", version: "1.17.1", platform: "windows", count: 1 },
+  ]);
+  assert.equal((await send("not json")).status, 400);
+  assert.equal((await send({ ...base, type: "" })).status, 400);
+  for (let i = 0; i < ERROR_LIMIT.max; i++) await send(base, "198.51.100.2");
+  assert.equal((await send(base, "198.51.100.2")).status, 429, "limited per IP");
+  // 181 days on, a new report clears the kinds and days not seen since.
+  const later = Date.UTC(2026, 11, 11, 12) + 181 * 86_400_000;
+  assert.equal((await send({ ...base, type: "System.FormatException" }, "198.51.100.3", later)).status, 202);
+  assert.deepEqual(db.prepare("SELECT type FROM app_errors").all().map(r => r.type), ["System.FormatException"]);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM app_error_days WHERE day < '2027'").get().n, 0);
+});
+
+test("the Worker keeps its own unexpected errors, grouped, and answers 503", async () => {
+  const db = database();
+  const good = d1(db);
+  const waits = [];
+  const env = { DB: { prepare: q => (q.includes("champion_stats") ? (() => { throw new Error("D1 down at 12:00"); })() : good.prepare(q)), batch: good.batch } };
+  for (let i = 0; i < 2; i++) {
+    const r = await worker.fetch(new Request("https://meta.example/v1/days"), env, { waitUntil: p => waits.push(p) });
+    assert.equal(r.status, 503);
+  }
+  await Promise.all(waits);
+  const rows = db.prepare("SELECT kind, message, count FROM worker_errors").all().map(r => ({ ...r }));
+  assert.deepEqual(rows, [{ kind: "meta.days", message: "D1 down at 12:00", count: 2 }]);
+  await logWorkerError({ DB: { batch() { throw new Error("no"); }, prepare: () => ({ bind: () => ({}) }) } }, "x", new Error("y"));
+});
+

@@ -21,6 +21,7 @@ public static class AppHost
         // DisableDefaults: no appsettings.json or environment config files — zero configuration.
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true, ApplicationName = "RosterControl" });
         builder.Services.AddSerilog();
+        if (OperatingSystem.IsIOS()) ClientIdentity.Platform = DeviceInfo.IsPhone ? "iPhone" : "iPad";
         builder.Services.AddSingleton(paths);
         builder.Services.AddRosterIntegrations();
         builder.Services.AddRosterData();
