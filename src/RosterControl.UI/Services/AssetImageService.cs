@@ -17,6 +17,9 @@ public sealed class AssetImageService
 
     public AssetImageService(IAssetCache cache) => _cache = cache;
 
+    /// <summary>Images being downloaded or decoded right now (the UI tests wait for them before a capture).</summary>
+    internal int LoadingCount => _loading.Count;
+
     public static string Key(string url, int width, bool grayscale) => $"{url}|{width}|{(grayscale ? 1 : 0)}";
 
     public Bitmap? TryGet(string? url, int width, bool grayscale)

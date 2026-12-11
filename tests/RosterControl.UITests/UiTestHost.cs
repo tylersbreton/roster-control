@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Threading;
@@ -6,6 +8,7 @@ using Microsoft.Extensions.Hosting;
 using RosterControl.Core.Abstractions;
 using RosterControl.Desktop;
 using RosterControl.UI;
+using RosterControl.UI.Services;
 
 [assembly: Avalonia.Headless.AvaloniaTestApplication(typeof(RosterControl.UITests.UiTestHost))]
 
@@ -69,7 +72,7 @@ public static class UiTestHost
         {
             if (DateTime.UtcNow > deadline) throw new TimeoutException("UI operation timed out");
             Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(15);
+            if (!task.IsCompleted) Thread.Sleep(1);
         }
         return task.GetAwaiter().GetResult();
     }
@@ -80,15 +83,55 @@ public static class UiTestHost
         return 0;
     }, timeoutSeconds);
 
+    /// <summary>How long a <see cref="Settle"/> round lets background work (database, decoding) run. Was 25 ms.</summary>
+    private const int RoundMilliseconds = 4;
+
+    /// <summary>
+    /// Runs <paramref name="rounds"/> frames (queued work, layout, a render tick) with a short pause between them, then
+    /// waits for images still decoding so a capture doesn't miss them. Wait for anything slower with
+    /// <see cref="WaitUntil"/>.
+    /// </summary>
     public static void Settle(int rounds = 10)
     {
-        for (var i = 0; i < rounds; i++)
+        for (var i = 0; i < rounds; i++) Pump(RoundMilliseconds);
+        if (_host?.Services.GetService<AssetImageService>() is { } images && images.LoadingCount > 0)
         {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(25);
+            var clock = Stopwatch.StartNew();
+            while (images.LoadingCount > 0 && clock.ElapsedMilliseconds < 5000) Pump(1);
+            // Their results arrive through the dispatcher: one more frame to show them.
+            Pump(1);
         }
         Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>Pumps frames until <paramref name="condition"/> holds or <paramref name="timeoutSeconds"/> pass; false on timeout.</summary>
+    public static bool WaitUntil(Func<bool> condition, double timeoutSeconds = 10)
+    {
+        var clock = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (clock.Elapsed.TotalSeconds > timeoutSeconds) return false;
+            Pump(2);
+        }
+        Dispatcher.UIThread.RunJobs();
+        return true;
+    }
+
+    private static void Pump(int sleepMilliseconds)
+    {
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        if (sleepMilliseconds > 0) Thread.Sleep(sleepMilliseconds);
+    }
+
+    // Windows sleeps in steps of the system timer (15.6 ms by default), so a 1–4 ms pause would take 15.6. 1 ms steps
+    // for this process while the tests run.
+    [DllImport("winmm.dll")]
+    private static extern uint timeBeginPeriod(uint milliseconds);
+
+    static UiTestHost()
+    {
+        if (OperatingSystem.IsWindows()) timeBeginPeriod(1);
     }
 
     private static string FindRepoRoot()
