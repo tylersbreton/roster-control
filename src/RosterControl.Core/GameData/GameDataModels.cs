@@ -276,6 +276,8 @@ public static class AssetUrls
     public static string Rune(string iconPath) => $"{DataDragon}cdn/img/{iconPath}";
     public static string Spell(string version, string imageFile) => $"{DataDragon}cdn/{version}/img/spell/{imageFile}";
     public static string Passive(string version, string imageFile) => $"{DataDragon}cdn/{version}/img/passive/{imageFile}";
+    /// <summary>A map's picture from above (512×512): 11 Summoner's Rift, 12 the Howling Abyss.</summary>
+    public static string Map(string version, int map) => $"{DataDragon}cdn/{version}/img/map/map{map}.png";
 
     /// <summary>Converts a client asset path ("/lol-game-data/assets/v1/...") to its Community Dragon URL.</summary>
     public static string CommunityDragon(string clientPath)

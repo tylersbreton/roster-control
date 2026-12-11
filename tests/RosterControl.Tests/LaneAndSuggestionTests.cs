@@ -317,4 +317,143 @@ public class LaneAndSuggestionTests
             ("Thresh", "Yasuo", (Position?)Position.Support, (MatchupKind?)MatchupKind.GoodAgainst),
         }), "the enemy ADC as well as the enemy support");
     }
+
+    /// <summary>
+    /// A jungler's timeline (version 4) for <see cref="Game"/> with myRole JUNGLE: everyone in their lane (top 0 and 5,
+    /// mid 1 and 6, bottom 3, 4, 8 and 9) and the junglers (2 and 7) in their jungles, except the player at mid at 7
+    /// minutes (next to the enemy mid laner) and by the Rift Herald's pit at 14; jungle CS 5 a minute for the player, 4
+    /// for the enemy jungler.
+    /// </summary>
+    private static RiotTimeline JungleTimeline(params RiotTimelineEvent[] events)
+    {
+        var frames = new List<RiotTimelineFrame>();
+        for (var m = 0; m <= 16; m++)
+        {
+            var minute = m;
+            frames.Add(new RiotTimelineFrame(m * 60, Enumerable.Range(0, 10).Select(i =>
+            {
+                var (x, y) = (i % 5) switch
+                {
+                    0 => (1_500, 10_000),
+                    1 => (7_400, 7_400),
+                    3 or 4 => (12_400, 2_200),
+                    _ => i == 7 ? (9_000, 6_000) : minute == 7 ? (7_400, 7_600) : minute == 14 ? (5_000, 9_500) : (5_000, 7_000),
+                };
+                var jungleCs = i == 2 ? minute * 5 : i == 7 ? minute * 4 : 0;
+                return (IReadOnlyList<int>)[500 + minute * 300, minute * 6, minute * 400, Math.Min(18, 1 + minute / 2), x, y, jungleCs];
+            }).ToList()));
+        }
+        return new RiotTimeline(4, "NA1_1", frames, events);
+    }
+
+    private static readonly RiotTimelineEvent[] JungleEvents =
+    [
+        new(300, "kill", P: 2, Victim: 5, X: 1_500, Y: 10_000),                     // top: a takedown…
+        new(330, "kill", P: 5, Victim: 2, X: 1_600, Y: 10_100),                     // …then died to their top laner: one gank, traded
+        new(500, "kill", P: 3, Victim: 8, Assists: [2], X: 12_000, Y: 2_500),       // bottom: an assist, paid
+        new(600, "kill", P: 7, Victim: 0, X: 1_500, Y: 10_000),                     // their jungler's gank on top
+        new(1_000, "kill", P: 6, Victim: 2, X: 7_000, Y: 7_000),                    // after 14:00: not a gank; mid game
+        new(1_600, "kill", P: 2, Victim: 6, X: 9_000, Y: 9_000),                    // late
+        new(1_700, "kill", P: 2, Victim: 9),                                        // no place
+        new(600, "monster", P: 1, Team: 100, Monster: "DRAGON", Sub: "FIRE_DRAGON", Assists: [2], X: 9_866, Y: 4_414),
+        new(480, "monster", P: 7, Team: 200, Monster: "HORDE", X: 4_900, Y: 10_300),
+        new(485, "monster", P: 7, Team: 200, Monster: "HORDE", X: 4_900, Y: 10_300),
+        new(840, "monster", P: 1, Team: 100, Monster: "RIFTHERALD", X: 4_900, Y: 10_300),
+    ];
+
+    private static RiotMatch JungleGame(long number, int v = RiotMatch.Format)
+    {
+        var match = Game(number, 64, 1002, win: true, myRole: "JUNGLE");
+        return match with
+        {
+            V = v,
+            Players = match.Players.Select((p, i) => i switch
+            {
+                2 => p with { Stats = new RiotPlayerStats(EnemyJungle: 12, Scuttles: 2, BuffsStolen: 1, EpicOnSpawn: 1, EarlyGankKills: 2) },
+                7 => p with { Stats = new RiotPlayerStats(EnemyJungle: 4, Scuttles: 1) },
+                _ => p,
+            }).ToList(),
+        };
+    }
+
+    [Test]
+    public void A_junglers_report_reads_jungle_cs_both_junglers_ganks_the_epic_monsters_and_the_camps()
+    {
+        var match = JungleGame(1);
+        var report = new LaneReport(match, JungleTimeline(JungleEvents), 2, LaneReport.OpponentOf(match, 2));
+        var jungle = report.Jungle!;
+        Assert.That(jungle.Opponent, Is.EqualTo(7));
+        Assert.That(jungle.Snapshots.Select(s => (s.Minute, s.Cs, s.OpponentCs)), Is.EqualTo(new[] { (4, 20, (int?)16), (10, 50, (int?)40), (15, 75, (int?)60) }));
+        Assert.That(jungle.MyGanks, Is.EqualTo(new[]
+        {
+            new Gank(300, RiftLane.Top, 1, true),
+            new Gank(420, RiftLane.Mid, 0, false),
+            new Gank(500, RiftLane.Bot, 1, false),
+        }), "the kill and death on top within 45 s are one gank; seen at mid by their mid laner; the assist on bottom");
+        Assert.That(jungle.MyGanks.Select(g => g.Outcome), Is.EqualTo(new[] { GankOutcome.Traded, GankOutcome.Nothing, GankOutcome.Takedown }));
+        Assert.That(jungle.TheirGanks, Is.EqualTo(new[] { new Gank(600, RiftLane.Top, 1, false) }));
+        Assert.That(jungle.Epics, Is.EqualTo(new[]
+        {
+            new EpicTake("HORDE", 480, Ours: false, You: false, Near: false, Count: 2),
+            new EpicTake("DRAGON", 600, Ours: true, You: true, Near: true),
+            new EpicTake("RIFTHERALD", 840, Ours: true, You: false, Near: true),
+        }), "the grubs once; you helped with the dragon; by the pit for the Herald");
+        Assert.That((jungle.HasStats, jungle.EnemyCamps, jungle.OpponentEnemyCamps, jungle.Scuttles, jungle.BuffsStolen, jungle.EpicOnSpawn),
+            Is.EqualTo((true, 12, (int?)4, 2, 1, 1)));
+
+        // A mid laner has no jungle report; an older game has no jungle figures, and a version 2 timeline no places.
+        Assert.That(new LaneReport(Game(2, 103, 238, win: true), Timeline(), 2, 7).Jungle, Is.Null);
+        Assert.That(new JungleReport(JungleGame(3, v: 4), JungleTimeline(JungleEvents), 2, 7).HasStats, Is.False);
+        var unplaced = JungleTimeline(JungleEvents) with { V = 2 };
+        Assert.That(new JungleReport(match, unplaced, 2, 7).MyGanks.Any(g => g.Outcome == GankOutcome.Nothing), Is.False);
+    }
+
+    [Test]
+    public void Lanes_are_read_from_places_on_the_rift()
+    {
+        Assert.That(JungleReport.LaneAt(1_500, 10_000), Is.EqualTo(RiftLane.Top));
+        Assert.That(JungleReport.LaneAt(4_000, 13_000), Is.EqualTo(RiftLane.Top));
+        Assert.That(JungleReport.LaneAt(7_400, 7_400), Is.EqualTo(RiftLane.Mid));
+        Assert.That(JungleReport.LaneAt(12_400, 2_200), Is.EqualTo(RiftLane.Bot));
+        Assert.That(JungleReport.LaneAt(13_000, 5_000), Is.EqualTo(RiftLane.Bot));
+        Assert.That(JungleReport.LaneAt(5_000, 7_000), Is.Null, "the jungle");
+        Assert.That(JungleReport.LaneAt(1_000, 1_000), Is.Null, "the blue base");
+        Assert.That(JungleReport.LaneAt(13_800, 13_800), Is.Null, "the red base");
+        Assert.That(JungleReport.LaneAt(0, 0), Is.Null, "no place");
+    }
+
+    [Test]
+    public void Jungle_trends_average_the_reports_and_the_games_figures()
+    {
+        var games = new List<(RiotMatch, int)> { (JungleGame(1), 2), (JungleGame(2), 2), (JungleGame(3, v: 4), 2) };
+        var reports = games.Take(2).Select(g => new JungleReport(g.Item1, JungleTimeline(JungleEvents), 2, 7)).ToList();
+        var trends = new JungleTrends(games, reports);
+        Assert.That((trends.Games, trends.Reports, trends.StatGames), Is.EqualTo((3, 2, 2)));
+        Assert.That((trends.ClearLead, trends.CsLeadAt10, trends.GanksPerGame, trends.TheirGanksPerGame), Is.EqualTo((4.0, 10.0, 3.0, 1.0)));
+        Assert.That(trends.GanksPaid, Is.EqualTo(1.0 / 3).Within(0.001));
+        Assert.That(trends.ByLane, Is.EqualTo(new[] { new LaneGanks(RiftLane.Top, 2, 0), new LaneGanks(RiftLane.Mid, 2, 0), new LaneGanks(RiftLane.Bot, 2, 2) }));
+        Assert.That(trends.Outcomes[GankOutcome.Traded], Is.EqualTo(2));
+        Assert.That(trends.Dragons, Is.EqualTo((1.0, 1.0, 2)));
+        Assert.That(trends.Grubs, Is.EqualTo((0.0, 0.0, 2)), "two takes of two grubs each, both theirs");
+        Assert.That((trends.EnemyCamps, trends.CampsLost, trends.Scuttles, trends.BuffsStolen, trends.EpicOnSpawn, trends.EarlyGankKills),
+            Is.EqualTo((12.0, 4.0, 2.0, 1.0, 1.0, 2.0)));
+    }
+
+    [Test]
+    public void Map_marks_place_deaths_and_takedowns_by_phase()
+    {
+        var match = JungleGame(1);
+        var marks = new MapMarks(match, JungleTimeline(JungleEvents), 2);
+        Assert.That(marks.HasPlaces, Is.True);
+        Assert.That(marks.Deaths.Select(m => (m.T, m.X, m.Y, m.Phase)), Is.EqualTo(new[] { (330, 1_600, 10_100, GamePhase.Early), (1_000, 7_000, 7_000, GamePhase.Mid) }));
+        Assert.That(marks.Takedowns.Select(m => (m.T, m.Phase)), Is.EqualTo(new[] { (300, GamePhase.Early), (500, GamePhase.Early), (1_600, GamePhase.Late) }),
+            "the kill with no place left out");
+        Assert.That(marks.Deaths.All(m => m.MatchId == match.Id));
+
+        Assert.That(new[] { MapMarks.Phase(12, 400), MapMarks.Phase(12, 420), MapMarks.Phase(12, 900) }, Is.EqualTo(new[] { GamePhase.Early, GamePhase.Mid, GamePhase.Late }));
+        Assert.That(new[] { MapMarks.Phase(11, 839), MapMarks.Phase(11, 840), MapMarks.Phase(11, 1_500) }, Is.EqualTo(new[] { GamePhase.Early, GamePhase.Mid, GamePhase.Late }));
+        Assert.That(MapMarks.Bounds(11), Is.EqualTo((-120, -120, 14_870, 14_980)));
+        Assert.That(MapMarks.Bounds(12), Is.EqualTo((-28, -19, 12_849, 12_858)));
+        Assert.That(new MapMarks(match, JungleTimeline(JungleEvents) with { V = 2 }, 2).HasPlaces, Is.False);
+    }
 }

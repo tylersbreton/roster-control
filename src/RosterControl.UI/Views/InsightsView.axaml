@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
              x:Class="RosterControl.UI.Views.InsightsView"
              x:DataType="vm:InsightsViewModel">
   <UserControl.Resources>
@@ -378,6 +379,46 @@
               </StackPanel>
               <TextBlock c:Tr.Text="Roams count the minutes you were seen away from the bottom side before 14:00 (Riot records places once a minute, so a short roam can be missed)." Classes="caption" TextWrapping="Wrap" />
             </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Jungle: games played in the jungle, their own figures and the timelines' -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowJungle}" Name="InsightsJungle">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="JUNGLE" Classes="overline" />
+            <TextBlock Text="{Binding JungleText}" Classes="takeaway" />
+            <TextBlock Text="{Binding JungleCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasJungle}" Margin="0,6,0,0">
+              <ItemsControl ItemsSource="{Binding JungleTiles}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InsightTileViewModel">
+                    <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.Surface}" MinWidth="120" MaxWidth="220" ToolTip.Tip="{Binding Detail}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Label}" Classes="caption" />
+                        <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="Bold" Foreground="{Binding ValueBrush}" Classes="num" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Spacing="2">
+                <TextBlock c:Tr.Text="Ganks by lane" Classes="secondary" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding GankText}" Classes="caption" TextWrapping="Wrap" />
+                <c:BarChart Height="110" Bars="{Binding GankBars}" />
+              </StackPanel>
+              <TextBlock c:Tr.Text="A gank: your kills, assists or death on a lane before 14:00 (kills within 45 seconds are one gank), or a minute you were seen in a lane next to an enemy laner with nothing else happening there. Riot records places once a minute, so a short gank can be missed." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Death map: where you died (or got kills and assists) in the games shown -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowDeathMap}" Name="InsightsDeathMap">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="WHERE YOU DIED" Classes="overline" />
+            <TextBlock Text="{Binding DeathMapCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <v:DeathMapView DataContext="{Binding DeathMap}" IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,6,0,0" />
           </StackPanel>
         </Border>
 

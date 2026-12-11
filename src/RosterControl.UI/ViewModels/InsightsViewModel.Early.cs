@@ -44,7 +44,9 @@ public sealed partial class InsightsViewModel
     {
         if (Main is { } watched) WatchLanes(watched);
         RefreshSupport();
+        RefreshJungle();
         RefreshAram();
+        RefreshDeathMap();
         LaneChampions.Clear();
         OnPropertyChanged(nameof(HasLaneChampions));
         var main = Main;

@@ -470,6 +470,44 @@
                         <TextBlock c:Tr.Text="Riot records where everyone is once a minute, so a short roam can be missed. Caught out: a death in the river or their jungle with no other kill nearby." Classes="caption" TextWrapping="Wrap" />
                       </StackPanel>
 
+                      <!-- A jungler's game: ganks (theirs too) and epic monsters -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Timeline.IsJungle, FallbackValue=False}" Name="JungleGame">
+                        <TextBlock c:Tr.Text="JUNGLE" Classes="overline" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Timeline.GankSummary, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Timeline.Ganks, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.HasGanks, FallbackValue=False}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineRoamViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                  <TextBlock Text="{Binding TimeText}" Classes="num caption" VerticalAlignment="Center" MinWidth="34" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0" TextWrapping="Wrap" />
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Timeline.TheirGankSummary, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding Timeline.HasTheirGanks, FallbackValue=False}" />
+                        <ItemsControl ItemsSource="{Binding Timeline.Epics, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.HasEpics, FallbackValue=False}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineSetupViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <StackPanel>
+                                  <TextBlock Text="{Binding Label}" Classes="caption" />
+                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{Binding TimeText}" Classes="num" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding TeamText}" Foreground="{Binding TeamBrush}" FontWeight="SemiBold" />
+                                  </StackPanel>
+                                  <TextBlock Text="{Binding WardsText}" Classes="caption" />
+                                </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock c:Tr.Text="A gank: your kills, assists or death on a lane before 14:00 (kills within 45 seconds are one gank), or a minute you were seen in a lane next to an enemy laner with nothing else happening there. Riot records places once a minute, so a short gank can be missed." Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+
                       <!-- ARAM: your job, the comps, the teamfights -->
                       <StackPanel Spacing="6" IsVisible="{Binding Timeline.IsAram, FallbackValue=False}" Name="AramGame">
                         <TextBlock c:Tr.Text="Marks on the gold chart: towers falling (inhibitors bigger), green yours, red theirs." Classes="caption" TextWrapping="Wrap" />
@@ -525,6 +563,10 @@
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
+                      <StackPanel Spacing="4" Margin="0,4,0,0" IsVisible="{Binding Timeline.HasDeathMap, FallbackValue=False}" Name="GameDeathMap">
+                        <TextBlock c:Tr.Text="WHERE YOU DIED" Classes="overline" />
+                        <v:DeathMapView DataContext="{Binding Timeline.DeathMap, FallbackValue={x:Null}}" />
+                      </StackPanel>
                     </StackPanel>
                   </Grid>
                 </Panel>

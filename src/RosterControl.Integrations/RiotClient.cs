@@ -136,7 +136,7 @@ public sealed class RiotClient : IRiotService
                         await ThrowIfFailedAsync(response, cancellationToken).ConfigureAwait(false);
                         var reply = await response.Content.ReadFromJsonAsync<MatchesReply>(Json, cancellationToken).ConfigureAwait(false);
                         foreach (var match in reply?.Matches ?? [])
-                            if (match.V == RiotMatch.Format && chunk.Contains(match.Id)) WriteAtomic(MatchPath(match.Id), JsonSerializer.Serialize(match, Json));
+                            if (match.V >= RiotMatch.Format && chunk.Contains(match.Id)) WriteAtomic(MatchPath(match.Id), JsonSerializer.Serialize(match, Json));
                         stillMissing.AddRange(reply?.Pending ?? []);
                         if (reply?.RetryAfter is { } seconds) retryAfter = TimeSpan.FromSeconds(Math.Clamp(seconds, 1, MaxWait.TotalSeconds));
                         // Games Riot no longer has are dropped from the account's list.
@@ -208,7 +208,7 @@ public sealed class RiotClient : IRiotService
                 if (!response.IsSuccessStatusCode) return;
                 var reply = await response.Content.ReadFromJsonAsync<MatchesReply>(Json, cancellationToken).ConfigureAwait(false);
                 foreach (var match in reply?.Matches ?? [])
-                    if (match.V == RiotMatch.Format && chunk.Contains(match.Id)) WriteAtomic(MatchPath(match.Id), JsonSerializer.Serialize(match, Json));
+                    if (match.V >= RiotMatch.Format && chunk.Contains(match.Id)) WriteAtomic(MatchPath(match.Id), JsonSerializer.Serialize(match, Json));
                 if (reply?.Pending is { Count: > 0 }) return;
             }
         }
@@ -246,10 +246,13 @@ public sealed class RiotClient : IRiotService
         return result;
     }
 
-    /// <summary>Timeline versions the app reads: 2 added level-ups, 3 positions, wards and the support quest.</summary>
-    internal const int TimelineVersion = 3;
+    /// <summary>
+    /// The timeline version the app knows: 2 added level-ups, 3 positions, wards and the support quest, 4 jungle CS and
+    /// epic monsters' places. Newer ones are read too (versions only add), so a server ahead of the app breaks nothing.
+    /// </summary>
+    internal const int TimelineVersion = 4;
 
-    private static bool Readable(RiotTimeline? timeline) => timeline is { V: >= 1 and <= TimelineVersion };
+    private static bool Readable(RiotTimeline? timeline) => timeline is { V: >= 1 };
 
     private string TimelinePath(string matchId) => Path.Combine(Dir, "timelines", SafeName(matchId) + ".json");
 

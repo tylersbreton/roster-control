@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.DeathMapView"
+             x:DataType="vm:DeathMapViewModel">
+  <!-- The death map: deaths (or kills and assists) on the map, coloured by when in the game -->
+  <StackPanel Spacing="6">
+    <WrapPanel ItemSpacing="4" LineSpacing="4">
+      <Button Classes="chip" Classes.selected="{Binding ShowDeaths}" Height="28" Command="{Binding ShowDeathMarksCommand}" c:Tr.Content="Deaths" Name="MapDeaths" />
+      <Button Classes="chip" Classes.selected="{Binding ShowTakedowns}" Height="28" Command="{Binding ShowTakedownMarksCommand}" c:Tr.Content="Kills and assists" Name="MapTakedowns" />
+    </WrapPanel>
+    <TextBlock Text="{Binding Summary}" Classes="caption" TextWrapping="Wrap" />
+    <Panel HorizontalAlignment="Left" MaxWidth="420">
+      <c:AssetImage Source="{Binding MapUrl}" DecodeWidth="512" CornerRadius="6" />
+      <c:MapDots Dots="{Binding Dots}" Name="MapDots" />
+    </Panel>
+    <ItemsControl ItemsSource="{Binding Legend}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="12" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:MapLegendItem">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Ellipse Width="9" Height="9" Fill="{Binding Brush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Label}" Classes="caption" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding CountText}" Classes="caption num" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

@@ -38,11 +38,12 @@ public sealed partial class MainWindowViewModel
     public event EventHandler? LaneReportsChanged;
 
     /// <summary>
-    /// The timeline version a game needs: 3 (positions, wards, the support quest) for the bottom lane (the support
-    /// report), any for the rest. Older ones on the device are fetched again (the server trims them again, no Riot call).
+    /// The timeline version a game needs: 4 (jungle CS, epic monsters' places) for a jungler, 3 (positions, wards, the
+    /// support quest, kills' places for the death map) for the rest. Older ones on the device are fetched again (the
+    /// server trims them again from what it kept).
     /// </summary>
     internal static int WantedTimelineVersion(RiotMatch match, string? puuid) =>
-        puuid is not null && HasLanes(match) && match.Player(puuid)?.Role is Core.Model.Position.Support or Core.Model.Position.Bottom ? 3 : 0;
+        puuid is not null && HasLanes(match) && match.Player(puuid)?.Role == Core.Model.Position.Jungle ? 4 : 3;
 
     /// <summary>Summoner's Rift games with roles: the ones a lane report means something for.</summary>
     internal static bool HasLanes(RiotMatch match) => !match.Remake && match.Map == 11 && match.Players.Any(p => p.Role is not null);
@@ -61,7 +62,7 @@ public sealed partial class MainWindowViewModel
     /// <summary>Whether a game's report (lane or ARAM) is in, from a new enough timeline.</summary>
     private bool HasReport(RiotMatch game, string puuid) => HasLanes(game)
         ? _laneReports.TryGetValue(game.Id, out var had) && had.TimelineVersion >= WantedTimelineVersion(game, puuid)
-        : _aramReports.ContainsKey(game.Id);
+        : _aramReports.TryGetValue(game.Id, out var aram) && aram.TimelineVersion >= WantedTimelineVersion(game, puuid);
 
     /// <summary>The game's report from its timeline: a lane report, or (with the game data) an ARAM report. False if neither.</summary>
     private bool AddReport(GameDataSnapshot? data, RiotMatch game, RiotTimeline timeline, string puuid)
@@ -74,6 +75,7 @@ public sealed partial class MainWindowViewModel
             return true;
         }
         if (data is null || !AramReport.IsAram(game) || AramReport.For(data, game, puuid, timeline) is not { } aram) return false;
+        if (_aramReports.TryGetValue(game.Id, out var hadAram) && hadAram.TimelineVersion >= timeline.V) return false;
         _aramReports[game.Id] = aram;
         return true;
     }

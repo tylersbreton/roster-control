@@ -79,6 +79,7 @@ public sealed class AramReport
         Match = match;
         Me = me;
         HasTimeline = timeline is not null;
+        Marks = timeline is null ? null : new MapMarks(match, timeline, me);
         TimelineVersion = timeline?.V ?? 0;
         var players = match.Players;
         var mine = players[me];
@@ -187,6 +188,8 @@ public sealed class AramReport
     /// <summary>Built with the game's timeline (the fights, buildings and items need it); the timeline isn't kept.</summary>
     public bool HasTimeline { get; }
     public int TimelineVersion { get; }
+    /// <summary>Where the player died and got takedowns (with a timeline).</summary>
+    public MapMarks? Marks { get; }
     public AramShare Damage { get; }
     public AramShare Taken { get; }
     public AramShare Healing { get; }

@@ -73,15 +73,16 @@ public sealed record RiotMatch(
 {
     /// <summary>
     /// The format the app asks for: 2 added each player's <see cref="RiotPlayer.Stats"/> and each team's objectives, 3
-    /// support and vision figures in the stats, 4 ARAM's snowball hits and poro explosions. Games saved in an older format
+    /// support and vision figures in the stats, 4 ARAM's snowball hits and poro explosions, 5 jungle figures. Games saved in an older format
     /// (2 on) are still read (the newer figures are 0) and fetched again in the current one in the background.
     /// </summary>
-    public const int Format = 4;
+    public const int Format = 5;
 
     /// <summary>The oldest format the app still reads.</summary>
     public const int OldestFormat = 2;
 
-    public static bool Readable(int v) => v is >= OldestFormat and <= Format;
+    /// <summary>Formats from <see cref="OldestFormat"/> on, newer ones too: formats only add, so a server ahead of the app breaks nothing.</summary>
+    public static bool Readable(int v) => v >= OldestFormat;
 
     public DateTimeOffset StartedAt => DateTimeOffset.FromUnixTimeMilliseconds(Start);
 
@@ -104,7 +105,9 @@ public sealed record RiotObjective(bool First, int Kills);
 /// "challenges"; and (format 3) support and vision figures: control wards placed, healing on teammates, allies saved
 /// from death, the support quest done in time, vision score a minute and against the lane opponent, control ward
 /// coverage of the river and the enemy half, wards taken down, enemies immobilized, effective healing and shielding;
-/// and (format 4) ARAM's snowball (Mark) hits and poro explosions.
+/// (format 4) ARAM's snowball (Mark) hits and poro explosions; and (format 5) the jungle: camps taken on your side and
+/// theirs, jungle CS at 10, buffs and epic monsters stolen, scuttle crabs (and the first ones), epic monsters taken
+/// within 30 s of spawning, early kills on laners as a jungler, and dragon, Rift Herald, Baron and Void Grub takedowns.
 /// </summary>
 public sealed record RiotPlayerStats(
     int DoubleKills = 0, int TripleKills = 0, int QuadraKills = 0, int PentaKills = 0, int LargestMultiKill = 0, int LargestKillingSpree = 0,
@@ -116,7 +119,9 @@ public sealed record RiotPlayerStats(
     int SkillshotsHit = 0, int SkillshotsDodged = 0,
     int ControlWardsPlaced = 0, int HealOnTeammates = 0, int Saves = 0, bool QuestInTime = false, double VisionPerMinute = 0,
     double VisionAdvantage = 0, double ControlCoverage = 0, int WardTakedowns = 0, int Immobilizations = 0, int HealShield = 0,
-    int Snowballs = 0, int Poros = 0);
+    int Snowballs = 0, int Poros = 0,
+    int AllyJungle = 0, int EnemyJungle = 0, int JungleCsAt10 = 0, int BuffsStolen = 0, int Scuttles = 0, int FirstScuttles = 0, int EpicSteals = 0,
+    int EpicOnSpawn = 0, int EarlyGankKills = 0, int DragonTakedowns = 0, int HeraldTakedowns = 0, int BaronTakedowns = 0, int Grubs = 0);
 
 public sealed record RiotRunes(int Primary, int Secondary, IReadOnlyList<int> Perks, IReadOnlyList<int> Shards);
 
@@ -170,7 +175,10 @@ public sealed record RiotTimeline(int V, string Id, IReadOnlyList<RiotTimelineFr
     public RiotTimelineFrame? At(int seconds) => Frames.LastOrDefault(f => f.T <= seconds + 30);
 }
 
-/// <summary>Each player's [gold, CS, XP, level] at <see cref="T"/>, and from version 3 their map position [x, y] (0, 0 when unknown).</summary>
+/// <summary>
+/// Each player's [gold, CS, XP, level] at <see cref="T"/>, from version 3 their map position [x, y] (0, 0 when unknown),
+/// and from version 4 their jungle CS (CS counts it too).
+/// </summary>
 public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> P)
 {
     private int Value(int player, int index) => player >= 0 && player < P.Count && P[player].Count > index ? P[player][index] : 0;
@@ -180,6 +188,9 @@ public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> 
     public int Level(int player) => Value(player, 3);
     public int X(int player) => Value(player, 4);
     public int Y(int player) => Value(player, 5);
+    /// <summary>Jungle CS (version 4); before that, all CS (most of a jungler's is from camps).</summary>
+    public int JungleCs(int player) => P.Count > player && player >= 0 && P[player].Count > 6 ? P[player][6] : Cs(player);
+    public bool HasPlace(int player) => X(player) != 0 || Y(player) != 0;
 }
 
 /// <summary>
@@ -188,7 +199,8 @@ public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> 
 /// BARON_NASHOR, RIFTHERALD, HORDE…), "building" (<see cref="Team"/> lost it), from timeline version 2 "level"
 /// (<see cref="P"/> reached <see cref="Level"/>), and from version 3 "ward" and "unward" (<see cref="P"/> placed or
 /// destroyed a <see cref="Ward"/>: trinket, sight, control, blue) and "gone" (a support quest <see cref="Item"/>
-/// upgraded); kills then carry their place (<see cref="X"/>, <see cref="Y"/>). <see cref="P"/> is -1 when no player did it.
+/// upgraded); kills then carry their place (<see cref="X"/>, <see cref="Y"/>), and from version 4 epic monsters carry
+/// theirs and who helped (<see cref="Assists"/>). <see cref="P"/> is -1 when no player did it.
 /// </summary>
 public sealed record RiotTimelineEvent(
     int T,

@@ -116,6 +116,10 @@ public sealed class LaneReport
 
         // The bottom lane's own report: the support quest, the pair, vision, roams.
         Support = role is Position.Support or Position.Bottom ? new SupportReport(match, timeline, me, opponent) : null;
+        // A jungler's: the jungle CS race, ganks, epic monsters, camps.
+        Jungle = role == Position.Jungle ? new JungleReport(match, timeline, me, opponent) : null;
+        // Where the player died and got takedowns (the death map).
+        Marks = new MapMarks(match, timeline, me);
 
         bool Valid(int p) => p >= 0 && p < players.Count;
     }
@@ -128,6 +132,10 @@ public sealed class LaneReport
     public int TimelineVersion { get; }
     /// <summary>For the bottom lane (support or ADC): the support report; null otherwise.</summary>
     public SupportReport? Support { get; }
+    /// <summary>For a jungler: the jungle report; null otherwise.</summary>
+    public JungleReport? Jungle { get; }
+    /// <summary>Where the player died and got kills and assists.</summary>
+    public MapMarks Marks { get; }
     public IReadOnlyList<LaneSnapshot> Snapshots { get; }
     public LaneSnapshot? At(int minute) => Snapshots.FirstOrDefault(s => s.Minute == minute);
 

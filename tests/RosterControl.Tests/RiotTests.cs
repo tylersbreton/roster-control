@@ -228,6 +228,20 @@ public class RiotTests
     }
 
     [Test]
+    public async Task Games_in_a_format_newer_than_the_app_knows_are_read_and_kept()
+    {
+        // The server moves ahead of an app not yet updated: its games still show, and stay on the device.
+        var games = Enumerable.Range(1, 2).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, true) with { V = RiotMatch.Format + 1 }).ToList();
+        ServeWorker(new() { [420] = ["NA1_2", "NA1_1"] }, games);
+        var history = await Client().GetHistoryAsync(Account, false, null, CancellationToken.None);
+        Assert.That((history.Matches.Count, history.Error), Is.EqualTo((2, (string?)null)));
+        _http.Requests.Clear();
+        var again = await Client().GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That(_http.Count("v1/riot/matches"), Is.EqualTo(0), "not asked for again");
+        Assert.That(again.Matches.All(m => m.V == RiotMatch.Format + 1), Is.True);
+    }
+
+    [Test]
     public async Task A_count_with_decimals_is_read_rounded_and_an_unreadable_reply_is_an_error_not_a_crash()
     {
         // Riot gives effective healing and shielding with decimals (it once took the app down).
@@ -456,6 +470,17 @@ public class RiotTests
         var v3 = await Client().GetTimelineAsync("na1", "NA1_9", CancellationToken.None, minVersion: 3);
         Assert.That((v3.V, v3.Frames[0].X(0), v3.Frames[0].Y(0), v3.Events[1].Ward, v3.Events[2].X), Is.EqualTo((3, 554, 581, "control", 7000)));
         Assert.That(Client().GetSavedTimeline("NA1_9")?.V, Is.EqualTo(3), "kept in the newer version");
+
+        // Version 4 adds jungle CS and the monsters' helpers and places; a version newer than the app knows is read and kept too
+        // (a server update mustn't stop an older app saving timelines).
+        _http.Routes[Base + "v1/riot/timeline"] = _ => Ok(new { timeline = new { v = 4, id = "NA1_10", frames = new[] { new { t = 0, p = new[] { new[] { 900, 8, 450, 2, 555, 581, 6 } } } },
+            events = new object[] { new { t = 600, k = "monster", p = 0, team = 100, monster = "DRAGON", assists = new[] { 1 }, x = 9866, y = 4414 } } } });
+        var v4 = await Client().GetTimelineAsync("na1", "NA1_10", CancellationToken.None, minVersion: 4);
+        Assert.That((v4.Frames[0].JungleCs(0), v4.Frames[0].Cs(0), v4.Events[0].Assists, v4.Events[0].X), Is.EqualTo((6, 8, (IReadOnlyList<int>?)new[] { 1 }, 9866)));
+        _http.Routes[Base + "v1/riot/timeline"] = _ => Ok(new { timeline = new { v = 99, id = "NA1_11", frames = new[] { new { t = 0, p = new[] { new[] { 500, 0, 0, 1, 0, 0, 0, 7 } } } },
+            events = Array.Empty<object>() } });
+        Assert.That((await Client().GetTimelineAsync("na1", "NA1_11", CancellationToken.None, minVersion: 4)).V, Is.EqualTo(99));
+        Assert.That(Client().GetSavedTimeline("NA1_11")?.V, Is.EqualTo(99));
 
         _http.Routes[Base + "v1/riot/timeline"] = _ => new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("{\"code\":\"not_found\"}") };
         var ex = await Assert.ThrowsAsync<RiotException>(() => Client().GetTimelineAsync("na1", "NA1_8", CancellationToken.None));

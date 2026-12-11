@@ -3384,6 +3384,7 @@ public class AppScreenTests
         // the bottom lane pair, vision), with roams, a death caught out and the wards before the dragon; Insights has a
         // Support card with the ADCs played with.
         Riot.SupportGames = 4;
+        Riot.JungleGames = 4;
         MainWindowViewModel.FetchTimelinesInBackground = true;
         try
         {
@@ -3442,6 +3443,77 @@ public class AppScreenTests
         UiTestHost.Settle(10);
         Capture("76-insights-support");
         supportInsights.SetRoleCommand.Execute(supportInsights.RoleOptions[0]);
+        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+
+        // Jungle: a few older games as Lee Sin. The game's timeline swaps lane CS for jungle CS against their jungler, with
+        // the ganks (yours and theirs) and the epic monsters; every game has a map of where you died. Insights has a Jungle
+        // card and a death map over the games shown.
+        Assert.That(Vm.LaneReports.Count(r => r.Jungle is not null), Is.EqualTo(4));
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+        Vm.Games!.ChampionQuery = "lee";
+        UiTestHost.Settle(4);
+        var jungleGame = Vm.Games.Games[0];
+        Assert.That(jungleGame.Me.ChampionName, Is.EqualTo("Lee Sin"));
+        jungleGame.IsExpanded = true;
+        WaitFor(() => jungleGame.HasTimeline);
+        var jungleTimeline = jungleGame.Timeline!;
+        Assert.That(jungleTimeline.IsJungle, Is.True);
+        Assert.That(jungleTimeline.Stats.Select(t => t.Label), Is.SupersetOf(new[] { "Jungle CS at 4", "Jungle CS at 10", "Ganks before 14:00", "Camps on their side", "Scuttle crabs", "Buffs stolen" }));
+        Assert.That(jungleTimeline.Stats.Select(t => t.Label), Does.Not.Contain("CS at 10"));
+        Assert.That(jungleTimeline.Stats.Single(t => t.Label == "Jungle CS at 4").Value, Is.EqualTo("24 vs 20"));
+        Assert.That(jungleTimeline.CsChartTitle, Is.EqualTo("Jungle CS lead over Vi"));
+        Assert.That(jungleTimeline.Ganks.Select(g => (g.TimeText, g.Text)), Is.EqualTo(new[]
+        {
+            ("5:00", "Top · 1 takedown"), ("6:00", "Mid · nothing came of it"), ("9:20", "Bot · 1 takedown · you died"),
+        }));
+        Assert.That(jungleTimeline.GankSummary, Is.EqualTo("3 ganks before 14:00, 1 with a takedown and no death."));
+        Assert.That(jungleTimeline.TheirGankSummary, Is.EqualTo("Vi: 2 ganks before 14:00 (Top 1, Mid 1)."), "dying at mid to our mid side counts as theirs");
+        Assert.That(jungleTimeline.Epics.Select(e => (e.TimeText, e.TeamText, e.WardsText)), Is.EqualTo(new[]
+        {
+            ("5:30", "Their team", "You weren't there"), ("11:40", "Your team", "You were in on it"), ("15:00", "Your team", "You were in on it"), ("23:20", "Their team", "You weren't there"),
+        }));
+        Assert.That(jungleTimeline.Epics[0].Label, Does.EndWith("×3"), "the grubs taken together are one");
+        var gameMap = jungleTimeline.DeathMap!;
+        Assert.That((gameMap.HasMarks, gameMap.Dots.Count, gameMap.MapUrl), Is.EqualTo((true, 2, AssetUrls.Map(Vm.Game.Version, 11))));
+        gameMap.ShowTakedownMarksCommand.Execute(null);
+        Assert.That(gameMap.Dots.Count, Is.EqualTo(3));
+        gameMap.ShowDeathMarksCommand.Execute(null);
+        Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "JungleGame" && sp.IsEffectivelyVisible), Is.True);
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("80-games-jungle");
+        window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "JungleGame").BringIntoView();
+        UiTestHost.Settle(6);
+        Capture("80-games-jungle-ganks");
+        window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "GameDeathMap" && sp.IsEffectivelyVisible).BringIntoView();
+        UiTestHost.Settle(10);
+        Capture("80-games-death-map");
+        Vm.Games.ChampionQuery = "";
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+        var jungleInsights = Vm.Insights!;
+        jungleInsights.SetRoleCommand.Execute(jungleInsights.RoleOptions.First(o => Equals(o.Value, Position.Jungle)));
+        WaitFor(() => jungleInsights.HasJungle);
+        Assert.That(jungleInsights.JungleCoverageText, Is.EqualTo("From 4 jungle games, 4 of them with timelines."));
+        Assert.That(jungleInsights.JungleTiles.Select(t => t.Label), Is.EqualTo(new[]
+        {
+            "Jungle CS at 4", "Jungle CS at 10", "Ganks", "Enemy jungler's ganks", "Dragons", "Void Grubs", "Rift Herald", "Baron Nashor",
+            "Camps on their side", "Scuttle crabs", "Buffs stolen", "On spawn",
+        }));
+        Assert.That(jungleInsights.JungleTiles[0].Value, Is.EqualTo("+4.0"));
+        Assert.That(jungleInsights.GankBars.Select(b => (b.Label, b.Value)), Is.EqualTo(new[] { ("Top", 4.0), ("Mid", 4.0), ("Bot", 4.0) }));
+        Assert.That(jungleInsights.ShowDeathMap, Is.True);
+        Assert.That(jungleInsights.DeathMapCoverageText, Is.EqualTo("From 4 of 4 games with places (timelines on the device)."));
+        Assert.That(jungleInsights.DeathMap!.Dots, Has.Count.EqualTo(8));
+        Assert.That(jungleInsights.DeathMap.Legend.Select(l => l.CountText), Is.EqualTo(new[] { "4", "4", "0" }));
+        UiTestHost.Settle(6);
+        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsJungle" && b.IsEffectivelyVisible).BringIntoView();
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("81-insights-jungle");
+        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsDeathMap" && b.IsEffectivelyVisible).BringIntoView();
+        UiTestHost.Settle(10);
+        Capture("82-insights-death-map");
+        jungleInsights.SetRoleCommand.Execute(jungleInsights.RoleOptions[0]);
         window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
 
         // ARAM: the ARAM games' timelines came in with the rest. An ARAM game shows your share of your team's damage and
@@ -3536,6 +3608,7 @@ public class AppScreenTests
             Riot.HistoryGate = null;
         }
         Riot.SupportGames = 0;
+        Riot.JungleGames = 0;
         UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
         UiTestHost.Settle(4);
 

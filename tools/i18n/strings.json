@@ -522,6 +522,12 @@
   ]
  },
  {
+  "key": "{0} · most: {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} · SLOT {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
@@ -634,6 +640,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
@@ -674,6 +681,12 @@
   "key": "{0} base + {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} before 14:00, {1} with a takedown and no death.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -764,6 +777,7 @@
   "key": "{0} deaths",
   "plural": "{0} death",
   "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs",
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
@@ -828,11 +842,26 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs"
+  ]
+ },
+ {
+  "key": "{0} ganks",
+  "plural": "{0} gank",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "{0} ganks a game before 14:00, {1} with a takedown and no death; the enemy jungler: {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -1008,6 +1037,13 @@
   ]
  },
  {
+  "key": "{0} jungle games",
+  "plural": "{0} jungle game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
   "key": "{0} KDA",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
@@ -1033,6 +1069,13 @@
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} kills and assists",
+  "plural": "{0} kill or assist",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
   ]
  },
  {
@@ -1453,6 +1496,12 @@
   ]
  },
  {
+  "key": "{0} with a takedown and no death",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
   "key": "{0} without matchup notes",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
@@ -1499,6 +1548,12 @@
   "key": "{0}: {1} at level {2} → {3} at 18",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
+  ]
+ },
+ {
+  "key": "{0}: {1} before 14:00 ({2}).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -1696,6 +1751,12 @@
   ]
  },
  {
+  "key": "14:00–25:00",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
+  ]
+ },
+ {
   "key": "3 or more frontline",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
@@ -1705,6 +1766,12 @@
   "key": "5th+",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "7:00–15:00",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
   ]
  },
  {
@@ -1723,6 +1790,13 @@
   "key": "A fight: two kills or more, each within 20 seconds of the last. Frontline: tanks and fighters (Data Dragon's classes); damage by kind is to champions.",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "A gank: your kills, assists or death on a lane before 14:00 (kills within 45 seconds are one gank), or a minute you were seen in a lane next to an enemy laner with nothing else happening there. Riot records places once a minute, so a short gank can be missed.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -2164,6 +2238,30 @@
   "key": "Adds physical damage",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "After 15:00",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
+  ]
+ },
+ {
+  "key": "After 25:00",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
+  ]
+ },
+ {
+  "key": "against the enemy jungler, on average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "against the enemy jungler, on average (your first clear)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -2748,7 +2846,8 @@
  {
   "key": "Baron Nashor",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -2797,7 +2896,20 @@
   "key": "before 14:00",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "Before 14:00",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
+  ]
+ },
+ {
+  "key": "before 14:00 · {0} with a takedown and no death",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -2810,6 +2922,12 @@
   "key": "Before 14:00: {0} · {1} · {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Before 7:00",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
   ]
  },
  {
@@ -2940,6 +3058,12 @@
   ]
  },
  {
+  "key": "Bot",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Bottom",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
@@ -2981,6 +3105,13 @@
   "key": "Bronze",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "Buffs stolen",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -3141,6 +3272,25 @@
   "key": "CALCULATOR",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Camps on their side",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "camps taken",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "Camps, scuttles and steals are from the games fetched since they were added.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -4461,7 +4611,8 @@
  {
   "key": "Deaths",
   "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/Views/DeathMapView.axaml"
   ]
  },
  {
@@ -4767,6 +4918,12 @@
   ]
  },
  {
+  "key": "Dragons",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
   "key": "Drop champions here",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -4883,6 +5040,12 @@
   ]
  },
  {
+  "key": "Elder Dragon",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Email, if you'd like a reply (optional)",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -4953,6 +5116,12 @@
   "key": "Enemy champion… (Enter picks the first)",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Enemy jungler's ganks",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -5044,6 +5213,18 @@
   "key": "Epic Items",
   "files": [
    "src/RosterControl.Core/Rules/ItemCatalog.cs"
+  ]
+ },
+ {
+  "key": "Epic monsters stolen",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "epic monsters taken within 30 s of spawning",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -5491,9 +5672,16 @@
   ]
  },
  {
+  "key": "From {0} of {1} with places (timelines on the device).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
   "key": "From {0}, {1} of them with timelines.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
@@ -5507,6 +5695,12 @@
   "key": "from death",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "from the enemy jungle",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -5610,6 +5804,24 @@
   "key": "Games that count",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Ganks",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "Ganks before 14:00",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Ganks by lane",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -6420,6 +6632,13 @@
   ]
  },
  {
+  "key": "JUNGLE",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "Jungle build without Smite",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
@@ -6435,6 +6654,19 @@
   "key": "Jungle companions are for the jungle.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "Jungle CS at {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "Jungle CS lead over {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -6527,6 +6759,12 @@
   "key": "Kill participation",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "Kills and assists",
+  "files": [
+   "src/RosterControl.UI/Views/DeathMapView.axaml"
   ]
  },
  {
@@ -7326,6 +7564,12 @@
   ]
  },
  {
+  "key": "Mid",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Middle",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
@@ -7836,6 +8080,12 @@
   ]
  },
  {
+  "key": "No deaths with a place.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
+  ]
+ },
+ {
   "key": "no frontline",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
@@ -7881,6 +8131,18 @@
   ]
  },
  {
+  "key": "No ganks before 14:00.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "No ganks in these games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
   "key": "No goals yet. Set one on the Rank page: a rank to reach, a stat, a win rate or a playing habit.",
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml"
@@ -7915,6 +8177,12 @@
   "key": "No keystone",
   "files": [
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.cs"
+  ]
+ },
+ {
+  "key": "No kills or assists with a place.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
   ]
  },
  {
@@ -8079,6 +8347,12 @@
   "key": "Nobody was on your team in two or more of these games.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "none",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -8449,6 +8723,12 @@
   "key": "On screen and transitions",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "On spawn",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -9277,6 +9557,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
@@ -10064,7 +10345,8 @@
  {
   "key": "Rift Herald",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -10650,6 +10932,13 @@
   "key": "Saving…",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Scuttle crabs",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -11781,6 +12070,12 @@
   ]
  },
  {
+  "key": "taken",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
   "key": "Takes turns showing several of these, each with its own look.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
@@ -12331,6 +12626,12 @@
   ]
  },
  {
+  "key": "they took {0} a game on yours",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
   "key": "This backup was made by a newer version of Roster Control.",
   "files": [
    "src/RosterControl.Data/BackupService.cs"
@@ -12534,6 +12835,7 @@
   "key": "Top",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
@@ -12825,7 +13127,8 @@
  {
   "key": "Void Grubs",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {
@@ -12957,6 +13260,13 @@
  {
   "key": "WHEN YOU PLAY",
   "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "WHERE YOU DIED",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
@@ -13199,6 +13509,12 @@
   ]
  },
  {
+  "key": "You gank {0} most; {1} of those paid off.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
   "key": "You have no goals yet: add one on the Rank page (My history).",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -13225,6 +13541,7 @@
  {
   "key": "You were in on it",
   "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
@@ -13232,6 +13549,24 @@
   "key": "you were in on it · your team got it {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
+  "key": "You were near",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "You were there",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "You weren't there",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -13470,6 +13805,12 @@
   ]
  },
  {
+  "key": "Your jungle games' timelines are on the way.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
   "key": "Your lane opponent's cooldowns, ranges and stats, and your matchup notes",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
@@ -13690,6 +14031,12 @@
   "key": "Your team's pick {0}, pick {1} of 10",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "your team's share of {0} · you there for {1} of yours",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
  {

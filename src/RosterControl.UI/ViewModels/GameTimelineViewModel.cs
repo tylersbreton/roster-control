@@ -34,6 +34,8 @@ public sealed class GameTimelineViewModel
         Report = report;
         var support = me >= 0 && match.Players[me].Role == Position.Support ? report.Support : null;
         IsSupport = support is not null;
+        var jungle = me >= 0 && match.Players[me].Role == Position.Jungle ? report.Jungle : null;
+        IsJungle = jungle is not null;
         var byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
         string? NameOf(int player) => player >= 0 && player < match.Players.Count ? byKey.GetValueOrDefault(match.Players[player].Champion)?.Name : null;
         var stats = new List<TimelineStatViewModel>();
@@ -43,6 +45,11 @@ public sealed class GameTimelineViewModel
         {
             if (support?.PairAt(at.Minute) is { } pair)
                 stats.Add(Stat(L.F("Bottom lane gold at {0}", at.Minute), pair.Gold, pair.TheirGold, gold: true));
+            else if (jungle?.At(at.Minute) is { } camps)
+            {
+                stats.Add(Stat(L.F("Jungle CS at {0}", at.Minute), camps.Cs, camps.OpponentCs, gold: false));
+                stats.Add(Stat(L.F("Gold at {0}", at.Minute), at.Gold, at.OpponentGold, gold: true));
+            }
             else if (support is null)
             {
                 stats.Add(Stat(L.F("CS at {0}", at.Minute), at.Cs, at.OpponentCs, gold: false));
@@ -77,6 +84,20 @@ public sealed class GameTimelineViewModel
             if (support.Saves > 0)
                 stats.Add(new TimelineStatViewModel(L.T("Allies saved"), support.Saves.ToString(L.Culture), "", Palette.Hex(Palette.Good)));
         }
+        if (jungle is not null)
+        {
+            // The first clear, ahead of the 10 and 15 minute figures.
+            if (jungle.At(JungleReport.FirstClearMinute) is { } clear)
+                stats.Insert(0, Stat(L.F("Jungle CS at {0}", JungleReport.FirstClearMinute), clear.Cs, clear.OpponentCs, gold: false));
+            stats.Add(Stat(L.T("Ganks before 14:00"), jungle.MyGanks.Count, jungle.HasOpponent ? jungle.TheirGanks.Count : null, gold: false));
+            if (jungle.HasStats)
+            {
+                stats.Add(Stat(L.T("Camps on their side"), jungle.EnemyCamps, jungle.OpponentEnemyCamps, gold: false));
+                stats.Add(Stat(L.T("Scuttle crabs"), jungle.Scuttles, jungle.OpponentScuttles, gold: false));
+                if (jungle.BuffsStolen > 0) stats.Add(new TimelineStatViewModel(L.T("Buffs stolen"), jungle.BuffsStolen.ToString(L.Culture), "", Palette.Hex(Palette.Good)));
+                if (jungle.EpicSteals > 0) stats.Add(new TimelineStatViewModel(L.T("Epic monsters stolen"), jungle.EpicSteals.ToString(L.Culture), "", Palette.Hex(Palette.Good)));
+            }
+        }
         // ARAM: your part, the comps, the fights, the towers.
         var aram = isAram
             ? AramReport.For(game, match, me, timeline)
@@ -92,6 +113,15 @@ public sealed class GameTimelineViewModel
             CsChartTitle = L.F("Wards placed: lead over {0}", opponentName);
             CsMinSpan = 6;
             CsPoints = support.WardLead.Select(p =>
+            {
+                var minute = p.T / 60.0;
+                return new TrendPoint(minute, p.Lead, L.F("{0} min: {1}", Math.Round(minute).ToString(L.Culture), Signed(p.Lead)));
+            }).ToList();
+        }
+        else if (jungle is { JungleCsLead.Count: > 1 } && opponentName is not null)
+        {
+            CsChartTitle = L.F("Jungle CS lead over {0}", opponentName);
+            CsPoints = jungle.JungleCsLead.Select(p =>
             {
                 var minute = p.T / 60.0;
                 return new TrendPoint(minute, p.Lead, L.F("{0} min: {1}", Math.Round(minute).ToString(L.Culture), Signed(p.Lead)));
@@ -148,6 +178,32 @@ public sealed class GameTimelineViewModel
             c.River ? L.T("Caught out in the river") : L.T("Caught out in their jungle"), c.By.Select(Icon).ToList())).ToList() ?? [];
         Setups = support?.Setups.Select(s => new TimelineSetupViewModel(MonsterText(s.Monster), Clock(s.T), s.Ours ? L.T("Your team") : L.T("Their team"),
             Palette.Hex(s.Ours ? Palette.Good : Palette.Bad), L.F("Your wards: {0} · team {1} · theirs {2}", s.YourWards, s.TeamWards, s.EnemyWards))).ToList() ?? [];
+
+        // A jungler's ganks and epic monsters.
+        TimelineRoamViewModel GankRow(Gank g) => new(Clock(g.T), LaneText(g.Lane) + " · " + g.Outcome switch
+        {
+            GankOutcome.Takedown => L.P("{0} takedown", "{0} takedowns", g.Takedowns),
+            GankOutcome.Traded => L.P("{0} takedown", "{0} takedowns", g.Takedowns) + " · " + L.T("you died"),
+            GankOutcome.Died => L.T("you died"),
+            _ => L.T("nothing came of it"),
+        }, Palette.Hex(g.Outcome switch { GankOutcome.Takedown => Palette.Good, GankOutcome.Died => Palette.Bad, GankOutcome.Traded => Palette.Gold, _ => Palette.Muted }));
+        Ganks = jungle?.MyGanks.Select(GankRow).ToList() ?? [];
+        GankSummary = jungle is null ? ""
+            : jungle.MyGanks.Count == 0 ? L.T("No ganks before 14:00.")
+            : L.F("{0} before 14:00, {1} with a takedown and no death.", L.P("{0} gank", "{0} ganks", jungle.MyGanks.Count), jungle.MyGanks.Count(g => g.Paid));
+        TheirGankSummary = jungle is { HasOpponent: true } && opponentName is not null
+            ? L.F("{0}: {1} before 14:00 ({2}).", opponentName, L.P("{0} gank", "{0} ganks", jungle.TheirGanks.Count),
+                string.Join(", ", Enum.GetValues<RiftLane>().Where(l => jungle.TheirGanks.Any(g => g.Lane == l))
+                    .Select(l => $"{LaneText(l)} {jungle.TheirGanks.Count(g => g.Lane == l)}")) is { Length: > 0 } lanes ? lanes : L.T("none"))
+            : "";
+        Epics = jungle?.Epics.Select(e => new TimelineSetupViewModel(e.Count > 1 ? L.F("{0} ×{1}", MonsterText(e.Monster), e.Count) : MonsterText(e.Monster),
+            Clock(e.T), e.Ours ? L.T("Your team") : L.T("Their team"), Palette.Hex(e.Ours ? Palette.Good : Palette.Bad),
+            e.You ? (e.Ours ? L.T("You were in on it") : L.T("You were there")) : e.Near ? L.T("You were near") : L.T("You weren't there"))).ToList() ?? [];
+
+        // Where you died and got takedowns (kills' places, timeline version 3 on).
+        DeathMap = me >= 0 && timeline.V >= 3 && match.Map is 11 or 12
+            ? new DeathMapViewModel(game.Version, match.Map, report.Marks.Deaths, report.Marks.Takedowns, m => Clock(m.T))
+            : null;
 
         // A support's bottom lane pair, as one, against theirs.
         var pairChart = support is { Partner: >= 0, EnemyBottom: >= 0 } && lane && NameOf(support.Partner) is { } partnerName && NameOf(support.EnemyBottom) is { } enemyBottom;
@@ -220,6 +276,16 @@ public sealed class GameTimelineViewModel
     }
 
     public LaneReport Report { get; }
+    public bool IsJungle { get; }
+    public string GankSummary { get; }
+    public string TheirGankSummary { get; }
+    public bool HasTheirGanks => TheirGankSummary.Length > 0;
+    public IReadOnlyList<TimelineRoamViewModel> Ganks { get; }
+    public bool HasGanks => Ganks.Count > 0;
+    public IReadOnlyList<TimelineSetupViewModel> Epics { get; }
+    public bool HasEpics => Epics.Count > 0;
+    public DeathMapViewModel? DeathMap { get; }
+    public bool HasDeathMap => DeathMap is not null;
     public AramReport? Aram { get; }
     public bool IsAram => Aram is not null;
     public string AramJobText { get; }
@@ -280,6 +346,7 @@ public sealed class GameTimelineViewModel
         "HORDE" => L.T("Void Grubs"),
         "BARON_NASHOR" => L.T("Baron Nashor"),
         "ATAKHAN" => L.T("Atakhan"),
+        "ELDER_DRAGON" => L.T("Elder Dragon"),
         _ => monster,
     };
 
@@ -290,6 +357,13 @@ public sealed class GameTimelineViewModel
         FirstKind.Herald => L.T("First Rift Herald"),
         FirstKind.Grubs => L.T("First Void Grubs"),
         _ => L.T("First tower"),
+    };
+
+    internal static string LaneText(RiftLane lane) => lane switch
+    {
+        RiftLane.Top => L.T("Top"),
+        RiftLane.Mid => L.T("Mid"),
+        _ => L.T("Bot"),
     };
 
     internal static string JobText(AramJob job) => job switch
