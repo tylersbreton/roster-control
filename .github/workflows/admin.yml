@@ -120,7 +120,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: $WRANGLER pages deploy --project-name "$PROJECT" --branch main --commit-dirty=true
+        run: |
+          # The open dashboard checks this file every few minutes and picks up the new version without a manual reload.
+          echo "$GITHUB_SHA" > public/version.txt
+          $WRANGLER pages deploy --project-name "$PROJECT" --branch main --commit-dirty=true
 
       - name: Check it's locked
         if: steps.secrets.outputs.go == 'true'

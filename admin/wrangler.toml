@@ -4,7 +4,8 @@ name = "roster-control-admin"
 pages_build_output_dir = "public"
 compatibility_date = "2026-11-01"
 
-# The Worker's database, read here (the dashboard only ever SELECTs).
+# The Worker's database, read here. The dashboard writes only its own two tables: admin_usage (what it has used of
+# Cloudflare's free daily allowances) and admin_cache (its costliest answers). See lib/budget.mjs.
 [[d1_databases]]
 binding = "DB"
 database_name = "roster-control-meta"

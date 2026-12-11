@@ -1,5 +1,6 @@
 // Made-up data in the shape of /api/all, /api/live and GitHub's API, for previewing the layout (?demo). The page says
-// so in a banner whenever it's on. Deterministic: the same numbers every time.
+// so in a banner whenever it's on. The same numbers every time, except that they creep up as the minutes pass (and the
+// live part is random), so the page's refreshes have something to show.
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -21,7 +22,9 @@ export function all(range) {
     const hour = new Date(t).getUTCHours();
     const daily = 0.55 + 0.45 * Math.sin(((hour - 6) / 24) * 2 * Math.PI);
     const growth = 0.7 + (0.6 * i) / points;
-    for (const [kind, w] of KINDS) series.push({ t, kind, n: Math.round(w * 4 * scale * (step >= 86_400_000 ? 1 : daily) * growth * (0.8 + 0.4 * rand())) });
+    // The newest bucket is still filling up.
+    const filled = i === points - 1 ? 0.15 + 0.85 * ((Date.now() % step) / step) : 1;
+    for (const [kind, w] of KINDS) series.push({ t, kind, n: Math.round(w * 4 * scale * (step >= 86_400_000 ? 1 : daily) * growth * filled * (0.8 + 0.4 * rand())) });
   }
   const total = series.reduce((n, s) => n + s.n, 0);
   const countries = [];
@@ -76,14 +79,15 @@ export function all(range) {
       workers: hours.flatMap((t, i) => [{ t, status: "success", requests: Math.round(40 + 30 * Math.sin(i / 4) + rand() * 20), errors: 0 }, ...(i % 37 === 5 ? [{ t, status: "scriptThrewException", requests: 2, errors: 2 }] : [])]),
       d1: days(Math.min(30, points)).map(day => ({ day, reads: Math.round(900 + rand() * 500), writes: Math.round(120 + rand() * 90), rowsRead: 0, rowsWritten: 0 })),
       databaseSize: { bytes: 187_400_000, asOf: days(1)[0] },
+      today: { day: days(1)[0], workerRequests: 18_240, d1RowsRead: 1_320_000, d1RowsWritten: 15_400 },
     } },
     storage: { ok: true, data: {
-      games: { total: 48_213, lastDay: 1_204, oldest: null, newest: null,
+      games: { total: 48_213 + (Math.floor(Date.now() / 60_000) % 1000) * 7, lastDay: 1_204, oldest: null, newest: null,
         queues: [{ queue: 420, n: 25_102 }, { queue: 450, n: 9_830 }, { queue: 440, n: 6_204 }, { queue: 400, n: 5_877 }, { queue: 490, n: 1_200 }],
         regions: [{ platform: "na1", n: 30_100 }, { platform: "euw1", n: 9_900 }, { platform: "br1", n: 5_100 }, { platform: "kr", n: 3_113 }],
         fetched: days(30).map((day, i) => ({ day, n: Math.round(700 + i * 18 + rand() * 300) })) },
       timelines: { total: 21_870, lastDay: 640 }, removedPlayers: 2, activeShares: 3, feedbackEmails: 11,
-      metaStats: { days: 60, rows: 340_000, latestDay: days(1)[0], updatedAt: new Date().toISOString(), matchupsLatestDay: 13_208 },
+      metaStats: { days: 60, latestDay: days(1)[0], updatedAt: new Date().toISOString(), matchupsLatestDay: 13_208 },
       releaseDownloads: { days: 40, latest: days(1)[0] }, appStore: { days: 26, latest: days(2)[0] },
       appErrors: { kinds: 2, reports: 18 }, workerErrors: { kinds: 1, reports: 3 },
     } },
@@ -92,7 +96,16 @@ export function all(range) {
       worker: { kinds: [{ id: "w1", kind: "riot.matches", message: "D1_ERROR: too many SQL variables", stack: "", firstSeen: Date.now() - 9 * 86_400_000, lastSeen: Date.now() - 6 * 86_400_000, count: 3 }], days: [] },
     } },
     downloads: { ok: true, data: { releaseDays, appStore: { kinds: ["install", "redownload", "update"], days: appStore } } },
+    budget: budget(),
   };
+}
+
+function budget() {
+  const reset = new Date(Math.floor(Date.now() / 86_400_000) * 86_400_000 + 86_400_000).toISOString();
+  const m = (label, used, limit, free) => ({ label, used, limit, free, allowedNow: limit });
+  return { day: reset.slice(0, 10), resets: reset, pace: 1, meters: {
+    "ae.queries": m("Analytics Engine queries", 1_240, 7_000, 10_000), "d1.rows_read": m("Database rows read", 212_000, 1_000_000, 5_000_000),
+    "d1.rows_written": m("Database rows written", 610, 10_000, 100_000), requests: m("API requests", 2_380, 15_000, 100_000) } };
 }
 
 export function live() {
@@ -101,7 +114,8 @@ export function live() {
     at: new Date().toISOString(),
     live: { ok: true, data: {
       minutes: Array.from({ length: 60 }, (_, i) => ({ t: new Date(end - (59 - i) * 60_000).toISOString(), n: Math.round(3 + 4 * Math.abs(Math.sin(i / 7)) + Math.random() * 5) })),
-      recent: [{ country: "US", n: 21 }, { country: "BR", n: 6 }, { country: "DE", n: 4 }, { country: "KR", n: 3 }, { country: "CA", n: 2 }],
+      recent: [["US", 21], ["BR", 6], ["DE", 4], ["KR", 3], ["CA", 2], ["GB", 3], ["JP", 2], ["AU", 1], ["MX", 2], ["PL", 1]]
+        .filter(([, n]) => Math.random() < 0.4 + n / 25).map(([country, n]) => ({ country, n: Math.max(1, Math.round(n * (0.6 + Math.random() * 0.8))) })),
     } },
   };
 }

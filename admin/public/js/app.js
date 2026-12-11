@@ -1,7 +1,12 @@
-// The admin dashboard. Server data from /api/all (every 2 minutes) and /api/live (every 30 seconds); GitHub's public
-// API straight from the browser (every 10 minutes). Every value shown is also in a table (each card's Table button).
+// The admin dashboard. Server data from /api/all (every minute) and /api/live (every 10 seconds); GitHub's public API
+// straight from the browser (every 5 minutes). Every value shown is also in a table (each card's Table button).
+//
+// The page keeps itself current: charts move from the numbers they showed to the new ones, headline numbers count to
+// theirs (with the change beside them), the map's countries fade to their new color and its pulses come and go. It
+// also notices a new version of the dashboard (reloads when the tab is in the background, or offers a button) and an
+// ended Access session (offers to sign in again), so it never needs a manual reload.
 
-import { h, fmt, timeChart, columns, bars, sparkline, table } from "./charts.js";
+import { h, fmt, timeChart, columns, bars, sparkline, table, countUp } from "./charts.js";
 import { drawMap, countryName } from "./map.js";
 import { computeDownloads } from "./downloads-model.js";
 
@@ -25,6 +30,15 @@ const KIND_LABELS = {
 };
 const PLATFORM_LABELS = { windows: "Windows", ios: "iPhone and iPad", android: "Android", macos: "Mac", linux: "Linux", app: "App (1.16 or older)", browser: "Web browser", other: "Other" };
 const QUEUES = { 420: "Ranked solo/duo", 440: "Ranked flex", 400: "Normal draft", 430: "Normal blind", 450: "ARAM", 490: "Quickplay", 1700: "Arena" };
+const EVERY = { live: 10_000, all: 60_000, github: 300_000, version: 300_000 };
+// Nobody has touched the page for half an hour (left open on another screen): refresh less often, to go easy on
+// Analytics Engine's query allowance. Any movement or key brings it straight back.
+const IDLE = { after: 30 * 60_000, live: 60_000, all: 300_000 };
+let lastActive = Date.now();
+const idle = () => Date.now() - lastActive > IDLE.after;
+// The server says to slow down (1 = normal, up to 10) as the dashboard's daily share of Cloudflare's free allowances
+// runs down (lib/budget.mjs); it holds back anything over the share either way.
+const pace = () => state.budget?.pace ?? 1;
 const RANGE_LABEL = { "1h": "the last hour", "24h": "the last 24 hours", "7d": "the last 7 days", "30d": "the last 30 days", "90d": "the last 90 days" };
 
 const state = {
@@ -46,34 +60,53 @@ document.getElementById("theme").addEventListener("click", () => {
 });
 
 // ---- Loading ----
+// Access answers a fetch with a redirect to its sign-in page once the session has ended; the middleware with 403.
+const signedOutResponse = r => r.type === "opaqueredirect" || r.status === 401 || r.status === 403;
+
 async function getJson(url) {
-  const r = await fetch(url, { cache: "no-store", credentials: "same-origin" });
+  const r = await fetch(url, { cache: "no-store", credentials: "same-origin", redirect: "manual" });
+  if (signedOutResponse(r)) { signedOut(); throw new Error("signed out"); }
   if (!r.ok) throw new Error(`${url.split("?")[0]}: ${r.status}`);
   return r.json();
 }
 
-async function loadAll() {
+/** One load at a time per kind: a slow answer isn't overtaken by the next timer. */
+const busy = new Set();
+const single = (name, fn) => async () => {
+  if (busy.has(name)) return;
+  busy.add(name);
+  try { await fn(); } finally { busy.delete(name); }
+};
+
+const loadAll = single("all", async () => {
   setLoading(true);
   try {
     state.all = DEMO ? demo.all(state.range) : await getJson(`/api/all?range=${state.range}`);
+    state.allError = null;
+    if (state.all.budget) state.budget = state.all.budget;
   } catch (e) {
     state.allError = String(e.message ?? e);
   } finally {
     setLoading(false);
   }
+  state.allAt = Date.now();
   render();
-}
+  blip();
+});
 
-async function loadLive() {
+const loadLive = single("live", async () => {
   try {
     state.live = DEMO ? demo.live() : await getJson("/api/live");
+    if (state.live.budget) state.budget = state.live.budget;
   } catch {
     state.live = null;
   }
   renderLive();
-}
+  blip();
+  restartCountdown();
+});
 
-async function loadGithub() {
+const loadGithub = single("github", async () => {
   const api = path => fetch(`https://api.github.com/repos/${REPO}/${path}`, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" })
     .then(r => (r.ok ? r.json() : Promise.reject(new Error(`GitHub ${r.status}`))));
   if (DEMO) {
@@ -89,7 +122,45 @@ async function loadGithub() {
     };
   }
   render();
+});
+
+// A new version of the dashboard: reload straight away if nobody's looking, else offer it and reload when the tab
+// goes to the background. The deploy writes the commit into version.txt (one small file, so checking costs little).
+let deployed = null, updateReady = false;
+const checkVersion = single("version", async () => {
+  if (DEMO || state.signedOut) return;
+  try {
+    const r = await fetch("/version.txt", { cache: "no-store", credentials: "same-origin", redirect: "manual" });
+    if (signedOutResponse(r)) return signedOut();
+    if (!r.ok) return;
+    const tag = (await r.text()).trim();
+    if (deployed && tag && tag !== deployed) newVersion();
+    deployed ??= tag;
+  } catch {
+    // Offline for a moment: try again next time.
+  }
+});
+
+function newVersion() {
+  if (updateReady) return;
+  updateReady = true;
+  if (document.visibilityState === "hidden") return location.reload();
+  offer("A new version of the dashboard is ready · Reload");
 }
+
+function signedOut() {
+  if (state.signedOut) return;
+  state.signedOut = true;
+  setStatus("down", "Signed out: the Access session ended");
+  offer("Sign in again");
+}
+
+function offer(text) {
+  const b = document.getElementById("reload");
+  b.textContent = text;
+  b.hidden = false;
+}
+document.getElementById("reload").addEventListener("click", () => location.reload());
 
 function setLoading(on) {
   document.querySelectorAll(".card").forEach(c => c.classList.toggle("loading", on));
@@ -99,7 +170,25 @@ function setLoading(on) {
 function setStatus(kind, text) {
   const s = document.getElementById("status");
   s.dataset.state = kind;
-  s.querySelector("span").textContent = text;
+  s.querySelector(".text").textContent = text;
+}
+
+/** The status dot flashes when new numbers arrive. */
+function blip() {
+  const dot = document.querySelector("#status i");
+  dot.classList.remove("blip");
+  void dot.getBoundingClientRect();
+  dot.classList.add("blip");
+}
+
+/** The ring around the status dot fills up until the next live refresh. */
+function restartCountdown() {
+  const ring = document.querySelector("#status .progress");
+  ring.style.animation = "none";
+  void ring.getBoundingClientRect();
+  ring.style.animation = "";
+  ring.style.animationDuration = `${(idle() ? IDLE.live : EVERY.live) * pace()}ms`;
+  document.getElementById("status").classList.toggle("paused", !state.auto);
 }
 
 // ---- Helpers ----
@@ -108,17 +197,30 @@ const body = id => card(id).querySelector(".body");
 const partOf = name => state.all?.[name] ?? { ok: false, error: state.allError ?? "Not loaded yet" };
 const sum = (list, f = x => x.n) => list.reduce((n, x) => n + f(x), 0);
 
+/** Runs fn (which redraws el) and puts el's scrolled tables back where they were. */
+function keepScroll(el, fn) {
+  const tops = [...el.querySelectorAll(".scroll")].map(s => s.scrollTop);
+  fn();
+  el.querySelectorAll(".scroll").forEach((s, i) => { if (tops[i]) s.scrollTop = tops[i]; });
+}
+
 /** Fills a card: the chart, or its table when the card's Table button is on; or the part's error. */
 function fill(id, part, chart, tableOf) {
   const el = body(id);
-  el.replaceChildren();
-  if (part && !part.ok) {
-    el.append(h("div", { class: "error" }, `Couldn't load: ${part.error}`));
-    return;
-  }
-  if (state.tables.has(id) && tableOf) el.append(tableOf());
-  else chart(el);
+  keepScroll(el, () => {
+    el.replaceChildren();
+    if (part && !part.ok) {
+      el.append(h("div", { class: "error" }, `Couldn't load: ${part.error}`));
+      return;
+    }
+    if (state.tables.has(id) && tableOf) el.append(tableOf());
+    else chart(el);
+    if (part?.held) el.append(heldNote(part));
+  });
 }
+
+/** Under a card whose numbers are an older answer, kept to stay within the day's share of the free allowances. */
+const heldNote = part => h("div", { class: "held" }, `As of ${fmt.time(part.at)}: held to stay within the dashboard's share of Cloudflare's free daily allowance.`);
 
 document.querySelectorAll("[data-table]").forEach(b => b.addEventListener("click", () => {
   const id = b.dataset.table;
@@ -140,37 +242,54 @@ function timeline(series, keyOf, groups) {
 
 const xFormatFor = range => (range === "1h" || range === "24h" ? fmt.time : range === "7d" ? fmt.dayTime : fmt.day);
 
+/**
+ * A headline number that counts to its new value, with the change since the last refresh beside it for a few seconds.
+ * key: what makes it the same number (the range, for numbers over the chosen range).
+ */
+function tile({ label, value, format = fmt.int, detail = "", spark, key = "" }) {
+  const v = h("span", { class: "value" });
+  const node = h("div", { class: "tile" }, h("span", { class: "label" }, label), v, h("span", { class: "detail" }, detail), spark ?? null);
+  if (typeof value !== "number") { v.textContent = value; return node; }
+  const change = countUp(v, `tile:${label}:${key}`, value, format);
+  // Not while the page is still loading: a number filled in from a second source isn't a change.
+  if (change && state.ready) {
+    node.classList.add("bumped");
+    node.append(h("span", { class: `delta ${change > 0 ? "up" : "down"}`, title: "Since the last refresh" }, `${change > 0 ? "+" : "−"}${format(Math.abs(change))}`));
+  }
+  return node;
+}
+
 // ---- Sections ----
 function renderTiles() {
   const el = body("tiles");
   const u = partOf("usage"), s = partOf("storage"), e = partOf("errors"), d = partOf("downloads");
   const tiles = [];
-  const tile = (label, value, detail, spark) => h("div", { class: "tile" }, h("span", { class: "label" }, label), h("span", { class: "value" }, value), h("span", { class: "detail" }, detail), spark ?? null);
+  const range = u.ok ? u.data.range : state.range;
   if (u.ok) {
     const total = sum(u.data.series);
     const { series } = timeline(u.data.series, () => "all", [{ key: "all" }]);
     const countries = new Set(u.data.countries.filter(c => c.n > 0 && c.country !== "XX").map(c => c.country)).size;
     const riot = sum(u.data.series.filter(x => x.kind.startsWith("riot.")));
     const shares = sum(u.data.kinds.filter(k => k.kind === "share.create" && k.status.startsWith("2")));
-    tiles.push(tile("Requests", fmt.compact(total), RANGE_LABEL[u.data.range], sparkline(series[0].values)));
-    tiles.push(tile("Countries", fmt.int(countries), RANGE_LABEL[u.data.range]));
-    tiles.push(tile("Riot lookups", fmt.compact(riot), "games, timelines, ranks, Riot IDs"));
-    tiles.push(tile("Share codes made", fmt.int(shares), RANGE_LABEL[u.data.range]));
-  } else tiles.push(tile("Requests", "–", `Couldn't load: ${u.error}`));
+    tiles.push(tile({ label: "Requests", value: total, format: fmt.compact, detail: RANGE_LABEL[range], key: range, spark: sparkline(series[0].values, { key: `spark:requests:${range}`, live: true }) }));
+    tiles.push(tile({ label: "Countries", value: countries, detail: RANGE_LABEL[range], key: range }));
+    tiles.push(tile({ label: "Riot lookups", value: riot, format: fmt.compact, detail: "games, timelines, ranks, Riot IDs", key: range }));
+    tiles.push(tile({ label: "Share codes made", value: shares, detail: RANGE_LABEL[range], key: range }));
+  } else tiles.push(tile({ label: "Requests", value: "–", detail: `Couldn't load: ${u.error}` }));
   const win = windowsModel();
   if (win) {
     const last = win.series.at(-1);
-    tiles.push(tile("Windows installs", fmt.int(last?.installs ?? 0), `all time · ${fmt.int(last?.copies ?? 0)} copies updating`, sparkline(win.series.map(x => x.installs))));
+    tiles.push(tile({ label: "Windows installs", value: last?.installs ?? 0, detail: `all time · ${fmt.int(last?.copies ?? 0)} copies updating`, spark: sparkline(win.series.map(x => x.installs), { key: "spark:windows" }) }));
   }
   if (d.ok) {
     const days = d.data.appStore?.days ?? [];
-    tiles.push(tile("App Store first downloads", fmt.int(sum(days, x => x.install)), days.length ? `as of ${fmt.day(days.at(-1).day)} · ${fmt.int(sum(days, x => x.redownload))} redownloads` : "nothing recorded yet",
-      sparkline(days.slice(-30).map(x => x.install), { colorVar: "--s2" })));
+    tiles.push(tile({ label: "App Store first downloads", value: sum(days, x => x.install), detail: days.length ? `as of ${fmt.day(days.at(-1).day)} · ${fmt.int(sum(days, x => x.redownload))} redownloads` : "nothing recorded yet",
+      spark: sparkline(days.slice(-30).map(x => x.install), { colorVar: "--s2", key: "spark:appstore" }) }));
   }
-  if (s.ok) tiles.push(tile("Games stored", fmt.compact(s.data.games.total), `${fmt.int(s.data.games.lastDay)} fetched in 24 hours · ${fmt.compact(s.data.timelines.total)} timelines`));
+  if (s.ok) tiles.push(tile({ label: "Games stored", value: s.data.games.total, format: fmt.compact, detail: `${fmt.int(s.data.games.lastDay)} fetched in 24 hours · ${fmt.compact(s.data.timelines.total)} timelines` }));
   if (e.ok) {
     const recent = sum(e.data.app.days.filter(x => x.day >= new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10)));
-    tiles.push(tile("App error reports", fmt.int(recent), `last 7 days · ${fmt.int(e.data.app.kinds.length)} kinds in all`));
+    tiles.push(tile({ label: "App error reports", value: recent, detail: `last 7 days · ${fmt.int(e.data.app.kinds.length)} kinds in all` }));
   }
   el.replaceChildren(...tiles);
 }
@@ -183,11 +302,12 @@ function renderMap() {
     select.addEventListener("change", () => { state.mapGroup = select.value; renderMap(); });
   }
   select.value = state.mapGroup;
-  if (!u.ok) return fill("map", u);
+  if (!u.ok) { state.mapCounts = null; return fill("map", u); }
   const rows = u.data.countries.filter(c => state.mapGroup === "all" || groupOf(c.kind).key === state.mapGroup);
   const counts = new Map();
   for (const r of rows) counts.set(r.country, (counts.get(r.country) ?? 0) + r.n);
-  const recent = new Map((state.live?.live?.ok ? state.live.live.data.recent : []).map(r => [r.country, r.n]));
+  state.mapCounts = counts;
+  const recent = recentByCountry();
   const ranked = [...counts].map(([country, n]) => ({ country, n })).sort((a, b) => b.n - a.n);
   const total = sum(ranked);
   document.getElementById("map-sub").textContent = `${fmt.int(total)} requests from ${ranked.filter(r => r.country !== "XX").length} countries in ${RANGE_LABEL[u.data.range]}. Click a country for its states or provinces.`;
@@ -202,12 +322,27 @@ function renderMap() {
         : table([{ label: "Country", value: r => countryName(r.country) }, { label: "Requests", num: true, value: r => fmt.int(r.n) }, { label: "Share", num: true, value: r => fmt.pct(r.n / total, 1) }],
           ranked, { onRow: r => { state.country = r.country; renderMap(); } }));
   };
-  fill("map", u, el => {
-    const wrap = h("div", { class: "map-wrap" }, h("div", { class: "map" }), places());
-    el.append(wrap);
-    drawMap(wrap.firstChild, { counts, recent, selected: state.country, onSelect: c => { state.country = c; renderMap(); } });
-  }, () => table([{ label: "Country", value: r => countryName(r.country) }, { label: "Code", value: r => r.country }, { label: "Requests", num: true, value: r => fmt.int(r.n) },
+  if (!state.tables.has("map")) {
+    // The map stays on the page between refreshes and updates in place (see drawMap).
+    const el = body("map");
+    mapView ??= { map: h("div", { class: "map" }), places: h("div") };
+    mapView.wrap ??= h("div", { class: "map-wrap" }, mapView.map, mapView.places);
+    if (el.firstChild !== mapView.wrap || el.childNodes.length !== 1) el.replaceChildren(mapView.wrap);
+    keepScroll(mapView.places, () => mapView.places.replaceChildren(places(), u.held ? heldNote(u) : ""));
+    return drawLiveMap();
+  }
+  fill("map", u, null, () => table([{ label: "Country", value: r => countryName(r.country) }, { label: "Code", value: r => r.country }, { label: "Requests", num: true, value: r => fmt.int(r.n) },
     { label: "Last 5 min", num: true, value: r => fmt.int(recent.get(r.country) ?? 0) }], ranked));
+}
+
+let mapView = null;
+const recentByCountry = () => new Map((state.live?.live?.ok ? state.live.live.data.recent : []).map(r => [r.country, r.n]));
+
+/** The map with the latest five minutes' pulses (every live refresh); in table mode, the table again. */
+function drawLiveMap() {
+  if (!state.mapCounts) return;
+  if (state.tables.has("map")) return renderMap();
+  drawMap(mapView.map, { counts: state.mapCounts, recent: recentByCountry(), selected: state.country, onSelect: c => { state.country = c; renderMap(); } });
 }
 
 function renderRequests() {
@@ -215,7 +350,7 @@ function renderRequests() {
   if (!u.ok) return fill("requests", u);
   const { x, series } = timeline(u.data.series, s => groupOf(s.kind).key, GROUPS.map(g => ({ key: g.key, label: g.label, color: g.color })));
   const shown = series.filter(s => s.values.some(v => v > 0));
-  fill("requests", u, el => timeChart(el, { x, series: shown.length ? shown : series.slice(0, 1), xFormat: xFormatFor(u.data.range) }),
+  fill("requests", u, el => timeChart(el, { x, series: shown.length ? shown : series.slice(0, 1), xFormat: xFormatFor(u.data.range), key: `requests:${u.data.range}`, live: true }),
     () => table([{ label: "Time", value: r => xFormatFor(u.data.range)(r.t) }, ...series.map(s => ({ label: s.label, num: true, value: r => fmt.int(s.values[r.i]) }))],
       x.map((t, i) => ({ t, i })).reverse()));
 }
@@ -231,11 +366,14 @@ function renderLive() {
     const minutes = Array.from({ length: 60 }, (_, i) => end - (59 - i) * 60_000);
     const values = minutes.map(t => byMinute.get(t) ?? 0);
     fill("lasthour", l, el => {
-      columns(el, { x: minutes.map(t => new Date(t)), series: [{ label: "Requests", color: "--s1", values }], height: 180, xFormat: fmt.time });
-      el.append(h("div", { class: "sub" }, `${fmt.int(sum(values, v => v))} in the last hour · ${fmt.int(sum(l.data.recent))} in the last 5 minutes from ${l.data.recent.length} ${l.data.recent.length === 1 ? "country" : "countries"}`));
+      columns(el, { x: minutes.map(t => new Date(t)), series: [{ label: "Requests", color: "--s1", values }], height: 180, xFormat: fmt.time, key: "lasthour", live: true });
+      const hour = h("b"), five = h("b");
+      el.append(h("div", { class: "sub" }, hour, " in the last hour · ", five, ` in the last 5 minutes from ${l.data.recent.length} ${l.data.recent.length === 1 ? "country" : "countries"}`));
+      countUp(hour, "lasthour:hour", sum(values, v => v));
+      countUp(five, "lasthour:five", sum(l.data.recent));
     }, () => table([{ label: "Minute", value: r => fmt.time(r.t) }, { label: "Requests", num: true, value: r => fmt.int(r.n) }], minutes.map((t, i) => ({ t, n: values[i] })).reverse()));
   }
-  if (state.all) renderMap();
+  drawLiveMap();
   updateStatus();
 }
 
@@ -255,7 +393,7 @@ function renderActions() {
   fill("actions", u, el => bars(el, rows.map(r => ({
     label: KIND_LABELS[r.kind] ?? r.kind, value: r.n, color: groupOf(r.kind).color,
     detail: `${fmt.pct(r.failed / r.n, 1)} failed · ${fmt.pct(r.cached / r.n)} from cache · ${fmt.ms(r.ms / r.n)} average`,
-  })), { limit: 14 }), () => table([
+  })), { limit: 14, key: `actions:${u.data.range}` }), () => table([
     { label: "Kind", value: r => KIND_LABELS[r.kind] ?? r.kind }, { label: "Requests", num: true, value: r => fmt.int(r.n) },
     { label: "Failed", num: true, value: r => fmt.pct(r.failed / r.n, 1) }, { label: "Cache", num: true, value: r => fmt.pct(r.cached / r.n) },
     { label: "Average", num: true, value: r => fmt.ms(r.ms / r.n) }], rows));
@@ -269,10 +407,10 @@ function renderClients() {
   const by = key => [...apps.reduce((m, c) => m.set(key(c), (m.get(key(c)) ?? 0) + c.n), new Map())].map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n);
   const platforms = by(c => c.platform);
   const versions = by(c => c.version || "(not an app)").filter(v => v.k !== "(not an app)");
-  fill("platforms", u, el => bars(el, platforms.map(p => ({ label: PLATFORM_LABELS[p.k] ?? p.k, value: p.n, detail: fmt.pct(p.n / total, 1) }))),
+  fill("platforms", u, el => bars(el, platforms.map(p => ({ label: PLATFORM_LABELS[p.k] ?? p.k, value: p.n, detail: fmt.pct(p.n / total, 1) })), { key: `platforms:${u.data.range}` }),
     () => table([{ label: "Platform", value: r => PLATFORM_LABELS[r.k] ?? r.k }, { label: "Requests", num: true, value: r => fmt.int(r.n) }, { label: "Share", num: true, value: r => fmt.pct(r.n / total, 1) }], platforms));
   fill("versions", u, el => {
-    bars(el, versions.map(v => ({ label: v.k, value: v.n, detail: fmt.pct(v.n / total, 1) })));
+    bars(el, versions.map(v => ({ label: v.k, value: v.n, detail: fmt.pct(v.n / total, 1) })), { key: `versions:${u.data.range}` });
     el.append(h("div", { class: "sub" }, "Apps before 1.17 all say 1.0, on every platform."));
   }, () => table([{ label: "Version", value: r => r.k }, { label: "Requests", num: true, value: r => fmt.int(r.n) }], versions));
 }
@@ -292,7 +430,7 @@ function renderWindows() {
   if (!model) return fill("windows", partOf("downloads"));
   const x = model.series.map(s => new Date(s.day + "T12:00:00Z"));
   fill("windows", { ok: true }, el => {
-    timeChart(el, { x, stacked: false, total: false, series: [
+    timeChart(el, { x, stacked: false, total: false, key: "windows", series: [
       { label: "New installs (zip downloads)", color: "--s1", values: model.series.map(s => s.installs) },
       { label: "Installed copies updating", color: "--s2", values: model.series.map(s => s.copies) },
     ] });
@@ -309,7 +447,7 @@ function renderAppStore() {
   asof.textContent = days.length ? `as of ${fmt.day(days.at(-1).day)}` : "nothing recorded";
   const recent = days.slice(-60);
   fill("appstore", d, el => {
-    columns(el, { x: recent.map(r => r.day), xFormat: fmt.day, series: [
+    columns(el, { x: recent.map(r => r.day), xFormat: fmt.day, key: "appstore", series: [
       { label: "First downloads", color: "--s1", values: recent.map(r => r.install) },
       { label: "Redownloads", color: "--s2", values: recent.map(r => r.redownload) },
       { label: "Updates", color: "--s3", values: recent.map(r => r.update) },
@@ -322,7 +460,6 @@ function renderStored() {
   const s = partOf("storage"), c = partOf("cloudflare");
   if (!s.ok) return fill("stored", s);
   const d = s.data;
-  const t = (label, value, detail) => h("div", { class: "tile" }, h("span", { class: "label" }, label), h("span", { class: "value" }, value), h("span", { class: "detail" }, detail ?? ""));
   const size = c.ok ? c.data.databaseSize : null;
   const rows = [
     ["Games", d.games.total, `${fmt.int(d.games.lastDay)} new in 24 hours`],
@@ -337,13 +474,13 @@ function renderStored() {
   ];
   fill("stored", s, el => {
     el.append(h("div", { class: "minitiles" },
-      size ? t("Database size", fmt.bytes(size.bytes), `as of ${fmt.day(size.asOf)} (Cloudflare)`) : null,
-      rows.map(([label, n, detail]) => t(label, fmt.compact(n), detail))));
+      size ? tile({ label: "Database size", value: size.bytes, format: fmt.bytes, detail: `as of ${fmt.day(size.asOf)} (Cloudflare)` }) : null,
+      rows.map(([label, n, detail]) => tile({ label, value: n, format: fmt.compact, detail }))));
     const queueHost = h("div", { style: "margin-top:14px" }, h("div", { class: "sub" }, "Stored games by queue"), h("div"));
     const fetchedHost = h("div", { style: "margin-top:14px" }, h("div", { class: "sub" }, "Games fetched a day (last 30 days)"), h("div"));
     el.append(queueHost, fetchedHost);
-    bars(queueHost.lastChild, d.games.queues.map(q => ({ label: QUEUES[q.queue] ?? `Queue ${q.queue}`, value: q.n })), { colorVar: "--s2" });
-    columns(fetchedHost.lastChild, { x: d.games.fetched.map(f => f.day), xFormat: fmt.day, height: 150, series: [{ label: "Games fetched", color: "--s2", values: d.games.fetched.map(f => f.n) }] });
+    bars(queueHost.lastChild, d.games.queues.map(q => ({ label: QUEUES[q.queue] ?? `Queue ${q.queue}`, value: q.n })), { colorVar: "--s2", key: "queues" });
+    columns(fetchedHost.lastChild, { x: d.games.fetched.map(f => f.day), xFormat: fmt.day, height: 150, key: "fetched", series: [{ label: "Games fetched", color: "--s2", values: d.games.fetched.map(f => f.n) }] });
   }, () => table([{ label: "What", value: r => r[0] }, { label: "Count", num: true, value: r => fmt.int(r[1]) }, { label: "", value: r => r[2] }],
     [...rows, ...d.games.queues.map(q => [`Games: ${QUEUES[q.queue] ?? q.queue}`, q.n, ""]), ...d.games.regions.map(r => [`Games: region ${r.platform}`, r.n, ""])]));
 }
@@ -357,10 +494,10 @@ function renderCloudflare() {
   const ok = hours.map(t => sum(c.data.workers.filter(w => w.t === t && w.status === "success"), w => w.requests));
   const bad = hours.map(t => sum(c.data.workers.filter(w => w.t === t && w.status !== "success"), w => w.requests));
   fill("cloudflare", c, el => {
-    timeChart(el, { x: hours.map(t => new Date(t)), height: 170, xFormat: fmt.dayTime, series: [{ label: "Answered", color: "--s1", values: ok }, { label: "Failed (threw, over limits)", color: "--s2", values: bad }] });
+    timeChart(el, { x: hours.map(t => new Date(t)), height: 170, xFormat: fmt.dayTime, key: `cloudflare:${state.range}`, live: true, series: [{ label: "Answered", color: "--s1", values: ok }, { label: "Failed (threw, over limits)", color: "--s2", values: bad }] });
     const host = h("div", { style: "margin-top:12px" }, h("div", { class: "sub" }, "Database queries a day"), h("div"));
     el.append(host);
-    columns(host.lastChild, { x: c.data.d1.map(d => d.day), xFormat: fmt.day, height: 140, series: [{ label: "Reads", color: "--s1", values: c.data.d1.map(d => d.reads) }, { label: "Writes", color: "--s2", values: c.data.d1.map(d => d.writes) }] });
+    columns(host.lastChild, { x: c.data.d1.map(d => d.day), xFormat: fmt.day, height: 140, key: "d1", series: [{ label: "Reads", color: "--s1", values: c.data.d1.map(d => d.reads) }, { label: "Writes", color: "--s2", values: c.data.d1.map(d => d.writes) }] });
   }, () => table([{ label: "Hour", value: r => fmt.dayTime(r.t) }, { label: "Answered", num: true, value: r => fmt.int(r.ok) }, { label: "Failed", num: true, value: r => fmt.int(r.bad) }],
     hours.map((t, i) => ({ t, ok: ok[i], bad: bad[i] })).reverse()));
 }
@@ -386,7 +523,7 @@ function renderAppErrors() {
         h("pre", { class: "stack mono" }, k.stack || k.frames)))] : [row];
     }))));
   fill("apperrors", e, el => {
-    columns(el, { x: dayList, xFormat: fmt.day, height: 150, series: platforms.map((p, i) => ({ label: PLATFORM_LABELS[p] ?? p, color: colors[i % colors.length], values: dayList.map(d => sum(days.filter(x => x.day === d && x.platform === p))) })) });
+    columns(el, { x: dayList, xFormat: fmt.day, height: 150, key: "apperrors", series: platforms.map((p, i) => ({ label: PLATFORM_LABELS[p] ?? p, color: colors[i % colors.length], values: dayList.map(d => sum(days.filter(x => x.day === d && x.platform === p))) })) });
     el.append(list());
   }, list);
 }
@@ -459,23 +596,49 @@ function renderHealth() {
       if (r) add(`${name} workflow`, r.conclusion === "success" ? "good" : r.status !== "completed" ? "warning" : "critical", `${r.status !== "completed" ? r.status.replace("_", " ") : r.conclusion} · ${fmt.ago(r.created_at)}`);
     }
   } else if (g) add("GitHub", "serious", g.error ?? "unavailable");
-  el.replaceChildren(h("ul", { class: "checks" }, checks));
+  el.replaceChildren(h("ul", { class: "checks" }, checks), allowances());
+}
+
+/**
+ * Cloudflare's free daily allowances (reset at 00:00 UTC): the whole account's use today (app and dashboard), and the
+ * dashboard's own capped share of each.
+ */
+function allowances() {
+  const level = share => (share < 0.5 ? "good" : share < 0.8 ? "warning" : "serious");
+  const meter = (what, used, of, detail) => h("li", {},
+    h("span", { class: "what" }, what),
+    h("span", {}, h("span", { class: `badge ${level(used / of)}` }, `${fmt.compact(used)} of ${fmt.compact(of)}`), h("span", { class: "sub" }, detail ?? ""),
+      h("span", { class: "meter" }, h("span", { style: `width:${Math.min(100, (used / of) * 100).toFixed(1)}%` }))));
+  const c = partOf("cloudflare"), b = state.budget;
+  const rows = [];
+  if (c.ok && c.data.today) {
+    const t = c.data.today;
+    rows.push(meter("Worker requests", t.workerRequests, 100_000, "the app's Worker, today"));
+    rows.push(meter("Database rows read", t.d1RowsRead, 5_000_000, "app and dashboard, today"));
+    rows.push(meter("Database rows written", t.d1RowsWritten, 100_000, "app and dashboard, today"));
+  }
+  if (b) for (const m of Object.values(b.meters)) rows.push(meter(`Dashboard: ${m.label}`, m.used, m.limit, `capped at ${fmt.pct(m.limit / m.free)} of the free ${fmt.compact(m.free)}`));
+  if (!rows.length) return "";
+  return h("div", { class: "allowances" },
+    h("div", { class: "sub" }, `Cloudflare's free daily allowances${b ? ` (UTC day; resets ${fmt.time(b.resets)})` : ""}. The free plan never bills: a used-up allowance stops the app until the reset, so the dashboard keeps to a small share and holds back anything over it.`),
+    h("ul", { class: "checks" }, rows));
 }
 
 function updateStatus() {
-  if (!state.all) return;
+  if (!state.all || state.signedOut) return;
   const failed = ["usage", "cloudflare", "storage", "errors", "downloads"].filter(p => !partOf(p).ok);
-  const at = state.live?.at ?? state.all.at;
+  const at = [state.live?.at, state.all.at].filter(Boolean).sort().at(-1);
+  const mode = !state.auto ? "Paused" : idle() ? "Live (every minute while idle)" : pace() > 1 ? "Live (slowed to save today's allowance)" : "Live";
   if (state.allError && !state.all.at) setStatus("down", `Couldn't load: ${state.allError}`);
-  else if (failed.length) setStatus("partial", `Live · ${failed.length} ${failed.length === 1 ? "source" : "sources"} down (${failed.join(", ")}) · ${fmt.time(at)}`);
-  else setStatus("live", `Live · updated ${fmt.time(at)}`);
+  else if (failed.length) setStatus("partial", `${mode} · ${failed.length} ${failed.length === 1 ? "source" : "sources"} down (${failed.join(", ")}) · updated ${fmt.since(at)}`);
+  else setStatus(state.auto ? "live" : "paused", `${mode} · updated ${fmt.since(at)}`);
 }
 
 function render() {
   document.querySelectorAll("#ranges button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.range === state.range)));
   document.getElementById("who").textContent = state.all?.admin ? `Signed in as ${state.all.admin}` : "";
   if (DEMO) document.getElementById("demo").replaceChildren(h("div", { class: "demo-banner" }, "Demo data: made-up numbers to preview the layout (remove ?demo from the address for the real ones)."));
-  for (const f of [renderTiles, renderRequests, renderActions, renderClients, renderWindows, renderAppStore, renderStored, renderCloudflare, renderAppErrors, renderWorkerErrors, renderRuns, renderBugs, renderHealth]) {
+  for (const f of [renderTiles, renderMap, renderRequests, renderActions, renderClients, renderWindows, renderAppStore, renderStored, renderCloudflare, renderAppErrors, renderWorkerErrors, renderRuns, renderBugs, renderHealth]) {
     try { f(); } catch (e) { console.error(f.name, e); }
   }
   renderLive();
@@ -489,16 +652,44 @@ document.querySelectorAll("#ranges button").forEach(b => b.addEventListener("cli
 }));
 const auto = document.getElementById("auto");
 auto.checked = state.auto;
-auto.addEventListener("change", () => { state.auto = auto.checked; localStorage.setItem("admin.auto", state.auto ? "1" : "0"); });
+auto.addEventListener("change", () => {
+  state.auto = auto.checked;
+  localStorage.setItem("admin.auto", state.auto ? "1" : "0");
+  if (state.auto) { loadLive(); loadAll(); } else restartCountdown();
+  updateStatus();
+});
 document.getElementById("refresh").addEventListener("click", () => { loadAll(); loadLive(); loadGithub(); });
-const every = (ms, fn) => setInterval(() => { if (state.auto && document.visibilityState === "visible") fn(); }, ms);
-every(120_000, loadAll);
-every(30_000, loadLive);
-every(600_000, loadGithub);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.auto) { loadLive(); } });
+const every = (ms, idleMs, fn) => {
+  let last = Date.now();
+  setInterval(() => {
+    if (!state.auto || state.signedOut || document.visibilityState !== "visible") return;
+    if (Date.now() - last < (idle() ? idleMs : ms) * pace() - 1000) return;
+    last = Date.now();
+    fn();
+  }, ms);
+};
+every(EVERY.all, IDLE.all, loadAll);
+every(EVERY.live, IDLE.live, loadLive);
+every(EVERY.github, EVERY.github, loadGithub);
+for (const type of ["pointermove", "pointerdown", "keydown", "wheel", "focus"]) {
+  addEventListener(type, () => {
+    const wasIdle = idle();
+    lastActive = Date.now();
+    if (wasIdle && state.auto && !state.signedOut) { loadLive(); loadAll(); }
+  }, { passive: true });
+}
+setInterval(checkVersion, EVERY.version);
+// Back to the tab: catch up at once rather than at the next tick. Leaving it with a new version waiting: reload then.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { if (updateReady) location.reload(); return; }
+  if (!state.auto || state.signedOut) return;
+  loadLive();
+  if (Date.now() - (state.allAt ?? 0) > EVERY.all) loadAll();
+});
 let resizeTimer;
 addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
-setInterval(updateStatus, 15_000);
+setInterval(updateStatus, 1_000);
 
 render();
-await Promise.all([loadAll(), loadLive(), loadGithub()]);
+await Promise.all([loadAll(), loadLive(), loadGithub(), checkVersion()]);
+state.ready = true;

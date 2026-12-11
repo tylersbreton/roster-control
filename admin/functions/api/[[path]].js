@@ -1,20 +1,53 @@
 // GET /api/all?range=7d   everything the dashboard shows from the server, each part ok or with its error
 // GET /api/live           the last hour by minute and the last five minutes by country
-import { usage, live, cloudflare, storage, errors, downloads, part, rangeOf } from "../../lib/data.mjs";
+//
+// Every part goes through lib/budget.mjs: answers are reused for a while, and nothing runs that would take the
+// dashboard past its share of Cloudflare's free daily allowances. Each answer says when it was worked out ("at"), and
+// "held" when it's an older one shown to stay within the share. "budget" says how much of the share is used.
+import { usage, live, cloudflare, storage, errors, downloads, rangeOf } from "../../lib/data.mjs";
+import { Budget, cached } from "../../lib/budget.mjs";
 
 const json = body => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json; charset=utf-8" } });
 
+// One per server: the day's totals and the reused answers live as long as it does (and in D1 between them).
+const budget = new Budget();
+
+// How long each answer is reused before it's worked out again (longer while the day's share runs down).
+const PARTS = {
+  live: { ttl: 10_000, meters: ["ae.queries"], estimate: { "ae.queries": 1 } },
+  usage: { ttl: 60_000, meters: ["ae.queries"], estimate: { "ae.queries": 5 } },
+  cloudflare: { ttl: 60_000 },
+  storage: { ttl: 3_600_000, meters: ["d1.rows_read"], estimate: { "d1.rows_read": 50_000 }, persist: true },
+  errors: { ttl: 300_000, meters: ["d1.rows_read"], estimate: { "d1.rows_read": 5_000 } },
+  downloads: { ttl: 900_000, meters: ["d1.rows_read"], estimate: { "d1.rows_read": 10_000 } },
+};
+
 export async function onRequestGet({ request, env, params, data }) {
   const name = [params.path ?? []].flat().join("/");
+  if (name !== "live" && name !== "all") return new Response("Not found", { status: 404 });
+  const now = Date.now();
   const range = rangeOf(new URL(request.url).searchParams.get("range"));
-  if (name === "live") return json({ at: new Date().toISOString(), live: await part(() => live(env)) });
-  if (name !== "all") return new Response("Not found", { status: 404 });
+  budget.spend("requests", 1);
+  try {
+    await budget.sync(env.DB, now);
+  } catch (e) {
+    // Without the day's totals there's no knowing what's left: load nothing.
+    const down = { ok: false, error: `The dashboard's daily limits couldn't be checked, so nothing was loaded (${String(e?.message ?? e).slice(0, 160)})` };
+    return json(name === "live" ? { at: new Date(now).toISOString(), live: down }
+      : { at: new Date(now).toISOString(), range, admin: data.email, usage: down, cloudflare: down, storage: down, errors: down, downloads: down });
+  }
+  const ctx = { db: env.DB, budget, now };
+  const run = (part, key, fn) => cached(ctx, { key, ...PARTS[part] }, ({ db, onQuery }) => fn({ db, env: { ...env, onQuery } }));
+  if (name === "live") {
+    const l = await run("live", "live", ({ env }) => live(env));
+    return json({ at: new Date(now).toISOString(), live: l, budget: budget.report(now) });
+  }
   const [u, c, s, e, d] = await Promise.all([
-    part(() => usage(env, range)),
-    part(() => cloudflare(env, range)),
-    part(() => storage(env.DB)),
-    part(() => errors(env.DB)),
-    part(() => downloads(env.DB)),
+    run("usage", `usage:${range}`, ({ env }) => usage(env, range)),
+    run("cloudflare", `cloudflare:${range}`, ({ env }) => cloudflare(env, range, now)),
+    run("storage", "storage", ({ db }) => storage(db, now)),
+    run("errors", "errors", ({ db }) => errors(db, now)),
+    run("downloads", "downloads", ({ db }) => downloads(db)),
   ]);
-  return json({ at: new Date().toISOString(), range, admin: data.email, usage: u, cloudflare: c, storage: s, errors: e, downloads: d });
+  return json({ at: new Date(now).toISOString(), range, admin: data.email, usage: u, cloudflare: c, storage: s, errors: e, downloads: d, budget: budget.report(now) });
 }

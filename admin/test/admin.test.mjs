@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { verify, tokenOf, resetKeyCache } from "../lib/access.mjs";
 import { foldRegions, usage, live, storage, errors, cloudflare, part, rangeOf, MIN_REGION_REQUESTS } from "../lib/data.mjs";
 import { onRequest as middleware } from "../functions/_middleware.js";
+import { Budget, LIMITS, allowance, cached, meteredDb, forgetAnswers } from "../lib/budget.mjs";
 
 const migrations = readdirSync(new URL("../../cloud/migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
   .map(f => readFileSync(new URL(`../../cloud/migrations/${f}`, import.meta.url), "utf8")).join("\n");
@@ -118,8 +119,20 @@ test("usage asks Analytics Engine for the range and turns its rows into numbers"
   assert.deepEqual(u.kinds, [{ kind: "meta.day", status: "200", cache: "hit", n: 5, ms: 20 }]);
   assert.equal(rangeOf("drop table"), "7d", "only known ranges reach the SQL");
 
-  const l = await live({ CF_ACCOUNT_ID: "acc", CF_ANALYTICS_TOKEN: "tok" }, async (_, init) => new Response(JSON.stringify({ data: init.body.includes("MINUTE) AS t") ? [{ t: "2026-12-11 10:01:00", n: 3 }] : [{ country: "US", n: 2 }] })));
-  assert.deepEqual(l, { minutes: [{ t: "2026-12-11T10:01:00Z", n: 3 }], recent: [{ country: "US", n: 2 }] });
+  // One query for the live part: minutes from all countries, and only the last five minutes count toward the pulses.
+  const liveSqls = [];
+  const l = await live({ CF_ACCOUNT_ID: "acc", CF_ANALYTICS_TOKEN: "tok" }, async (_, init) => {
+    liveSqls.push(init.body);
+    return new Response(JSON.stringify({ data: [
+      { t: "2026-12-11 10:01:00", country: "US", n: "3" }, { t: "2026-12-11 10:01:00", country: "CA", n: "1" },
+      { t: "2026-12-11 10:40:00", country: "US", n: "2" }, { t: "2026-12-11 10:44:00", country: "DE", n: "4" },
+    ] }));
+  }, Date.parse("2026-12-11T10:44:30Z"));
+  assert.equal(liveSqls.length, 1);
+  assert.deepEqual(l, {
+    minutes: [{ t: "2026-12-11T10:01:00Z", n: 4 }, { t: "2026-12-11T10:40:00Z", n: 2 }, { t: "2026-12-11T10:44:00Z", n: 4 }],
+    recent: [{ country: "DE", n: 4 }, { country: "US", n: 2 }],
+  });
 });
 
 test("a source that fails is reported, not thrown", async () => {
@@ -173,6 +186,8 @@ test("storage counts what the database holds, and nothing else leaves it", async
   assert.equal(s.activeShares, 1, "expired shares don't count");
   assert.equal(s.feedbackEmails, 1);
   assert.equal(JSON.stringify(s).includes("someone@example.com"), false, "counts, never the emails");
+  assert.deepEqual(s.games.fetched, [{ day: "2026-12-08", n: 1 }, { day: "2026-12-11", n: 2 }], "the last 30 days' fetches, from the same pass");
+  assert.deepEqual(s.games.regions, [{ platform: "na1", n: 3 }]);
 });
 
 test("errors come grouped with their versions and platforms", async () => {
@@ -188,4 +203,78 @@ test("errors come grouped with their versions and platforms", async () => {
   assert.deepEqual(e.app.kinds[0].platforms, { windows: 2, ios: 1 });
   assert.equal(e.app.days.length, 2);
   assert.equal(e.worker.kinds[0].message, "D1 down");
+});
+
+// ---- Staying within Cloudflare's free daily allowances ----
+
+test("the caps are a small share of the free allowances, paced through the UTC day", () => {
+  for (const [meter, { limit, free }] of Object.entries(LIMITS)) assert.ok(limit <= free * 0.7, `${meter} stays well under the free allowance`);
+  const midnight = Date.UTC(2026, 11, 11);
+  assert.equal(allowance("ae.queries", midnight), LIMITS["ae.queries"].limit / 4, "a quarter at once");
+  assert.equal(allowance("ae.queries", midnight + 12 * 3_600_000), LIMITS["ae.queries"].limit * 0.75);
+  assert.equal(allowance("ae.queries", midnight + 23 * 3_600_000), LIMITS["ae.queries"].limit, "never more than the cap");
+});
+
+test("what's used is added up across servers in D1, and starts again each UTC day", async () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(migrations);
+  const now = Date.UTC(2026, 11, 11, 12);
+  const a = new Budget(), b = new Budget();
+  await a.sync(d1(db), now);
+  a.spend("ae.queries", 30);
+  a.spend("requests", 2);
+  await a.sync(d1(db), now + 1000);
+  assert.equal(a.used("ae.queries"), 0 + 0 + 30 - 0, "not synced again before two minutes");
+  await a.sync(d1(db), now + 1000, true);
+  b.spend("ae.queries", 5);
+  await b.sync(d1(db), now + 2000);
+  assert.equal(b.used("ae.queries"), 35, "the other server's queries count too");
+  assert.equal(b.used("requests"), 2);
+  await b.sync(d1(db), now + 13 * 3_600_000);
+  assert.equal(b.used("ae.queries"), 0, "a new UTC day");
+  assert.deepEqual(db.prepare("SELECT day, meter, used FROM admin_usage ORDER BY day, meter").all().map(r => ({ ...r })),
+    [{ day: "2026-12-11", meter: "ae.queries", used: 35 }, { day: "2026-12-11", meter: "requests", used: 2 }]);
+});
+
+test("D1's own count of rows read and written is what's charged to the budget", async () => {
+  const fake = { prepare: () => ({ bind() { return this; }, all: async () => ({ results: [{ n: 1 }], meta: { rows_read: 1200, rows_written: 0 } }), run: async () => ({ meta: { rows_read: 1, rows_written: 3 } }) }) };
+  const budget = new Budget(), tally = {};
+  const db = meteredDb(fake, budget, tally);
+  assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM x").bind().first("n"), 1);
+  await db.prepare("INSERT …").run();
+  assert.equal(budget.used("d1.rows_read"), 1201);
+  assert.equal(budget.used("d1.rows_written"), 3);
+  assert.deepEqual(tally, { "d1.rows_read": 1201, "d1.rows_written": 3 });
+});
+
+test("answers are reused, and nothing runs that would go over what may be used by now", async () => {
+  forgetAnswers();
+  const db = new DatabaseSync(":memory:");
+  db.exec(migrations);
+  const now = Date.UTC(2026, 11, 11, 0, 30);
+  const budget = new Budget();
+  let runs = 0;
+  const fn = async ({ onQuery }) => { runs++; onQuery(); onQuery(); return { n: runs }; };
+  const opts = { key: "t", ttl: 10_000, meters: ["ae.queries"], estimate: { "ae.queries": 2 } };
+  const first = await cached({ db: d1(db), budget, now }, opts, fn);
+  assert.deepEqual([first.ok, first.data, runs, budget.used("ae.queries")], [true, { n: 1 }, 1, 2]);
+  const again = await cached({ db: d1(db), budget, now: now + 5_000 }, opts, fn);
+  assert.deepEqual([again.data, runs], [{ n: 1 }, 1], "reused within its time");
+  // Nearly all of what may be used by now is gone: answers are kept ten times longer, and then the next refresh is held,
+  // with the last answer and its time.
+  const later = now + 200_000;
+  budget.spend("ae.queries", allowance("ae.queries", later) - budget.used("ae.queries") - 1);
+  assert.equal((await cached({ db: d1(db), budget, now: now + 60_000 }, opts, fn)).held, undefined, "still within its (longer) time");
+  const held = await cached({ db: d1(db), budget, now: later }, opts, fn);
+  assert.equal(runs, 1, "not run");
+  assert.deepEqual([held.ok, held.data, held.at], [true, { n: 1 }, new Date(now).toISOString()]);
+  assert.match(held.held, /free daily allowance/);
+  const none = await cached({ db: d1(db), budget, now }, { ...opts, key: "other" }, fn);
+  assert.deepEqual([none.ok, runs], [false, 1], "no answer yet and no room: an error, not a query");
+  // Answers that are costly to work out are kept in D1 for the next server.
+  forgetAnswers();
+  await cached({ db: d1(db), budget: new Budget(), now }, { key: "kept", ttl: 60_000, persist: true }, async () => ({ n: 7 }));
+  forgetAnswers();
+  const kept = await cached({ db: d1(db), budget: new Budget(), now: now + 1_000 }, { key: "kept", ttl: 60_000, persist: true }, async () => assert.fail("worked out again"));
+  assert.deepEqual(kept.data, { n: 7 });
 });

@@ -11,7 +11,8 @@
 <body>
   <div class="topbar">
     <div class="brand"><b>ROSTER CONTROL</b><span>Admin dashboard</span></div>
-    <span class="status" id="status" data-state="loading" role="status" aria-live="polite"><i></i><span>Loading…</span></span>
+    <span class="status" id="status" data-state="loading" title="The ring fills until the next live refresh"><span class="beat" aria-hidden="true"><svg viewBox="0 0 20 20"><circle class="track" cx="10" cy="10" r="8.5"/><circle class="progress" cx="10" cy="10" r="8.5" pathLength="100"/></svg><i></i></span><span class="text">Loading…</span></span>
+    <button class="btn accent" id="reload" hidden></button>
     <div class="controls">
       <div class="segmented" id="ranges" role="group" aria-label="Time range">
         <button data-range="1h">1 hour</button><button data-range="24h">24 hours</button><button data-range="7d">7 days</button><button data-range="30d">30 days</button><button data-range="90d">90 days</button>
@@ -41,7 +42,7 @@
         <div class="body"></div>
       </section>
       <section class="card span-4" id="lasthour">
-        <header><div><h3>Last hour <span class="asof live">live</span></h3><div class="sub">Requests a minute, refreshed every 30 seconds</div></div><div class="tools"><button class="btn" data-table="lasthour">Table</button></div></header>
+        <header><div><h3>Last hour <span class="asof live">live</span></h3><div class="sub">Requests a minute, refreshed every 10 seconds</div></div><div class="tools"><button class="btn" data-table="lasthour">Table</button></div></header>
         <div class="body"></div>
       </section>
       <section class="card span-6" id="actions">

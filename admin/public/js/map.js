@@ -53,27 +53,33 @@ export function bins(max) {
   const steps = 6, top = Math.log10(max + 1);
   return Array.from({ length: steps }, (_, i) => Math.max(1, Math.round(10 ** ((top * (i + 1)) / steps) - 1)));
 }
+const views = new WeakMap();
+const hash = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 /**
  * counts: Map(country → n); recent: Map(country → n in the last five minutes); selected: country or null.
- * onSelect(country) when a country is clicked.
+ * onSelect(country) when a country is clicked. Draws the map once per container and width, then updates it in place:
+ * country colors fade to their new step, pulses appear, grow, flash when more requests come in, and fade away.
  */
-export async function drawMap(container, { counts, recent, selected, onSelect, label = "requests" }) {
+export async function drawMap(container, options) {
   const features = await loadWorld();
-  container.replaceChildren();
   const width = Math.max(300, container.clientWidth || 800);
+  let view = views.get(container);
+  if (!view || view.width !== width || !container.contains(view.root)) {
+    view = build(container, features, width);
+    views.set(container, view);
+  }
+  update(view, { label: "requests", ...options });
+}
+
+function build(container, features, width) {
+  container.replaceChildren();
   const height = Math.round(width * (EXTENT_Y / EXTENT_X) * 0.94);
   const s = (width / 2 - 4) / EXTENT_X;
   const project = ([lon, lat]) => { const [x, y] = equalEarth(lon, lat); return [width / 2 + x * s, height / 2 + 14 - y * s]; };
-  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": `World map of ${label} by country` }, container);
-  const max = Math.max(0, ...counts.values());
-  const thresholds = bins(max);
-  const fillOf = n => {
-    if (!n) return "var(--no-data)";
-    const i = thresholds.findIndex(t => n <= t);
-    return `var(--seq-${(i < 0 ? thresholds.length - 1 : i) + 1})`;
-  };
-  const centroids = new Map();
+  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "World map of requests by country" }, container);
+  const view = { width, root, paths: new Map(), centroids: new Map(), pulses: new Map(), options: null };
+  const shapes = svg("g", {}, root);
   for (const f of features) {
     let best = null, bestArea = 0;
     const d = f.rings.map(r => {
@@ -86,25 +92,74 @@ export async function drawMap(container, { counts, recent, selected, onSelect, l
       if (Math.abs(area) > bestArea) { bestArea = Math.abs(area); best = [cx / (3 * area), cy / (3 * area)]; }
       return "M" + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L") + "Z";
     }).join("");
-    if (best) centroids.set(f.id, best);
-    const n = counts.get(f.id) ?? 0;
-    const path = svg("path", { class: `country${selected === f.id ? " selected" : ""}`, d, fill: fillOf(n), tabindex: n ? 0 : -1 }, root);
-    const show = e => tip.show(e, countryName(f.id), [{ value: fmt.int(n), label }, ...(recent.get(f.id) ? [{ value: fmt.int(recent.get(f.id)), label: "in the last 5 min" }] : [])]);
-    path.addEventListener("pointermove", show);
+    if (best) view.centroids.set(f.id, best);
+    const path = svg("path", { class: "country", d, fill: "var(--no-data)" }, shapes);
+    view.paths.set(f.id, path);
+    // The handlers read the latest options, so they stay right as the map updates.
+    const select = () => { const o = view.options; o.onSelect?.(f.id === o.selected ? null : f.id); };
+    path.addEventListener("pointermove", e => {
+      const o = view.options, n = o.counts.get(f.id) ?? 0, now = o.recent.get(f.id);
+      tip.show(e, countryName(f.id), [{ value: fmt.int(n), label: o.label }, ...(now ? [{ value: fmt.int(now), label: "in the last 5 min" }] : [])]);
+    });
     path.addEventListener("pointerleave", () => tip.hide());
-    path.addEventListener("click", () => onSelect?.(f.id === selected ? null : f.id));
-    path.addEventListener("keydown", e => { if (e.key === "Enter") onSelect?.(f.id === selected ? null : f.id); });
+    path.addEventListener("click", select);
+    path.addEventListener("keydown", e => { if (e.key === "Enter") select(); });
   }
+  view.pulseLayer = svg("g", { class: "pulses" }, root);
+  view.scale = container.appendChild(h("div", { class: "scale" }));
+  return view;
+}
+
+function update(view, options) {
+  view.options = options;
+  const { counts, recent, selected, label } = options;
+  view.root.setAttribute("aria-label", `World map of ${label} by country`);
+  const thresholds = bins(Math.max(0, ...counts.values()));
+  const fillOf = n => {
+    if (!n) return "var(--no-data)";
+    const i = thresholds.findIndex(t => n <= t);
+    return `var(--seq-${(i < 0 ? thresholds.length - 1 : i) + 1})`;
+  };
+  for (const [id, path] of view.paths) {
+    const n = counts.get(id) ?? 0;
+    path.setAttribute("fill", fillOf(n));
+    path.classList.toggle("selected", selected === id);
+    path.setAttribute("tabindex", n ? 0 : -1);
+  }
+  // Pulses: one per country with requests in the last five minutes, sized by how many.
   for (const [code, n] of recent) {
-    const c = centroids.get(code);
+    const c = view.centroids.get(code);
     if (!c || !n) continue;
-    svg("circle", { class: "pulse-ring", cx: c[0], cy: c[1], r: 4 }, root);
-    svg("circle", { class: "pulse", cx: c[0], cy: c[1], r: 4 }, root);
+    const r = Math.min(9, 3 + Math.sqrt(n) * 1.1);
+    let p = view.pulses.get(code);
+    if (!p) {
+      const g = svg("g", { class: "pulse-group", transform: `translate(${c[0].toFixed(1)},${c[1].toFixed(1)})` }, view.pulseLayer);
+      const ring = svg("circle", { class: "pulse-ring" }, g);
+      ring.style.animationDelay = `${-(hash(code) % 2400)}ms`;
+      p = { g, ring, dot: svg("circle", { class: "pulse" }, g), n: 0 };
+      view.pulses.set(code, p);
+    }
+    p.g.classList.remove("leaving");
+    p.ring.setAttribute("r", r.toFixed(1));
+    p.dot.setAttribute("r", Math.max(3, r * 0.55).toFixed(1));
+    // More requests since the last look (or a country that just lit up): a one-off ripple.
+    if (n > p.n) {
+      const burst = svg("circle", { class: "burst", r: r.toFixed(1) }, p.g);
+      const done = () => burst.remove();
+      burst.addEventListener("animationend", done);
+      setTimeout(done, 2000);
+    }
+    p.n = n;
   }
-  const scale = h("div", { class: "scale" }, h("span", { class: "lbl" }, `${label}:`),
+  for (const [code, p] of view.pulses) {
+    if (recent.get(code)) continue;
+    view.pulses.delete(code);
+    p.g.classList.add("leaving");
+    setTimeout(() => p.g.remove(), 700);
+  }
+  view.scale.replaceChildren(...[h("span", { class: "lbl" }, `${label}:`),
     h("span", { class: "sw", style: "background:var(--no-data)" }), h("span", { class: "lbl" }, "0"),
     thresholds.map((t, i) => h("span", { class: "sw", style: `background:var(--seq-${i + 1})` })),
     h("span", { class: "lbl" }, `up to ${fmt.compact(thresholds.at(-1))}`),
-    recent.size ? h("span", { class: "lbl" }, "· pulsing: active in the last 5 minutes") : null);
-  container.append(scale);
+    recent.size ? h("span", { class: "lbl" }, "· pulsing: active in the last 5 minutes, bigger for more") : null].flat().filter(Boolean));
 }

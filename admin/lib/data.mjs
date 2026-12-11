@@ -1,7 +1,7 @@
 // The admin dashboard's data, gathered on the server (the Pages Functions in functions/api) at the time it's asked for:
 //
 //   usage       what the apps asked the Worker for: Analytics Engine (cloud/src/usage.js), over the chosen range
-//   live        the last hour by minute and the last five minutes by country (for the map's pulses)
+//   live        the last hour by minute and the last five minutes by country (for the map's pulses), one query
 //   cloudflare  the Worker's requests and errors and the database's size, from Cloudflare's GraphQL analytics
 //   storage     what the database holds: games, timelines, share codes, feedback emails (counts only), stats days
 //   errors      the apps' error reports and the Worker's own errors (cloud/src/errors.js)
@@ -30,9 +30,10 @@ const num = v => Number(v ?? 0) || 0;
 /** Analytics Engine's "2026-12-11 10:00:00" (UTC) → ISO. */
 const iso = t => (typeof t === "string" && !t.includes("T") ? t.replace(" ", "T") + "Z" : String(t));
 
-/** Runs SQL on Analytics Engine's SQL API. */
+/** Runs SQL on Analytics Engine's SQL API (each one counted with env.onQuery: see budget.mjs). */
 export async function analytics(env, sql, fetcher = fetch) {
   if (!env.CF_ACCOUNT_ID || !env.CF_ANALYTICS_TOKEN) throw new Error("CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN aren't set");
+  env.onQuery?.();
   const response = await fetcher(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/analytics_engine/sql`, {
     method: "POST", headers: { Authorization: `Bearer ${env.CF_ANALYTICS_TOKEN}` }, body: sql,
   });
@@ -77,17 +78,33 @@ export async function usage(env, range, fetcher = fetch) {
   };
 }
 
-export async function live(env, fetcher = fetch) {
-  const q = sql => analytics(env, sql + " FORMAT JSON", fetcher);
-  const [minutes, recent] = await Promise.all([
-    q(`SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS t, SUM(_sample_interval) AS n FROM ${DATASET} WHERE timestamp > NOW() - INTERVAL '1' HOUR GROUP BY t ORDER BY t`),
-    q(`SELECT blob2 AS country, SUM(_sample_interval) AS n FROM ${DATASET} WHERE timestamp > NOW() - INTERVAL '5' MINUTE GROUP BY country`),
-  ]);
-  return { minutes: minutes.map(x => ({ t: iso(x.t), n: num(x.n) })), recent: recent.map(x => ({ country: x.country, n: num(x.n) })) };
+/**
+ * The last hour by minute, and the last five minutes by country (the current minute and the four before it). One query
+ * for both: the page asks for this every 10 seconds, and every query counts toward Analytics Engine's limits.
+ */
+export async function live(env, fetcher = fetch, now = Date.now()) {
+  const rows = await analytics(env, `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS t, blob2 AS country, SUM(_sample_interval) AS n FROM ${DATASET} WHERE timestamp > NOW() - INTERVAL '1' HOUR GROUP BY t, country ORDER BY t FORMAT JSON`, fetcher);
+  const minutes = new Map(), recent = new Map();
+  const from = Math.floor(now / 60_000) * 60_000 - 4 * 60_000;
+  for (const r of rows) {
+    const t = iso(r.t), n = num(r.n);
+    minutes.set(t, (minutes.get(t) ?? 0) + n);
+    if (Date.parse(t) >= from) recent.set(r.country, (recent.get(r.country) ?? 0) + n);
+  }
+  return {
+    minutes: [...minutes].map(([t, n]) => ({ t, n })),
+    recent: [...recent].map(([country, n]) => ({ country, n })).sort((a, b) => b.n - a.n),
+  };
 }
 
-const GRAPHQL = `query Admin($account: String!, $script: String!, $since: Time!, $until: Time!, $database: String!, $sinceDate: Date!) {
+const GRAPHQL = `query Admin($account: String!, $script: String!, $since: Time!, $until: Time!, $database: String!, $sinceDate: Date!, $dayStart: Time!, $today: Date!) {
   viewer { accounts(filter: { accountTag: $account }) {
+    workersToday: workersInvocationsAdaptive(limit: 1, filter: { scriptName: $script, datetime_geq: $dayStart, datetime_leq: $until }) {
+      sum { requests }
+    }
+    d1Today: d1AnalyticsAdaptiveGroups(limit: 1, filter: { databaseId: $database, date_geq: $today }) {
+      sum { rowsRead rowsWritten }
+    }
     workers: workersInvocationsAdaptive(limit: 10000, filter: { scriptName: $script, datetime_geq: $since, datetime_leq: $until }) {
       sum { requests errors subrequests }
       dimensions { datetimeHour status }
@@ -115,6 +132,7 @@ export async function cloudflare(env, range, now = Date.now(), fetcher = fetch) 
     body: JSON.stringify({ query: GRAPHQL, variables: {
       account: env.CF_ACCOUNT_ID, script: WORKER_SCRIPT, since: start.toISOString(), until: new Date(now).toISOString(),
       database: env.DATABASE_ID ?? "", sinceDate: start.toISOString().slice(0, 10),
+      dayStart: new Date(Math.floor(now / 86_400_000) * 86_400_000).toISOString(), today: new Date(now).toISOString().slice(0, 10),
     } }),
   });
   const body = await response.json().catch(() => ({}));
@@ -125,25 +143,34 @@ export async function cloudflare(env, range, now = Date.now(), fetcher = fetch) 
   const d1 = (account.d1 ?? []).map(d => ({ day: d.dimensions.date, reads: num(d.sum.readQueries), writes: num(d.sum.writeQueries), rowsRead: num(d.sum.rowsRead), rowsWritten: num(d.sum.rowsWritten) }))
     .sort((a, b) => a.day.localeCompare(b.day));
   const size = account.storage?.[0];
-  return { since: start.toISOString(), clamped: span < RANGES[rangeOf(range)].ms, workers, d1, databaseSize: size ? { bytes: num(size.max.databaseSizeBytes), asOf: size.dimensions.date } : null };
+  // Today so far (UTC, as Cloudflare's free daily limits count it), app and dashboard together.
+  const today = {
+    day: new Date(now).toISOString().slice(0, 10),
+    workerRequests: num(account.workersToday?.[0]?.sum?.requests),
+    d1RowsRead: num(account.d1Today?.[0]?.sum?.rowsRead),
+    d1RowsWritten: num(account.d1Today?.[0]?.sum?.rowsWritten),
+  };
+  return { since: start.toISOString(), clamped: span < RANGES[rangeOf(range)].ms, workers, d1, today, databaseSize: size ? { bytes: num(size.max.databaseSizeBytes), asOf: size.dimensions.date } : null };
 }
 
-/** What the database holds. Counts only: no rows leave it. */
+/**
+ * What the database holds. Counts only: no rows leave it. D1 charges for every row a query scans, so each table is
+ * read once (the games in one pass for their totals, queues, regions and the last 30 days' fetches).
+ */
 export async function storage(db, now = Date.now()) {
   const one = (sql, ...args) => db.prepare(sql).bind(...args).first();
   const all = async (sql, ...args) => (await db.prepare(sql).bind(...args).all()).results;
   const dayAgo = now - 86_400_000;
   const monthAgo = now - 30 * 86_400_000;
-  const [games, queues, regions, fetched, timelines, removed, shares, contacts, meta, latestMeta, recorded, appStore, appErrors, workerErrors] = await Promise.all([
-    one(`SELECT COUNT(*) AS n, SUM(CASE WHEN fetched_at > ?1 THEN 1 ELSE 0 END) AS day, MIN(started_at) AS oldest, MAX(started_at) AS newest FROM riot_matches`, dayAgo),
-    all(`SELECT queue, COUNT(*) AS n FROM riot_matches GROUP BY queue ORDER BY n DESC`),
-    all(`SELECT platform, COUNT(*) AS n FROM riot_matches GROUP BY platform ORDER BY n DESC`),
-    all(`SELECT strftime('%Y-%m-%d', fetched_at / 1000, 'unixepoch') AS day, COUNT(*) AS n FROM riot_matches WHERE fetched_at > ?1 GROUP BY day ORDER BY day`, monthAgo),
+  const [games, timelines, removed, shares, contacts, meta, latestMeta, recorded, appStore, appErrors, workerErrors] = await Promise.all([
+    all(`SELECT queue, platform, CASE WHEN fetched_at > ?2 THEN strftime('%Y-%m-%d', fetched_at / 1000, 'unixepoch') ELSE '' END AS fetchedDay,
+                COUNT(*) AS n, SUM(CASE WHEN fetched_at > ?1 THEN 1 ELSE 0 END) AS day, MIN(started_at) AS oldest, MAX(started_at) AS newest
+         FROM riot_matches GROUP BY queue, platform, fetchedDay`, dayAgo, monthAgo),
     one(`SELECT COUNT(*) AS n, SUM(CASE WHEN fetched_at > ?1 THEN 1 ELSE 0 END) AS day FROM riot_timelines`, dayAgo),
     one(`SELECT COUNT(*) AS n FROM riot_removed`),
     one(`SELECT COUNT(*) AS n FROM shares WHERE expires_at > ?1`, now),
     one(`SELECT COUNT(*) AS n FROM feedback_contacts`),
-    one(`SELECT COUNT(DISTINCT day) AS days, COUNT(*) AS rows FROM champion_stats`),
+    one(`SELECT COUNT(DISTINCT day) AS days FROM champion_stats`),
     one(`SELECT day, MAX(updated_at) AS updatedAt FROM champion_stats WHERE day = (SELECT MAX(day) FROM champion_stats)`),
     one(`SELECT COUNT(DISTINCT day) AS days, MAX(day) AS latest FROM release_downloads`),
     one(`SELECT COUNT(DISTINCT day) AS days, MAX(day) AS latest FROM app_store_downloads`),
@@ -151,13 +178,21 @@ export async function storage(db, now = Date.now()) {
     one(`SELECT COUNT(*) AS kinds, COALESCE(SUM(count), 0) AS reports FROM worker_errors`),
   ]);
   const matchups = latestMeta?.day ? await one(`SELECT COUNT(*) AS n FROM matchups WHERE day = ?1`, latestMeta.day) : { n: 0 };
+  const tally = (key, rows) => [...rows.reduce((m, r) => m.set(r[key], (m.get(r[key]) ?? 0) + num(r.n)), new Map())]
+    .map(([k, n]) => ({ [key]: k, n })).sort((a, b) => b.n - a.n);
+  const pick = (f, better) => games.map(f).filter(v => v !== null && v !== undefined).reduce((a, b) => (a === null || better(b, a) ? b : a), null);
   return {
-    games: { total: num(games?.n), lastDay: num(games?.day), oldest: games?.oldest ?? null, newest: games?.newest ?? null, queues, regions, fetched },
+    games: {
+      total: games.reduce((n, r) => n + num(r.n), 0), lastDay: games.reduce((n, r) => n + num(r.day), 0),
+      oldest: pick(r => r.oldest, (a, b) => a < b), newest: pick(r => r.newest, (a, b) => a > b),
+      queues: tally("queue", games), regions: tally("platform", games),
+      fetched: tally("fetchedDay", games.filter(r => r.fetchedDay)).map(r => ({ day: r.fetchedDay, n: r.n })).sort((a, b) => a.day.localeCompare(b.day)),
+    },
     timelines: { total: num(timelines?.n), lastDay: num(timelines?.day) },
     removedPlayers: num(removed?.n),
     activeShares: num(shares?.n),
     feedbackEmails: num(contacts?.n),
-    metaStats: { days: num(meta?.days), rows: num(meta?.rows), latestDay: latestMeta?.day ?? null, updatedAt: latestMeta?.updatedAt ?? null, matchupsLatestDay: num(matchups?.n) },
+    metaStats: { days: num(meta?.days), latestDay: latestMeta?.day ?? null, updatedAt: latestMeta?.updatedAt ?? null, matchupsLatestDay: num(matchups?.n) },
     releaseDownloads: { days: num(recorded?.days), latest: recorded?.latest ?? null },
     appStore: { days: num(appStore?.days), latest: appStore?.latest ?? null },
     appErrors: { kinds: num(appErrors?.kinds), reports: num(appErrors?.reports) },

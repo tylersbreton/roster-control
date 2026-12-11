@@ -6,9 +6,13 @@ Cloudflare's own numbers, and the errors reported by the apps, the Worker and th
 **https://roster-control-admin.pages.dev**, a Cloudflare Pages site behind Cloudflare Access: only the emails in the
 `ADMIN_EMAILS` secret can open it, by entering a one-time code Cloudflare emails them.
 
-Everything is read when the page is opened and refreshed while it stays open (the overview every 2 minutes, the last
-hour and the map every 30 seconds, GitHub every 10 minutes, and the Refresh button). The App Store numbers come from
-Apple's daily report, so they say which day they're from.
+Everything is read when the page is opened and refreshed while it stays open (the last hour and the map every 10
+seconds, the overview every minute, GitHub every 5 minutes, and the Refresh button), so it never needs reloading. Charts
+move from the numbers they showed to the new ones, headline numbers count up with the change since the last refresh
+beside them, and the map's pulses grow, ripple when more requests come in and fade when a country goes quiet. The ring
+around the status dot fills until the next refresh. A new version of the dashboard is picked up on its own (straight
+away if the tab is in the background, otherwise with a Reload button), and so is an ended Access session (a Sign in
+again button). The App Store numbers come from Apple's daily report, so they say which day they're from.
 
 ## Where the numbers come from
 
@@ -22,9 +26,32 @@ Apple's daily report, so they say which day they're from.
 | iPhone and iPad downloads | Apple's daily sales report, recorded each morning | "As of" the newest day Apple published |
 | Action runs, bug reports from the app | GitHub's API (from your browser) | Live |
 
-Workers Analytics Engine writes one data point per request and the dashboard reads it with SQL queries: about 400 an
-hour while the page is open and visible (it pauses when the tab is hidden or auto-refresh is off). Both count toward the
-account's Analytics Engine limits (see Cloudflare's Workers pricing page for the plan's daily allowance).
+### Staying within Cloudflare's free allowances
+
+On the free plan Cloudflare never bills: when a daily allowance runs out it refuses requests until 00:00 UTC, which
+would stop the app too, since the Worker and the dashboard share them. So the dashboard keeps to a small, capped share of
+each (`lib/budget.mjs`), counted as it goes and added up across Cloudflare's servers in D1 (`admin_usage`):
+
+| Allowance (free, a day) | The dashboard's cap |
+|---|---|
+| Analytics Engine queries (10,000) | 7,000 (nothing else reads them) |
+| D1 rows read (5,000,000, shared with the app) | 1,000,000 |
+| D1 rows written (100,000, shared with the app) | 10,000 |
+| Workers requests (100,000, shared with the app) | 15,000 of its own API requests |
+
+- **Paced through the day.** A quarter of each cap can be used at once, the rest only as the UTC day goes on, so an
+  afternoon with the page open can't use up the evening's share.
+- **Answers are reused.** The live part for 10 seconds, request counts and Cloudflare's analytics for a minute, error
+  reports for 5 minutes, downloads for 15 and the database counts for an hour (kept in D1, `admin_cache`, so a new
+  server doesn't count everything again). Each is kept up to 10 times longer as the day's share runs down, and the page
+  refreshes less often then too.
+- **Nothing runs past the share.** A refresh that would go over what may be used by then isn't run: the card keeps its
+  last numbers and says "As of …: held". D1 reports the rows each query reads and writes, so the counts are D1's own.
+- **Cheap queries.** The database counts read each table once (the games in one pass), and the live part is one query.
+- The Health card shows the whole account's use of each allowance today (app and dashboard, from Cloudflare's
+  analytics, a few minutes behind) and the dashboard's own against its caps.
+
+If Workers Paid is ever turned on, the caps are far below what it includes, so the dashboard still costs nothing.
 
 ### What is (and isn't) kept
 
@@ -86,7 +113,7 @@ cut them off at once: Zero Trust → *Access* → *Applications* → "Roster Con
   doesn't check out, it answers 403: it fails closed.
 - **No outside code.** The charts and map are drawn by the page's own scripts (no CDN), under a strict Content Security
   Policy, and nothing is cached.
-- **Read only.** The site only reads: the D1 queries are `SELECT`s and the analytics token can only read.
+- **Read only.** The site only reads the app's data: its D1 queries are `SELECT`s apart from its own two tables (`admin_usage`, `admin_cache`: counts and its own answers), and the analytics token can only read.
 
 ## Working on it locally
 
