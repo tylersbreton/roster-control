@@ -43,10 +43,10 @@ export const RIOT_LIMIT = { windowMs: 10 * 60 * 1000, max: 120 }; // requests pe
 const ROWS_PER_INSERT = 5;            // 40 values a statement (8 a game), well under D1's 100 bound values
 /**
  * The trimmed game's format. 2 added each player's "stats" and each team's "objectives" (older rows, kept without Riot's
- * whole answer, are fetched again); 3 added support and vision figures to "stats" (rows in format 2 are trimmed again
- * from the whole answer kept beside them, without asking Riot).
+ * whole answer, are fetched again); 3 added support and vision figures to "stats", 4 ARAM's snowball hits and poro
+ * explosions (rows in format 2 or 3 are trimmed again from the whole answer kept beside them, without asking Riot).
  */
-export const MATCH_VERSION = 3;
+export const MATCH_VERSION = 4;
 
 const PUUID = /^[A-Za-z0-9_-]{60,100}$/;
 const TIMELINE_VERSION = 3;
@@ -212,7 +212,7 @@ async function restoreSelf(games, self) {
 
 /**
  * The rest of a player's line: multikills, firsts, vision, objectives, damage kinds, and a few of Riot's "challenges"
- * (format 2); support and vision figures (format 3).
+ * (format 2); support and vision figures (format 3); ARAM's snowball (Mark) hits and poro explosions (format 4).
  */
 function playerStats(p) {
   const c = p.challenges ?? {};
@@ -235,6 +235,8 @@ function playerStats(p) {
     questInTime: !!c.completeSupportQuestInTime, visionPerMinute: n(c.visionScorePerMinute),
     visionAdvantage: n(c.visionScoreAdvantageLaneOpponent), controlCoverage: n(c.controlWardTimeCoverageInRiverOrEnemyHalf),
     wardTakedowns: n(c.wardTakedowns), immobilizations: n(c.enemyChampionImmobilizations), healShield: n(c.effectiveHealAndShielding),
+    // Format 4: ARAM.
+    snowballs: n(c.snowballsHit), poros: n(c.poroExplosions),
   };
 }
 

@@ -136,8 +136,9 @@ asks `src/riot.js`, which asks Riot's API with the Worker secret `RIOT_API_KEY`.
   stats later. Finished games never change, so rows never expire.
 - **Riot's whole answer is kept too** (migration 0009): each game's and timeline's full response, gzipped and
   base64-encoded in `raw`, beside the trimmed copy in `data` (format 2: each player's `stats` and each team's
-  `objectives`; format 3: support and vision figures in `stats`). New fields are added to the trimmed copy later from
-  `raw`, without asking Riot again: a format 2 row is trimmed again when asked for. Rows from before (no `raw`, format
+  `objectives`; format 3: support and vision figures in `stats`; format 4: ARAM's snowball hits and poro explosions).
+  New fields are added to the trimmed copy later from `raw`, without asking Riot again: an older row (format 2 on) is
+  trimmed again when asked for. Rows from before (no `raw`, format
   1) are fetched again the next time they're asked for. Parsing and gzipping is CPU work, so
   `matches` takes 10 ids a request; at a larger scale the Workers paid plan (more CPU time a request) may be needed.
 - **Timelines.** The app asks for its player's Summoner's Rift games' timelines in the background after a refresh (one at
