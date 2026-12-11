@@ -6,9 +6,10 @@ using RosterControl.Core.Rules;
 namespace RosterControl.UI.ViewModels;
 
 /// <summary>
-/// The lane report over the player's games (Insights → Early game): each Summoner's Rift game's timeline, read from the
-/// device, and the ones not there yet fetched in the background after a refresh, newest first, one at a time and spaced
-/// out (each is fetched from Riot once for everyone, then kept by the server and on the device).
+/// The lane report over the player's games (Insights → Early game) and the ARAM report (Insights → ARAM): each Summoner's
+/// Rift and ARAM game's timeline, read from the device, and the ones not there yet fetched in the background after a
+/// refresh, newest first, one at a time and spaced out (each is fetched from Riot once for everyone, then kept by the
+/// server and on the device).
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -19,6 +20,7 @@ public sealed partial class MainWindowViewModel
     internal static bool FetchTimelinesInBackground { get; set; } = true;
 
     private readonly Dictionary<string, LaneReport> _laneReports = [];
+    private readonly Dictionary<string, AramReport> _aramReports = [];
     private readonly HashSet<string> _noTimeline = [];
     private string? _lanePuuid;
     private CancellationTokenSource? _timelineFetch;
@@ -26,10 +28,13 @@ public sealed partial class MainWindowViewModel
     /// <summary>A report for each game (of the account) whose timeline is on the device.</summary>
     public IReadOnlyCollection<LaneReport> LaneReports => _laneReports.Values;
 
+    /// <summary>An ARAM report for each ARAM game (of the account) whose timeline is on the device, by game.</summary>
+    public IReadOnlyDictionary<string, AramReport> AramReports => _aramReports;
+
     /// <summary>Games whose timeline is still to be fetched (0 when all are in, or nothing is being fetched).</summary>
     public int TimelinesPending { get; private set; }
 
-    /// <summary>Raised when <see cref="LaneReports"/> or <see cref="TimelinesPending"/> change.</summary>
+    /// <summary>Raised when <see cref="LaneReports"/>, <see cref="AramReports"/> or <see cref="TimelinesPending"/> change.</summary>
     public event EventHandler? LaneReportsChanged;
 
     /// <summary>
@@ -42,6 +47,9 @@ public sealed partial class MainWindowViewModel
     /// <summary>Summoner's Rift games with roles: the ones a lane report means something for.</summary>
     internal static bool HasLanes(RiotMatch match) => !match.Remake && match.Map == 11 && match.Players.Any(p => p.Role is not null);
 
+    /// <summary>The games a timeline is fetched in the background for: Summoner's Rift with roles, and ARAM.</summary>
+    internal static bool WantsTimeline(RiotMatch match) => HasLanes(match) || AramReport.IsAram(match);
+
     private static LaneReport? Report(RiotMatch match, RiotTimeline timeline, string puuid)
     {
         var me = -1;
@@ -50,20 +58,38 @@ public sealed partial class MainWindowViewModel
         return me < 0 ? null : new LaneReport(match, timeline, me, LaneReport.OpponentOf(match, me));
     }
 
-    /// <summary>A timeline fetched for an opened game counts for the lane report too.</summary>
+    /// <summary>Whether a game's report (lane or ARAM) is in, from a new enough timeline.</summary>
+    private bool HasReport(RiotMatch game, string puuid) => HasLanes(game)
+        ? _laneReports.TryGetValue(game.Id, out var had) && had.TimelineVersion >= WantedTimelineVersion(game, puuid)
+        : _aramReports.ContainsKey(game.Id);
+
+    /// <summary>The game's report from its timeline: a lane report, or (with the game data) an ARAM report. False if neither.</summary>
+    private bool AddReport(GameDataSnapshot? data, RiotMatch game, RiotTimeline timeline, string puuid)
+    {
+        if (HasLanes(game))
+        {
+            if (_laneReports.TryGetValue(game.Id, out var had) && had.TimelineVersion >= timeline.V) return false;
+            if (Report(game, timeline, puuid) is not { } report) return false;
+            _laneReports[game.Id] = report;
+            return true;
+        }
+        if (data is null || !AramReport.IsAram(game) || AramReport.For(data, game, puuid, timeline) is not { } aram) return false;
+        _aramReports[game.Id] = aram;
+        return true;
+    }
+
+    /// <summary>A timeline fetched for an opened game counts for the lane or ARAM report too.</summary>
     private void AddLaneReport(RiotMatch match, RiotTimeline timeline)
     {
-        if (RiotAccount is not { } account || _lanePuuid != account.Puuid || !HasLanes(match)) return;
-        if (_laneReports.TryGetValue(match.Id, out var had) && had.TimelineVersion >= timeline.V) return;
-        if (Report(match, timeline, account.Puuid) is not { } report) return;
-        _laneReports[match.Id] = report;
-        LaneReportsChanged?.Invoke(this, EventArgs.Empty);
+        if (RiotAccount is not { } account || _lanePuuid != account.Puuid) return;
+        if (AddReport(_game, match, timeline, account.Puuid)) LaneReportsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void ClearLaneReports()
     {
         _timelineFetch?.Cancel();
         _laneReports.Clear();
+        _aramReports.Clear();
         _noTimeline.Clear();
         _lanePuuid = null;
         TimelinesPending = 0;
@@ -77,7 +103,7 @@ public sealed partial class MainWindowViewModel
         _lanePuuid = account.Puuid;
         _timelineFetch?.Cancel();
         var cts = _timelineFetch = new CancellationTokenSource();
-        _ = UpdateLaneReportsAsync(account, history.Matches.Where(HasLanes).ToList(), cts);
+        _ = UpdateLaneReportsAsync(account, history.Matches.Where(WantsTimeline).ToList(), cts);
     }
 
     private async Task UpdateLaneReportsAsync(RiotAccount account, IReadOnlyList<RiotMatch> games, CancellationTokenSource cts)
@@ -86,27 +112,33 @@ public sealed partial class MainWindowViewModel
         try
         {
             // The ones on the device (files: off the UI thread).
-            var wanted = games.Where(g => !_noTimeline.Contains(g.Id)
-                && (!_laneReports.TryGetValue(g.Id, out var had) || had.TimelineVersion < WantedTimelineVersion(g, account.Puuid))).ToList();
-            var (saved, missing) = await Task.Run(() =>
+            var data = _game;
+            var wanted = games.Where(g => !_noTimeline.Contains(g.Id) && !HasReport(g, account.Puuid)).ToList();
+            var (saved, savedAram, missing) = await Task.Run(() =>
             {
                 var found = new List<LaneReport>();
+                var foundAram = new List<AramReport>();
                 var rest = new List<RiotMatch>();
                 var older = new List<RiotMatch>();
                 foreach (var game in wanted)
                 {
                     if (_riot.GetSavedTimeline(game.Id) is { } timeline)
                     {
-                        if (Report(game, timeline, account.Puuid) is { } r) found.Add(r);
+                        if (!HasLanes(game))
+                        {
+                            if (data is not null && AramReport.For(data, game, account.Puuid, timeline) is { } a) foundAram.Add(a);
+                        }
+                        else if (Report(game, timeline, account.Puuid) is { } r) found.Add(r);
                         // Saved before the support report's version: fetched again after the missing ones.
                         if (timeline.V < WantedTimelineVersion(game, account.Puuid)) older.Add(game);
                     }
                     else rest.Add(game);
                 }
-                return (found, rest.Concat(older).ToList());
+                return (found, foundAram, rest.Concat(older).ToList());
             }, ct);
             if (ct.IsCancellationRequested) return;
             foreach (var report in saved) _laneReports[report.Match.Id] = report;
+            foreach (var report in savedAram) _aramReports[report.Match.Id] = report;
             TimelinesPending = FetchTimelinesInBackground ? missing.Count : 0;
             LaneReportsChanged?.Invoke(this, EventArgs.Empty);
             if (!FetchTimelinesInBackground) return;
@@ -121,7 +153,7 @@ public sealed partial class MainWindowViewModel
                     var timeline = await _riot.GetTimelineAsync(game.Platform.Length > 0 ? game.Platform : account.Platform, game.Id, ct,
                         WantedTimelineVersion(game, account.Puuid));
                     if (ct.IsCancellationRequested) return;
-                    if (Report(game, timeline, account.Puuid) is { } report) _laneReports[game.Id] = report;
+                    AddReport(data, game, timeline, account.Puuid);
                 }
                 catch (RiotException ex) when (ex.NotFound)
                 {

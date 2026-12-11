@@ -1,0 +1,9 @@
+{
+ "entries": {
+  "Checking for new games…": "Recherche de nouvelles parties…",
+  "Fetching {0} new games…": {
+   "one": "Récupération de {0} nouvelle partie…",
+   "other": "Récupération de {0} nouvelles parties…"
+  }
+ }
+}

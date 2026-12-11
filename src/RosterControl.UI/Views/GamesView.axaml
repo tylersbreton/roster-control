@@ -201,6 +201,20 @@
         </StackPanel>
       </Border>
 
+      <!-- New games being checked for or fetched -->
+      <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.Surface}" Name="GamesFetching">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="HasAccount" />
+            <Binding Path="Main.IsRiotBusy" FallbackValue="False" />
+          </MultiBinding>
+        </Border.IsVisible>
+        <Grid ColumnDefinitions="Auto,*">
+          <ProgressBar IsIndeterminate="True" MinWidth="40" MaxWidth="90" Height="3" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Gold}" />
+          <TextBlock Grid.Column="1" Text="{Binding Main.RiotFetchText, FallbackValue=''}" Classes="secondary" Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+      </Border>
+
       <!-- The games, newest first -->
       <ItemsControl ItemsSource="{Binding Games}" Name="GamesList" Grid.IsSharedSizeScope="True">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -358,7 +372,7 @@
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
                       <TextBlock Text="{Binding Timeline.ChartTitle, FallbackValue=''}" Classes="overline" Margin="0,4,0,0" />
-                      <c:TrendChart Height="140" Points="{Binding Timeline.GoldPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="1000"
+                      <c:TrendChart Height="140" Points="{Binding Timeline.GoldPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="1000" Markers="{Binding Timeline.GoldMarkers, FallbackValue={x:Null}}"
                                     XFormat="{Binding Timeline.MinuteFormat, FallbackValue={x:Null}}" YFormat="{Binding Timeline.GoldFormat, FallbackValue={x:Null}}" />
                       <TextBlock Text="{Binding Timeline.CsChartTitle, FallbackValue=''}" Classes="overline" Margin="0,4,0,0" IsVisible="{Binding Timeline.HasCsChart, FallbackValue=False}" />
                       <c:TrendChart Height="110" Points="{Binding Timeline.CsPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="{Binding Timeline.CsMinSpan, FallbackValue=20}" IsVisible="{Binding Timeline.HasCsChart, FallbackValue=False}"
@@ -454,6 +468,35 @@
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock c:Tr.Text="Riot records where everyone is once a minute, so a short roam can be missed. Caught out: a death in the river or their jungle with no other kill nearby." Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+
+                      <!-- ARAM: your job, the comps, the teamfights -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Timeline.IsAram, FallbackValue=False}" Name="AramGame">
+                        <TextBlock c:Tr.Text="Marks on the gold chart: towers falling (inhibitors bigger), green yours, red theirs." Classes="caption" TextWrapping="Wrap" />
+                        <TextBlock c:Tr.Text="YOUR GAME" Classes="overline" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Timeline.AramJobText, FallbackValue=''}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Timeline.AramCompText, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Timeline.AramTheirCompText, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" />
+                        <TextBlock c:Tr.Text="TEAMFIGHTS" Classes="overline" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Timeline.AramFightSummary, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Timeline.AramFights, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.HasAramFights, FallbackValue=False}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineFightViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <Grid ColumnDefinitions="Auto,Auto,*">
+                                  <TextBlock Text="{Binding TimeText}" Classes="num caption" VerticalAlignment="Center" MinWidth="70" />
+                                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ScoreText}" Classes="num" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding ResultText}" Foreground="{Binding ResultBrush}" FontWeight="SemiBold" />
+                                  </StackPanel>
+                                  <TextBlock Grid.Column="2" Text="{Binding YouText}" Classes="secondary" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock c:Tr.Text="A fight: two kills or more, each within 20 seconds of the last. Frontline: tanks and fighters (Data Dragon's classes); damage by kind is to champions." Classes="caption" TextWrapping="Wrap" />
                       </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="8">

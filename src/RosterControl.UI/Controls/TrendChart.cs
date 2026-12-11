@@ -16,6 +16,9 @@ public sealed record TrendPoint(double X, double Y, string Detail, bool Estimate
 /// <summary>A labelled stretch of the value axis (a rank tier on the LP chart), drawn as a faint line at its start.</summary>
 public sealed record TrendBand(double From, string Label);
 
+/// <summary>A moment on the x axis (a tower falling): a faint line with a small mark at the top, in the good or bad colour.</summary>
+public sealed record TrendMarker(double X, bool Good, bool Strong = false);
+
 /// <summary>
 /// A line over a numeric axis: a game's gold lead minute by minute (<see cref="Baseline"/> 0, the area above it in the
 /// good colour and below in the bad one), or LP over time (<see cref="Bands"/> for the tiers). Hovering shows the
@@ -28,6 +31,9 @@ public sealed class TrendChart : Control
 
     public static readonly StyledProperty<IReadOnlyList<TrendBand>?> BandsProperty =
         AvaloniaProperty.Register<TrendChart, IReadOnlyList<TrendBand>?>(nameof(Bands));
+
+    public static readonly StyledProperty<IReadOnlyList<TrendMarker>?> MarkersProperty =
+        AvaloniaProperty.Register<TrendChart, IReadOnlyList<TrendMarker>?>(nameof(Markers));
 
     /// <summary>A value to split the fill at (0 for a lead); NaN for a plain line.</summary>
     public static readonly StyledProperty<double> BaselineProperty =
@@ -49,7 +55,7 @@ public sealed class TrendChart : Control
 
     static TrendChart()
     {
-        AffectsRender<TrendChart>(PointsProperty, BandsProperty, BaselineProperty, XFormatProperty, YFormatProperty, MinSpanProperty);
+        AffectsRender<TrendChart>(PointsProperty, BandsProperty, MarkersProperty, BaselineProperty, XFormatProperty, YFormatProperty, MinSpanProperty);
     }
 
     public TrendChart()
@@ -59,6 +65,7 @@ public sealed class TrendChart : Control
 
     public IReadOnlyList<TrendPoint>? Points { get => GetValue(PointsProperty); set => SetValue(PointsProperty, value); }
     public IReadOnlyList<TrendBand>? Bands { get => GetValue(BandsProperty); set => SetValue(BandsProperty, value); }
+    public IReadOnlyList<TrendMarker>? Markers { get => GetValue(MarkersProperty); set => SetValue(MarkersProperty, value); }
     public double Baseline { get => GetValue(BaselineProperty); set => SetValue(BaselineProperty, value); }
     public Func<double, string>? XFormat { get => GetValue(XFormatProperty); set => SetValue(XFormatProperty, value); }
     public Func<double, string>? YFormat { get => GetValue(YFormatProperty); set => SetValue(YFormatProperty, value); }
@@ -196,6 +203,24 @@ public sealed class TrendChart : Control
             var label = Text(formatted, 10.5, muted);
             context.DrawText(label, new Point(Math.Max(left - 2, Math.Min(Px(xv) - label.Width / 2, Bounds.Width - label.Width)), Top + PlotHeight + 5));
             if (maxX <= minX) break;
+        }
+
+        // Markers: a faint line and a small triangle at the top (a bigger one for a strong marker: an inhibitor).
+        foreach (var m in (Markers ?? []).Where(m => m.X >= minX && m.X <= maxX))
+        {
+            var c = Color.Parse(m.Good ? Palette.Good : Palette.Bad);
+            var x = Px(m.X);
+            context.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(0x70, c.R, c.G, c.B)), 1, new DashStyle([2, 3], 0)), new Point(x, Top), new Point(x, Top + PlotHeight));
+            var size = m.Strong ? 6 : 4.5;
+            var mark = new StreamGeometry();
+            using (var g = mark.Open())
+            {
+                g.BeginFigure(new Point(x - size, Top - 2), true);
+                g.LineTo(new Point(x + size, Top - 2));
+                g.LineTo(new Point(x, Top - 2 + size * 1.4));
+                g.EndFigure(true);
+            }
+            context.DrawGeometry(new SolidColorBrush(c), null, mark);
         }
 
         // Fill to the baseline (a lead in the good colour, a deficit in the bad one), then the line.

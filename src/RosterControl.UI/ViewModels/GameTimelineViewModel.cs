@@ -13,6 +13,9 @@ namespace RosterControl.UI.ViewModels;
 /// in ARAM), on Summoner's Rift your deaths before 14 minutes and who was in on them, your early kills and the game's
 /// firsts, your skill order and what you bought when. As a support, the CS figures give way to the support quest race,
 /// the bottom lane pair's gold against theirs, vision, roams, deaths caught out and the wards placed before objectives.
+/// In ARAM: your share of your team's damage, damage taken, healing and shielding and crowd control (ranked among the
+/// ten) and the job that makes, both teams' comps, the teamfights, towers on the gold chart, when your first two
+/// legendary items were done against everyone else, time dead, snowball hits and poro explosions.
 /// </summary>
 public sealed class GameTimelineViewModel
 {
@@ -34,7 +37,9 @@ public sealed class GameTimelineViewModel
         var byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
         string? NameOf(int player) => player >= 0 && player < match.Players.Count ? byKey.GetValueOrDefault(match.Players[player].Champion)?.Name : null;
         var stats = new List<TimelineStatViewModel>();
-        foreach (var at in report.Snapshots)
+        // ARAM has no lanes: its own figures instead (below).
+        var isAram = match.Map == 12 && me >= 0;
+        foreach (var at in isAram ? [] : report.Snapshots)
         {
             if (support?.PairAt(at.Minute) is { } pair)
                 stats.Add(Stat(L.F("Bottom lane gold at {0}", at.Minute), pair.Gold, pair.TheirGold, gold: true));
@@ -45,7 +50,7 @@ public sealed class GameTimelineViewModel
             }
             stats.Add(Stat(L.F("XP at {0}", at.Minute), at.Xp, at.OpponentXp, gold: true));
         }
-        if (report.MyLevel6 is { } six)
+        if (!isAram && report.MyLevel6 is { } six)
         {
             if (report.Level6Lead is { } lead)
                 stats.Add(new TimelineStatViewModel(L.T("Level 6"), L.F("{0} vs {1}", Clock(six), Clock(report.OpponentLevel6!.Value)),
@@ -72,6 +77,12 @@ public sealed class GameTimelineViewModel
             if (support.Saves > 0)
                 stats.Add(new TimelineStatViewModel(L.T("Allies saved"), support.Saves.ToString(L.Culture), "", Palette.Hex(Palette.Good)));
         }
+        // ARAM: your part, the comps, the fights, the towers.
+        var aram = isAram
+            ? AramReport.For(game, match, me, timeline)
+            : null;
+        Aram = aram;
+        if (aram is not null) stats.InsertRange(0, AramStats(aram, match.Players.Count));
         Stats = stats;
 
         // CS lead minute by minute, beside the gold lead (a support's: wards placed against the enemy support).
@@ -148,6 +159,32 @@ public sealed class GameTimelineViewModel
             var minute = f.T / 60.0;
             return new TrendPoint(minute, lead, L.F("{0} min: {1}", Math.Round(minute).ToString(L.Culture), Signed(lead)));
         }).ToList();
+        GoldMarkers = aram?.Buildings.Select(b => new TrendMarker(b.T / 60.0, b.Ours, b.Inhibitor)).ToList() ?? [];
+        if (aram is not null)
+        {
+            AramJobText = aram.Jobs.Count == 0 ? L.T("Your job: none in particular; a teammate led in each.")
+                : L.F("Your job: {0}.", string.Join(" · ", aram.Jobs.Select(JobText)));
+            AramCompText = L.F("Your team: {0}", CompText(aram.MyComp));
+            AramTheirCompText = L.F("Their team: {0}", CompText(aram.TheirComp));
+            AramFightSummary = aram.Fights.Count == 0 ? L.T("No teamfights: no two kills came within 20 seconds of each other.")
+                : L.F("Won {0} of {1}, in on {2}.", aram.FightsWon, L.P("{0} fight", "{0} fights", aram.Fights.Count), aram.FightsIn);
+            AramFights = aram.Fights.Select(f =>
+            {
+                var you = new List<string>();
+                if (f.MyKills > 0) you.Add(L.P("{0} kill", "{0} kills", f.MyKills));
+                if (f.MyAssists > 0) you.Add(L.P("{0} assist", "{0} assists", f.MyAssists));
+                if (f.Died) you.Add(L.T("you died"));
+                return new TimelineFightViewModel(f.From == f.To ? Clock(f.From) : L.F("{0}–{1}", Clock(f.From), Clock(f.To)),
+                    L.F("{0}–{1}", f.OurKills, f.TheirKills), f.Won ? L.T("Won") : f.Lost ? L.T("Lost") : L.T("Even"),
+                    Palette.Hex(f.Won ? Palette.Good : f.Lost ? Palette.Bad : Palette.Muted),
+                    you.Count == 0 ? L.T("not in it") : string.Join(" · ", you));
+            }).ToList();
+        }
+        else
+        {
+            AramJobText = AramCompText = AramTheirCompText = AramFightSummary = "";
+            AramFights = [];
+        }
         MinuteFormat = m => L.F("{0}m", Math.Round(m).ToString(L.Culture));
         GoldFormat = Signed;
 
@@ -183,6 +220,16 @@ public sealed class GameTimelineViewModel
     }
 
     public LaneReport Report { get; }
+    public AramReport? Aram { get; }
+    public bool IsAram => Aram is not null;
+    public string AramJobText { get; }
+    public string AramCompText { get; }
+    public string AramTheirCompText { get; }
+    public string AramFightSummary { get; }
+    public IReadOnlyList<TimelineFightViewModel> AramFights { get; }
+    public bool HasAramFights => AramFights.Count > 0;
+    /// <summary>Towers and inhibitors falling, on the gold chart (in ARAM).</summary>
+    public IReadOnlyList<TrendMarker> GoldMarkers { get; }
     /// <summary>You played support: the CS figures give way to the support's.</summary>
     public bool IsSupport { get; }
     /// <summary>A support game whose timeline has positions and wards (version 3).</summary>
@@ -245,6 +292,67 @@ public sealed class GameTimelineViewModel
         _ => L.T("First tower"),
     };
 
+    internal static string JobText(AramJob job) => job switch
+    {
+        AramJob.Carry => L.T("Carry (the team's most damage)"),
+        AramJob.Frontline => L.T("Frontline (the team's most damage taken)"),
+        AramJob.Enchanter => L.T("Enchanter (the team's most healing and shielding)"),
+        _ => L.T("Playmaker (the team's most crowd control)"),
+    };
+
+    internal static string MixText(AramMix mix) => mix switch
+    {
+        AramMix.Physical => L.T("mostly physical damage"),
+        AramMix.Magic => L.T("mostly magic damage"),
+        _ => L.T("mixed damage"),
+    };
+
+    /// <summary>"Mage ×2 · Tank · Fighter · Marksman — 2 frontline, mostly magic damage (25% physical, 68% magic)".</summary>
+    private static string CompText(TeamComp comp)
+    {
+        var classes = string.Join(" · ", comp.Classes.Where(c => c.Value > 0).OrderByDescending(c => c.Value)
+            .Select(c => c.Value > 1 ? L.F("{0} ×{1}", L.T(c.Key), c.Value) : L.T(c.Key)));
+        var frontline = comp.Frontline == 0 ? L.T("no frontline") : L.P("{0} frontline", "{0} frontline", comp.Frontline);
+        var parts = new List<string> { frontline };
+        if (comp.Physical + comp.Magic > 0)
+            parts.Add(L.F("{0} ({1} physical, {2} magic)", MixText(comp.Mix), comp.Physical.ToString("P0", L.Culture), comp.Magic.ToString("P0", L.Culture)));
+        return (classes.Length > 0 ? classes + " — " : "") + string.Join(", ", parts);
+    }
+
+    private static IEnumerable<TimelineStatViewModel> AramStats(AramReport aram, int players)
+    {
+        TimelineStatViewModel Share(string label, AramShare share) => new(label, share.Share.ToString("P0", L.Culture),
+            L.F("#{0} of {1}", share.Rank, players), Palette.Hex(share.Rank <= 2 ? Palette.Good : share.Rank >= players - 1 ? Palette.Bad : Palette.Muted));
+        yield return Share(L.T("Share of team damage"), aram.Damage);
+        yield return Share(L.T("Share of damage taken"), aram.Taken);
+        if (aram.HealShield > 0) yield return Share(L.T("Share of healing and shielding"), aram.Healing);
+        if (aram.CcSeconds > 0) yield return Share(L.T("Share of crowd control"), aram.CrowdControl);
+        if (aram.Buildings.Count > 0)
+        {
+            var towers = aram.TowersTaken - aram.TowersLost;
+            yield return new TimelineStatViewModel(L.T("Towers"), L.F("{0}–{1}", aram.TowersTaken, aram.TowersLost),
+                aram.InhibitorsTaken + aram.InhibitorsLost > 0 ? L.F("inhibitors {0}–{1}", aram.InhibitorsTaken, aram.InhibitorsLost) : "",
+                Palette.Hex(towers > 0 ? Palette.Good : towers < 0 ? Palette.Bad : Palette.Muted));
+        }
+        TimelineStatViewModel? Item(string label, int? mine, double? others)
+        {
+            if (mine is not { } at) return null;
+            if (others is not { } avg) return new TimelineStatViewModel(label, Clock(at), "", Palette.Hex(Palette.Muted));
+            var lead = (int)Math.Round(avg - at);
+            return new TimelineStatViewModel(label, L.F("{0} vs {1}", Clock(at), Clock((int)Math.Round(avg))),
+                lead == 0 ? L.T("together") : lead > 0 ? L.F("{0} sooner", Clock(lead)) : L.F("{0} later", Clock(-lead)),
+                Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted));
+        }
+        if (Item(L.T("First legendary item"), aram.MyItems.First, aram.OthersItems.First) is { } first) yield return first;
+        if (Item(L.T("Second legendary item"), aram.MyItems.Second, aram.OthersItems.Second) is { } second) yield return second;
+        yield return new TimelineStatViewModel(L.T("Time dead"), Clock(aram.TimeDead), aram.TimeDeadShare.ToString("P0", L.Culture), Palette.Hex(Palette.Muted));
+        if (aram.HasAramStats)
+        {
+            yield return new TimelineStatViewModel(L.T("Snowball hits"), aram.Snowballs.ToString(L.Culture), "", Palette.Hex(Palette.Muted));
+            if (aram.Poros > 0) yield return new TimelineStatViewModel(L.T("Poro explosions"), aram.Poros.ToString(L.Culture), "", Palette.Hex(Palette.Muted));
+        }
+    }
+
     private static string Signed(double value) =>
         (value > 0 ? "+" : value < 0 ? "−" : "") + Math.Abs(Math.Round(value)).ToString("N0", L.Culture);
 
@@ -257,6 +365,9 @@ public sealed class GameTimelineViewModel
             Palette.Hex(diff > 0 ? Palette.Good : diff < 0 ? Palette.Bad : Palette.Muted));
     }
 }
+
+/// <summary>An ARAM teamfight: "12:40–13:05 · 4–1 Won · 2 kills · 1 assist".</summary>
+public sealed record TimelineFightViewModel(string TimeText, string ScoreText, string ResultText, IBrush ResultBrush, string YouText);
 
 /// <summary>"CS at 10: 82 vs 71 (+11)".</summary>
 public sealed record TimelineStatViewModel(string Label, string Value, string Difference, IBrush DifferenceBrush)

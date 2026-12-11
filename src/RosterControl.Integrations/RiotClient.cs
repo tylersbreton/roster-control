@@ -40,7 +40,8 @@ public sealed class RiotClient : IRiotService
     /// <summary>Games saved in an older format fetched again per refresh, at most (the server has them: no Riot calls).</summary>
     internal const int UpgradesPerRefresh = 50;
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(60);
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    /// <summary>Whole numbers read leniently: Riot gives some counts with decimals (effective healing and shielding).</summary>
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new LenientInt() } };
 
     private readonly HttpClient _http;
     private readonly ILogger<RiotClient> _logger;
@@ -164,6 +165,12 @@ public sealed class RiotClient : IRiotService
             catch (RiotException ex)
             {
                 error = ex.Message;
+            }
+            catch (JsonException ex)
+            {
+                // A reply the app can't read (a newer server, a bad response): what came in so far is kept.
+                _logger.LogWarning(ex, "Riot: couldn't read the server's reply");
+                error = L.T("Riot sent an answer that couldn't be read; try again later.");
             }
             var updated = new PlayerFile(error is null && pending == 0 ? now : saved.CheckedAt, games, ranks, mastery);
             WriteAtomic(PlayerPath(account.Puuid), JsonSerializer.Serialize(updated, Json));
@@ -439,6 +446,20 @@ public sealed class RiotClient : IRiotService
     private sealed record ProfileReply(List<RiotRank>? Ranks, List<RiotMastery>? Mastery);
     private sealed record ErrorReply(string? Error, string? Code, int? RetryAfter);
     private sealed record TimelineReply(RiotTimeline? Timeline);
+
+    /// <summary>An int that also reads a number with decimals (rounded) or out of range (clamped), never failing the whole game.</summary>
+    private sealed class LenientInt : System.Text.Json.Serialization.JsonConverter<int>
+    {
+        public override int Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            if (reader.TokenType != JsonTokenType.Number) throw new JsonException($"Expected a number, got {reader.TokenType}.");
+            if (reader.TryGetInt32(out var value)) return value;
+            var d = reader.GetDouble();
+            return double.IsNaN(d) ? 0 : (int)Math.Clamp(Math.Round(d), int.MinValue, int.MaxValue);
+        }
+
+        public override void Write(Utf8JsonWriter writer, int value, JsonSerializerOptions options) => writer.WriteNumberValue(value);
+    }
     private sealed record VersionOnly(int V);
 
     /// <summary>What's saved per account. <see cref="CheckedAt"/> is the last refresh that got every game.</summary>

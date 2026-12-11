@@ -73,10 +73,10 @@ public sealed record RiotMatch(
 {
     /// <summary>
     /// The format the app asks for: 2 added each player's <see cref="RiotPlayer.Stats"/> and each team's objectives, 3
-    /// support and vision figures in the stats. Games saved in format 2 are still read (those figures are 0) and fetched
-    /// again in format 3 in the background.
+    /// support and vision figures in the stats, 4 ARAM's snowball hits and poro explosions. Games saved in an older format
+    /// (2 on) are still read (the newer figures are 0) and fetched again in the current one in the background.
     /// </summary>
-    public const int Format = 3;
+    public const int Format = 4;
 
     /// <summary>The oldest format the app still reads.</summary>
     public const int OldestFormat = 2;
@@ -103,7 +103,8 @@ public sealed record RiotObjective(bool First, int Kills);
 /// The rest of a player's line (format 2): multikills, firsts, vision, objectives, kinds of damage, a few of Riot's
 /// "challenges"; and (format 3) support and vision figures: control wards placed, healing on teammates, allies saved
 /// from death, the support quest done in time, vision score a minute and against the lane opponent, control ward
-/// coverage of the river and the enemy half, wards taken down, enemies immobilized, effective healing and shielding.
+/// coverage of the river and the enemy half, wards taken down, enemies immobilized, effective healing and shielding;
+/// and (format 4) ARAM's snowball (Mark) hits and poro explosions.
 /// </summary>
 public sealed record RiotPlayerStats(
     int DoubleKills = 0, int TripleKills = 0, int QuadraKills = 0, int PentaKills = 0, int LargestMultiKill = 0, int LargestKillingSpree = 0,
@@ -114,7 +115,8 @@ public sealed record RiotPlayerStats(
     double KillParticipation = 0, double DamageShare = 0, int SoloKills = 0, int CsAt10 = 0, double MaxCsLead = 0, double LaneLead = 0,
     int SkillshotsHit = 0, int SkillshotsDodged = 0,
     int ControlWardsPlaced = 0, int HealOnTeammates = 0, int Saves = 0, bool QuestInTime = false, double VisionPerMinute = 0,
-    double VisionAdvantage = 0, double ControlCoverage = 0, int WardTakedowns = 0, int Immobilizations = 0, int HealShield = 0);
+    double VisionAdvantage = 0, double ControlCoverage = 0, int WardTakedowns = 0, int Immobilizations = 0, int HealShield = 0,
+    int Snowballs = 0, int Poros = 0);
 
 public sealed record RiotRunes(int Primary, int Secondary, IReadOnlyList<int> Perks, IReadOnlyList<int> Shards);
 

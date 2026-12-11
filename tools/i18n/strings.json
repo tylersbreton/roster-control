@@ -540,6 +540,12 @@
   ]
  },
  {
+  "key": "{0} ({1} physical, {2} magic)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} ({1}, {2})",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
@@ -618,8 +624,15 @@
   ]
  },
  {
+  "key": "{0} ×{1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} a game",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
@@ -646,6 +659,7 @@
   "key": "{0} ARAM games",
   "plural": "{0} ARAM game",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
@@ -754,6 +768,12 @@
   ]
  },
  {
+  "key": "{0} deaths a game over the last {1} games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "{0} didn't respond in time. Check your internet connection.",
   "files": [
    "src/RosterControl.Integrations/NetworkErrors.cs"
@@ -779,6 +799,22 @@
   ]
  },
  {
+  "key": "{0} fights",
+  "plural": "{0} fight",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "{0} frontline",
+  "plural": "{0} frontline",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "{0} Game data is downloaded once on first start, then cached.",
   "files": [
    "src/RosterControl.Integrations/GameDataService.cs"
@@ -790,6 +826,7 @@
   "files": [
    "src/RosterControl.UI/Controls/CalendarHeatmap.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
@@ -830,6 +867,7 @@
  {
   "key": "{0} in {1}",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
   ]
  },
@@ -1000,7 +1038,8 @@
  {
   "key": "{0} later",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -1125,6 +1164,12 @@
   "plural": "{0} of your champions beats it",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} of your team's damage over the last {1} games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -1277,7 +1322,8 @@
  {
   "key": "{0} sooner",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -1572,6 +1618,12 @@
   ]
  },
  {
+  "key": "#{0} of {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "• Click a champion to save rune pages, item sets and matchups. Hover a card and press 1–5 to rate it. Ctrl+K searches everything.",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -1644,6 +1696,12 @@
   ]
  },
  {
+  "key": "3 or more frontline",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "5th+",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -1659,6 +1717,18 @@
   "key": "A code is 8 letters and numbers, like K7QM-4XPA (no 0, 1, I, L or O).",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
+  ]
+ },
+ {
+  "key": "A fight: two kills or more, each within 20 seconds of the last. Frontline: tanks and fighters (Data Dragon's classes); damage by kind is to champions.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "a kill, an assist or a death in it",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -1696,6 +1766,12 @@
   "key": "A stat",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "A teamfight: two kills or more, each within 20 seconds of the last. Fights and item timing come from the games' timelines.",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -2380,6 +2456,7 @@
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs",
+   "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/ItemSetView.axaml"
   ]
  },
@@ -2736,6 +2813,18 @@
   ]
  },
  {
+  "key": "Best",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "Best and worst champions",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "Best and worst matchups first",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
@@ -3088,6 +3177,12 @@
   ]
  },
  {
+  "key": "Carry (the team's most damage)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Caught out",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
@@ -3272,6 +3367,12 @@
   ]
  },
  {
+  "key": "Champions you played in two or more ARAM games, by win rate.",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "Champions, items, runes and spells come from Riot's Data Dragon; stat shards, rune page art and ability and rune numbers (from the game files) from Community Dragon; champion positions from Meraki Analytics (all public and keyless). The Meta tab's win rates and matchups are OP.GG's, collected nightly and downloaded once a day. The app opens from the local cache, then checks for a new patch in the background (and every 2 hours). Patch data and icons are cached per patch (the newest 3 are kept); splash and rune art is re-checked weekly. Builds saved on an older patch flag items that changed since.",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -3329,6 +3430,12 @@
   "key": "Check pool…",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Checking for new games…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -4346,9 +4453,27 @@
   ]
  },
  {
+  "key": "dead {0} of the game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "Deaths",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "deaths a game",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "Deaths a game, last 10 games",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -4795,6 +4920,12 @@
   ]
  },
  {
+  "key": "Enchanter (the team's most healing and shielding)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Ends a {0}-game losing streak.",
   "files": [
    "src/RosterControl.Core/Rules/GameRecaps.cs"
@@ -4926,6 +5057,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "Even",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -5141,6 +5278,12 @@
   ]
  },
  {
+  "key": "fed poros popping",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "Feedback becomes a public issue on GitHub, where you can follow it. Your email, if you leave one, isn't posted: ",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
@@ -5150,6 +5293,13 @@
   "key": "Ferocity",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
+  ]
+ },
+ {
+  "key": "Fetching {0} new games…",
+  "plural": "Fetching {0} new game…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {
@@ -5228,6 +5378,13 @@
   "key": "First dragon",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "First legendary item",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -5336,6 +5493,7 @@
  {
   "key": "From {0}, {1} of them with timelines.",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
@@ -5386,6 +5544,18 @@
   "key": "From your games: {0}.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
+  "key": "Frontline (the team's most damage taken)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Frontline: tanks and fighters. Physical or magic: 65% or more of your team's damage of that kind.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -5963,6 +6133,7 @@
   "key": "in {0} games",
   "plural": "in {0} game",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
@@ -6002,6 +6173,12 @@
   "key": "In OBS, in the Sources box of your scene, press + and choose Browser. Name it (for example \"W/L counter\") and press OK.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "In on fights",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -6054,6 +6231,12 @@
   "key": "Includes a drop to a lower tier: Riot then places you at 25, 50 or 75 LP, so the change isn't only the games' LP. Each game shows your usual LP instead.",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "inhibitors {0}–{1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -6764,6 +6947,12 @@
   ]
  },
  {
+  "key": "Lost",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Lowest",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
@@ -6798,6 +6987,12 @@
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs"
+  ]
+ },
+ {
+  "key": "Magic",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -6974,6 +7169,12 @@
   ]
  },
  {
+  "key": "Marks on the gold chart: towers falling (inhibitors bigger), green yours, red theirs.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Marksman",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
@@ -7132,6 +7333,18 @@
   ]
  },
  {
+  "key": "Mixed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "mixed damage",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Mixes ARAM-only ({0}) and Rift-only items ({1})",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
@@ -7161,6 +7374,18 @@
   "key": "MOST PLAYED",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "mostly magic damage",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "mostly physical damage",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -7611,9 +7836,17 @@
   ]
  },
  {
+  "key": "no frontline",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "No games",
   "files": [
    "src/RosterControl.UI/Controls/CalendarHeatmap.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
  },
@@ -7837,6 +8070,12 @@
   ]
  },
  {
+  "key": "No teamfights: no two kills came within 20 seconds of each other.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Nobody was on your team in two or more of these games.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -7846,6 +8085,7 @@
   "key": "None",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -7908,6 +8148,12 @@
   "key": "Not checked online yet this session.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "not in it",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -8112,6 +8358,12 @@
   ]
  },
  {
+  "key": "of {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "of {0} with your ward in the 90 s before",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
@@ -8171,7 +8423,14 @@
  {
   "key": "on average",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "on average (a fifth is an even share)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -8892,6 +9151,12 @@
   ]
  },
  {
+  "key": "Physical",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "Pick a champion",
   "files": [
    "src/RosterControl.UI/Views/CompareView.axaml"
@@ -9010,6 +9275,7 @@
  {
   "key": "Play a few more games for this to say something.",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -9025,6 +9291,12 @@
   "key": "PLAYING",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Playmaker (the team's most crowd control)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -9064,6 +9336,13 @@
   "key": "Pop",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Poro explosions",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -10476,6 +10755,12 @@
   ]
  },
  {
+  "key": "Second legendary item",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Secondary",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs",
@@ -10635,6 +10920,38 @@
   "key": "Share it with a code (works once, for 30 minutes) or save a file. Notes are never included.",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
+  ]
+ },
+ {
+  "key": "Share of crowd control",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Share of damage taken",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "Share of healing and shielding",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Share of team damage",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "Share of team damage, last 10 games",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -11017,6 +11334,19 @@
   "key": "Smite is for the jungle. Change the role if this is a jungle build.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "Snowball hits",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "Snowballs and poros are from the games fetched since they were added.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -11556,6 +11886,18 @@
   ]
  },
  {
+  "key": "TEAMFIGHTS",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Teamfights won",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "Tell us anything.",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
@@ -11585,6 +11927,12 @@
   "key": "Text shadow",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "than everyone else's average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -11849,6 +12197,12 @@
   ]
  },
  {
+  "key": "The rest are on the way.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "the roster \"{0}\"",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
@@ -11948,6 +12302,12 @@
  },
  {
   "key": "Their team",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Their team: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
@@ -12098,6 +12458,12 @@
   ]
  },
  {
+  "key": "Time dead",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Time for a break?",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
@@ -12148,7 +12514,8 @@
  {
   "key": "together",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -12190,6 +12557,12 @@
  },
  {
   "key": "Tower or minions",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Towers",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
@@ -12615,6 +12988,7 @@
   "key": "Win rate",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
    "src/RosterControl.UI/Views/MetaView.axaml"
@@ -12642,6 +13016,18 @@
   "key": "Win rate % (OP.GG)",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "Win rate by your team's damage",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Win rate by your team's frontline",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -12703,6 +13089,24 @@
   "key": "With several picked, one of them at random each time it comes in or goes out.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Won",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Won {0} of {1}, in on {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Worst",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -12789,6 +13193,12 @@
   ]
  },
  {
+  "key": "You do {0} of your team's damage and take {1} of what it takes, on average.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
   "key": "You have no goals yet: add one on the Rank page (My history).",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -12840,6 +13250,12 @@
   "key": "You win {0} on {1} and {2} on {3}.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "You win {0} with {1} and {2} with {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -13006,6 +13422,12 @@
   ]
  },
  {
+  "key": "YOUR GAME",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Your games against {0} in {1}: {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
@@ -13027,6 +13449,24 @@
   "key": "Your games come from Riot through Roster Control's server, which keeps each game it fetches (the players' Riot IDs, champions and results) so it's only fetched once, and never records who asked. See the privacy policy.",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Your job: {0}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your job: none in particular; a teammate led in each.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your jobs: {0}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
   ]
  },
  {
@@ -13218,7 +13658,8 @@
  {
   "key": "Your team: {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs",
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {

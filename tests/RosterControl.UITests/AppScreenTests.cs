@@ -3443,6 +3443,98 @@ public class AppScreenTests
         Capture("76-insights-support");
         supportInsights.SetRoleCommand.Execute(supportInsights.RoleOptions[0]);
         window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+
+        // ARAM: the ARAM games' timelines came in with the rest. An ARAM game shows your share of your team's damage and
+        // what you took, the comps, the teamfights and the towers on the gold chart; Insights → ARAM sums them up.
+        Assert.That(Vm.AramReports.Count, Is.EqualTo(Vm.RiotHistory.Matches.Count(AramReport.IsAram)));
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+        Vm.Games!.ChampionQuery = "lux";
+        UiTestHost.Settle(4);
+        var aramGame = Vm.Games.Games.First(g => g.Match.Map == 12);
+        aramGame.IsExpanded = true;
+        WaitFor(() => aramGame.HasTimeline);
+        var aramTimeline = aramGame.Timeline!;
+        Assert.That(aramTimeline.IsAram, Is.True);
+        Assert.That(aramTimeline.Stats.Select(t => t.Label).Take(8), Is.EqualTo(new[]
+        {
+            "Share of team damage", "Share of damage taken", "Share of crowd control", "Towers", "First legendary item", "Second legendary item", "Time dead", "Snowball hits",
+        }));
+        Assert.That(aramTimeline.Stats[0].Difference, Is.EqualTo("#1 of 10"));
+        Assert.That((aramTimeline.Stats[3].Value, aramTimeline.Stats[3].Difference), Is.EqualTo(("2–1", "inhibitors 1–0")));
+        Assert.That(aramTimeline.AramFightSummary, Is.EqualTo("Won 2 of 3 fights, in on 3."));
+        Assert.That(aramTimeline.AramFights.Select(f => (f.TimeText, f.ScoreText, f.ResultText, f.YouText)), Is.EqualTo(new[]
+        {
+            ("5:00–5:15", "2–1", "Won", "1 kill · 1 assist"), ("12:00–12:18", "1–2", "Lost", "1 assist · you died"), ("18:20–18:38", "3–1", "Won", "1 kill · 2 assists"),
+        }));
+        Assert.That(aramTimeline.AramJobText, Does.StartWith("Your job: Carry"));
+        Assert.That(aramTimeline.AramTheirCompText, Does.Contain("2 frontline"));
+        Assert.That(aramTimeline.GoldMarkers, Has.Count.EqualTo(4));
+        Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "AramGame" && sp.IsEffectivelyVisible), Is.True);
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("77-games-aram");
+        window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "AramGame").BringIntoView();
+        UiTestHost.Settle(6);
+        Capture("77-games-aram-fights");
+        Vm.Games.ChampionQuery = "";
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+        var aramInsights = Vm.Insights!;
+        aramInsights.SetQueueCommand.Execute(aramInsights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
+        WaitFor(() => aramInsights.HasAram);
+        Assert.That(aramInsights.AramCoverageText, Is.EqualTo("From 5 ARAM games, 5 of them with timelines."));
+        Assert.That(aramInsights.AramTiles.Select(t => t.Label), Is.EqualTo(new[]
+        {
+            "Share of team damage", "Share of damage taken", "Deaths", "Teamfights won", "In on fights", "First legendary item", "Snowball hits", "Poro explosions",
+        }));
+        Assert.That(aramInsights.AramTiles.Single(t => t.Label == "Teamfights won").Value, Is.EqualTo("67%"));
+        Assert.That(aramInsights.AramFrontlineBars.Select(b => b.Label), Is.EqualTo(new[] { "None", "1", "2", "3+" }));
+        Assert.That(aramInsights.AramDamagePoints, Has.Count.EqualTo(3));
+        Assert.That(aramInsights.ShowEarly, Is.False);
+        UiTestHost.Settle(6);
+        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsAram" && b.IsEffectivelyVisible).BringIntoView();
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(10);
+        Capture("78-insights-aram");
+        aramInsights.SetQueueCommand.Execute(aramInsights.QueueOptions[0]);
+        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+
+        // Match history looks for new games when it's opened (not again within two minutes), with a bar over the list
+        // while it does.
+        MainWindowViewModel.RefreshOnVisit = true;
+        MainWindowViewModel.VisitGap = TimeSpan.Zero;
+        try
+        {
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+            var refreshes = Riot.Refreshes;
+            var gate = Riot.HistoryGate = new TaskCompletionSource();
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            WaitFor(() => Vm.IsRiotBusy && Vm.RiotHistory.Pending == 3);
+            Assert.That(Riot.Refreshes, Is.EqualTo(refreshes + 1));
+            Assert.That(Vm.RiotFetchText, Is.EqualTo("Fetching 3 new games…"));
+            UiTestHost.Settle(6);
+            Assert.That(window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "GamesFetching").IsEffectivelyVisible, Is.True);
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(4);
+            Capture("79-games-fetching");
+            gate.SetResult();
+            Riot.HistoryGate = null;
+            WaitFor(() => !Vm.IsRiotBusy);
+            UiTestHost.Settle(4);
+            Assert.That(window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "GamesFetching").IsEffectivelyVisible, Is.False);
+
+            MainWindowViewModel.VisitGap = TimeSpan.FromMinutes(2);
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            UiTestHost.Settle(4);
+            Assert.That(Riot.Refreshes, Is.EqualTo(refreshes + 1), "just checked: not again");
+        }
+        finally
+        {
+            MainWindowViewModel.RefreshOnVisit = false;
+            MainWindowViewModel.VisitGap = TimeSpan.FromMinutes(2);
+            Riot.HistoryGate?.TrySetResult();
+            Riot.HistoryGate = null;
+        }
         Riot.SupportGames = 0;
         UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
         UiTestHost.Settle(4);

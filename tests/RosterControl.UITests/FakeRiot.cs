@@ -25,6 +25,7 @@ public sealed class FakeRiot : IRiotService
     /// <summary>This many older games as a support (Thresh, with Jinx, against Caitlyn and Lulu), after the month's.</summary>
     public int SupportGames { get; set; }
     private readonly HashSet<string> _supportIds = [];
+    private readonly HashSet<string> _aramIds = [];
 
     /// <summary>The Solo/Duo standing a refresh reports (the LP history records changes).</summary>
     public RiotRank Solo { get; set; } = new("RANKED_SOLO_5x5", "GOLD", "II", 64, 41, 33);
@@ -40,13 +41,22 @@ public sealed class FakeRiot : IRiotService
             ? throw new RiotException($"No Riot account is called {name}#{tag} on North America. Check the name, the tag after # and the region.", notFound: true)
             : Task.FromResult(new RiotAccount(platform, Puuid, name, tag));
 
-    public Task<RiotHistory> GetHistoryAsync(RiotAccount account, bool forceRefresh, IProgress<RiotHistory>? progress, CancellationToken cancellationToken)
+    /// <summary>While set, refreshes report three games on the way and wait for it (to see Match history's fetching bar).</summary>
+    public TaskCompletionSource? HistoryGate { get; set; }
+
+    public async Task<RiotHistory> GetHistoryAsync(RiotAccount account, bool forceRefresh, IProgress<RiotHistory>? progress, CancellationToken cancellationToken)
     {
         Refreshes++;
-        return Task.FromResult(new RiotHistory(account, Games(account), [Solo, new RiotRank("RANKED_FLEX_SR", "SILVER", "I", 12, 9, 7)],
+        RiotHistory History(int pending) => new(account, Games(account), [Solo, new RiotRank("RANKED_FLEX_SR", "SILVER", "I", 12, 9, 7)],
             [new RiotMastery(KeyOf("Ahri"), 21, 245_310, Now - Day), new RiotMastery(KeyOf("Orianna"), 9, 78_420, Now - 3 * Day), new RiotMastery(KeyOf("Syndra"), 6, 41_200, Now - 20 * Day),
              new RiotMastery(KeyOf("Lux"), 12, 96_000, Now - 9 * Day)],
-            FailWith is null ? DateTimeOffset.Now : null, 0, FailWith));
+            FailWith is null ? DateTimeOffset.Now : null, pending, FailWith);
+        if (HistoryGate is { } gate)
+        {
+            progress?.Report(History(3));
+            await gate.Task.WaitAsync(cancellationToken);
+        }
+        return History(0);
     }
 
     /// <summary>A made-up 25 minutes: you (player 0) a little ahead of your lane opponent (player 1), your build and skill order.</summary>
@@ -60,15 +70,16 @@ public sealed class FakeRiot : IRiotService
         if (SavedTimelines.TryGetValue(matchId, out var saved) && saved.V >= minVersion) return saved;
         TimelineRequests++;
         if (TimelineGate is { } gate) await gate.Task.WaitAsync(cancellationToken);
-        return SavedTimelines[matchId] = MakeTimeline(matchId, _supportIds.Contains(matchId));
+        return SavedTimelines[matchId] = MakeTimeline(matchId, _supportIds.Contains(matchId), _aramIds.Contains(matchId));
     }
 
     /// <summary>
     /// A made-up 25 minutes: you (player 0) a little ahead of your lane opponent (player 1), your build and skill order.
     /// As a support: in the bottom lane but at mid at 7 and 8 minutes (a roam, with a kill), wards before the dragon, the
-    /// support quest done before the enemy support, and a death alone in their jungle at 23:20.
+    /// support quest done before the enemy support, and a death alone in their jungle at 23:20. In ARAM: three teamfights
+    /// (won, lost, won; you die in the second), towers falling both ways and an inhibitor, and everyone's legendary items.
     /// </summary>
-    private static RiotTimeline MakeTimeline(string matchId, bool support)
+    private static RiotTimeline MakeTimeline(string matchId, bool support, bool aram = false)
     {
         (int X, int Y) Place(int player, int minute) =>
             support && player == 0 && minute is 7 or 8 ? (7_400, 7_400) : player % 2 == 0 ? (12_000, 2_500) : (13_000, 3_200);
@@ -90,6 +101,18 @@ public sealed class FakeRiot : IRiotService
             events.AddRange([new(500, "unward", 0, Ward: "sight"), new(1200, "unward", 0, Ward: "trinket"),
                 new(420, "gone", 0, Item: 3865), new(450, "gone", 1, Item: 3865), new(760, "gone", 0, Item: 3866), new(800, "gone", 1, Item: 3866),
                 new(1400, "kill", 1, Victim: 0, Assists: [], X: 10_500, Y: 7_500)]);
+        }
+        if (aram)
+        {
+            // Players: you 0, then blue even and red odd.
+            events.AddRange([
+                new(300, "kill", 0, Victim: 1, Assists: [2]), new(308, "kill", 3, Victim: 2, Assists: []), new(315, "kill", 4, Victim: 5, Assists: [0]),
+                new(720, "kill", 1, Victim: 0, Assists: [3]), new(730, "kill", 3, Victim: 4, Assists: [1]), new(738, "kill", 2, Victim: 3, Assists: [0]),
+                new(1100, "kill", 0, Victim: 7, Assists: [2, 4]), new(1110, "kill", 2, Victim: 9, Assists: [0]), new(1112, "kill", 6, Victim: 5, Assists: [0]), new(1118, "kill", 5, Victim: 6, Assists: []),
+                new(480, "building", 0, Team: 200, Building: "TOWER_BUILDING"), new(840, "building", 1, Team: 100, Building: "TOWER_BUILDING"),
+                new(1180, "building", 2, Team: 200, Building: "TOWER_BUILDING"), new(1250, "building", 0, Team: 200, Building: "INHIBITOR_BUILDING")]);
+            for (var p = 1; p < 10; p++)
+                events.AddRange([new(560 + p * 10, "buy", p, Item: p % 2 == 0 ? 3078 : 3071), new(1000 + p * 10, "buy", p, Item: p % 2 == 0 ? 3053 : 6333)]);
         }
         return new RiotTimeline(3, matchId, frames, events);
     }
@@ -154,6 +177,19 @@ public sealed class FakeRiot : IRiotService
             // The month's games keep their ids whatever NewerGames is; newer games get higher ones.
             var id = i < NewerGames ? 6_000_000_000L + NewerGames - i : 5_000_000_000L + i - NewerGames;
             if (supporting) _supportIds.Add($"NA1_{id}");
+            if (aram)
+            {
+                _aramIds.Add($"NA1_{id}");
+                // ARAM figures: you the most damage, Garen (2) the most taken, Thresh (8) healing and shielding; damage by kind.
+                bool Magic(int n) => n switch { 0 => mine is "Ahri" or "Lux", 1 => theirs is "Ahri" or "Lux", 8 or 9 => true, _ => false };
+                players = players.Select((p, n) => p with
+                {
+                    Damage = n == 0 ? p.Damage + 12_000 : p.Damage,
+                    Taken = n == 2 ? 34_000 : n == 3 ? 28_000 : p.Taken,
+                    Stats = new RiotPlayerStats(TimeDead: 40 + 18 * p.Deaths, Cc: n is 2 or 3 ? 45 : 14, HealOnTeammates: n == 8 ? 4_200 : 0, Shield: n == 8 ? 2_100 : n == 9 ? 3_000 : 0,
+                        Physical: Magic(n) ? p.Damage / 10 : p.Damage * 9 / 10, Magic: Magic(n) ? p.Damage * 9 / 10 : p.Damage / 10, Snowballs: n == 0 ? 7 + i % 3 : 3, Poros: n == 0 && i % 2 == 0 ? 1 : 0),
+                }).ToList();
+            }
             games.Add(new RiotMatch(RiotMatch.Format, $"NA1_{id}", account.Platform, queue, aram ? 12 : 11, aram ? "ARAM" : "CLASSIC", "16.23.1", "16.23",
                 i < NewerGames ? Now - (i + 1) * 40 * 60_000L : Now - (i - NewerGames + 1) * Day / 2, 1500 + 37 * i, false, [new RiotTeam(100, win, [KeyOf("Zed"), KeyOf("Yasuo")]), new RiotTeam(200, !win, [KeyOf("Katarina")])], players));
         }

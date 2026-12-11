@@ -42,7 +42,9 @@ public sealed partial class InsightsViewModel
 
     internal void RefreshEarly()
     {
+        if (Main is { } watched) WatchLanes(watched);
         RefreshSupport();
+        RefreshAram();
         LaneChampions.Clear();
         OnPropertyChanged(nameof(HasLaneChampions));
         var main = Main;

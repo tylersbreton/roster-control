@@ -179,6 +179,8 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     public Task OnNavigatedToAsync()
     {
         Refresh();
+        // Coming here is a good moment to look for new games (the list shows that it's looking).
+        Main?.RefreshRiotOnVisit();
         return Task.CompletedTask;
     }
 

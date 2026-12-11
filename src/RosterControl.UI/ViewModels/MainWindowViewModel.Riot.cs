@@ -32,7 +32,7 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>The account's games as last read; pages show <see cref="PlayerStats"/>.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(RiotRankText), nameof(RiotGamesText), nameof(RiotError))]
+    [NotifyPropertyChangedFor(nameof(RiotRankText), nameof(RiotGamesText), nameof(RiotError), nameof(RiotFetchText))]
     private RiotHistory _riotHistory = RiotHistory.Empty;
 
     /// <summary>The player's own records by champion; null without an account (pages then show nothing of it).</summary>
@@ -40,9 +40,29 @@ public sealed partial class MainWindowViewModel
     private PlayerStatsIndex? _playerStats;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(RiotGamesText), nameof(RiotError))]
+    [NotifyPropertyChangedFor(nameof(RiotGamesText), nameof(RiotError), nameof(RiotFetchText))]
     [NotifyCanExecuteChangedFor(nameof(RefreshRiotCommand), nameof(ConnectRiotCommand))]
     private bool _isRiotBusy;
+
+    /// <summary>Over Match history's list while games are being checked for or fetched ("Fetching 3 new games…").</summary>
+    public string RiotFetchText => RiotHistory.Pending > 0
+        ? L.P("Fetching {0} new game…", "Fetching {0} new games…", RiotHistory.Pending)
+        : L.T("Checking for new games…");
+
+    /// <summary>Off in the UI tests, which turn it on where they check it.</summary>
+    internal static bool RefreshOnVisit { get; set; } = true;
+
+    /// <summary>A visit to Match history checks for new games, unless a check started in the last <see cref="VisitGap"/>.</summary>
+    internal static TimeSpan VisitGap { get; set; } = TimeSpan.FromMinutes(2);
+
+    private DateTimeOffset _riotRefreshedAt = DateTimeOffset.MinValue;
+
+    /// <summary>Match history opened: new games fetched (shown over the list while it runs).</summary>
+    public void RefreshRiotOnVisit()
+    {
+        if (!RefreshOnVisit || RiotAccount is null || IsRiotBusy || DateTimeOffset.UtcNow - _riotRefreshedAt < VisitGap) return;
+        _ = RefreshRiotAsync(true);
+    }
 
     /// <summary>Settings' Riot ID box ("Name#TAG").</summary>
     [ObservableProperty]
@@ -262,6 +282,7 @@ public sealed partial class MainWindowViewModel
         if (RiotAccount is not { } account || _game is null || IsRiotBusy) return;
         _riotRefresh?.Cancel();
         var cts = _riotRefresh = new CancellationTokenSource();
+        _riotRefreshedAt = DateTimeOffset.UtcNow;
         IsRiotBusy = true;
         try
         {
@@ -282,6 +303,12 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _logger.LogWarning(ex, "Couldn't read the saved Riot games");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Never take the app down over a refresh: say so, and the next refresh tries again.
+            _logger.LogError(ex, "Refreshing the Riot games failed");
+            Notify(NotificationKind.Riot, L.T("Couldn't refresh your games"), ex.Message, toast: true);
         }
         finally
         {

@@ -245,6 +245,85 @@
           </StackPanel>
         </Border>
 
+        <!-- ARAM: your part in your team, the fights, comps and champions -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowAram}" Name="InsightsAram">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="ARAM" Classes="overline" />
+            <TextBlock Text="{Binding AramText}" Classes="takeaway" />
+            <TextBlock Text="{Binding AramCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasAram}" Margin="0,6,0,0">
+              <ItemsControl ItemsSource="{Binding AramTiles}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InsightTileViewModel">
+                    <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.Surface}" MinWidth="120" MaxWidth="220" ToolTip.Tip="{Binding Detail}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Label}" Classes="caption" />
+                        <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="Bold" Foreground="{Binding ValueBrush}" Classes="num" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{Binding AramJobsText}" Classes="secondary" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,20,*" c:Responsive.StackBelow="680">
+                <StackPanel Spacing="2">
+                  <TextBlock c:Tr.Text="Share of team damage, last 10 games" Classes="secondary" FontWeight="SemiBold" />
+                  <c:TrendChart Height="130" Points="{Binding AramDamagePoints}" Baseline="0.2" MinSpan="0.1" YFormat="{Binding PercentFormat}" XFormat="{Binding DateFormat}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="2">
+                  <TextBlock c:Tr.Text="Deaths a game, last 10 games" Classes="secondary" FontWeight="SemiBold" />
+                  <c:TrendChart Height="130" Points="{Binding AramDeathPoints}" MinSpan="2" YFormat="{Binding DeathsFormat}" XFormat="{Binding DateFormat}" />
+                </StackPanel>
+              </Grid>
+              <TextBlock Text="{Binding AramCompText}" Classes="caption" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,20,*" c:Responsive.StackBelow="680">
+                <StackPanel Spacing="2">
+                  <TextBlock c:Tr.Text="Win rate by your team's frontline" Classes="secondary" FontWeight="SemiBold" />
+                  <c:BarChart Height="110" Bars="{Binding AramFrontlineBars}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="2">
+                  <TextBlock c:Tr.Text="Win rate by your team's damage" Classes="secondary" FontWeight="SemiBold" />
+                  <c:BarChart Height="110" Bars="{Binding AramMixBars}" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Spacing="2" IsVisible="{Binding HasAramChampions}">
+                <TextBlock c:Tr.Text="Best and worst champions" Classes="secondary" FontWeight="SemiBold" />
+                <TextBlock c:Tr.Text="Champions you played in two or more ARAM games, by win rate." Classes="caption" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding AramChampions}" Grid.IsSharedSizeScope="True">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InsightLaneChampionViewModel">
+                      <Grid Margin="2,3">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="AramRecord" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="AramWin" />
+                        </Grid.ColumnDefinitions>
+                        <c:AssetImage Source="{Binding IconUrl}" Width="22" Height="22" CornerRadius="5" Zoom="1.1" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding GamesText}" Classes="caption" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="0,0,14,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding CsLabel}" Classes="caption" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding CsText}" Classes="num" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding GoldLabel}" Classes="caption" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding GoldText}" Foreground="{Binding GoldBrush}" FontWeight="SemiBold" Classes="num" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <TextBlock c:Tr.Text="A teamfight: two kills or more, each within 20 seconds of the last. Fights and item timing come from the games' timelines." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
         <!-- Support: games played as support, their own figures and the timelines' -->
         <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowSupport}" Name="InsightsSupport">
           <StackPanel Spacing="4">

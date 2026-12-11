@@ -228,6 +228,29 @@ public class RiotTests
     }
 
     [Test]
+    public async Task A_count_with_decimals_is_read_rounded_and_an_unreadable_reply_is_an_error_not_a_crash()
+    {
+        // Riot gives effective healing and shielding with decimals (it once took the app down).
+        var games = new[] { Game(1, RiotQueues.Aram, 103, 238, true) };
+        ServeWorker(new() { [450] = ["NA1_1"] }, games);
+        _http.Routes[Base + "v1/riot/matches"] = _ =>
+        {
+            var node = JsonNode.Parse(JsonSerializer.Serialize(new { matches = games, pending = Array.Empty<string>() }, new JsonSerializerOptions(JsonSerializerDefaults.Web)))!;
+            node["matches"]![0]!["players"]![0]!["stats"] = JsonNode.Parse("{\"healShield\": 1234.56, \"snowballs\": 7}");
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(node.ToJsonString()) };
+        };
+        var history = await Client().GetHistoryAsync(Account, false, null, CancellationToken.None);
+        Assert.That(history.Error, Is.Null);
+        Assert.That((history.Matches[0].Players[0].Stats!.HealShield, history.Matches[0].Players[0].Stats!.Snowballs), Is.EqualTo((1235, 7)));
+
+        _http.Routes[Base + "v1/riot/match-ids"] = _ => Ok(new { ids = new Dictionary<string, string[]> { ["450"] = ["NA1_2", "NA1_1"] } });
+        _http.Routes[Base + "v1/riot/matches"] = _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"matches\": [{\"v\": \"four\"}]}") };
+        var broken = await Client().GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That(broken.Error, Is.Not.Null);
+        Assert.That(broken.Matches, Has.Count.EqualTo(1), "the games already in are kept");
+    }
+
+    [Test]
     public async Task After_a_week_away_every_game_since_the_last_refresh_is_fetched()
     {
         var games = Enumerable.Range(1, 50).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, true)).ToList();
