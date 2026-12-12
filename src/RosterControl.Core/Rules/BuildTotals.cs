@@ -55,6 +55,8 @@ public static partial class ItemStats
         ["Magic Resist"] = L.N("MR"),
         ["Move Speed"] = L.N("MS"),
         ["Heal and Shield Power"] = L.N("Heal & Shield"),
+        ["Base Health Regen"] = L.N("HP Regen"),
+        ["Base Mana Regen"] = L.N("Mana Regen"),
     };
 
     public static string ShortName(string name) => Short.GetValueOrDefault(name, name);

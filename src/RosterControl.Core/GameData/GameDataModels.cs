@@ -213,8 +213,10 @@ public sealed class GameDataSnapshot
         IEnumerable<StatShardRow> shardRows,
         IEnumerable<SummonerSpellInfo> summonerSpells,
         bool positionsAvailable,
-        IEnumerable<string>? newChampionIds = null)
+        IEnumerable<string>? newChampionIds = null,
+        string? previousPatch = null)
     {
+        PreviousPatch = previousPatch;
         NewChampionIds = new HashSet<string>(newChampionIds ?? [], StringComparer.OrdinalIgnoreCase);
         Version = version;
         Champions = champions.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
@@ -249,6 +251,8 @@ public sealed class GameDataSnapshot
     public bool PositionsAvailable { get; }
     /// <summary>Champions added in this patch (not in the previous patch's champion list).</summary>
     public IReadOnlySet<string> NewChampionIds { get; }
+    /// <summary>The Data Dragon version of the game patch before this one (16.23.1 for 16.24.1), if known.</summary>
+    public string? PreviousPatch { get; }
 
     public ChampionInfo? Champion(string? id) => id is not null && ChampionsById.TryGetValue(id, out var c) ? c : null;
     public ItemInfo? Item(string? id) => id is not null && Items.TryGetValue(id, out var i) ? i : null;

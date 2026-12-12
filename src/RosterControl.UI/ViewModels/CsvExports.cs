@@ -96,16 +96,18 @@ public static class CsvExports
     }
 
     /// <summary>The items as shown (filters and sort): cost, gold value and efficiency, maps, builds and each stat.</summary>
-    public static string Items(IReadOnlyList<ItemTileViewModel> tiles, IReadOnlyDictionary<string, List<ItemUsage>> usage)
+    public static string Items(IReadOnlyList<ItemTileViewModel> tiles, IReadOnlyDictionary<string, List<ItemUsage>> usage, string? previousPatch = null)
     {
         var stats = tiles.SelectMany(t => BuildCalculator.StatsOf(t.Item)).Select(s => (s.Name, s.IsPercent)).Distinct().ToList();
         var header = new List<string> { L.T("Item"), L.T("Item id"), L.T("Tier"), L.T("Cost"), L.T("Gold value"), L.T("Gold efficiency %"), L.T("Summoner's Rift"), L.T("ARAM"), L.T("Builds using it"), L.T("Used in") };
         header.AddRange(stats.Select(s => s.IsPercent ? s.Name + " %" : s.Name));
+        header.AddRange([L.T("Effects"), L.T("Stats from passives")]);
+        if (previousPatch is not null) header.Add(L.T("Changes this patch"));
         return Csv.Write(header, tiles.Select(t =>
         {
             var own = BuildCalculator.StatsOf(t.Item);
             var used = usage.TryGetValue(t.Item.Id, out var u) ? u : [];
-            return new object?[]
+            var row = new object?[]
             {
                 t.Name,
                 t.Item.Id,
@@ -117,7 +119,9 @@ public static class CsvExports
                 t.Item.OnAram,
                 used.Select(x => x.BuildId).Distinct().Count(),
                 string.Join("; ", used.Select(x => x.Text).Distinct()),
-            }.Concat(stats.Select(s => own.Where(o => o.Name == s.Name && o.IsPercent == s.IsPercent).Sum(o => o.Value) is var v && v != 0 ? (object?)v : null));
+            }.Concat(stats.Select(s => own.Where(o => o.Name == s.Name && o.IsPercent == s.IsPercent).Sum(o => o.Value) is var v && v != 0 ? (object?)v : null))
+            .Concat([t.EffectsText.Replace(" · ", "; ", StringComparison.Ordinal), t.PassiveText]);
+            return previousPatch is null ? row : row.Append(t.ChangeText ?? "");
         }));
     }
 }
