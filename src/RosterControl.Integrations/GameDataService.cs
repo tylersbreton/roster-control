@@ -203,7 +203,8 @@ public sealed class GameDataService : IGameDataService
                 perkStyles is not null && perks is not null ? GameDataParser.ParseShardRows(perkStyles.RootElement, perks.RootElement) : [],
                 GameDataParser.ParseSummonerSpells(spells.RootElement),
                 positions.Count > 0,
-                newChampions);
+                newChampions,
+                PreviousPatch(version, versions));
         }
         finally
         {
@@ -239,6 +240,17 @@ public sealed class GameDataService : IGameDataService
 
     private static IReadOnlyCollection<string> ChampionIds(JsonDocument champions) =>
         champions.RootElement.TryGetProperty("data", out var data) ? data.EnumerateObject().Select(p => p.Name).ToList() : [];
+
+    /// <summary>
+    /// The version of the game patch before <paramref name="version"/> in Data Dragon's list (newest first), skipping
+    /// versions of the same patch (16.24.2 → 16.23.1, not 16.24.1).
+    /// </summary>
+    internal static string? PreviousPatch(string version, IReadOnlyList<string> versions)
+    {
+        static string Patch(string v) => string.Join('.', v.Split('.').Take(2));
+        var index = versions.ToList().IndexOf(version);
+        return index < 0 ? null : versions.Skip(index + 1).FirstOrDefault(v => Patch(v) != Patch(version));
+    }
 
     /// <summary>Champions in this patch that weren't in the previous patch (for "NEW" badges).</summary>
     private async Task<IReadOnlyCollection<string>> NewChampionsAsync(string version, IReadOnlyList<string> versions, IReadOnlyCollection<string> current, CancellationToken ct, bool cachedOnly = false)

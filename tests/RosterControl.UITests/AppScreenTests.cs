@@ -1111,6 +1111,8 @@ public class AppScreenTests
 
     private const string AbilityCalculatorPrefsKey = "abilities.calc";
 
+    private static void Sort(ItemsViewModel items, string key) => items.SelectedSortOption = items.SortOptions.Single(o => o.Key == key);
+
     [AvaloniaTest, Order(38)]
     public void Items_page_shows_gold_efficiency_and_the_builds_using_an_item()
     {
@@ -1133,17 +1135,108 @@ public class AppScreenTests
         // Stat filters combine; "In my builds" keeps only used items.
         items.ClearFiltersCommand.Execute(null);
         var all = items.Tiles.Count;
-        items.StatFilters.First(f => f.Name == "Ability Power").IsOn = true;
+        var apFilter = items.StatFilters.First(f => f.Name == "Ability Power");
+        var ap = apFilter.Column;
+        apFilter.IsOn = true;
         Assert.That(items.Tiles.Count, Is.LessThan(all));
-        Assert.That(items.Tiles.All(t => t.StatNames.Contains("Ability Power")), Is.True);
+        Assert.That(items.Tiles.All(t => t.Value(ap) > 0), Is.True);
         items.OnlyInBuilds = true;
         Assert.That(items.Tiles.All(t => t.BuildCount > 0), Is.True);
         Assert.That(items.Tiles.Select(t => t.Name), Has.Some.EqualTo("Rabadon's Deathcap"));
         items.OnlyInBuilds = false;
-        items.SelectedSort = "Gold efficiency";
+        Sort(items, "Gold efficiency");
         var percents = items.Tiles.Where(t => t.HasEfficiency).Select(t => t.Efficiency!.Percent).ToList();
         Assert.That(percents, Is.Ordered.Descending);
         Capture("38-items");
+
+        // A minimum: at least 100 AP.
+        var withAp = items.Tiles.Count;
+        apFilter.MinimumText = "100";
+        Assert.That(items.Tiles.Count, Is.LessThan(withAp).And.GreaterThan(0));
+        Assert.That(items.Tiles.All(t => t.Value(ap) >= 100), Is.True);
+        Assert.That(items.FilterChips.Select(c => c.Label), Has.Member("AP ≥ 100"));
+        apFilter.MinimumText = "";
+        Assert.That(items.Tiles, Has.Count.EqualTo(withAp), "an empty minimum is any amount");
+
+        // Sorting by a stat (most first), its value on each tile; then per 1,000 gold, the cheapest sources first.
+        items.ClearFiltersCommand.Execute(null);
+        Sort(items, "Ability Power");
+        Assert.That(items.Descending, Is.True);
+        var amounts = items.Tiles.Select(t => t.Value(ap)).TakeWhile(v => v is not null).ToList();
+        Assert.That(amounts, Is.Ordered.Descending);
+        Assert.That(amounts, Has.Count.EqualTo(items.Tiles.Count(t => t.Value(ap) is not null)), "items without AP last");
+        Assert.That(items.Tiles[0].SortValueText, Does.EndWith(" AP"));
+        Assert.That(items.Tiles[^1].SortValueText, Is.EqualTo("—"));
+        items.PerThousandGold = true;
+        var perGold = items.Tiles.Select(t => t.Value(ap, perThousandGold: true)).TakeWhile(v => v is not null).ToList();
+        Assert.That(perGold, Is.Ordered.Descending);
+        Assert.That(perGold[0], Is.EqualTo(items.Tiles[0].Value(ap)!.Value * 1000 / items.Tiles[0].Item.TotalGold).Within(1e-9));
+        Assert.That(items.Tiles[0].SortValueText, Does.EndWith("AP per 1k gold"));
+        items.PerThousandGold = false;
+        items.ToggleDirectionCommand.Execute(null);
+        Assert.That(items.Tiles.Select(t => t.Value(ap)).TakeWhile(v => v is not null), Is.Ordered.Ascending, "least first; still without AP last");
+
+        // The table: the picked columns plus the ones filtered or sorted by; a header sorts, again flips.
+        items.IsTableView = true;
+        var lethality = items.StatFilters.First(f => f.Name == "Lethality");
+        lethality.IsOn = true;
+        Assert.That(items.ShownHeaders.Select(h => h.Column.Key), Is.SupersetOf(new[] { "Attack Damage", "Ability Power", "Health", "Lethality" }));
+        Assert.That(items.Tiles.All(t => t.Cells.Count == items.ShownHeaders.Count), Is.True);
+        var header = items.ShownHeaders.First(h => h.Column.Name == "Lethality");
+        header.SortCommand.Execute(null);
+        Assert.That((items.SortKey, items.Descending, header.Text), Is.EqualTo(("Lethality", true, "Lethality ▼")));
+        header.SortCommand.Execute(null);
+        Assert.That(items.Descending, Is.False);
+        lethality.IsOn = false;
+        items.ColumnChoices.First(c => c.Column.Key == "Armor").IsOn = false;
+        Assert.That(items.ShownHeaders.Select(h => h.Column.Key), Does.Not.Contain("Armor"));
+        items.ResetColumnsCommand.Execute(null);
+        Assert.That(items.ShownHeaders.Select(h => h.Column.Key), Does.Contain("Armor"));
+
+        // Effects from the passives, and the stats passives grant in their own columns (never in the item's stats).
+        var onHit = items.EffectFilters.First(f => f.Effect == ItemEffect.OnHit);
+        onHit.IsOn = true;
+        Assert.That(items.Tiles.Select(t => t.Name), Has.Member("Blade of The Ruined King").And.Member("Kraken Slayer"));
+        Assert.That(items.Tiles.All(t => t.Effects.Contains(ItemEffect.OnHit)), Is.True);
+        onHit.IsOn = false;
+        Sort(items, "passive:Move Speed");
+        Assert.That(items.Tiles[0].PassiveStats.Any(s => s.Name == "Move Speed" && !s.IsPercent), Is.True);
+        Assert.That(items.Columns.Single(c => c.Key == "passive:Move Speed").Header, Is.EqualTo("MS (passive)"));
+        var force = items.Tiles.First(t => t.Name == "Force of Nature");
+        Assert.That(force.PassiveText, Is.EqualTo("70 Magic Resist, 6% Move Speed"));
+        Assert.That(force.Value(items.Columns.First(c => c.Key == "Magic Resist")), Is.EqualTo(55), "the passive's MR isn't added to its stats");
+
+        // What changed since the previous patch, compared once its items are downloaded (cached here).
+        Assert.That(Game.PreviousPatch, Is.Not.Null);
+        WaitFor(() => items.Tiles.Any(t => t.IsChanged));
+        Sort(items, "Changed this patch");
+        Assert.That(items.Tiles[0].IsChanged, Is.True);
+        Assert.That(items.Tiles[0].ChangeText, Does.StartWith("Changed since patch ").Or.StartWith("New since patch "));
+        var rabadon = Game.ShopItems.First(i => i.Name == "Rabadon's Deathcap");
+        var before = Game.Items.ToDictionary(kv => kv.Key, kv => kv.Value);
+        before[rabadon.Id] = rabadon with { TotalGold = rabadon.TotalGold - 100 };
+        before.Remove(Game.ShopItems.First(i => i.Name == "Kraken Slayer").Id);
+        items.ApplyChanges("16.0.1", before);
+        Assert.That(items.Tiles.Where(t => t.IsChanged).Select(t => t.ChangeText), Is.EquivalentTo(new[]
+        {
+            $"Changed since patch 16.0: Cost {rabadon.TotalGold - 100:N0} → {rabadon.TotalGold:N0}",
+            "New since patch 16.0",
+        }));
+        items.Show(rabadon.Id);
+        UiTestHost.Settle(3);
+        items.IsTableView = true;
+        Sort(items, "Ability Power");
+        Capture("38b-items-table");
+        items.IsTableView = false;
+
+        // Filters saved before 1.17 named the stat only: Move Speed then meant flat or percent.
+        Vm.Preferences.Set("items.filters", new ItemsViewModel.ItemFilterPrefs { Stats = ["Move Speed", "Ability Power"], Sort = "Gold efficiency" });
+        var restored = new ItemsViewModel(Vm);
+        Assert.That(restored.StatFilters.Where(f => f.IsOn).Select(f => f.Column.Key), Is.EquivalentTo(new[] { "Ability Power", "Move Speed", "Move Speed %" }));
+        Assert.That((restored.SortKey, restored.Descending, restored.IsTableView), Is.EqualTo(("Gold efficiency", true, false)));
+        restored.ClearFiltersCommand.Execute(null);
+        items.SelectedSortOption = items.SortOptions[0];
+        items.ClearFiltersCommand.Execute(null);
 
         // Opening a build from the list.
         items.OpenUsageCommand.Execute(items.UsageRows.First(u => u.Text == "Ahri · Standard"));
@@ -1163,7 +1256,7 @@ public class AppScreenTests
         Assert.That(starting.GetProperty("type").GetString(), Is.EqualTo("Starting Items"));
         Assert.That(starting.GetProperty("items")[1].GetProperty("count").GetInt32(), Is.EqualTo(2), "two potions → ×2");
 
-        items.SelectedSort = "Cost";
+        items.SelectedSortOption = items.SortOptions[0];
         items.ClearFiltersCommand.Execute(null);
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
     }
@@ -2395,8 +2488,17 @@ public class AppScreenTests
             }),
             ("items-filters", w => Check(w, "FiltersSheet")),
             ("items-detail", _ => Vm.Items!.SelectFirstCommand.Execute(null)),
+            ("items-table", _ =>
+            {
+                // Phones keep the tiles, each showing the stat sorted by.
+                Vm.Items!.ClearSelectionCommand.Execute(null);
+                Vm.Items.IsTableView = true;
+                Vm.Items.SelectedSortOption = Vm.Items.SortOptions.Single(o => o.Key == "Ability Power");
+            }),
             ("runes", _ =>
             {
+                Vm.Items!.IsTableView = false;
+                Vm.Items.SelectedSortOption = Vm.Items.SortOptions[0];
                 UiTestHost.Run(() => Vm.NavigateAsync(Section.Runes));
                 Vm.Runes!.ClearSelectionCommand.Execute(null);
             }),

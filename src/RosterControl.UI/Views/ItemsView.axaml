@@ -11,28 +11,94 @@
     <Style Selector="v|ItemsView c|Sheet#DetailSheet">
       <Setter Property="Grid.Column" Value="2" />
     </Style>
-    <Style Selector="v|ItemsView.narrow ScrollViewer#ListPane">
+    <Style Selector="v|ItemsView.narrow ScrollViewer#ListPane, v|ItemsView.narrow Border#TablePane">
       <Setter Property="Grid.ColumnSpan" Value="3" />
     </Style>
     <Style Selector="v|ItemsView Border#DetailPane.insheet">
       <Setter Property="Padding" Value="18,0,18,16" />
     </Style>
-    <!-- Narrow: the stat filters fold away behind "Stats" -->
+    <!-- Narrow: the stat and effect filters fold away behind "Stats" -->
     <Style Selector="v|ItemsView ToggleButton#MoreFilters">
       <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="v|ItemsView.narrow ToggleButton#MoreFilters">
       <Setter Property="IsVisible" Value="True" />
     </Style>
+    <Style Selector="TextBlock.statcell">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.statcell.high">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Good}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.statcell.low">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+    </Style>
+    <Style Selector="Button.colhead">
+      <Setter Property="Padding" Value="4,4" />
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+    </Style>
+    <!-- A stat chip's minimum, next to it once it's on -->
+    <Style Selector="TextBox.minimum">
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Padding" Value="6,3" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="MinWidth" Value="52" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector=".touch TextBox.minimum">
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="MinWidth" Value="64" />
+    </Style>
   </UserControl.Styles>
   <Grid RowDefinitions="Auto,Auto,*">
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
         <TextBlock c:Tr.Text="ITEMS" Classes="heading" />
-        <TextBlock c:Tr.Text="Every shop item with its gold efficiency and the builds of yours that use it. Select an item for details." Classes="caption" TextWrapping="Wrap" />
+        <TextBlock c:Tr.Text="Every shop item with its stats, effects, gold efficiency and the builds of yours that use it. Filter and sort by any stat; select an item for details." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
       <StackPanel Classes="headeractions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-        <Button Classes="ghost small" Command="{Binding ExportCsvCommand}" Name="ItemsExportCsv" c:Tr.Tip="Save the items as shown (filters and sort) with their stats, cost and gold efficiency as a CSV file for Excel or Google Sheets">
+        <Border Name="ViewSwitch" Classes="elevated" Padding="2" CornerRadius="7" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Classes="segment" IsChecked="{Binding IsTileView}" Name="ItemsTilesView" c:Tr.Tip="Show items as tiles" c:Tr.Name="Tiles">
+              <c:LucideIcon Kind="layout-grid" Width="14" Height="14" Foreground="{Binding $parent[RadioButton].Foreground}" />
+            </RadioButton>
+            <RadioButton Classes="segment" IsChecked="{Binding IsTableView}" Name="ItemsTableView" c:Tr.Tip="Show items as a table with a column per stat" c:Tr.Name="Table">
+              <c:LucideIcon Kind="rows-3" Width="14" Height="14" Foreground="{Binding $parent[RadioButton].Foreground}" />
+            </RadioButton>
+          </StackPanel>
+        </Border>
+        <Button Name="ColumnsButton" Classes="ghost small" c:Tr.Tip="Pick the table's stat columns (stats you filter or sort by are always shown)">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="columns-3" Width="13" Height="13" />
+            <TextBlock c:Tr.Text="Columns" FontSize="12" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <Grid RowDefinitions="Auto,*" MinWidth="240" MaxHeight="460">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                  <TextBlock c:Tr.Text="TABLE COLUMNS" Classes="overline" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="ghost small" c:Tr.Content="Reset" Command="{Binding ResetColumnsCommand}" />
+                </Grid>
+                <ScrollViewer Grid.Row="1">
+                  <ItemsControl ItemsSource="{Binding ColumnChoices}" Name="ColumnChoices">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ItemColumnChoice">
+                        <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Label}" ToolTip.Tip="{Binding Column.Tip}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Grid>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Button Classes="ghost small" Command="{Binding ExportCsvCommand}" Name="ItemsExportCsv" c:Tr.Tip="Save the items as shown (filters and sort) with their stats, effects, cost and gold efficiency as a CSV file for Excel or Google Sheets">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:LucideIcon Kind="table" Width="13" Height="13" />
             <TextBlock c:Tr.Text="Export CSV" FontSize="12" />
@@ -53,16 +119,30 @@
       </c:Sheet.HeaderContent>
       <StackPanel Classes="filterform">
         <StackPanel>
+          <TextBlock c:Tr.Text="SORT BY" Classes="overline" />
+          <Grid ColumnDefinitions="*,Auto">
+            <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}" HorizontalAlignment="Stretch" MaxDropDownHeight="420" />
+            <Button Grid.Column="1" Classes="ghost" Margin="6,0,0,0" MinHeight="36" Command="{Binding ToggleDirectionCommand}" c:Tr.Name="Sort order">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <c:LucideIcon Kind="{Binding DirectionGlyph}" Width="15" Height="15" Foreground="{Binding $parent[Button].Foreground}" />
+                <TextBlock Text="{Binding DirectionText}" FontSize="12.5" Foreground="{Binding $parent[Button].Foreground}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+        <ToggleButton Classes="chip" IsChecked="{Binding PerThousandGold}" IsVisible="{Binding ShowPerThousandGold}" HorizontalAlignment="Left" Height="34" Padding="12,0">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="coins" Width="14" Height="14" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            <TextBlock c:Tr.Text="Per 1,000 gold" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+          </StackPanel>
+        </ToggleButton>
+        <StackPanel>
           <TextBlock c:Tr.Text="TIER" Classes="overline" />
           <ComboBox Classes="tr" ItemsSource="{Binding TierOptions}" SelectedItem="{Binding SelectedTier}" />
         </StackPanel>
         <StackPanel>
           <TextBlock c:Tr.Text="MAP" Classes="overline" />
           <ComboBox Classes="tr" ItemsSource="{Binding MapOptions}" SelectedItem="{Binding SelectedMap}" />
-        </StackPanel>
-        <StackPanel>
-          <TextBlock c:Tr.Text="SORT BY" Classes="overline" />
-          <ComboBox Classes="tr" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" />
         </StackPanel>
         <ToggleButton Classes="chip" IsChecked="{Binding OnlyInBuilds}" HorizontalAlignment="Left" Height="34" Padding="12,0">
           <StackPanel Orientation="Horizontal" Spacing="6">
@@ -72,10 +152,27 @@
         </ToggleButton>
         <StackPanel>
           <TextBlock c:Tr.Text="HAS THESE STATS" Classes="overline" />
+          <TextBlock c:Tr.Text="Turn a stat on, then type a minimum if you want one." Classes="caption" TextWrapping="Wrap" Margin="0,0,0,6" />
           <ItemsControl ItemsSource="{Binding StatFilters}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ItemStatFilter">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Height="32" Padding="12,0">
+                    <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+                  </ToggleButton>
+                  <TextBox Classes="minimum" IsVisible="{Binding IsOn}" Text="{Binding MinimumText}" c:Tr.Placeholder="min" c:Tr.Name="Minimum" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel IsVisible="{Binding HasEffectFilters}">
+          <TextBlock c:Tr.Text="HAS THESE EFFECTS" Classes="overline" />
+          <ItemsControl ItemsSource="{Binding EffectFilters}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ItemEffectFilter">
                 <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Height="32" Padding="12,0">
                   <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="{Binding $parent[ToggleButton].Foreground}" />
                 </ToggleButton>
@@ -89,13 +186,23 @@
     <Border Name="FilterCard" Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
       <StackPanel Spacing="8">
         <WrapPanel ItemSpacing="10" LineSpacing="8">
-          <TextBox Classes="search" Width="260" c:Tr.Placeholder="Search items… (Enter selects)" Text="{Binding Search}" c:InputHelpers.EnterCommand="{Binding SelectFirstCommand}" Name="ItemSearch" />
+          <TextBox Classes="search" Width="240" c:Tr.Placeholder="Search items… (Enter selects)" Text="{Binding Search}" c:InputHelpers.EnterCommand="{Binding SelectFirstCommand}" Name="ItemSearch" />
           <ComboBox Classes="tr" ItemsSource="{Binding TierOptions}" SelectedItem="{Binding SelectedTier}" MinWidth="130" VerticalAlignment="Center" c:Tr.Tip="Item tier" />
           <ComboBox Classes="tr" ItemsSource="{Binding MapOptions}" SelectedItem="{Binding SelectedMap}" MinWidth="150" VerticalAlignment="Center" c:Tr.Tip="Map" />
-          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-            <c:LucideIcon Kind="arrow-up-down" Width="13" Height="13" Foreground="{DynamicResource Brush.TextMuted}" />
-            <ComboBox Classes="tr" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" MinWidth="150" c:Tr.Tip="Sort items" />
+          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <c:LucideIcon Kind="arrow-up-down" Width="13" Height="13" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,2,0" />
+            <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}" MinWidth="160" MaxDropDownHeight="460" c:Tr.Tip="Sort items (by cost, name, gold efficiency, builds, this patch's changes or any stat)" Name="ItemSort" />
+            <Button Classes="ghost icon" Command="{Binding ToggleDirectionCommand}" ToolTip.Tip="{Binding DirectionText}" Name="ItemSortDirection">
+              <c:LucideIcon Kind="{Binding DirectionGlyph}" Width="14" Height="14" />
+            </Button>
           </StackPanel>
+          <ToggleButton Classes="chip" IsChecked="{Binding PerThousandGold}" IsVisible="{Binding ShowPerThousandGold}" VerticalAlignment="Center" Height="30" Name="PerThousandGold"
+                        c:Tr.Tip="Show and sort stats per 1,000 gold of the item's cost: the cheapest sources of a stat come first">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="coins" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+              <TextBlock c:Tr.Text="Per 1,000 gold" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            </StackPanel>
+          </ToggleButton>
           <ToggleButton Classes="chip" IsChecked="{Binding OnlyInBuilds}" VerticalAlignment="Center" Height="30" c:Tr.Tip="Only items used in at least one of your builds">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:LucideIcon Kind="book-marked" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
@@ -105,21 +212,39 @@
           <ToggleButton Name="MoreFilters" Classes="chip" VerticalAlignment="Center" Height="30">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:LucideIcon Kind="sliders-horizontal" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
-              <TextBlock c:Tr.Text="Stats" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+              <TextBlock c:Tr.Text="Stats and effects" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
             </StackPanel>
           </ToggleButton>
           <Button Classes="ghost small" c:Tr.Content="Clear filters" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" VerticalAlignment="Center" />
         </WrapPanel>
-        <ItemsControl Name="StatChips" ItemsSource="{Binding StatFilters}">
-          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:ItemStatFilter">
-              <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Height="26" Padding="10,0" ToolTip.Tip="{Binding Name, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='Items with {0} (pick several to combine)'}">
-                <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{Binding $parent[ToggleButton].Foreground}" />
-              </ToggleButton>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <Grid Name="MoreFilterRows" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="6">
+          <TextBlock c:Tr.Text="STATS" Classes="overline muted" VerticalAlignment="Top" Margin="0,6,10,0" />
+          <ItemsControl Grid.Column="1" Name="StatChips" ItemsSource="{Binding StatFilters}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ItemStatFilter">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Height="26" Padding="10,0" ToolTip.Tip="{Binding Tip}">
+                    <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+                  </ToggleButton>
+                  <TextBox Classes="minimum" IsVisible="{Binding IsOn}" Text="{Binding MinimumText}" c:Tr.Placeholder="min"
+                           ToolTip.Tip="{Binding Name, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='The least {0} an item should have (empty for any)'}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Grid.Row="1" c:Tr.Text="EFFECTS" Classes="overline muted" VerticalAlignment="Top" Margin="0,6,10,0" />
+          <ItemsControl Grid.Row="1" Grid.Column="1" Name="EffectChips" ItemsSource="{Binding EffectFilters}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ItemEffectFilter">
+                <ToggleButton Classes="chip" IsChecked="{Binding IsOn}" Height="26" Padding="10,0" ToolTip.Tip="{Binding Tip}">
+                  <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+                </ToggleButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
       </StackPanel>
     </Border>
 
@@ -137,6 +262,8 @@
                       <Border Classes="itemframe">
                         <c:AssetImage Source="{Binding IconUrl}" Width="44" Height="44" CornerRadius="2" />
                       </Border>
+                      <Ellipse IsVisible="{Binding IsChanged}" Width="10" Height="10" Fill="{DynamicResource Brush.Teal}" Stroke="{DynamicResource Brush.Surface}" StrokeThickness="2"
+                               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-4,-4,0,0" />
                       <Border IsVisible="{Binding HasBuilds}" CornerRadius="4" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.GoldDark}" BorderThickness="1" Padding="3,0"
                               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-10,0" c:Tr.Tip="Used in your builds">
                         <StackPanel Orientation="Horizontal" Spacing="2">
@@ -150,6 +277,8 @@
                       <TextBlock Text="{Binding CostText}" FontSize="10.5" Foreground="{DynamicResource Brush.Gold}" Classes="num" />
                       <TextBlock Text="{Binding EfficiencyText}" FontSize="10.5" Foreground="{Binding EfficiencyBrush}" Classes="num" IsVisible="{Binding HasEfficiency}" />
                     </StackPanel>
+                    <TextBlock Text="{Binding SortValueText}" IsVisible="{Binding HasSortValue}" FontSize="10.5" FontWeight="SemiBold" TextAlignment="Center" Classes="num"
+                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextPrimary}" />
                   </StackPanel>
                 </Border>
               </DataTemplate>
@@ -162,6 +291,83 @@
         </Panel>
       </ScrollViewer>
 
+      <!-- The table (not on phones): a column per stat, sorted by clicking a header; it scrolls sideways when narrow -->
+      <Border Name="TablePane" Classes="card" Padding="8,6,8,8" IsVisible="False">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Name="ItemsTableScroller">
+          <Grid RowDefinitions="Auto,Auto,*">
+            <Grid ColumnDefinitions="220,64,76,Auto,*" Margin="6,0,18,0">
+              <Button Classes="ghost small colhead" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Command="{Binding SortByCommand}" CommandParameter="Name" c:Tr.Tip="Sort by name">
+                <TextBlock Text="{Binding NameHeaderText}" Classes="overline" />
+              </Button>
+              <Button Grid.Column="1" Classes="ghost small colhead" HorizontalAlignment="Stretch" Command="{Binding SortByCommand}" CommandParameter="Cost" c:Tr.Tip="Sort by cost">
+                <TextBlock Text="{Binding CostHeaderText}" Classes="overline" FontSize="10" TextAlignment="Right" />
+              </Button>
+              <Button Grid.Column="2" Classes="ghost small colhead" HorizontalAlignment="Stretch" Command="{Binding SortByCommand}" CommandParameter="Gold efficiency" c:Tr.Tip="Sort by gold efficiency">
+                <TextBlock Text="{Binding EfficiencyHeaderText}" Classes="overline" FontSize="10" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+              </Button>
+              <ItemsControl Grid.Column="3" ItemsSource="{Binding ShownHeaders}" Name="ItemsHeaders">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ItemColumnHeader">
+                    <Button Classes="ghost small colhead" Width="66" Command="{Binding SortCommand}" ToolTip.Tip="{Binding Tip}">
+                      <TextBlock Text="{Binding Text}" Classes="overline" Classes.muted="{Binding !IsSorted}" FontSize="10" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Grid.Column="4" c:Tr.Text="EFFECTS" Classes="overline muted" FontSize="10" VerticalAlignment="Center" Margin="14,0,0,0" />
+            </Grid>
+            <Border Grid.Row="1" Classes="divider" Margin="0,4,0,2" />
+            <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+              <Panel>
+                <ItemsControl ItemsSource="{Binding Tiles}" Name="ItemsRows">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ItemTileViewModel">
+                      <Button Classes="listrow" Classes.selected="{Binding IsSelected}" Padding="6,3" ToolTip.Tip="{Binding Tooltip}"
+                              Command="{Binding $parent[v:ItemsView].((vm:ItemsViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="220,64,76,Auto,*">
+                          <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Panel>
+                              <c:AssetImage Source="{Binding IconUrl}" Width="26" Height="26" CornerRadius="3" />
+                              <Ellipse IsVisible="{Binding IsChanged}" Width="9" Height="9" Fill="{DynamicResource Brush.Teal}" Stroke="{DynamicResource Brush.Surface}" StrokeThickness="2"
+                                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-3,-3,0,0" />
+                            </Panel>
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Margin="10,0,6,0" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextPrimary}" />
+                            <Border Grid.Column="2" IsVisible="{Binding HasBuilds}" Classes="pill" Padding="5,0" VerticalAlignment="Center" c:Tr.Tip="Used in your builds" Margin="0,0,4,0">
+                              <StackPanel Orientation="Horizontal" Spacing="2">
+                                <c:LucideIcon Kind="book-marked" Width="9" Height="9" Foreground="{DynamicResource Brush.Gold}" />
+                                <TextBlock Text="{Binding BuildCount}" FontSize="10" Foreground="{DynamicResource Brush.Gold}" />
+                              </StackPanel>
+                            </Border>
+                          </Grid>
+                          <TextBlock Grid.Column="1" Text="{Binding CostText}" Classes="statcell" Foreground="{DynamicResource Brush.Gold}" Padding="0,0,4,0" />
+                          <TextBlock Grid.Column="2" Text="{Binding EfficiencyText}" Classes="statcell" Foreground="{Binding EfficiencyBrush}" Padding="0,0,4,0" />
+                          <ItemsControl Grid.Column="3" ItemsSource="{Binding Cells}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:StatCell">
+                                <TextBlock Text="{Binding Text}" Classes="statcell" Classes.high="{Binding IsHigh}" Classes.low="{Binding IsLow}" Width="66" Padding="0,0,4,0" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Grid.Column="4" Text="{Binding EffectsText}" Classes="caption" VerticalAlignment="Center" Margin="14,0,4,0" MinWidth="150" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,60,0,0" Spacing="10">
+                  <TextBlock c:Tr.Text="No items match these filters." Classes="secondary" HorizontalAlignment="Center" />
+                  <Button Classes="small" c:Tr.Content="Clear filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Panel>
+            </ScrollViewer>
+          </Grid>
+        </ScrollViewer>
+      </Border>
+
       <c:Sheet Name="DetailSheet" Scrolls="False">
       <Border Name="DetailPane" Classes="card" Padding="16,14" VerticalAlignment="Stretch">
         <Panel>
@@ -171,7 +377,33 @@
           </StackPanel>
           <ScrollViewer IsVisible="{Binding HasSelection}">
             <StackPanel Spacing="14" Margin="0,0,6,0">
+              <Border IsVisible="{Binding Selected.IsChanged, FallbackValue=False}" Background="{DynamicResource Brush.TealSoft}" CornerRadius="6" Padding="10,6">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:LucideIcon Kind="sparkles" Width="13" Height="13" Foreground="{DynamicResource Brush.TealText}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Selected.ChangeText}" FontSize="12" Foreground="{DynamicResource Brush.TealText}" TextWrapping="Wrap" Name="ItemChange" />
+                </Grid>
+              </Border>
               <v:ItemTooltipView DataContext="{Binding Details}" />
+              <StackPanel Spacing="6" IsVisible="{Binding Selected.HasEffects, FallbackValue=False}">
+                <Border Classes="goldline" />
+                <TextBlock c:Tr.Text="EFFECTS" Classes="overline" FontSize="10" />
+                <ItemsControl ItemsSource="{Binding Selected.EffectNames}" Name="ItemEffects">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Border Classes="pill" Padding="8,2">
+                        <TextBlock Text="{Binding}" FontSize="11.5" />
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <StackPanel Spacing="4" IsVisible="{Binding Selected.HasPassiveStats, FallbackValue=False}">
+                <Border Classes="goldline" />
+                <TextBlock c:Tr.Text="STATS FROM PASSIVES" Classes="overline" FontSize="10" />
+                <TextBlock Text="{Binding Selected.PassiveText}" FontSize="12.5" TextWrapping="Wrap" Name="ItemPassiveStats" />
+                <TextBlock c:Tr.Text="Usually for a while or under a condition, so they're kept apart from the item's stats and gold value." Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
               <StackPanel Spacing="6" IsVisible="{Binding HasEfficiency}">
                 <Border Classes="goldline" />
                 <TextBlock c:Tr.Text="GOLD VALUE" Classes="overline" FontSize="10" />

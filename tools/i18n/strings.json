@@ -384,7 +384,8 @@
  {
   "key": "{0} — click to sort",
   "files": [
-   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
@@ -509,9 +510,21 @@
   ]
  },
  {
+  "key": "{0} (passive)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} {1} per 1k gold",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
@@ -542,6 +555,12 @@
   "key": "{0} against {1} · {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} an item's passive grants, often for a while or under a condition (not part of its stats or gold value)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
@@ -618,6 +637,12 @@
   "key": "{0} even or unknown",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} from passives",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
@@ -1246,6 +1271,12 @@
   ]
  },
  {
+  "key": "Active",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "AD",
   "files": [
    "src/RosterControl.Core/Rules/BuildTotals.cs",
@@ -1465,6 +1496,12 @@
   ]
  },
  {
+  "key": "Affects nearby allies or enemies around you",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "AH",
   "files": [
    "src/RosterControl.Core/Rules/BuildTotals.cs"
@@ -1648,6 +1685,12 @@
   ]
  },
  {
+  "key": "Applies on-hit effects or deals on-hit damage",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "Applies when playing:",
   "files": [
    "src/RosterControl.UI/Views/MatchupsView.axaml"
@@ -1678,6 +1721,12 @@
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+  ]
+ },
+ {
+  "key": "Armor or MR shred",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -1794,6 +1843,12 @@
   ]
  },
  {
+  "key": "Aura",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "Auto-attack damage per second",
   "files": [
    "src/RosterControl.Core/Rules/BuildCalculator.cs"
@@ -1894,13 +1949,15 @@
  {
   "key": "Base Health Regen",
   "files": [
-   "src/RosterControl.Core/Localization/GameTerms.cs"
+   "src/RosterControl.Core/Localization/GameTerms.cs",
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
   "key": "Base Mana Regen",
   "files": [
-   "src/RosterControl.Core/Localization/GameTerms.cs"
+   "src/RosterControl.Core/Localization/GameTerms.cs",
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
@@ -2335,13 +2392,26 @@
  {
   "key": "Changed since patch {0}: {1}",
   "files": [
-   "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
+   "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs",
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Changed this patch",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
   "key": "Changes in recent versions",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Changes this patch",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CsvExports.cs"
   ]
  },
  {
@@ -2626,6 +2696,12 @@
   ]
  },
  {
+  "key": "Columns",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
   "key": "Combine cost {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
@@ -2896,6 +2972,12 @@
   ]
  },
  {
+  "key": "COST",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
   "key": "cost {0:N0} → {1:N0}",
   "files": [
    "src/RosterControl.Core/Rules/ItemCatalog.cs"
@@ -3121,7 +3203,8 @@
   "key": "Critical Strike Damage",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
-   "src/RosterControl.Core/Rules/BuildTotals.cs"
+   "src/RosterControl.Core/Rules/BuildTotals.cs",
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
@@ -3533,6 +3616,18 @@
   ]
  },
  {
+  "key": "Effects",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "EFFECTS",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
   "key": "Email, if you'd like a reply (optional)",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -3548,6 +3643,12 @@
   "key": "Emerald+ ranked",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "Empowers your next attack after an ability",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -3609,6 +3710,18 @@
   "key": "Enemy team: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Energized",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
+  "key": "Energized attacks: charged by moving and attacking",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -3733,7 +3846,7 @@
   ]
  },
  {
-  "key": "Every shop item with its gold efficiency and the builds of yours that use it. Select an item for details.",
+  "key": "Every shop item with its stats, effects, gold efficiency and the builds of yours that use it. Filter and sort by any stat; select an item for details.",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
@@ -4082,6 +4195,12 @@
   ]
  },
  {
+  "key": "GOLD EFF.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
   "key": "Gold efficiency",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
@@ -4158,6 +4277,18 @@
   ]
  },
  {
+  "key": "Grants a shield",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
+  "key": "Grievous Wounds",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "Grit",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
@@ -4177,10 +4308,22 @@
   ]
  },
  {
+  "key": "Has an active to press",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "Has builds",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
    "src/RosterControl.UI/Views/LibraryView.axaml"
+  ]
+ },
+ {
+  "key": "HAS THESE EFFECTS",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -4193,6 +4336,12 @@
   "key": "HEAD TO HEAD",
   "files": [
    "src/RosterControl.UI/Views/CompareView.axaml"
+  ]
+ },
+ {
+  "key": "Heal",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -4213,6 +4362,12 @@
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Heals or restores health",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -4318,6 +4473,12 @@
   ]
  },
  {
+  "key": "Highest first",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
   "key": "Howling Abyss items",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
@@ -4333,6 +4494,12 @@
   "key": "HP / level",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "HP Regen",
+  "files": [
+   "src/RosterControl.Core/Rules/BuildTotals.cs"
   ]
  },
  {
@@ -4473,6 +4640,12 @@
   ]
  },
  {
+  "key": "ITEM",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
   "key": "Item · {0:N0} gold",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -4564,9 +4737,9 @@
   ]
  },
  {
-  "key": "Items with {0} (pick several to combine)",
+  "key": "Items with {0} (pick several to combine; type a minimum after turning it on)",
   "files": [
-   "src/RosterControl.UI/Views/ItemsView.axaml"
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
@@ -4842,6 +5015,12 @@
   ]
  },
  {
+  "key": "Lifeline",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "Light",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -4921,9 +5100,21 @@
   ]
  },
  {
+  "key": "Lowers enemies' armor or magic resist",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "Lowest",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Lowest first",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
@@ -5036,6 +5227,12 @@
   "key": "Mana at this level (champions with energy, fury or no resource show —)",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Mana Regen",
+  "files": [
+   "src/RosterControl.Core/Rules/BuildTotals.cs"
   ]
  },
  {
@@ -5216,6 +5413,18 @@
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "min",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Minimum",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -5475,6 +5684,12 @@
   "key": "New roster group",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "New since patch {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
  {
@@ -6006,6 +6221,12 @@
   "key": "On top",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "On-hit",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -6595,6 +6816,12 @@
   ]
  },
  {
+  "key": "Per 1,000 gold",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
   "key": "Pick a champion",
   "files": [
    "src/RosterControl.UI/Views/CompareView.axaml"
@@ -6659,6 +6886,12 @@
   "key": "Pick rate % (OP.GG)",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "Pick the table's stat columns (stats you filter or sort by are always shown)",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -6799,6 +7032,12 @@
   "key": "Purchases are turned off on this device (Screen Time).",
   "files": [
    "src/RosterControl.UI/ViewModels/TipJarViewModel.cs"
+  ]
+ },
+ {
+  "key": "Puts you in stasis",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -6993,6 +7232,12 @@
   ]
  },
  {
+  "key": "Reduces enemies' healing",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "Refresh failed: ",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.cs"
@@ -7162,6 +7407,7 @@
  {
   "key": "Reset",
   "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml",
    "src/RosterControl.UI/Views/RunePageView.axaml",
    "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
@@ -7585,7 +7831,7 @@
   ]
  },
  {
-  "key": "Save the items as shown (filters and sort) with their stats, cost and gold efficiency as a CSV file for Excel or Google Sheets",
+  "key": "Save the items as shown (filters and sort) with their stats, effects, cost and gold efficiency as a CSV file for Excel or Google Sheets",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
@@ -7652,6 +7898,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Saves you when your health gets low",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -7960,7 +8212,8 @@
  {
   "key": "Shield",
   "files": [
-   "src/RosterControl.Core/Localization/GameTerms.cs"
+   "src/RosterControl.Core/Localization/GameTerms.cs",
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -7973,6 +8226,12 @@
   "key": "Show again",
   "files": [
    "src/RosterControl.UI/Views/BuildEditorView.axaml"
+  ]
+ },
+ {
+  "key": "Show and sort stats per 1,000 gold of the item's cost: the cheapest sources of a stat come first",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -7991,6 +8250,18 @@
   "key": "Show in Files",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "Show items as a table with a column per stat",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Show items as tiles",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -8114,6 +8385,18 @@
   ]
  },
  {
+  "key": "Slow",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
+  "key": "Slows enemies",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
   "key": "Small stat bonuses: one from each row.",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
@@ -8163,9 +8446,22 @@
   ]
  },
  {
+  "key": "Sort by cost",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Sort by gold efficiency",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
   "key": "Sort by name",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
+   "src/RosterControl.UI/Views/ItemsView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
@@ -8195,7 +8491,7 @@
   ]
  },
  {
-  "key": "Sort items",
+  "key": "Sort items (by cost, name, gold efficiency, builds, this patch's changes or any stat)",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
@@ -8203,7 +8499,14 @@
  {
   "key": "Sort order",
   "files": [
-   "src/RosterControl.UI/Views/ChampionStatsView.axaml"
+   "src/RosterControl.UI/Views/ChampionStatsView.axaml",
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Spellblade",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -8241,6 +8544,12 @@
   "key": "Starting Items",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
+  ]
+ },
+ {
+  "key": "Stasis",
+  "files": [
+   "src/RosterControl.Core/Rules/ItemTraits.cs"
   ]
  },
  {
@@ -8282,7 +8591,12 @@
  {
   "key": "Stats",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs"
+  ]
+ },
+ {
+  "key": "STATS",
+  "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
@@ -8296,6 +8610,24 @@
   "key": "Stats added up from the items' descriptions (item passives not included)",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
+  ]
+ },
+ {
+  "key": "Stats and effects",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Stats from passives",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "STATS FROM PASSIVES",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -8451,6 +8783,18 @@
   "key": "System default ({0})",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "Table",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "TABLE COLUMNS",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -8715,6 +9059,12 @@
   "key": "The League client didn't give this player a role, so there's nothing to suggest for them.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "The least {0} an item should have (empty for any)",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -8991,6 +9341,12 @@
   ]
  },
  {
+  "key": "Tiles",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
   "key": "Tip: you haven't recorded any matchups yet. Open a champion and use the Matchups tab.",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
@@ -9056,6 +9412,12 @@
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "Turn a stat on, then type a minimum if you want one.",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -9158,6 +9520,12 @@
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml",
    "src/RosterControl.UI/Views/RunesView.axaml"
+  ]
+ },
+ {
+  "key": "Usually for a while or under a condition, so they're kept apart from the item's stats and gold value.",
+  "files": [
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {

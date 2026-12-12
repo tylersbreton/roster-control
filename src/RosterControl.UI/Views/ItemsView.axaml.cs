@@ -36,18 +36,27 @@ public partial class ItemsView : UserControl
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ItemsViewModel.HasSelection)) ApplyLayout();
+        if (e.PropertyName is nameof(ItemsViewModel.HasSelection) or nameof(ItemsViewModel.IsTableView)) ApplyLayout();
     }
 
-    /// <summary>Narrow screens: the list, with the selected item's details in a sheet. Phones: filters in a sheet too.</summary>
+    /// <summary>
+    /// Narrow screens: the list, with the selected item's details in a sheet. Phones: filters in a sheet too, and tiles
+    /// only (sorted by a stat, each tile shows it), as the table needs the width.
+    /// </summary>
     private void ApplyLayout()
     {
         var compact = ShellInfo.GetIsCompact(this);
+        var table = !compact && _vm?.IsTableView == true;
         FilterCard.IsVisible = !compact;
         PhoneFilters.IsVisible = compact;
+        ViewSwitch.IsVisible = !compact;
+        ColumnsButton.IsVisible = table;
+        ListPane.IsVisible = !table;
+        TablePane.IsVisible = table;
         DetailSheet.Collapsed = Responsive.IsNarrow(this);
         DetailSheet.IsOpen = _vm?.HasSelection == true;
-        // Narrow: the stat filters only when "Stats" is on (or one of them is in use).
-        StatChips.IsVisible = !Responsive.IsNarrow(this) || MoreFilters.IsChecked == true || _vm?.StatFilters.Any(f => f.IsOn) == true;
+        // Narrow: the stat and effect filters only when "Stats and effects" is on (or one of them is in use).
+        MoreFilterRows.IsVisible = !Responsive.IsNarrow(this) || MoreFilters.IsChecked == true
+            || _vm?.StatFilters.Any(f => f.IsOn) == true || _vm?.EffectFilters.Any(f => f.IsOn) == true;
     }
 }
