@@ -22,14 +22,23 @@ public partial class GamesView : UserControl
     private void OnDayClicked(object? sender, Controls.DayClickedEventArgs e) => _vm?.PickDay(e.Day);
 
     /// <summary>
-    /// A post-game notification opened a game: scroll it into view once its scoreboard is laid out. The list builds only
-    /// the rows on screen, so the row is built first (ScrollIntoView), then brought fully into view with its scoreboard.
+    /// Within a screen of the end, the list takes its next page of games. Adding them grows the extent, which comes back
+    /// here, so a tall window keeps taking pages until it's filled.
     /// </summary>
+    private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (sender is not ScrollViewer scroll || _vm is not { HasMore: true } vm) return;
+        if (scroll.Offset.Y + scroll.Viewport.Height * 2 < scroll.Extent.Height) return;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (vm.HasMore && scroll.Offset.Y + scroll.Viewport.Height * 2 >= scroll.Extent.Height) vm.ShowMore();
+        }, DispatcherPriority.Background);
+    }
+
+    /// <summary>A post-game notification opened a game: scroll it into view once its scoreboard is laid out.</summary>
     private void OnShowRequested(object? sender, GameRowViewModel row) =>
         Dispatcher.UIThread.Post(() =>
         {
-            if (this.FindControl<ItemsControl>("GamesList") is not { } list) return;
-            list.ScrollIntoView(row);
-            Dispatcher.UIThread.Post(() => list.ContainerFromItem(row)?.BringIntoView(), DispatcherPriority.Background);
+            if (this.FindControl<ItemsControl>("GamesList") is { } list && list.ContainerFromItem(row) is { } container) container.BringIntoView();
         }, DispatcherPriority.Background);
 }

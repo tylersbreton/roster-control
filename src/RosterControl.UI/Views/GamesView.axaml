@@ -133,7 +133,7 @@
     </DataTemplate>
   </UserControl.DataTemplates>
 
-  <ScrollViewer>
+  <ScrollViewer Name="GamesScroll" ScrollChanged="OnScrollChanged">
     <StackPanel Margin="20,16,20,24" Spacing="12" MaxWidth="1200">
 
       <!-- No account: where to connect one -->
@@ -266,17 +266,18 @@
       </Border>
 
       <!-- The games, newest first -->
-      <!-- Only the rows on screen are built (a long history stays quick to filter). The sizer lays out, unseen, the line 2 of
-           the games with the longest texts, so the shared columns stay as wide as the widest game's while scrolling. -->
+      <!-- A page of games at a time, more as the page scrolls near the end (a long history stays quick to filter). The sizer
+           lays out, unseen, the line 2 of the games with the longest texts, so the shared columns stay as wide as the widest
+           game's as more come in. -->
       <Panel Grid.IsSharedSizeScope="True">
       <c:SizerHost Margin="19,0,15,0" VerticalAlignment="Top">
         <ItemsControl ItemsSource="{Binding SizerRows}" Name="GamesSizer" ItemTemplate="{StaticResource GameLine}" />
       </c:SizerHost>
       <ItemsControl ItemsSource="{Binding Games}" Name="GamesList">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:GameRowViewModel">
-            <Border Classes="rostercard" Padding="0" Margin="0,0,0,6" ClipToBounds="True">
+            <Border Classes="rostercard" Padding="0" ClipToBounds="True">
               <Grid ColumnDefinitions="4,*" RowDefinitions="Auto,Auto">
                 <Border Grid.RowSpan="2" Background="{Binding ResultBrush}" />
                 <!-- The game: your champion's splash art behind it, faded so the text reads; click for the scoreboard -->

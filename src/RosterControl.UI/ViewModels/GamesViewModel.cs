@@ -50,13 +50,29 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     public string Title => L.T("Match history");
     public IReadOnlyList<GamesQueueChoice> QueueOptions { get; }
     public ObservableCollection<FilterOption> RoleOptions { get; }
-    /// <summary>The games shown, newest first (replaced as a whole: the list builds only the rows on screen).</summary>
-    [ObservableProperty]
-    private IReadOnlyList<GameRowViewModel> _games = [];
+    /// <summary>Every game the filters leave (up to <see cref="MaxRows"/>), newest first; <see cref="Games"/> lists them a page at a time.</summary>
+    private IReadOnlyList<GameRowViewModel> _rows = [];
 
     /// <summary>
-    /// The games with the longest champion name, KDA and CS texts. The list builds only the rows on screen, so the view
-    /// lays these out unseen to keep line 2's columns as wide as the widest game's, whichever rows are showing.
+    /// The games listed, newest first: a page to start with, then a page more each time the list nears its end
+    /// (<see cref="ShowMore"/>). A long history stays quick to filter, and games already listed stay put.
+    /// </summary>
+    public ObservableCollection<GameRowViewModel> Games { get; } = [];
+
+    /// <summary>How many games a page adds.</summary>
+    internal int PageSize { get; set; } = 30;
+
+    public bool HasMore => Games.Count < _rows.Count;
+
+    /// <summary>Lists the next page of games (the view calls this as the list nears its end).</summary>
+    public void ShowMore()
+    {
+        foreach (var row in _rows.Skip(Games.Count).Take(PageSize)) Games.Add(row);
+    }
+
+    /// <summary>
+    /// The games with the longest champion name, KDA and CS texts. Only the listed games are built, so the view lays
+    /// these out unseen to keep line 2's columns as wide as the widest game's as more pages come in.
     /// </summary>
     [ObservableProperty]
     private IReadOnlyList<GameRowViewModel> _sizerRows = [];
@@ -203,7 +219,8 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     {
         if (Queue != GamesQueue.All || Role is not null || ChampionQuery.Length > 0) ClearFilters();
         else Refresh();
-        if (Games.FirstOrDefault(g => g.Match.Id == matchId) is not { } row) return;
+        if (_rows.FirstOrDefault(g => g.Match.Id == matchId) is not { } row) return;
+        while (!Games.Contains(row)) ShowMore();
         row.IsExpanded = true;
         ShowRequested?.Invoke(this, row);
     }
@@ -231,8 +248,9 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     internal void Refresh()
     {
         OnPropertyChanged(nameof(HasAccount));
-        var expanded = Games.Where(g => g.IsExpanded).Select(g => g.Match.Id).ToHashSet();
-        Games = [];
+        var expanded = _rows.Where(g => g.IsExpanded).Select(g => g.Match.Id).ToHashSet();
+        _rows = [];
+        Games.Clear();
         SizerRows = [];
         TopChampions.Clear();
         var stats = _shell.PlayerStats;
@@ -266,8 +284,9 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
         var rows = shown.Take(MaxRows)
             .Select(s => new GameRowViewModel(this, game, s.Match, s.Me, _byKey, account.Puuid) { IsExpanded = expanded.Contains(s.Match.Id), Lp = lp.GetValueOrDefault(s.Match.Id) })
             .ToList();
-        Games = rows;
+        _rows = rows;
         SizerRows = Widest(rows);
+        ShowMore();
         HasGames = Games.Count > 0;
         EmptyText = stats.History.Matches.Count == 0
             ? (stats.History.Pending > 0 ? L.T("Your games are being fetched…") : L.T("No games yet. Press Refresh in Settings → Riot account."))

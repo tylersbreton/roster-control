@@ -3492,10 +3492,7 @@ public class AppScreenTests
         Riot.TimelineGate = new TaskCompletionSource();
         games.Games[1].IsExpanded = true;
         UiTestHost.Settle(5);
-        // Below the first game's open scoreboard: off screen, so not built until scrolled to.
         var gamesList = window.GetVisualDescendants().OfType<ItemsControl>().First(l => l.Name == "GamesList");
-        gamesList.ScrollIntoView(games.Games[1]);
-        UiTestHost.Settle(5);
         Assert.That(games.Games[1].IsTimelineLoading, Is.True);
         Assert.That(window.GetVisualDescendants().OfType<Border>().Any(b => b.Name == "TimelineLoading" && b.IsEffectivelyVisible), Is.True, "the mask shows");
         Riot.TimelineGate.SetResult();
@@ -3525,20 +3522,52 @@ public class AppScreenTests
         games.ClearFiltersCommand.Execute(null);
         Assert.That(games.Games, Has.Count.EqualTo(26));
 
-        // Only the rows on screen are built; line 2's columns still match the widest game's (the sizer's), and a
-        // notification can still open the oldest game.
-        UiTestHost.Settle(5);
-        var lineColumns = (IEnumerable<Grid> grids) => grids.Where(g => g.Classes.Contains("gameline") && g.IsEffectivelyVisible).Select(g => g.ColumnDefinitions[1].ActualWidth).ToList();
-        var sizer = window.GetVisualDescendants().OfType<ItemsControl>().First(l => l.Name == "GamesSizer");
-        var sizerKda = lineColumns(sizer.GetVisualDescendants().OfType<Grid>());
-        Assert.That(sizerKda, Is.Not.Empty.And.All.GreaterThan(0));
-        Assert.That(gamesList.GetRealizedContainers().Count(), Is.LessThan(games.Games.Count), "rows off screen aren't built");
-        Assert.That(lineColumns(gamesList.GetVisualDescendants().OfType<Grid>()), Is.All.EqualTo(sizerKda[0]), "KDA columns line up with the sizer's");
-        var oldest = games.Games[^1];
-        games.ShowMatch(oldest.Match.Id);
-        Assert.That(UiTestHost.WaitUntil(() => gamesList.ContainerFromItem(games.Games[^1]) is { IsEffectivelyVisible: true }, 5), Is.True, "scrolled to and built");
-        Assert.That(games.Games[^1].IsExpanded, Is.True);
-        games.Games[^1].IsExpanded = false;
+        // A page of games at a time, more as the page nears its end; line 2's columns match the widest game's (the sizer's)
+        // as pages come in; opening a game down the list leaves the scroll where it was; a notification opens the oldest game.
+        games.PageSize = 10;
+        try
+        {
+            games.Refresh();
+            UiTestHost.Settle(5);
+            var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().First(sv => sv.Name == "GamesScroll");
+            Assert.That(games.Games.Count, Is.LessThan(26), "not every game yet");
+            Assert.That(games.HasMore, Is.True);
+            scroll.ScrollToEnd();
+            Assert.That(UiTestHost.WaitUntil(() => !games.HasMore, 5), Is.True, "scrolling to the end lists the rest");
+            Assert.That(games.Games, Has.Count.EqualTo(26));
+            var lineColumns = (IEnumerable<Grid> grids) => grids.Where(g => g.Classes.Contains("gameline") && g.IsEffectivelyVisible).Select(g => g.ColumnDefinitions[1].ActualWidth).ToList();
+            var sizer = window.GetVisualDescendants().OfType<ItemsControl>().First(l => l.Name == "GamesSizer");
+            var sizerKda = lineColumns(sizer.GetVisualDescendants().OfType<Grid>());
+            Assert.That(sizerKda, Is.Not.Empty.And.All.GreaterThan(0));
+            Assert.That(lineColumns(gamesList.GetVisualDescendants().OfType<Grid>()), Has.Count.EqualTo(26).And.All.EqualTo(sizerKda[0]), "KDA columns line up with the sizer's");
+
+            var middle = games.Games[15];
+            var row = gamesList.ContainerFromItem(middle)!;
+            row.BringIntoView();
+            UiTestHost.Settle(5);
+            var offset = scroll.Offset.Y;
+            var top = row.TranslatePoint(default, scroll)!.Value.Y;
+            var height = row.Bounds.Height;
+            middle.IsExpanded = true;
+            UiTestHost.Settle(1);
+            Assert.That(row.Bounds.Height, Is.GreaterThan(height + 100), "the scoreboard shows straight away");
+            UiTestHost.Settle(5);
+            Assert.That(scroll.Offset.Y, Is.EqualTo(offset).Within(1), "the page doesn't scroll");
+            Assert.That(row.TranslatePoint(default, scroll)!.Value.Y, Is.EqualTo(top).Within(1), "the game stays where it was");
+            middle.IsExpanded = false;
+
+            games.ShowMatch(games.Games[^1].Match.Id);
+            Assert.That(games.Games, Has.Count.EqualTo(26), "listed down to it");
+            Assert.That(UiTestHost.WaitUntil(() => gamesList.ContainerFromItem(games.Games[^1]) is { IsEffectivelyVisible: true }, 5), Is.True);
+            Assert.That(games.Games[^1].IsExpanded, Is.True);
+            games.Games[^1].IsExpanded = false;
+            scroll.ScrollToHome();
+        }
+        finally
+        {
+            games.PageSize = 30;
+            games.Refresh();
+        }
 
         // The Games page at phone, Duo and iPad sizes (artifacts/screenshots/devices), the first game's scoreboard open.
         var devicesDir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
