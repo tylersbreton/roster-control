@@ -54,7 +54,7 @@
                 <StackPanel Width="280" Spacing="8" DataContext="{Binding $parent[v:ChampionView].DataContext}" x:DataType="vm:ChampionDetailViewModel">
                   <TextBlock c:Tr.Text="COPY TO ANOTHER CHAMPION" Classes="overline" />
                   <TextBlock c:Tr.Text="Copies runes, items, spells and notes (not the skill order)." Classes="caption" TextWrapping="Wrap" />
-                  <TextBox Classes="search" Text="{Binding CopyQuery}" c:Tr.Placeholder="Champion name…" />
+                  <TextBox Classes="search" Text="{Binding CopyQuery, Delay=250}" c:Tr.Placeholder="Champion name…" />
                   <ItemsControl ItemsSource="{Binding CopyTargets}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:CopyTarget">

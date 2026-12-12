@@ -34,7 +34,7 @@
                 <Button.Flyout>
                   <Flyout Placement="BottomEdgeAlignedRight">
                     <StackPanel Width="260" Spacing="8">
-                      <TextBox Classes="search" Text="{Binding Query}" c:Tr.Placeholder="Champion name…" />
+                      <TextBox Classes="search" Text="{Binding Query, Delay=250}" c:Tr.Placeholder="Champion name…" />
                       <ItemsControl ItemsSource="{Binding Results}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:CopyTarget">
@@ -60,7 +60,7 @@
 
           <!-- Inline picker until a champion is chosen -->
           <StackPanel Spacing="8" IsVisible="{Binding !HasChampion}">
-            <TextBox Classes="search" Text="{Binding Query}" c:Tr.Placeholder="Search champions…" />
+            <TextBox Classes="search" Text="{Binding Query, Delay=250}" c:Tr.Placeholder="Search champions…" />
             <ItemsControl ItemsSource="{Binding Results}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:CopyTarget">

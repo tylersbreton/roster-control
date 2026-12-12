@@ -13,7 +13,7 @@
     <Border Padding="12,12,12,10" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="0,0,0,1">
       <StackPanel Spacing="6">
         <Grid ColumnDefinitions="*,Auto,Auto">
-          <TextBox Name="SearchBox" Classes="search" Text="{Binding Search}" c:Tr.Placeholder="Champion… (Enter picks the first)"
+          <TextBox Name="SearchBox" Classes="search" Text="{Binding Search, Delay=250}" c:Tr.Placeholder="Champion… (Enter picks the first)"
                    c:InputHelpers.EnterCommand="{Binding PickFirstCommand}" />
           <ToggleButton Grid.Column="1" Classes="chip" IsChecked="{Binding IsPinned}" Margin="8,0,0,0" Height="30" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
                         c:Tr.Tip="Keep this window on top of other windows (works over the game in borderless mode)">
@@ -251,7 +251,7 @@
                 <c:LucideIcon Kind="x" Width="14" Height="14" />
               </Button>
             </Grid>
-            <TextBox Name="EnemySearchBox" Classes="search" Text="{Binding EnemySearch}" c:Tr.Placeholder="Enemy champion… (Enter picks the first)"
+            <TextBox Name="EnemySearchBox" Classes="search" Text="{Binding EnemySearch, Delay=250}" c:Tr.Placeholder="Enemy champion… (Enter picks the first)"
                      c:InputHelpers.EnterCommand="{Binding PickFirstEnemyCommand}" />
             <ItemsControl ItemsSource="{Binding EnemyResults}" IsVisible="{Binding HasEnemyResults}">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>

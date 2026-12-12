@@ -438,7 +438,7 @@
           <TextBlock c:Tr.Text="Click to fill the highlighted slot, or drag onto any slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
           <TextBlock c:Tr.Text="Tap to fill the highlighted slot" Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
         </StackPanel>
-        <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" c:Tr.Placeholder="Search… (Enter adds)" Text="{Binding Picker.Search}" c:InputHelpers.EnterCommand="{Binding AddFirstCommand}" />
+        <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" c:Tr.Placeholder="Search… (Enter adds)" Text="{Binding Picker.Search, Delay=250}" c:InputHelpers.EnterCommand="{Binding AddFirstCommand}" />
         <v:RoleFilterBar Grid.Row="2" DataContext="{Binding Picker}" Margin="12,0,12,8" />
         <ScrollViewer Grid.Row="3">
           <ItemsControl Margin="8,0,6,8" ItemsSource="{Binding Picker.Tiles}">

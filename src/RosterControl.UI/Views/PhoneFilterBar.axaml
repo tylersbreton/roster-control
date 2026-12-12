@@ -11,7 +11,7 @@
   -->
   <StackPanel Spacing="8">
     <Grid ColumnDefinitions="*,Auto">
-      <TextBox Name="SearchBox" Classes="search" Text="{Binding #Bar.Search}" PlaceholderText="{Binding #Bar.Placeholder}"
+      <TextBox Name="SearchBox" Classes="search" Text="{Binding #Bar.Search, Delay=250}" PlaceholderText="{Binding #Bar.Placeholder}"
                c:InputHelpers.EnterCommand="{Binding #Bar.EnterCommand}" />
       <Button Grid.Column="1" Name="FiltersButton" Classes="filterbutton" Classes.active="{Binding #Bar.HasChips}" Margin="8,0,0,0"
               Click="OnFiltersClick" c:Tr.Name="Filters">
