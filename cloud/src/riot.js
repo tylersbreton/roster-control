@@ -50,7 +50,7 @@ const ROWS_PER_INSERT = 5;            // 40 values a statement (8 a game), well 
 export const MATCH_VERSION = 5;
 
 const PUUID = /^[A-Za-z0-9_-]{60,100}$/;
-const TIMELINE_VERSION = 4;
+const TIMELINE_VERSION = 5;
 /** The support quest items (World Atlas, Runic Compass, Bounty of Worlds and the finished ones): their upgrades are kept. */
 const QUEST_ITEMS = new Set([3865, 3866, 3867, 3869, 3870, 3871, 3872, 3873, 3874, 3875, 3876, 3877]);
 /** Riot's ward types, shortened; other types (UNDEFINED, Teemo's mushrooms…) aren't kept. */
@@ -139,7 +139,9 @@ export function trimMatch(match) {
  * ultimate, and (from version 3) where each kill happened, wards placed ("ward") and destroyed ("unward"), and the
  * support quest item's upgrades ("gone": the item it upgraded from); and (from version 4) each player's jungle CS in the
  * frames (after the position: [gold, CS, XP, level, x, y, jungle CS], CS still counting both), and who helped take an
- * epic monster and where.
+ * epic monster and where; and (from version 5) the gold each player had on hand at each frame (last in the frame:
+ * [gold, CS, XP, level, x, y, jungle CS, gold on hand]) and turret plates ("plate": the team that lost it, the lane, and
+ * who took it, -1 for minions).
  */
 export function trimTimeline(raw) {
   const info = raw?.info;
@@ -152,8 +154,8 @@ export function trimTimeline(raw) {
       const pf = f.participantFrames?.[String(i + 1)];
       return pf
         ? [pf.totalGold ?? 0, (pf.minionsKilled ?? 0) + (pf.jungleMinionsKilled ?? 0), pf.xp ?? 0, pf.level ?? 1, pf.position?.x ?? 0, pf.position?.y ?? 0,
-           pf.jungleMinionsKilled ?? 0]
-        : [0, 0, 0, 1, 0, 0, 0];
+           pf.jungleMinionsKilled ?? 0, pf.currentGold ?? 0]
+        : [0, 0, 0, 1, 0, 0, 0, 0];
     }),
   }));
   const events = [];
@@ -173,6 +175,7 @@ export function trimTimeline(raw) {
           assists: (e.assistingParticipantIds ?? []).map(who), x: e.position?.x ?? 0, y: e.position?.y ?? 0 }); break;
         case "LEVEL_UP": if ([6, 11, 16].includes(e.level)) events.push({ t, k: "level", p: who(e.participantId), level: e.level }); break;
         case "BUILDING_KILL": events.push({ t, k: "building", team: e.teamId ?? 0, building: e.buildingType ?? "", lane: e.laneType ?? null }); break;
+        case "TURRET_PLATE_DESTROYED": events.push({ t, k: "plate", p: who(e.killerId), team: e.teamId ?? 0, lane: e.laneType ?? null }); break;
       }
     }
   }
