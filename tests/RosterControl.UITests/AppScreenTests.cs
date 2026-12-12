@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -1419,9 +1420,26 @@ public class AppScreenTests
             Assert.That(app.ActualThemeVariant, Is.EqualTo(Avalonia.Styling.ThemeVariant.Dark));
             UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
             Capture("40-dark-orange-accent");
+
+            // Android 12+: "Match my wallpaper" follows Material You's colour, also when the wallpaper changes; where
+            // there's none (other platforms, older Android, a restored setting) it's the default gold.
+            Avalonia.Media.Color? wallpaper = null;
+            AppTheme.SystemAccent = () => wallpaper;
+            Assert.That(AppTheme.Normalize(AppTheme.WallpaperAccent), Is.EqualTo(AppTheme.DefaultAccent), "no dynamic colour here");
+            wallpaper = Avalonia.Media.Color.Parse("#7FA8E8");
+            Vm.SetAccentCommand.Execute(AppTheme.WallpaperAccent);
+            UiTestHost.Settle(3);
+            Assert.That(Vm.Accent, Is.EqualTo(AppTheme.WallpaperAccent));
+            Assert.That(AppTheme.Accent, Is.EqualTo(wallpaper));
+            Assert.That(Vm.Preferences.Get(MainWindowViewModel.AccentKey, ""), Is.EqualTo(AppTheme.WallpaperAccent), "saved as following the wallpaper");
+            wallpaper = Avalonia.Media.Color.Parse("#E8A87F");
+            Vm.RefreshWallpaperAccent();
+            Assert.That(AppTheme.Accent, Is.EqualTo(wallpaper), "a new wallpaper's colour");
+            Assert.That(window.TryFindResource("Brush.Gold", window.ActualThemeVariant, out var follows) && follows is ISolidColorBrush { Color.R: > 180 }, Is.True);
         }
         finally
         {
+            AppTheme.SystemAccent = null;
             Vm.SetAccentCommand.Execute(AppTheme.DefaultAccent);
             Vm.IsDarkTheme = true;
             UiTestHost.Settle(3);
@@ -2590,6 +2608,15 @@ public class AppScreenTests
         ("ipad-mini", 744, 1133, false, ShellLayout.Tabs, NavCapsules.None),
         ("windows-narrow", 1000, 820, false, ShellLayout.Medium, NavCapsules.None),
         ("ipad-pro-landscape", 1376, 1032, false, ShellLayout.Expanded, NavCapsules.None),
+        // Android (dp), by Material's window size classes: a phone, a Galaxy Z Fold's cover screen and inner screen
+        // (a Pixel Fold's is about the same), and a tablet.
+        ("android-phone", 412, 915, true, ShellLayout.Compact, NavCapsules.None),
+        ("android-phone-landscape", 915, 412, true, ShellLayout.Medium, NavCapsules.None),
+        ("android-fold-cover", 344, 882, true, ShellLayout.Compact, NavCapsules.None),
+        ("android-fold-open", 673, 841, false, ShellLayout.Medium, NavCapsules.None),
+        ("android-fold-open-landscape", 841, 673, false, ShellLayout.Expanded, NavCapsules.None),
+        ("android-tablet", 800, 1280, false, ShellLayout.Medium, NavCapsules.None),
+        ("android-tablet-landscape", 1280, 800, false, ShellLayout.Expanded, NavCapsules.None),
     ];
 
     /// <summary>
@@ -2605,6 +2632,13 @@ public class AppScreenTests
     [AvaloniaTest, Order(54)] public void Every_page_adapts_to_ipad_mini() => EveryPageAdaptsTo("ipad-mini");
     [AvaloniaTest, Order(54)] public void Every_page_adapts_to_windows_narrow() => EveryPageAdaptsTo("windows-narrow");
     [AvaloniaTest, Order(54)] public void Every_page_adapts_to_ipad_pro_landscape() => EveryPageAdaptsTo("ipad-pro-landscape");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_android_phone() => EveryPageAdaptsTo("android-phone");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_android_phone_landscape() => EveryPageAdaptsTo("android-phone-landscape");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_android_fold_cover() => EveryPageAdaptsTo("android-fold-cover");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_android_fold_open() => EveryPageAdaptsTo("android-fold-open");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_android_fold_open_landscape() => EveryPageAdaptsTo("android-fold-open-landscape");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_android_tablet() => EveryPageAdaptsTo("android-tablet");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_android_tablet_landscape() => EveryPageAdaptsTo("android-tablet-landscape");
 
     [Test]
     public void Every_device_has_its_layout_test() =>
@@ -2710,7 +2744,9 @@ public class AppScreenTests
         foreach (var device in Devices.Where(d => d.Name == deviceName))
         {
             DeviceInfo.IsTouch = device.Name != "windows-narrow"; // touch wording, read when the views are created
-            DeviceInfo.IsPhone = device.Phone;
+            var android = device.Name.StartsWith("android-", StringComparison.Ordinal);
+            DeviceInfo.IsAndroid = android;
+            DeviceInfo.IsPhone = device.Phone && !android; // iOS's flag (Android goes by window size alone)
             var view = new MainView { DataContext = Vm };
             var window = new Window { Content = view, Width = device.Width, Height = device.Height };
             window.Show();
@@ -2728,6 +2764,9 @@ public class AppScreenTests
                 Assert.That(view.FindControl<Button>("CompactSearchButton")!.IsVisible, Is.EqualTo(!capsules && !Vm.ShowTitleDetails), device.Name + ": search in the title bar");
                 Assert.That(view.FindControl<Border>("TopTabs")!.IsVisible, Is.EqualTo(device.Layout == ShellLayout.Tabs), device.Name + ": top tabs on portrait iPads");
                 Assert.That(Vm.ShowSidebar, Is.EqualTo(device.Layout is ShellLayout.Medium or ShellLayout.Expanded), device.Name + ": sidebar");
+                // Android's rail (Material) shows each page's name under its icon.
+                Assert.That(Vm.IsRail, Is.EqualTo(android && device.Layout == ShellLayout.Medium), device.Name + ": Android's rail");
+                Assert.That(Vm.ShowSidebarLabels, Is.EqualTo(device.Layout == ShellLayout.Expanded || Vm.IsRail), device.Name + ": sidebar labels");
                 if (capsules)
                 {
                     // The capsules sit beside the pages, not over them.
@@ -2782,6 +2821,7 @@ public class AppScreenTests
                 CloseWindow(window);
                 DeviceInfo.IsTouch = false;
                 DeviceInfo.IsPhone = false;
+                DeviceInfo.IsAndroid = false;
             }
         }
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
@@ -2812,6 +2852,13 @@ public class AppScreenTests
         Assert.That(MainWindowViewModel.CapsulesFor(402, 874, ShellLayout.Compact, touch: true), Is.EqualTo(NavCapsules.None), "iPhone: tab bar");
         Assert.That(MainWindowViewModel.CapsulesFor(466, 678, ShellLayout.Compact, touch: false), Is.EqualTo(NavCapsules.None), "narrow desktop window: tab bar");
         Assert.That(MainWindowViewModel.CapsulesFor(744, 1133, ShellLayout.Tabs, touch: true), Is.EqualTo(NavCapsules.None), "iPad: top tabs");
+        // Android goes by Material's window size classes: bar, rail (also at a compact height), drawer.
+        Assert.That(MainWindowViewModel.LayoutFor(599, true, 900, android: true), Is.EqualTo(ShellLayout.Compact), "Android phone: navigation bar");
+        Assert.That(MainWindowViewModel.LayoutFor(600, true, 900, android: true), Is.EqualTo(ShellLayout.Medium), "unfolded foldable: rail");
+        Assert.That(MainWindowViewModel.LayoutFor(800, true, 1280, android: true), Is.EqualTo(ShellLayout.Medium), "portrait tablet: rail, no top tabs");
+        Assert.That(MainWindowViewModel.LayoutFor(840, true, 673, android: true), Is.EqualTo(ShellLayout.Expanded), "landscape foldable: drawer");
+        Assert.That(MainWindowViewModel.LayoutFor(915, true, 412, android: true), Is.EqualTo(ShellLayout.Medium), "phone on its side: rail");
+        Assert.That(MainWindowViewModel.CapsulesFor(466, 678, ShellLayout.Compact, touch: true, android: true), Is.EqualTo(NavCapsules.None), "Android: never capsules");
 
         // A side column (*,24,360) stacks under the main one below the breakpoint, and comes back when wide again.
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,24,360"), RowDefinitions = new RowDefinitions("Auto,Auto") };
@@ -3354,6 +3401,80 @@ public class AppScreenTests
                 UiTestHost.Run(() => removing);
             }
             CloseWindow(window);
+        }
+    }
+
+    /// <summary>
+    /// Android: a long press's menu is Material's modal bottom sheet (no close button: back or a tap outside closes it),
+    /// and system back closes what's on top (the sheet, More, the search palette), then goes back a page, and on the
+    /// first page is left to Android (which leaves the app).
+    /// </summary>
+    [AvaloniaTest, Order(59)]
+    public void Android_back_closes_sheets_then_goes_back()
+    {
+        Window();
+        CloseWindow(_window);
+        _window = null;
+        DeviceInfo.IsTouch = true;
+        DeviceInfo.IsAndroid = true;
+        var view = new MainView { DataContext = Vm };
+        var window = new Window { Content = view, Width = 412, Height = 915 };
+        window.Show();
+        try
+        {
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+            UiTestHost.Settle(20);
+            Assert.That(view.Classes, Does.Contain("android"));
+            Assert.That(Vm.Layout, Is.EqualTo(ShellLayout.Compact));
+            bool Back()
+            {
+                var args = new RoutedEventArgs(TopLevel.BackRequestedEvent);
+                window.RaiseEvent(args);
+                UiTestHost.Settle(4);
+                return args.Handled;
+            }
+
+            var host = view.FindControl<ActionSheetView>("ActionSheetHost")!;
+            var card = view.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("rostercard") && b.IsEffectivelyVisible);
+            using (var touch = window.TouchBegin(card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value))
+            {
+                Dispatcher.UIThread.RunJobs();
+                using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+                Dispatcher.UIThread.MainLoop(cts.Token);
+                window.TouchEnd(touch, card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value);
+            }
+            UiTestHost.Settle(6);
+            Assert.That(host.IsVisible, Is.True, "a long press opens the sheet");
+            Assert.That(host.Classes, Does.Contain("android"), "Material's bottom sheet");
+            Assert.That(host.FindControl<Button>("CloseSheet")!.IsEffectivelyVisible, Is.False, "no close button on Android");
+            Assert.That(host.FindControl<Border>("Handle")!.IsEffectivelyVisible, Is.True, "a drag handle");
+            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "android-phone-action-sheet.png"));
+            Assert.That(Back(), Is.True);
+            Assert.That(host.IsVisible, Is.False, "back closes the sheet");
+
+            Vm.ToggleMoreCommand.Execute(null);
+            UiTestHost.Settle(3);
+            Assert.That(Back(), Is.True);
+            Assert.That(Vm.IsMoreOpen, Is.False, "back closes More");
+
+            Vm.OpenPaletteCommand.Execute(null);
+            Assert.That(Back(), Is.True);
+            Assert.That(Vm.Palette.IsOpen, Is.False, "back closes search");
+
+            Vm.OpenChampion("Ahri", ChampionTab.Builds);
+            UiTestHost.Settle(6);
+            Assert.That(Back(), Is.True);
+            Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Rosters), "back goes back a page");
+            Assert.That(Vm.CurrentPage, Is.InstanceOf<RostersViewModel>());
+            Assert.That(Vm.CanGoBack, Is.False);
+            Assert.That(Back(), Is.False, "on the first page Android handles back (leaves the app)");
+        }
+        finally
+        {
+            CloseWindow(window);
+            DeviceInfo.IsTouch = false;
+            DeviceInfo.IsAndroid = false;
+            Vm.SyncSelectionInNavigation();
         }
     }
 

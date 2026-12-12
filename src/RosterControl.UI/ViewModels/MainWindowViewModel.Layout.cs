@@ -49,16 +49,28 @@ public sealed partial class MainWindowViewModel
     /// <summary>Narrower than this gets the icon rail instead of the full sidebar.</summary>
     public const double ExpandedFrom = 1100;
 
+    /// <summary>Android: at least this wide is Material's expanded window class (a permanent navigation drawer).</summary>
+    public const double MaterialExpandedFrom = 840;
+
+    /// <summary>Android: shorter than this is Material's compact height (a phone on its side), which keeps the rail.</summary>
+    public const double MaterialCompactHeightBelow = 480;
+
     /// <summary>
     /// Touchscreens follow Apple's size classes: compact width (iPhone, the folded Duo, iPad Slide Over) gets a tab bar at
     /// the bottom; regular width gets a sidebar with labels in landscape and a tab bar at the top in portrait (iPad),
     /// unless the sidebar was chosen there. iPhones keep phone navigation: a tab bar while the height is compact (any
     /// iPhone on its side), floating capsules at regular width and height (the unfolded Duo). Desktop windows get an
-    /// icon rail in between.
+    /// icon rail in between. Android follows Material's window size classes instead: a navigation bar below 600 (phones,
+    /// a folded Fold's cover screen), a navigation rail to 840 and wherever the height is compact (phones on their side,
+    /// unfolded foldables, tablets in portrait) and a navigation drawer from 840 (tablets and unfolded foldables in
+    /// landscape).
     /// </summary>
     public static ShellLayout LayoutFor(double width, bool touch = false, double height = 0, bool portraitSidebar = false, bool phone = false,
-        bool compactHeight = false) =>
-        width < CompactBelow || (touch && phone && compactHeight) ? ShellLayout.Compact
+        bool compactHeight = false, bool android = false) =>
+        android ? (width < CompactBelow ? ShellLayout.Compact
+            : width < MaterialExpandedFrom || (height > 0 && height < MaterialCompactHeightBelow) ? ShellLayout.Medium
+            : ShellLayout.Expanded)
+        : width < CompactBelow || (touch && phone && compactHeight) ? ShellLayout.Compact
         : touch && phone ? ShellLayout.Floating
         : touch && height > width && !portraitSidebar ? ShellLayout.Tabs
         : touch || width >= ExpandedFrom ? ShellLayout.Expanded
@@ -98,7 +110,7 @@ public sealed partial class MainWindowViewModel
     /// floating tab bar does with its search button. Phones of the usual shape, and iPhones on their side, keep the tab
     /// bar along the bottom.
     /// </summary>
-    public static NavCapsules CapsulesFor(double width, double height, ShellLayout layout, bool touch) => layout switch
+    public static NavCapsules CapsulesFor(double width, double height, ShellLayout layout, bool touch, bool android = false) => android ? NavCapsules.None : layout switch
     {
         ShellLayout.Floating => width > height ? NavCapsules.Right : NavCapsules.Bottom,
         ShellLayout.Compact when touch && height > width && width / height >= CornerTabsAspect => NavCapsules.Right,
@@ -140,7 +152,7 @@ public sealed partial class MainWindowViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCompact), nameof(IsExpanded), nameof(IsTabs), nameof(ShowSidebar), nameof(ShowSidebarLabels),
-        nameof(SidebarWidth), nameof(ShowShortcutHints), nameof(ShowTitleDetails), nameof(ShowSidebarButton), nameof(ShowBottomBar), nameof(ShowSelectionTools))]
+        nameof(ShowSidebarHeadings), nameof(IsRail), nameof(SidebarWidth), nameof(ShowShortcutHints), nameof(ShowTitleDetails), nameof(ShowSidebarButton), nameof(ShowBottomBar), nameof(ShowSelectionTools))]
     private ShellLayout _layout = ShellLayout.Expanded;
 
     /// <summary>The phone "More" sheet (pages that aren't on the bottom tab bar).</summary>
@@ -151,8 +163,17 @@ public sealed partial class MainWindowViewModel
     public bool IsExpanded => Layout == ShellLayout.Expanded;
     public bool ShowSidebar => Layout is ShellLayout.Medium or ShellLayout.Expanded;
 
-    /// <summary>Labels next to the sidebar icons: only the full sidebar, when it isn't collapsed.</summary>
-    public bool ShowSidebarLabels => Layout == ShellLayout.Expanded && !SidebarCollapsed;
+    /// <summary>The full sidebar (the drawer on Android), not collapsed: labels beside the icons, and group headings.</summary>
+    public bool ShowSidebarHeadings => Layout == ShellLayout.Expanded && !SidebarCollapsed;
+
+    /// <summary>
+    /// Android's navigation rail (Material): icons with their labels underneath, at medium width or with the drawer
+    /// collapsed.
+    /// </summary>
+    public bool IsRail => Services.DeviceInfo.IsAndroid && (Layout == ShellLayout.Medium || (Layout == ShellLayout.Expanded && SidebarCollapsed));
+
+    /// <summary>Labels with the sidebar icons: beside them in the full sidebar, underneath in Android's rail.</summary>
+    public bool ShowSidebarLabels => ShowSidebarHeadings || IsRail;
 
     /// <summary>The bottom tab bar's "More" is highlighted while one of its pages is open.</summary>
     public bool IsMoreSection => CurrentSection is Section.Draft or Section.Games or Section.Rank or Section.Insights or Section.Overlays or Section.Counters or Section.Stats or Section.Random or Section.Settings;

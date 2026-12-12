@@ -180,7 +180,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private bool _isSaving;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SidebarWidth), nameof(ShowSidebarLabels))]
+    [NotifyPropertyChangedFor(nameof(SidebarWidth), nameof(ShowSidebarLabels), nameof(ShowSidebarHeadings), nameof(IsRail))]
     private bool _sidebarCollapsed;
 
     [ObservableProperty]
@@ -197,7 +197,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public ObservableCollection<ToastViewModel> Toasts { get; } = [];
 
     public bool HasError => LoadError is not null;
-    public double SidebarWidth => ShowSidebarLabels ? 212 : 64;
+    /// <summary>Android's rail is Material's 80 dp plus the sidebar's padding; its drawer a little wider than the desktop's.</summary>
+    public double SidebarWidth => IsRail ? 92 : ShowSidebarLabels ? (Services.DeviceInfo.IsAndroid ? 248 : 212) : 64;
     public bool IsRostersSection => CurrentSection == Section.Rosters;
     public bool IsChampionsSection => CurrentSection is Section.Champions;
     public bool IsItemsSection => CurrentSection == Section.Items;

@@ -905,6 +905,10 @@ test("requests are named by what they ask for; unknown paths are 'other'", () =>
 test("the app's platform and version come from its User-Agent; older apps can't be told apart", () => {
   assert.deepEqual(clientOf("RosterControl/1.17.0 (Windows; 10.0.26100)"), { platform: "windows", version: "1.17.0" });
   assert.deepEqual(clientOf("RosterControl/1.17.0 (iOS; 26.1)"), { platform: "ios", version: "1.17.0" });
+  // The iOS app names the device (AppHost): both count as iOS.
+  assert.deepEqual(clientOf("RosterControl/1.17.0 (iPhone; 26.1)"), { platform: "ios", version: "1.17.0" });
+  assert.deepEqual(clientOf("RosterControl/1.17.0 (iPad; 26.1)"), { platform: "ios", version: "1.17.0" });
+  assert.deepEqual(clientOf("RosterControl/1.17.0 (Android; 15.0)"), { platform: "android", version: "1.17.0" });
   assert.deepEqual(clientOf("RosterControl/1.0"), { platform: "app", version: "1.16 or older" });
   assert.deepEqual(clientOf("Mozilla/5.0 (Windows NT 10.0)"), { platform: "browser", version: "" });
   assert.deepEqual(clientOf(null), { platform: "other", version: "" });

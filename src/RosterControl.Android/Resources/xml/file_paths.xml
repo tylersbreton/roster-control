@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folders whose files the share sheet may hand to other apps (FileProvider): the app's cache, where files to share are
+     written, and its backups -->
+<paths>
+  <cache-path name="cache" path="." />
+  <files-path name="files" path="." />
+  <external-files-path name="external" path="." />
+</paths>

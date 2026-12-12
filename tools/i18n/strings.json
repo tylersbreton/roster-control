@@ -7495,6 +7495,12 @@
   ]
  },
  {
+  "key": "Leave a tip through Google Play",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
   "key": "Leave a tip through the App Store",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -8076,6 +8082,12 @@
   "key": "Match history — your games from your Riot account, with the full scoreboard of each",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Match my wallpaper",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Theme.cs"
   ]
  },
  {
@@ -13852,6 +13864,12 @@
   ]
  },
  {
+  "key": "Tips don't unlock anything. Payment goes through Google Play.",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
   "key": "Tips don't unlock anything. Payment goes through the App Store.",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -15143,6 +15161,12 @@
   "key": "Your roster changed since: this suggestion no longer applies.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
+  "key": "Your rosters, builds and notes are stored on this device, inside the app, and included in Android's backup to your Google account. To move them to another device, use Backup & restore below.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
   ]
  },
  {

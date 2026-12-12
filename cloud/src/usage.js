@@ -32,7 +32,7 @@ export function kindOf(pathname) {
   return "other";
 }
 
-const PLATFORMS = { windows: "windows", ios: "ios", ipados: "ios", android: "android", macos: "macos", "mac os": "macos", linux: "linux" };
+const PLATFORMS = { windows: "windows", ios: "ios", ipados: "ios", iphone: "ios", ipad: "ios", android: "android", macos: "macos", "mac os": "macos", linux: "linux" };
 
 /**
  * The app's platform and version from its User-Agent: "RosterControl/1.17.0 (Windows; 10.0.26100)" from 1.17 on;

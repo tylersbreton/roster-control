@@ -10,7 +10,8 @@
              Background="{DynamicResource Brush.AppBackground}"
              Classes.reducedmotion="{Binding ReduceMotion}"
              Classes.compact="{Binding IsCompact}"
-             Classes.expanded="{Binding IsExpanded}">
+             Classes.expanded="{Binding IsExpanded}"
+             Classes.rail="{Binding IsRail}">
   <!--
     The whole app below the window frame, shared by every platform. The desktop window (RosterControl.Desktop) hosts it
     and adds the caption buttons, full screen and the quick look window.
@@ -21,6 +22,9 @@
       expanded (desktop, iPads in landscape): the full sidebar, which can be collapsed.
       tabs     (iPads in portrait): a tab bar at the top.
       floating (the unfolded iPhone Duo): no sidebar or tab bar. iPhones on their side (compact height) stay compact.
+    Android (class android) follows Material instead, by window size class: compact gets a navigation bar (active
+    indicator pills) with "More" as a bottom sheet; medium a navigation rail (class rail: labels under the icons); expanded
+    a navigation drawer, which the menu button collapses to the rail. No top tabs, floating layout or capsules there.
     The iPhone Duo's navigation floats in capsules (classes rightcapsules / bottomcapsules): tabs, and back and search in a
     second capsule, down the right side when folded or in landscape, along the bottom when unfolded in portrait.
   -->
@@ -279,6 +283,125 @@
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}" />
     </Style>
+
+    <!-- Sidebar items: icon and label side by side; Android's rail puts the label underneath (Material) -->
+    <Style Selector="StackPanel.navitem">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="12" />
+    </Style>
+    <Style Selector="Border.navicon">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- ── Android (Material Design) ── -->
+    <!-- Top app bar: the page's title in Material's title size -->
+    <Style Selector="v|MainView.android TextBlock#PageTitleText">
+      <Setter Property="FontSize" Value="19" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+      <Setter Property="Margin" Value="6,0,0,0" />
+    </Style>
+    <Style Selector="v|MainView.android.compact TextBlock#PageTitleText">
+      <Setter Property="MaxWidth" Value="NaN" />
+    </Style>
+    <!-- Navigation bar: 80 dp, each icon in a 64 × 32 active-indicator pill, labels underneath -->
+    <Style Selector="v|MainView.android RadioButton.bottomtab">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" Padding="0,12,0,14">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="v|MainView.android RadioButton.bottomtab StackPanel">
+      <Setter Property="Spacing" Value="4" />
+    </Style>
+    <Style Selector="v|MainView.android RadioButton.bottomtab Border.navicon">
+      <Setter Property="Width" Value="64" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="v|MainView.android RadioButton.bottomtab:checked Border.navicon, v|MainView.rail RadioButton.nav:checked Border.navicon">
+      <Setter Property="Background" Value="{DynamicResource Brush.GoldSoft}" />
+    </Style>
+    <Style Selector="v|MainView.android RadioButton.bottomtab TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="v|MainView.android RadioButton.bottomtab:checked TextBlock">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="v|MainView.android RadioButton.bottomtab c|LucideIcon">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+    </Style>
+    <Style Selector="v|MainView.android Border#BottomBar">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <!-- Navigation rail: labels under the icons, the active indicator behind the icon only -->
+    <Style Selector="v|MainView.rail StackPanel.navitem">
+      <Setter Property="Orientation" Value="Vertical" />
+      <Setter Property="Spacing" Value="4" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="v|MainView.rail RadioButton.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="v|MainView.rail RadioButton.nav /template/ Border#bg">
+      <Setter Property="Padding" Value="0,6,0,8" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="v|MainView.rail RadioButton.nav /template/ Border#bar">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|MainView.rail RadioButton.nav Border.navicon">
+      <Setter Property="Width" Value="56" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="v|MainView.rail RadioButton.nav TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="v|MainView.rail Border.sidebar">
+      <Setter Property="Padding" Value="6,6,6,12" />
+    </Style>
+    <!-- Navigation drawer: 56 dp items with a full-width pill for the page that's open -->
+    <Style Selector="v|MainView.android RadioButton.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="v|MainView.android:not(.rail) RadioButton.nav /template/ Border#bg">
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="Padding" Value="16,16" />
+    </Style>
+    <Style Selector="v|MainView.android RadioButton.nav /template/ Border#bar">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|MainView.android:not(.rail) RadioButton.nav TextBlock">
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <!-- "More": a bottom sheet across the width, rounded at the top, with a drag handle -->
+    <Style Selector="v|MainView.android Border#MoreSheet">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="CornerRadius" Value="28,28,0,0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="12,10,12,8" />
+    </Style>
+    <Style Selector="v|MainView Border#MoreHandle">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|MainView.android Border#MoreHandle">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="v|MainView.android RadioButton.morerow /template/ Border#bg">
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="Padding" Value="16,15" />
+    </Style>
   </UserControl.Styles>
 
   <UserControl.DataTemplates>
@@ -317,14 +440,17 @@
     <!-- Margin = the screen's safe area (notch, status bar, home indicator), set in code -->
     <LayoutTransformControl Name="Scaled" LayoutTransform="{Binding ScaleTransform}" ClipToBounds="False">
     <Panel>
-    <Grid RowDefinitions="44,*,Auto">
+    <Grid Name="ShellGrid" RowDefinitions="44,*,Auto">
       <!-- ── Title bar (native caption buttons on the right) ─────────────────────────────── -->
       <Border Grid.Row="0" Name="TitleBar" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
         <!-- Last column = space for a desktop window's caption buttons (set by the window: full screen / min / max / close). -->
         <Grid Name="TitleGrid" ColumnDefinitions="Auto,Auto,Auto,*,Auto,0" Margin="10,0,0,0">
           <Button Grid.Column="0" Classes="ghost icon" WindowDecorationProperties.ElementRole="User" Command="{Binding ToggleSidebarCommand}" c:Tr.Tip="Collapse / expand navigation" VerticalAlignment="Center" c:Tr.Name="Sidebar"
                   IsVisible="{Binding ShowSidebarButton}">
-            <c:LucideIcon Kind="panel-left" />
+            <Panel>
+              <c:LucideIcon Kind="panel-left" IsVisible="{x:Static s:DeviceInfo.IsNotAndroid}" />
+              <c:LucideIcon Kind="menu" IsVisible="{x:Static s:DeviceInfo.IsAndroid}" />
+            </Panel>
           </Button>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" Margin="10,0,18,0" VerticalAlignment="Center" IsHitTestVisible="False" IsVisible="{Binding ShowTitleDetails}">
             <Image Source="avares://RosterControl.UI/Assets/roster-256.png" Width="22" Height="22" />
@@ -339,8 +465,8 @@
                 </MultiBinding>
               </Button.IsVisible>
               <Panel>
-                <c:LucideIcon Kind="arrow-left" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
-                <c:LucideIcon Kind="chevron-left" IsVisible="{x:Static s:DeviceInfo.IsTouch}" StrokeWidth="2.4" />
+                <c:LucideIcon Kind="arrow-left" IsVisible="{x:Static s:DeviceInfo.BackArrow}" />
+                <c:LucideIcon Kind="chevron-left" IsVisible="{x:Static s:DeviceInfo.BackChevron}" StrokeWidth="2.4" />
               </Panel>
             </Button>
             <Border Width="1" Height="16" Background="{DynamicResource Brush.Border}" Margin="2,0,8,0">
@@ -484,98 +610,100 @@
           <DockPanel>
             <StackPanel DockPanel.Dock="Bottom" Spacing="2">
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsSettingsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Settings}" c:Tr.Tip="Settings, backups and data">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="settings" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="settings" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Settings" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
             </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Hidden">
             <StackPanel Spacing="2">
-              <TextBlock c:Tr.Text="PREPARE" Classes="overline muted" Margin="11,8,0,8" IsVisible="{Binding ShowSidebarLabels}" />
+              <TextBlock c:Tr.Text="PREPARE" Classes="overline muted" Margin="11,8,0,8" IsVisible="{Binding ShowSidebarHeadings}" />
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}" c:Tr.Tip="Rosters — drag champions into groups">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="layout-grid" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="layout-grid" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Rosters" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}" c:Tr.Tip="Counter picks — what should I play into this?">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="swords" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="swords" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Counter Picks" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}" c:Tr.Tip="Draft — champ select: your best pick at every step (Ctrl+9)">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="list-ordered" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="list-ordered" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Draft" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}" c:Tr.Tip="Random pick — roll a champion from your groups or every champion">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="dices" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="dices" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Random pick" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
               <!-- Your own games and rank (Settings → Riot account): everything about your game history goes here -->
               <StackPanel Spacing="2" IsVisible="{Binding HasRiotAccount}">
-                <TextBlock c:Tr.Text="MY HISTORY" Classes="overline muted" Margin="11,14,0,8" IsVisible="{Binding ShowSidebarLabels}" />
-                <Border Classes="divider" Margin="8,8" IsVisible="{Binding !ShowSidebarLabels}" />
+                <TextBlock c:Tr.Text="MY HISTORY" Classes="overline muted" Margin="11,14,0,8" IsVisible="{Binding ShowSidebarHeadings}" />
+                <Border Classes="divider" Margin="8,8" IsVisible="{Binding !ShowSidebarHeadings}" />
                 <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsGamesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Games}"
                              c:Tr.Tip="Match history — your games from your Riot account, with the full scoreboard of each" Name="NavGames">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <c:LucideIcon Kind="history" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <StackPanel Classes="navitem">
+                    <Border Classes="navicon"><c:LucideIcon Kind="history" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                     <TextBlock c:Tr.Text="Match history" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                   </StackPanel>
                 </RadioButton>
                 <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRankSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rank}"
                              c:Tr.Tip="Rank — your rank and LP over time, from your Riot account" Name="NavRank">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <c:LucideIcon Kind="trending-up" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <StackPanel Classes="navitem">
+                    <Border Classes="navicon"><c:LucideIcon Kind="trending-up" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                     <TextBlock c:Tr.Text="Rank" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                   </StackPanel>
                 </RadioButton>
                 <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsInsightsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Insights}"
                              c:Tr.Tip="Insights — patterns in your games: form, champions, when you play, matchups" Name="NavInsights">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <c:LucideIcon Kind="chart-line" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <StackPanel Classes="navitem">
+                    <Border Classes="navicon"><c:LucideIcon Kind="chart-line" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                     <TextBlock c:Tr.Text="Insights" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                   </StackPanel>
                 </RadioButton>
                 <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsOverlaysSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Overlays}"
                              IsVisible="{Binding ShowOverlays}" c:Tr.Tip="Stream overlays — a live W/L counter and rank badge for OBS" Name="NavOverlays">
-                  <StackPanel Orientation="Horizontal" Spacing="12">
-                    <c:LucideIcon Kind="monitor" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <StackPanel Classes="navitem">
+                    <Border Classes="navicon"><c:LucideIcon Kind="monitor" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                     <TextBlock c:Tr.Text="Stream overlays" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                   </StackPanel>
                 </RadioButton>
               </StackPanel>
-              <TextBlock c:Tr.Text="LIBRARY" Classes="overline muted" Margin="11,14,0,8" IsVisible="{Binding ShowSidebarLabels}" />
-              <Border Classes="divider" Margin="8,8" IsVisible="{Binding !ShowSidebarLabels}" />
+              <TextBlock c:Tr.Text="LIBRARY" Classes="overline muted" Margin="11,14,0,8" IsVisible="{Binding ShowSidebarHeadings}" />
+              <Border Classes="divider" Margin="8,8" IsVisible="{Binding !ShowSidebarHeadings}" />
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}" c:Tr.Tip="All champions, builds and notes">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="library-big" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="library-big" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Champions" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}" c:Tr.Tip="Items — gold efficiency and the builds that use each item">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="shopping-bag" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="shopping-bag" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Items" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}" c:Tr.Tip="Runes — formulas and the builds that use each rune">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="sparkles" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="sparkles" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Runes" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsStatsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Stats}" c:Tr.Tip="Champion stats — every champion's base stats at a level, sortable">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <c:LucideIcon Kind="table" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="table" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Champion stats" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
             </StackPanel>
+            </ScrollViewer>
           </DockPanel>
         </Border>
 
@@ -588,6 +716,7 @@
         <Border Background="{DynamicResource Brush.Overlay}" PointerPressed="OnMoreBackdropPressed" />
         <Border Name="MoreSheet" Classes="card" Padding="6" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}">
           <StackPanel Spacing="2">
+            <Border Name="MoreHandle" Width="32" Height="4" CornerRadius="2" Margin="0,4,0,14" HorizontalAlignment="Center" Background="{DynamicResource Brush.TextMuted}" />
             <TextBlock c:Tr.Text="PREPARE" Classes="overline muted" Margin="14,6,0,4" />
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="swords" /><TextBlock c:Tr.Text="Counter Picks" /></StackPanel>
@@ -685,16 +814,16 @@
                             IsVisible="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).ShowSelectionTools, FallbackValue=False}" />
         <UniformGrid Name="BottomTabs" Rows="1" IsVisible="{Binding !ShowSelectionTools}">
           <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
-            <StackPanel Spacing="3"><c:LucideIcon Kind="layout-grid" /><TextBlock c:Tr.Text="Rosters" /></StackPanel>
+            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="layout-grid" /></Border><TextBlock c:Tr.Text="Rosters" /></StackPanel>
           </RadioButton>
           <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
-            <StackPanel Spacing="3"><c:LucideIcon Kind="library-big" /><TextBlock c:Tr.Text="Champions" /></StackPanel>
+            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="library-big" /></Border><TextBlock c:Tr.Text="Champions" /></StackPanel>
           </RadioButton>
           <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
-            <StackPanel Spacing="3"><c:LucideIcon Kind="shopping-bag" /><TextBlock c:Tr.Text="Items" /></StackPanel>
+            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="shopping-bag" /></Border><TextBlock c:Tr.Text="Items" /></StackPanel>
           </RadioButton>
           <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
-            <StackPanel Spacing="3"><c:LucideIcon Kind="sparkles" /><TextBlock c:Tr.Text="Runes" /></StackPanel>
+            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="sparkles" /></Border><TextBlock c:Tr.Text="Runes" /></StackPanel>
           </RadioButton>
           <RadioButton Name="MoreTab" Classes="bottomtab" GroupName="tabs" Command="{Binding ToggleMoreCommand}">
             <RadioButton.IsChecked>
@@ -703,7 +832,7 @@
                 <Binding Path="IsMoreOpen" />
               </MultiBinding>
             </RadioButton.IsChecked>
-            <StackPanel Spacing="3"><c:LucideIcon Kind="ellipsis" /><TextBlock c:Tr.Text="More" /></StackPanel>
+            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="ellipsis" /></Border><TextBlock c:Tr.Text="More" /></StackPanel>
           </RadioButton>
         </UniformGrid>
         </Panel>
@@ -909,7 +1038,8 @@
             </Grid>
             <Button Classes="primary" c:Tr.Content="Try again" Command="{Binding LoadCommand}" IsVisible="{Binding CanRetry}" HorizontalAlignment="Left" />
             <TextBlock c:Tr.Text="Waiting for approval: the tip goes through once it's approved." TextWrapping="Wrap" IsVisible="{Binding IsPending}" />
-            <TextBlock c:Tr.Text="Tips don't unlock anything. Payment goes through the App Store." Classes="caption" TextWrapping="Wrap" />
+            <TextBlock c:Tr.Text="Tips don't unlock anything. Payment goes through the App Store." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsNotAndroid}" />
+            <TextBlock c:Tr.Text="Tips don't unlock anything. Payment goes through Google Play." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsAndroid}" />
           </StackPanel>
 
           <!-- Thank you -->

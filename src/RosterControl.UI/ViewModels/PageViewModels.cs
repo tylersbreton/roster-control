@@ -146,7 +146,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     public string Title => L.T("Settings");
     public string DataFolder => _paths.Root;
     public string StorageText => Services.DeviceInfo.IsTouch
-        ? L.T("Your rosters, builds and notes are stored on this device, inside the app, and included in its iCloud or computer backups. To move them to another device, use Backup & restore below.")
+        ? (Services.DeviceInfo.IsAndroid
+            ? L.T("Your rosters, builds and notes are stored on this device, inside the app, and included in Android's backup to your Google account. To move them to another device, use Backup & restore below.")
+            : L.T("Your rosters, builds and notes are stored on this device, inside the app, and included in its iCloud or computer backups. To move them to another device, use Backup & restore below."))
         : _paths.Mode switch
     {
         StorageMode.Portable => L.T("Portable: data is stored in the data folder of this copy of the app, so each copy has its own rosters. Updates never touch it."),
@@ -218,7 +220,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     private void OpenSponsor() => _main.SupportDevelopment();
 
     /// <summary>Where Support development leads: the store's tips (iOS) or GitHub Sponsors.</summary>
-    public string SupportTip => _main.TipsInStore ? L.T("Leave a tip through the App Store") : L.T("Opens GitHub Sponsors in your browser");
+    public string SupportTip => !_main.TipsInStore ? L.T("Opens GitHub Sponsors in your browser")
+        : Services.DeviceInfo.IsAndroid ? L.T("Leave a tip through Google Play") : L.T("Leave a tip through the App Store");
 
     public string SupportText => _main.TipsInStore
         ? L.T("Roster Control is free, with no ads. If it helps you, a tip keeps it going.")

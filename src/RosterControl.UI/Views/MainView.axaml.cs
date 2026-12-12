@@ -24,6 +24,7 @@ public partial class MainView : UserControl
     {
         InitializeComponent();
         Classes.Set("touch", DeviceInfo.IsTouch);
+        Classes.Set("android", DeviceInfo.IsAndroid);
         Controls.ShellInfo.SetSheetLayer(this, SheetLayer);
         Controls.Sheet.OpenChanged += (_, _) => Classes.Set("sheetopen", Controls.Sheet.AnyOpen);
         // The safe area is handled here (ApplySafeArea): backgrounds reach the screen edges, content stays inside it.
@@ -120,6 +121,8 @@ public partial class MainView : UserControl
         // Tunnel: global shortcuts are seen before text boxes or lists consume the keys.
         _topLevel.AddHandler(KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
         _topLevel.AddHandler(KeyDownEvent, OnKeyDownBubble, RoutingStrategies.Bubble);
+        // Android's system back (button or gesture): what Escape would close, else the previous page, else leave the app.
+        _topLevel.BackRequested += OnBackRequested;
         // Phones and tablets: draw under the status bar and home indicator, and keep content inside the safe area.
         _insets = _topLevel.InsetsManager;
         if (_insets is not null)
@@ -136,6 +139,7 @@ public partial class MainView : UserControl
         {
             _topLevel.RemoveHandler(KeyDownEvent, OnShortcutKeyDown);
             _topLevel.RemoveHandler(KeyDownEvent, OnKeyDownBubble);
+            _topLevel.BackRequested -= OnBackRequested;
         }
         if (_insets is not null) _insets.SafeAreaChanged -= OnSafeAreaChanged;
         _insets = null;
@@ -223,19 +227,24 @@ public partial class MainView : UserControl
         BottomInsetFill.Height = safe.Bottom;
         Controls.ShellInfo.SetSafeArea(this, safe);
         ActionSheetHost.SetSafeArea(safe);
+        // Android: Material's top app bar is taller than the desktop's title bar (tests can switch platforms between views).
+        Classes.Set("android", DeviceInfo.IsAndroid);
+        var titleHeight = DeviceInfo.IsAndroid ? 56 : 44;
+        if (ShellGrid.RowDefinitions[0].Height.Value != titleHeight) ShellGrid.RowDefinitions[0].Height = new GridLength(titleHeight);
         if (_vm is null || Bounds.Width <= 0) return;
         Controls.ShellInfo.SetScale(this, _vm.UiScale);
         var scale = Math.Max(_vm.UiScale, 0.1);
         var width = (Bounds.Width - safe.Left - safe.Right) / scale;
         var height = (Bounds.Height - safe.Top - safe.Bottom) / scale;
-        _vm.IsPortraitTablet = DeviceInfo.IsTouch && !DeviceInfo.IsPhone && width >= MainWindowViewModel.CompactBelow && height > width;
+        _vm.IsPortraitTablet = DeviceInfo.IsTouch && !DeviceInfo.IsPhone && !DeviceInfo.IsAndroid && width >= MainWindowViewModel.CompactBelow && height > width;
         var compactHeight = DeviceInfo.IsCompactHeight?.Invoke() ?? Bounds.Height < MainWindowViewModel.CompactHeightBelow;
-        _vm.Layout = MainWindowViewModel.LayoutFor(width, DeviceInfo.IsTouch, height, _vm.PortraitSidebar, DeviceInfo.IsPhone, compactHeight);
+        _vm.Layout = MainWindowViewModel.LayoutFor(width, DeviceInfo.IsTouch, height, _vm.PortraitSidebar, DeviceInfo.IsPhone, compactHeight,
+            DeviceInfo.IsAndroid);
         Controls.ShellInfo.SetIsCompact(this, _vm.Layout == ShellLayout.Compact);
         Classes.Set("toptabs", _vm.Layout == ShellLayout.Tabs);
         Classes.Set("floating", _vm.Layout == ShellLayout.Floating);
 
-        var capsules = MainWindowViewModel.CapsulesFor(Bounds.Width, Bounds.Height, _vm.Layout, DeviceInfo.IsTouch);
+        var capsules = MainWindowViewModel.CapsulesFor(Bounds.Width, Bounds.Height, _vm.Layout, DeviceInfo.IsTouch, DeviceInfo.IsAndroid);
         _vm.Capsules = capsules;
         _vm.SyncSelectionInNavigation(); // touch can be set after the view model is made (tests)
         CapsuleSelectionTools.Mode = capsules == NavCapsules.Right ? SelectionToolbarMode.Right : SelectionToolbarMode.Bottom;
@@ -323,54 +332,48 @@ public partial class MainView : UserControl
         if (DataContext is MainWindowViewModel vm) vm.Palette.Close();
     }
 
+    /// <summary>
+    /// Closes what's on top, as Escape does: an action sheet, a sheet, a dialog, the More sheet, then the page's own
+    /// (e.g. the roster selection). False when nothing was open.
+    /// </summary>
+    private bool DismissTop(KeyModifiers modifiers, bool includePage)
+    {
+        var vm = DataContext as MainWindowViewModel;
+        if (ActionSheetHost.Model is { } sheet) sheet.Close();
+        else if (Controls.Sheet.DismissTop()) { }
+        else if (vm?.Dialog is { } dialog) dialog.CancelCommand.Execute(null);
+        else if (vm is { IsMoreOpen: true }) vm.IsMoreOpen = false;
+        else if (vm?.TipJar is { } tipJar) tipJar.Close();
+        else if (vm?.Feedback is { } feedback) feedback.Close();
+        else if (vm?.ShareCode is { } shareCode) shareCode.Close();
+        else if (vm?.WhatsNew is { } whatsNew) whatsNew.CloseCommand.Execute(null);
+        else if (!(includePage && vm?.CurrentPage is IKeyboardPage page && page.HandleKey(Key.Escape, modifiers, IsTyping))) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Android's system back: the search palette, then whatever Escape would close, then the previous page. Left unhandled
+    /// on the first page, so Android leaves the app (its predictive back animation shows going home).
+    /// </summary>
+    private void OnBackRequested(object? sender, RoutedEventArgs e)
+    {
+        if (e.Handled || DataContext is not MainWindowViewModel vm) return;
+        if (vm.Palette.IsOpen) vm.Palette.Close();
+        else if (DismissTop(KeyModifiers.None, includePage: true)) { }
+        else if (vm.CanGoBack) vm.GoBackCommand.Execute(null);
+        else return;
+        e.Handled = true;
+    }
+
     /// <summary>Keys nothing else handled: Escape closes dialogs or reaches the page, then the window's keys, then back.</summary>
     private void OnKeyDownBubble(object? sender, KeyEventArgs e)
     {
         if (e.Handled) return;
         var vm = DataContext as MainWindowViewModel;
         var fullScreen = Host?.IsFullScreen == true;
-        if (e.Key == Key.Escape && ActionSheetHost.Model is { } sheet)
-        {
-            sheet.Close();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape && Controls.Sheet.DismissTop())
+        if (e.Key == Key.Escape && DismissTop(e.KeyModifiers, includePage: !fullScreen))
         {
             e.Handled = true;
-        }
-        else if (vm?.Dialog is { } dialog && e.Key == Key.Escape)
-        {
-            dialog.CancelCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (vm is { IsMoreOpen: true } && e.Key == Key.Escape)
-        {
-            vm.IsMoreOpen = false;
-            e.Handled = true;
-        }
-        else if (vm?.TipJar is { } tipJar && e.Key == Key.Escape)
-        {
-            tipJar.Close();
-            e.Handled = true;
-        }
-        else if (vm?.Feedback is { } feedback && e.Key == Key.Escape)
-        {
-            feedback.Close();
-            e.Handled = true;
-        }
-        else if (vm?.ShareCode is { } shareCode && e.Key == Key.Escape)
-        {
-            shareCode.Close();
-            e.Handled = true;
-        }
-        else if (vm?.WhatsNew is { } whatsNew && e.Key == Key.Escape)
-        {
-            whatsNew.CloseCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape && !fullScreen && vm?.CurrentPage is IKeyboardPage page && page.HandleKey(Key.Escape, e.KeyModifiers, IsTyping))
-        {
-            e.Handled = true; // e.g. clears the roster selection
         }
         else if (Host?.HandleWindowKey(e.Key, e.KeyModifiers) == true)
         {

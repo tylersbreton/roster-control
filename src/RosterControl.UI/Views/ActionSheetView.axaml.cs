@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using RosterControl.UI.Controls;
+using RosterControl.UI.Services;
 
 namespace RosterControl.UI.Views;
 
@@ -23,9 +24,11 @@ public partial class ActionSheetView : UserControl
 
     public void Show(ActionSheetModel model, ContextMenu? menu)
     {
+        Classes.Set("android", DeviceInfo.IsAndroid);
         if (Model is { } old) old.Closed -= OnClosed;
         model.Closed += OnClosed;
         Menu = menu;
+        SetSafeArea(_safe); // tests switch platforms between sheets
         DataContext = model;
         IsVisible = true;
     }
@@ -38,9 +41,26 @@ public partial class ActionSheetView : UserControl
         DataContext = null;
     }
 
-    /// <summary>Room for the home indicator and the screen's rounded corners, and a gap above (the card scrolls when long).</summary>
-    public void SetSafeArea(Thickness safe) =>
-        Card.Margin = new Thickness(Math.Max(8, safe.Left), safe.Top + 48, Math.Max(8, safe.Right), Math.Max(8, safe.Bottom - 4));
+    /// <summary>
+    /// Room for the home indicator and the screen's rounded corners, and a gap above (the card scrolls when long). On
+    /// Android the sheet meets the bottom edge and keeps its rows above the navigation bar instead.
+    /// </summary>
+    public void SetSafeArea(Thickness safe)
+    {
+        _safe = safe;
+        if (DeviceInfo.IsAndroid)
+        {
+            Card.Margin = new Thickness(safe.Left, safe.Top + 56, safe.Right, 0);
+            Card.Padding = new Thickness(0, 0, 0, safe.Bottom + 8);
+        }
+        else
+        {
+            Card.Margin = new Thickness(Math.Max(8, safe.Left), safe.Top + 48, Math.Max(8, safe.Right), Math.Max(8, safe.Bottom - 4));
+            Card.Padding = new Thickness(0, 0, 0, 14);
+        }
+    }
+
+    private Thickness _safe;
 
     private void OnClosed(object? sender, EventArgs e) => Hide();
 

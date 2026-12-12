@@ -71,6 +71,8 @@
                               Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).Shell.SetAccentCommand}" CommandParameter="{Binding Hex}">
                         <Panel Width="26" Height="26">
                           <Ellipse Fill="{Binding Brush}" />
+                          <!-- Match my wallpaper (Android): marked with a picture -->
+                          <c:LucideIcon Kind="image" Width="14" Height="14" Foreground="#E6FFFFFF" IsVisible="{Binding IsWallpaper}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                           <Ellipse Stroke="{DynamicResource Brush.TextPrimary}" StrokeThickness="2" IsVisible="{Binding IsSelected}" Margin="-3" />
                         </Panel>
                       </Button>

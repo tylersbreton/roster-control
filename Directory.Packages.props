@@ -7,6 +7,8 @@
     <PackageVersion Include="Avalonia" Version="12.1.6" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageVersion Include="Avalonia.iOS" Version="12.1.6" />
+    <PackageVersion Include="Avalonia.Android" Version="12.1.6" />
+    <PackageVersion Include="Xamarin.Android.Google.BillingClient" Version="9.1.0.3" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.6" />
     <!-- Accent colour picker (Settings → Display) -->
     <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="12.1.6" />
@@ -21,10 +23,10 @@
     <!-- Self-updating portable releases from GitHub (MIT) -->
     <PackageVersion Include="Velopack" Version="1.2.161" />
     <!-- Hosting / logging -->
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Serilog" Version="4.4.0" />
     <PackageVersion Include="Serilog.Extensions.Hosting" Version="11.0.0" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />

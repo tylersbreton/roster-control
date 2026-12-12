@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The app draws everything itself (edge to edge): no action bar, the launch screen in the app's background colour
+       with its icon (Android 12+ splash screen) -->
+  <style name="RosterTheme" parent="@style/Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:windowBackground">@color/app_background</item>
+    <item name="android:windowSplashScreenBackground">@color/app_background</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+  </style>
+</resources>
