@@ -360,7 +360,20 @@
  {
   "key": "{0:N0} gold",
   "files": [
-   "src/RosterControl.Core/Rules/BuildTotals.cs"
+   "src/RosterControl.Core/Rules/BuildTotals.cs",
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0:N0} gold less",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0:N0} gold more",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {
@@ -513,6 +526,12 @@
   "key": "{0} (passive)",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} (up to)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {
@@ -802,6 +821,13 @@
   "plural": "{0} item counted · {1:N0} gold",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} items no longer in the game aren't counted.",
+  "plural": "{0} item no longer in the game isn't counted.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {
@@ -1124,6 +1150,12 @@
   ]
  },
  {
+  "key": "+ only in the second build, − only in the first; the rest are in both.",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+  ]
+ },
+ {
   "key": "+{0} over {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -1273,7 +1305,8 @@
  {
   "key": "Active",
   "files": [
-   "src/RosterControl.Core/Rules/ItemTraits.cs"
+   "src/RosterControl.Core/Rules/ItemTraits.cs",
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {
@@ -1717,6 +1750,7 @@
    "src/RosterControl.Core/Rules/BuildCalculator.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.Core/Rules/ItemCatalog.cs",
+   "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
@@ -1796,6 +1830,7 @@
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.Core/Rules/ItemCatalog.cs",
+   "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
@@ -1833,6 +1868,7 @@
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.Core/Rules/ItemCatalog.cs",
+   "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
@@ -1967,6 +2003,12 @@
   ]
  },
  {
+  "key": "BASE STATS BY LEVEL",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+  ]
+ },
+ {
   "key": "Basic",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
@@ -1988,6 +2030,12 @@
   "key": "BEATEN BY YOUR POOL  {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/PoolCheckViewModel.cs"
+  ]
+ },
+ {
+  "key": "BENEFITS",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -2321,6 +2369,12 @@
   ]
  },
  {
+  "key": "Champion's base stats",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+  ]
+ },
+ {
   "key": "CHAMPION{0}",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml"
@@ -2418,6 +2472,12 @@
   "key": "Chart the win rate against {0} over the days",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "Check a block with items to add up its stats.",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -3081,6 +3141,12 @@
   "key": "Count Pocket and Learning champions too",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Count the champion's own stats (they grow with level), or only what the items give",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -3822,6 +3888,12 @@
   ]
  },
  {
+  "key": "Every level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
   "key": "Every level from 1 up to the last one you filled needs an ability.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
@@ -3855,6 +3927,12 @@
   "key": "everything (a full backup)",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "Everything else the items give, added up and kept out of the stats above: many only count in some situations. Passive amounts are the most they grant.",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -4376,6 +4454,7 @@
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildCalculator.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
+   "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
@@ -4563,6 +4642,12 @@
   ]
  },
  {
+  "key": "In both builds",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
   "key": "In my builds",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
@@ -4689,6 +4774,12 @@
   ]
  },
  {
+  "key": "ITEM SET STATS",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+  ]
+ },
+ {
   "key": "Item tier",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
@@ -4728,6 +4819,13 @@
   "key": "Items and runes may have changed since. Open the Items tab to see what changed; saving any edit marks the build as up to date.",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Items sold only in Arena, ARAM events and other special modes",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetView.axaml",
+   "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
  {
@@ -4951,7 +5049,14 @@
  {
   "key": "Level",
   "files": [
-   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+   "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+  ]
+ },
+ {
+  "key": "LEVEL",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -4959,6 +5064,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.cs"
   ]
@@ -5172,6 +5278,7 @@
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
+   "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
@@ -5213,6 +5320,7 @@
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildCalculator.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
+   "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
@@ -5511,6 +5619,7 @@
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs",
+   "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
   ]
  },
@@ -5806,6 +5915,12 @@
   "key": "No champion",
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs"
+  ]
+ },
+ {
+  "key": "No champion stats to add: the items' own stats, the same at every level.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {
@@ -6257,7 +6372,8 @@
   "key": "One level down",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
-   "src/RosterControl.UI/Views/ChampionView.axaml"
+   "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -6276,7 +6392,8 @@
   "key": "One level up",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
-   "src/RosterControl.UI/Views/ChampionView.axaml"
+   "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -6289,6 +6406,18 @@
   "key": "Only champions in the active roster",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml"
+  ]
+ },
+ {
+  "key": "Only in the first build",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Only in the second build",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {
@@ -6738,13 +6867,26 @@
  {
   "key": "Passive",
   "files": [
-   "src/RosterControl.Core/Rules/BuildCalculator.cs"
+   "src/RosterControl.Core/Rules/BuildCalculator.cs",
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {
   "key": "PASSIVE",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Passive · {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "PASSIVES AND ACTIVES",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -6956,6 +7098,12 @@
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Point at a number to see both builds' values.",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -7791,7 +7939,8 @@
  {
   "key": "same cost",
   "files": [
-   "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
+   "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs",
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {
@@ -8504,6 +8653,14 @@
   ]
  },
  {
+  "key": "Special-mode items",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
+   "src/RosterControl.UI/Views/ItemSetView.axaml",
+   "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
   "key": "Spellblade",
   "files": [
    "src/RosterControl.Core/Rules/ItemTraits.cs"
@@ -8597,6 +8754,7 @@
  {
   "key": "STATS",
   "files": [
+   "src/RosterControl.UI/Views/BuildEditorView.axaml",
    "src/RosterControl.UI/Views/ItemsView.axaml"
   ]
  },
@@ -8983,6 +9141,12 @@
   ]
  },
  {
+  "key": "The base stats: the champion's own at each level, when counted, plus the checked blocks' items. Everything else is under Benefits.",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+  ]
+ },
+ {
   "key": "The champ select ended. Its draft stays here until you start a new one.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -9053,6 +9217,12 @@
   "plural": "The group's {0} champion placement will be removed. Builds, matchups and notes are kept.",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+  ]
+ },
+ {
+  "key": "The items' own stats, the same at every level.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {
@@ -9164,6 +9334,12 @@
   "key": "The saved win rates and matchups (up to the last 30 days) will be downloaded again the next time you open a champion's Meta tab. Your rosters and builds are not affected.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "The second build against the first: + where it has more, − where it has less.",
+  "files": [
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
@@ -9471,6 +9647,12 @@
   "key": "Untick every group of this roster",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "up to {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
   ]
  },
  {

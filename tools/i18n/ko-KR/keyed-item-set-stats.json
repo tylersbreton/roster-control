@@ -1,0 +1,33 @@
+{
+ "entries": {
+  "{0:N0} gold less": "{0:N0}골드 적음",
+  "{0:N0} gold more": "{0:N0}골드 많음",
+  "{0} items no longer in the game aren't counted.": "게임에서 사라진 아이템 {0}개는 세지 않아요.",
+  "+ only in the second build, − only in the first; the rest are in both.": "+ 두 번째 빌드에만, − 첫 번째 빌드에만 있어요. 나머지는 둘 다 있어요.",
+  "Champion's base stats": "챔피언 기본 능력치",
+  "Check a block with items to add up its stats.": "아이템이 있는 블록을 선택하면 능력치를 합산해요.",
+  "Count the champion's own stats (they grow with level), or only what the items give": "챔피언 자체 능력치(레벨에 따라 성장)를 포함할지, 아이템이 주는 것만 볼지",
+  "Every level": "모든 레벨",
+  "FROM PASSIVES, UP TO": "기본 지속 효과로, 최대",
+  "In both builds": "두 빌드 모두에 있음",
+  "ITEM SET STATS": "아이템 세트 능력치",
+  "LEVEL": "레벨",
+  "No champion stats to add: the items' own stats, the same at every level.": "더할 챔피언 능력치가 없어 아이템 자체 능력치만 보여요(모든 레벨에서 같음).",
+  "Only in the first build": "첫 번째 빌드에만 있음",
+  "Only in the second build": "두 번째 빌드에만 있음",
+  "PASSIVES AND ACTIVES": "기본 지속 효과와 사용 효과",
+  "Point at a number to see both builds' values.": "숫자에 포인터를 올리면 두 빌드의 값을 볼 수 있어요.",
+  "STATS BY LEVEL": "레벨별 능력치",
+  "Stats the items' passives grant for a while or under a condition. They're not in the numbers above.": "아이템 기본 지속 효과가 잠시 또는 조건부로 주는 능력치예요. 위 숫자에는 들어 있지 않아요.",
+  "The checked blocks' items added up, on top of the champion's own stats at each level when those are counted.": "선택한 블록 아이템의 합계예요. 챔피언 능력치를 포함하면 레벨마다 그 위에 더해요.",
+  "The items' own stats, the same at every level.": "아이템 자체 능력치예요(모든 레벨에서 같음).",
+  "The second build against the first: + where it has more, − where it has less.": "두 번째 빌드를 첫 번째와 비교: 더 많으면 +, 더 적으면 −.",
+  "{0} (up to)": "{0} (최대)",
+  "BASE STATS BY LEVEL": "레벨별 기본 능력치",
+  "BENEFITS": "기타 효과",
+  "Everything else the items give, added up and kept out of the stats above: many only count in some situations. Passive amounts are the most they grant.": "아이템이 주는 나머지를 합산한 것이에요. 상황에 따라서만 적용되는 것이 많아 위 능력치에는 더하지 않아요. 기본 지속 효과 수치는 최대치예요.",
+  "Passive · {0}": "기본 지속 효과 · {0}",
+  "The base stats: the champion's own at each level, when counted, plus the checked blocks' items. Everything else is under Benefits.": "기본 능력치: 포함할 때는 레벨마다 챔피언 자체 능력치에 선택한 블록의 아이템을 더한 값이에요. 나머지는 '기타 효과'에 있어요.",
+  "up to {0}": "최대 {0}"
+ }
+}

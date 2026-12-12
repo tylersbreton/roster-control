@@ -31,7 +31,7 @@ public static class GoldEfficiency
         var refs = new Dictionary<(string, bool), StatGoldValue>();
         foreach (var item in game.ShopItems)
         {
-            if (item.Tier is not (ItemTier.Basic or ItemTier.Boots) || item.TotalGold <= 0 || !item.OnSummonersRift) continue;
+            if (item.Tier is not (ItemTier.Basic or ItemTier.Boots) || item.TotalGold <= 0 || !item.OnSummonersRift || ItemCatalog.IsModeItem(item)) continue;
             var stats = ItemStats.Parse(item.StatsDescription);
             if (stats.Count != 1 || stats[0].Value <= 0) continue;
             var s = stats[0];

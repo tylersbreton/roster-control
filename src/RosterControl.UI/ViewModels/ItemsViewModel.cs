@@ -65,6 +65,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         _perThousandGold = prefs.PerThousandGold;
         _isTableView = prefs.View == "table";
         _onlyInBuilds = prefs.OnlyInBuilds;
+        _showModeItems = prefs.ModeItems;
         foreach (var f in StatFilters)
         {
             // Before 1.17 a stat was saved by name (Move Speed meant flat or %).
@@ -127,6 +128,10 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
 
     [ObservableProperty]
     private bool _onlyInBuilds;
+
+    /// <summary>Items sold only in Arena, ARAM events and other special modes (off by default).</summary>
+    [ObservableProperty]
+    private bool _showModeItems;
 
     [ObservableProperty]
     private string _sortKey;
@@ -216,7 +221,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
     public bool HasUsage => UsageRows.Count > 0;
     public string UsageTitle => UsageRows.Count == 0 ? L.T("IN YOUR BUILDS") : L.F("IN YOUR BUILDS · {0}", UsageRows.Count);
 
-    public bool HasActiveFilters => Search.Length > 0 || SelectedTier != AllTiers || SelectedMap != SummonersRift || OnlyInBuilds
+    public bool HasActiveFilters => Search.Length > 0 || SelectedTier != AllTiers || SelectedMap != SummonersRift || OnlyInBuilds || ShowModeItems
         || StatFilters.Any(f => f.IsOn) || EffectFilters.Any(f => f.IsOn);
 
     /// <summary>The filters in use (not the search), as chips that remove them (phones).</summary>
@@ -229,6 +234,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         if (SelectedTier != AllTiers) chips.Add(new FilterChip(L.T(SelectedTier), () => SelectedTier = AllTiers));
         if (SelectedMap != SummonersRift) chips.Add(new FilterChip(L.T(SelectedMap), () => SelectedMap = SummonersRift));
         if (OnlyInBuilds) chips.Add(new FilterChip(L.T("In my builds"), () => OnlyInBuilds = false));
+        if (ShowModeItems) chips.Add(new FilterChip(L.T("Special-mode items"), () => ShowModeItems = false));
         foreach (var f in StatFilters.Where(f => f.IsOn)) chips.Add(new FilterChip(f.ChipText, () => f.IsOn = false));
         foreach (var f in EffectFilters.Where(f => f.IsOn)) chips.Add(new FilterChip(f.Label, () => f.IsOn = false));
         return chips;
@@ -238,6 +244,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
     partial void OnSelectedTierChanged(string value) => Refresh();
     partial void OnSelectedMapChanged(string value) => Refresh();
     partial void OnOnlyInBuildsChanged(bool value) => Refresh();
+    partial void OnShowModeItemsChanged(bool value) => Refresh();
     partial void OnPerThousandGoldChanged(bool value) => Refresh();
     partial void OnIsTableViewChanged(bool value) => Refresh();
 
@@ -307,7 +314,11 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
     {
         var tile = _all.FirstOrDefault(t => t.Item.Id == itemId);
         if (tile is null) return;
-        if (!Tiles.Contains(tile)) ClearFilters();
+        if (!Tiles.Contains(tile))
+        {
+            ClearFilters();
+            if (ItemCatalog.IsModeItem(tile.Item)) ShowModeItems = true;
+        }
         Selected = tile;
     }
 
@@ -368,6 +379,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         SelectedTier = AllTiers;
         SelectedMap = SummonersRift;
         OnlyInBuilds = false;
+        ShowModeItems = false;
         foreach (var f in StatFilters)
         {
             f.IsOn = false;
@@ -388,6 +400,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
             (query.Length == 0 || t.Item.SearchKey.Contains(query, StringComparison.Ordinal) || ChampionInfo.Normalize(t.Item.PlainText).Contains(query, StringComparison.Ordinal)) &&
             TierMatches(t.Item) &&
             (SelectedMap switch { SummonersRift => t.Item.OnSummonersRift, Aram => t.Item.OnAram, _ => true }) &&
+            (ShowModeItems || !ItemCatalog.IsModeItem(t.Item)) &&
             (!OnlyInBuilds || t.BuildCount > 0) &&
             stats.All(f => t.Value(f.Column) is { } v && v >= (f.Minimum ?? double.Epsilon)) &&
             effects.All(t.Effects.Contains)).ToList();
@@ -437,6 +450,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
             PerThousandGold = PerThousandGold,
             View = IsTableView ? "table" : "tiles",
             OnlyInBuilds = OnlyInBuilds,
+            ModeItems = ShowModeItems,
             Stats = stats.Select(f => f.Column.Key).ToList(),
             Minimums = stats.Where(f => f.Minimum is not null).ToDictionary(f => f.Column.Key, f => f.Minimum!.Value),
             Effects = effects.Select(e => e.ToString()).ToList(),
@@ -510,6 +524,8 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         public bool PerThousandGold { get; set; }
         public string View { get; set; } = "tiles";
         public bool OnlyInBuilds { get; set; }
+        /// <summary>Special-mode items shown (before 1.17 they always were; now off unless turned on).</summary>
+        public bool ModeItems { get; set; }
         /// <summary>Stat column keys (before 1.17, stat names).</summary>
         public List<string> Stats { get; set; } = [];
         public Dictionary<string, double> Minimums { get; set; } = [];

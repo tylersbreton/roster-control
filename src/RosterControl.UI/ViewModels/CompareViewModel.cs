@@ -23,6 +23,7 @@ public sealed partial class CompareViewModel : ObservableObject, IPage
         _rightId = rightChampionId;
         Left = new CompareSideViewModel(shell, this);
         Right = new CompareSideViewModel(shell, this);
+        ItemStats = new ItemSetStatsViewModel(shell, compare: true);
     }
 
     public string Title => L.T("Compare");
@@ -35,6 +36,18 @@ public sealed partial class CompareViewModel : ObservableObject, IPage
 
     public bool HasHeadToHead => HeadToHead.Count > 0;
     public bool BothChosen => Left.HasChampion && Right.HasChampion;
+
+    /// <summary>The two builds' item sets: the right one's stats against the left one's, level by level.</summary>
+    public ItemSetStatsViewModel ItemStats { get; }
+    public bool HasItemStats => Left.HasBuild && Right.HasBuild;
+
+    /// <summary>A side's build changed: compares the item sets again.</summary>
+    internal void UpdateItemStats()
+    {
+        ItemStats.SetLeft(Left.Champion?.Id, Left.SelectedBuild?.Items, Left.BuildLabel);
+        ItemStats.SetRight(Right.Champion?.Id, Right.SelectedBuild?.Items, Right.BuildLabel);
+        OnPropertyChanged(nameof(HasItemStats));
+    }
 
     partial void OnHeadToHeadChanged(IReadOnlyList<HeadToHeadLine> value) => OnPropertyChanged(nameof(HasHeadToHead));
 
@@ -152,6 +165,7 @@ public sealed partial class CompareSideViewModel : ObservableObject
     private Build? _selectedBuild;
 
     public bool HasBuild => SelectedBuild is not null;
+    public string BuildLabel => SelectedBuild is { } b && Champion is { } c ? $"{c.Name} · {b.Name}" : "";
     public bool HasNoBuilds => HasChampion && Builds.Count == 0;
 
     [ObservableProperty]
@@ -188,6 +202,7 @@ public sealed partial class CompareSideViewModel : ObservableObject
     {
         ShowBuild(value);
         _owner.DrawCurveForBuildChange();
+        _owner.UpdateItemStats();
     }
 
     internal async Task SetChampionAsync(string? championId, int? buildId = null)

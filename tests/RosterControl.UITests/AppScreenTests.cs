@@ -1523,6 +1523,109 @@ public class AppScreenTests
         Assert.That(same.CurveMetrics.Any(m => m.Group == CalcMetric.AbilitiesGroup), Is.True);
     }
 
+    /// <summary>
+    /// A build's Stats tab adds up the checked blocks at every level (with or without the champion's base stats), lists
+    /// the stats passives can add and the items' passives and actives; the Compare page shows two builds' differences.
+    /// </summary>
+    [AvaloniaTest, Order(44)]
+    public void Item_set_stats_by_level_and_compared()
+    {
+        var window = Window(1600, 1000);
+        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+        UiTestHost.Settle(30);
+        var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+        var build = page.SelectedBuild!;
+        var previousTab = build.EditorTab;
+        var includeBase = build.Stats.IncludeBase;
+        try
+        {
+            build.EditorTab = 4;
+            build.Stats.IncludeBase = true;
+            UiTestHost.Settle(5);
+            var stats = build.Stats;
+            Assert.That(stats.HasItems, Is.True);
+            Assert.That(stats.LeftBlocks.Where(b => b.IsChecked).Select(b => b.Name), Is.EqualTo(new[] { "Core Build" }), "the core block counts to start");
+            Assert.That(stats.Columns, Has.Count.EqualTo(18));
+            Assert.That(stats.Rows.Select(r => r.Name), Does.Contain("Health").And.Contain("Attack Speed"));
+            Assert.That(stats.Rows.Select(r => r.Name), Does.Not.Contain("Ability Power"), "only base stats by level");
+            Assert.That(stats.Benefits.Select(b => b.Name), Does.Contain("Ability Power").And.Contain("Ability Haste"), "the rest is a list of benefits");
+            Assert.That(stats.Benefits.First(b => b.Name == "Ability Power").ItemsText, Does.Contain("Rabadon's Deathcap"));
+            Assert.That(stats.Benefits.Any(b => b.ValueText.StartsWith("up to")), Is.True, "what passives can grant, at most");
+            var health = stats.Rows.First(r => r.Name == "Health");
+            Assert.That(health.Cells, Has.Count.EqualTo(18));
+            Assert.That(double.Parse(health.Cells[17].Text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture),
+                Is.GreaterThan(double.Parse(health.Cells[0].Text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture)), "grows with level");
+            Assert.That(stats.Abilities, Is.Not.Empty);
+            Assert.That(stats.Abilities.All(a => a.Mark == "•"), Is.True, "bullets for one build");
+            Assert.That(Named<Control>(window, "StatsTable").IsEffectivelyVisible, Is.True);
+            Capture("88-build-stats");
+
+            stats.IncludeBase = false;
+            UiTestHost.Settle(3);
+            Assert.That(stats.Columns, Has.Count.EqualTo(1), "the items alone are the same at every level");
+            Assert.That(stats.Rows.Select(r => r.Name), Does.Not.Contain("Attack Damage"), "no base AD without the champion");
+            var starting = stats.LeftBlocks.First(b => !b.IsChecked && b.Block.Items.Count > 0);
+            var gold = stats.GoldText;
+            starting.IsChecked = true;
+            UiTestHost.Settle(2);
+            Assert.That(stats.GoldText, Is.Not.EqualTo(gold), "another block adds its items");
+            starting.IsChecked = false;
+            stats.IncludeBase = true;
+
+            // Two builds of Ahri on the Compare page.
+            Vm.OpenCompare("Ahri", "Ahri");
+            UiTestHost.Settle(40);
+            var compare = (CompareViewModel)Vm.CurrentPage!;
+            var other = compare.Right.Builds.First(b => b.Id != compare.Left.SelectedBuild!.Id);
+            compare.Right.SelectedBuild = other;
+            UiTestHost.Settle(5);
+            Assert.That(compare.HasItemStats, Is.True);
+            var diff = compare.ItemStats;
+            Assert.That(diff.IsCompare, Is.True);
+            Assert.That(diff.HasItems, Is.True);
+            Assert.That(diff.RightName, Does.StartWith("Ahri · "));
+            Assert.That(diff.Rows.SelectMany(r => r.Cells).All(c => c.Tip.Contains('→')), Is.True, "each difference shows both values");
+            Assert.That(diff.Rows.First(r => r.Name == "Attack Damage").Cells.All(c => c.IsSame), Is.True, "same champion, no AD items: no difference");
+            Assert.That(diff.Rows.Any(r => r.Cells.Any(c => c.IsMore || c.IsLess)), Is.True, "different items differ somewhere");
+            Assert.That(diff.Benefits.All(b => b.IsChange && b.Change!.Tip.Contains('→')), Is.True, "each benefit's difference with both values");
+            Assert.That(diff.Abilities.Select(a => a.Mark), Is.All.AnyOf("+", "−", " "));
+            Named<Control>(window, "CompareItemStats").BringIntoView();
+            UiTestHost.Settle(5);
+            Capture("89-compare-item-stats");
+        }
+        finally
+        {
+            build.EditorTab = previousTab;
+            build.Stats.IncludeBase = includeBase;
+        }
+
+        // Phones: one level at a time with a slider.
+        var phone = Window(402, 874);
+        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+        UiTestHost.Settle(30);
+        var phoneBuild = ((ChampionDetailViewModel)Vm.CurrentPage!).SelectedBuild!;
+        try
+        {
+            phoneBuild.EditorTab = 4;
+            UiTestHost.Settle(10);
+            if (phone.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "StatsPhone" && c.IsEffectivelyVisible) is { } list)
+            {
+                phoneBuild.Stats.Level = 11;
+                UiTestHost.Settle(3);
+                Assert.That(phoneBuild.Stats.Rows.First(r => r.Name == "Health").Current, Is.SameAs(phoneBuild.Stats.Rows.First(r => r.Name == "Health").Cells[10]));
+                list.BringIntoView();
+                UiTestHost.Settle(5);
+                Capture("90-build-stats-phone");
+            }
+            else Assert.Fail("the phone layout shows the Stats tab one level at a time");
+        }
+        finally
+        {
+            phoneBuild.EditorTab = previousTab;
+            phoneBuild.Stats.Level = ChampionMath.MaxLevel;
+        }
+    }
+
     [AvaloniaTest, Order(44)]
     public void Build_warnings_show_on_the_build_and_can_be_ignored()
     {

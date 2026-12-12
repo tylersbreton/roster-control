@@ -304,6 +304,7 @@ public sealed partial class BuildViewModel : ObservableObject
     private RunePageViewModel? _runes;
     private ItemSetViewModel? _items;
     private SpellsSkillsViewModel? _spells;
+    private ItemSetStatsViewModel? _stats;
     private bool _loading = true;
 
     public BuildViewModel(IShell shell, Build model)
@@ -316,7 +317,7 @@ public sealed partial class BuildViewModel : ObservableObject
         _isDefault = model.IsDefault;
         DragData = new BuildDragData(this);
         SavedOnPatch = model.GameVersion is { } v && v != shell.Game.Version ? v : null;
-        _editorTab = Math.Clamp(shell.Preferences.Get("build.editorTab", 0), 0, 3);
+        _editorTab = Math.Clamp(shell.Preferences.Get("build.editorTab", 0), 0, 4);
         _loading = false;
         RefreshSummary();
     }
@@ -349,10 +350,22 @@ public sealed partial class BuildViewModel : ObservableObject
         get
         {
             if (_items is not null) return _items;
-            _items = new ItemSetViewModel(Game, Model.Items, Model.GameVersion, () => { RefreshSummary(); Changed(); }, _shell);
+            _items = new ItemSetViewModel(Game, Model.Items, Model.GameVersion, () => { RefreshSummary(); _stats?.ItemsChanged(); Changed(); }, _shell);
             var items = _items;
             if (SavedOnPatch is { } patch) _ = LoadPatchBaselineAsync(items, patch);
             return items;
+        }
+    }
+
+    /// <summary>The Stats tab: the item set's stats at every level (made when first shown).</summary>
+    public ItemSetStatsViewModel Stats
+    {
+        get
+        {
+            if (_stats is not null) return _stats;
+            _stats = new ItemSetStatsViewModel(_shell);
+            _stats.SetLeft(Model.ChampionId, Model.Items);
+            return _stats;
         }
     }
 
@@ -395,7 +408,7 @@ public sealed partial class BuildViewModel : ObservableObject
     private string _notes;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRunesTab), nameof(IsItemsTab), nameof(IsSpellsTab), nameof(IsNotesTab))]
+    [NotifyPropertyChangedFor(nameof(IsRunesTab), nameof(IsItemsTab), nameof(IsSpellsTab), nameof(IsNotesTab), nameof(IsStatsTab))]
     private int _editorTab;
 
     partial void OnEditorTabChanged(int value) => _shell.Preferences.Set("build.editorTab", value);
@@ -404,6 +417,7 @@ public sealed partial class BuildViewModel : ObservableObject
     public bool IsItemsTab { get => EditorTab == 1; set { if (value) EditorTab = 1; } }
     public bool IsSpellsTab { get => EditorTab == 2; set { if (value) EditorTab = 2; } }
     public bool IsNotesTab { get => EditorTab == 3; set { if (value) EditorTab = 3; } }
+    public bool IsStatsTab { get => EditorTab == 4; set { if (value) EditorTab = 4; } }
 
     [ObservableProperty]
     private bool _isSelected;

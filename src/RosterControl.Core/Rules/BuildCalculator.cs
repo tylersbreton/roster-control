@@ -184,7 +184,7 @@ public static class BuildCalculator
             return i.Tier == replacing.Tier;
         }
         return game.ShopItems
-            .Where(i => (aram ? i.OnAram : i.OnSummonersRift) && Fits(i) && !ownedNames.Contains(i.Name) && (replacing is null || i.Name != replacing.Name))
+            .Where(i => (aram ? i.OnAram : i.OnSummonersRift) && !ItemCatalog.IsModeItem(i) && Fits(i) && !ownedNames.Contains(i.Name) && (replacing is null || i.Name != replacing.Name))
             .GroupBy(i => i.Name, StringComparer.OrdinalIgnoreCase)
             .Select(g => g.First())
             .ToList();

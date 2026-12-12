@@ -178,6 +178,32 @@ public class ItemCatalogTests
     }
 
     [Test]
+    public void Special_mode_items_are_hidden_unless_asked_for()
+    {
+        // As in Data Dragon 16.24: Arena's copy of a standard item, and an Arena-only item marked as on Summoner's Rift.
+        const string json = """
+            {"data":{
+              "3031":{"name":"Infinity Edge","gold":{"total":3450,"purchasable":true},"tags":["CriticalStrike"],"from":["1038"],"maps":{"11":true,"12":true,"30":false}},
+              "223031":{"name":"Infinity Edge","gold":{"total":3450,"purchasable":true},"tags":["CriticalStrike"],"from":["1038"],"maps":{"11":false,"12":false,"30":true}},
+              "667101":{"name":"Gambler's Blade","gold":{"total":2500,"purchasable":true},"tags":["Damage"],"maps":{"11":true,"12":false,"30":false}},
+              "771001":{"name":"Boots of Speed","gold":{"total":325,"purchasable":true},"tags":["Boots"],"maps":{"11":false,"12":true,"453":true}}
+            }}
+            """;
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var (items, shopIds) = RosterControl.Integrations.GameDataParser.ParseItems(doc.RootElement);
+        var shop = items.Where(i => shopIds.Contains(i.Id)).ToList();
+        Assert.That(shop.Select(i => i.Id), Is.EquivalentTo(new[] { "3031", "667101", "771001" }));
+        Assert.That(shop.Where(ItemCatalog.IsModeItem).Select(i => i.Name), Is.EquivalentTo(new[] { "Gambler's Blade", "Boots of Speed" }));
+
+        Assert.That(ItemCatalog.Filter(shop, null, [], ItemMap.SummonersRift).Select(i => i.Name), Is.EqualTo(new[] { "Infinity Edge" }));
+        Assert.That(ItemCatalog.Filter(shop, null, [], ItemMap.Aram).Select(i => i.Name), Is.EqualTo(new[] { "Infinity Edge" }));
+        Assert.That(ItemCatalog.Filter(shop, null, [], ItemMap.SummonersRift, includeModeItems: true).Select(i => i.Name),
+            Is.EquivalentTo(new[] { "Infinity Edge", "Gambler's Blade" }));
+        Assert.That(ItemCatalog.Filter(shop, null, [], ItemMap.Aram, includeModeItems: true).Select(i => i.Name),
+            Is.EquivalentTo(new[] { "Infinity Edge", "Boots of Speed" }));
+    }
+
+    [Test]
     public void Groups_follow_tier_order_and_price()
     {
         var groups = ItemCatalog.GroupByTier(Shop);

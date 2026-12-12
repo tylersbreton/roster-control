@@ -76,11 +76,20 @@ public static class ItemCatalog
         return true;
     }
 
-    public static IEnumerable<ItemInfo> Filter(IEnumerable<ItemInfo> items, string? search, IReadOnlyCollection<string> categoryKeys, ItemMap map)
+    /// <summary>
+    /// An item sold only in a special mode (Arena, ARAM events and the like). Data Dragon gives mode items 6-digit ids,
+    /// and the shop keeps a standard item's own (lower) id, so a shop item with a 6-digit id has no standard version,
+    /// even when Data Dragon marks it as sold on Summoner's Rift (some Arena items are).
+    /// </summary>
+    public static bool IsModeItem(ItemInfo item) => item.Id.Length >= 6 && item.Id.All(char.IsAsciiDigit);
+
+    public static IEnumerable<ItemInfo> Filter(IEnumerable<ItemInfo> items, string? search, IReadOnlyCollection<string> categoryKeys, ItemMap map,
+        bool includeModeItems = false)
     {
         var query = string.IsNullOrWhiteSpace(search) ? null : ChampionInfo.Normalize(search);
         return items.Where(i =>
             (map == ItemMap.SummonersRift ? i.OnSummonersRift : i.OnAram)
+            && (includeModeItems || !IsModeItem(i))
             && (query is null || i.SearchKey.Contains(query, StringComparison.Ordinal) || Aliases(i).Any(a => a.Contains(query, StringComparison.Ordinal)))
             && MatchesCategories(i, categoryKeys));
     }

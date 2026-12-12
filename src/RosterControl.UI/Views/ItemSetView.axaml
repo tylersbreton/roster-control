@@ -185,6 +185,8 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
+                  <CheckBox Name="ShopModeItemsFlyout" c:Tr.Content="Special-mode items" IsChecked="{Binding ShowModeItems}" MinHeight="30" Padding="6,0,0,0" Margin="0,6,0,0"
+                            c:Tr.Tip="Items sold only in Arena, ARAM events and other special modes" />
                 </StackPanel>
               </Flyout>
             </Button.Flyout>
@@ -212,6 +214,8 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <CheckBox Name="ShopModeItems" c:Tr.Content="Special-mode items" IsChecked="{Binding ShowModeItems}" FontSize="11.5" MinHeight="24" Padding="6,0,0,0" Margin="0,8,0,0"
+                          c:Tr.Tip="Items sold only in Arena, ARAM events and other special modes" />
               </StackPanel>
             </ScrollViewer>
           </Border>
