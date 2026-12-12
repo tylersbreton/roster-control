@@ -1,0 +1,33 @@
+{
+ "entries": {
+  "{0:N0} gold less": "{0:N0}ゴールド安い",
+  "{0:N0} gold more": "{0:N0}ゴールド高い",
+  "{0} items no longer in the game aren't counted.": "ゲームから削除された{0}個のアイテムは数えていません。",
+  "+ only in the second build, − only in the first; the rest are in both.": "+ は2つ目のビルドだけ、− は1つ目だけ。それ以外は両方にあります。",
+  "Champion's base stats": "チャンピオンの基本ステータス",
+  "Check a block with items to add up its stats.": "アイテムのあるブロックにチェックを入れると、ステータスを合計します。",
+  "Count the champion's own stats (they grow with level), or only what the items give": "チャンピオン自身のステータス（レベルで成長）も数えるか、アイテムの分だけにするか",
+  "Every level": "全レベル",
+  "FROM PASSIVES, UP TO": "パッシブから（最大）",
+  "In both builds": "両方のビルドにあり",
+  "ITEM SET STATS": "アイテムセットのステータス",
+  "LEVEL": "レベル",
+  "No champion stats to add: the items' own stats, the same at every level.": "加えるチャンピオンのステータスがないため、アイテム自体のステータスです（全レベル共通）。",
+  "Only in the first build": "1つ目のビルドだけ",
+  "Only in the second build": "2つ目のビルドだけ",
+  "PASSIVES AND ACTIVES": "パッシブとアクティブ",
+  "Point at a number to see both builds' values.": "数値にポインターを合わせると両方のビルドの値が表示されます。",
+  "STATS BY LEVEL": "レベル別ステータス",
+  "Stats the items' passives grant for a while or under a condition. They're not in the numbers above.": "アイテムのパッシブが一定時間または条件付きで与えるステータス。上の数値には含まれません。",
+  "The checked blocks' items added up, on top of the champion's own stats at each level when those are counted.": "チェックしたブロックのアイテムの合計です。チャンピオンのステータスを数える場合は、各レベルの値に加算します。",
+  "The items' own stats, the same at every level.": "アイテム自体のステータスです（全レベル共通）。",
+  "The second build against the first: + where it has more, − where it has less.": "2つ目のビルドを1つ目と比べた差：多い所は +、少ない所は −。",
+  "{0} (up to)": "{0}（最大）",
+  "BASE STATS BY LEVEL": "レベル別の基本ステータス",
+  "BENEFITS": "その他の効果",
+  "Everything else the items give, added up and kept out of the stats above: many only count in some situations. Passive amounts are the most they grant.": "アイテムが与えるそれ以外のものの合計です。状況によってしか効かないものも多いため、上のステータスには加えていません。パッシブの値は最大値です。",
+  "Passive · {0}": "パッシブ・{0}",
+  "The base stats: the champion's own at each level, when counted, plus the checked blocks' items. Everything else is under Benefits.": "基本ステータス：数える場合は各レベルのチャンピオン自身の値に、チェックしたブロックのアイテムを加えたものです。それ以外は「その他の効果」にあります。",
+  "up to {0}": "最大{0}"
+ }
+}

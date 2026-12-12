@@ -1,0 +1,36 @@
+{
+ "entries": {
+  "{0:N0} gold less": "{0:N0} or de moins",
+  "{0:N0} gold more": "{0:N0} or de plus",
+  "{0} items no longer in the game aren't counted.": {
+   "one": "{0} objet qui n'est plus dans le jeu n'est pas compté.",
+   "other": "{0} objets qui ne sont plus dans le jeu ne sont pas comptés."
+  },
+  "+ only in the second build, − only in the first; the rest are in both.": "+ seulement dans la deuxième build, − seulement dans la première ; le reste est dans les deux.",
+  "Champion's base stats": "Statistiques de base du champion",
+  "Check a block with items to add up its stats.": "Cochez un bloc avec des objets pour additionner ses statistiques.",
+  "Count the champion's own stats (they grow with level), or only what the items give": "Compter les statistiques propres du champion (elles augmentent avec le niveau), ou seulement ce que donnent les objets",
+  "Every level": "Tous les niveaux",
+  "FROM PASSIVES, UP TO": "DES PASSIFS, JUSQU'À",
+  "In both builds": "Dans les deux builds",
+  "ITEM SET STATS": "STATISTIQUES DE L'ENSEMBLE D'OBJETS",
+  "LEVEL": "NIVEAU",
+  "No champion stats to add: the items' own stats, the same at every level.": "Pas de statistiques de champion à ajouter : celles des objets, identiques à chaque niveau.",
+  "Only in the first build": "Seulement dans la première build",
+  "Only in the second build": "Seulement dans la deuxième build",
+  "PASSIVES AND ACTIVES": "PASSIFS ET ACTIFS",
+  "Point at a number to see both builds' values.": "Pointez un nombre pour voir les valeurs des deux builds.",
+  "STATS BY LEVEL": "STATISTIQUES PAR NIVEAU",
+  "Stats the items' passives grant for a while or under a condition. They're not in the numbers above.": "Statistiques que les passifs des objets donnent pendant un temps ou sous condition. Elles ne sont pas dans les nombres ci-dessus.",
+  "The checked blocks' items added up, on top of the champion's own stats at each level when those are counted.": "Les objets des blocs cochés additionnés, en plus des statistiques propres du champion à chaque niveau quand elles sont comptées.",
+  "The items' own stats, the same at every level.": "Les statistiques propres des objets, identiques à chaque niveau.",
+  "The second build against the first: + where it has more, − where it has less.": "La deuxième build face à la première : + là où elle a plus, − là où elle a moins.",
+  "{0} (up to)": "{0} (jusqu'à)",
+  "BASE STATS BY LEVEL": "STATISTIQUES DE BASE PAR NIVEAU",
+  "BENEFITS": "AVANTAGES",
+  "Everything else the items give, added up and kept out of the stats above: many only count in some situations. Passive amounts are the most they grant.": "Tout le reste de ce que donnent les objets, additionné et tenu à l'écart des statistiques ci-dessus : beaucoup ne comptent que dans certaines situations. Les valeurs des passifs sont le maximum qu'ils accordent.",
+  "Passive · {0}": "Passif · {0}",
+  "The base stats: the champion's own at each level, when counted, plus the checked blocks' items. Everything else is under Benefits.": "Les statistiques de base : celles du champion à chaque niveau, quand elles sont comptées, plus les objets des blocs cochés. Tout le reste est sous Avantages.",
+  "up to {0}": "jusqu'à {0}"
+ }
+}

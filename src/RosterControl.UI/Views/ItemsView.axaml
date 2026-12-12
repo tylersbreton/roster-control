@@ -150,6 +150,12 @@
             <TextBlock c:Tr.Text="Only items in my builds" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
           </StackPanel>
         </ToggleButton>
+        <ToggleButton Classes="chip" IsChecked="{Binding ShowModeItems}" HorizontalAlignment="Left" Height="34" Padding="12,0">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="swords" Width="14" Height="14" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            <TextBlock c:Tr.Text="Special-mode items" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+          </StackPanel>
+        </ToggleButton>
         <StackPanel>
           <TextBlock c:Tr.Text="HAS THESE STATS" Classes="overline" />
           <TextBlock c:Tr.Text="Turn a stat on, then type a minimum if you want one." Classes="caption" TextWrapping="Wrap" Margin="0,0,0,6" />
@@ -207,6 +213,12 @@
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:LucideIcon Kind="book-marked" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
               <TextBlock c:Tr.Text="In my builds" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton Name="ItemModeItems" Classes="chip" IsChecked="{Binding ShowModeItems}" VerticalAlignment="Center" Height="30" c:Tr.Tip="Items sold only in Arena, ARAM events and other special modes">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="swords" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+              <TextBlock c:Tr.Text="Special-mode items" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
             </StackPanel>
           </ToggleButton>
           <ToggleButton Name="MoreFilters" Classes="chip" VerticalAlignment="Center" Height="30">

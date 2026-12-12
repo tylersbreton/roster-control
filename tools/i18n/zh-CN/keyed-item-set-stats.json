@@ -1,0 +1,33 @@
+{
+ "entries": {
+  "{0:N0} gold less": "少 {0:N0} 金币",
+  "{0:N0} gold more": "多 {0:N0} 金币",
+  "{0} items no longer in the game aren't counted.": "{0} 件已不在游戏中的装备未计入。",
+  "+ only in the second build, − only in the first; the rest are in both.": "+ 仅第二套出装有，− 仅第一套有；其余两套都有。",
+  "Champion's base stats": "英雄基础属性",
+  "Check a block with items to add up its stats.": "勾选一个有装备的分组即可合计其属性。",
+  "Count the champion's own stats (they grow with level), or only what the items give": "计入英雄自身属性（随等级成长），或只看装备提供的属性",
+  "Every level": "所有等级",
+  "FROM PASSIVES, UP TO": "来自被动，最多",
+  "In both builds": "两套出装都有",
+  "ITEM SET STATS": "装备方案属性",
+  "LEVEL": "等级",
+  "No champion stats to add: the items' own stats, the same at every level.": "没有可加入的英雄属性：仅为装备自身属性，每个等级都相同。",
+  "Only in the first build": "仅第一套出装有",
+  "Only in the second build": "仅第二套出装有",
+  "PASSIVES AND ACTIVES": "被动与主动",
+  "Point at a number to see both builds' values.": "将指针悬停在数字上可查看两套出装的数值。",
+  "STATS BY LEVEL": "各等级属性",
+  "Stats the items' passives grant for a while or under a condition. They're not in the numbers above.": "装备被动在一段时间内或满足条件时提供的属性。不计入上方数值。",
+  "The checked blocks' items added up, on top of the champion's own stats at each level when those are counted.": "勾选分组中装备的合计；计入英雄属性时，加在英雄各等级的属性之上。",
+  "The items' own stats, the same at every level.": "装备自身的属性，每个等级都相同。",
+  "The second build against the first: + where it has more, − where it has less.": "第二套出装对比第一套：更多为 +，更少为 −。",
+  "{0} (up to)": "{0}（最多）",
+  "BASE STATS BY LEVEL": "各等级基础属性",
+  "BENEFITS": "其他收益",
+  "Everything else the items give, added up and kept out of the stats above: many only count in some situations. Passive amounts are the most they grant.": "装备提供的其他所有收益的合计，不计入上方属性：很多只在某些情况下生效。被动数值为最大值。",
+  "Passive · {0}": "被动 · {0}",
+  "The base stats: the champion's own at each level, when counted, plus the checked blocks' items. Everything else is under Benefits.": "基础属性：计入时为英雄各等级自身属性，加上勾选分组的装备。其余都在“其他收益”中。",
+  "up to {0}": "最多 {0}"
+ }
+}

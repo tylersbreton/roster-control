@@ -410,7 +410,8 @@ public sealed partial class ItemShopViewModel : ObservableObject
     private readonly Data.PreferencesStore? _prefs;
     private bool _restoring;
 
-    private sealed record ShopState(List<string> Categories, bool Aram);
+    /// <summary>ModeItems: false before 1.17 (they were shown; now off unless turned on).</summary>
+    private sealed record ShopState(List<string> Categories, bool Aram, bool ModeItems = false);
 
     public ItemShopViewModel(GameDataSnapshot game, ItemSetViewModel owner, Data.PreferencesStore? prefs = null)
     {
@@ -424,6 +425,7 @@ public sealed partial class ItemShopViewModel : ObservableObject
             _restoring = true;
             foreach (var c in Categories) c.IsChecked = state.Categories.Contains(c.Category.Key);
             IsAram = state.Aram;
+            ShowModeItems = state.ModeItems;
             _restoring = false;
         }
         Refilter();
@@ -460,16 +462,25 @@ public sealed partial class ItemShopViewModel : ObservableObject
     [ObservableProperty]
     private bool _isEmpty;
 
-    public bool HasFilters => Categories.Any(c => c.IsChecked) || Search.Length > 0;
+    public bool HasFilters => Categories.Any(c => c.IsChecked) || Search.Length > 0 || ShowModeItems;
 
     partial void OnSearchChanged(string value) => Refilter();
     partial void OnIsAramChanged(bool value) => Refilter();
 
+    /// <summary>Items sold only in Arena, ARAM events and other special modes (off by default).</summary>
+    [ObservableProperty]
+    private bool _showModeItems;
+
+    partial void OnShowModeItemsChanged(bool value) => Refilter();
+
     [RelayCommand]
     private void ClearFilters()
     {
+        _restoring = true;
         foreach (var c in Categories) c.IsChecked = false;
         Search = "";
+        ShowModeItems = false;
+        _restoring = false;
         Refilter();
     }
 
@@ -480,8 +491,8 @@ public sealed partial class ItemShopViewModel : ObservableObject
     {
         if (_restoring) return;
         var keys = Categories.Where(c => c.IsChecked).Select(c => c.Category.Key).ToList();
-        _prefs?.Set("shop.filters", new ShopState(keys, IsAram));
-        var matching = ItemCatalog.Filter(_all.Select(a => a.Item), Search, keys, IsAram ? ItemMap.Aram : ItemMap.SummonersRift)
+        _prefs?.Set("shop.filters", new ShopState(keys, IsAram, ShowModeItems));
+        var matching = ItemCatalog.Filter(_all.Select(a => a.Item), Search, keys, IsAram ? ItemMap.Aram : ItemMap.SummonersRift, ShowModeItems)
             .Select(i => i.Id).ToHashSet();
         var byId = _all.ToDictionary(a => a.Item.Id);
         Sections = ItemCatalog.GroupByTier(_all.Where(a => matching.Contains(a.Item.Id)).Select(a => a.Item))

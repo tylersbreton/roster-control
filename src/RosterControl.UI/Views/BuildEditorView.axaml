@@ -133,6 +133,9 @@
           <RadioButton Classes="tab" GroupName="editorTabs" IsChecked="{Binding IsItemsTab}">
             <TextBlock c:Tr.Text="ITEMS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
           </RadioButton>
+          <RadioButton Classes="tab" GroupName="editorTabs" IsChecked="{Binding IsStatsTab}" Name="StatsTab">
+            <TextBlock c:Tr.Text="STATS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
+          </RadioButton>
           <RadioButton Classes="tab" GroupName="editorTabs" IsChecked="{Binding IsSpellsTab}">
             <TextBlock c:Tr.Text="SPELLS &amp; SKILLS" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />
           </RadioButton>
@@ -148,6 +151,9 @@
       <Panel Name="Editors" Grid.Row="3" Margin="14,12,14,14">
         <v:RunePageView DataContext="{Binding Runes}" IsVisible="{Binding $parent[v:BuildEditorView].((vm:BuildViewModel)DataContext).IsRunesTab}" />
         <v:ItemSetView DataContext="{Binding Items}" IsVisible="{Binding $parent[v:BuildEditorView].((vm:BuildViewModel)DataContext).IsItemsTab}" />
+        <ScrollViewer IsVisible="{Binding IsStatsTab}">
+          <v:ItemSetStatsView DataContext="{Binding Stats}" Margin="2,0,6,6" />
+        </ScrollViewer>
         <v:SpellsSkillsView DataContext="{Binding SpellsSkills}" IsVisible="{Binding $parent[v:BuildEditorView].((vm:BuildViewModel)DataContext).IsSpellsTab}" />
         <c:NotesEditor Text="{Binding Notes}" IsVisible="{Binding IsNotesTab}"
                        c:Tr.Placeholder="Notes for this build: when to take it, power spikes, what to build against what… (- bullets, [ ] checkboxes, **bold**)" />

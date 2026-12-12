@@ -1,0 +1,240 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.ItemSetStatsView"
+             x:DataType="vm:ItemSetStatsViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.cell">
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="2,0,3,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.cell.more">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Good}" />
+    </Style>
+    <Style Selector="TextBlock.cell.less">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Bad}" />
+    </Style>
+    <Style Selector="TextBlock.cell.same">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+    </Style>
+    <Style Selector="Border.statrow:nth-child(2n)">
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceSunken}" />
+    </Style>
+    <Style Selector="Border.diffline.added">
+      <Setter Property="Background" Value="{DynamicResource Brush.GoodSoft}" />
+    </Style>
+    <Style Selector="Border.diffline.removed">
+      <Setter Property="Background" Value="{DynamicResource Brush.BadSoft}" />
+    </Style>
+    <Style Selector="TextBlock.mark">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+    </Style>
+    <Style Selector="TextBlock.mark.added">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Good}" />
+    </Style>
+    <Style Selector="TextBlock.mark.removed">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Bad}" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="12">
+    <!-- What's counted: blocks per set, and the champion's base stats -->
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+      <StackPanel Spacing="2" VerticalAlignment="Center">
+        <TextBlock c:Tr.Text="BASE STATS BY LEVEL" Classes="overline" IsVisible="{Binding IsSingle}" />
+        <TextBlock c:Tr.Text="ITEM SET STATS" Classes="overline" IsVisible="{Binding IsCompare}" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsSingle}"
+                   c:Tr.Text="The base stats: the champion's own at each level, when counted, plus the checked blocks' items. Everything else is under Benefits." />
+        <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsCompare}"
+                   c:Tr.Text="The second build against the first: + where it has more, − where it has less." />
+        <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsCompare}" c:Tr.Text="Point at a number to see both builds' values."
+                   Name="CompareHoverHint" />
+      </StackPanel>
+      <ToggleButton Grid.Column="1" Classes="chip" IsChecked="{Binding IncludeBase}" VerticalAlignment="Center" Margin="10,0,0,0" MinHeight="30" Name="IncludeBaseStats"
+                    c:Tr.Tip="Count the champion's own stats (they grow with level), or only what the items give">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:LucideIcon Kind="user" Width="13" Height="13" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+          <TextBlock c:Tr.Text="Champion's base stats" FontSize="12" Foreground="{Binding $parent[ToggleButton].Foreground}" />
+        </StackPanel>
+      </ToggleButton>
+    </Grid>
+
+    <StackPanel Spacing="4">
+      <TextBlock Text="{Binding LeftName}" Classes="caption" FontWeight="SemiBold" IsVisible="{Binding IsCompare}" />
+      <ItemsControl ItemsSource="{Binding LeftBlocks}" Name="LeftBlocks">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="14" LineSpacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:BlockChoiceViewModel">
+            <CheckBox Content="{Binding Text}" IsChecked="{Binding IsChecked}" MinHeight="30" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="{Binding RightName}" Classes="caption" FontWeight="SemiBold" IsVisible="{Binding IsCompare}" Margin="0,4,0,0" />
+      <ItemsControl ItemsSource="{Binding RightBlocks}" IsVisible="{Binding IsCompare}" Name="RightBlocks">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="14" LineSpacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:BlockChoiceViewModel">
+            <CheckBox Content="{Binding Text}" IsChecked="{Binding IsChecked}" MinHeight="30" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <TextBlock IsVisible="{Binding !HasItems}" Classes="secondary" TextWrapping="Wrap" Name="NoStats"
+               c:Tr.Text="Check a block with items to add up its stats." />
+
+    <StackPanel Spacing="12" IsVisible="{Binding HasItems}">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <c:LucideIcon Kind="coins" Width="14" Height="14" Foreground="{DynamicResource Brush.Gold}" />
+        <TextBlock Text="{Binding GoldText}" Foreground="{DynamicResource Brush.Gold}" FontWeight="SemiBold" Classes="num" Name="StatsGold" />
+      </StackPanel>
+
+      <!-- Wide windows: stats as rows, levels as columns (scrolls sideways when narrow) -->
+      <ScrollViewer Name="StatsTable" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <StackPanel Grid.IsSharedSizeScope="True" Spacing="0" Margin="0,0,0,6">
+          <Grid Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" SharedSizeGroup="statName" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock c:Tr.Text="LEVEL" Classes="overline muted" Margin="8,0,14,0" VerticalAlignment="Center" />
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding Columns}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:EvenColumns /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" Classes="overline cell" FontSize="10" MinWidth="30" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+          <Border Classes="divider" Margin="0,0,0,2" />
+          <ItemsControl ItemsSource="{Binding Rows}" Name="StatsRows">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:StatRowViewModel">
+                <Border Classes="statrow" CornerRadius="4" Padding="0,5">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="statName" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" FontSize="12.5" Classes="secondary" Margin="8,0,14,0" VerticalAlignment="Center" />
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:EvenColumns /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StatCellViewModel">
+                          <TextBlock Text="{Binding Text}" Classes="cell" Classes.more="{Binding IsMore}" Classes.less="{Binding IsLess}" Classes.same="{Binding IsSame}"
+                                     ToolTip.Tip="{Binding Tip}" MinWidth="30" Background="Transparent" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Phones: one level at a time, chosen with a slider -->
+      <StackPanel Name="StatsPhone" Spacing="6" IsVisible="False">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding ShowLevel}">
+          <TextBlock Text="{Binding LevelText}" Classes="num" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="64" />
+          <Slider Grid.Column="1" Minimum="1" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="3"
+                  Value="{Binding Level}" VerticalAlignment="Center" Margin="6,0" c:Tr.Name="Level" Name="StatsLevel" />
+          <Button Grid.Column="2" Classes="ghost icon" Width="44" Height="44" Command="{Binding LevelDownCommand}" c:Tr.Name="One level down">
+            <c:LucideIcon Kind="minus" Width="15" Height="15" />
+          </Button>
+          <Button Grid.Column="3" Classes="ghost icon" Width="44" Height="44" Command="{Binding LevelUpCommand}" c:Tr.Name="One level up">
+            <c:LucideIcon Kind="plus" Width="15" Height="15" />
+          </Button>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StatRowViewModel">
+              <Border Classes="statrow" CornerRadius="4" Padding="0,9">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Name}" FontSize="14" Classes="secondary" Margin="8,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Current.Text}" Classes="cell" FontSize="14" HorizontalAlignment="Right"
+                               Classes.more="{Binding Current.IsMore}" Classes.less="{Binding Current.IsLess}" Classes.same="{Binding Current.IsSame}" />
+                    <TextBlock Text="{Binding Current.Tip}" Classes="caption num" HorizontalAlignment="Right" Margin="0,0,3,0" IsVisible="{Binding Current.HasTip}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <TextBlock Text="{Binding Note}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
+
+      <!-- Everything that isn't a base stat, added up: a list, never added to the table (often conditional) -->
+      <StackPanel Spacing="4" IsVisible="{Binding HasBenefits}" Name="Benefits">
+        <TextBlock c:Tr.Text="BENEFITS" Classes="overline" />
+        <TextBlock c:Tr.Text="Everything else the items give, added up and kept out of the stats above: many only count in some situations. Passive amounts are the most they grant." Classes="caption" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Benefits}" Grid.IsSharedSizeScope="True">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:BenefitRowViewModel">
+              <Border Classes="statrow" CornerRadius="4" Padding="0,4">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="benefitValue" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding ValueText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.GoldLight}" Classes="num"
+                             Margin="8,0,2,0" VerticalAlignment="Top" TextAlignment="Right" IsVisible="{Binding IsValue}" />
+                  <StackPanel Grid.Column="1" Spacing="0" Margin="8,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource Brush.TextPrimary}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ItemsText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasItems}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="0" VerticalAlignment="Center" IsVisible="{Binding IsChange}">
+                    <TextBlock Text="{Binding Change.Text}" Classes="cell" HorizontalAlignment="Right"
+                               Classes.more="{Binding Change.IsMore}" Classes.less="{Binding Change.IsLess}" Classes.same="{Binding Change.IsSame}" />
+                    <TextBlock Text="{Binding Change.Tip}" Classes="caption num" HorizontalAlignment="Right" Margin="0,0,3,0" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Passives and actives: bullets, or a diff of the two builds -->
+      <StackPanel Spacing="4" IsVisible="{Binding HasAbilities}" Name="ItemAbilities">
+        <TextBlock c:Tr.Text="PASSIVES AND ACTIVES" Classes="overline" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsCompare}"
+                   c:Tr.Text="+ only in the second build, − only in the first; the rest are in both." />
+        <ItemsControl ItemsSource="{Binding Abilities}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AbilityLineViewModel">
+              <Border Classes="diffline" Classes.added="{Binding IsAdded}" Classes.removed="{Binding IsRemoved}" CornerRadius="4" Padding="6,4" ToolTip.Tip="{Binding Tip}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Text="{Binding Mark}" Classes="mark" Classes.added="{Binding IsAdded}" Classes.removed="{Binding IsRemoved}" MinWidth="14" Margin="0,0,6,0" />
+                  <StackPanel Grid.Column="1" Spacing="1">
+                    <TextBlock TextWrapping="Wrap" FontSize="12.5">
+                      <Run Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" />
+                      <Run Text=" · " Foreground="{DynamicResource Brush.TextMuted}" />
+                      <Run Text="{Binding Kind}" Foreground="{DynamicResource Brush.TextMuted}" />
+                      <Run Text=" · " Foreground="{DynamicResource Brush.TextMuted}" />
+                      <Run Text="{Binding Items}" Foreground="{DynamicResource Brush.GoldLight}" />
+                    </TextBlock>
+                    <TextBlock Text="{Binding Text}" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" IsVisible="{Binding HasText}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

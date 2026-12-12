@@ -4,6 +4,7 @@
              xmlns:core="using:RosterControl.Core.Rules"
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:m="using:RosterControl.Core.Model"
+             xmlns:v="using:RosterControl.UI.Views"
              x:Class="RosterControl.UI.Views.CompareView"
              x:DataType="vm:CompareViewModel">
   <UserControl.DataTemplates>
@@ -296,6 +297,10 @@
             <c:LevelChart Series="{Binding CurveSeries}" Markers="{Binding CurveMarkers}" Height="240" />
             <TextBlock Text="{Binding CurveNote}" Classes="caption" TextWrapping="Wrap" />
           </StackPanel>
+        </Border>
+        <!-- Item set stats: the right build against the left, level by level, and their passives as a diff -->
+        <Border Classes="card" Padding="16,14" IsVisible="{Binding HasItemStats}" Name="CompareItemStats">
+          <v:ItemSetStatsView DataContext="{Binding ItemStats}" />
         </Border>
       </StackPanel>
     </ScrollViewer>
