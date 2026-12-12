@@ -38,7 +38,7 @@ public sealed class FakeRiot : IRiotService
     public TaskCompletionSource? TimelineGate { get; set; }
     public int TimelineRequests { get; private set; }
     public bool IsConfigured => true;
-    public string CacheFolder => Path.Combine(Path.GetTempPath(), "rostercontrol-uitests-riot");
+    public string CacheFolder => Path.Combine(UiTestHost.Root, "riot-cache");
 
     public Task<RiotAccount> FindAccountAsync(string name, string tag, string platform, CancellationToken cancellationToken = default) =>
         name == "Nobody"

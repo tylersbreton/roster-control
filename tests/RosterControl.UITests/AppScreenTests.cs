@@ -3207,7 +3207,7 @@ public class AppScreenTests
         // The Games page at phone, Duo and iPad sizes (artifacts/screenshots/devices), the first game's scoreboard open.
         var devicesDir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
         Directory.CreateDirectory(devicesDir);
-        _window?.Close();
+        CloseWindow(_window);
         _window = null;
         foreach (var device in Devices.Where(d => d.Name is "iphone" or "duo-folded" or "duo-open" or "ipad-mini"))
         {
@@ -3230,7 +3230,7 @@ public class AppScreenTests
             }
             finally
             {
-                deviceWindow.Close();
+                CloseWindow(deviceWindow);
                 DeviceInfo.IsTouch = false;
                 DeviceInfo.IsPhone = false;
             }
@@ -3438,7 +3438,7 @@ public class AppScreenTests
         UiTestHost.Settle(10);
         Capture("66-builds-from-your-games");
         UiTestHost.Run(() => Vm.Repository.DeleteBuildAsync(ahriPage.SelectedBuild.Model.Id));
-        _window?.Close();
+        CloseWindow(_window);
         _window = null;
         foreach (var device in Devices.Where(d => d.Name is "iphone" or "ipad-mini"))
         {
@@ -3471,7 +3471,7 @@ public class AppScreenTests
             }
             finally
             {
-                deviceWindow.Close();
+                CloseWindow(deviceWindow);
                 DeviceInfo.IsTouch = false;
                 DeviceInfo.IsPhone = false;
             }
