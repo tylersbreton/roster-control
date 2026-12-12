@@ -141,10 +141,10 @@ public sealed class JungleReport
         _ => null,
     };
 
-    private static double Distance(int x1, int y1, int x2, int y2) => Math.Sqrt(((double)x1 - x2) * (x1 - x2) + ((double)y1 - y2) * (y1 - y2));
+    internal static double Distance(int x1, int y1, int x2, int y2) => Math.Sqrt(((double)x1 - x2) * (x1 - x2) + ((double)y1 - y2) * (y1 - y2));
 
     /// <summary>Whether the player was within <see cref="NearDistance"/> of a monster taken, at the minute before or after.</summary>
-    private static bool Near(RiotTimeline timeline, int me, RiotTimelineEvent e)
+    internal static bool Near(RiotTimeline timeline, int me, RiotTimelineEvent e)
     {
         if (e.X == 0 && e.Y == 0) return false;
         return timeline.Frames.Where(f => Math.Abs(f.T - e.T) <= 60 && f.HasPlace(me)).Any(f => Distance(f.X(me), f.Y(me), e.X, e.Y) <= NearDistance);

@@ -166,7 +166,7 @@ public sealed record RiotPlayer(
 }
 
 /// <summary>
-/// A game's timeline, as the Worker keeps it (cloud/src/riot.js trimTimeline, version 1 to 3), fetched in the background
+/// A game's timeline, as the Worker keeps it (cloud/src/riot.js trimTimeline, version 1 to 5), fetched in the background
 /// for the lane report and when the game is opened. Players are numbered 0-9 in <see cref="RiotMatch.Players"/>' order; times are seconds from the start.
 /// </summary>
 public sealed record RiotTimeline(int V, string Id, IReadOnlyList<RiotTimelineFrame> Frames, IReadOnlyList<RiotTimelineEvent> Events)
@@ -177,7 +177,7 @@ public sealed record RiotTimeline(int V, string Id, IReadOnlyList<RiotTimelineFr
 
 /// <summary>
 /// Each player's [gold, CS, XP, level] at <see cref="T"/>, from version 3 their map position [x, y] (0, 0 when unknown),
-/// and from version 4 their jungle CS (CS counts it too).
+/// from version 4 their jungle CS (CS counts it too), and from version 5 the gold they had on hand.
 /// </summary>
 public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> P)
 {
@@ -191,6 +191,8 @@ public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> 
     /// <summary>Jungle CS (version 4); before that, all CS (most of a jungler's is from camps).</summary>
     public int JungleCs(int player) => P.Count > player && player >= 0 && P[player].Count > 6 ? P[player][6] : Cs(player);
     public bool HasPlace(int player) => X(player) != 0 || Y(player) != 0;
+    /// <summary>Gold on hand, not yet spent (version 5); null before.</summary>
+    public int? OnHand(int player) => P.Count > player && player >= 0 && P[player].Count > 7 ? P[player][7] : null;
 }
 
 /// <summary>
@@ -200,7 +202,8 @@ public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> 
 /// (<see cref="P"/> reached <see cref="Level"/>), and from version 3 "ward" and "unward" (<see cref="P"/> placed or
 /// destroyed a <see cref="Ward"/>: trinket, sight, control, blue) and "gone" (a support quest <see cref="Item"/>
 /// upgraded); kills then carry their place (<see cref="X"/>, <see cref="Y"/>), and from version 4 epic monsters carry
-/// theirs and who helped (<see cref="Assists"/>). <see cref="P"/> is -1 when no player did it.
+/// theirs and who helped (<see cref="Assists"/>), and from version 5 "plate" (<see cref="Team"/> lost a turret plate in
+/// <see cref="Lane"/>: TOP_LANE, MID_LANE, BOT_LANE; <see cref="P"/> took it). <see cref="P"/> is -1 when no player did it.
 /// </summary>
 public sealed record RiotTimelineEvent(
     int T,

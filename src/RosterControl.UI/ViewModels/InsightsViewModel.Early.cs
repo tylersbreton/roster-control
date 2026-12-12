@@ -45,6 +45,9 @@ public sealed partial class InsightsViewModel
         if (Main is { } watched) WatchLanes(watched);
         RefreshSupport();
         RefreshJungle();
+        RefreshTop();
+        RefreshMid();
+        RefreshAdc();
         RefreshAram();
         RefreshDeathMap();
         LaneChampions.Clear();

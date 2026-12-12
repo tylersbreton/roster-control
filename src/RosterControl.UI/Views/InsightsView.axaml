@@ -413,6 +413,96 @@
           </StackPanel>
         </Border>
 
+        <!-- Top: games played top, from the timelines and the games' own figures -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowTop}" Name="InsightsTop">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="TOP" Classes="overline" />
+            <TextBlock Text="{Binding TopText}" Classes="takeaway" />
+            <TextBlock Text="{Binding TopCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasTop}" Margin="0,6,0,0">
+              <ItemsControl ItemsSource="{Binding TopTiles}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InsightTileViewModel">
+                    <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.Surface}" MinWidth="120" MaxWidth="220" ToolTip.Tip="{Binding Detail}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Label}" Classes="caption" />
+                        <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="Bold" Foreground="{Binding ValueBrush}" Classes="num" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Spacing="2">
+                <TextBlock c:Tr.Text="Lane duel kills before 14:00, by who got them" Classes="secondary" FontWeight="SemiBold" />
+                <c:BarChart Height="110" Bars="{Binding TopDuelBars}" />
+              </StackPanel>
+              <TextBlock c:Tr.Text="Lane duel: kills between you and your lane opponent before 14:00, and who helped the one who got the kill. Solo kills are Riot's own count over the whole game." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Mid: games played mid, from the timelines and the games' own figures -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowMid}" Name="InsightsMid">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="MID" Classes="overline" />
+            <TextBlock Text="{Binding MidText}" Classes="takeaway" />
+            <TextBlock Text="{Binding MidCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasMid}" Margin="0,6,0,0">
+              <ItemsControl ItemsSource="{Binding MidTiles}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InsightTileViewModel">
+                    <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.Surface}" MinWidth="120" MaxWidth="220" ToolTip.Tip="{Binding Detail}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Label}" Classes="caption" />
+                        <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="Bold" Foreground="{Binding ValueBrush}" Classes="num" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Spacing="2">
+                <TextBlock c:Tr.Text="Roams before 14:00, by how they went" Classes="secondary" FontWeight="SemiBold" />
+                <c:BarChart Height="110" Bars="{Binding MidRoamBars}" />
+              </StackPanel>
+              <TextBlock c:Tr.Text="A roam: the minutes you were seen away from mid before 14:00 (Riot records places once a minute, so a short roam can be missed). Early objectives: dragons, Void Grubs and Rift Heralds before 20:00." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Adc: games played adc, from the timelines and the games' own figures -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowAdc}" Name="InsightsAdc">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="ADC" Classes="overline" />
+            <TextBlock Text="{Binding AdcText}" Classes="takeaway" />
+            <TextBlock Text="{Binding AdcCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasAdc}" Margin="0,6,0,0">
+              <ItemsControl ItemsSource="{Binding AdcTiles}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InsightTileViewModel">
+                    <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.Surface}" MinWidth="120" MaxWidth="220" ToolTip.Tip="{Binding Detail}">
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Label}" Classes="caption" />
+                        <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="Bold" Foreground="{Binding ValueBrush}" Classes="num" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Spacing="2">
+                <TextBlock c:Tr.Text="Deaths after 14:00, by how they came about" Classes="secondary" FontWeight="SemiBold" />
+                <c:BarChart Height="110" Bars="{Binding AdcDeathBars}" />
+              </StackPanel>
+              <TextBlock c:Tr.Text="A fight: other kills within 15 seconds and close by; caught alone: none. Gold on hand is estimated from Riot's once-a-minute figures." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
         <!-- Death map: where you died (or got kills and assists) in the games shown -->
         <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowDeathMap}" Name="InsightsDeathMap">
           <StackPanel Spacing="4">

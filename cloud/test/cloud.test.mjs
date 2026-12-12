@@ -816,7 +816,7 @@ test("removing a player takes their Riot ID out of every stored game, and games 
 function riotTimeline(id) {
   const frame = (minute, events = []) => ({
     timestamp: minute * 60000 + 21,
-    participantFrames: { 1: { totalGold: 500 + minute * 400, minionsKilled: minute * 8, jungleMinionsKilled: 0, xp: minute * 450, level: 1 + minute, position: { x: 554 + minute, y: 581 } },
+    participantFrames: { 1: { totalGold: 500 + minute * 400, currentGold: 500 + minute * 100, minionsKilled: minute * 8, jungleMinionsKilled: 0, xp: minute * 450, level: 1 + minute, position: { x: 554 + minute, y: 581 } },
       2: { totalGold: 500 + minute * 350, minionsKilled: minute * 7, jungleMinionsKilled: 1, xp: minute * 400, level: 1 + minute } },
     events,
   });
@@ -831,6 +831,8 @@ function riotTimeline(id) {
         { type: "ELITE_MONSTER_KILL", timestamp: 110000, killerId: 1, killerTeamId: 100, monsterType: "DRAGON", monsterSubType: "FIRE_DRAGON",
           assistingParticipantIds: [2], position: { x: 9866, y: 4414 } },
         { type: "BUILDING_KILL", timestamp: 115000, teamId: 200, buildingType: "TOWER_BUILDING", laneType: "MID_LANE" },
+        { type: "TURRET_PLATE_DESTROYED", timestamp: 115500, killerId: 1, teamId: 200, laneType: "TOP_LANE", position: { x: 1000, y: 10000 } },
+        { type: "TURRET_PLATE_DESTROYED", timestamp: 115800, killerId: 0, teamId: 100, laneType: "MID_LANE" },
         { type: "LEVEL_UP", timestamp: 116000, participantId: 1, level: 5 }, { type: "LEVEL_UP", timestamp: 117500, participantId: 1, level: 6 }]),
     ] },
   };
@@ -838,14 +840,16 @@ function riotTimeline(id) {
 
 test("a timeline is trimmed to numbered players, fetched once and kept", async () => {
   const t = trimTimeline(riotTimeline("NA1_9"));
-  assert.equal(t.v, 4);
-  assert.deepEqual(t.frames[1].p[0], [900, 8, 450, 2, 555, 581, 0]);
-  assert.deepEqual(t.frames[1].p[1], [850, 8, 400, 2, 0, 0, 1], "jungle camps count as CS and on their own; no position sent");
-  assert.deepEqual(t.frames[1].p[5], [0, 0, 0, 1, 0, 0, 0], "players Riot didn't send");
+  assert.equal(t.v, 5);
+  assert.deepEqual(t.frames[1].p[0], [900, 8, 450, 2, 555, 581, 0, 600]);
+  assert.deepEqual(t.frames[1].p[1], [850, 8, 400, 2, 0, 0, 1, 0], "jungle camps count as CS and on their own; no position or gold on hand sent");
+  assert.deepEqual(t.frames[1].p[5], [0, 0, 0, 1, 0, 0, 0, 0], "players Riot didn't send");
   assert.deepEqual(t.events.find(e => e.k === "monster"), { t: 110, k: "monster", p: 0, team: 100, monster: "DRAGON", sub: "FIRE_DRAGON", assists: [1], x: 9866, y: 4414 });
-  assert.deepEqual(t.events.map(e => e.k), ["buy", "skill", "kill", "undo", "ward", "unward", "gone", "monster", "building", "level"],
+  assert.deepEqual(t.events.map(e => e.k), ["buy", "skill", "kill", "undo", "ward", "unward", "gone", "monster", "building", "plate", "plate", "level"],
     "unknown ward types, other items destroyed and levels other than 6, 11 and 16 aren't kept");
-  assert.deepEqual(t.events[9], { t: 118, k: "level", p: 0, level: 6 });
+  assert.deepEqual(t.events[11], { t: 118, k: "level", p: 0, level: 6 });
+  assert.deepEqual(t.events.slice(9, 11), [{ t: 116, k: "plate", p: 0, team: 200, lane: "TOP_LANE" }, { t: 116, k: "plate", p: -1, team: 100, lane: "MID_LANE" }],
+    "plates: the team that lost it, and who took it (-1: minions)");
   assert.deepEqual(t.events[2], { t: 100, k: "kill", p: 0, victim: 1, assists: [], x: 7000, y: 7100 });
   assert.deepEqual(t.events.slice(4, 7), [{ t: 102, k: "ward", p: 1, ward: "control" }, { t: 103, k: "unward", p: 0, ward: "sight" }, { t: 104, k: "gone", p: 1, item: 3865 }]);
   assert.ok(!JSON.stringify(t).includes(PUUID_A), "no PUUIDs");
@@ -855,7 +859,7 @@ test("a timeline is trimmed to numbered players, fetched once and kept", async (
   const env = { DB: d1(db), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn };
   const first = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" });
   assert.equal(first.status, 200);
-  assert.equal(first.body.timeline.events.length, 10);
+  assert.equal(first.body.timeline.events.length, 12);
   assert.equal(calls[0].url, "https://americas.api.riotgames.com/lol/match/v5/matches/NA1_9/timeline");
   const again = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" }, "198.51.100.9");
   assert.deepEqual(again.body, first.body);
@@ -868,16 +872,23 @@ test("a timeline is trimmed to numbered players, fetched once and kept", async (
   const v1 = { ...first.body.timeline, v: 1, events: first.body.timeline.events.filter(e => e.k !== "level") };
   await env.DB.prepare("UPDATE riot_timelines SET data = ?1 WHERE id = ?2").bind(JSON.stringify(v1), "NA1_9").run();
   const upgraded = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" });
-  assert.equal(upgraded.body.timeline.v, 4);
+  assert.equal(upgraded.body.timeline.v, 5);
   assert.ok(upgraded.body.timeline.events.some(e => e.k === "level"));
   assert.equal(calls.length, asked, "no new call to Riot");
-  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM riot_timelines WHERE id = ?1").bind("NA1_9").first()).data).v, 4, "kept upgraded");
+  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM riot_timelines WHERE id = ?1").bind("NA1_9").first()).data).v, 5, "kept upgraded");
   // And one kept as version 2 (no positions or wards) the same way.
   const v2 = { ...first.body.timeline, v: 2, events: first.body.timeline.events.filter(e => !["ward", "unward", "gone"].includes(e.k)) };
   await env.DB.prepare("UPDATE riot_timelines SET data = ?1 WHERE id = ?2").bind(JSON.stringify(v2), "NA1_9").run();
   const fromV2 = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" });
   assert.deepEqual(fromV2.body.timeline, first.body.timeline);
   assert.equal(calls.length, asked, "still no new call to Riot");
+  // And one kept as version 4 (no plates, no gold on hand).
+  const v4 = { ...first.body.timeline, v: 4, frames: first.body.timeline.frames.map(f => ({ ...f, p: f.p.map(x => x.slice(0, 7)) })),
+    events: first.body.timeline.events.filter(e => e.k !== "plate") };
+  await env.DB.prepare("UPDATE riot_timelines SET data = ?1 WHERE id = ?2").bind(JSON.stringify(v4), "NA1_9").run();
+  const fromV4 = await riotPost(env, "/v1/riot/timeline", { platform: "na1", id: "NA1_9" });
+  assert.deepEqual(fromV4.body.timeline, first.body.timeline);
+  assert.equal(calls.length, asked, "no new call to Riot for version 5 either");
 });
 
 // ---- Admin dashboard: request counts and errors ----

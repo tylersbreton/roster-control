@@ -15,7 +15,11 @@ namespace RosterControl.UI.ViewModels;
 /// the bottom lane pair's gold against theirs, vision, roams, deaths caught out and the wards placed before objectives.
 /// In ARAM: your share of your team's damage, damage taken, healing and shielding and crowd control (ranked among the
 /// ten) and the job that makes, both teams' comps, the teamfights, towers on the gold chart, when your first two
-/// legendary items were done against everyone else, time dead, snowball hits and poro explosions.
+/// legendary items were done against everyone else, time dead, snowball hits and poro explosions. Top and mid add the
+/// lane duel (kills on your opponent and theirs on you before 14:00, solo kills) and the turret plates in your lane; mid
+/// its roams and your part in your jungler's fights and epic monsters; both mid and the ADC your share of the team's
+/// damage; the ADC the bottom lane pair, the first two items against the enemy ADC's, the gold on hand at each trip to the
+/// shop and how each death after 14:00 came about.
 /// </summary>
 public sealed class GameTimelineViewModel
 {
@@ -30,12 +34,16 @@ public sealed class GameTimelineViewModel
             : Enumerable.Range(0, match.Players.Count).Sum(i => match.Players[i].Team == meTeam ? f.Gold(i) : -f.Gold(i));
 
         // Lane at 10 and 15 minutes (only if the game got there), and the race to 6.
-        var report = new LaneReport(match, timeline, me, opponent);
+        var report = new LaneReport(match, timeline, me, opponent, MainWindowViewModel.IsLegendary(game));
         Report = report;
         var support = me >= 0 && match.Players[me].Role == Position.Support ? report.Support : null;
         IsSupport = support is not null;
         var jungle = me >= 0 && match.Players[me].Role == Position.Jungle ? report.Jungle : null;
         IsJungle = jungle is not null;
+        var duel = report.Duel;
+        var mid = report.Mid;
+        var adc = report.Adc;
+        var adcPair = adc is not null ? report.Support : null;
         var byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
         string? NameOf(int player) => player >= 0 && player < match.Players.Count ? byKey.GetValueOrDefault(match.Players[player].Champion)?.Name : null;
         var stats = new List<TimelineStatViewModel>();
@@ -54,6 +62,8 @@ public sealed class GameTimelineViewModel
             {
                 stats.Add(Stat(L.F("CS at {0}", at.Minute), at.Cs, at.OpponentCs, gold: false));
                 stats.Add(Stat(L.F("Gold at {0}", at.Minute), at.Gold, at.OpponentGold, gold: true));
+                if (adcPair?.PairAt(at.Minute) is { } bot)
+                    stats.Add(Stat(L.F("Bottom lane gold at {0}", at.Minute), bot.Gold, bot.TheirGold, gold: true));
             }
             stats.Add(Stat(L.F("XP at {0}", at.Minute), at.Xp, at.OpponentXp, gold: true));
         }
@@ -96,6 +106,37 @@ public sealed class GameTimelineViewModel
                 stats.Add(Stat(L.T("Scuttle crabs"), jungle.Scuttles, jungle.OpponentScuttles, gold: false));
                 if (jungle.BuffsStolen > 0) stats.Add(new TimelineStatViewModel(L.T("Buffs stolen"), jungle.BuffsStolen.ToString(L.Culture), "", Palette.Hex(Palette.Good)));
                 if (jungle.EpicSteals > 0) stats.Add(new TimelineStatViewModel(L.T("Epic monsters stolen"), jungle.EpicSteals.ToString(L.Culture), "", Palette.Hex(Palette.Good)));
+            }
+        }
+        if (duel is not null)
+        {
+            if (duel.HasStats) stats.Add(Stat(L.T("Solo kills"), duel.SoloKills, duel.OpponentSoloKills, gold: false));
+            if (duel.HasPlates) stats.Add(new TimelineStatViewModel(L.T("Turret plates"), L.F("{0} taken · {1} lost", duel.PlatesTaken, duel.PlatesLost),
+                Signed(duel.PlatesTaken - duel.PlatesLost), Palette.Hex(duel.PlatesTaken > duel.PlatesLost ? Palette.Good : duel.PlatesTaken < duel.PlatesLost ? Palette.Bad : Palette.Muted)));
+        }
+        if (adc is { HasItems: true })
+        {
+            if (ItemStat(L.T("First legendary item"), adc.MyItems.First, adc.OpponentItems.First) is { } first) stats.Add(first);
+            if (ItemStat(L.T("Second legendary item"), adc.MyItems.Second, adc.OpponentItems.Second) is { } second) stats.Add(second);
+        }
+        if ((mid is not null || adc is not null) && DamageLine.Of(match, me) is { } damage)
+        {
+            var theirs = DamageLine.Of(match, opponent);
+            var points = theirs is null ? 0 : (int)Math.Round((damage.Share - theirs.Share) * 100);
+            stats.Add(new TimelineStatViewModel(L.T("Share of team damage"),
+                theirs is null ? damage.Share.ToString("P0", L.Culture) : L.F("{0} vs {1}", damage.Share.ToString("P0", L.Culture), theirs.Share.ToString("P0", L.Culture)),
+                theirs is null ? "" : L.F("{0} pts", Signed(points)), Palette.Hex(points > 0 ? Palette.Good : points < 0 ? Palette.Bad : Palette.Muted)));
+            if (!double.IsNaN(damage.PerThousandGold))
+                stats.Add(Stat(L.T("Damage per 1,000 gold"), (int)Math.Round(damage.PerThousandGold),
+                    theirs is null || double.IsNaN(theirs.PerThousandGold) ? null : (int)Math.Round(theirs.PerThousandGold), gold: true));
+            if (adc is not null && match.Players[me].Stats is not null)
+            {
+                var dead = damage.TimeDead;
+                var theirDead = theirs?.TimeDead;
+                var lead = theirDead is { } t ? t - dead : 0;
+                stats.Add(new TimelineStatViewModel(L.T("Time dead"), theirDead is { } td ? L.F("{0} vs {1}", Clock(dead), Clock(td)) : Clock(dead),
+                    theirDead is null || lead == 0 ? "" : lead > 0 ? L.F("{0} less", Clock(lead)) : L.F("{0} more", Clock(-lead)),
+                    Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted)));
             }
         }
         // ARAM: your part, the comps, the fights, the towers.
@@ -200,6 +241,82 @@ public sealed class GameTimelineViewModel
             Clock(e.T), e.Ours ? L.T("Your team") : L.T("Their team"), Palette.Hex(e.Ours ? Palette.Good : Palette.Bad),
             e.You ? (e.Ours ? L.T("You were in on it") : L.T("You were there")) : e.Near ? L.T("You were near") : L.T("You weren't there"))).ToList() ?? [];
 
+        // Top and mid: the lane duel and the plates.
+        IsDuel = duel is { HasOpponent: true } && opponentName is not null;
+        if (IsDuel)
+        {
+            var parts = new List<string> { L.F("won {0}, lost {1}", duel!.Won, duel.Lost) };
+            if (duel.HasPlates) parts.Add(L.F("plates {0}–{1}", duel.PlatesTaken, duel.PlatesLost));
+            if (duel.Tower is { } tower) parts.Add(tower.Ours ? L.F("their tower fell first ({0})", Clock(tower.T)) : L.F("your tower fell first ({0})", Clock(tower.T)));
+            DuelSummary = L.F("Against {0} before 14:00: {1}.", opponentName!, string.Join(" · ", parts));
+            string HelpText(DuelHelp help, bool won) => help switch
+            {
+                DuelHelp.Alone => L.T("alone"),
+                DuelHelp.Jungler => won ? L.T("with your jungler") : L.T("with their jungler"),
+                _ => won ? L.T("with a teammate's help") : L.T("with help from another lane"),
+            };
+            DuelKills = duel.Kills.Select(k => new TimelineRoamViewModel(Clock(k.T),
+                (k.Won ? L.F("You killed {0}", opponentName!) : L.F("{0} killed you", opponentName!)) + " · " + HelpText(k.Help, k.Won),
+                Palette.Hex(k.Won ? Palette.Good : Palette.Bad))).ToList();
+            Plates = duel.Plates.Select(p => new TimelineRoamViewModel(Clock(p.T),
+                p.Ours ? (p.ByLaner ? L.T("Plate: you") : L.T("Plate: your team")) : (p.ByLaner ? L.F("Plate: {0}", opponentName!) : L.T("Plate lost")),
+                Palette.Hex(p.Ours ? Palette.Good : Palette.Bad))).ToList();
+            HasPlateTimeline = duel.HasPlates;
+        }
+        else
+        {
+            DuelSummary = "";
+            DuelKills = [];
+            Plates = [];
+        }
+
+        // Mid: roams and your part in your jungler's fights and epic monsters.
+        IsMid = mid is { HasPlaces: true };
+        MidRoams = mid?.Roams.Select(r =>
+        {
+            var parts = new List<string>();
+            if (r.Takedowns > 0) parts.Add(L.P("{0} takedown", "{0} takedowns", r.Takedowns));
+            if (r.Objectives > 0) parts.Add(L.P("{0} objective", "{0} objectives", r.Objectives));
+            if (r.Deaths > 0) parts.Add(L.T("you died"));
+            if (r.CsSwing is { } swing && swing != 0) parts.Add(L.F("CS {0}", Signed(swing)));
+            if (r.PlatesLost > 0) parts.Add(L.P("{0} plate lost", "{0} plates lost", r.PlatesLost));
+            if (parts.Count == 0) parts.Add(L.T("nothing came of it"));
+            return new TimelineRoamViewModel(L.F("{0}–{1}", Clock(r.From), Clock(r.To)), string.Join(" · ", parts),
+                Palette.Hex(r.Paid ? Palette.Good : r.Deaths > 0 ? Palette.Bad : Palette.Muted));
+        }).ToList() ?? [];
+        MidRoamSummary = mid is null ? ""
+            : MidRoams.Count == 0 ? L.T("No roams before 14:00: you stayed in mid.")
+            : L.F("{0} before 14:00, {1} with a takedown or an objective.", L.P("{0} roam", "{0} roams", MidRoams.Count), mid.Roams.Count(r => r.Paid));
+        string PresenceText(Presence p) => p switch
+        {
+            Presence.In => L.T("You were in on it"),
+            Presence.Near => L.T("You were near"),
+            _ => L.T("You weren't there"),
+        };
+        JungleHelp = mid?.Help.Select(h => new TimelineSetupViewModel(
+            h.IsFight ? L.P("Fight with your jungler · {0} kill", "Fight with your jungler · {0} kills", h.Count)
+                : h.Count > 1 ? L.F("{0} ×{1}", MonsterText(h.Monster!), h.Count) : MonsterText(h.Monster!),
+            Clock(h.T), h.IsFight ? (h.Ours ? L.T("Won") : L.T("Lost")) : h.Ours ? L.T("Your team") : L.T("Their team"),
+            Palette.Hex(h.Ours ? Palette.Good : Palette.Bad), PresenceText(h.You))).ToList() ?? [];
+
+        // The ADC: deaths after 14:00.
+        IsAdc = adc is not null;
+        LateDeaths = adc?.LateDeaths.Select(d => new TimelineDeathViewModel(Clock(d.T), d.Kind switch
+        {
+            LateDeathKind.FirstInFight => L.T("First of your team to die in a fight"),
+            LateDeathKind.LaterInFight => L.T("Died in a fight, after a teammate"),
+            _ => L.T("Caught alone"),
+        }, d.By.Select(Icon).ToList())).ToList() ?? [];
+        LateDeathSummary = adc is null ? ""
+            : adc.LateDeaths.Count == 0 ? L.T("No deaths after 14:00.")
+            : L.F("After 14:00: {0} · {1} first of your team in a fight · {2} caught alone.", L.P("{0} death", "{0} deaths", adc.LateDeaths.Count),
+                adc.LateDeaths.Count(d => d.Kind == LateDeathKind.FirstInFight), adc.LateDeaths.Count(d => d.Kind == LateDeathKind.CaughtAlone));
+        var onHand = adc is { HasGold: true } ? adc.Trips.Where(t => t.OnHand is not null).ToList() : [];
+        TripGoldSummary = onHand.Count == 0 ? ""
+            : L.F("Gold on hand at a trip to the shop: about {0} on average; {1} of {2} with {3} or more.",
+                onHand.Average(t => t.OnHand!.Value).ToString("N0", L.Culture), onHand.Count(t => t.OnHand >= AdcTrends.Plenty), onHand.Count,
+                AdcTrends.Plenty.ToString("N0", L.Culture));
+
         // Where you died and got takedowns (kills' places, timeline version 3 on).
         DeathMap = me >= 0 && timeline.V >= 3 && match.Map is 11 or 12
             ? new DeathMapViewModel(game.Version, match.Map, report.Marks.Deaths, report.Marks.Takedowns, m => Clock(m.T))
@@ -267,7 +384,10 @@ public sealed class GameTimelineViewModel
             if (current is null || b.T - last > 60)
             {
                 current = [];
-                trips.Add(new TimelineTripViewModel(TimeSpan.FromSeconds(b.T).ToString(@"m\:ss", CultureInfo.InvariantCulture), current));
+                // The ADC: the gold on hand as the trip began (from the minute figures).
+                var gold = adc is { HasGold: true } && b.T >= AdcReport.StartSeconds && AdcReport.OnHand(timeline, me, b.T) is { } had
+                    ? L.F("~{0} g", had.ToString("N0", L.Culture)) : "";
+                trips.Add(new TimelineTripViewModel(TimeSpan.FromSeconds(b.T).ToString(@"m\:ss", CultureInfo.InvariantCulture), current, gold));
             }
             current.Add(new GameIconViewModel(AssetUrls.Item(game.Version, item.Id), item.Name));
             last = b.T;
@@ -276,6 +396,28 @@ public sealed class GameTimelineViewModel
     }
 
     public LaneReport Report { get; }
+    /// <summary>Top or mid with a lane opponent: the lane duel and the plates.</summary>
+    public bool IsDuel { get; }
+    public string DuelSummary { get; }
+    public IReadOnlyList<TimelineRoamViewModel> DuelKills { get; }
+    public bool HasDuelKills => DuelKills.Count > 0;
+    public IReadOnlyList<TimelineRoamViewModel> Plates { get; }
+    /// <summary>The timeline has plates (version 5), so none in the list means none fell.</summary>
+    public bool HasPlateTimeline { get; }
+    public bool HasPlates => Plates.Count > 0;
+    /// <summary>Mid, with places in the timeline: roams and helping the jungler.</summary>
+    public bool IsMid { get; }
+    public string MidRoamSummary { get; }
+    public IReadOnlyList<TimelineRoamViewModel> MidRoams { get; }
+    public IReadOnlyList<TimelineSetupViewModel> JungleHelp { get; }
+    public bool HasJungleHelp => JungleHelp.Count > 0;
+    /// <summary>The ADC: deaths after laning, and the gold on hand at trips.</summary>
+    public bool IsAdc { get; }
+    public string LateDeathSummary { get; }
+    public IReadOnlyList<TimelineDeathViewModel> LateDeaths { get; }
+    public bool HasLateDeaths => LateDeaths.Count > 0;
+    public string TripGoldSummary { get; }
+    public bool HasTripGold => TripGoldSummary.Length > 0;
     public bool IsJungle { get; }
     public string GankSummary { get; }
     public string TheirGankSummary { get; }
@@ -427,6 +569,17 @@ public sealed class GameTimelineViewModel
         }
     }
 
+    /// <summary>"First legendary item: 14:10 vs 15:02 (0:52 sooner)".</summary>
+    private static TimelineStatViewModel? ItemStat(string label, int? mine, int? theirs)
+    {
+        if (mine is not { } at) return null;
+        if (theirs is not { } other) return new TimelineStatViewModel(label, Clock(at), "", Palette.Hex(Palette.Muted));
+        var lead = other - at;
+        return new TimelineStatViewModel(label, L.F("{0} vs {1}", Clock(at), Clock(other)),
+            lead == 0 ? L.T("together") : lead > 0 ? L.F("{0} sooner", Clock(lead)) : L.F("{0} later", Clock(-lead)),
+            Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted));
+    }
+
     private static string Signed(double value) =>
         (value > 0 ? "+" : value < 0 ? "−" : "") + Math.Abs(Math.Round(value)).ToString("N0", L.Culture);
 
@@ -464,5 +617,8 @@ public sealed record TimelineSetupViewModel(string Label, string TimeText, strin
 /// <summary>One level of the skill order.</summary>
 public sealed record TimelineSkillViewModel(int Level, string Letter, bool IsUltimate);
 
-/// <summary>A shopping trip: when, and the items bought.</summary>
-public sealed record TimelineTripViewModel(string TimeText, IReadOnlyList<GameIconViewModel> Items);
+/// <summary>A shopping trip: when, the items bought, and (the ADC) the gold on hand as it began ("~1,350 g"; else empty).</summary>
+public sealed record TimelineTripViewModel(string TimeText, IReadOnlyList<GameIconViewModel> Items, string GoldText = "")
+{
+    public bool HasGold => GoldText.Length > 0;
+}

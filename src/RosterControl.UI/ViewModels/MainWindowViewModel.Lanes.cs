@@ -38,12 +38,17 @@ public sealed partial class MainWindowViewModel
     public event EventHandler? LaneReportsChanged;
 
     /// <summary>
-    /// The timeline version a game needs: 4 (jungle CS, epic monsters' places) for a jungler, 3 (positions, wards, the
-    /// support quest, kills' places for the death map) for the rest. Older ones on the device are fetched again (the
-    /// server trims them again from what it kept).
+    /// The timeline version a game needs: 5 (turret plates, gold on hand) for top, mid and the ADC, 4 (jungle CS, epic
+    /// monsters' places) for a jungler, 3 (positions, wards, the support quest, kills' places for the death map) for the
+    /// rest. Older ones on the device are fetched again (the server trims them again from what it kept).
     /// </summary>
     internal static int WantedTimelineVersion(RiotMatch match, string? puuid) =>
-        puuid is not null && HasLanes(match) && match.Player(puuid)?.Role == Core.Model.Position.Jungle ? 4 : 3;
+        puuid is null || !HasLanes(match) ? 3 : match.Player(puuid)?.Role switch
+        {
+            Core.Model.Position.Top or Core.Model.Position.Middle or Core.Model.Position.Bottom => 5,
+            Core.Model.Position.Jungle => 4,
+            _ => 3,
+        };
 
     /// <summary>Summoner's Rift games with roles: the ones a lane report means something for.</summary>
     internal static bool HasLanes(RiotMatch match) => !match.Remake && match.Map == 11 && match.Players.Any(p => p.Role is not null);
@@ -51,13 +56,17 @@ public sealed partial class MainWindowViewModel
     /// <summary>The games a timeline is fetched in the background for: Summoner's Rift with roles, and ARAM.</summary>
     internal static bool WantsTimeline(RiotMatch match) => HasLanes(match) || AramReport.IsAram(match);
 
-    private static LaneReport? Report(RiotMatch match, RiotTimeline timeline, string puuid)
+    private static LaneReport? Report(GameDataSnapshot? data, RiotMatch match, RiotTimeline timeline, string puuid)
     {
         var me = -1;
         for (var i = 0; i < match.Players.Count; i++)
             if (match.Players[i].Puuid == puuid) { me = i; break; }
-        return me < 0 ? null : new LaneReport(match, timeline, me, LaneReport.OpponentOf(match, me));
+        return me < 0 ? null : new LaneReport(match, timeline, me, LaneReport.OpponentOf(match, me), IsLegendary(data));
     }
+
+    /// <summary>Whether an item (by id) is a finished legendary item, from the game data; null without it.</summary>
+    internal static Func<int, bool>? IsLegendary(GameDataSnapshot? data) => data is null ? null
+        : id => data.Item(id.ToString(System.Globalization.CultureInfo.InvariantCulture))?.Tier == ItemTier.Legendary;
 
     /// <summary>Whether a game's report (lane or ARAM) is in, from a new enough timeline.</summary>
     private bool HasReport(RiotMatch game, string puuid) => HasLanes(game)
@@ -70,7 +79,7 @@ public sealed partial class MainWindowViewModel
         if (HasLanes(game))
         {
             if (_laneReports.TryGetValue(game.Id, out var had) && had.TimelineVersion >= timeline.V) return false;
-            if (Report(game, timeline, puuid) is not { } report) return false;
+            if (Report(data, game, timeline, puuid) is not { } report) return false;
             _laneReports[game.Id] = report;
             return true;
         }
@@ -130,7 +139,7 @@ public sealed partial class MainWindowViewModel
                         {
                             if (data is not null && AramReport.For(data, game, account.Puuid, timeline) is { } a) foundAram.Add(a);
                         }
-                        else if (Report(game, timeline, account.Puuid) is { } r) found.Add(r);
+                        else if (Report(data, game, timeline, account.Puuid) is { } r) found.Add(r);
                         // Saved before the support report's version: fetched again after the missing ones.
                         if (timeline.V < WantedTimelineVersion(game, account.Puuid)) older.Add(game);
                     }

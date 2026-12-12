@@ -37,14 +37,17 @@ public sealed record GameFirst(FirstKind Kind, int T, bool Ours, bool Involved);
 /// The early game from a game's timeline, for the player (<paramref name="me"/>, a player number) against their lane
 /// opponent (the enemy in the same role; -1 when there's none, as in ARAM): CS, gold and XP at 10 and 15 minutes, who
 /// reached level 6 first, deaths before 14 minutes and who was in on them, kills and assists before then, and the
-/// game's firsts. Works on any timeline version; version 2's level events give the exact level 6 time.
+/// game's firsts. Works on any timeline version; version 2's level events give the exact level 6 time. Each role adds
+/// its own: the support's and the jungler's reports, the lane duel for top and mid, mid's roams and help for the jungler,
+/// the ADC's items, trips to the shop and deaths after laning (<paramref name="isLegendary"/>, from the game data, for the
+/// item timings).
 /// </summary>
 public sealed class LaneReport
 {
     /// <summary>"Early": before 14 minutes, when turret plating falls off and lanes usually break up.</summary>
     public const int EarlySeconds = 14 * 60;
 
-    public LaneReport(RiotMatch match, RiotTimeline timeline, int me, int opponent)
+    public LaneReport(RiotMatch match, RiotTimeline timeline, int me, int opponent, Func<int, bool>? isLegendary = null)
     {
         Match = match;
         Me = me;
@@ -118,6 +121,10 @@ public sealed class LaneReport
         Support = role is Position.Support or Position.Bottom ? new SupportReport(match, timeline, me, opponent) : null;
         // A jungler's: the jungle CS race, ganks, epic monsters, camps.
         Jungle = role == Position.Jungle ? new JungleReport(match, timeline, me, opponent) : null;
+        // Top and mid: the lane duel and the plates; mid: roams and the jungler; the ADC: items, trips, late deaths.
+        Duel = role is Position.Top or Position.Middle ? new LaneDuelReport(match, timeline, me, opponent) : null;
+        Mid = role == Position.Middle ? new MidReport(match, timeline, me, opponent) : null;
+        Adc = role == Position.Bottom ? new AdcReport(match, timeline, me, opponent, isLegendary) : null;
         // Where the player died and got takedowns (the death map).
         Marks = new MapMarks(match, timeline, me);
 
@@ -134,6 +141,12 @@ public sealed class LaneReport
     public SupportReport? Support { get; }
     /// <summary>For a jungler: the jungle report; null otherwise.</summary>
     public JungleReport? Jungle { get; }
+    /// <summary>For top and mid: the lane duel and the plates; null otherwise.</summary>
+    public LaneDuelReport? Duel { get; }
+    /// <summary>For mid: roams and helping the jungler; null otherwise.</summary>
+    public MidReport? Mid { get; }
+    /// <summary>For the ADC: items, trips to the shop, deaths after laning; null otherwise.</summary>
+    public AdcReport? Adc { get; }
     /// <summary>Where the player died and got kills and assists.</summary>
     public MapMarks Marks { get; }
     public IReadOnlyList<LaneSnapshot> Snapshots { get; }

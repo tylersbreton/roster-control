@@ -654,6 +654,7 @@
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
@@ -661,6 +662,13 @@
   "key": "{0} across {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} ADC games",
+  "plural": "{0} ADC game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -797,7 +805,8 @@
   "plural": "{0} death",
   "files": [
    "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs",
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -840,6 +849,12 @@
   ]
  },
  {
+  "key": "{0} first of your team in a fight · {1} caught alone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "{0} from passives",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
@@ -868,6 +883,7 @@
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
@@ -1089,11 +1105,18 @@
   ]
  },
  {
+  "key": "{0} killed you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} kills",
   "plural": "{0} kill",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -1107,7 +1130,14 @@
   "key": "{0} later",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "{0} less",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -1157,6 +1187,13 @@
   ]
  },
  {
+  "key": "{0} mid games",
+  "plural": "{0} mid game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "{0} min",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
@@ -1170,6 +1207,12 @@
  },
  {
   "key": "{0} min: {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} more",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
@@ -1272,10 +1315,23 @@
   ]
  },
  {
+  "key": "{0} plates lost",
+  "plural": "{0} plate lost",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} primary runes",
   "plural": "{0} primary rune",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "{0} pts",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -1306,7 +1362,14 @@
   "key": "{0} roams",
   "plural": "{0} roam",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "{0} roams a game before 14:00, {1} paying off; you were there for {2} of your team's early objectives.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -1391,7 +1454,8 @@
   "key": "{0} sooner",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -1437,6 +1501,12 @@
   ]
  },
  {
+  "key": "{0} taken · {1} lost",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} to open",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
@@ -1446,6 +1516,13 @@
   "key": "{0} to open · {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} top games",
+  "plural": "{0} top game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -1535,7 +1612,8 @@
  {
   "key": "{0}–{1}",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -1758,6 +1836,12 @@
   ]
  },
  {
+  "key": "~{0} g",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "1 game",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
@@ -1812,6 +1896,13 @@
   ]
  },
  {
+  "key": "A fight: other kills within 15 seconds and close by; caught alone: none. Gold on hand is estimated from Riot's once-a-minute figures.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "A fight: two kills or more, each within 20 seconds of the last. Frontline: tanks and fighters (Data Dragon's classes); damage by kind is to champions.",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
@@ -1856,6 +1947,18 @@
   ]
  },
  {
+  "key": "A roam: the minutes you were seen away from mid before 14:00 (Riot records places once a minute, so a short roam can be missed). Early objectives: dragons, Void Grubs and Rift Heralds before 20:00.",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "A roam: the minutes you were seen away from mid before 14:00 (Riot records places once a minute, so a short roam can be missed). With your jungler: dragons, Void Grubs and Rift Heralds before 20:00, and fights in the river or a jungle before 14:00 your jungler was in.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "A small always-on-top window with one champion's build: runes, items, summoner spells and skill order. Open it from a champion page, a roster card's right-click menu, Ctrl+K, or the shortcut below from any app (e.g. during champ select).",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -1865,6 +1968,12 @@
   "key": "A stat",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "A takedown or an objective",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -1940,6 +2049,12 @@
   "key": "About the same throughout.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "about, on average · {0} of trips with {1} or more",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -2021,6 +2136,12 @@
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/BuildTotals.cs"
+  ]
+ },
+ {
+  "key": "ADC",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -2278,6 +2399,18 @@
   ]
  },
  {
+  "key": "After 14:00 you die {0} times a game: {1} as the first of your team in a fight, {2} caught alone.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "After 14:00: {0} · {1} first of your team in a fight · {2} caught alone.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "After 15:00",
   "files": [
    "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
@@ -2290,6 +2423,18 @@
   ]
  },
  {
+  "key": "AFTER LANING",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Against {0} before 14:00: {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "against the enemy jungler, on average",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
@@ -2299,6 +2444,12 @@
   "key": "against the enemy jungler, on average (your first clear)",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "against the enemy mid laner while you were away, on average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -2419,6 +2570,12 @@
   "key": "Allow OBS on another PC on my network (a streaming PC)",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "alone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -2985,7 +3142,14 @@
  {
   "key": "before 14:00 · {0} with a takedown or an objective",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "Before 14:00 you kill your opponent {0} times a game and die to them {1}; {2} of your kills are alone.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -3150,6 +3314,7 @@
   "key": "Bottom lane gold at {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
@@ -3400,6 +3565,13 @@
   "key": "Carry (the team's most damage)",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Caught alone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -4535,6 +4707,12 @@
   ]
  },
  {
+  "key": "CS {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "CS a minute",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
@@ -4551,6 +4729,12 @@
   "key": "CS lead over {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "CS on a roam",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -4663,6 +4847,13 @@
   ]
  },
  {
+  "key": "Damage per 1,000 gold",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "Dark",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -4719,6 +4910,18 @@
  },
  {
   "key": "Deaths a game, last 10 games",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Deaths after 14:00",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "Deaths after 14:00, by how they came about",
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
@@ -4867,6 +5070,12 @@
   "key": "Diamond",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "Died in a fight, after a teammate",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -5622,6 +5831,13 @@
   ]
  },
  {
+  "key": "Fight with your jungler · {0} kills",
+  "plural": "Fight with your jungler · {0} kill",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Fighter",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
@@ -5694,10 +5910,23 @@
   ]
  },
  {
+  "key": "First in a fight",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "First legendary item",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "First of your team to die in a fight",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -5716,6 +5945,12 @@
   "key": "First tower",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "First tower in your lane",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -5814,6 +6049,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
   ]
  },
@@ -6067,6 +6303,30 @@
   "key": "Gold lead over {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Gold on hand as you got to the shop (about)",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Gold on hand at a trip to the shop: about {0} on average; {1} of {2} with {3} or more.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Gold on hand at the shop",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "Gold on hand needs the newer timelines, which are on the way.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -6960,9 +7220,45 @@
   ]
  },
  {
+  "key": "kills on your opponent and theirs on you before 14:00, a game · {0} of yours alone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "Label (optional)",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Lane duel",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "LANE DUEL",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Lane duel kills before 14:00, by who got them",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Lane duel: kills between you and your lane opponent before 14:00, and who helped the one who got the kill. Solo kills are Riot's own count over the whole game.",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Lane duel: kills between you and your lane opponent before 14:00, and who helped the one who got the kill. Solo kills are Riot's own count over the whole game. Plates fall off at 14:00.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {
@@ -7054,6 +7350,12 @@
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Later in a fight",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -7786,6 +8088,12 @@
   ]
  },
  {
+  "key": "MID",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "Middle",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
@@ -8314,6 +8622,12 @@
   ]
  },
  {
+  "key": "No deaths after 14:00.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "No deaths before 14:00 in these games.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
@@ -8426,6 +8740,12 @@
   ]
  },
  {
+  "key": "No lane opponent in these games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "No longer applies",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Notifications.cs"
@@ -8511,6 +8831,12 @@
   ]
  },
  {
+  "key": "No roams before 14:00: you stayed in mid.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "No roams before 14:00: you stayed on the bottom side.",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -8575,6 +8901,12 @@
   "key": "No support item",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "No takedown and you died",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -8806,9 +9138,21 @@
   ]
  },
  {
+  "key": "Nothing",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "nothing came of it",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Nothing came of it",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -8878,9 +9222,33 @@
   ]
  },
  {
+  "key": "of {0} before 20:00 you were in on or near",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "of {0} in the river or a jungle before 14:00 you were in on or near",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "of {0} with your ward in the 90 s before",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "of the game, on average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "of your lane deaths to your opponent had their jungler in on it",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -8938,7 +9306,14 @@
   "key": "on average",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "on average · {0} against the enemy ADC",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -9579,6 +9954,12 @@
   ]
  },
  {
+  "key": "Paid off",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "Pairs without a note of yours use OP.GG's Emerald+ win rate: {0} or more is good, {1} or less is weak",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
@@ -9805,6 +10186,42 @@
   ]
  },
  {
+  "key": "Plate lost",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Plate: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Plate: you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Plate: your team",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "plates {0}–{1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Plates need the newer timelines, which are on the way.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "Platinum",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
@@ -9816,6 +10233,7 @@
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
@@ -10024,6 +10442,12 @@
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml.cs"
+  ]
+ },
+ {
+  "key": "Quiet lanes: no kills between you and your opponent before 14:00.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -10701,7 +11125,20 @@
  {
   "key": "Roams",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "ROAMS",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Roams before 14:00, by how they went",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -11523,7 +11960,8 @@
   "key": "Share of team damage",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -11962,6 +12400,13 @@
   "key": "so the nightly collection may have stopped: these numbers may be out of date.",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "Solo kills",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -12460,6 +12905,12 @@
   "key": "taken",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "taken and lost in your lane, a game · {0} by you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -12995,6 +13446,12 @@
   ]
  },
  {
+  "key": "Their jungler",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "Their pick: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -13010,6 +13467,36 @@
   "key": "Their team: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "their tower fell first ({0})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "theirs fell first, in {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "Them, alone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "Them, with others",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "Them, with their jungler",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -13172,7 +13659,8 @@
  {
   "key": "Time dead",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -13227,7 +13715,8 @@
   "key": "together",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -13248,6 +13737,12 @@
    "src/RosterControl.Core/Model/Enums.cs",
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "TOP",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -13340,6 +13835,13 @@
   "key": "Turn on the overlays above and press Save. Add an overlay below (or pick one from your list), then press Copy next to its link.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Turret plates",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -13819,6 +14321,18 @@
   ]
  },
  {
+  "key": "with a teammate's help",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "with help from another lane",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "With League client integration on, it shows the moment a game ends; otherwise when Riot publishes the game, a minute or two later. The LP comes from the app's rank checks: when they spanned several games it's an estimate, marked with *.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -13831,6 +14345,24 @@
   ]
  },
  {
+  "key": "with their jungler",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "with your jungler",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "WITH YOUR JUNGLER",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Won",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -13838,6 +14370,24 @@
  },
  {
   "key": "Won {0} of {1}, in on {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "won {0} with you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "won {0} without you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "won {0}, lost {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
@@ -13902,6 +14452,12 @@
   ]
  },
  {
+  "key": "you and your support against their pair · ahead in {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "YOU BEAT",
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml"
@@ -13932,6 +14488,12 @@
   ]
  },
  {
+  "key": "You died",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "You do {0} of your team's damage and take {1} of what it takes, on average.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
@@ -13959,6 +14521,12 @@
   "key": "You have the latest version",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "You killed {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -14041,6 +14609,24 @@
   ]
  },
  {
+  "key": "You, alone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "You, with others",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "You, with your jungler",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "You: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
@@ -14105,6 +14691,12 @@
   "plural": "your ADC died",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your ADC games' timelines are on the way.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -14240,9 +14832,21 @@
   ]
  },
  {
+  "key": "Your jungler's fights",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "Your lane opponent's cooldowns, ranges and stats, and your matchup notes",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "your lane opponents: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -14267,6 +14871,12 @@
   "key": "YOUR MATCHUP NOTES",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "your opponents: {0} a game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
   ]
  },
  {
@@ -14445,6 +15055,12 @@
   ]
  },
  {
+  "key": "Your team's early objectives",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
   "key": "Your team's gold lead",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -14466,6 +15082,18 @@
   "key": "your team's share of {0} · you there for {1} of yours",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "Your top games' timelines are on the way.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "your tower fell first ({0})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {

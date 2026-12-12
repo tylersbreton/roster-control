@@ -417,6 +417,101 @@
                         </ItemsControl>
                       </StackPanel>
 
+                      <!-- Top and mid: the lane duel and the turret plates -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Timeline.IsDuel, FallbackValue=False}" Name="DuelGame">
+                        <TextBlock c:Tr.Text="LANE DUEL" Classes="overline" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Timeline.DuelSummary, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Timeline.DuelKills, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.HasDuelKills, FallbackValue=False}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineRoamViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                  <TextBlock Text="{Binding TimeText}" Classes="num caption" VerticalAlignment="Center" MinWidth="34" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0" TextWrapping="Wrap" />
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Timeline.Plates, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.HasPlates, FallbackValue=False}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineRoamViewModel">
+                              <Border CornerRadius="6" Padding="8,4" Background="{DynamicResource Brush.Surface}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                  <TextBlock Text="{Binding TimeText}" Classes="num caption" VerticalAlignment="Center" />
+                                  <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock c:Tr.Text="Lane duel: kills between you and your lane opponent before 14:00, and who helped the one who got the kill. Solo kills are Riot's own count over the whole game. Plates fall off at 14:00." Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+
+                      <!-- Mid: roams, and your part in your jungler's fights and epic monsters -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Timeline.IsMid, FallbackValue=False}" Name="MidGame">
+                        <TextBlock c:Tr.Text="ROAMS" Classes="overline" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Timeline.MidRoamSummary, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Timeline.MidRoams, FallbackValue={x:Null}}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineRoamViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                  <TextBlock Text="{Binding TimeText}" Classes="num caption" VerticalAlignment="Center" MinWidth="70" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0" TextWrapping="Wrap" />
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock c:Tr.Text="WITH YOUR JUNGLER" Classes="overline" Margin="0,4,0,0" IsVisible="{Binding Timeline.HasJungleHelp, FallbackValue=False}" />
+                        <ItemsControl ItemsSource="{Binding Timeline.JungleHelp, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.HasJungleHelp, FallbackValue=False}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineSetupViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <StackPanel>
+                                  <TextBlock Text="{Binding Label}" Classes="caption" />
+                                  <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{Binding TimeText}" Classes="num" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding TeamText}" Foreground="{Binding TeamBrush}" FontWeight="SemiBold" />
+                                  </StackPanel>
+                                  <TextBlock Text="{Binding WardsText}" Classes="caption" />
+                                </StackPanel>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock c:Tr.Text="A roam: the minutes you were seen away from mid before 14:00 (Riot records places once a minute, so a short roam can be missed). With your jungler: dragons, Void Grubs and Rift Heralds before 20:00, and fights in the river or a jungle before 14:00 your jungler was in." Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+
+                      <!-- The ADC: deaths after laning -->
+                      <StackPanel Spacing="6" IsVisible="{Binding Timeline.IsAdc, FallbackValue=False}" Name="AdcGame">
+                        <TextBlock c:Tr.Text="AFTER LANING" Classes="overline" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Timeline.LateDeathSummary, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Timeline.LateDeaths, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.HasLateDeaths, FallbackValue=False}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TimelineDeathViewModel">
+                              <Border CornerRadius="6" Padding="10,5" Background="{DynamicResource Brush.Surface}">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                  <TextBlock Text="{Binding TimeText}" Classes="num caption" VerticalAlignment="Center" MinWidth="34" />
+                                  <TextBlock Grid.Column="1" Text="{Binding CauseText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0" TextWrapping="Wrap" />
+                                  <ItemsControl Grid.Column="2" ItemsSource="{Binding By}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                  </ItemsControl>
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Timeline.TripGoldSummary, FallbackValue=''}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding Timeline.HasTripGold, FallbackValue=False}" />
+                        <TextBlock c:Tr.Text="A fight: other kills within 15 seconds and close by; caught alone: none. Gold on hand is estimated from Riot's once-a-minute figures." Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+
                       <!-- A support's game: roams, deaths caught out, wards before objectives -->
                       <StackPanel Spacing="6" IsVisible="{Binding Timeline.HasSupportPlaces, FallbackValue=False}" Name="SupportGame">
                         <TextBlock c:Tr.Text="SUPPORT" Classes="overline" Margin="0,4,0,0" />
@@ -555,7 +650,10 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:TimelineTripViewModel">
                             <StackPanel Spacing="2">
-                              <TextBlock Text="{Binding TimeText}" Classes="caption num" />
+                              <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="{Binding TimeText}" Classes="caption num" />
+                                <TextBlock Text="{Binding GoldText}" Classes="caption num" Foreground="{DynamicResource Brush.Gold}" IsVisible="{Binding HasGold}" c:Tr.Tip="Gold on hand as you got to the shop (about)" />
+                              </StackPanel>
                               <ItemsControl ItemsSource="{Binding Items}">
                                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                               </ItemsControl>

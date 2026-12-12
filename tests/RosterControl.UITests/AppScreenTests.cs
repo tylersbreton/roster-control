@@ -3045,6 +3045,185 @@ public class AppScreenTests
     }
 
     /// <summary>
+    /// Top, mid and ADC games get their own sections: the lane duel and turret plates (top and mid), roams and your part in
+    /// your jungler's fights and objectives (mid), your share of the team's damage (mid and ADC), and for the ADC the bottom
+    /// lane pair, the first items against the enemy ADC's, gold on hand at each trip and how deaths after laning came about.
+    /// Insights has a card for each.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Top_mid_and_adc_games_get_their_own_views()
+    {
+        var window = Window();
+        Riot.KeyOf = id => Vm.Game.Champion(id)!.Key;
+        Riot.TopGames = 4;
+        Riot.AdcGames = 4;
+        try
+        {
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+            Vm.SelectedRiotRegion = Vm.RiotRegions.First(r => r.Region.Platform == "na1");
+            Vm.RiotIdInput = "TBiggs#1414";
+            MainWindowViewModel.FetchTimelinesInBackground = true;
+            try
+            {
+                UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
+                WaitFor(() => Vm.PlayerStats is not null && !Vm.IsRiotBusy);
+                var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
+                WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0);
+            }
+            finally
+            {
+                MainWindowViewModel.FetchTimelinesInBackground = false;
+            }
+            Assert.That(Vm.LaneReports.Count(r => r.Duel is not null), Is.EqualTo(25), "21 mid games and 4 top");
+            Assert.That(Vm.LaneReports.Count(r => r.Adc is not null), Is.EqualTo(4));
+
+            // Mid: the lane duel and the plates, a roam to the dragon, your jungler's fight and the dragon, damage.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            var games = Vm.Games!;
+            var midGame = games.Games[0];
+            Assert.That(midGame.Me.ChampionName, Is.EqualTo("Ahri"));
+            midGame.IsExpanded = true;
+            WaitFor(() => midGame.HasTimeline);
+            var mid = midGame.Timeline!;
+            Assert.That((mid.IsDuel, mid.IsMid, mid.IsAdc), Is.EqualTo((true, true, false)));
+            Assert.That(mid.DuelSummary, Is.EqualTo("Against Zed before 14:00: won 1, lost 1 · plates 2–1 · their tower fell first (13:00)."));
+            Assert.That(mid.DuelKills.Select(k => (k.TimeText, k.Text)), Is.EqualTo(new[]
+            {
+                ("6:40", "You killed Zed · with a teammate's help"), ("8:00", "Zed killed you · with their jungler"),
+            }));
+            Assert.That(mid.Plates.Select(p => (p.TimeText, p.Text)), Is.EqualTo(new[] { ("5:00", "Plate: you"), ("5:30", "Plate: your team"), ("8:40", "Plate: Zed") }));
+            Assert.That(mid.Stats.Single(t => t.Label == "Turret plates").Value, Is.EqualTo("2 taken · 1 lost"));
+            Assert.That(mid.MidRoams.Select(r => (r.TimeText, r.Text)), Is.EqualTo(new[] { ("9:00–12:00", "1 objective · CS +1") }));
+            Assert.That(mid.MidRoamSummary, Is.EqualTo("1 roam before 14:00, 1 with a takedown or an objective."));
+            Assert.That(mid.JungleHelp.Select(h => (h.Label, h.TimeText, h.TeamText, h.WardsText)), Is.EqualTo(new[]
+            {
+                ("Fight with your jungler · 1 kill", "3:20", "Won", "You weren't there"), ("Dragon", "11:40", "Your team", "You were near"),
+            }));
+            UiTestHost.Settle(6);
+            Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "DuelGame" && sp.IsEffectivelyVisible), Is.True);
+            Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "MidGame" && sp.IsEffectivelyVisible), Is.True);
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "MidGame").BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("83-games-mid");
+            midGame.IsExpanded = false;
+
+            // Top: three kills on Darius (alone, with a teammate, with your jungler), one death to him and their jungler.
+            games.ChampionQuery = "garen";
+            UiTestHost.Settle(4);
+            var topGame = games.Games.First(g => g.Me.ChampionName == "Garen" && g.Match.Map == 11);
+            topGame.IsExpanded = true;
+            WaitFor(() => topGame.HasTimeline);
+            var top = topGame.Timeline!;
+            Assert.That((top.IsDuel, top.IsMid, top.IsAdc), Is.EqualTo((true, false, false)));
+            Assert.That(top.DuelSummary, Is.EqualTo("Against Darius before 14:00: won 3, lost 1 · plates 1–2 · your tower fell first (13:20)."));
+            Assert.That(top.DuelKills.Select(k => k.Text), Is.EqualTo(new[]
+            {
+                "You killed Darius · alone", "You killed Darius · with a teammate's help", "You killed Darius · with your jungler", "Darius killed you · with their jungler",
+            }));
+            Assert.That(top.Stats.Single(t => t.Label == "Solo kills").Value, Is.EqualTo("2 vs 1"));
+            Assert.That(top.Stats.Select(t => t.Label), Does.Not.Contain("Share of team damage"), "top's picks were the duel and the plates");
+            topGame.IsExpanded = false;
+
+            // ADC: the pair, the items race, damage and time dead, gold on hand, deaths after 14:00.
+            games.ChampionQuery = "jinx";
+            UiTestHost.Settle(4);
+            var adcGame = games.Games.First(g => g.Me.ChampionName == "Jinx" && g.Match.Map == 11);
+            adcGame.IsExpanded = true;
+            WaitFor(() => adcGame.HasTimeline);
+            var adc = adcGame.Timeline!;
+            Assert.That((adc.IsDuel, adc.IsMid, adc.IsAdc), Is.EqualTo((false, false, true)));
+            Assert.That(adc.Stats.Select(t => t.Label), Is.EqualTo(new[]
+            {
+                "CS at 10", "Gold at 10", "Bottom lane gold at 10", "XP at 10", "CS at 15", "Gold at 15", "Bottom lane gold at 15", "XP at 15", "Level 6",
+                "First legendary item", "Second legendary item", "Share of team damage", "Damage per 1,000 gold", "Time dead",
+            }));
+            Assert.That(adc.Stats.Single(t => t.Label == "First legendary item").Difference, Is.EqualTo("1:00 sooner"));
+            Assert.That(adc.Stats.Single(t => t.Label == "Second legendary item").Difference, Is.EqualTo("1:00 later"));
+            Assert.That(adc.Stats.Single(t => t.Label == "Share of team damage").Value, Is.EqualTo("32% vs 27%"));
+            Assert.That(adc.Stats.Single(t => t.Label == "Time dead").Difference, Is.EqualTo("0:45 less"));
+            Assert.That(adc.LateDeaths.Select(d => (d.TimeText, d.CauseText)), Is.EqualTo(new[]
+            {
+                ("16:40", "Caught alone"), ("21:40", "First of your team to die in a fight"), ("24:10", "Died in a fight, after a teammate"),
+            }));
+            Assert.That(adc.Trips.Select(t => (t.TimeText, t.GoldText)), Is.EqualTo(new[]
+            {
+                ("0:10", ""), ("8:00", "~1,346 g"), ("15:00", "~805 g"), ("20:00", "~1,490 g"), ("25:00", "~675 g"),
+            }), "the starting items aren't a trip back");
+            Assert.That(adc.TripGoldSummary, Is.EqualTo("Gold on hand at a trip to the shop: about 1,079 on average; 0 of 4 with 1,500 or more."));
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "AdcGame" && sp.IsEffectivelyVisible), Is.True);
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "AdcGame" && sp.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("84-games-adc");
+            games.ChampionQuery = "";
+
+            // Insights: a card for each role, shown with its role filter.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+            var insights = Vm.Insights!;
+            insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Top)));
+            WaitFor(() => insights.HasTop);
+            Assert.That((insights.ShowMid, insights.ShowAdc), Is.EqualTo((false, false)), "one role at a time with the filter on");
+            Assert.That(insights.TopCoverageText, Is.EqualTo("From 4 top games, 4 of them with timelines."));
+            Assert.That(insights.TopTiles.Select(t => t.Label), Is.EqualTo(new[] { "Lane duel", "Their jungler", "Solo kills", "Turret plates", "First tower in your lane" }));
+            Assert.That(insights.TopTiles[0].Value, Is.EqualTo("3.0–1.0"));
+            Assert.That(insights.TopDuelBars.Select(b => b.Value), Is.EqualTo(new[] { 4.0, 4.0, 4.0, 0.0, 4.0, 0.0 }));
+            Assert.That(insights.TopText, Is.EqualTo("Before 14:00 you kill your opponent 3.0 times a game and die to them 1.0; 33% of your kills are alone."));
+            UiTestHost.Settle(6);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsTop" && b.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("85-insights-top");
+
+            insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
+            WaitFor(() => insights.HasMid);
+            Assert.That(insights.MidTiles.Select(t => t.Label), Is.EqualTo(new[]
+            {
+                "Lane duel", "Their jungler", "Turret plates", "First tower in your lane", "Roams", "CS on a roam", "Your team's early objectives", "Your jungler's fights",
+                "Share of team damage", "Damage per 1,000 gold",
+            }));
+            Assert.That(insights.MidRoamBars.Select(b => b.Value), Is.EqualTo(new[] { 21.0, 0.0, 0.0 }));
+            UiTestHost.Settle(6);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsMid" && b.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("86-insights-mid");
+
+            insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Bottom)));
+            WaitFor(() => insights.HasAdc);
+            Assert.That(insights.AdcTiles.Select(t => t.Label), Is.EqualTo(new[]
+            {
+                "Bottom lane gold at 15", "First legendary item", "Gold on hand at the shop", "Share of team damage", "Damage per 1,000 gold", "Time dead", "Deaths after 14:00",
+            }));
+            Assert.That(insights.AdcDeathBars.Select(b => b.Value), Is.EqualTo(new[] { 4.0, 4.0, 4.0 }));
+            Assert.That(insights.AdcText, Is.EqualTo("After 14:00 you die 3.0 times a game: 33% as the first of your team in a fight, 33% caught alone."));
+            UiTestHost.Settle(6);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsAdc" && b.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("87-insights-adc");
+            insights.SetRoleCommand.Execute(insights.RoleOptions[0]);
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+        }
+        finally
+        {
+            Riot.TopGames = 0;
+            Riot.AdcGames = 0;
+            if (Vm.HasRiotAccount)
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+                var removing = Vm.RemoveRiotCommand.ExecuteAsync(null);
+                WaitFor(() => Vm.Dialog is not null);
+                Vm.Dialog!.ConfirmCommand.Execute(null);
+                UiTestHost.Run(() => removing);
+            }
+            CloseWindow(window);
+        }
+    }
+
+    /// <summary>
     /// Share codes: a roster gets a code (and QR code) that the other device enters to add it, once; the code expires; a
     /// whole backup goes the same way and asks before replacing everything; a scanned QR code's link opens the code.
     /// </summary>
@@ -3161,7 +3340,10 @@ public class AppScreenTests
         // Opening a game fetches its timeline (once): the lane at 10 and 15 minutes, the gold lead, skill order and items.
         WaitFor(() => games.Games[0].HasTimeline);
         var timeline = games.Games[0].Timeline!;
-        Assert.That(timeline.Stats.Select(t => t.Label), Is.EqualTo(new[] { "CS at 10", "Gold at 10", "XP at 10", "CS at 15", "Gold at 15", "XP at 15", "Level 6" }));
+        Assert.That(timeline.Stats.Select(t => t.Label), Is.EqualTo(new[]
+        {
+            "CS at 10", "Gold at 10", "XP at 10", "CS at 15", "Gold at 15", "XP at 15", "Level 6", "Turret plates", "Share of team damage", "Damage per 1,000 gold",
+        }));
         Assert.That(timeline.Stats[0].Value, Is.EqualTo("73 vs 70"));
         Assert.That(timeline.Stats[0].Difference, Is.EqualTo("+3"));
         Assert.That(timeline.ChartTitle, Is.EqualTo("Gold lead over Zed"));

@@ -31,6 +31,14 @@ public sealed class FakeRiot : IRiotService
     private readonly HashSet<string> _jungleIds = [];
     private readonly HashSet<string> _aramIds = [];
 
+    /// <summary>This many older games at top (Garen against Darius), after the jungle games.</summary>
+    public int TopGames { get; set; }
+    private readonly HashSet<string> _topIds = [];
+
+    /// <summary>This many older games as the ADC (Jinx with Thresh, against Caitlyn and Lulu), after the top games.</summary>
+    public int AdcGames { get; set; }
+    private readonly HashSet<string> _adcIds = [];
+
     /// <summary>The Solo/Duo standing a refresh reports (the LP history records changes).</summary>
     public RiotRank Solo { get; set; } = new("RANKED_SOLO_5x5", "GOLD", "II", 64, 41, 33);
 
@@ -74,7 +82,8 @@ public sealed class FakeRiot : IRiotService
         if (SavedTimelines.TryGetValue(matchId, out var saved) && saved.V >= minVersion) return saved;
         TimelineRequests++;
         if (TimelineGate is { } gate) await gate.Task.WaitAsync(cancellationToken);
-        return SavedTimelines[matchId] = MakeTimeline(matchId, _supportIds.Contains(matchId), _aramIds.Contains(matchId), _jungleIds.Contains(matchId));
+        return SavedTimelines[matchId] = MakeTimeline(matchId, _supportIds.Contains(matchId), _aramIds.Contains(matchId), _jungleIds.Contains(matchId),
+            _topIds.Contains(matchId) ? "top" : _adcIds.Contains(matchId) ? "adc" : "mid");
     }
 
     /// <summary>
@@ -85,9 +94,15 @@ public sealed class FakeRiot : IRiotService
     /// In the jungle (version 4, with jungle CS): you (0) against their jungler (1), everyone else in lane (top 2 and 3, mid
     /// 4 and 5, bottom 6 to 9); a gank on top that paid, one at bottom traded, a minute at mid by their mid laner; their
     /// gank on top; their three grubs, your dragon and Herald, their Baron. Laners die twice after 14:00, somewhere.
+    /// Laners (version 5, with gold on hand and turret plates): at mid, in the lane but at the dragon at 10 and 11 minutes
+    /// (a roam), a kill on Zed with a teammate and a death to him and their jungler, two plates taken and one lost, their
+    /// mid tower first; your jungler's fight in their jungle at 3:20. At top: a solo kill and a kill with your jungler,
+    /// a death to Darius and their jungler, plates one way and the other, your tower first. As the ADC: Caitlyn's items a
+    /// minute after yours at first, then before; a death in a fight after a teammate, one as the first of the team.
     /// </summary>
-    private static RiotTimeline MakeTimeline(string matchId, bool support, bool aram = false, bool jungle = false)
+    private static RiotTimeline MakeTimeline(string matchId, bool support, bool aram = false, bool jungle = false, string lane = "mid")
     {
+        var laning = !support && !aram && !jungle;
         (int X, int Y) Place(int player, int minute) => jungle
             ? player switch
             {
@@ -97,15 +112,18 @@ public sealed class FakeRiot : IRiotService
                 4 or 5 => (7_400, 7_400),
                 _ => (12_400, 2_200),
             }
-            : support && player == 0 && minute is 7 or 8 ? (7_400, 7_400) : player % 2 == 0 ? (12_000, 2_500) : (13_000, 3_200);
+            : support && player == 0 && minute is 7 or 8 ? (7_400, 7_400)
+            : laning && lane == "mid" && player is 0 or 1 ? (player == 0 && minute is 10 or 11 ? (9_866, 4_414) : (7_400, 7_400 + player * 200))
+            : laning && lane == "top" && player is 0 or 1 ? (1_500, 10_000 + player * 200)
+            : player % 2 == 0 ? (12_000, 2_500) : (13_000, 3_200);
         var frames = Enumerable.Range(0, 26).Select(m => new RiotTimelineFrame(m * 60, Enumerable.Range(0, 10).Select(i => (IReadOnlyList<int>)
             [500 + m * (380 + (i == 0 ? 45 : 0) - (i == 1 ? 15 : 0)) + (m > 14 && i == 1 ? 600 : 0), m * 7 + (i == 0 ? m / 3 : 0), m * 420, Math.Min(18, 1 + m * 7 / 10),
-             Place(i, m).X, Place(i, m).Y, .. jungle ? [i == 0 ? m * 6 : i == 1 ? m * 5 : 0] : Array.Empty<int>()]).ToList())).ToList();
+             Place(i, m).X, Place(i, m).Y, jungle ? (i == 0 ? m * 6 : i == 1 ? m * 5 : 0) : 0, i == 0 ? 250 + m * 137 % 1_500 : 300]).ToList())).ToList();
         var events = new List<RiotTimelineEvent>
         {
             new(10, "buy", 0, Item: 1056), new(11, "buy", 0, Item: 2003), new(12, "buy", 0, Item: 2003), new(13, "undo", 0, Item: 2003),
             new(480, "buy", 0, Item: 1052), new(482, "buy", 0, Item: 1052), new(900, "buy", 0, Item: 6655), new(1200, "buy", 0, Item: 3020), new(1500, "buy", 0, Item: 3089),
-            new(400, "kill", 0, Victim: 1, Assists: [2], X: 7_300, Y: 7_500), new(700, "monster", 2, Team: 100, Monster: "DRAGON", Sub: "FIRE_DRAGON"),
+            new(400, "kill", 0, Victim: 1, Assists: [2], X: 7_300, Y: 7_500), new(700, "monster", 2, Team: 100, Monster: "DRAGON", Sub: "FIRE_DRAGON", X: 9_866, Y: 4_414),
         };
         string[] order = ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "W", "R", "W", "W", "E", "E", "R", "E", "E"];
         events.AddRange(order.Select((k, level) => new RiotTimelineEvent(60 + level * 80, "skill", 0, Slot: "QWER".IndexOf(k, StringComparison.Ordinal) + 1)));
@@ -144,9 +162,27 @@ public sealed class FakeRiot : IRiotService
         }
         else if (!support && !aram)
             events.AddRange([new(1000, "kill", 1, Victim: 0, Assists: [3], X: 8_200, Y: 9_600), new(1450, "kill", 5, Victim: 0, X: 10_200, Y: 4_100)]);
+        // Players in a lane game: you 0, your opponent 1, then ally and enemy by role (your jungler 4, theirs 5).
+        if (laning && lane == "mid")
+            events.AddRange([
+                new(480, "kill", 1, Victim: 0, Assists: [5], X: 7_500, Y: 7_300),
+                new(200, "kill", 4, Victim: 5, Assists: [], X: 4_000, Y: 9_000),
+                new(300, "plate", 0, Team: 200, Lane: "MID_LANE"), new(330, "plate", -1, Team: 200, Lane: "MID_LANE"), new(520, "plate", 1, Team: 100, Lane: "MID_LANE"),
+                new(780, "building", Team: 200, Building: "TOWER_BUILDING", Lane: "MID_LANE")]);
+        if (laning && lane == "top")
+            events.AddRange([
+                new(250, "kill", 0, Victim: 1, Assists: [], X: 1_500, Y: 10_000), new(560, "kill", 0, Victim: 1, Assists: [4], X: 1_400, Y: 10_200),
+                new(600, "kill", 1, Victim: 0, Assists: [5], X: 1_500, Y: 10_100),
+                new(300, "plate", 0, Team: 200, Lane: "TOP_LANE"), new(520, "plate", 1, Team: 100, Lane: "TOP_LANE"), new(540, "plate", -1, Team: 100, Lane: "TOP_LANE"),
+                new(800, "building", Team: 100, Building: "TOWER_BUILDING", Lane: "TOP_LANE")]);
+        if (laning && lane == "adc")
+            events.AddRange([
+                new(960, "buy", 1, Item: 6655), new(1440, "buy", 1, Item: 3089),
+                new(1300, "kill", 1, Victim: 0, Assists: [], X: 9_000, Y: 9_000), new(1306, "kill", 8, Victim: 1, Assists: [0], X: 9_100, Y: 9_000),
+                new(1440, "kill", 7, Victim: 6, Assists: [], X: 10_100, Y: 4_000)]);
         // ARAM kills along the one lane, from your side towards theirs as the game goes.
         if (aram) events = events.Select(e => e.K == "kill" && e.X == 0 ? e with { X = 2_000 + e.T * 7, Y = 2_300 + e.T * 7 } : e).ToList();
-        return new RiotTimeline(jungle ? 4 : 3, matchId, frames, events);
+        return new RiotTimeline(5, matchId, frames, events);
     }
 
     public Task ClearAsync(CancellationToken cancellationToken)
@@ -174,6 +210,8 @@ public sealed class FakeRiot : IRiotService
         };
         plan = [.. plan, .. Enumerable.Range(0, SupportGames).Select(n => ("Thresh", "UTILITY", "Lulu", n % 4 != 2, 420))];
         plan = [.. plan, .. Enumerable.Range(0, JungleGames).Select(n => ("LeeSin", "JUNGLE", "Vi", n % 4 != 1, 420))];
+        plan = [.. plan, .. Enumerable.Range(0, TopGames).Select(n => ("Garen", "TOP", "Darius", n % 4 != 3, 420))];
+        plan = [.. plan, .. Enumerable.Range(0, AdcGames).Select(n => ("Jinx", "BOTTOM", "Caitlyn", n % 4 != 0, 420))];
         // The other eight players: fixed champions per role, made-up Riot IDs.
         (string Role, string Ally, string Enemy)[] others = [("TOP", "Garen", "Darius"), ("JUNGLE", "LeeSin", "Vi"), ("BOTTOM", "Jinx", "Caitlyn"), ("UTILITY", "Thresh", "Lulu")];
         string[] aramAllies = ["Garen", "LeeSin", "Jinx", "Thresh"], aramEnemies = ["Darius", "Vi", "Caitlyn", "Lulu"];
@@ -186,6 +224,8 @@ public sealed class FakeRiot : IRiotService
             var aram = queue == 450;
             var supporting = role == "UTILITY";
             var jungling = role == "JUNGLE";
+            var topping = role == "TOP";
+            var carrying = role == "BOTTOM";
             RiotPlayer P(string puuid, string name, int team, string? position, string champion, bool won, int k, int d, int a, int[] items) =>
                 new(puuid, name, puuid == account.Puuid ? account.TagLine : "NA1", team, position, KeyOf(champion), won, k, d, a, 13 + (k + a) % 5, 140 + 7 * (k + d), 9000 + 300 * k, 12000 + 900 * k + 400 * a, 15000, 24,
                     items, puuid == account.Puuid ? [4, 14] : [4, team == 100 ? 12 : 7], runes);
@@ -203,7 +243,8 @@ public sealed class FakeRiot : IRiotService
             for (var o = 0; o < others.Length; o++)
             {
                 // As a support, the other support slot is the mid lane.
-                var other = (supporting && others[o].Role == "UTILITY") || (jungling && others[o].Role == "JUNGLE") ? (Role: "MIDDLE", Ally: "Orianna", Enemy: "Syndra") : others[o];
+                var other = (supporting && others[o].Role == "UTILITY") || (jungling && others[o].Role == "JUNGLE") || (topping && others[o].Role == "TOP")
+                    || (carrying && others[o].Role == "BOTTOM") ? (Role: "MIDDLE", Ally: "Orianna", Enemy: "Syndra") : others[o];
                 // Teammate1 is the same player in every third game (Insights → Played with).
                 players.Add(P(o == 0 && i % 3 == 0 ? "duo-friend" : $"ally-{o}-{i}", $"Teammate{o + 1}", 100, aram ? null : other.Role, aram ? aramAllies[o] : other.Ally, win, 2 + o, 4, 7 + o, [3078, 3047, 3053, 0, 0, 0, 3364]));
                 players.Add(P($"enemy-{o}-{i}", $"Rival{o + 1}", 200, aram ? null : other.Role, aram ? aramEnemies[o] : other.Enemy, !win, 3 + o, 5, 6, [3071, 3111, 6333, 0, 0, 0, 3340]));
@@ -217,6 +258,20 @@ public sealed class FakeRiot : IRiotService
                 _jungleIds.Add($"NA1_{id}");
                 players[0] = players[0] with { Stats = new RiotPlayerStats(EnemyJungle: 14, Scuttles: 3, BuffsStolen: 1, EpicOnSpawn: 1, EarlyGankKills: 2, JungleCsAt10: 60) };
                 players[1] = players[1] with { Stats = new RiotPlayerStats(EnemyJungle: 6, Scuttles: 1, JungleCsAt10: 50) };
+            }
+            if (topping)
+            {
+                // Riot's own figures: solo kills.
+                _topIds.Add($"NA1_{id}");
+                players[0] = players[0] with { Stats = new RiotPlayerStats(SoloKills: 2, TimeDead: 120) };
+                players[1] = players[1] with { Stats = new RiotPlayerStats(SoloKills: 1, TimeDead: 150) };
+            }
+            if (carrying)
+            {
+                // Riot's own figures: the share of the team's damage and time dead.
+                _adcIds.Add($"NA1_{id}");
+                players[0] = players[0] with { Stats = new RiotPlayerStats(DamageShare: 0.32, TimeDead: 95) };
+                players[1] = players[1] with { Stats = new RiotPlayerStats(DamageShare: 0.27, TimeDead: 140) };
             }
             if (aram)
             {
