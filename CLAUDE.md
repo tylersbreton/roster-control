@@ -41,3 +41,14 @@ What the numbers mean:
   accounts, *redownloads* the same account again (another device, or after deleting the app), *updates* installed
   copies updating. Tips and money stay out of the Worker and the public workflow log; `mac-ios.sh sales` shows tips.
   TestFlight installs aren't included.
+
+## UI tests
+
+Run them with `node tools/ui-tests.mjs` (under a minute): it builds once and runs groups of tests side by side, one
+process per logical processor at most, each with its own data folder, balanced by the median of each test's last three
+times (`artifacts/ui-test-timings.json`). The processes share the downloaded images through a link: copying them per
+process made the virus scanner stall the runs. Words after it pick tests by name (`node tools/ui-tests.mjs Items`);
+`--list` shows the groups; it ends by listing images that took over a second to load. A single `dotnet test
+tests/RosterControl.UITests` takes about 9 minutes. A test that needs an earlier test's leftovers must be added to
+`KEEP_TOGETHER` in the script. Close test windows with `CloseWindow` (it lets go of the shared view model; a closed
+window that still follows it slows every later test).

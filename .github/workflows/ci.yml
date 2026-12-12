@@ -1,5 +1,5 @@
 # Build and unit tests on every push and pull request. (The headless UI tests need Data Dragon downloads and are
-# run locally: dotnet test tests/RosterControl.UITests.)
+# run locally: node tools/ui-tests.mjs, or dotnet test tests/RosterControl.UITests.)
 name: CI
 
 on:

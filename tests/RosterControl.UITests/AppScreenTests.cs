@@ -57,7 +57,7 @@ public class AppScreenTests
         var test = TestContext.CurrentContext.Test.ID;
         if (_window is null || _windowTest != test || Math.Abs(_window.Width - width) > 0.5 || Math.Abs(_window.Height - height) > 0.5)
         {
-            _window?.Close();
+            CloseWindow(_window);
             _window = new MainWindow { DataContext = Vm, Width = width, Height = height };
             _windowTest = test;
             _window.Show();
@@ -71,6 +71,21 @@ public class AppScreenTests
         }
         UiTestHost.Settle();
         return _window;
+    }
+
+    /// <summary>
+    /// Closes a test window and detaches it from the shared view model first: a closed window that still follows it
+    /// would keep building pages for every navigation, slowing every later test.
+    /// </summary>
+    private static void CloseWindow(Window? window)
+    {
+        if (window is null) return;
+        // Cached page views have their own data context (their page), so clear those too.
+        foreach (var host in window.GetLogicalDescendants().OfType<PageHost>().ToList())
+            foreach (var view in host.Children.ToList()) view.DataContext = null;
+        if (window.Content is Control content) content.DataContext = null;
+        window.DataContext = null;
+        window.Close();
     }
 
     private static void WarmImages()
@@ -88,12 +103,20 @@ public class AppScreenTests
         UiTestHost.Run(() => images.WarmAsync([AssetUrls.ChampionCentered("Ahri")], 1600, TimeSpan.FromSeconds(60)), 90);
     }
 
+    /// <summary>
+    /// Frames until no image has been loading for a few in a row (a frame can start new ones) and the longest
+    /// animation (0.42 s) has had time to finish; at most <paramref name="rounds"/> × 50 ms.
+    /// </summary>
     private static void WaitForImages(int rounds = 30)
     {
-        for (var i = 0; i < rounds; i++)
+        var images = UiTestHost.Services.GetRequiredService<AssetImageService>();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var quiet = 0;
+        while (clock.ElapsedMilliseconds < rounds * 50 && (quiet < 3 || clock.ElapsedMilliseconds < 450))
         {
             UiTestHost.Settle(2);
-            Thread.Sleep(40);
+            quiet = images.LoadingCount == 0 ? quiet + 1 : 0;
+            Thread.Sleep(10);
         }
     }
 
@@ -415,7 +438,7 @@ public class AppScreenTests
         window.Show();
         for (var i = 0; i < 40; i++) UiTestHost.Settle(2);
         window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "04c-item-tooltip-build-path.png"));
-        window.Close();
+        CloseWindow(window);
     }
 
     [AvaloniaTest, Order(9)]
@@ -2435,11 +2458,25 @@ public class AppScreenTests
     /// Every page at phone, folded and unfolded Duo, iPad and narrow-window sizes (artifacts/screenshots/devices), shown
     /// the way the iOS app shows it: the shared view without a desktop window's caption buttons.
     /// </summary>
-    [AvaloniaTest, Order(54)]
-    public void Every_page_adapts_to_phone_duo_and_ipad_sizes()
+    // One test per device, so they can run side by side (tools/ui-tests.mjs).
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_iphone() => EveryPageAdaptsTo("iphone");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_iphone_landscape() => EveryPageAdaptsTo("iphone-landscape");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_duo_folded() => EveryPageAdaptsTo("duo-folded");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_duo_open() => EveryPageAdaptsTo("duo-open");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_duo_open_landscape() => EveryPageAdaptsTo("duo-open-landscape");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_ipad_mini() => EveryPageAdaptsTo("ipad-mini");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_windows_narrow() => EveryPageAdaptsTo("windows-narrow");
+    [AvaloniaTest, Order(54)] public void Every_page_adapts_to_ipad_pro_landscape() => EveryPageAdaptsTo("ipad-pro-landscape");
+
+    [Test]
+    public void Every_device_has_its_layout_test() =>
+        Assert.That(Devices.Select(d => "Every_page_adapts_to_" + d.Name.Replace('-', '_')),
+            Is.SubsetOf(typeof(AppScreenTests).GetMethods().Select(m => m.Name)));
+
+    private static void EveryPageAdaptsTo(string deviceName)
     {
         Window();
-        _window?.Close();
+        CloseWindow(_window);
         _window = null;
         var dir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
         Directory.CreateDirectory(dir);
@@ -2532,7 +2569,7 @@ public class AppScreenTests
             ("settings", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings))),
         };
         Vm.Toasts.Clear();
-        foreach (var device in Devices)
+        foreach (var device in Devices.Where(d => d.Name == deviceName))
         {
             DeviceInfo.IsTouch = device.Name != "windows-narrow"; // touch wording, read when the views are created
             DeviceInfo.IsPhone = device.Phone;
@@ -2604,7 +2641,7 @@ public class AppScreenTests
             }
             finally
             {
-                window.Close();
+                CloseWindow(window);
                 DeviceInfo.IsTouch = false;
                 DeviceInfo.IsPhone = false;
             }
@@ -2668,7 +2705,7 @@ public class AppScreenTests
         }
         finally
         {
-            window.Close();
+            CloseWindow(window);
         }
     }
 
@@ -2729,7 +2766,7 @@ public class AppScreenTests
     {
         // One view of the roster at a time: the shared desktop window's would size the groups for its own width.
         Window();
-        _window?.Close();
+        CloseWindow(_window);
         _window = null;
         DeviceInfo.IsTouch = true;
         DeviceInfo.IsPhone = true;
@@ -2811,7 +2848,7 @@ public class AppScreenTests
                 }
                 finally
                 {
-                    window.Close();
+                    CloseWindow(window);
                 }
             }
         }
@@ -2831,7 +2868,7 @@ public class AppScreenTests
     public void A_tablet_selection_bar_keeps_the_tapped_card_clear()
     {
         Window();
-        _window?.Close();
+        CloseWindow(_window);
         _window = null;
         DeviceInfo.IsTouch = true;
         var view = new MainView { DataContext = Vm };
@@ -2874,7 +2911,7 @@ public class AppScreenTests
         }
         finally
         {
-            window.Close();
+            CloseWindow(window);
             DeviceInfo.IsTouch = false;
             Vm.SyncSelectionInNavigation();
         }
@@ -2889,7 +2926,7 @@ public class AppScreenTests
     public void A_long_press_shows_an_action_sheet_on_touch()
     {
         Window();
-        _window?.Close();
+        CloseWindow(_window);
         _window = null;
         DeviceInfo.IsTouch = true;
         DeviceInfo.IsPhone = true;
@@ -2973,7 +3010,7 @@ public class AppScreenTests
         }
         finally
         {
-            window.Close();
+            CloseWindow(window);
         }
 
         // What's new after an update: the long title wraps inside the card on the folded Duo.
@@ -2996,7 +3033,7 @@ public class AppScreenTests
         }
         finally
         {
-            duoWindow.Close();
+            CloseWindow(duoWindow);
             DeviceInfo.IsTouch = false;
             DeviceInfo.IsPhone = false;
             Vm.SyncSelectionInNavigation();
@@ -3387,7 +3424,7 @@ public class AppScreenTests
         if (string.IsNullOrEmpty(wanted)) Assert.Ignore("Set ROSTER_APP_STORE_SHOTS=1 to write the App Store screenshots.");
         var languages = wanted is "1" or "all" ? StoreLanguages : StoreLanguages.Where(l => wanted.Split(',').Contains(l.Code)).ToArray();
         Window();
-        _window?.Close();
+        CloseWindow(_window);
         _window = null;
         var root = Path.Combine(UiTestHost.ScreenshotDirectory, "..", "app-store");
 
@@ -3521,7 +3558,7 @@ public class AppScreenTests
                     }
                     finally
                     {
-                        window.Close();
+                        CloseWindow(window);
                         DeviceInfo.IsTouch = false;
                         DeviceInfo.IsPhone = false;
                     }

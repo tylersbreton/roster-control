@@ -399,7 +399,8 @@ Prerequisites: .NET SDK 10.0.100+, Windows. (Python 3 only to regenerate icons.)
 dotnet build RosterControl.sln
 dotnet run --project src/RosterControl.Desktop                 # data goes to src\RosterControl.Desktop\bin\...\data
 dotnet test tests/RosterControl.Tests                          # rules, parsers, repository, backup (offline)
-dotnet test tests/RosterControl.UITests                        # headless UI + screenshots (needs internet on first run)
+node tools/ui-tests.mjs                                       # headless UI + screenshots, several processes at once (under a minute)
+dotnet test tests/RosterControl.UITests                        # the same in one process (needs internet on first run)
 dotnet tool restore; dotnet ef migrations add <Name> --project src/RosterControl.Data --startup-project src/RosterControl.Data
 python tools/generate_lucide_icons.py                          # regenerate src/RosterControl.UI/Styles/Icons.axaml
 dotnet run --project tools/RosterControl.DevTools -- icon src/RosterControl.Desktop/Assets src/RosterControl.UI/Assets
