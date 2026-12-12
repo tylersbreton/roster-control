@@ -20,6 +20,9 @@ public sealed class AssetImageService
     /// <summary>Images being downloaded or decoded right now (the UI tests wait for them before a capture).</summary>
     internal int LoadingCount => _loading.Count;
 
+    /// <summary>The images still loading (logged by the UI tests when they take long).</summary>
+    internal IEnumerable<string> LoadingKeys => _loading.Keys;
+
     public static string Key(string url, int width, bool grayscale) => $"{url}|{width}|{(grayscale ? 1 : 0)}";
 
     public Bitmap? TryGet(string? url, int width, bool grayscale)

@@ -25,7 +25,7 @@ public sealed class FakeMetaStats : IMetaStatsService
     public bool IsConfigured => true;
     public int Calls { get; private set; }
     public int Clears { get; private set; }
-    public string CacheFolder => Path.Combine(Path.GetTempPath(), "rostercontrol-uitests-meta");
+    public string CacheFolder => Path.Combine(UiTestHost.Root, "meta-cache");
 
     public Task ClearCacheAsync(CancellationToken cancellationToken)
     {

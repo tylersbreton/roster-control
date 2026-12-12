@@ -22,7 +22,14 @@ public static class UiTestHost
 {
     private static IHost? _host;
 
-    public static string Root { get; } = Path.Combine(Path.GetTempPath(), "rostercontrol-uitests");
+    /// <summary>The shared data folder, whose downloaded game data and images every run reuses.</summary>
+    private static readonly string SharedRoot = Path.Combine(Path.GetTempPath(), "rostercontrol-uitests");
+
+    /// <summary>
+    /// This run's data folder: the shared one, or its own (ROSTERCONTROL_UITEST_ROOT) when tools/ui-tests.mjs runs groups
+    /// of tests side by side, each starting from a copy of the shared download cache.
+    /// </summary>
+    public static string Root { get; } = Environment.GetEnvironmentVariable("ROSTERCONTROL_UITEST_ROOT") is { Length: > 0 } own ? own : SharedRoot;
     public static IServiceProvider Services => _host!.Services;
 
     public static string ScreenshotDirectory
@@ -38,7 +45,15 @@ public static class UiTestHost
     public static AppBuilder BuildAvaloniaApp()
     {
         // Fresh database per run; downloaded game data and images are reused.
-        foreach (var f in new[] { "roster.db", "roster.db-journal" })
+        // A run of its own: copy what the shared cache has that this one lacks (tools/ui-tests.mjs links the images
+        // folder instead, as copying 1,300 images per process makes the virus scanner check each one on first use).
+        if (Root != SharedRoot && Directory.Exists(Path.Combine(SharedRoot, "cache")))
+            foreach (var dir in Directory.EnumerateDirectories(Path.Combine(SharedRoot, "cache")))
+            {
+                var own = Path.Combine(Root, "cache", Path.GetFileName(dir));
+                if (!Directory.Exists(own)) CopyDirectory(dir, own);
+            }
+        foreach (var f in new[] { "roster.db", "roster.db-journal", "roster.db-wal", "roster.db-shm" })
         {
             var path = Path.Combine(Root, f);
             if (File.Exists(path)) File.Delete(path);
@@ -104,6 +119,9 @@ public static class UiTestHost
         {
             var clock = Stopwatch.StartNew();
             while (images.LoadingCount > 0 && clock.ElapsedMilliseconds < 5000) Pump(1);
+            // tools/ui-tests.mjs lists these at the end: a slow run is usually images that won't load.
+            if (clock.ElapsedMilliseconds > 1000)
+                File.AppendAllText(Path.Combine(Root, "slow-images.log"), $"{DateTime.Now:HH:mm:ss} waited {clock.ElapsedMilliseconds} ms for {string.Join(", ", images.LoadingKeys)}\n");
             // Their results arrive through the dispatcher: one more frame to show them.
             Pump(1);
         }
@@ -138,6 +156,15 @@ public static class UiTestHost
     static UiTestHost()
     {
         if (OperatingSystem.IsWindows()) timeBeginPeriod(1);
+    }
+
+    private static void CopyDirectory(string from, string to)
+    {
+        foreach (var dir in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, dir)));
+        Directory.CreateDirectory(to);
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+            File.Copy(file, Path.Combine(to, Path.GetRelativePath(from, file)), overwrite: true);
     }
 
     private static string FindRepoRoot()

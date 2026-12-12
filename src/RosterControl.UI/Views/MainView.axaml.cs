@@ -146,18 +146,28 @@ public partial class MainView : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (_vm is not null) _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        // Let go of the previous view model, so a replaced or closed view stops following it.
+        if (_vm is { } old)
+        {
+            old.PropertyChanged -= OnViewModelPropertyChanged;
+            old.PagesReset -= OnPagesReset;
+            old.Palette.PropertyChanged -= OnPalettePropertyChanged;
+        }
         _vm = DataContext as MainWindowViewModel;
         if (_vm is not { } vm) return;
         vm.PropertyChanged += OnViewModelPropertyChanged;
         UpdateLayoutMode();
         vm.AttachTopLevel(() => TopLevel.GetTopLevel(this));
-        vm.PagesReset += (_, _) => Pages.Clear();
-        vm.Palette.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(CommandPaletteViewModel.IsOpen) && vm.Palette.IsOpen)
-                Dispatcher.UIThread.Post(() => PaletteBox.Focus(), DispatcherPriority.Input);
-        };
+        vm.PagesReset += OnPagesReset;
+        vm.Palette.PropertyChanged += OnPalettePropertyChanged;
+    }
+
+    private void OnPagesReset(object? sender, EventArgs e) => Pages.Clear();
+
+    private void OnPalettePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(CommandPaletteViewModel.IsOpen) && _vm?.Palette.IsOpen == true)
+            Dispatcher.UIThread.Post(() => PaletteBox.Focus(), DispatcherPriority.Input);
     }
 
     // ── Layout and safe area ───────────────────────────────────────────────────────────────────────

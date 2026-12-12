@@ -56,13 +56,21 @@ public partial class MainWindow : Window, IMainViewHost
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (DataContext is not MainWindowViewModel vm) return;
-        _quickLookVm = vm;
-        vm.QuickLookRequested += OnQuickLookRequested;
-        vm.PropertyChanged += (_, args) =>
+        // Let go of the previous view model, so a replaced or closed window stops following it.
+        if (_quickLookVm is { } old)
         {
-            if (args.PropertyName == nameof(MainWindowViewModel.UiScale)) UpdateCaptionArea();
-        };
+            old.QuickLookRequested -= OnQuickLookRequested;
+            old.PropertyChanged -= OnViewModelPropertyChanged;
+        }
+        _quickLookVm = DataContext as MainWindowViewModel;
+        if (_quickLookVm is not { } vm) return;
+        vm.QuickLookRequested += OnQuickLookRequested;
+        vm.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(MainWindowViewModel.UiScale)) UpdateCaptionArea();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -124,7 +132,11 @@ public partial class MainWindow : Window, IMainViewHost
     protected override void OnClosed(EventArgs e)
     {
         _hotkey?.Dispose();
-        if (_quickLookVm is not null) _quickLookVm.QuickLookRequested -= OnQuickLookRequested;
+        if (_quickLookVm is not null)
+        {
+            _quickLookVm.QuickLookRequested -= OnQuickLookRequested;
+            _quickLookVm.PropertyChanged -= OnViewModelPropertyChanged;
+        }
         _quickLookVm = null;
         _quickLook?.CloseForGood();
         base.OnClosed(e);
