@@ -3492,12 +3492,17 @@ public class AppScreenTests
         Riot.TimelineGate = new TaskCompletionSource();
         games.Games[1].IsExpanded = true;
         UiTestHost.Settle(5);
+        // Below the first game's open scoreboard: off screen, so not built until scrolled to.
+        var gamesList = window.GetVisualDescendants().OfType<ItemsControl>().First(l => l.Name == "GamesList");
+        gamesList.ScrollIntoView(games.Games[1]);
+        UiTestHost.Settle(5);
         Assert.That(games.Games[1].IsTimelineLoading, Is.True);
         Assert.That(window.GetVisualDescendants().OfType<Border>().Any(b => b.Name == "TimelineLoading" && b.IsEffectivelyVisible), Is.True, "the mask shows");
         Riot.TimelineGate.SetResult();
         Riot.TimelineGate = null;
         WaitFor(() => games.Games[1].HasTimeline);
         games.Games[1].IsExpanded = false;
+        window.GetVisualDescendants().OfType<GamesView>().First().GetVisualDescendants().OfType<ScrollViewer>().First().ScrollToHome();
         // A player who had their Riot ID removed reads as such.
         var byKey = Vm.Game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
         var someone = games.Games[0].Match.Players[1];
@@ -3519,6 +3524,21 @@ public class AppScreenTests
         Assert.That(games.RecordText, Is.EqualTo("8W 4L · 67%"));
         games.ClearFiltersCommand.Execute(null);
         Assert.That(games.Games, Has.Count.EqualTo(26));
+
+        // Only the rows on screen are built; line 2's columns still match the widest game's (the sizer's), and a
+        // notification can still open the oldest game.
+        UiTestHost.Settle(5);
+        var lineColumns = (IEnumerable<Grid> grids) => grids.Where(g => g.Classes.Contains("gameline") && g.IsEffectivelyVisible).Select(g => g.ColumnDefinitions[1].ActualWidth).ToList();
+        var sizer = window.GetVisualDescendants().OfType<ItemsControl>().First(l => l.Name == "GamesSizer");
+        var sizerKda = lineColumns(sizer.GetVisualDescendants().OfType<Grid>());
+        Assert.That(sizerKda, Is.Not.Empty.And.All.GreaterThan(0));
+        Assert.That(gamesList.GetRealizedContainers().Count(), Is.LessThan(games.Games.Count), "rows off screen aren't built");
+        Assert.That(lineColumns(gamesList.GetVisualDescendants().OfType<Grid>()), Is.All.EqualTo(sizerKda[0]), "KDA columns line up with the sizer's");
+        var oldest = games.Games[^1];
+        games.ShowMatch(oldest.Match.Id);
+        Assert.That(UiTestHost.WaitUntil(() => gamesList.ContainerFromItem(games.Games[^1]) is { IsEffectivelyVisible: true }, 5), Is.True, "scrolled to and built");
+        Assert.That(games.Games[^1].IsExpanded, Is.True);
+        games.Games[^1].IsExpanded = false;
 
         // The Games page at phone, Duo and iPad sizes (artifacts/screenshots/devices), the first game's scoreboard open.
         var devicesDir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");

@@ -50,7 +50,16 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     public string Title => L.T("Match history");
     public IReadOnlyList<GamesQueueChoice> QueueOptions { get; }
     public ObservableCollection<FilterOption> RoleOptions { get; }
-    public ObservableCollection<GameRowViewModel> Games { get; } = [];
+    /// <summary>The games shown, newest first (replaced as a whole: the list builds only the rows on screen).</summary>
+    [ObservableProperty]
+    private IReadOnlyList<GameRowViewModel> _games = [];
+
+    /// <summary>
+    /// The games with the longest champion name, KDA and CS texts. The list builds only the rows on screen, so the view
+    /// lays these out unseen to keep line 2's columns as wide as the widest game's, whichever rows are showing.
+    /// </summary>
+    [ObservableProperty]
+    private IReadOnlyList<GameRowViewModel> _sizerRows = [];
     public ObservableCollection<GamesChampionViewModel> TopChampions { get; } = [];
     public IShell Shell => _shell;
 
@@ -199,6 +208,17 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
         ShowRequested?.Invoke(this, row);
     }
 
+    /// <summary>A few games per column of line 2 with its longest text (text length stands in for width).</summary>
+    private static List<GameRowViewModel> Widest(IReadOnlyList<GameRowViewModel> rows)
+    {
+        IEnumerable<GameRowViewModel> Top(Func<GameRowViewModel, int> length) => rows.OrderByDescending(length).Take(3);
+        return Top(r => r.Me.ChampionName.Length)
+            .Concat(Top(r => Math.Max(r.Me.KdaText.Length, r.Me.KdaRatioText.Length)))
+            .Concat(Top(r => r.CsPerMinuteText.Length))
+            .Distinct()
+            .ToList();
+    }
+
     internal static bool InQueue(GamesQueue queue, int riotQueue) => queue switch
     {
         GamesQueue.RankedSolo => riotQueue == RiotQueues.RankedSolo,
@@ -212,7 +232,8 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     {
         OnPropertyChanged(nameof(HasAccount));
         var expanded = Games.Where(g => g.IsExpanded).Select(g => g.Match.Id).ToHashSet();
-        Games.Clear();
+        Games = [];
+        SizerRows = [];
         TopChampions.Clear();
         var stats = _shell.PlayerStats;
         if (stats?.History.Account is not { } account)
@@ -242,8 +263,11 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
             .ToDictionary(g => g.Key, g => new CalendarDay(g.Key, g.Count(), g.Count(x => x.Me.Win)));
         if (Day is { } day) shown = shown.Where(s => DateOnly.FromDateTime(s.Match.StartedAt.ToLocalTime().DateTime) == day).ToList();
         var lp = Main?.LpByMatch() ?? new Dictionary<string, GameLp>();
-        foreach (var (match, me, champion) in shown.Take(MaxRows))
-            Games.Add(new GameRowViewModel(this, game, match, me, _byKey, account.Puuid) { IsExpanded = expanded.Contains(match.Id), Lp = lp.GetValueOrDefault(match.Id) });
+        var rows = shown.Take(MaxRows)
+            .Select(s => new GameRowViewModel(this, game, s.Match, s.Me, _byKey, account.Puuid) { IsExpanded = expanded.Contains(s.Match.Id), Lp = lp.GetValueOrDefault(s.Match.Id) })
+            .ToList();
+        Games = rows;
+        SizerRows = Widest(rows);
         HasGames = Games.Count > 0;
         EmptyText = stats.History.Matches.Count == 0
             ? (stats.History.Pending > 0 ? L.T("Your games are being fetched…") : L.T("No games yet. Press Refresh in Settings → Riot account."))

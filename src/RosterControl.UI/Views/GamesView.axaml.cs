@@ -21,10 +21,15 @@ public partial class GamesView : UserControl
 
     private void OnDayClicked(object? sender, Controls.DayClickedEventArgs e) => _vm?.PickDay(e.Day);
 
-    /// <summary>A post-game notification opened a game: scroll it into view once its scoreboard is laid out.</summary>
+    /// <summary>
+    /// A post-game notification opened a game: scroll it into view once its scoreboard is laid out. The list builds only
+    /// the rows on screen, so the row is built first (ScrollIntoView), then brought fully into view with its scoreboard.
+    /// </summary>
     private void OnShowRequested(object? sender, GameRowViewModel row) =>
         Dispatcher.UIThread.Post(() =>
         {
-            if (this.FindControl<ItemsControl>("GamesList") is { } list && list.ContainerFromItem(row) is { } container) container.BringIntoView();
+            if (this.FindControl<ItemsControl>("GamesList") is not { } list) return;
+            list.ScrollIntoView(row);
+            Dispatcher.UIThread.Post(() => list.ContainerFromItem(row)?.BringIntoView(), DispatcherPriority.Background);
         }, DispatcherPriority.Background);
 }

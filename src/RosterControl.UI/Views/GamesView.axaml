@@ -6,6 +6,56 @@
              x:Class="RosterControl.UI.Views.GamesView"
              x:DataType="vm:GamesViewModel"
              c:Responsive.NarrowBelow="720">
+  <UserControl.Resources>
+    <!-- A game's line 2 (champion, KDA, CS, items): in each row, and in the list's unseen sizer -->
+    <DataTemplate x:Key="GameLine" x:DataType="vm:GameRowViewModel">
+      <Grid Classes="gameline" RowDefinitions="Auto,Auto,Auto" c:Responsive.NarrowBelow="720">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" SharedSizeGroup="GameChampion" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="GameKda" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="GameCs" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Panel Width="52" Height="52">
+            <c:AssetImage Source="{Binding Me.ChampionIconUrl}" Width="52" Height="52" CornerRadius="8" Zoom="1.1" FallbackText="{Binding Me.ChampionName}"
+                          Ring="{Binding ResultBrush}" RingThickness="2" />
+            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-5" CornerRadius="8" MinWidth="20" Height="17" Padding="3,0"
+                    Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{Binding ResultBrush}" BorderThickness="1">
+              <TextBlock Text="{Binding Me.Level}" FontSize="10" FontWeight="Bold" Classes="num" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Panel>
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <ItemsControl ItemsSource="{Binding Me.Spells}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding Me.HasRunes}">
+              <ContentControl Content="{Binding Me.Keystone}" />
+              <ContentControl Content="{Binding Me.SecondaryTree}" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel VerticalAlignment="Center" Margin="4,0,0,0" Spacing="2">
+            <TextBlock Text="{Binding Me.ChampionName}" FontWeight="Bold" FontSize="15" Classes="champname" />
+            <c:AssetImage Source="{Binding Me.RoleIconUrl}" Width="15" Height="15" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding Me.HasRole}" HorizontalAlignment="Left" />
+          </StackPanel>
+        </StackPanel>
+        <!-- Shrinks (never grows) if a narrow row can't fit it beside the champion, instead of being cut off -->
+        <Viewbox Classes="kda" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
+          <StackPanel>
+            <TextBlock Text="{Binding Me.KdaText}" FontSize="17" FontWeight="Bold" Classes="num" />
+            <TextBlock Text="{Binding Me.KdaRatioText}" Classes="secondary num" FontSize="12" />
+          </StackPanel>
+        </Viewbox>
+        <TextBlock Classes="cs num" Text="{Binding CsPerMinuteText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Border Classes="items" CornerRadius="8" Padding="5" Background="{DynamicResource Brush.Glass}" VerticalAlignment="Center" HorizontalAlignment="Left">
+          <ItemsControl ItemsSource="{Binding Me.Items}">
+            <!-- Wraps to a second line rather than being cut off when the row is short of room -->
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="3" LineSpacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </Border>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
   <UserControl.Styles>
     <!-- Phones and narrow windows: the scoreboard's CS and damage columns give the names room -->
     <Style Selector="v|GamesView.narrow :is(Control).wideonly">
@@ -216,11 +266,17 @@
       </Border>
 
       <!-- The games, newest first -->
-      <ItemsControl ItemsSource="{Binding Games}" Name="GamesList" Grid.IsSharedSizeScope="True">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <!-- Only the rows on screen are built (a long history stays quick to filter). The sizer lays out, unseen, the line 2 of
+           the games with the longest texts, so the shared columns stay as wide as the widest game's while scrolling. -->
+      <Panel Grid.IsSharedSizeScope="True">
+      <c:SizerHost Margin="19,0,15,0" VerticalAlignment="Top">
+        <ItemsControl ItemsSource="{Binding SizerRows}" Name="GamesSizer" ItemTemplate="{StaticResource GameLine}" />
+      </c:SizerHost>
+      <ItemsControl ItemsSource="{Binding Games}" Name="GamesList">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:GameRowViewModel">
-            <Border Classes="rostercard" Padding="0" ClipToBounds="True">
+            <Border Classes="rostercard" Padding="0" Margin="0,0,0,6" ClipToBounds="True">
               <Grid ColumnDefinitions="4,*" RowDefinitions="Auto,Auto">
                 <Border Grid.RowSpan="2" Background="{Binding ResultBrush}" />
                 <!-- The game: your champion's splash art behind it, faded so the text reads; click for the scoreboard -->
@@ -268,52 +324,8 @@
                         </Border>
                       </Grid>
                       <!-- Line 2: champion, spells and runes, KDA, CS, items. The columns are sized together across every game
-                           (shared size groups, scoped on the list) so KDA, CS and items line up; narrow rows move CS and items under -->
-                      <Grid Classes="gameline" RowDefinitions="Auto,Auto,Auto" c:Responsive.NarrowBelow="720">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="Auto" SharedSizeGroup="GameChampion" />
-                          <ColumnDefinition Width="Auto" SharedSizeGroup="GameKda" />
-                          <ColumnDefinition Width="Auto" SharedSizeGroup="GameCs" />
-                          <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                          <Panel Width="52" Height="52">
-                            <c:AssetImage Source="{Binding Me.ChampionIconUrl}" Width="52" Height="52" CornerRadius="8" Zoom="1.1" FallbackText="{Binding Me.ChampionName}"
-                                          Ring="{Binding ResultBrush}" RingThickness="2" />
-                            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-5,-5" CornerRadius="8" MinWidth="20" Height="17" Padding="3,0"
-                                    Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{Binding ResultBrush}" BorderThickness="1">
-                              <TextBlock Text="{Binding Me.Level}" FontSize="10" FontWeight="Bold" Classes="num" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                          </Panel>
-                          <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <ItemsControl ItemsSource="{Binding Me.Spells}">
-                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                            </ItemsControl>
-                            <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding Me.HasRunes}">
-                              <ContentControl Content="{Binding Me.Keystone}" />
-                              <ContentControl Content="{Binding Me.SecondaryTree}" />
-                            </StackPanel>
-                          </StackPanel>
-                          <StackPanel VerticalAlignment="Center" Margin="4,0,0,0" Spacing="2">
-                            <TextBlock Text="{Binding Me.ChampionName}" FontWeight="Bold" FontSize="15" Classes="champname" />
-                            <c:AssetImage Source="{Binding Me.RoleIconUrl}" Width="15" Height="15" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding Me.HasRole}" HorizontalAlignment="Left" />
-                          </StackPanel>
-                        </StackPanel>
-                        <!-- Shrinks (never grows) if a narrow row can't fit it beside the champion, instead of being cut off -->
-                        <Viewbox Classes="kda" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
-                          <StackPanel>
-                            <TextBlock Text="{Binding Me.KdaText}" FontSize="17" FontWeight="Bold" Classes="num" />
-                            <TextBlock Text="{Binding Me.KdaRatioText}" Classes="secondary num" FontSize="12" />
-                          </StackPanel>
-                        </Viewbox>
-                        <TextBlock Classes="cs num" Text="{Binding CsPerMinuteText}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                        <Border Classes="items" CornerRadius="8" Padding="5" Background="{DynamicResource Brush.Glass}" VerticalAlignment="Center" HorizontalAlignment="Left">
-                          <ItemsControl ItemsSource="{Binding Me.Items}">
-                            <!-- Wraps to a second line rather than being cut off when the row is short of room -->
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="3" LineSpacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                          </ItemsControl>
-                        </Border>
-                      </Grid>
+                           (shared size groups, scoped around the list and its sizer) so KDA, CS and items line up; narrow rows move CS and items under -->
+                      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource GameLine}" />
                     </StackPanel>
                   </Panel>
                 </Button>
@@ -739,6 +751,7 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      </Panel>
     </StackPanel>
   </ScrollViewer>
 </UserControl>
