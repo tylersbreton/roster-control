@@ -73,7 +73,7 @@
 
     <Border Name="FilterCard" Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
       <WrapPanel ItemSpacing="10" LineSpacing="8">
-        <TextBox Classes="search" Width="260" c:Tr.Placeholder="Search runes… (Enter selects)" Text="{Binding Search}" c:InputHelpers.EnterCommand="{Binding SelectFirstCommand}" Name="RuneSearch" />
+        <TextBox Classes="search" Width="260" c:Tr.Placeholder="Search runes… (Enter selects)" Text="{Binding Search, Delay=250}" c:InputHelpers.EnterCommand="{Binding SelectFirstCommand}" Name="RuneSearch" />
         <ComboBox Classes="tr" ItemsSource="{Binding PathOptions}" SelectedItem="{Binding SelectedPath}" MinWidth="150" VerticalAlignment="Center" c:Tr.Tip="Rune path" Name="RunePath" />
         <ComboBox Classes="tr" ItemsSource="{Binding SlotOptions}" SelectedItem="{Binding SelectedSlot}" MinWidth="130" VerticalAlignment="Center" c:Tr.Tip="Slot" />
         <ToggleButton Classes="chip" IsChecked="{Binding OnlyInBuilds}" VerticalAlignment="Center" Height="30" c:Tr.Tip="Only runes used in at least one of your builds">

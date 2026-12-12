@@ -1284,6 +1284,37 @@ public class AppScreenTests
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
     }
 
+    [AvaloniaTest]
+    public void Search_waits_for_typing_to_pause_and_Enter_uses_the_latest_text()
+    {
+        var window = Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Items));
+        UiTestHost.Settle(5);
+        var items = Vm.Items!;
+        items.ClearFiltersCommand.Execute(null);
+        var box = window.GetVisualDescendants().OfType<TextBox>().First(b => b.Name == "ItemSearch" && b.IsEffectivelyVisible);
+        try
+        {
+            box.Focus();
+            box.Text = "infinity";
+            Assert.That(items.Search, Is.Empty, "the list waits until typing pauses");
+            Assert.That(UiTestHost.WaitUntil(() => items.Search == "infinity", 3), Is.True, "then it filters");
+            Assert.That(items.Tiles.Select(t => t.Name), Does.Contain("Infinity Edge").And.Not.Contain("Rabadon's Deathcap"));
+
+            // Enter straight after typing acts on what was typed, not on the last search.
+            box.Text = "rabadon";
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            Assert.That(items.Search, Is.EqualTo("rabadon"));
+            Assert.That(items.Selected?.Name, Is.EqualTo("Rabadon's Deathcap"));
+        }
+        finally
+        {
+            items.ClearFiltersCommand.Execute(null);
+            items.Selected = null;
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        }
+    }
+
     [AvaloniaTest, Order(39)]
     public void Roster_shares_as_a_file_and_imports_as_a_new_roster_or_merged()
     {

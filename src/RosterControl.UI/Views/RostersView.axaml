@@ -102,7 +102,7 @@
             </Grid>
           </Border>
         </Grid>
-        <TextBox Grid.Row="1" Classes="search" Margin="14,0,14,10" c:Tr.Placeholder="Search champions…" c:Tr.Tip="Enter opens the first match" Text="{Binding Pool.Search}" c:InputHelpers.EnterCommand="{Binding OpenFirstCommand}" />
+        <TextBox Grid.Row="1" Classes="search" Margin="14,0,14,10" c:Tr.Placeholder="Search champions…" c:Tr.Tip="Enter opens the first match" Text="{Binding Pool.Search, Delay=250}" c:InputHelpers.EnterCommand="{Binding OpenFirstCommand}" />
         <StackPanel Grid.Row="2" Margin="14,0,14,8" Spacing="8">
           <v:RoleFilterBar DataContext="{Binding Pool}" />
           <Grid ColumnDefinitions="*,Auto">

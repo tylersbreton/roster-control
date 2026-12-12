@@ -2,6 +2,7 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
@@ -88,6 +89,9 @@ public static class InputHelpers
     private static void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || sender is not TextBox box) return;
+        // Search boxes pass their text on once typing pauses (Delay on the binding): hand it over now, so Enter acts on
+        // what was typed.
+        BindingOperations.GetBindingExpressionBase(box, TextBox.TextProperty)?.UpdateSource();
         if (GetEnterCommand(box) is { } command && command.CanExecute(null))
         {
             command.Execute(null);

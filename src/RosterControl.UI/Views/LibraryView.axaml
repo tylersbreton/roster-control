@@ -72,7 +72,7 @@
 
     <Border Name="FilterCard" Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
       <WrapPanel ItemSpacing="10" LineSpacing="8">
-        <TextBox Classes="search" Width="260" c:Tr.Placeholder="Search champions… (Enter opens)" Text="{Binding Browser.Search}" c:InputHelpers.EnterCommand="{Binding OpenFirstCommand}" />
+        <TextBox Classes="search" Width="260" c:Tr.Placeholder="Search champions… (Enter opens)" Text="{Binding Browser.Search, Delay=250}" c:InputHelpers.EnterCommand="{Binding OpenFirstCommand}" />
         <v:RoleFilterBar DataContext="{Binding Browser}" VerticalAlignment="Center" />
         <ComboBox Classes="tr" ItemsSource="{Binding Browser.ClassOptions}" SelectedItem="{Binding Browser.SelectedClass}" MinWidth="130" VerticalAlignment="Center" />
         <Button Classes="small" VerticalAlignment="Center" c:Tr.Tip="Sort champions">

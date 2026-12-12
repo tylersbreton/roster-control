@@ -168,7 +168,7 @@
     <Border Name="Shop" Grid.Column="2" Classes="dropzone" c:Dnd.Target="{Binding}" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Brush.GoldDeep}" Background="{DynamicResource Brush.SurfaceDeep}">
       <Grid RowDefinitions="Auto,*" DataContext="{Binding Shop}" x:DataType="vm:ItemShopViewModel">
         <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,12,12,10">
-          <TextBox Classes="search" c:Tr.Placeholder="Search items (e.g. ie, bork) · Enter adds" Text="{Binding Search}" c:InputHelpers.EnterCommand="{Binding AddFirstCommand}" />
+          <TextBox Classes="search" c:Tr.Placeholder="Search items (e.g. ie, bork) · Enter adds" Text="{Binding Search, Delay=250}" c:InputHelpers.EnterCommand="{Binding AddFirstCommand}" />
           <Button Grid.Column="1" Name="ShopFiltersButton" Classes="ghost icon" Margin="6,0,0,0" c:Tr.Tip="Filter by stat">
             <c:LucideIcon Kind="sliders-horizontal" />
             <Button.Flyout>

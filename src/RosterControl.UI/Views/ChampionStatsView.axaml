@@ -173,7 +173,7 @@
 
     <Border Name="FilterCard" Grid.Row="1" Classes="card" Padding="12,10" Margin="0,0,0,12">
       <WrapPanel ItemSpacing="10" LineSpacing="8">
-        <TextBox Classes="search" Width="220" c:Tr.Placeholder="Search champions…" Text="{Binding Search}" Name="StatsSearch" />
+        <TextBox Classes="search" Width="220" c:Tr.Placeholder="Search champions…" Text="{Binding Search, Delay=250}" Name="StatsSearch" />
         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
           <TextBlock Text="{Binding LevelText}" Classes="title num" VerticalAlignment="Center" Width="64" />
           <Button Classes="ghost icon" Command="{Binding LevelDownCommand}" c:Tr.Tip="One level down" VerticalAlignment="Center">
