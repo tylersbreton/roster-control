@@ -37,13 +37,34 @@ public static class AppTheme
     public static ThemeMode Mode { get; private set; } = ThemeMode.Dark;
     public static Color Accent { get; private set; } = Color.Parse(DefaultAccent);
 
+    /// <summary>The accent saved when it follows the wallpaper (Android 12 and later: Material You's dynamic colour).</summary>
+    public const string WallpaperAccent = "wallpaper";
+
+    /// <summary>
+    /// The colour Android picked from the wallpaper, read again each time (it changes with the wallpaper); set by the
+    /// Android app on Android 12 and later, null elsewhere.
+    /// </summary>
+    public static Func<Color?>? SystemAccent { get; set; }
+
+    /// <summary>Whether "Match my wallpaper" can be offered.</summary>
+    public static bool HasWallpaperAccent => SystemAccent?.Invoke() is not null;
+
+    /// <summary>A saved accent as #RRGGBB, or <see cref="WallpaperAccent"/> where there's one (otherwise the default).</summary>
     public static string Normalize(string? hex) =>
-        hex is not null && Color.TryParse(hex.Trim(), out var c) ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : DefaultAccent;
+        hex?.Trim() == WallpaperAccent ? (HasWallpaperAccent ? WallpaperAccent : DefaultAccent)
+        : hex is not null && Color.TryParse(hex.Trim(), out var c) ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : DefaultAccent;
+
+    /// <summary>The colour a saved accent stands for (the wallpaper's, for <see cref="WallpaperAccent"/>).</summary>
+    public static Color Resolve(string? accent)
+    {
+        var normalized = Normalize(accent);
+        return normalized == WallpaperAccent ? SystemAccent?.Invoke() ?? Color.Parse(DefaultAccent) : Color.Parse(normalized);
+    }
 
     public static void Apply(Application app, ThemeMode mode, string? accentHex)
     {
         Mode = mode;
-        Accent = Color.Parse(Normalize(accentHex));
+        Accent = Resolve(accentHex);
         app.RequestedThemeVariant = mode switch
         {
             ThemeMode.Light => ThemeVariant.Light,

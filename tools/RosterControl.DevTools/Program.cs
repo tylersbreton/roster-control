@@ -3,9 +3,11 @@ using SkiaSharp;
 // Development tools for Roster Control.
 //   dotnet run --project tools/RosterControl.DevTools -- icon <ico-folder> [png-folder]
 //   dotnet run --project tools/RosterControl.DevTools -- ios-icon <AppIcon.appiconset folder>
+//   dotnet run --project tools/RosterControl.DevTools -- android-icon <Resources folder> <play-icon.png>
 // Renders the application icon (hextech-style hexagon with three roster columns) to a multi-size ICO and a 256 px
 // PNG (in png-folder when given, else next to the ICO), or to the iOS app icon: 1024 px default, dark and tinted
-// versions (iOS 18 and later) for an asset catalog.
+// versions (iOS 18 and later) for an asset catalog, or Android's adaptive icon layers (background, foreground and
+// monochrome for themed icons, at every density) plus the 512 px Play Store icon.
 
 if (args.Length == 2 && args[0] == "ios-icon")
 {
@@ -18,9 +20,26 @@ if (args.Length == 2 && args[0] == "ios-icon")
     return 0;
 }
 
+if (args.Length == 3 && args[0] == "android-icon")
+{
+    var resDir = Path.GetFullPath(args[1]);
+    foreach (var (density, scale) in new[] { ("mdpi", 1f), ("hdpi", 1.5f), ("xhdpi", 2f), ("xxhdpi", 3f), ("xxxhdpi", 4f) })
+    {
+        var dir = Path.Combine(resDir, "mipmap-" + density);
+        Directory.CreateDirectory(dir);
+        var px = (int)(108 * scale);
+        File.WriteAllBytes(Path.Combine(dir, "ic_launcher_background.png"), RenderAndroid(px, AndroidLayer.Background));
+        File.WriteAllBytes(Path.Combine(dir, "ic_launcher_foreground.png"), RenderAndroid(px, AndroidLayer.Foreground));
+        File.WriteAllBytes(Path.Combine(dir, "ic_launcher_monochrome.png"), RenderAndroid(px, AndroidLayer.Monochrome));
+    }
+    File.WriteAllBytes(Path.GetFullPath(args[2]), RenderIos(IosVariant.Default, 512));
+    Console.WriteLine($"Android icons written to {resDir}, Play Store icon to {Path.GetFullPath(args[2])}");
+    return 0;
+}
+
 if (args.Length < 2 || args[0] != "icon")
 {
-    Console.WriteLine("usage: icon <ico-folder> [png-folder] | ios-icon <appiconset-folder>");
+    Console.WriteLine("usage: icon <ico-folder> [png-folder] | ios-icon <appiconset-folder> | android-icon <res-folder> <play-icon.png>");
     return 1;
 }
 
@@ -56,9 +75,8 @@ static byte[] Render(int size)
 // iOS masks the icon to its own rounded square, so the default icon is square and opaque: the hexagon on a full-bleed
 // dark background. Dark and tinted icons have no background (iOS supplies it); tinted ones are grayscale, which iOS
 // colours with the tint the user picked.
-static byte[] RenderIos(IosVariant variant)
+static byte[] RenderIos(IosVariant variant, int size = 1024)
 {
-    const int size = 1024;
     var info = new SKImageInfo(size, size, SKColorType.Bgra8888, SKAlphaType.Premul);
     using var surface = SKSurface.Create(info);
     var c = surface.Canvas;
@@ -74,10 +92,41 @@ static byte[] RenderIos(IosVariant variant)
     }
     // The hexagon fills about 80% of the icon: inside the rounded corners, as large as Apple's icon grid allows.
     c.Translate(size / 2f, size / 2f);
-    c.Scale(3.3f);
+    c.Scale(3.3f * size / 1024);
     c.Translate(-128, -128);
     // Tinted: gray tones (iOS colours them), the middle column brightest as the teal one is in colour.
     DrawIcon(c, drawFill: variant == IosVariant.Default, mono: variant == IosVariant.Tinted);
+    using var image = surface.Snapshot();
+    using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
+    return encoded.ToArray();
+}
+
+// Android's adaptive icon is two 108 dp layers the launcher masks (circle, squircle, rounded square) and moves; only the
+// middle 66 dp circle is sure to show. The background is the dark gradient; the foreground is the hexagon, its corners
+// on that circle. The monochrome layer is what Android 13+ tints for themed icons (only its alpha counts).
+static byte[] RenderAndroid(int size, AndroidLayer layer)
+{
+    var info = new SKImageInfo(size, size, SKColorType.Bgra8888, SKAlphaType.Premul);
+    using var surface = SKSurface.Create(info);
+    var c = surface.Canvas;
+    c.Clear(SKColors.Transparent);
+    if (layer == AndroidLayer.Background)
+    {
+        using var background = new SKPaint
+        {
+            Shader = SKShader.CreateLinearGradient(new SKPoint(0, 0), new SKPoint(0, size),
+                [new SKColor(0x16, 0x26, 0x3A), new SKColor(0x05, 0x0B, 0x14)], SKShaderTileMode.Clamp),
+        };
+        c.DrawRect(0, 0, size, size, background);
+    }
+    else
+    {
+        // The hexagon's outer corners (radius 118 plus half the 14 px stroke) on the 66 dp safe circle.
+        c.Translate(size / 2f, size / 2f);
+        c.Scale(size * 33f / 108f / 125f);
+        c.Translate(-128, -128);
+        DrawIcon(c, drawFill: layer == AndroidLayer.Foreground, mono: layer == AndroidLayer.Monochrome);
+    }
     using var image = surface.Snapshot();
     using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
     return encoded.ToArray();
@@ -168,6 +217,13 @@ static byte[] BuildIco(List<(int Size, byte[] Data)> images)
     }
     foreach (var (_, data) in images) w.Write(data);
     return ms.ToArray();
+}
+
+internal enum AndroidLayer
+{
+    Background,
+    Foreground,
+    Monochrome,
 }
 
 internal enum IosVariant

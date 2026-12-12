@@ -12,6 +12,19 @@ public static class DeviceInfo
     public static bool IsMouse => !IsTouch;
 
     /// <summary>
+    /// Android: the shell follows Material Design (navigation bar, rail and drawer by window size class; system back)
+    /// instead of Apple's patterns. Settable so tests can draw Android's layouts.
+    /// </summary>
+    public static bool IsAndroid { get; set; } = OperatingSystem.IsAndroid();
+
+    public static bool IsNotAndroid => !IsAndroid;
+
+    /// <summary>iOS's back button is a chevron; Android's and the desktop's an arrow.</summary>
+    public static bool BackChevron => IsTouch && !IsAndroid;
+
+    public static bool BackArrow => !BackChevron;
+
+    /// <summary>
     /// An iPhone, including the iPhone Duo unfolded (set by the iOS app; settable for tests). Wide iPhone screens keep
     /// phone navigation (floating capsules) instead of an iPad's sidebar or top tab bar.
     /// </summary>

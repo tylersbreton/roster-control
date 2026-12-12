@@ -1,0 +1,85 @@
+using Android.App;
+using Android.Runtime;
+using Avalonia;
+using Avalonia.Android;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using RosterControl.Core.Abstractions;
+using RosterControl.UI;
+using RosterControl.UI.Services;
+using Serilog;
+using Serilog.Events;
+
+namespace RosterControl.Android;
+
+/// <summary>
+/// Starts the shared app: builds the services (database, game data, preferences) before Avalonia creates
+/// <see cref="App"/>, which then shows <see cref="UI.Views.MainView"/> full screen in <see cref="MainActivity"/>.
+/// </summary>
+[Application]
+public sealed class MainApplication : AvaloniaAndroidApplication<App>
+{
+    private static IHost? _host;
+
+    public MainApplication(IntPtr javaReference, JniHandleOwnership transfer) : base(javaReference, transfer)
+    {
+    }
+
+    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
+    {
+        StartServices(this);
+        return base.CustomizeAppBuilder(builder).WithInterFont();
+    }
+
+    private static void StartServices(global::Android.Content.Context context)
+    {
+        if (_host is not null) return;
+        // The app's own storage: private to it and kept by Android's backup. Backups go in its folder on shared storage
+        // (Android/data/…/files/Backups), which a computer sees over USB; the share sheet copies them anywhere else.
+        var root = Path.Combine(context.FilesDir!.AbsolutePath, AppPaths.ApplicationFolderName);
+        var external = context.GetExternalFilesDir(null)?.AbsolutePath ?? root;
+        var paths = new AppPaths(root, Path.Combine(external, "Backups"));
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .MinimumLevel.Override("System.Net.Http", LogEventLevel.Warning)
+            .Enrich.FromLogContext()
+            .WriteTo.File(Path.Combine(paths.LogDirectory, "roster-.log"), rollingInterval: RollingInterval.Day, retainedFileCountLimit: 10,
+                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
+            // Errors that could become a report, if the user agrees (Settings → Error reports); crashes wait for the next launch.
+            .WriteTo.Sink(ErrorReportSink.Instance)
+            .CreateLogger();
+        ErrorReportSink.Instance.PendingFolder = paths.Root;
+        Log.Information("Roster Control (Android) starting; data folder {Root}", paths.Root);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
+            Log.CloseAndFlush();
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) => Log.Error(e.Exception, "Unobserved task exception");
+        // Feedback names the device (e.g. "Google Pixel 9"), as the iOS app says iPhone or iPad.
+        var maker = global::Android.OS.Build.Manufacturer ?? "";
+        var model = global::Android.OS.Build.Model ?? "";
+        UI.ViewModels.FeedbackViewModel.AndroidDevice = model.StartsWith(maker, StringComparison.OrdinalIgnoreCase) || maker.Length == 0
+            ? (model.Length > 0 ? model : "Android")
+            : $"{char.ToUpperInvariant(maker[0])}{maker[1..]} {model}";
+
+        // Android 12 and later: "Match my wallpaper" uses Material You's main colour (accent 1 at tone 70, about as light
+        // as the default gold, so the app's light and dark shades derive from it the same way).
+        if (OperatingSystem.IsAndroidVersionAtLeast(31))
+            AppTheme.SystemAccent = () =>
+            {
+                var c = context.Resources!.GetColor(global::Android.Resource.Color.SystemAccent1300, null);
+                return Avalonia.Media.Color.FromRgb(c.R, c.G, c.B);
+            };
+
+        _host = AppHost.Build(paths, services =>
+        {
+            services.AddSingleton<ISystemLauncher>(new AndroidLauncher(context));
+            services.AddSingleton<IFileSharer>(new AndroidFileSharer(context));
+            services.AddSingleton<ITipJar>(new AndroidTipJar(context));
+        });
+        App.Host = _host;
+        _host.Start();
+    }
+}

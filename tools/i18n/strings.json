@@ -5007,6 +5007,12 @@
   ]
  },
  {
+  "key": "Leave a tip through Google Play",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
   "key": "Leave a tip through the App Store",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -5403,6 +5409,12 @@
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs"
+  ]
+ },
+ {
+  "key": "Match my wallpaper",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Theme.cs"
   ]
  },
  {
@@ -9529,6 +9541,12 @@
   ]
  },
  {
+  "key": "Tips don't unlock anything. Payment goes through Google Play.",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
   "key": "Tips don't unlock anything. Payment goes through the App Store.",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -10042,6 +10060,12 @@
   "key": "Your role, and the roster group your picks come from",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Your rosters, builds and notes are stored on this device, inside the app, and included in Android's backup to your Google account. To move them to another device, use Backup & restore below.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
   ]
  },
  {

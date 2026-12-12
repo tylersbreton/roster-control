@@ -1,12 +1,16 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
+             xmlns:s="using:RosterControl.UI.Services"
              x:Class="RosterControl.UI.Views.ActionSheetView"
              x:DataType="c:ActionSheetModel">
   <!--
     A long press's menu on touch screens, as iOS shows one: a card from the bottom with what it's for (picture, name,
     detail), the main action as a button beside the close button, and the other actions as rows in rounded groups. A row
     with more choices (Move to) opens them in the card, with a row to go back. See Controls/ActionSheet.cs.
+    Android (class android) shows it as Material's modal bottom sheet instead: across the bottom edge with a drag handle,
+    closed with back or a tap outside (no close button), groups as plain rows between dividers.
   -->
   <UserControl.Styles>
     <Style Selector="Button.sheetrow">
@@ -46,6 +50,60 @@
     <Style Selector="Button.sheetround:pressed /template/ Border#bg">
       <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
     </Style>
+    <Style Selector="Border.sheetgroup">
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border#Handle">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- ── Android: Material's modal bottom sheet ── -->
+    <Style Selector="v|ActionSheetView.android Border#Card">
+      <Setter Property="CornerRadius" Value="28,28,0,0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MaxWidth" Value="640" />
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android Border#Handle">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android Button#CloseSheet">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android Grid#Header">
+      <Setter Property="Margin" Value="24,4,16,8" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android ScrollViewer#Rows">
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android StackPanel#RowStack, v|ActionSheetView.android StackPanel#GroupStack">
+      <Setter Property="Spacing" Value="0" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android Border.sheetgroup">
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSubtle}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="0,4" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android ContentPresenter:nth-child(1) > Border.sheetgroup">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android Border#SheetBackGroup">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android Button.sheetrow /template/ Border#bg">
+      <Setter Property="MinHeight" Value="56" />
+      <Setter Property="Padding" Value="24,0" />
+    </Style>
+    <Style Selector="v|ActionSheetView.android Button.sheetround /template/ Border#bg">
+      <Setter Property="Height" Value="40" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource Brush.GoldSoft}" />
+    </Style>
   </UserControl.Styles>
 
   <Panel>
@@ -53,9 +111,11 @@
     <Border Name="Card" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" MaxWidth="440" CornerRadius="30" ClipToBounds="True"
             Background="{DynamicResource Brush.SurfaceDeep}" BorderBrush="{DynamicResource Brush.BorderSubtle}" BorderThickness="1"
             BoxShadow="{DynamicResource Shadow.Popup}" Padding="0,0,0,14">
-      <Grid RowDefinitions="Auto,*">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Android: the drag handle -->
+        <Border Name="Handle" Width="32" Height="4" CornerRadius="2" Margin="0,16,0,12" HorizontalAlignment="Center" Background="{DynamicResource Brush.TextMuted}" />
         <!-- Header: what it's for, the main action, close -->
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="20,18,14,14">
+        <Grid Name="Header" Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" Margin="20,18,14,14">
           <c:AssetImage Source="{Binding Image}" IsVisible="{Binding HasImage}" Width="44" Height="44" CornerRadius="10" Zoom="1.08" Margin="0,0,12,0" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
             <TextBlock Name="SheetTitle" Text="{Binding Title}" IsVisible="{Binding HasTitle}" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextPrimary}" />
@@ -70,22 +130,25 @@
           </Button>
         </Grid>
 
-        <ScrollViewer Grid.Row="1" Padding="14,0">
-          <StackPanel Spacing="10">
+        <ScrollViewer Name="Rows" Grid.Row="2" Padding="14,0">
+          <StackPanel Name="RowStack" Spacing="10">
             <!-- In a sub-list (Move to): back to the menu -->
-            <Border CornerRadius="20" Background="{DynamicResource Brush.SurfaceHover}" ClipToBounds="True" IsVisible="{Binding InSubList}">
+            <Border Name="SheetBackGroup" Classes="sheetgroup" IsVisible="{Binding InSubList}">
               <Button Name="SheetBack" Classes="sheetrow" Command="{Binding BackCommand}">
                 <Grid ColumnDefinitions="Auto,*">
-                  <c:LucideIcon Kind="chevron-left" Width="22" Height="22" Foreground="{DynamicResource Brush.Gold}" Margin="0,0,14,0" />
+                  <Panel Margin="0,0,14,0">
+                    <c:LucideIcon Kind="chevron-left" Width="22" Height="22" Foreground="{DynamicResource Brush.Gold}" IsVisible="{x:Static s:DeviceInfo.BackChevron}" />
+                    <c:LucideIcon Kind="arrow-left" Width="22" Height="22" Foreground="{DynamicResource Brush.Gold}" IsVisible="{x:Static s:DeviceInfo.BackArrow}" />
+                  </Panel>
                   <TextBlock Grid.Column="1" Text="{Binding SubListTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </Grid>
               </Button>
             </Border>
             <ItemsControl Name="SheetGroups" ItemsSource="{Binding Groups}">
-              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Name="GroupStack" Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="c:ActionSheetGroup">
-                  <Border CornerRadius="20" Background="{DynamicResource Brush.SurfaceHover}" ClipToBounds="True">
+                  <Border Classes="sheetgroup">
                     <ItemsControl ItemsSource="{Binding Actions}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="c:ActionSheetAction">

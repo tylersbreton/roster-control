@@ -542,6 +542,13 @@
   <Style Selector=".touch Border.rostercard StackPanel.hoveronly, .touch Border.rostercard c|LucideIcon.hoveronlyicon">
     <Setter Property="Opacity" Value="1" />
   </Style>
+  <!-- Android: Material's 48 dp touch targets (iOS's are 44 pt) -->
+  <Style Selector=".android Button:not(.plain), .android ToggleButton, .android ComboBox, .android TextBox, .android CheckBox, .android MenuItem">
+    <Setter Property="MinHeight" Value="48" />
+  </Style>
+  <Style Selector=".android Button.icon">
+    <Setter Property="MinWidth" Value="48" />
+  </Style>
 
   <!-- ── Inputs ──────────────────────────────────────────────────────────── -->
   <Style Selector="TextBox">

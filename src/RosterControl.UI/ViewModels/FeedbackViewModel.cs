@@ -146,10 +146,14 @@ public sealed partial class FeedbackViewModel : ObservableObject
 
     // ── What's attached ───────────────────────────────────────────────────────────────────────────
 
+    /// <summary>The Android device's maker and model (e.g. "Google Pixel 9"), set by the Android app.</summary>
+    public static string AndroidDevice { get; set; } = "Android";
+
     private IReadOnlyDictionary<string, string> CollectDiagnostics()
     {
         var device = OperatingSystem.IsIOS()
             ? (Services.DeviceInfo.IsPhone ? "iPhone" : "iPad")
+            : OperatingSystem.IsAndroid() ? AndroidDevice
             : OperatingSystem.IsWindows() ? "Windows PC" : RuntimeInformation.OSDescription;
         return new Dictionary<string, string>
         {

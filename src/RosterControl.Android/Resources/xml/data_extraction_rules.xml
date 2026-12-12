@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer: the same as backup_rules.xml, for cloud backups and for moving to a new phone. -->
+<data-extraction-rules>
+  <cloud-backup>
+    <exclude domain="file" path="RosterControl/cache/" />
+    <exclude domain="file" path="RosterControl/logs/" />
+  </cloud-backup>
+  <device-transfer>
+    <exclude domain="file" path="RosterControl/cache/" />
+    <exclude domain="file" path="RosterControl/logs/" />
+  </device-transfer>
+</data-extraction-rules>

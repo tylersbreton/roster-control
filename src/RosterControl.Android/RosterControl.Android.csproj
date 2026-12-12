@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Android app (phones, tablets, foldables): a thin launcher around RosterControl.UI. Needs the .NET "android"
+    workload and an Android SDK; like the iOS app, not part of RosterControl.sln.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <RootNamespace>RosterControl.Android</RootNamespace>
+    <AssemblyName>RosterControl</AssemblyName>
+    <ApplicationTitle>Roster Control</ApplicationTitle>
+    <ApplicationId>com.tylersbreton.rostercontrol</ApplicationId>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RosterControl.UI\RosterControl.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Xamarin.Android.Google.BillingClient" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+</Project>

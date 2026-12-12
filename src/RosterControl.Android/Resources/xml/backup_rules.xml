@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: Android's backup to the user's Google account keeps the rosters (roster.db), not the
+     downloaded images and game data (fetched again) or the logs; Auto Backup stops at 25 MB. -->
+<full-backup-content>
+  <exclude domain="file" path="RosterControl/cache/" />
+  <exclude domain="file" path="RosterControl/logs/" />
+</full-backup-content>
