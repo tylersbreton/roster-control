@@ -472,8 +472,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
 
     public bool CanOpenBackupsFolder => _main.Launcher.CanOpenFolders;
 
-    /// <summary>The theme that follows the system: iOS calls it Automatic.</summary>
-    public string SystemThemeText => OperatingSystem.IsIOS() ? L.T("Automatic") : OperatingSystem.IsWindows() ? L.T("Match Windows") : L.T("Match system");
+    /// <summary>The theme that follows the system: iOS calls it Automatic, Windows and Android name the system.</summary>
+    public string SystemThemeText => Services.DeviceInfo.IsAndroid ? L.T("Match system") : OperatingSystem.IsIOS() ? L.T("Automatic") : OperatingSystem.IsWindows() ? L.T("Match Windows") : L.T("Match system");
 
     /// <summary>"Open backups folder" on desktop, "Show in Files" on iOS.</summary>
     public string OpenBackupsFolderText => Services.DeviceInfo.FilesLocation is null ? L.T("Open backups folder") : L.T("Show in Files");

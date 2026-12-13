@@ -3458,8 +3458,35 @@ public class AppScreenTests
             Assert.That(Vm.IsMoreOpen, Is.False, "back closes More");
 
             Vm.OpenPaletteCommand.Execute(null);
+            UiTestHost.Settle(3);
+            Assert.That(view.FindControl<Border>("PaletteCard")!.CornerRadius, Is.EqualTo(new CornerRadius(28)), "Material's search shape");
             Assert.That(Back(), Is.True);
             Assert.That(Vm.Palette.IsOpen, Is.False, "back closes search");
+
+            // Bottom sheets are Material's: 28 dp corners and a handle, closed by back, a swipe or the scrim (no close button).
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Champions));
+            UiTestHost.Settle(6);
+            var filters = view.GetLogicalDescendants().OfType<Sheet>().First(s => s.Name == "FiltersSheet" && s.IsEffectivelyVisible);
+            filters.IsOpen = true;
+            UiTestHost.Settle(4);
+            var sheetCard = view.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("sheetcard") && b.IsEffectivelyVisible);
+            Assert.That(sheetCard.CornerRadius, Is.EqualTo(new CornerRadius(28, 28, 0, 0)));
+            Assert.That(sheetCard.GetVisualDescendants().OfType<Button>().Any(b => b.Classes.Contains("sheetclose") && b.IsEffectivelyVisible), Is.False, "no close button");
+            Assert.That(Back(), Is.True);
+            Assert.That(filters.IsOpen, Is.False, "back closes the sheet");
+
+            // Toasts are snackbars: no icon, small corners.
+            Vm.ShowToast("Saved");
+            UiTestHost.Settle(3);
+            var toast = view.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("toast"));
+            Assert.That((toast.CornerRadius, toast.BorderThickness), Is.EqualTo((new CornerRadius(4), new Thickness(0))));
+            Assert.That(toast.GetVisualDescendants().OfType<LucideIcon>().First(i => i.Classes.Contains("toasticon")).IsVisible, Is.False);
+            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "android-phone-snackbar.png"));
+            Vm.Toasts.Clear();
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+            Assert.That(Vm.Settings!.SystemThemeText, Is.EqualTo("Match system"), "Android's wording for following the system theme");
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+            UiTestHost.Settle(3);
 
             Vm.OpenChampion("Ahri", ChampionTab.Builds);
             UiTestHost.Settle(6);
