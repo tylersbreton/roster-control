@@ -13,7 +13,7 @@ public sealed class AssetImageService
 {
     private readonly IAssetCache _cache;
     private readonly ConcurrentDictionary<string, Bitmap?> _bitmaps = new();
-    private readonly ConcurrentDictionary<string, Task<Bitmap?>> _loading = new();
+    private readonly ConcurrentDictionary<string, Lazy<Task<Bitmap?>>> _loading = new();
 
     public AssetImageService(IAssetCache cache) => _cache = cache;
 
@@ -38,7 +38,11 @@ public sealed class AssetImageService
         if (string.IsNullOrEmpty(url)) return Task.FromResult<Bitmap?>(null);
         var key = Key(url, width, grayscale);
         if (_bitmaps.TryGetValue(key, out var bmp)) return Task.FromResult(bmp);
-        return _loading.GetOrAdd(key, k => Task.Run(async () =>
+        // The entry is stored before its work starts (a Lazy), so a load that finishes at once can't remove its key
+        // before it's added and leave a finished load listed forever (which also kept a failed image from retrying).
+        if (_loading.TryGetValue(key, out var pending)) return pending.Value;
+        Lazy<Task<Bitmap?>>? entry = null;
+        entry = new Lazy<Task<Bitmap?>>(() => Task.Run(async () =>
         {
             try
             {
@@ -49,9 +53,10 @@ public sealed class AssetImageService
             }
             finally
             {
-                _loading.TryRemove(key, out _);
+                _loading.TryRemove(new KeyValuePair<string, Lazy<Task<Bitmap?>>>(key, entry!));
             }
         }));
+        return _loading.GetOrAdd(key, entry).Value;
     }
 
     /// <summary>Downloads (if needed) and decodes a set of images; used to warm caches before showing a page.</summary>

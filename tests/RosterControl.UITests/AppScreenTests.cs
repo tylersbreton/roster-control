@@ -116,7 +116,7 @@ public class AppScreenTests
         while (clock.ElapsedMilliseconds < rounds * 50 && (quiet < 3 || clock.ElapsedMilliseconds < 450))
         {
             UiTestHost.Settle(2);
-            quiet = images.LoadingCount == 0 ? quiet + 1 : 0;
+            quiet = UiTestHost.ImagesLoading(images) == 0 ? quiet + 1 : 0;
             Thread.Sleep(10);
         }
     }
@@ -3123,11 +3123,11 @@ public class AppScreenTests
             Point Centre(Control c) => c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), window)!.Value;
             void Press(Point at, bool hold)
             {
-                using var touch = window.TouchBegin(at);
+                using var touch = UiTestHost.TouchBegin(window, at, hold);
                 Dispatcher.UIThread.RunJobs();
                 if (hold)
                 {
-                    // Past the hold delay (320 ms): timers only fire while the dispatcher's loop runs.
+                    // Past the hold delay: timers only fire while the dispatcher's loop runs.
                     using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
                     Dispatcher.UIThread.MainLoop(cts.Token);
                 }
@@ -3253,7 +3253,7 @@ public class AppScreenTests
 
             var host = view.FindControl<ActionSheetView>("ActionSheetHost")!;
             var card = view.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("rostercard") && b.IsEffectivelyVisible);
-            using (var touch = window.TouchBegin(card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value))
+            using (var touch = UiTestHost.TouchBegin(window, card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value, hold: true))
             {
                 Dispatcher.UIThread.RunJobs();
                 using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));

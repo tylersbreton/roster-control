@@ -71,7 +71,11 @@ public static class Dnd
     private const double DragThreshold = 6;
 
     /// <summary>Touch: how long a finger rests before it picks the element up (moving sooner scrolls instead).</summary>
-    private static readonly TimeSpan HoldToDrag = TimeSpan.FromMilliseconds(320);
+    internal static readonly TimeSpan DefaultHoldToDrag = TimeSpan.FromMilliseconds(320);
+
+    /// <summary>The hold delay a press starts with. The UI tests change it: on a busy machine a stall inside a tap's press
+    /// (a garbage collection) outlasted 320 ms and turned the tap into a long press.</summary>
+    internal static TimeSpan HoldToDrag { get; set; } = DefaultHoldToDrag;
 
     /// <summary>Touch: a finger rests this far from the start before it counts as a swipe.</summary>
     private const double TouchSlop = 10;
