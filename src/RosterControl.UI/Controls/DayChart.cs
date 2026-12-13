@@ -14,7 +14,7 @@ public sealed record DayPoint(DateOnly Day, double Value, string Detail);
 /// opponent as a second line). Days without a value leave a gap; a dashed line marks <see cref="Reference"/> (50%).
 /// Hovering shows that day's values.
 /// </summary>
-public sealed class DayChart : Control
+public sealed class DayChart : HoverChart
 {
     public static readonly StyledProperty<IReadOnlyList<DayPoint>?> PointsProperty =
         AvaloniaProperty.Register<DayChart, IReadOnlyList<DayPoint>?>(nameof(Points));
@@ -106,19 +106,17 @@ public sealed class DayChart : Control
     private double X(DateOnly day, DateOnly first, int span) =>
         span == 0 ? Left + PlotWidth / 2 : Left + (day.DayNumber - first.DayNumber) * PlotWidth / span;
 
-    protected override void OnPointerMoved(PointerEventArgs e)
+    protected override void HoverAt(Point position)
     {
-        base.OnPointerMoved(e);
         var (main, compare) = Series();
         DateOnly? hover = null;
         if (main.Count + compare.Count > 0)
         {
             var (first, span) = Range(main.Concat(compare));
-            var x = e.GetPosition(this).X;
             var best = double.MaxValue;
             foreach (var day in main.Concat(compare).Select(p => p.Day).Distinct())
             {
-                var d = Math.Abs(X(day, first, span) - x);
+                var d = Math.Abs(X(day, first, span) - position.X);
                 if (d < best && d < 40) { best = d; hover = day; }
             }
         }
@@ -127,9 +125,9 @@ public sealed class DayChart : Control
         InvalidateVisual();
     }
 
-    protected override void OnPointerExited(PointerEventArgs e)
+    protected override void ClearHover()
     {
-        base.OnPointerExited(e);
+        if (_hover is null) return;
         _hover = null;
         InvalidateVisual();
     }

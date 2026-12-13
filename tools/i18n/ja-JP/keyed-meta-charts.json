@@ -1,0 +1,25 @@
+{
+ "entries": {
+  "{0} in {1}: {2} on {3}, {4} now ({5})": "{1}の{0}：{3}に{2}、現在{4}（{5}）",
+  "BAN RATE": "バン率",
+  "each in its main role": "それぞれのメインロール",
+  "FALLING": "下降",
+  "How often it wins": "どれだけ勝つか",
+  "How often it's banned: the share of games it's banned in": "どれだけバンされるか：バンされた試合の割合",
+  "How often it's picked: the share of games it's in": "どれだけピックされるか：登場した試合の割合",
+  "in {0}": "{0}",
+  "MOVERS IN PATCH {0}": "パッチ{0}の変動",
+  "MOVERS THIS PATCH": "このパッチの変動",
+  "No champion has moved yet this patch.": "このパッチではまだ変動したチャンピオンはいません。",
+  "OP.GG Emerald+ win rate against these enemies, averaged over the ones it has numbers for.": "OP.GG エメラルド+ でのこれらの敵に対する勝率（データのある敵の平均）。",
+  "OP.GG Emerald+ win rate against these enemies: your {0} best and {0} worst options of {1}.": "OP.GG エメラルド+ でのこれらの敵に対する勝率：{1}件の選択肢のうち上位{0}件と下位{0}件。",
+  "PICK RATE": "ピック率",
+  "pts": "ポイント",
+  "RISING": "上昇",
+  "Show or hide the champions that rose and fell most this patch": "このパッチで最も上昇・下降したチャンピオンを表示または非表示",
+  "Since {0}, {1}, champions with {2:N0}+ games. Emerald+ ranked, from OP.GG.": "{0}以降、{1}、{2:N0}試合以上のチャンピオン。エメラルド+のランク戦、OP.GGより。",
+  "The patch is one day old: movers show from its second day.": "パッチ開始から1日目です：変動は2日目から表示されます。",
+  "vs {0}: {1} ({2:N0} games)": "{0}に対して：{1}（{2:N0}試合）",
+  "WIN RATE AGAINST THESE ENEMIES": "これらの敵に対する勝率"
+ }
+}

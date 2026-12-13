@@ -38,8 +38,27 @@ public sealed partial class MetaCounterRow(string championId, string name, strin
     private bool _isSelected;
 }
 
+/// <summary>What the Meta tab's chart shows.</summary>
+public enum MetaMetric
+{
+    WinRate,
+    PickRate,
+    BanRate,
+}
+
+/// <summary>A choice of <see cref="MetaMetric"/> (a segment above the chart).</summary>
+public sealed partial class MetaMetricOption(MetaMetric metric, string label, string tip) : ObservableObject
+{
+    public MetaMetric Metric { get; } = metric;
+    public string Label { get; } = label;
+    public string Tip { get; } = tip;
+
+    [ObservableProperty]
+    private bool _isSelected;
+}
+
 /// <summary>
-/// The champion page's Meta tab: OP.GG's Emerald+ ranked win rate over the last 30 days and the champion's win rate
+/// The champion page's Meta tab: OP.GG's Emerald+ ranked win, pick or ban rate over the last 30 days and the champion's win rate
 /// against every lane opponent OP.GG has data for, per role. Picking an opponent charts that head-to-head win rate over
 /// the days next to the overall one. Numbers come from the nightly stats
 /// (<see cref="Core.Abstractions.IMetaStatsService"/>), cached on disk.
@@ -88,6 +107,58 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
 
     private string RoleKey => "meta.role." + champion.Id;
     private const string SortKey = "meta.sortByGames";
+    private const string MetricKey = "meta.metric";
+
+    /// <summary>Win, pick and ban rate; only win rate for an estimated role (OP.GG gives no rates there).</summary>
+    public IReadOnlyList<MetaMetricOption> Metrics { get; } =
+    [
+        new(MetaMetric.WinRate, L.T("Win rate"), L.T("How often it wins")),
+        new(MetaMetric.PickRate, L.T("Pick rate"), L.T("How often it's picked: the share of games it's in")),
+        new(MetaMetric.BanRate, L.T("Ban rate"), L.T("How often it's banned: the share of games it's banned in")),
+    ];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MetricTitle), nameof(ChartReference), nameof(ChartMinSpan), nameof(IsWinRate))]
+    private MetaMetric _metric = shell.Preferences.Get(MetricKey, MetaMetric.WinRate);
+
+    public bool IsWinRate => Metric == MetaMetric.WinRate;
+
+    /// <summary>Win rate only for an estimated role.</summary>
+    public bool HasMetricChoice => !IsEstimatedRole;
+
+    public string MetricTitle => Metric switch
+    {
+        MetaMetric.PickRate => L.T("PICK RATE"),
+        MetaMetric.BanRate => L.T("BAN RATE"),
+        _ => L.T("WIN RATE"),
+    };
+
+    /// <summary>50% is the line that matters for win rates; pick and ban rates have none.</summary>
+    public double ChartReference => IsWinRate ? 0.5 : double.NaN;
+
+    /// <summary>The value axis's span when the values barely move: 4 points for win rates, 1 for the smaller rates.</summary>
+    public double ChartMinSpan => IsWinRate ? 0.04 : 0.01;
+
+    partial void OnMetricChanged(MetaMetric value)
+    {
+        shell.Preferences.Set(MetricKey, value);
+        if (value != MetaMetric.WinRate && SelectedOpponentId is not null)
+        {
+            SelectedOpponentId = null; // a matchup has only a win rate
+            UpdateOpponent();
+        }
+        Update();
+    }
+
+    [RelayCommand]
+    private void SelectMetric(MetaMetricOption option) => Metric = option.Metric;
+
+    private static double? Value(MetaStat s, MetaMetric metric) => metric switch
+    {
+        MetaMetric.PickRate => s.PickRate,
+        MetaMetric.BanRate => s.BanRate,
+        _ => s.WinRate,
+    };
 
     /// <summary>e.g. "27% of Brand's games are in roles OP.GG doesn't publish stats for…"; empty when roles cover ~all games.</summary>
     [ObservableProperty]
@@ -98,7 +169,7 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
 
     /// <summary>Shown when an estimated role is selected: what the number is made of.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEstimatedRole))]
+    [NotifyPropertyChangedFor(nameof(IsEstimatedRole), nameof(HasMetricChoice))]
     private string _estimateNote = "";
 
     public bool IsEstimatedRole => EstimateNote.Length > 0;
@@ -192,7 +263,12 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
 
     public bool HasOpponent => SelectedOpponentId is not null;
 
-    [ObservableProperty] private IReadOnlyList<DayPoint> _opponentPoints = [];
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ChartComparePoints))]
+    private IReadOnlyList<DayPoint> _opponentPoints = [];
+
+    /// <summary>The opponent's line, on the win-rate chart only (a matchup has no pick or ban rate).</summary>
+    public IReadOnlyList<DayPoint> ChartComparePoints => IsWinRate ? OpponentPoints : [];
     [ObservableProperty] private string _opponentLabel = "";
     [ObservableProperty] private string _opponentText = "";
     public string ChartLabel => L.F("{0} overall", champion.Name);
@@ -201,6 +277,7 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
     private void SelectOpponent(MetaCounterRow row)
     {
         SelectedOpponentId = SelectedOpponentId == row.ChampionId ? null : row.ChampionId;
+        if (SelectedOpponentId is not null) Metric = MetaMetric.WinRate; // a matchup is charted as a win rate
         UpdateOpponent();
     }
 
@@ -331,19 +408,25 @@ public sealed partial class MetaViewModel(IShell shell, ChampionInfo champion) :
             UpdateOpponent();
             return;
         }
+        // An estimated role has no pick or ban rate: win rate there.
+        var metric = role.IsEstimated ? MetaMetric.WinRate : Metric;
+        foreach (var m in Metrics) m.IsSelected = m.Metric == metric;
         var points = new List<DayPoint>();
         MetaDay? latest = null;
         MetaStat? current = null;
         foreach (var day in _history.Days)
         {
             if (day.Stats.FirstOrDefault(s => IsMine(s) && s.Position == role.Position) is not { } stat) continue;
-            points.Add(new DayPoint(day.Day, stat.WinRate, L.P("{0:N0} game", "{0:N0} games", stat.Games) + (day.Patch is { } p ? L.F(" · patch {0}", p) : "")));
             latest = day;
             current = stat;
+            if (Value(stat, metric) is not { } value) continue;
+            points.Add(new DayPoint(day.Day, value, L.P("{0:N0} game", "{0:N0} games", stat.Games) + (day.Patch is { } p ? L.F(" · patch {0}", p) : "")));
         }
         WinRatePoints = points;
+        OnPropertyChanged(nameof(ChartComparePoints));
         var estimated = current?.Estimated == true;
-        WinRateText = current is null ? "—" : (estimated ? "≈" : "") + (current.WinRate * 100).ToString("0.0", L.Culture) + "%";
+        var shown = current is null ? null : Value(current, metric);
+        WinRateText = shown is not { } v ? "—" : (estimated ? "≈" : "") + (v * 100).ToString(metric == MetaMetric.WinRate ? "0.0" : "0.0#", L.Culture) + "%";
         GamesText = current is null ? "" : (estimated ? L.P("{0:N0} game against listed opponents", "{0:N0} games against listed opponents", current.Games) : L.P("{0:N0} game", "{0:N0} games", current.Games));
         EstimateNote = estimated
             ? L.F("OP.GG publishes no stats for {0} in {1}: too few games. This is {2}'s record against the ", champion.Name, role.Position.DisplayName(), champion.Name) +

@@ -17,7 +17,7 @@ public sealed record ChartMarker(int Level, string Label, string ColorKey = "Bru
 /// A line chart over champion levels 1–18 for the power curve. Hovering shows each line's value at that level and what
 /// was finished there; <see cref="HighlightLevel"/> marks the calculator's level.
 /// </summary>
-public sealed class LevelChart : Control
+public sealed class LevelChart : HoverChart
 {
     public static readonly StyledProperty<IReadOnlyList<ChartSeries>?> SeriesProperty =
         AvaloniaProperty.Register<LevelChart, IReadOnlyList<ChartSeries>?>(nameof(Series));
@@ -67,18 +67,17 @@ public sealed class LevelChart : Control
     protected override Size MeasureOverride(Size availableSize) =>
         new(double.IsInfinity(availableSize.Width) ? 600 : availableSize.Width, double.IsInfinity(availableSize.Height) ? 220 : Math.Min(availableSize.Height, 220));
 
-    protected override void OnPointerMoved(PointerEventArgs e)
+    protected override void HoverAt(Point position)
     {
-        base.OnPointerMoved(e);
-        var level = LevelAt(e.GetPosition(this).X);
+        var level = LevelAt(position.X);
         if (level == _hover) return;
         _hover = level;
         InvalidateVisual();
     }
 
-    protected override void OnPointerExited(PointerEventArgs e)
+    protected override void ClearHover()
     {
-        base.OnPointerExited(e);
+        if (_hover == 0) return;
         _hover = 0;
         InvalidateVisual();
     }

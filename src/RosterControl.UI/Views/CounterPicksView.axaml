@@ -266,6 +266,14 @@
               <c:LucideIcon Kind="chart-line" Width="12" Height="12" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
               <TextBlock Grid.Column="1" Text="{Binding MetaText}" Classes="caption" TextWrapping="Wrap" Name="CounterMetaText" />
             </Grid>
+            <!-- The options' OP.GG win rates against these enemies, best first (hover or tap a bar: per enemy) -->
+            <Border Classes="card" Padding="14,10" IsVisible="{Binding HasChart}" Name="CounterChartCard">
+              <StackPanel Spacing="6">
+                <TextBlock c:Tr.Text="WIN RATE AGAINST THESE ENEMIES" Classes="overline" />
+                <TextBlock Text="{Binding ChartCaption}" Classes="caption" TextWrapping="Wrap" />
+                <c:WinRateBarChart Items="{Binding ChartBars}" Name="CounterChart" Margin="0,4,0,0" />
+              </StackPanel>
+            </Border>
             <StackPanel Spacing="6" IsVisible="{Binding HasStrong}">
               <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,4,0,2">
                 <c:LucideIcon Kind="thumbs-up" Width="14" Height="14" Foreground="{DynamicResource Brush.Good}" />
