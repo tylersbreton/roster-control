@@ -3690,15 +3690,17 @@ public class AppScreenTests
             games.Refresh();
         }
 
-        // The Games page at phone, Duo and iPad sizes (artifacts/screenshots/devices), the first game's scoreboard open.
+        // The Games page at phone, Duo, iPad and Android sizes (artifacts/screenshots/devices), the first game's scoreboard open.
         var devicesDir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
         Directory.CreateDirectory(devicesDir);
         CloseWindow(_window);
         _window = null;
-        foreach (var device in Devices.Where(d => d.Name is "iphone" or "duo-folded" or "duo-open" or "ipad-mini"))
+        foreach (var device in Devices.Where(d => d.Name is "iphone" or "duo-folded" or "duo-open" or "ipad-mini" or "android-phone" or "android-fold-open" or "android-tablet-landscape"))
         {
+            var android = device.Name.StartsWith("android-", StringComparison.Ordinal);
             DeviceInfo.IsTouch = true;
-            DeviceInfo.IsPhone = device.Phone;
+            DeviceInfo.IsAndroid = android;
+            DeviceInfo.IsPhone = device.Phone && !android;
             var deviceWindow = new Window { Content = new MainView { DataContext = Vm }, Width = device.Width, Height = device.Height };
             deviceWindow.Show();
             try
@@ -3719,6 +3721,7 @@ public class AppScreenTests
                 CloseWindow(deviceWindow);
                 DeviceInfo.IsTouch = false;
                 DeviceInfo.IsPhone = false;
+                DeviceInfo.IsAndroid = false;
             }
         }
         window = Window();
@@ -3926,11 +3929,15 @@ public class AppScreenTests
         UiTestHost.Run(() => Vm.Repository.DeleteBuildAsync(ahriPage.SelectedBuild.Model.Id));
         CloseWindow(_window);
         _window = null;
-        foreach (var device in Devices.Where(d => d.Name is "iphone" or "ipad-mini"))
+        // Rank, Insights, the calendar and notifications on an iPhone, an iPad and Android's phone, rail and drawer.
+        foreach (var device in Devices.Where(d => d.Name is "iphone" or "ipad-mini" or "android-phone" or "android-tablet" or "android-tablet-landscape"))
         {
+            var android = device.Name.StartsWith("android-", StringComparison.Ordinal);
             DeviceInfo.IsTouch = true;
-            DeviceInfo.IsPhone = device.Phone;
-            var deviceWindow = new Window { Content = new MainView { DataContext = Vm }, Width = device.Width, Height = device.Height };
+            DeviceInfo.IsAndroid = android;
+            DeviceInfo.IsPhone = device.Phone && !android;
+            var deviceView = new MainView { DataContext = Vm };
+            var deviceWindow = new Window { Content = deviceView, Width = device.Width, Height = device.Height };
             deviceWindow.Show();
             try
             {
@@ -3949,10 +3956,22 @@ public class AppScreenTests
                 Vm.ToggleNotificationsCommand.Execute(null);
                 UiTestHost.Settle(4);
                 deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-notifications.png"));
-                Vm.CloseNotificationsCommand.Execute(null);
+                if (android)
+                {
+                    // Android's back closes the notifications, then goes back from the page.
+                    var back = new RoutedEventArgs(TopLevel.BackRequestedEvent);
+                    deviceWindow.RaiseEvent(back);
+                    UiTestHost.Settle(3);
+                    Assert.That((back.Handled, Vm.IsNotificationsOpen), Is.EqualTo((true, false)), device.Name + ": back closes the notifications");
+                    Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
+                    // My history's pages are in the rail and the drawer, named, and in More on a phone.
+                    if (Vm.ShowSidebar)
+                        Assert.That(new[] { "NavGames", "NavRank", "NavInsights" }.Select(n => deviceView.FindControl<RadioButton>(n)!.IsEffectivelyVisible), Is.All.True, device.Name);
+                }
+                else Vm.CloseNotificationsCommand.Execute(null);
                 Vm.ToggleMoreCommand.Execute(null);
                 UiTestHost.Settle(4);
-                if (device.Phone || device.Name == "iphone") deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-more.png"));
+                if (device.Phone) deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-more.png"));
                 Vm.IsMoreOpen = false;
             }
             finally
@@ -3960,6 +3979,7 @@ public class AppScreenTests
                 CloseWindow(deviceWindow);
                 DeviceInfo.IsTouch = false;
                 DeviceInfo.IsPhone = false;
+                DeviceInfo.IsAndroid = false;
             }
         }
         window = Window();

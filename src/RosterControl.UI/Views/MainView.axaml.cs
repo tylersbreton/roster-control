@@ -333,7 +333,7 @@ public partial class MainView : UserControl
     }
 
     /// <summary>
-    /// Closes what's on top, as Escape does: an action sheet, a sheet, a dialog, the More sheet, then the page's own
+    /// Closes what's on top, as Escape does: an action sheet, a sheet, a dialog, the More sheet, notifications, then the page's own
     /// (e.g. the roster selection). False when nothing was open.
     /// </summary>
     private bool DismissTop(KeyModifiers modifiers, bool includePage)
@@ -343,6 +343,7 @@ public partial class MainView : UserControl
         else if (Controls.Sheet.DismissTop()) { }
         else if (vm?.Dialog is { } dialog) dialog.CancelCommand.Execute(null);
         else if (vm is { IsMoreOpen: true }) vm.IsMoreOpen = false;
+        else if (vm is { IsNotificationsOpen: true }) vm.CloseNotificationsCommand.Execute(null);
         else if (vm?.TipJar is { } tipJar) tipJar.Close();
         else if (vm?.Feedback is { } feedback) feedback.Close();
         else if (vm?.ShareCode is { } shareCode) shareCode.Close();

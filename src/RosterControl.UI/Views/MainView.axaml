@@ -69,6 +69,12 @@
     <Style Selector="v|MainView.compact TextBlock#PaletteHint">
       <Setter Property="IsVisible" Value="False" />
     </Style>
+    <!-- Android's notifications: Material's extra-large corners on a raised surface, like its dialogs -->
+    <Style Selector="v|MainView.android Border#NotificationsCard">
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
+    </Style>
 
     <!-- Bottom tab bar (phones) -->
     <Style Selector="RadioButton.bottomtab">
@@ -756,7 +762,7 @@
       <Panel Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsNotificationsOpen}" Name="NotificationsPanel">
         <Border Background="{DynamicResource Brush.Overlay}" PointerPressed="OnNotificationsBackdropPressed" />
         <Grid ColumnDefinitions="*,Auto" Margin="8">
-          <Border Grid.Column="1" Classes="card" MaxWidth="420" VerticalAlignment="Top" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}">
+          <Border Grid.Column="1" Name="NotificationsCard" Classes="card" MaxWidth="420" VerticalAlignment="Top" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}">
             <DockPanel>
               <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="14,8,6,4">
                 <TextBlock c:Tr.Text="NOTIFICATIONS" Classes="overline" VerticalAlignment="Center" />
