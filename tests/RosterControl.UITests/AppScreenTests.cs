@@ -1799,6 +1799,57 @@ public class AppScreenTests
         Assert.That(Vm.Preferences.Get("stats.table", new ChampionStatsViewModel.StatsPrefs()).Sort, Is.EqualTo("range"));
     }
 
+    [AvaloniaTest, Order(46)]
+    public void Champion_stats_movers_show_who_rose_and_fell_this_patch()
+    {
+        var window = Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Stats));
+        var stats = Vm.Stats!;
+        stats.ClearFiltersCommand.Execute(null);
+        stats.SelectedRole = Position.Middle.DisplayName();
+        WaitFor(() => stats.HasRisers);
+        Assert.That(stats.ShowMovers, Is.True, "open at first");
+        Assert.That(stats.MoversTitle, Is.EqualTo("MOVERS IN PATCH 16.23"));
+        Assert.That(stats.Risers.Select(r => r.Name), Is.EqualTo(new[] { "Sylas", "Syndra", "Zed", "Viktor", "Ahri" }), "biggest rise first");
+        Assert.That(stats.Fallers.Select(r => r.Name), Is.EqualTo(new[] { "Kassadin", "Orianna", "Galio", "Fizz", "Ekko" }));
+        Assert.That(stats.Fallers.Any(r => r.Name == "Katarina"), Is.False, "Katarina didn't move");
+        Assert.That((stats.Risers[0].ChangeText, stats.Risers[0].FromToText), Is.EqualTo(("+2.9 pts", "46.8% → 49.7%")));
+        Assert.That(stats.Fallers[0].ChangeText, Is.EqualTo("−2.9 pts"));
+        Assert.That(stats.Risers[0].Values, Has.Count.EqualTo(30));
+        Assert.That(stats.MoversCaption, Does.StartWith("Since " + FakeMetaStats.Newest.AddDays(-29).ToString("MMM d") + ", in Middle"));
+        UiTestHost.Settle(5);
+        Assert.That(window.GetVisualDescendants().OfType<Sparkline>().Count(s => s.IsEffectivelyVisible), Is.EqualTo(10));
+        Capture("46b-champion-stats-movers");
+
+        // Pick rate: every third champion's rose, every third fell (Ahri's most).
+        stats.SetMoversMetricCommand.Execute("pick");
+        Assert.That(stats.MoversByPickRate, Is.True);
+        Assert.That(stats.Risers.Select(r => r.Name), Is.EquivalentTo(new[] { "Zed", "Katarina", "Galio" }));
+        Assert.That(stats.Fallers[0].Name, Is.EqualTo("Ahri"));
+
+        // A mover opens its Meta tab on the same role and rate.
+        stats.OpenMoverCommand.Execute(stats.Fallers[0]);
+        UiTestHost.Settle(5);
+        var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+        Assert.That(page.IsMetaTab, Is.True);
+        WaitFor(() => page.Meta.ShowContent);
+        Assert.That((page.Meta.Metric, page.Meta.SelectedRole!.Position), Is.EqualTo((MetaMetric.PickRate, Position.Middle)));
+
+        // Folds to its title, remembered.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Stats));
+        stats.ToggleMoversCommand.Execute(null);
+        Assert.That(stats.ShowMovers, Is.False);
+        Assert.That(Vm.Preferences.Get("stats.movers.open", true), Is.False);
+        UiTestHost.Settle(3);
+        Assert.That(window.GetVisualDescendants().OfType<Sparkline>().Any(s => s.IsEffectivelyVisible), Is.False);
+        stats.ToggleMoversCommand.Execute(null);
+
+        // As the other tests expect: win rates, any role.
+        stats.SetMoversMetricCommand.Execute("win");
+        Vm.Preferences.Set("meta.metric", MetaMetric.WinRate);
+        stats.ClearFiltersCommand.Execute(null);
+    }
+
     [AvaloniaTest, Order(47)]
     public void Random_pick_rolls_from_ticked_groups_or_every_champion()
     {
@@ -2183,6 +2234,26 @@ public class AppScreenTests
         Assert.That(view.GetVisualDescendants().OfType<WinRateBar>().Count(), Is.EqualTo(52));
         Capture("51-champion-meta");
 
+        // Touch: a tap shows a day's values, dragging sideways moves along the days, lifting the finger hides them; a
+        // finger that moves up or down first is scrolling the page, and the chart lets it go.
+        var at = chart.TranslatePoint(new Point(chart.Bounds.Width * 0.3, chart.Bounds.Height / 2), window)!.Value;
+        var finger = window.TouchBegin(at);
+        UiTestHost.Settle(1);
+        Assert.That(chart.HoverDay, Is.Not.Null, "a tap shows the day");
+        var tapped = chart.HoverDay!.Value;
+        window.TouchMove(finger, new Point(at.X + chart.Bounds.Width * 0.4, at.Y + 2));
+        UiTestHost.Settle(1);
+        Assert.That(chart.HoverDay!.Value, Is.GreaterThan(tapped), "dragging right moves to later days");
+        window.TouchEnd(finger, new Point(at.X + chart.Bounds.Width * 0.4, at.Y + 2));
+        UiTestHost.Settle(1);
+        Assert.That(chart.HoverDay, Is.Null, "lifting the finger hides it");
+        finger = window.TouchBegin(at);
+        window.TouchMove(finger, new Point(at.X + 2, at.Y + 30));
+        UiTestHost.Settle(1);
+        Assert.That(chart.HoverDay, Is.Null, "up or down: the page scrolls instead");
+        window.TouchEnd(finger, new Point(at.X + 2, at.Y + 30));
+        UiTestHost.Settle(1);
+
         meta.SelectOpponentCommand.Execute(zed);
         Assert.That(meta.HasOpponent, Is.False, "clicking the charted opponent again stops charting it");
         Assert.That(meta.OpponentPoints, Is.Empty);
@@ -2213,6 +2284,39 @@ public class AppScreenTests
         Assert.That(meta.OpggUrl, Does.EndWith("/build/top"));
         Assert.That(Vm.Preferences.Get<Position?>("meta.role.Ahri", null), Is.EqualTo(Position.Top));
         meta.SelectRoleCommand.Execute(meta.Roles[0]);
+
+        // Pick and ban rates over the days too: no 50% line, and no opponent (a matchup has neither).
+        meta.SelectOpponentCommand.Execute(zed);
+        Assert.That(meta.Metric, Is.EqualTo(MetaMetric.WinRate));
+        meta.SelectMetricCommand.Execute(meta.Metrics[1]);
+        Assert.That(meta.Metric, Is.EqualTo(MetaMetric.PickRate));
+        Assert.That(meta.Metrics.Single(m => m.IsSelected).Metric, Is.EqualTo(MetaMetric.PickRate));
+        Assert.That(meta.MetricTitle, Is.EqualTo("PICK RATE"));
+        Assert.That(meta.WinRatePoints, Has.Count.EqualTo(30));
+        Assert.That(meta.WinRatePoints[0].Value, Is.EqualTo(0.11 + 29 * 0.0004).Within(1e-9));
+        Assert.That(meta.WinRateText, Is.EqualTo("11.0%"));
+        Assert.That(meta.ChangeText, Does.StartWith("−1.16 pts since"));
+        Assert.That(meta.ChartComparePoints, Is.Empty, "a matchup has no pick rate");
+        Assert.That((meta.SelectedOpponentId, meta.HasOpponent), Is.EqualTo(((string?)null, false)), "so the opponent goes");
+        Assert.That(double.IsNaN(meta.ChartReference), Is.True, "no 50% line");
+        UiTestHost.Settle(5);
+        var rateChart = view.GetVisualDescendants().OfType<DayChart>().Single();
+        Assert.That((rateChart.ComparePoints?.Count ?? 0, double.IsNaN(rateChart.Reference)), Is.EqualTo((0, true)));
+        Capture("51b-champion-meta-pick-rate");
+        meta.SelectMetricCommand.Execute(meta.Metrics[2]);
+        Assert.That((meta.MetricTitle, meta.WinRateText), Is.EqualTo(("BAN RATE", "4.0%")));
+        Assert.That(Vm.Preferences.Get("meta.metric", MetaMetric.WinRate), Is.EqualTo(MetaMetric.BanRate), "remembered");
+        // An estimated role has only a win rate.
+        meta.SelectRoleCommand.Execute(meta.Roles[2]);
+        Assert.That(meta.HasMetricChoice, Is.False);
+        Assert.That(meta.WinRateText, Is.EqualTo("≈47.7%"));
+        meta.SelectRoleCommand.Execute(meta.Roles[0]);
+        Assert.That(meta.WinRateText, Is.EqualTo("4.0%"), "back to the rate chosen");
+        // Charting an opponent goes back to win rate.
+        meta.SelectOpponentCommand.Execute(meta.StrongAgainst.Single(r => r.Name == "Zed"));
+        Assert.That(meta.Metric, Is.EqualTo(MetaMetric.WinRate));
+        Assert.That(meta.ChartComparePoints, Has.Count.EqualTo(30));
+        meta.ClearOpponentCommand.Execute(null);
 
         // Ctrl+Tab reaches the Meta tab and wraps around.
         page.SelectedTab = (int)ChampionTab.Abilities;
@@ -2277,6 +2381,22 @@ public class AppScreenTests
         Assert.That(galio.InRoster, Is.False);
         Assert.That(galio.PlacementText, Is.EqualTo("Not in your roster · OP.GG"));
         Assert.That(galio.Candidate.Role, Is.EqualTo(Position.Middle));
+        // The options as bars, best first, each with its rate against every enemy (hover or tap a bar).
+        Assert.That(counters.ChartBars.Select(b => b.Label), Is.EqualTo(new[] { "Galio", "Ahri", "Orianna" }));
+        Assert.That(counters.ChartBars[0].Details, Is.EqualTo(new[] { "vs Katarina: 56.0% (4,000 games)", "Not in your roster" }));
+        Assert.That(counters.ChartBars.Select(b => b.Muted), Is.EqualTo(new[] { true, false, false }));
+        Assert.That(counters.ChartCaption, Does.StartWith("OP.GG Emerald+ win rate against these enemies"));
+        UiTestHost.Settle(5);
+        var bars = window.GetVisualDescendants().OfType<WinRateBarChart>().Single(c => c.IsEffectivelyVisible);
+        Assert.That(bars.Bounds.Height, Is.GreaterThanOrEqualTo(20 + 3 * 26));
+        Assert.That(WinRateBarChart.Spread([0.56, 0.487, 0.45]), Is.EqualTo(0.1).Within(1e-9), "bars reach ±10 points");
+        window.MouseMove(bars.TranslatePoint(new Point(bars.Bounds.Width / 2, 20 + 26 + 13), window)!.Value);
+        UiTestHost.Settle(2);
+        Assert.That(bars.HoverIndex, Is.EqualTo(1), "Ahri's row");
+        Capture("52b-counter-picks-chart");
+        window.MouseMove(new Point(2, 2));
+        UiTestHost.Settle(2);
+        Assert.That(bars.HoverIndex, Is.EqualTo(-1));
         Capture("52-counter-picks-opgg");
         counters.ClearEnemiesCommand.Execute(null);
 

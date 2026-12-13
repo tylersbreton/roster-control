@@ -65,6 +65,20 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
 
     public bool ShowNoDataTip => !HasMatchupData && !HasMeta;
 
+    /// <summary>At most this many bars: the best and the worst half each when there are more options.</summary>
+    internal const int MaxChartBars = 12;
+
+    /// <summary>The options' OP.GG win rates against the enemies entered, best first (each bar's details: per enemy).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasChart))]
+    private IReadOnlyList<Controls.WinRateBarItem> _chartBars = [];
+
+    public bool HasChart => ChartBars.Count > 0;
+
+    /// <summary>What the chart shows, and that it's the best and worst when there are more.</summary>
+    [ObservableProperty]
+    private string _chartCaption = "";
+
     public bool HasStrong => Strong.Count > 0;
     public bool HasRisky => Risky.Count > 0;
     public bool HasNeutral => Neutral.Count > 0;
@@ -190,6 +204,7 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
                 else if (c.InRoster) Neutral.Add(vm);
             }
         }
+        UpdateChart(enemyIds);
         ResultSummary = !HasEnemies ? "" :
             L.P("{0} strong pick", "{0} strong picks", Strong.Count) + " · " + L.F("{0} risky", Risky.Count) + " · " +
             (_meta is null ? L.F("{0} without matchup notes", Neutral.Count) : L.F("{0} even or unknown", Neutral.Count));
@@ -203,6 +218,29 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
             if (_shell.Game.Champion(s.OpponentId) is { } champ)
                 Bans.Add(new BanSuggestionViewModel(_shell.Game, champ, s, groups, enemyIds.Contains(champ.Id, StringComparer.OrdinalIgnoreCase)));
         OnPropertyChanged(nameof(HasBans));
+    }
+
+    /// <summary>One bar per option OP.GG has numbers for against these enemies, with its rate against each of them.</summary>
+    private void UpdateChart(IReadOnlyList<string> enemyIds)
+    {
+        var options = Strong.Concat(Risky).Concat(Neutral).Where(r => r.Candidate.MetaWinRate is not null)
+            .OrderByDescending(r => r.Candidate.MetaWinRate).ToList();
+        var shown = options.Count <= MaxChartBars ? options : [.. options.Take(MaxChartBars / 2), .. options.TakeLast(MaxChartBars / 2)];
+        ChartBars = shown.Select(r =>
+        {
+            var role = _meta?.RoleFor(r.Champion.Id, r.Candidate.Role);
+            var details = enemyIds.Select(id =>
+            {
+                var enemy = _shell.Game.Champion(id);
+                var versus = role is { } p ? _meta?.Versus(r.Champion.Id, p, id) : null;
+                return versus is null ? null : L.F("vs {0}: {1} ({2:N0} games)", enemy?.Name ?? id, MetaFormat.Percent(versus.WinRate), versus.Games);
+            }).OfType<string>().ToList();
+            if (!r.InRoster) details.Add(L.T("Not in your roster"));
+            return new Controls.WinRateBarItem(r.Name, r.Candidate.MetaWinRate!.Value, details, Muted: !r.InRoster);
+        }).ToList();
+        ChartCaption = options.Count > MaxChartBars
+            ? L.F("OP.GG Emerald+ win rate against these enemies: your {0} best and {0} worst options of {1}.", MaxChartBars / 2, options.Count)
+            : L.T("OP.GG Emerald+ win rate against these enemies, averaged over the ones it has numbers for.");
     }
 
     public ObservableCollection<BanSuggestionViewModel> Bans { get; } = [];

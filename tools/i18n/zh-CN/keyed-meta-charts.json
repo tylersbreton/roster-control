@@ -1,0 +1,25 @@
+{
+ "entries": {
+  "{0} in {1}: {2} on {3}, {4} now ({5})": "{0}（{1}）：{3} 为 {2}，现在 {4}（{5}）",
+  "BAN RATE": "禁用率",
+  "each in its main role": "各自的主要位置",
+  "FALLING": "下降",
+  "How often it wins": "获胜的频率",
+  "How often it's banned: the share of games it's banned in": "被禁用的频率：被禁用的对局占比",
+  "How often it's picked: the share of games it's in": "被选用的频率：出场的对局占比",
+  "in {0}": "{0}",
+  "MOVERS IN PATCH {0}": "版本 {0} 涨跌",
+  "MOVERS THIS PATCH": "本版本涨跌",
+  "No champion has moved yet this patch.": "本版本还没有英雄出现变动。",
+  "OP.GG Emerald+ win rate against these enemies, averaged over the ones it has numbers for.": "OP.GG 翡翠+ 对这些敌人的胜率，按有数据的敌人取平均。",
+  "OP.GG Emerald+ win rate against these enemies: your {0} best and {0} worst options of {1}.": "OP.GG 翡翠+ 对这些敌人的胜率：{1} 个选项中最好的 {0} 个和最差的 {0} 个。",
+  "PICK RATE": "选用率",
+  "pts": "个百分点",
+  "RISING": "上升",
+  "Show or hide the champions that rose and fell most this patch": "显示或隐藏本版本涨跌最多的英雄",
+  "Since {0}, {1}, champions with {2:N0}+ games. Emerald+ ranked, from OP.GG.": "自 {0} 起，{1}，对局数 {2:N0}+ 的英雄。翡翠+排位，数据来自 OP.GG。",
+  "The patch is one day old: movers show from its second day.": "本版本才第一天：涨跌从第二天开始显示。",
+  "vs {0}: {1} ({2:N0} games)": "对阵{0}：{1}（{2:N0} 局）",
+  "WIN RATE AGAINST THESE ENEMIES": "对这些敌人的胜率"
+ }
+}

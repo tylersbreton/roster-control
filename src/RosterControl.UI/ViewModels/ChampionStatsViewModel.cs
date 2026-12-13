@@ -46,6 +46,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
         _onlyRoster = prefs.OnlyRoster;
         _sortKey = prefs.Sort is { } key && (key == NameKey || StatColumn.All.Any(c => c.Key == key)) ? key : NameKey;
         _descending = prefs.Descending;
+        RestoreMovers();
         _restoring = false;
         Refresh();
     }
@@ -170,7 +171,11 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
 
     partial void OnSearchChanged(string value) => Refresh();
     partial void OnLevelChanged(int value) => Refresh();
-    partial void OnSelectedRoleChanged(string value) => Refresh();
+    partial void OnSelectedRoleChanged(string value)
+    {
+        Refresh();
+        UpdateMovers();
+    }
     partial void OnSelectedClassChanged(string value) => Refresh();
     partial void OnSelectedRangeChanged(string value) => Refresh();
     partial void OnOnlyRosterChanged(bool value) => Refresh();
@@ -186,6 +191,7 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
             _meta = meta;
             Refresh();
         }
+        await LoadMoversAsync();
     }
 
     [RelayCommand]
