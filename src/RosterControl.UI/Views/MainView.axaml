@@ -34,6 +34,11 @@
     <Style Selector="v|MainView c|PageHost#Pages">
       <Setter Property="Margin" Value="0,0,14,14" />
     </Style>
+    <Style Selector="v|MainView Border.toast">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
     <Style Selector="v|MainView ItemsControl#ToastList">
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="Margin" Value="0,0,24,24" />
@@ -402,6 +407,37 @@
       <Setter Property="CornerRadius" Value="28" />
       <Setter Property="Padding" Value="16,15" />
     </Style>
+    <!-- Dialogs and search: Material's extra-large corners on a raised surface, no outline -->
+    <Style Selector="v|MainView.android Border.card.dialog, v|MainView.android Border#PaletteCard">
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
+    </Style>
+    <Style Selector="v|MainView.android Border#ConfirmDialog">
+      <Setter Property="Padding" Value="24" />
+    </Style>
+    <!-- Search: a full-width bar, rounded like Material's search bar -->
+    <Style Selector="v|MainView.android TextBox#PaletteBox">
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="MinHeight" Value="56" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="v|MainView.android.compact Border#PaletteCard">
+      <Setter Property="Margin" Value="8,8,8,0" />
+    </Style>
+    <!-- Toasts are Material snackbars: square-ish corners, no outline or icon, above the navigation bar -->
+    <Style Selector="v|MainView.android Border.toast">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="16,12,8,12" />
+      <Setter Property="MinHeight" Value="48" />
+    </Style>
+    <Style Selector="v|MainView.android c|LucideIcon.toasticon">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|MainView.android.compact ItemsControl#ToastList">
+      <Setter Property="Margin" Value="12,0,12,92" />
+    </Style>
   </UserControl.Styles>
 
   <UserControl.DataTemplates>
@@ -763,9 +799,9 @@
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:ToastViewModel">
-          <Border Background="{DynamicResource Brush.Toast}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="12,10" BoxShadow="{DynamicResource Shadow.Popup}">
+          <Border Classes="toast" Background="{DynamicResource Brush.Toast}" BorderBrush="{DynamicResource Brush.Border}" BoxShadow="{DynamicResource Shadow.Popup}">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-              <c:LucideIcon Kind="{Binding IconKind}" Foreground="{Binding Accent}" VerticalAlignment="Top" Margin="0,1,10,0" />
+              <c:LucideIcon Classes="toasticon" Kind="{Binding IconKind}" Foreground="{Binding Accent}" VerticalAlignment="Top" Margin="0,1,10,0" />
               <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
               <Button Grid.Column="2" Classes="small teal" Margin="10,-3,0,-3" VerticalAlignment="Center" IsVisible="{Binding HasAction}" c:Tr.Tip="Ctrl+Z"
                       Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).RunToastActionCommand}" CommandParameter="{Binding}">
@@ -784,7 +820,7 @@
     <!-- ── What's new (after an update, or Settings → About) ──────────────────────────────── -->
     <Panel IsVisible="{Binding WhatsNew, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" />
-      <Border Classes="card" MaxWidth="620" MaxHeight="640" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+      <Border Classes="card dialog" MaxWidth="620" MaxHeight="640" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12" Padding="0" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
               DataContext="{Binding WhatsNew}" x:DataType="vm:WhatsNewViewModel">
         <Grid RowDefinitions="Auto,*,Auto">
           <!-- The title wraps on narrow screens (a horizontal stack would let it run past the card) -->
@@ -813,7 +849,7 @@
     <!-- ── Share codes: send a roster or backup with a code, or enter one ────────────────── -->
     <Panel IsVisible="{Binding ShareCode, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" />
-      <Border Name="ShareCodeDialog" Classes="card" MaxWidth="440" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="22,18,22,20"
+      <Border Name="ShareCodeDialog" Classes="card dialog" MaxWidth="440" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="22,18,22,20"
               BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
               DataContext="{Binding ShareCode}" x:DataType="vm:ShareCodeViewModel">
         <StackPanel Spacing="14">
@@ -887,7 +923,7 @@
     <!-- ── Tips: Support development where payments go through the store (iOS in-app purchases) ── -->
     <Panel IsVisible="{Binding TipJar, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" />
-      <Border Name="TipJarDialog" Classes="card" MaxWidth="460" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="0"
+      <Border Name="TipJarDialog" Classes="card dialog" MaxWidth="460" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="0"
               BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
               DataContext="{Binding TipJar}" x:DataType="vm:TipJarViewModel">
         <StackPanel Margin="22,18,22,20" Spacing="14">
@@ -945,7 +981,7 @@
     <!-- ── Feedback: a bug, an idea or anything else, filed as a GitHub issue ────────────── -->
     <Panel IsVisible="{Binding Feedback, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" />
-      <Border Name="FeedbackDialog" Classes="card" MaxWidth="520" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="0"
+      <Border Name="FeedbackDialog" Classes="card dialog" MaxWidth="520" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="0"
               BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
               DataContext="{Binding Feedback}" x:DataType="vm:FeedbackViewModel">
         <Grid RowDefinitions="Auto,*">
@@ -1024,7 +1060,7 @@
     <!-- ── Confirmation dialog ───────────────────────────────────────────────────────────── -->
     <Panel IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" />
-      <Border Classes="card" MaxWidth="440" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="22,20" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+      <Border Name="ConfirmDialog" Classes="card dialog" MaxWidth="440" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="22,20" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
               DataContext="{Binding Dialog}" x:DataType="vm:ConfirmDialogViewModel">
         <StackPanel Spacing="14">
           <TextBlock Text="{Binding Title}" Classes="heading" FontSize="16" LetterSpacing="0.5" TextWrapping="Wrap" />
