@@ -14,7 +14,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
-import { availableParallelism, tmpdir } from "node:os";
+import { availableParallelism, getPriority, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const repo = resolve(import.meta.dirname, "..");
@@ -168,9 +168,13 @@ const runs = groups.map((group, i) => {
 
 const finished = await Promise.all(runs);
 const all = finished.flatMap((f) => f.results);
-for (const r of all) if (r.outcome === "Passed") timings[r.name] = [...recent(r.name), Math.round(r.seconds * 10) / 10].slice(-3);
-mkdirSync(join(repo, "artifacts"), { recursive: true });
-writeFileSync(timingsFile, JSON.stringify(timings, null, 1) + "\n");
+// A run at low priority (`start /low`, beside a game) takes many times longer: its times would unbalance the next runs'
+// groups (two of them outweigh the median), so they aren't kept.
+if (getPriority() <= 0) {
+  for (const r of all) if (r.outcome === "Passed") timings[r.name] = [...recent(r.name), Math.round(r.seconds * 10) / 10].slice(-3);
+  mkdirSync(join(repo, "artifacts"), { recursive: true });
+  writeFileSync(timingsFile, JSON.stringify(timings, null, 1) + "\n");
+}
 
 const failed = all.filter((r) => r.outcome === "Failed");
 const missing = finished.flatMap((f) => f.group.filter((t) => !f.results.some((r) => r.name === t.name)).map((t) => t.name));

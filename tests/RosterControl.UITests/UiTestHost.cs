@@ -81,7 +81,10 @@ public static class UiTestHost
             .UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .WithInterFont()
-            .LogToTextWriter(log, Avalonia.Logging.LogEventLevel.Warning);
+            .LogToTextWriter(log, Avalonia.Logging.LogEventLevel.Warning)
+            // A tap is a tap however long a stall inside it lasts; a long press says so (TouchBegin with hold). Once the
+            // platform is up: the drag code's statics need it.
+            .AfterSetup(_ => RosterControl.UI.Controls.Dnd.HoldToDrag = TimeSpan.FromHours(1));
     }
 
     /// <summary>Runs an async operation on the UI thread while pumping the dispatcher.</summary>
@@ -115,18 +118,44 @@ public static class UiTestHost
     public static void Settle(int rounds = 10)
     {
         for (var i = 0; i < rounds; i++) Pump(RoundMilliseconds);
-        if (_host?.Services.GetService<AssetImageService>() is { } images && images.LoadingCount > 0)
+        if (_host?.Services.GetService<AssetImageService>() is { } images && ImagesLoading(images) > 0)
         {
             var clock = Stopwatch.StartNew();
-            while (images.LoadingCount > 0 && clock.ElapsedMilliseconds < 5000) Pump(1);
+            while (ImagesLoading(images) > 0 && clock.ElapsedMilliseconds < 5000) Pump(1);
             // tools/ui-tests.mjs lists these at the end: a slow run is usually images that won't load.
             if (clock.ElapsedMilliseconds > 1000)
                 File.AppendAllText(Path.Combine(Root, "slow-images.log"), $"{DateTime.Now:HH:mm:ss} waited {clock.ElapsedMilliseconds} ms for {string.Join(", ", images.LoadingKeys)}\n");
+            if (clock.ElapsedMilliseconds >= 5000) GaveUpOn.UnionWith(images.LoadingKeys);
             // Their results arrive through the dispatcher: one more frame to show them.
             Pump(1);
         }
         Dispatcher.UIThread.RunJobs();
     }
+
+    /// <summary>
+    /// Puts a finger down. Taps never pick a card up here (see <see cref="BuildAvaloniaApp"/>); with <paramref name="hold"/>
+    /// the press uses the app's own hold delay, so running the dispatcher's loop past it makes a long press.
+    /// </summary>
+    public static Avalonia.Headless.IHeadlessTouchPointer TouchBegin(Avalonia.Controls.TopLevel window, Point at, bool hold)
+    {
+        var tapHold = RosterControl.UI.Controls.Dnd.HoldToDrag;
+        if (hold) RosterControl.UI.Controls.Dnd.HoldToDrag = RosterControl.UI.Controls.Dnd.DefaultHoldToDrag;
+        try
+        {
+            return window.TouchBegin(at);
+        }
+        finally
+        {
+            RosterControl.UI.Controls.Dnd.HoldToDrag = tapHold;
+        }
+    }
+
+    /// <summary>Images a wait already gave up on: waiting 5 s for each again in every frame turned one stuck image into a
+    /// 20-minute run (a loop of 300 frames).</summary>
+    private static readonly HashSet<string> GaveUpOn = [];
+
+    /// <summary>Images still loading, less the ones a wait gave up on.</summary>
+    internal static int ImagesLoading(AssetImageService images) => images.LoadingKeys.Count(k => !GaveUpOn.Contains(k));
 
     /// <summary>Pumps frames until <paramref name="condition"/> holds or <paramref name="timeoutSeconds"/> pass; false on timeout.</summary>
     public static bool WaitUntil(Func<bool> condition, double timeoutSeconds = 10)
