@@ -116,6 +116,28 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
   </Style>
+  <!-- Android: Material's modal bottom sheet (28 dp corners, a 32 × 4 drag handle, no outline or close button: the
+       scrim, a swipe down or back closes it) and its dialogs on tablets -->
+  <Style Selector=".android Border.sheetcard">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
+  </Style>
+  <Style Selector=".android Border.sheetcard.bottom">
+    <Setter Property="CornerRadius" Value="28,28,0,0" />
+  </Style>
+  <Style Selector=".android Border.sheetcard.centred">
+    <Setter Property="CornerRadius" Value="28" />
+  </Style>
+  <Style Selector=".android Border.sheetgrabber">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Margin" Value="0,12,0,4" />
+    <Setter Property="Background" Value="{DynamicResource Brush.TextMuted}" />
+  </Style>
+  <Style Selector=".android Border.sheetcard.bottom Button.sheetclose">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
 
   <Style Selector="Border.elevated">
     <Setter Property="Background" Value="{DynamicResource Brush.SurfaceElevated}" />
