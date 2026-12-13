@@ -68,12 +68,12 @@
       </Border>
 
       <StackPanel Spacing="10" IsVisible="{Binding ShowContent}">
-        <!-- Win rate over the last 30 days -->
+        <!-- Win, pick or ban rate over the last 30 days -->
         <Border Classes="card" Padding="16,14" Name="MetaWinRate">
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="*,Auto" c:Responsive.StackBelow="620">
               <StackPanel Spacing="2">
-                <TextBlock c:Tr.Text="WIN RATE" Classes="overline" />
+                <TextBlock Text="{Binding MetricTitle}" Classes="overline" Name="MetaMetricTitle" />
                 <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Name, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='{}{0} in Emerald+ ranked games, by day.'}" />
               </StackPanel>
               <ItemsControl Grid.Column="1" ItemsSource="{Binding Roles}" VerticalAlignment="Center" IsVisible="{Binding HasRoleChoice}" Name="MetaRoles">
@@ -91,6 +91,19 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </Grid>
+            <ItemsControl ItemsSource="{Binding Metrics}" IsVisible="{Binding HasMetricChoice}" Name="MetaMetrics">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="4" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MetaMetricOption">
+                  <RadioButton Classes="segment" GroupName="metaMetric" Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=OneWay}" ToolTip.Tip="{Binding Tip}"
+                               Command="{Binding $parent[UserControl].((vm:MetaViewModel)DataContext).SelectMetricCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <WrapPanel ItemSpacing="12" LineSpacing="6">
               <TextBlock Text="{Binding WinRateText}" Classes="num" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource Brush.GoldLight}" Name="MetaWinRateText" />
               <Border Classes="pill" Padding="8,3" VerticalAlignment="Center" IsVisible="{Binding HasOpponent}" Background="{DynamicResource Brush.TealSoft}">
@@ -125,8 +138,8 @@
                 <TextBlock Grid.Column="1" Text="{Binding EstimateNote}" Classes="caption" TextWrapping="Wrap" Foreground="{DynamicResource Brush.WarningText}" Name="MetaEstimateNote" />
               </Grid>
             </Border>
-            <c:DayChart Points="{Binding WinRatePoints}" ComparePoints="{Binding OpponentPoints}" Label="{Binding ChartLabel}" CompareLabel="{Binding OpponentLabel}"
-                        Reference="0.5" Height="200" Name="MetaChart" />
+            <c:DayChart Points="{Binding WinRatePoints}" ComparePoints="{Binding ChartComparePoints}" Label="{Binding ChartLabel}" CompareLabel="{Binding OpponentLabel}"
+                        Reference="{Binding ChartReference}" MinSpan="{Binding ChartMinSpan}" Height="200" Name="MetaChart" />
             <TextBlock Text="{Binding ChartCaption}" Classes="caption" TextWrapping="Wrap" />
           </StackPanel>
         </Border>

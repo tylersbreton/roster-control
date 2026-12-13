@@ -1,0 +1,25 @@
+{
+ "entries": {
+  "{0} in {1}: {2} on {3}, {4} now ({5})": "{0} en {1}: {2} el {3}, {4} ahora ({5})",
+  "BAN RATE": "TASA DE VETOS",
+  "each in its main role": "cada uno en su rol principal",
+  "FALLING": "BAJANDO",
+  "How often it wins": "Con qué frecuencia gana",
+  "How often it's banned: the share of games it's banned in": "Con qué frecuencia se veta: la proporción de partidas en que se veta",
+  "How often it's picked: the share of games it's in": "Con qué frecuencia se elige: la proporción de partidas en que está",
+  "in {0}": "en {0}",
+  "MOVERS IN PATCH {0}": "CAMBIOS EN EL PARCHE {0}",
+  "MOVERS THIS PATCH": "CAMBIOS EN ESTE PARCHE",
+  "No champion has moved yet this patch.": "Ningún campeón ha cambiado todavía en este parche.",
+  "OP.GG Emerald+ win rate against these enemies, averaged over the ones it has numbers for.": "Porcentaje de victorias de OP.GG Esmeralda+ contra estos enemigos, promediado entre los que tienen datos.",
+  "OP.GG Emerald+ win rate against these enemies: your {0} best and {0} worst options of {1}.": "Porcentaje de victorias de OP.GG Esmeralda+ contra estos enemigos: tus {0} mejores y {0} peores opciones de {1}.",
+  "PICK RATE": "TASA DE SELECCIÓN",
+  "pts": "pts",
+  "RISING": "SUBIENDO",
+  "Show or hide the champions that rose and fell most this patch": "Mostrar u ocultar los campeones que más subieron y bajaron en este parche",
+  "Since {0}, {1}, champions with {2:N0}+ games. Emerald+ ranked, from OP.GG.": "Desde el {0}, {1}, campeones con {2:N0}+ partidas. Clasificatorias Esmeralda+, de OP.GG.",
+  "The patch is one day old: movers show from its second day.": "El parche tiene un día: los cambios se muestran desde su segundo día.",
+  "vs {0}: {1} ({2:N0} games)": "contra {0}: {1} ({2:N0} partidas)",
+  "WIN RATE AGAINST THESE ENEMIES": "PORCENTAJE DE VICTORIAS CONTRA ESTOS ENEMIGOS"
+ }
+}

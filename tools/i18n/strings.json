@@ -340,6 +340,7 @@
   "key": "{0:N0} games",
   "plural": "{0:N0} game",
   "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs",
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
   ]
  },
@@ -703,6 +704,12 @@
   "key": "{0} in {1} beat {2} of the {3} champions OP.GG publishes {4} stats for",
   "files": [
    "src/RosterControl.UI/ViewModels/PoolCheckViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} in {1}: {2} on {3}, {4} now ({5})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
   ]
  },
  {
@@ -1943,7 +1950,14 @@
   "key": "Ban rate",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MetaViewModel.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs"
+  ]
+ },
+ {
+  "key": "BAN RATE",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
   ]
  },
  {
@@ -3646,6 +3660,12 @@
   ]
  },
  {
+  "key": "each in its main role",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
+  ]
+ },
+ {
   "key": "Each player is dealt a random role and gets a champion from their group for it, or any champion for that role if they have none. Friends save their roster with Share as a file on the Rosters page.",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -4049,6 +4069,12 @@
   "key": "F11 · Esc",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "FALLING",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionStatsView.axaml"
   ]
  },
  {
@@ -4558,6 +4584,24 @@
   ]
  },
  {
+  "key": "How often it wins",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "How often it's banned: the share of games it's banned in",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "How often it's picked: the share of games it's in",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
   "key": "Howling Abyss items",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
@@ -4633,6 +4677,12 @@
   "key": "Import…",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "in {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
   ]
  },
  {
@@ -5690,6 +5740,18 @@
   ]
  },
  {
+  "key": "MOVERS IN PATCH {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
+  ]
+ },
+ {
+  "key": "MOVERS THIS PATCH",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
+  ]
+ },
+ {
   "key": "MR",
   "files": [
    "src/RosterControl.Core/Rules/BuildTotals.cs"
@@ -5930,6 +5992,12 @@
   ]
  },
  {
+  "key": "No champion has moved yet this patch.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
+  ]
+ },
+ {
   "key": "No champion stats to add: the items' own stats, the same at every level.",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
@@ -6150,6 +6218,7 @@
  {
   "key": "None.",
   "files": [
+   "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/MetaView.axaml"
   ]
  },
@@ -6500,6 +6569,18 @@
   ]
  },
  {
+  "key": "OP.GG Emerald+ win rate against these enemies, averaged over the ones it has numbers for.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
+  "key": "OP.GG Emerald+ win rate against these enemies: your {0} best and {0} worst options of {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
   "key": "OP.GG Emerald+ win rate in the role filter's role (else the champion's main role)",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
@@ -6586,6 +6667,7 @@
  {
   "key": "OP.GG's stats haven't been downloaded (check your internet connection)",
   "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
   ]
  },
@@ -7027,7 +7109,15 @@
   "key": "Pick rate",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/Shared.cs"
+   "src/RosterControl.UI/ViewModels/MetaViewModel.cs",
+   "src/RosterControl.UI/ViewModels/Shared.cs",
+   "src/RosterControl.UI/Views/ChampionStatsView.axaml"
+  ]
+ },
+ {
+  "key": "PICK RATE",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
   ]
  },
  {
@@ -7186,6 +7276,12 @@
   "key": "Proficiency and priority of each placement",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "pts",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
   ]
  },
  {
@@ -7612,6 +7708,12 @@
   "key": "Rift",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
+  ]
+ },
+ {
+  "key": "RISING",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionStatsView.axaml"
   ]
  },
  {
@@ -8432,6 +8534,12 @@
   ]
  },
  {
+  "key": "Show or hide the champions that rose and fell most this patch",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionStatsView.axaml"
+  ]
+ },
+ {
   "key": "Show this build in a small always-on-top window (e.g. next to champ select)",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -8465,6 +8573,12 @@
   "key": "Sidebar",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Since {0}, {1}, champions with {2:N0}+ games. Emerald+ ranked, from OP.GG.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
   ]
  },
  {
@@ -9299,6 +9413,12 @@
   ]
  },
  {
+  "key": "The patch is one day old: movers show from its second day.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
+  ]
+ },
+ {
   "key": "The primary rune path no longer exists",
   "files": [
    "src/RosterControl.Core/Rules/BuildRules.cs"
@@ -9453,6 +9573,7 @@
  {
   "key": "This copy of Roster Control has no address for the nightly OP.GG stats.",
   "files": [
+   "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs",
    "src/RosterControl.UI/Views/MetaView.axaml"
   ]
  },
@@ -9777,6 +9898,12 @@
   ]
  },
  {
+  "key": "vs {0}: {1} ({2:N0} games)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
   "key": "W",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
@@ -9869,14 +9996,16 @@
   "key": "Win rate",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MetaViewModel.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
+   "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/MetaView.axaml"
   ]
  },
  {
   "key": "WIN RATE",
   "files": [
-   "src/RosterControl.UI/Views/MetaView.axaml"
+   "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
   ]
  },
  {
@@ -9889,6 +10018,12 @@
   "key": "Win rate % (OP.GG)",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "WIN RATE AGAINST THESE ENEMIES",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPicksView.axaml"
   ]
  },
  {

@@ -1,0 +1,25 @@
+{
+ "entries": {
+  "{0} in {1}: {2} on {3}, {4} now ({5})": "{1} {0}: {3}에 {2}, 현재 {4} ({5})",
+  "BAN RATE": "밴률",
+  "each in its main role": "각자 주 포지션 기준",
+  "FALLING": "하락",
+  "How often it wins": "얼마나 자주 이기는지",
+  "How often it's banned: the share of games it's banned in": "얼마나 자주 밴되는지: 밴된 게임의 비율",
+  "How often it's picked: the share of games it's in": "얼마나 자주 픽되는지: 등장한 게임의 비율",
+  "in {0}": "{0}",
+  "MOVERS IN PATCH {0}": "패치 {0} 변동",
+  "MOVERS THIS PATCH": "이번 패치 변동",
+  "No champion has moved yet this patch.": "이번 패치에서 아직 변동한 챔피언이 없습니다.",
+  "OP.GG Emerald+ win rate against these enemies, averaged over the ones it has numbers for.": "이 적들 상대로의 OP.GG 에메랄드+ 승률, 데이터가 있는 적들의 평균.",
+  "OP.GG Emerald+ win rate against these enemies: your {0} best and {0} worst options of {1}.": "이 적들 상대로의 OP.GG 에메랄드+ 승률: {1}개 선택지 중 상위 {0}개와 하위 {0}개.",
+  "PICK RATE": "픽률",
+  "pts": "%p",
+  "RISING": "상승",
+  "Show or hide the champions that rose and fell most this patch": "이번 패치에서 가장 많이 오르고 내린 챔피언 표시 또는 숨기기",
+  "Since {0}, {1}, champions with {2:N0}+ games. Emerald+ ranked, from OP.GG.": "{0} 이후, {1}, {2:N0}게임 이상인 챔피언. 에메랄드+ 랭크 게임, OP.GG 제공.",
+  "The patch is one day old: movers show from its second day.": "패치가 시작된 지 하루입니다: 변동은 둘째 날부터 표시됩니다.",
+  "vs {0}: {1} ({2:N0} games)": "{0} 상대: {1} ({2:N0}게임)",
+  "WIN RATE AGAINST THESE ENEMIES": "이 적들 상대 승률"
+ }
+}

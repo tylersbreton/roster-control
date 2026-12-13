@@ -22,6 +22,12 @@ public sealed class FakeMetaStats : IMetaStatsService
         ("Ekko", 95000, 0.505, 0.05, 0.02), ("Fizz", 90000, 0.512, 0.045, 0.07), ("Galio", 80000, 0.510, 0.04, 0.01),
         ("Orianna", 78000, 0.495, 0.04, 0.01), ("Kassadin", 70000, 0.515, 0.035, 0.04),
     ];
+    /// <summary>How much <see cref="OtherMid"/>[n]'s win rate rises each day: Sylas most, Kassadin falls most, Katarina flat.</summary>
+    public static double WinSlope(int n) => (5 - n) * 0.0002;
+
+    /// <summary>Pick rates: every third rises, falls or stays.</summary>
+    public static double PickSlope(int n) => (n % 3 - 1) * 0.0003;
+
     public bool IsConfigured => true;
     public int Calls { get; private set; }
     public int Clears { get; private set; }
@@ -59,12 +65,14 @@ public sealed class FakeMetaStats : IMetaStatsService
             var share = 0.6 + 0.4 * i / 29.0; // fewer games earlier in the patch
             var stats = new List<MetaStat>
             {
-                new("Ahri", Position.Middle, (int)(268757 * share), 0.514 + drift, 0.11, 0.04, 0.96),
+                new("Ahri", Position.Middle, (int)(268757 * share), 0.514 + drift, 0.11 + (29 - i) * 0.0004, 0.04, 0.96),
                 new("Ahri", Position.Top, 4000 + i * 50, 0.47 - drift, 0.002, 0.04, 0.03),
                 new("Ahri", Position.Jungle, 2200, 0.477, null, null, null, Estimated: true),
                 new("Annie", Position.Middle, 70000, 0.52, 0.03, 0.01, 0.83),
             };
-            stats.AddRange(OtherMid.Select(m => new MetaStat(m.Champion, Position.Middle, m.Games, m.WinRate, m.PickRate, m.BanRate, 0.9)));
+            // Each moves at its own pace over the patch (the newest day as above): the movers on Champion stats.
+            stats.AddRange(OtherMid.Select((m, n) => new MetaStat(m.Champion, Position.Middle, m.Games,
+                m.WinRate - (29 - i) * WinSlope(n), m.PickRate - (29 - i) * PickSlope(n), m.BanRate, 0.9)));
             var matchups = AhriMid.Select((m, n) =>
             {
                 var games = (int)(m.Games * share);
