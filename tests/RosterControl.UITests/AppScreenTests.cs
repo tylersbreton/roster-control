@@ -3694,6 +3694,31 @@ public class AppScreenTests
         Assert.That(page.Matchups.PlayerVersusText, Is.EqualTo("From your 12 games on Summoner's Rift"));
         Capture("60-champion-your-games");
 
+        // The Meta tab: your win rate, CS a minute or KDA on the champion over your games, against your average on every champion.
+        var yours = page.Meta;
+        WaitFor(() => yours.HasYourGames);
+        Assert.That(yours.YourGamesTitle, Is.EqualTo("YOUR GAMES ON AHRI"));
+        Assert.That(yours.YourGames.Stats.Select(x => x.Label), Is.EqualTo(new[] { "Win rate", "CS/min", "KDA" }));
+        var me = Vm.RiotAccount!.Puuid;
+        var riftGames = Vm.RiotHistory.Matches.Where(m => !m.Remake && RiotQueues.ModeOf(m.Queue) == RiotGameMode.Rift && m.Player(me) is not null)
+            .Select(m => (m, m.Player(me)!)).ToList();
+        var ahriGames = riftGames.Where(g => g.Item2.Champion == Game.Champion("Ahri")!.Key).ToList();
+        Assert.That(yours.YourGames.Points, Has.Count.EqualTo(12), "the 12 Rift games");
+        Assert.That(yours.YourGames.Points[^1].Y, Is.EqualTo(StatTrends.Of(TrendStat.WinRate, ahriGames.OrderBy(g => g.m.Start).TakeLast(10).ToList())));
+        Assert.That(yours.YourGames.AverageValue, Is.EqualTo(StatTrends.Of(TrendStat.WinRate, riftGames)).Within(1e-9), "every champion's");
+        Assert.That(yours.YourGames.Text, Does.StartWith("Last 10 games on Ahri: ").And.Contain("win rate"));
+        yours.YourGames.SelectStatCommand.Execute(yours.YourGames.Stats[2]);
+        Assert.That(yours.YourGames.Text, Does.Contain(" KDA"));
+        Assert.That(Vm.Preferences.Get("champion.trend.stat", TrendStat.WinRate), Is.EqualTo(TrendStat.Kda), "remembered");
+        page.IsMetaTab = true;
+        UiTestHost.Settle(10);
+        var yourCard = window.GetVisualDescendants().OfType<Border>().First(b => b.Name is "MetaYourGames" or "MetaYourGamesAlone" && b.IsEffectivelyVisible);
+        yourCard.BringIntoView();
+        UiTestHost.Settle(10);
+        Capture("60b-champion-your-games-trend");
+        yours.YourGames.SelectStatCommand.Execute(yours.YourGames.Stats[0]);
+        page.IsMatchupsTab = true;
+
         // The roster cards: your games in the group's role.
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
         UiTestHost.Settle(10);
@@ -3741,6 +3766,29 @@ public class AppScreenTests
         Assert.That(games.Games[0].Teams[0].Players.Single(p => p.IsYou).RiotId, Is.EqualTo("TBiggs#1414"));
         Assert.That(games.Games[0].Teams[1].Players.Select(p => p.RiotId), Does.Contain("Opponent#NA1"));
         Assert.That(games.Games[0].Teams[0].Bans.Select(b => b.Name), Is.EqualTo(new[] { "Zed", "Yasuo" }));
+        // The scoreboard as bars: damage to champions (or gold, or vision) for all ten, your team first in its result's colour.
+        var opened = games.Games[0];
+        Assert.That(opened.ScoreBars, Has.Count.EqualTo(10));
+        Assert.That(opened.ScoreBars.Select((b, i) => b.GroupStart ? i : -1).Where(i => i >= 0), Is.EqualTo(new[] { 0, 5 }), "a gap between the teams");
+        Assert.That(opened.ScoreBars.Single(b => b.Strong).Label, Is.EqualTo("Ahri (you)"));
+        Assert.That(opened.ScoreBars.Take(5).Select(b => b.ColorHex).Distinct(), Is.EqualTo(new[] { Palette.Good }), "your team won");
+        Assert.That(opened.ScoreBars.Skip(5).Select(b => b.ColorHex).Distinct(), Is.EqualTo(new[] { Palette.Bad }));
+        Assert.That(opened.ScoreBars.Single(b => b.Strong).Value, Is.EqualTo(opened.Me.Player.Damage));
+        Assert.That(opened.ScoreText, Does.StartWith($"Yours: {opened.Me.Player.Damage:N0} damage to champions, "));
+        opened.SetScoreStatCommand.Execute("Vision");
+        Assert.That((opened.ScoreByVision, opened.ScoreBars.Single(b => b.Strong).Value), Is.EqualTo((true, (double)opened.Me.Player.Vision)));
+        Assert.That(opened.ScoreText, Does.Contain(" vision score, "));
+        opened.SetScoreStatCommand.Execute("Damage");
+        UiTestHost.Settle(10);
+        var scoreChart = window.GetVisualDescendants().OfType<RowBarChart>().First(c => c.Name == "ScoreChart" && c.IsEffectivelyVisible);
+        scoreChart.BringIntoView();
+        UiTestHost.Settle(10);
+        var myRow = opened.ScoreBars.ToList().FindIndex(b => b.Strong);
+        window.MouseMove(scoreChart.TranslatePoint(new Point(scoreChart.Bounds.Width / 2, myRow * 24 + 12), window)!.Value);
+        UiTestHost.Settle(2);
+        Assert.That(scoreChart.HoverIndex, Is.EqualTo(myRow), "your row");
+        Capture("62c-games-scoreboard-bars");
+        window.MouseMove(new Point(2, 2));
 
         // Opening a game fetches its timeline (once): the lane at 10 and 15 minutes, the gold lead, skill order and items.
         WaitFor(() => games.Games[0].HasTimeline);
@@ -3969,6 +4017,16 @@ public class AppScreenTests
         Assert.That((rank.Entries[0].GamesText, rank.Entries[0].IsCombined), Is.EqualTo(("Over 2 games (2W 0L)", true)));
         Assert.That(rank.Entries[1].GamesText, Is.EqualTo("History starts"));
         Assert.That(rank.SinceText, Does.Contain("Games played while it wasn't running show up as one change."));
+        // Each day: LP the app saw the rank move by (the +48 today), and the ranked games played that day.
+        Assert.That(rank.HasDays, Is.True);
+        Assert.That(rank.LpDayBars, Has.Count.EqualTo(rank.GameDayBars.Count).And.Count.InRange(1, 14));
+        Assert.That((rank.LpDayBars[^1].Value, rank.LpDayBars[^1].ValueText), Is.EqualTo((48.0, "+48")));
+        Assert.That(rank.LpDayBars.Take(rank.LpDayBars.Count - 1).All(b => b.ValueText == ""), Is.True, "no change seen before today");
+        var firstDay = DateOnly.FromDateTime(DateTime.Now).AddDays(1 - rank.GameDayBars.Count);
+        var soloGames = Vm.RiotHistory.Matches.Where(m => m.Queue == RiotQueues.RankedSolo && !m.Remake
+            && DateOnly.FromDateTime(m.StartedAt.ToLocalTime().DateTime) >= firstDay).ToList();
+        Assert.That(rank.GameDayBars.Sum(b => b.Value), Is.EqualTo(soloGames.Count), "Solo/Duo games only");
+        Assert.That(rank.DaysText, Does.StartWith($"Last {rank.LpDayBars.Count} days: +48 LP over "));
         rank.SetQueueCommand.Execute(rank.QueueOptions[1]);
         Assert.That(rank.RankText, Is.EqualTo("Silver I, 12 LP"));
         rank.SetQueueCommand.Execute(rank.QueueOptions[0]);
@@ -3997,6 +4055,14 @@ public class AppScreenTests
         Vm.Toasts.Clear();
         UiTestHost.Settle(10);
         Capture("64-rank");
+        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "RankDays").BringIntoView();
+        UiTestHost.Settle(10);
+        var dayBars = window.GetVisualDescendants().OfType<BarChart>().First(b => b.Name == "RankGameDays");
+        window.MouseMove(dayBars.TranslatePoint(new Point(dayBars.Bounds.Width - 4, dayBars.Bounds.Height / 2), window)!.Value);
+        UiTestHost.Settle(2);
+        Assert.That(dayBars.HoverIndex, Is.EqualTo(rank.GameDayBars.Count - 1), "today's bar");
+        Capture("64b-rank-days");
+        window.MouseMove(new Point(2, 2));
 
         // Insights: form, champions, when you play, matchups, and the goals.
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
@@ -4006,6 +4072,38 @@ public class AppScreenTests
         Assert.That((insights.WeekdayBars.Count, insights.TimeBars.Count, insights.SessionBars.Count), Is.EqualTo((7, 6, 5)));
         Assert.That(insights.Beats.Select(o => o.Name), Does.Contain("Syndra"), "3W 0L in lane against her");
         Assert.That(insights.Goals, Has.Count.EqualTo(3));
+        // Any stat over time: CS a minute by default, for every champion or one, against the average.
+        var trend = insights.Trend;
+        Assert.That(trend.Stats.Select(x => x.Label), Is.EqualTo(new[] { "CS/min", "KDA", "Vision/min", "Damage share", "Kill participation", "Gold/min" }));
+        Assert.That(trend.Stat, Is.EqualTo(TrendStat.CsPerMinute));
+        var riftNow = Vm.RiotHistory.Matches.Where(m => !m.Remake && RiotQueues.ModeOf(m.Queue) == RiotGameMode.Rift && m.Player(me) is not null)
+            .Select(m => (m, m.Player(me)!)).ToList();
+        Assert.That(trend.Points, Has.Count.EqualTo(riftNow.Count));
+        Assert.That(trend.AverageValue, Is.EqualTo(StatTrends.Of(TrendStat.CsPerMinute, riftNow)).Within(1e-9));
+        Assert.That(trend.Text, Does.StartWith("Last 10 games: ").And.Contain("CS/min"));
+        Assert.That(trend.ChampionChoices.Select(c => c.Label).Take(2), Is.EqualTo(new[] { "All champions", "Ahri" }), "most played first");
+        trend.Champion = trend.ChampionChoices[1];
+        Assert.That(trend.Points, Has.Count.EqualTo(riftNow.Count(g => g.Item2.Champion == Game.Champion("Ahri")!.Key)));
+        Assert.That(trend.AverageValue, Is.EqualTo(StatTrends.Of(TrendStat.CsPerMinute, riftNow)).Within(1e-9), "still every champion's average");
+        Assert.That(trend.Text, Does.StartWith("Last 10 games on Ahri: "));
+        trend.SelectStatCommand.Execute(trend.Stats[1]);
+        Assert.That(Vm.Preferences.Get("insights.trend.stat", TrendStat.CsPerMinute), Is.EqualTo(TrendStat.Kda));
+        UiTestHost.Settle(10);
+        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsTrend").BringIntoView();
+        UiTestHost.Settle(10);
+        // Tap and drag on a phone: a tap shows a game, lifting the finger hides it.
+        var trendChart = window.GetVisualDescendants().OfType<TrendChart>().First(c => c.Name == "TrendChart" && c.IsEffectivelyVisible);
+        var tapAt = trendChart.TranslatePoint(new Point(trendChart.Bounds.Width * 0.6, trendChart.Bounds.Height / 2), window)!.Value;
+        var touch = window.TouchBegin(tapAt);
+        UiTestHost.Settle(1);
+        Assert.That(trendChart.HoverIndex, Is.GreaterThanOrEqualTo(0), "a tap shows the nearest game");
+        Capture("65b-insights-stat-trend");
+        window.TouchEnd(touch, tapAt);
+        UiTestHost.Settle(1);
+        Assert.That(trendChart.HoverIndex, Is.EqualTo(-1));
+        trend.SelectStatCommand.Execute(trend.Stats[0]);
+        trend.Champion = trend.ChampionChoices[0];
+        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
         // One role: only games played there; the by-role chart gives way to the opponents.
         insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Top)));
         Assert.That((insights.HasGames, insights.ShowRoleChart), Is.EqualTo((false, false)), "no Top games in the made-up month");

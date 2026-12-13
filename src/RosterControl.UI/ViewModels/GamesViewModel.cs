@@ -450,6 +450,8 @@ public sealed partial class GameRowViewModel : ObservableObject
     {
         if (!value) return;
         OnPropertyChanged(nameof(Teams));
+        OnPropertyChanged(nameof(ScoreBars));
+        OnPropertyChanged(nameof(ScoreText));
         // The timeline is a big extra request, so it's only fetched when a game is opened (and then kept).
         _ = LoadTimelineAsync();
     }

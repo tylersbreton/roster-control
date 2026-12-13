@@ -13,9 +13,10 @@ public sealed record BarItem(string Label, double Value, string ValueText, strin
 
 /// <summary>
 /// Vertical bars (win rate by weekday, time of day, game of a sitting, role): <see cref="Max"/> is the top of the scale
-/// (1 for win rates), <see cref="Reference"/> a dashed line (50%). Bars share the width between them: no fixed sizes.
+/// (1 for win rates), <see cref="Reference"/> a dashed line (50%). Negative values (LP lost on a day) hang below a zero
+/// line, with their value under them. Bars share the width between them: no fixed sizes.
 /// </summary>
-public sealed class BarChart : Control
+public sealed class BarChart : HoverChart
 {
     public static readonly StyledProperty<IReadOnlyList<BarItem>?> BarsProperty = AvaloniaProperty.Register<BarChart, IReadOnlyList<BarItem>?>(nameof(Bars));
     public static readonly StyledProperty<double> MaxProperty = AvaloniaProperty.Register<BarChart, double>(nameof(Max), double.NaN);
@@ -49,19 +50,18 @@ public sealed class BarChart : Control
         return (slot, Math.Max(4, Math.Min(slot * 0.62, 56)));
     }
 
-    protected override void OnPointerMoved(PointerEventArgs e)
+    protected override void HoverAt(Point position)
     {
-        base.OnPointerMoved(e);
         var count = Bars?.Count ?? 0;
-        var hover = count == 0 ? -1 : Math.Clamp((int)(e.GetPosition(this).X / Geometry(count).Slot), 0, count - 1);
+        var hover = count == 0 ? -1 : Math.Clamp((int)(position.X / Geometry(count).Slot), 0, count - 1);
         if (hover == _hover) return;
         _hover = hover;
         InvalidateVisual();
     }
 
-    protected override void OnPointerExited(PointerEventArgs e)
+    protected override void ClearHover()
     {
-        base.OnPointerExited(e);
+        if (_hover < 0) return;
         _hover = -1;
         InvalidateVisual();
     }
@@ -74,11 +74,15 @@ public sealed class BarChart : Control
         var muted = Brush("Brush.TextMuted", "#7D7A70");
         if (bars.Count == 0 || Bounds.Width < 40 || Bounds.Height < 50) return;
         var max = double.IsFinite(Max) ? Max : Math.Max(1e-9, bars.Max(b => b.Value));
-        var plot = Bounds.Height - Top - Bottom;
-        double Y(double v) => Top + plot - Math.Clamp(v / max, 0, 1) * plot;
+        var min = Math.Min(0, bars.Min(b => b.Value));
+        // Room under the bars for a negative bar's value.
+        var below = min < 0 ? 14 : 0;
+        var plot = Bounds.Height - Top - Bottom - below;
+        double Y(double v) => Top + plot - Math.Clamp((v - min) / (max - min), 0, 1) * plot;
+        var zero = Y(0);
         var (slot, width) = Geometry(bars.Count);
 
-        context.DrawLine(new Pen(Brush("Brush.Border", "#3C3C41"), 1), new Point(0, Top + plot), new Point(Bounds.Width, Top + plot));
+        context.DrawLine(new Pen(Brush("Brush.Border", "#3C3C41"), 1), new Point(0, zero), new Point(Bounds.Width, zero));
         if (double.IsFinite(Reference))
             context.DrawLine(new Pen(Brush("Brush.BorderStrong", "#5B5A56"), 1, new DashStyle([4, 4], 0)), new Point(0, Y(Reference)), new Point(Bounds.Width, Y(Reference)));
 
@@ -92,14 +96,16 @@ public sealed class BarChart : Control
             var x = slot * i + (slot - width) / 2;
             var color = Color.Parse(b.ColorHex);
             var fill = new SolidColorBrush(Color.FromArgb((byte)(b.Weak ? 0x55 : i == _hover ? 0xFF : 0xD0), color.R, color.G, color.B));
-            var top = Y(b.Value);
-            if (Top + plot - top > 0.5) context.DrawRectangle(fill, null, new Rect(x, top, width, Top + plot - top), 3, 3);
+            var end = Y(b.Value);
+            var (top, bottom) = b.Value >= 0 ? (end, zero) : (zero, end);
+            if (bottom - top > 0.5) context.DrawRectangle(fill, null, new Rect(x, top, width, bottom - top), 3, 3);
             var value = Text(b.ValueText, 10.5, b.Weak ? muted : Brush("Brush.TextSecondary", "#A09B8C"), FontWeight.SemiBold);
-            if (value.Width < slot + 6) context.DrawText(value, new Point(slot * i + (slot - value.Width) / 2, top - value.Height - 1));
+            if (value.Width < slot + 6)
+                context.DrawText(value, new Point(slot * i + (slot - value.Width) / 2, b.Value >= 0 ? top - value.Height - 1 : bottom + 1));
             if (i % every == 0)
             {
                 var label = Text(b.Label, labelSize, muted);
-                context.DrawText(label, new Point(slot * i + (slot - label.Width) / 2, Top + plot + 4));
+                context.DrawText(label, new Point(slot * i + (slot - label.Width) / 2, Top + plot + below + 4));
             }
         }
 

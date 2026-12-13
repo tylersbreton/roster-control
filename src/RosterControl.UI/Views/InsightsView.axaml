@@ -104,6 +104,14 @@
           </StackPanel>
         </Border>
 
+        <!-- Any stat over time, for one champion or all, against your average -->
+        <Border Classes="card" Padding="16,12" Name="InsightsTrend">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="YOUR STATS OVER TIME" Classes="overline" />
+            <v:StatTrendView DataContext="{Binding Trend}" />
+          </StackPanel>
+        </Border>
+
         <!-- Champions: record, KDA, CS a minute, and a bar for how much each is played -->
         <Border Classes="card" Padding="16,12" Name="InsightsChampions">
           <StackPanel Spacing="4">

@@ -67,6 +67,19 @@
         <TextBlock Text="{Binding EmptyText}" Classes="secondary" TextWrapping="Wrap" />
       </Border>
 
+      <!-- Your games on the champion, at the top while there are no OP.GG numbers (else under their chart) -->
+      <Border Classes="card" Padding="16,14" Name="MetaYourGamesAlone">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="HasYourGames" />
+            <Binding Path="!ShowContent" />
+          </MultiBinding>
+        </Border.IsVisible>
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding YourGamesTitle}" Classes="overline" />
+          <v:StatTrendView DataContext="{Binding YourGames}" />
+        </StackPanel>
+      </Border>
       <StackPanel Spacing="10" IsVisible="{Binding ShowContent}">
         <!-- Win, pick or ban rate over the last 30 days -->
         <Border Classes="card" Padding="16,14" Name="MetaWinRate">
@@ -141,6 +154,14 @@
             <c:DayChart Points="{Binding WinRatePoints}" ComparePoints="{Binding ChartComparePoints}" Label="{Binding ChartLabel}" CompareLabel="{Binding OpponentLabel}"
                         Reference="{Binding ChartReference}" MinSpan="{Binding ChartMinSpan}" Height="200" Name="MetaChart" />
             <TextBlock Text="{Binding ChartCaption}" Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <!-- Your games on the champion, under OP.GG's numbers -->
+        <Border Classes="card" Padding="16,14" IsVisible="{Binding HasYourGames}" Name="MetaYourGames">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding YourGamesTitle}" Classes="overline" />
+            <v:StatTrendView DataContext="{Binding YourGames}" />
           </StackPanel>
         </Border>
 

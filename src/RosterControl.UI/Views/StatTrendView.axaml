@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.StatTrendView"
+             x:DataType="vm:StatTrendViewModel">
+  <!-- A stat over the player's games: which stat (and champion, on Insights), the takeaway, the line against the average -->
+  <StackPanel Spacing="6">
+    <WrapPanel ItemSpacing="8" LineSpacing="6">
+      <ItemsControl ItemsSource="{Binding Stats}" VerticalAlignment="Center" Name="TrendStats">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:StatTrendChoice">
+            <Button Classes="chip" Classes.selected="{Binding IsSelected}" Height="28" Content="{Binding Label}"
+                    Command="{Binding $parent[UserControl].((vm:StatTrendViewModel)DataContext).SelectStatCommand}" CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ComboBox ItemsSource="{Binding ChampionChoices}" SelectedItem="{Binding Champion}" IsVisible="{Binding HasChampionChoice}"
+                MinWidth="150" MaxWidth="240" Height="30" VerticalAlignment="Center" c:Tr.Tip="Narrow the chart to one champion" Name="TrendChampion" />
+    </WrapPanel>
+    <TextBlock Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,2" Name="TrendText" />
+    <c:TrendChart Height="150" Points="{Binding Points}" Baseline="{Binding AverageValue}" MinSpan="{Binding MinSpan}"
+                  YFormat="{Binding AxisFormat}" XFormat="{Binding DateFormat}" IsVisible="{Binding HasPoints}" Name="TrendChart" />
+    <TextBlock Text="{Binding Caption}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasPoints}" />
+  </StackPanel>
+</UserControl>

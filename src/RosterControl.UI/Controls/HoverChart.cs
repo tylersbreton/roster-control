@@ -24,12 +24,24 @@ public abstract class HoverChart : Control
     /// <summary>Hides the values.</summary>
     protected abstract void ClearHover();
 
+    /// <summary>
+    /// A click: the mouse pressed, or a finger lifted where it went down (not after scrubbing or scrolling), so a chart
+    /// that does something on a click (the calendar picks a day) doesn't do it when the page is only being scrolled.
+    /// </summary>
+    protected virtual void OnTap(Point position)
+    {
+    }
+
     private static bool IsFinger(PointerEventArgs e) => e.Pointer.Type is PointerType.Touch or PointerType.Pen;
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (!IsFinger(e)) return;
+        if (!IsFinger(e))
+        {
+            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) OnTap(e.GetPosition(this));
+            return;
+        }
         _finger = e.Pointer;
         _start = e.GetPosition(this);
         _scrubbing = false;
@@ -69,7 +81,9 @@ public abstract class HoverChart : Control
     {
         base.OnPointerReleased(e);
         if (!ReferenceEquals(e.Pointer, _finger)) return;
+        var tapped = !_scrubbing;
         EndFinger();
+        if (tapped) OnTap(e.GetPosition(this));
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)

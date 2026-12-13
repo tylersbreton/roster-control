@@ -19,7 +19,7 @@ public sealed record CalendarDay(DateOnly Day, int Games, int Wins)
 /// (green above half, red below), the strength how many games. As many weeks as fit the width are shown, so a phone
 /// shows fewer: no fixed size. Clicking a day raises <see cref="DayClicked"/> (Match history filters to it).
 /// </summary>
-public sealed class CalendarHeatmap : Control
+public sealed class CalendarHeatmap : HoverChart
 {
     public static readonly StyledProperty<IReadOnlyDictionary<DateOnly, CalendarDay>?> DaysProperty =
         AvaloniaProperty.Register<CalendarHeatmap, IReadOnlyDictionary<DateOnly, CalendarDay>?>(nameof(Days));
@@ -84,26 +84,27 @@ public sealed class CalendarHeatmap : Control
         return day > End ? null : day;
     }
 
-    protected override void OnPointerMoved(PointerEventArgs e)
+    /// <summary>The day under the pointer or finger; exposed for tests.</summary>
+    public DateOnly? HoverDay => _hover;
+
+    protected override void HoverAt(Point position)
     {
-        base.OnPointerMoved(e);
-        var day = DayAt(e.GetPosition(this));
+        var day = DayAt(position);
         if (day == _hover) return;
         _hover = day;
         InvalidateVisual();
     }
 
-    protected override void OnPointerExited(PointerEventArgs e)
+    protected override void ClearHover()
     {
-        base.OnPointerExited(e);
+        if (_hover is null) return;
         _hover = null;
         InvalidateVisual();
     }
 
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    protected override void OnTap(Point position)
     {
-        base.OnPointerPressed(e);
-        if (DayAt(e.GetPosition(this)) is { } day) RaiseEvent(new DayClickedEventArgs(DayClickedEvent, day));
+        if (DayAt(position) is { } day) RaiseEvent(new DayClickedEventArgs(DayClickedEvent, day));
     }
 
     private IBrush Brush(string key, string fallback) =>

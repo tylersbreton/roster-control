@@ -745,6 +745,19 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <!-- The scoreboard as bars: damage, gold or vision, every player -->
+                <StackPanel Spacing="6" Margin="0,6,0,0" IsVisible="{Binding !Remake}" Name="GameScoreBars">
+                  <WrapPanel ItemSpacing="8" LineSpacing="6">
+                    <TextBlock c:Tr.Text="COMPARE" Classes="overline" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <Button Classes="chip" Classes.selected="{Binding ScoreByDamage}" Height="28" Command="{Binding SetScoreStatCommand}" CommandParameter="Damage" c:Tr.Content="Damage" Name="ScoreDamage" />
+                      <Button Classes="chip" Classes.selected="{Binding ScoreByGold}" Height="28" Command="{Binding SetScoreStatCommand}" CommandParameter="Gold" c:Tr.Content="Gold" Name="ScoreGold" />
+                      <Button Classes="chip" Classes.selected="{Binding ScoreByVision}" Height="28" Command="{Binding SetScoreStatCommand}" CommandParameter="Vision" c:Tr.Content="Vision" Name="ScoreVision" />
+                    </StackPanel>
+                  </WrapPanel>
+                  <TextBlock Text="{Binding ScoreText}" Classes="secondary" TextWrapping="Wrap" />
+                  <c:RowBarChart Items="{Binding ScoreBars}" Name="ScoreChart" />
+                </StackPanel>
                 </StackPanel>
                 </Border>
               </Grid>

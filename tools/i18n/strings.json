@@ -447,6 +447,12 @@
   ]
  },
  {
+  "key": "{0} · {1} · {2}, {3} of the team's",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
+  ]
+ },
+ {
   "key": "{0} · {1} · about {2}*",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
@@ -492,6 +498,12 @@
   "key": "{0} · {1} over the last {2} games",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · {1} over the last {2} games · this game {3} ({4})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -612,6 +624,12 @@
   "key": "{0} (up to)",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} (you)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
   ]
  },
  {
@@ -817,7 +835,14 @@
  {
   "key": "{0} CS/min",
   "files": [
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} damage to champions",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
   ]
  },
  {
@@ -908,7 +933,9 @@
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
-   "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs"
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs",
+   "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs",
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -923,6 +950,18 @@
   "key": "{0} ganks a game before 14:00, {1} with a takedown and no death; the enemy jungler: {2}.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "{0} gold",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
+  ]
+ },
+ {
+  "key": "{0} gold/min",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -1122,7 +1161,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
-   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -1135,6 +1175,12 @@
   "key": "{0} KDA · {1} CS/min",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} kill participation",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -1308,6 +1354,12 @@
   "plural": "{0} of your champions beats it",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} of your team's damage",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -1566,9 +1618,21 @@
   ]
  },
  {
+  "key": "{0} vision score",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
+  ]
+ },
+ {
   "key": "{0} vision score a minute on average.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "{0} vision/min",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -1600,7 +1664,8 @@
  {
   "key": "{0} win rate",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -1995,6 +2060,12 @@
   "key": "A roam: the minutes you were seen away from mid before 14:00 (Riot records places once a minute, so a short roam can be missed). With your jungler: dragons, Void Grubs and Rift Heralds before 20:00, and fights in the river or a jungle before 14:00 your jungler was in.",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "a season reset, left out",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {
@@ -2536,6 +2607,7 @@
  {
   "key": "All champions",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
   ]
  },
@@ -3218,6 +3290,12 @@
   "key": "Before 7:00",
   "files": [
    "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
+  ]
+ },
+ {
+  "key": "before your LP history starts",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {
@@ -4239,7 +4317,8 @@
  {
   "key": "COMPARE",
   "files": [
-   "src/RosterControl.UI/Views/CompareView.axaml"
+   "src/RosterControl.UI/Views/CompareView.axaml",
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {
@@ -4826,7 +4905,8 @@
  {
   "key": "CS/min",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -4931,6 +5011,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "Damage share",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -5355,6 +5441,12 @@
   "key": "E",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "EACH DAY",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -6356,6 +6448,7 @@
  {
   "key": "Gold",
   "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
@@ -6455,6 +6548,12 @@
   "key": "Gold values from basic items: ",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Gold/min",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -7298,6 +7397,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
@@ -7358,7 +7458,8 @@
  {
   "key": "Kill participation",
   "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -7452,15 +7553,45 @@
   ]
  },
  {
+  "key": "Last {0} days: {1} LP over {2} ({3}).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "Last {0} days. OP.GG's numbers cover the patch so far, so they change slowly.",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
   ]
  },
  {
+  "key": "Last {0} games on {1}: {2}, about your average on every champion.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+  ]
+ },
+ {
+  "key": "Last {0} games on {1}: {2}. Your average on every champion: {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+  ]
+ },
+ {
+  "key": "Last {0} games: {1}, about your average.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+  ]
+ },
+ {
   "key": "Last {0} games: {1}.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Last {0} games: {1}. Your average: {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -7871,6 +8002,12 @@
   ]
  },
  {
+  "key": "LP",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
   "key": "LP (ranked)",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -7880,6 +8017,12 @@
   "key": "LP change today",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "LP counts on the day the app saw your rank change: games played while it wasn't running count on the next day it checked, so a day's LP can cover games from the day before. Games count on the day they were played.",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -8532,6 +8675,12 @@
   ]
  },
  {
+  "key": "Narrow the chart to one champion",
+  "files": [
+   "src/RosterControl.UI/Views/StatTrendView.axaml"
+  ]
+ },
+ {
   "key": "Needs League client integration: turn it on in Settings. The overlays show your champion while you're in a game.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
@@ -8793,6 +8942,12 @@
   ]
  },
  {
+  "key": "no change seen",
+  "files": [
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
   "key": "No change since {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
@@ -8846,7 +9001,8 @@
   "files": [
    "src/RosterControl.UI/Controls/CalendarHeatmap.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
  {
@@ -10479,7 +10635,8 @@
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -10855,6 +11012,12 @@
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "Ranked games",
+  "files": [
+   "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
  {
@@ -13565,6 +13728,12 @@
   ]
  },
  {
+  "key": "The line: your last {0} games at each game (fewer at the start). Dashed: your average over {1}, green above it and red below.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+  ]
+ },
+ {
   "key": "The LP this game was worth: the app checked your rank right after it.",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
@@ -14340,6 +14509,12 @@
   ]
  },
  {
+  "key": "Vision",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Vision a minute",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
@@ -14362,6 +14537,12 @@
   "key": "vision score, on average",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "Vision/min",
+  "files": [
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
  },
  {
@@ -14560,6 +14741,7 @@
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/MetaView.axaml"
   ]
@@ -15041,6 +15223,12 @@
   ]
  },
  {
+  "key": "YOUR ARAM GAMES ON {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.YourGames.cs"
+  ]
+ },
+ {
   "key": "Your ARAM games on this champion, kept apart from Summoner's Rift",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -15140,6 +15328,12 @@
   "key": "Your games come from Riot through Roster Control's server, which keeps each game it fetches (the players' Riot IDs, champions and results) so it's only fetched once, and never records who asked. See the privacy policy.",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "YOUR GAMES ON {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.YourGames.cs"
   ]
  },
  {
@@ -15329,6 +15523,12 @@
   ]
  },
  {
+  "key": "YOUR STATS OVER TIME",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "Your Summoner's Rift games as {0}: {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
@@ -15453,6 +15653,12 @@
   "key": "Your wards: {0} · team {1} · theirs {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Yours: {0}, {1} of your team's, {2} of the {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
   ]
  },
  {

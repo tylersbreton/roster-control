@@ -101,6 +101,7 @@ public sealed partial class ChampionDetailViewModel : IPlayerStatsPage
         foreach (var name in new[] { nameof(HasPlayerStats), nameof(HasRiftStats), nameof(HasAramStats), nameof(HasMastery), nameof(RiftText), nameof(RiftBrush), nameof(AramText), nameof(MasteryText), nameof(PlayedBuilds), nameof(HasPlayedBuilds) })
             OnPropertyChanged(name);
         Matchups.OnPlayerStatsChanged();
+        Meta.UpdateYourGames();
     }
 
     /// <summary>Builds tab → "From your games": what the player actually built on the champion, most played first.</summary>

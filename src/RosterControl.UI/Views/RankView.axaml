@@ -63,6 +63,26 @@
         </StackPanel>
       </Border>
 
+      <!-- LP and ranked games a day, the last two weeks -->
+      <Border Classes="card" Padding="16,12" IsVisible="{Binding HasDays}" Name="RankDays">
+        <StackPanel Spacing="6">
+          <TextBlock c:Tr.Text="EACH DAY" Classes="overline" />
+          <TextBlock Text="{Binding DaysText}" FontWeight="SemiBold" TextWrapping="Wrap" Name="RankDaysText" />
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" c:Responsive.StackBelow="640">
+            <StackPanel Spacing="2">
+              <TextBlock c:Tr.Text="LP" Classes="caption" />
+              <c:BarChart Height="140" Bars="{Binding LpDayBars}" Name="RankLpDays" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="2">
+              <TextBlock c:Tr.Text="Ranked games" Classes="caption" />
+              <c:BarChart Height="140" Bars="{Binding GameDayBars}" Name="RankGameDays" />
+            </StackPanel>
+          </Grid>
+          <TextBlock c:Tr.Text="LP counts on the day the app saw your rank change: games played while it wasn't running count on the next day it checked, so a day's LP can cover games from the day before. Games count on the day they were played."
+                     Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
       <!-- Goals: a rank to reach, a stat, a win rate, a playing habit; each with its progress and a chart -->
       <Border Classes="card" Padding="16,12" IsVisible="{Binding HasAccount}" Name="GoalsCard">
         <StackPanel Spacing="10">

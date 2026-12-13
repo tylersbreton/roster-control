@@ -86,6 +86,18 @@ public sealed partial class RankViewModel : ObservableObject, IPage, IPlayerStat
     [ObservableProperty]
     private string _typicalText = "";
 
+    /// <summary>LP gained or lost each day of the last two weeks (bars below zero for a loss).</summary>
+    [ObservableProperty] private IReadOnlyList<BarItem> _lpDayBars = [];
+
+    /// <summary>Ranked games each day, coloured by that day's win rate.</summary>
+    [ObservableProperty] private IReadOnlyList<BarItem> _gameDayBars = [];
+
+    [ObservableProperty] private bool _hasDays;
+    [ObservableProperty] private string _daysText = "";
+
+    /// <summary>Days on the bars: two weeks.</summary>
+    internal const int Days = 14;
+
     /// <summary>LP on the chart's axis: the rank at that value ("Gold II").</summary>
     public Func<double, string> LadderFormat { get; } = v => Ladder((int)Math.Round(v));
 
@@ -133,7 +145,7 @@ public sealed partial class RankViewModel : ObservableObject, IPage, IPlayerStat
         OnPropertyChanged(nameof(HasGoals));
         if (main is null || !HasAccount)
         {
-            IsRanked = HasChart = false;
+            IsRanked = HasChart = HasDays = false;
             EmptyText = L.T("Connect your Riot account in Settings to see your rank here.");
             return;
         }
@@ -176,6 +188,7 @@ public sealed partial class RankViewModel : ObservableObject, IPage, IPlayerStat
                 : L.F("{0} · {1}", when, MainWindowViewModel.RankText(tier, division, lp)), p.Estimated);
         }).ToList();
         HasEstimates = lpGames.Any(g => g.Estimated) || lpPoints.Any(p => p.Estimated);
+        UpdateDays(main, snapshots);
         Bands = RankLadder.Steps().Select(s => new TrendBand(s.Value, s.Tier == "MASTER" ? MainWindowViewModel.TierName("MASTER") : MainWindowViewModel.RankName(s.Tier, s.Division))).ToList();
 
         // The changes, newest first, each with its LP difference from the one before.
@@ -214,6 +227,26 @@ public sealed partial class RankViewModel : ObservableObject, IPage, IPlayerStat
                         Palette.Hex(g.Win ? Palette.Good : Palette.Bad))).ToList(),
             });
         }
+    }
+}
+
+public sealed partial class RankViewModel
+{
+    private void UpdateDays(MainWindowViewModel main, IReadOnlyList<RankSnapshot> snapshots)
+    {
+        var days = RankDays.For(snapshots, main.RiotHistory, main.RiotAccount!.Puuid, Queue, DateOnly.FromDateTime(DateTime.Now), Days);
+        HasDays = days.Any(d => d.Changed || d.Games > 0);
+        string Lp(int lp) => (lp > 0 ? "+" : lp < 0 ? "−" : "±") + Math.Abs(lp).ToString(L.Culture);
+        string Day(DateOnly d) => L.MonthDay(d.ToDateTime(TimeOnly.MinValue));
+        LpDayBars = days.Select(d => new BarItem(Day(d.Day), d.Lp, d.Changed ? Lp(d.Lp) : "",
+            Day(d.Day) + " · " + (!d.Tracked ? L.T("before your LP history starts") : !d.Changed ? L.T("no change seen") : Lp(d.Lp) + " LP" + (d.SeasonReset ? " · " + L.T("a season reset, left out") : "")),
+            d.Lp > 0 ? Palette.Good : d.Lp < 0 ? Palette.Bad : Palette.Muted)).ToList();
+        GameDayBars = days.Select(d => new BarItem(Day(d.Day), d.Games, d.Games > 0 ? d.Games.ToString(L.Culture) : "",
+            Day(d.Day) + " · " + (d.Games == 0 ? L.T("No games") : L.P("{0} game", "{0} games", d.Games) + " · " + PlayerStatsFormat.Record(d.Wins, d.Losses)),
+            d.Games == 0 ? Palette.Muted : (double)d.Wins / d.Games >= 0.55 ? Palette.Good : (double)d.Wins / d.Games <= 0.45 ? Palette.Bad : Palette.Gold)).ToList();
+        var games = days.Sum(d => d.Games);
+        var wins = days.Sum(d => d.Wins);
+        DaysText = L.F("Last {0} days: {1} LP over {2} ({3}).", days.Count, Lp(days.Sum(d => d.Lp)), L.P("{0} game", "{0} games", games), PlayerStatsFormat.Record(wins, games - wins));
     }
 }
 

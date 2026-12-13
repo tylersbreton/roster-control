@@ -46,6 +46,22 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
             new[] { new FilterOption(L.T("All roles"), null, iconKind: "layout-grid") }
                 .Concat(PositionInfo.All.Select(p => new FilterOption(p.DisplayName(), p, AssetUrls.PositionIcon(p)))));
         RoleOptions[0].IsSelected = true;
+        Trend = new StatTrendViewModel(shell, "insights.trend.stat",
+            [TrendStat.CsPerMinute, TrendStat.Kda, TrendStat.VisionPerMinute, TrendStat.DamageShare, TrendStat.KillParticipation, TrendStat.GoldPerMinute]);
+        Trend.ChampionChanged += UpdateTrend;
+    }
+
+    /// <summary>Any stat over time: CS a minute, KDA, vision, damage share, kill participation or gold, for one champion or all.</summary>
+    public StatTrendViewModel Trend { get; }
+
+    private IReadOnlyList<(RiotMatch Match, RiotPlayer Me)> _games = [];
+    private Dictionary<int, ChampionInfo> _byKey = [];
+
+    private void UpdateTrend()
+    {
+        var champion = Trend.Champion?.Value;
+        var games = champion is { } key ? _games.Where(g => g.Me.Champion == key).ToList() : _games;
+        Trend.Update(games, _games, k => _byKey.GetValueOrDefault(k)?.Name ?? "?", champion is { } c ? _byKey.GetValueOrDefault(c)?.Name : null);
     }
 
     /// <summary>Summoner's Rift roles to narrow the page to (not for ARAM).</summary>
@@ -205,6 +221,13 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
         var insights = new PlayerInsights(stats.History, m => InQueue(Queue, m) && (role is null || m.Player(account.Puuid)?.Role == role));
         var games = insights.Games;
         HasGames = games.Count > 0;
+        _games = games;
+        _byKey = byKey;
+        var picked = Trend.Champion?.Value;
+        Trend.ChampionChoices = [new Choice<int?>(null, L.T("All champions")), .. games.GroupBy(g => g.Me.Champion).OrderByDescending(g => g.Count())
+            .Where(g => byKey.ContainsKey(g.Key)).Select(g => new Choice<int?>(g.Key, byKey[g.Key].Name))];
+        Trend.Champion = Trend.ChampionChoices.FirstOrDefault(c => c.Value == picked) ?? Trend.ChampionChoices[0];
+        UpdateTrend();
         EmptyText = role is null ? L.T("No games in this queue yet.") : L.T("No games in this queue and role yet.");
         foreach (var goal in main.GoalViewModels()) Goals.Add(goal);
         OnPropertyChanged(nameof(HasGoals));

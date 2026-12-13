@@ -24,7 +24,7 @@ public sealed record TrendMarker(double X, bool Good, bool Strong = false);
 /// good colour and below in the bad one), or LP over time (<see cref="Bands"/> for the tiers). Hovering shows the
 /// nearest point's <see cref="TrendPoint.Detail"/>. Sized by its container: no fixed width.
 /// </summary>
-public sealed class TrendChart : Control
+public sealed class TrendChart : HoverChart
 {
     public static readonly StyledProperty<IReadOnlyList<TrendPoint>?> PointsProperty =
         AvaloniaProperty.Register<TrendChart, IReadOnlyList<TrendPoint>?>(nameof(Points));
@@ -110,15 +110,14 @@ public sealed class TrendChart : Control
     private static double X(double x, double left, double width, double minX, double maxX) =>
         maxX > minX ? left + (x - minX) / (maxX - minX) * width : left + width / 2;
 
-    protected override void OnPointerMoved(PointerEventArgs e)
+    protected override void HoverAt(Point position)
     {
-        base.OnPointerMoved(e);
         var points = Clean();
         var hover = -1;
         if (points.Count > 0)
         {
             var (left, minX, maxX, _, _, _) = Layout(points);
-            var px = e.GetPosition(this).X;
+            var px = position.X;
             var best = double.MaxValue;
             for (var i = 0; i < points.Count; i++)
             {
@@ -131,9 +130,9 @@ public sealed class TrendChart : Control
         InvalidateVisual();
     }
 
-    protected override void OnPointerExited(PointerEventArgs e)
+    protected override void ClearHover()
     {
-        base.OnPointerExited(e);
+        if (_hover < 0) return;
         _hover = -1;
         InvalidateVisual();
     }

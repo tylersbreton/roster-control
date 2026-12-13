@@ -13,7 +13,7 @@ public sealed record MapDot(double U, double V, string ColorHex, string Detail);
 /// its MaxWidth), the map dimmed a little so the dots stand out, each dot ringed in the surface colour, and the hovered
 /// one's text in a box.
 /// </summary>
-public sealed class MapDots : Control
+public sealed class MapDots : HoverChart
 {
     public static readonly StyledProperty<IReadOnlyList<MapDot>?> DotsProperty =
         AvaloniaProperty.Register<MapDots, IReadOnlyList<MapDot>?>(nameof(Dots));
@@ -43,10 +43,8 @@ public sealed class MapDots : Control
 
     private double Radius => Math.Clamp(Bounds.Width / 70, 3.5, 7);
 
-    protected override void OnPointerMoved(PointerEventArgs e)
+    protected override void HoverAt(Point p)
     {
-        base.OnPointerMoved(e);
-        var p = e.GetPosition(this);
         var hover = -1;
         var best = double.MaxValue;
         var dots = Dots ?? [];
@@ -63,9 +61,9 @@ public sealed class MapDots : Control
         InvalidateVisual();
     }
 
-    protected override void OnPointerExited(PointerEventArgs e)
+    protected override void ClearHover()
     {
-        base.OnPointerExited(e);
+        if (_hover < 0) return;
         _hover = -1;
         InvalidateVisual();
     }
