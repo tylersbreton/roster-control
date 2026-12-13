@@ -3400,6 +3400,9 @@ public class AppScreenTests
                 Vm.Dialog!.ConfirmCommand.Execute(null);
                 UiTestHost.Run(() => removing);
             }
+            // A later test in this process connects the same account and expects only its own suggestions.
+            Vm.ClearNotificationsCommand.Execute(null);
+            UiTestHost.Services.GetRequiredService<PreferencesStore>().Set<List<string>>("suggestions.seen", []);
             CloseWindow(window);
         }
     }
@@ -3621,6 +3624,7 @@ public class AppScreenTests
 
         // Opening a game fetches its timeline (once): the lane at 10 and 15 minutes, the gold lead, skill order and items.
         WaitFor(() => games.Games[0].HasTimeline);
+        var timelinesFetched = Riot.TimelineRequests; // earlier tests in this process may have fetched some
         var timeline = games.Games[0].Timeline!;
         Assert.That(timeline.Stats.Select(t => t.Label), Is.EqualTo(new[]
         {
@@ -3635,7 +3639,7 @@ public class AppScreenTests
             "potions (and the undone one) aren't the build; buys a minute apart are one trip");
         games.Games[0].IsExpanded = false;
         games.Games[0].IsExpanded = true;
-        Assert.That(Riot.TimelineRequests, Is.EqualTo(1), "fetched once");
+        Assert.That(Riot.TimelineRequests, Is.EqualTo(timelinesFetched), "fetched once: not again on reopening");
         // While Riot is slow, the opened game shows a loading mask instead.
         Riot.TimelineGate = new TaskCompletionSource();
         games.Games[1].IsExpanded = true;
@@ -4585,13 +4589,14 @@ public class AppScreenTests
 
         // Remove: asks, then everything of it goes.
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        var clearsBefore = Riot.Clears; // earlier tests in this process may have removed an account
         var removing = Vm.RemoveRiotCommand.ExecuteAsync(null);
         WaitFor(() => Vm.Dialog is not null);
         Assert.That(Vm.Dialog!.Title, Is.EqualTo("Remove your Riot account?"));
         Vm.Dialog.ConfirmCommand.Execute(null);
         UiTestHost.Run(() => removing);
         Assert.That((Vm.HasRiotAccount, Vm.PlayerStats), Is.EqualTo((false, (PlayerStatsIndex?)null)));
-        Assert.That(Riot.Clears, Is.EqualTo(1));
+        Assert.That(Riot.Clears, Is.EqualTo(clearsBefore + 1));
         Assert.That(ahri.HasPlayerStat, Is.False);
         Assert.That(Vm.Games!.HasAccount, Is.False);
         Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<RiotAccount?>("riot.account", null), Is.Null);
@@ -4607,7 +4612,7 @@ public class AppScreenTests
         Vm.Dialog.ConfirmCommand.Execute(null);
         UiTestHost.Run(() => restoring);
         Assert.That((Vm.HasRiotAccount, Vm.RiotAccount?.RiotId, Vm.RankSnapshots.Count, Vm.GoalViewModels().Count), Is.EqualTo((true, riotId, checks, goals)));
-        Assert.That(Riot.Clears, Is.EqualTo(1), "nothing to clear: no other account was linked");
+        Assert.That(Riot.Clears, Is.EqualTo(clearsBefore + 1), "nothing to clear: no other account was linked");
 
         // Leave no account for the tests after this one.
         var removingAgain = Vm.RemoveRiotCommand.ExecuteAsync(null);
