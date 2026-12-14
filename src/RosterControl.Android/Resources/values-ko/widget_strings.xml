@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/widgets/strings.mjs from tools/widgets/strings.json: edit that instead -->
+<resources>
+  <string name="widget_today_name">오늘의 게임</string>
+  <string name="widget_today_description">오늘의 게임과 LP, 그리고 랭크.</string>
+  <string name="widget_goals_name">목표</string>
+  <string name="widget_goals_description">목표 진행 상황.</string>
+  <string name="widget_today_label">오늘</string>
+  <string name="widget_goals_label">목표</string>
+  <string name="widget_open_app">Roster Control을 열면 여기에 게임이 표시됩니다.</string>
+</resources>

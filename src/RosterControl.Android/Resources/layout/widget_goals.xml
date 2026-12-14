@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Goals widget: up to three goals with their progress (as many as fit), then "+2 more". The texts below are the widget
+     picker's preview; the app's own (in its language) replace them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+    <TextView
+        android:id="@+id/goals_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_goals_label"
+        android:textColor="@color/widget_accent"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/goals_more"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:maxLines="1"
+        android:textColor="@color/widget_muted"
+        android:textSize="12sp"
+        android:visibility="gone" />
+  </LinearLayout>
+
+  <TextView
+      android:id="@+id/goals_message"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:ellipsize="end"
+      android:maxLines="4"
+      android:textColor="@color/widget_text"
+      android:textSize="14sp"
+      android:visibility="gone" />
+
+  <LinearLayout
+      android:id="@+id/goal1"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="10dp"
+      android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+      <TextView
+          android:id="@+id/goal1_title"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:ellipsize="end"
+          android:maxLines="1"
+          android:text="Reach Platinum IV in Ranked Solo/Duo"
+          android:textColor="@color/widget_text"
+          android:textSize="13sp" />
+      <TextView
+          android:id="@+id/goal1_check"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="6dp"
+          android:text="✓"
+          android:textColor="@color/widget_good"
+          android:textSize="13sp"
+          android:textStyle="bold"
+          android:visibility="gone" />
+    </LinearLayout>
+    <ProgressBar
+        android:id="@+id/goal1_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:max="1000"
+        android:progress="620"
+        android:progressDrawable="@drawable/widget_bar" />
+    <ProgressBar
+        android:id="@+id/goal1_bar_reached"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:max="1000"
+        android:progress="1000"
+        android:progressDrawable="@drawable/widget_bar_reached"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/goal1_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="38 LP to go"
+        android:textColor="@color/widget_muted"
+        android:textSize="12sp" />
+  </LinearLayout>
+
+  <LinearLayout
+      android:id="@+id/goal2"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="10dp"
+      android:orientation="vertical"
+      android:visibility="gone">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+      <TextView
+          android:id="@+id/goal2_title"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:ellipsize="end"
+          android:maxLines="1"
+          android:textColor="@color/widget_text"
+          android:textSize="13sp" />
+      <TextView
+          android:id="@+id/goal2_check"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="6dp"
+          android:text="✓"
+          android:textColor="@color/widget_good"
+          android:textSize="13sp"
+          android:textStyle="bold"
+          android:visibility="gone" />
+    </LinearLayout>
+    <ProgressBar
+        android:id="@+id/goal2_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressDrawable="@drawable/widget_bar" />
+    <ProgressBar
+        android:id="@+id/goal2_bar_reached"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:max="1000"
+        android:progress="1000"
+        android:progressDrawable="@drawable/widget_bar_reached"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/goal2_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/widget_muted"
+        android:textSize="12sp" />
+  </LinearLayout>
+
+  <LinearLayout
+      android:id="@+id/goal3"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="10dp"
+      android:orientation="vertical"
+      android:visibility="gone">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+      <TextView
+          android:id="@+id/goal3_title"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:ellipsize="end"
+          android:maxLines="1"
+          android:textColor="@color/widget_text"
+          android:textSize="13sp" />
+      <TextView
+          android:id="@+id/goal3_check"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="6dp"
+          android:text="✓"
+          android:textColor="@color/widget_good"
+          android:textSize="13sp"
+          android:textStyle="bold"
+          android:visibility="gone" />
+    </LinearLayout>
+    <ProgressBar
+        android:id="@+id/goal3_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressDrawable="@drawable/widget_bar" />
+    <ProgressBar
+        android:id="@+id/goal3_bar_reached"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:max="1000"
+        android:progress="1000"
+        android:progressDrawable="@drawable/widget_bar_reached"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/goal3_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/widget_muted"
+        android:textSize="12sp" />
+  </LinearLayout>
+</LinearLayout>

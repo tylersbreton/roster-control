@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/widgets/strings.mjs from tools/widgets/strings.json: edit that instead -->
+<resources>
+  <string name="widget_today_name">Today\'s games</string>
+  <string name="widget_today_description">Your games and LP today, and your rank.</string>
+  <string name="widget_goals_name">Goals</string>
+  <string name="widget_goals_description">How your goals are going.</string>
+  <string name="widget_today_label">Today</string>
+  <string name="widget_goals_label">Goals</string>
+  <string name="widget_open_app">Open Roster Control to show your games here.</string>
+</resources>

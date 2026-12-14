@@ -2,4 +2,12 @@
 <resources>
   <!-- The app's background (Tokens.axaml Color.AppBackground): the launch screen, before the app draws -->
   <color name="app_background">#EFEBE2</color>
+  <!-- Home-screen widgets (light): the app's own colours before Android 12 -->
+  <color name="widget_surface">#F7F4EE</color>
+  <color name="widget_text">#1B1F27</color>
+  <color name="widget_muted">#5F6B7A</color>
+  <color name="widget_accent">#A8741A</color>
+  <color name="widget_track">#E3DDD1</color>
+  <color name="widget_good">#2E8B4F</color>
+  <color name="widget_bad">#C83A4A</color>
 </resources>

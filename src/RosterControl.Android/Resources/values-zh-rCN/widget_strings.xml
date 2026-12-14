@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/widgets/strings.mjs from tools/widgets/strings.json: edit that instead -->
+<resources>
+  <string name="widget_today_name">今日对局</string>
+  <string name="widget_today_description">今天的对局和胜点，以及你的段位。</string>
+  <string name="widget_goals_name">目标</string>
+  <string name="widget_goals_description">你的目标进度。</string>
+  <string name="widget_today_label">今日</string>
+  <string name="widget_goals_label">目标</string>
+  <string name="widget_open_app">打开 Roster Control，即可在这里查看你的对局。</string>
+</resources>

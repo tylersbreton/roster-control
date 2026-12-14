@@ -4396,6 +4396,80 @@ public class AppScreenTests
         }
     }
 
+    private static FakeHomeWidgets HomeWidgets => (FakeHomeWidgets)UiTestHost.Services.GetRequiredService<IHomeWidgets>();
+
+    /// <summary>
+    /// Home-screen widgets (iOS, Android): the app hands them today's games and LP and the goals, already written in its
+    /// language, whenever those change (and only then); a widget's tap opens Match history or Rank. The snapshot goes to
+    /// artifacts/widgets/home.json for the simulator's widget screenshots.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Home_screen_widgets_get_today_and_the_goals()
+    {
+        Window();
+        HomeWidgets.IsSupported = true;
+        HomeWidgets.Published.Clear();
+        try
+        {
+            // Without an account: ask for one.
+            Vm.PublishHomeWidgets();
+            var first = HomeWidgetSnapshot.FromJson(HomeWidgets.Last!)!;
+            Assert.That((first.Connected, first.Texts.Connect), Is.EqualTo((false, "Add your Riot account in Roster Control to see your games here.")));
+
+            ConnectTestAccount();
+            PlayTwoMoreGames();
+            var snapshot = HomeWidgetSnapshot.FromJson(HomeWidgets.Last!)!;
+            var todays = Vm.RiotHistory.Matches.Where(m => !m.Remake && m.StartedAt.ToLocalTime().Date == DateTimeOffset.Now.Date)
+                .Select(m => m.Player(Vm.RiotAccount!.Puuid)!).ToList();
+            Assert.That((snapshot.Connected, snapshot.Account, snapshot.Day), Is.EqualTo((true, "TBiggs#1414", DateTime.Now.ToString("yyyy-MM-dd"))));
+            Assert.That(snapshot.Today.Record, Is.EqualTo($"{todays.Count(p => p.Win)}W {todays.Count(p => !p.Win)}L"));
+            // The promotion seen today (Gold II, 64 → Gold I, 12): +48 over the two games, both played since the check before.
+            Assert.That((snapshot.Today.Lp, snapshot.Today.LpSign, snapshot.Today.LpNote), Is.EqualTo(("+48 LP", 1, (string?)null)));
+            Assert.That((snapshot.Today.Rank, snapshot.Today.Tier, snapshot.Today.Queue), Is.EqualTo(("Gold I, 12 LP", "GOLD", "Solo/Duo")));
+            Assert.That(snapshot.Goals, Is.Empty);
+            Assert.That(snapshot.Texts.NoGoals, Is.EqualTo("Set goals on the Rank page."));
+
+            // Goals: each one as the Rank page words it; a daily habit also says how it starts the next day.
+            new GoalEditorViewModel(Vm, () => { }).SaveCommand.Execute(null);
+            var stat = new GoalEditorViewModel(Vm, () => { });
+            stat.Kind = stat.Kinds.First(k => k.Value == GoalKind.Stat);
+            stat.SaveCommand.Execute(null);
+            var habit = new GoalEditorViewModel(Vm, () => { });
+            habit.Kind = habit.Kinds.First(k => k.Value == GoalKind.Habit);
+            habit.Habit = habit.Habits.First(h => h.Value == HabitKind.MaxGamesPerDay);
+            habit.Limit = 3;
+            habit.SaveCommand.Execute(null);
+            snapshot = HomeWidgetSnapshot.FromJson(HomeWidgets.Last!)!;
+            var goals = Vm.GoalViewModels();
+            Assert.That(snapshot.Goals.Select(g => (g.Title, g.Progress, g.Reached)), Is.EqualTo(goals.Select(g => (g.Title, g.ProgressText, g.Reached))));
+            Assert.That(snapshot.Goals[0].Progress, Does.StartWith("88 LP to go"));
+            Assert.That(snapshot.Goals[0].NewDayProgress, Is.Null, "a rank goal doesn't start over at midnight");
+            Assert.That(snapshot.Goals[1].NewDayProgress, Is.Null, "nor a stat goal");
+            Assert.That((snapshot.Goals[2].NewDayProgress, snapshot.Goals[2].NewDayReached), Is.EqualTo(("Kept today (0 games)", (bool?)true)));
+
+            // Only a change is worth a redraw.
+            var count = HomeWidgets.Published.Count;
+            Vm.PublishHomeWidgets();
+            Vm.PublishOverlays();
+            Assert.That(HomeWidgets.Published, Has.Count.EqualTo(count));
+
+            // A widget's tap: today's games, or the goals on Rank.
+            UiTestHost.Run(() => Vm.ReceiveLinkAsync(new Uri("rostercontrol://rank")));
+            Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Rank));
+            UiTestHost.Run(() => Vm.ReceiveLinkAsync(new Uri("rostercontrol://games")));
+            Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
+
+            var dir = Path.Combine(UiTestHost.ScreenshotDirectory, "..", "widgets");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "home.json"), HomeWidgets.Last!);
+        }
+        finally
+        {
+            HomeWidgets.IsSupported = false;
+            RemoveTestAccount();
+        }
+    }
+
     /// <summary>
     /// Insights: form, any stat over time, champions, when you play, roles and opponents, the early game, who you play
     /// with, the goals; and My history's pages on an iPhone, an iPad and Android.

@@ -71,6 +71,7 @@ public sealed partial class MainWindowViewModel
             OnPropertyChanged(nameof(PatchText));
             CreatePages();
             IsLoading = false;
+            PublishHomeWidgets();
             await NavigateAsync(section);
             ShowToast(L.F("Language: {0}", language.NativeName), ToastKind.Success);
         }

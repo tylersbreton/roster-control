@@ -44,6 +44,8 @@ public sealed class MainActivity : AvaloniaMainActivity
     {
         Current = this;
         base.OnCreate(savedInstanceState);
+        // The process may have started earlier for a widget, without the app's own start (App.StartWhenShown).
+        App.StartIfWaiting();
     }
 
     protected override void OnDestroy()

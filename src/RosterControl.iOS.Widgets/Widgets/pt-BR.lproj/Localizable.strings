@@ -1,0 +1,8 @@
+/* Written by tools/widgets/strings.mjs from tools/widgets/strings.json: edit that instead */
+"widget_today_name" = "Partidas de hoje";
+"widget_today_description" = "Suas partidas e PDL de hoje, e seu elo.";
+"widget_goals_name" = "Metas";
+"widget_goals_description" = "Como estão suas metas.";
+"widget_today_label" = "Hoje";
+"widget_goals_label" = "Metas";
+"widget_open_app" = "Abra o Roster Control para ver suas partidas aqui.";

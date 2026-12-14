@@ -102,7 +102,7 @@ device() {
     id="$(phone_id)"
     [ -n "$id" ] || { echo "No iPhone or iPad is paired with $HOST (plug it in, unlock it and trust the Mac)."; exit 1; }
     sync
-    remote "$SIGNED && rm -f src/RosterControl.iOS/obj/$config/net10.0-ios/ios-arm64/AppManifest.plist && dotnet build src/RosterControl.iOS -c $config -r ios-arm64 -nologo -v quiet -p:CodesignKey=\"\$DEV_IDENTITY\" -p:CodesignProvision=\"\$DEV_PROFILE\" -p:CodesignKeychain=\"\$SIGNING_KEYCHAIN\""
+    remote "$SIGNED && rm -f src/RosterControl.iOS/obj/$config/net10.0-ios/ios-arm64/AppManifest.plist && dotnet build src/RosterControl.iOS -c $config -r ios-arm64 -nologo -v quiet -p:CodesignKey=\"\$DEV_IDENTITY\" -p:CodesignProvision=\"\$DEV_PROFILE\" -p:CodesignKeychain=\"\$SIGNING_KEYCHAIN\" -p:WidgetsProvision=\"\${WIDGETS_DEV_PROFILE:-}\""
     remote "xcrun devicectl device install app --device $id src/RosterControl.iOS/bin/$config/net10.0-ios/ios-arm64/RosterControl.app && xcrun devicectl device process launch --terminate-existing --device $id $BUNDLE"
     echo "Launched on the device ($config)"
 }

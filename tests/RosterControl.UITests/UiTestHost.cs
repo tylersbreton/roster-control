@@ -67,6 +67,7 @@ public static class UiTestHost
             services.AddSingleton<IFeedbackService>(new FakeFeedback());
             services.AddSingleton<IErrorReportService>(new FakeErrorReports());
             services.AddSingleton<RosterControl.UI.Services.ITipJar>(new FakeTipJar());
+            services.AddSingleton<RosterControl.UI.Services.IHomeWidgets>(new FakeHomeWidgets());
             services.AddSingleton<RosterControl.UI.Services.ILeagueClient>(new FakeLeagueClient());
             services.AddSingleton<IRiotService>(new FakeRiot());
         });

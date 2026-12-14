@@ -31,6 +31,7 @@ version_args=()
 [ -n "$VERSION" ] && version_args=("-p:Version=$VERSION")
 rm -rf src/RosterControl.iOS/obj/Release/net10.0-ios/ios-arm64/AppManifest.plist "$(dirname "$IPA")"
 dotnet publish src/RosterControl.iOS -c Release -r ios-arm64 -nologo -v quiet ${version_args[@]+"${version_args[@]}"} -p:ApplicationVersion="$BUILD" \
-    -p:CodesignKey="$DIST_IDENTITY" -p:CodesignProvision="$DIST_PROFILE" -p:CodesignKeychain="$SIGNING_KEYCHAIN"
+    -p:CodesignKey="$DIST_IDENTITY" -p:CodesignProvision="$DIST_PROFILE" -p:CodesignKeychain="$SIGNING_KEYCHAIN" \
+    -p:WidgetsProvision="${WIDGETS_DIST_PROFILE:-}"
 xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
 echo "Uploaded ${VERSION:-the current version} (build $BUILD). App Store Connect emails when it's processed (usually 5–30 minutes); then it's in TestFlight."

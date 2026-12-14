@@ -28,6 +28,8 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
         StartServices(this);
+        // A widget's update starts the process too: no downloads or Riot refresh until the app is opened.
+        App.StartWhenShown = true;
         return base.CustomizeAppBuilder(builder).WithInterFont();
     }
 
@@ -78,6 +80,7 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
             services.AddSingleton<ISystemLauncher>(new AndroidLauncher(context));
             services.AddSingleton<IFileSharer>(new AndroidFileSharer(context));
             services.AddSingleton<ITipJar>(new AndroidTipJar(context));
+            services.AddSingleton<IHomeWidgets>(new AndroidHomeWidgets(context));
         });
         App.Host = _host;
         _host.Start();

@@ -171,6 +171,8 @@ public sealed partial class MainWindowViewModel
     internal void PublishOverlays()
     {
         Overlays?.OnOverlayDataChanged();
+        // The home-screen widgets follow the same changes (games, rank, goals, the account).
+        PublishHomeWidgets();
         if (_overlayServer is not { IsRunning: true } server) return;
         var items = OverlaySettings.Items ?? [];
         foreach (var item in items) server.Publish(item.Id, JsonSerializer.Serialize(OverlayState(item), OverlayJson));

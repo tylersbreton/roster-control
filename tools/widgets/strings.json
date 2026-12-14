@@ -1,0 +1,84 @@
+{
+  "_comment": "The home-screen widgets' own texts (the widget picker's names and descriptions, and what shows before the app has written anything). Everything else they show comes from the app, already translated. node tools/widgets/strings.mjs writes them into the Android resources and the iOS widget extension.",
+  "en-US": {
+    "today_name": "Today's games",
+    "today_description": "Your games and LP today, and your rank.",
+    "goals_name": "Goals",
+    "goals_description": "How your goals are going.",
+    "today_label": "Today",
+    "goals_label": "Goals",
+    "open_app": "Open Roster Control to show your games here."
+  },
+  "es-ES": {
+    "today_name": "Partidas de hoy",
+    "today_description": "Tus partidas y PL de hoy, y tu rango.",
+    "goals_name": "Metas",
+    "goals_description": "Cómo van tus metas.",
+    "today_label": "Hoy",
+    "goals_label": "Metas",
+    "open_app": "Abre Roster Control para ver aquí tus partidas."
+  },
+  "es-MX": {
+    "today_name": "Partidas de hoy",
+    "today_description": "Tus partidas y PL de hoy, y tu rango.",
+    "goals_name": "Metas",
+    "goals_description": "Cómo van tus metas.",
+    "today_label": "Hoy",
+    "goals_label": "Metas",
+    "open_app": "Abre Roster Control para ver aquí tus partidas."
+  },
+  "pt-BR": {
+    "today_name": "Partidas de hoje",
+    "today_description": "Suas partidas e PDL de hoje, e seu elo.",
+    "goals_name": "Metas",
+    "goals_description": "Como estão suas metas.",
+    "today_label": "Hoje",
+    "goals_label": "Metas",
+    "open_app": "Abra o Roster Control para ver suas partidas aqui."
+  },
+  "fr-FR": {
+    "today_name": "Parties du jour",
+    "today_description": "Vos parties et PL du jour, et votre rang.",
+    "goals_name": "Objectifs",
+    "goals_description": "Où en sont vos objectifs.",
+    "today_label": "Aujourd'hui",
+    "goals_label": "Objectifs",
+    "open_app": "Ouvrez Roster Control pour voir vos parties ici."
+  },
+  "ko-KR": {
+    "today_name": "오늘의 게임",
+    "today_description": "오늘의 게임과 LP, 그리고 랭크.",
+    "goals_name": "목표",
+    "goals_description": "목표 진행 상황.",
+    "today_label": "오늘",
+    "goals_label": "목표",
+    "open_app": "Roster Control을 열면 여기에 게임이 표시됩니다."
+  },
+  "zh-CN": {
+    "today_name": "今日对局",
+    "today_description": "今天的对局和胜点，以及你的段位。",
+    "goals_name": "目标",
+    "goals_description": "你的目标进度。",
+    "today_label": "今日",
+    "goals_label": "目标",
+    "open_app": "打开 Roster Control，即可在这里查看你的对局。"
+  },
+  "zh-TW": {
+    "today_name": "今日對戰",
+    "today_description": "今天的對戰和勝點，以及你的段位。",
+    "goals_name": "目標",
+    "goals_description": "你的目標進度。",
+    "today_label": "今日",
+    "goals_label": "目標",
+    "open_app": "開啟 Roster Control，即可在這裡查看你的對戰。"
+  },
+  "ja-JP": {
+    "today_name": "今日の試合",
+    "today_description": "今日の試合とLP、そしてランク。",
+    "goals_name": "目標",
+    "goals_description": "目標の進み具合。",
+    "today_label": "今日",
+    "goals_label": "目標",
+    "open_app": "Roster Control を開くと、ここに試合が表示されます。"
+  }
+}

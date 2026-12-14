@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/widgets/strings.mjs from tools/widgets/strings.json: edit that instead -->
+<resources>
+  <string name="widget_today_name">今日の試合</string>
+  <string name="widget_today_description">今日の試合とLP、そしてランク。</string>
+  <string name="widget_goals_name">目標</string>
+  <string name="widget_goals_description">目標の進み具合。</string>
+  <string name="widget_today_label">今日</string>
+  <string name="widget_goals_label">目標</string>
+  <string name="widget_open_app">Roster Control を開くと、ここに試合が表示されます。</string>
+</resources>

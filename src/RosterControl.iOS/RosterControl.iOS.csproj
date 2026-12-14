@@ -34,4 +34,38 @@
     <PackageReference Include="Avalonia.iOS" />
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
+
+  <!--
+    Home Screen and Lock Screen widgets (WidgetKit, in Swift): ../RosterControl.iOS.Widgets, built by its build.sh and
+    embedded as PlugIns/RosterWidgets.appex. The app hands them what to show through the App Group's container
+    (IosHomeWidgets). Simulator builds always have them; device builds once the extension has its own App ID and profile
+    (WidgetsProvision, from tools/AppleSigning.cs), and then the app's entitlements gain the App Group too.
+  -->
+  <PropertyGroup>
+    <WidgetsSdk Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">iphonesimulator</WidgetsSdk>
+    <WidgetsSdk Condition="'$(WidgetsSdk)' == ''">iphoneos</WidgetsSdk>
+    <IncludeWidgets Condition="'$(IncludeWidgets)' == '' And ('$(WidgetsSdk)' == 'iphonesimulator' Or '$(WidgetsProvision)' != '')">true</IncludeWidgets>
+    <WidgetsDir>$(MSBuildProjectDirectory)/../RosterControl.iOS.Widgets</WidgetsDir>
+    <WidgetsOutput>$(MSBuildProjectDirectory)/obj/widgets/$(WidgetsSdk)</WidgetsOutput>
+    <CodesignEntitlements Condition="'$(IncludeWidgets)' == 'true'">Entitlements.Widgets.plist</CodesignEntitlements>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IncludeWidgets)' == 'true'">
+    <AdditionalAppExtensions Include="$(WidgetsOutput)">
+      <Name>RosterWidgets</Name>
+      <BuildOutput>.</BuildOutput>
+      <CodesignEntitlements>$(WidgetsOutput)/RosterWidgets.entitlements</CodesignEntitlements>
+    </AdditionalAppExtensions>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeWidgets)' == 'true'">
+    <NativeReference Include="$(WidgetsOutput)/RosterWidgetCenter.framework">
+      <Kind>Framework</Kind>
+      <SmartLink>false</SmartLink>
+    </NativeReference>
+  </ItemGroup>
+
+  <Target Name="BuildWidgets" BeforeTargets="BeforeBuild;_ResolveAppExtensionReferences" Condition="'$(IncludeWidgets)' == 'true' And '$(OS)' != 'Windows_NT'">
+    <Exec Command="bash &quot;$(WidgetsDir)/build.sh&quot; $(WidgetsSdk) $(ApplicationDisplayVersion) $(ApplicationVersion) &quot;$(WidgetsOutput)&quot; &quot;$(WidgetsProvision)&quot;" />
+  </Target>
 </Project>

@@ -1,0 +1,11 @@
+{
+ "entries": {
+  "{0} games today": "今日 {0} 場",
+  "* includes games from before today: the app last saw your rank before them.": "* 包含今天之前的對戰：應用程式上次看到你的段位是在這些對戰之前。",
+  "+{0} more": "還有 {0} 個",
+  "Add your Riot account in Roster Control to see your games here.": "在 Roster Control 中新增你的 Riot 帳號，即可在這裡查看你的對戰。",
+  "Goals": "目標",
+  "No games yet today": "今天還沒有對戰",
+  "Set goals on the Rank page.": "在段位頁面設定目標。"
+ }
+}

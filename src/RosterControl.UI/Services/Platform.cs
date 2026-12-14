@@ -175,6 +175,27 @@ public sealed class NoTipJar : ITipJar
 }
 
 /// <summary>
+/// The home-screen widgets (iOS WidgetKit, Android app widgets): the app hands them a snapshot of today's games, LP and
+/// goals (<see cref="RosterControl.Core.Rules.HomeWidgetSnapshot"/>) and asks the system to redraw them. It stays on the
+/// device.
+/// </summary>
+public interface IHomeWidgets
+{
+    /// <summary>True where the app has widgets (iOS, Android).</summary>
+    bool IsSupported { get; }
+
+    /// <summary>Saves the snapshot where the widgets read it and asks the system to redraw them.</summary>
+    void Publish(string json);
+}
+
+/// <summary>Platforms without home-screen widgets (Windows).</summary>
+public sealed class NoHomeWidgets : IHomeWidgets
+{
+    public bool IsSupported => false;
+    public void Publish(string json) { }
+}
+
+/// <summary>
 /// The quick look shortcut as text ("Ctrl+Shift+Space"): parsing, validation and display. Registering it with the
 /// system is platform code (Windows: GlobalHotkey in the desktop app).
 /// </summary>

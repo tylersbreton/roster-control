@@ -1,0 +1,11 @@
+{
+ "entries": {
+  "{0} games today": "오늘 {0}게임",
+  "* includes games from before today: the app last saw your rank before them.": "* 오늘 이전 게임 포함: 앱이 그 게임들 전에 마지막으로 랭크를 확인했습니다.",
+  "+{0} more": "+{0}개 더",
+  "Add your Riot account in Roster Control to see your games here.": "Roster Control에서 Riot 계정을 추가하면 여기에 게임이 표시됩니다.",
+  "Goals": "목표",
+  "No games yet today": "오늘은 아직 게임이 없습니다",
+  "Set goals on the Rank page.": "랭크 페이지에서 목표를 정하세요."
+ }
+}

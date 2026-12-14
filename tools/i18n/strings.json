@@ -941,6 +941,13 @@
   ]
  },
  {
+  "key": "{0} games today",
+  "plural": "{0} game today",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs"
+  ]
+ },
+ {
   "key": "{0} ganks",
   "plural": "{0} gank",
   "files": [
@@ -1890,6 +1897,12 @@
   ]
  },
  {
+  "key": "* includes games from before today: the app last saw your rank before them.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs"
+  ]
+ },
+ {
   "key": "**bold**  ·  - bullet  ·  [ ] checkbox",
   "files": [
    "src/RosterControl.UI/Controls/NotesEditor.cs"
@@ -1947,6 +1960,12 @@
   "key": "+ only in the second build, − only in the first; the rest are in both.",
   "files": [
    "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+  ]
+ },
+ {
+  "key": "+{0} more",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs"
   ]
  },
  {
@@ -2483,6 +2502,12 @@
   "key": "Add your first overlay",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Add your Riot account in Roster Control to see your games here.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs"
   ]
  },
  {
@@ -6277,6 +6302,7 @@
  {
   "key": "Flex",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
@@ -6555,6 +6581,12 @@
   "key": "Goal, This season…",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Goals",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs"
   ]
  },
  {
@@ -9207,6 +9239,12 @@
   "key": "No games match these filters.",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "No games yet today",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs"
   ]
  },
  {
@@ -12517,6 +12555,12 @@
   ]
  },
  {
+  "key": "Set goals on the Rank page.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs"
+  ]
+ },
+ {
   "key": "Set priority",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -13070,6 +13114,7 @@
  {
   "key": "Solo/Duo",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
@@ -14466,6 +14511,7 @@
  {
   "key": "Today",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
@@ -14672,6 +14718,7 @@
  {
   "key": "Unranked",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",

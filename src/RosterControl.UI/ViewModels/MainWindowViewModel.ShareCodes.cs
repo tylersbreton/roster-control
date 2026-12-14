@@ -65,6 +65,13 @@ public sealed partial class MainWindowViewModel
     public async Task ReceiveLinkAsync(Uri uri)
     {
         if (!string.Equals(uri.Scheme, Core.Rules.ShareCode.UrlScheme, StringComparison.OrdinalIgnoreCase)) return;
+        // A home-screen widget: rostercontrol://games (today's games) or rostercontrol://rank (the goals).
+        if (WidgetLinkSection(uri) is { } section)
+        {
+            if (_game is null || IsLoading) _pendingSection = section;
+            else await NavigateAsync(section);
+            return;
+        }
         if (Core.Rules.ShareCode.Normalize(uri.ToString()) is not { } code)
         {
             ShowToast(L.T("That link isn't a Roster Control share code."), ToastKind.Warning);
@@ -79,9 +86,23 @@ public sealed partial class MainWindowViewModel
     }
 
     private string? _pendingCode;
+    private Section? _pendingSection;
+
+    /// <summary>The page a widget's link opens; null for other links.</summary>
+    internal static Section? WidgetLinkSection(Uri uri) => uri.Host.ToLowerInvariant() switch
+    {
+        "games" => Section.Games,
+        "rank" => Section.Rank,
+        _ => null,
+    };
 
     private async Task OpenPendingCodeAsync()
     {
+        if (_pendingSection is { } section)
+        {
+            _pendingSection = null;
+            await NavigateAsync(section);
+        }
         if (_pendingCode is not { } code) return;
         _pendingCode = null;
         await EnterShareCodeAsync(code);

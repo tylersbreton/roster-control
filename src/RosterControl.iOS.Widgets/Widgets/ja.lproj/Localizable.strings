@@ -1,0 +1,8 @@
+/* Written by tools/widgets/strings.mjs from tools/widgets/strings.json: edit that instead */
+"widget_today_name" = "今日の試合";
+"widget_today_description" = "今日の試合とLP、そしてランク。";
+"widget_goals_name" = "目標";
+"widget_goals_description" = "目標の進み具合。";
+"widget_today_label" = "今日";
+"widget_goals_label" = "目標";
+"widget_open_app" = "Roster Control を開くと、ここに試合が表示されます。";

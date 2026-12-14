@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today's games widget: the day's record, the LP the app saw the rank change by today, and the rank. The texts below
+     are the widget picker's preview; the app's own (in its language) replace them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+    <TextView
+        android:id="@+id/today_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_today_label"
+        android:textColor="@color/widget_accent"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/today_queue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:maxLines="1"
+        android:text="Solo/Duo"
+        android:textColor="@color/widget_muted"
+        android:textSize="12sp" />
+  </LinearLayout>
+
+  <TextView
+      android:id="@+id/today_record"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:maxLines="1"
+      android:text="3W 1L"
+      android:textColor="@color/widget_text"
+      android:textSize="28sp"
+      android:textStyle="bold" />
+
+  <!-- One of the three shows: up, down or no change (each in its colour, so dark mode follows the launcher) -->
+  <TextView
+      android:id="@+id/today_lp_up"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:maxLines="1"
+      android:text="+38 LP"
+      android:textColor="@color/widget_good"
+      android:textSize="16sp"
+      android:textStyle="bold" />
+  <TextView
+      android:id="@+id/today_lp_down"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:maxLines="1"
+      android:textColor="@color/widget_bad"
+      android:textSize="16sp"
+      android:textStyle="bold"
+      android:visibility="gone" />
+  <TextView
+      android:id="@+id/today_lp_flat"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:maxLines="1"
+      android:textColor="@color/widget_muted"
+      android:textSize="16sp"
+      android:textStyle="bold"
+      android:visibility="gone" />
+
+  <TextView
+      android:id="@+id/today_message"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:ellipsize="end"
+      android:maxLines="4"
+      android:textColor="@color/widget_text"
+      android:textSize="14sp"
+      android:visibility="gone" />
+
+  <!-- Pushes the games and rank to the bottom (a FrameLayout: widgets can't use a plain View) -->
+  <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+  <TextView
+      android:id="@+id/today_games"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:text="4 games today"
+      android:textColor="@color/widget_muted"
+      android:textSize="12sp" />
+  <TextView
+      android:id="@+id/today_rank"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:text="Gold II, 64 LP"
+      android:textColor="@color/widget_muted"
+      android:textSize="12sp" />
+</LinearLayout>

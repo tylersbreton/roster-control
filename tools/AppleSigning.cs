@@ -2,10 +2,17 @@
 #:property PublishAot=false
 // Sets up code signing for the iOS app through the App Store Connect API. Runs on the Mac: tools/mac-ios.sh signing.
 //
-// Registers the app id and the iPhones and iPads paired with the Mac, creates an Apple Development and an Apple
-// Distribution certificate (once; reused while Apple still lists them), makes fresh development and App Store profiles,
-// and installs it all where the .NET iOS build finds it. Certificates go in a keychain of their own, unlocked by a
-// password stored next to it, so builds over ssh never need the login keychain or its password.
+// Registers the app id (and the widget extension's, both with App Groups turned on) and the iPhones and iPads paired
+// with the Mac, creates an Apple Development and an Apple Distribution certificate (once; reused while Apple still lists
+// them), makes fresh development and App Store profiles for the app and the widgets, and installs it all where the .NET
+// iOS build finds it.
+//
+// The App Group itself (group.com.tylersbreton.rostercontrol) can't be made or assigned through the API: create it once
+// in the developer portal (Certificates, Identifiers & Profiles → Identifiers → App Groups) and tick it under App Groups
+// on both app ids, then run this again. Until every profile carries the group, builds for devices leave the widgets out.
+//
+// Certificates go in a keychain of their own, unlocked by a password stored next to it, so builds over ssh never need
+// the login keychain or its password.
 //
 // Needs, on the Mac and never in the repo:
 //   ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8   the App Store Connect API key (App Manager)
@@ -25,6 +32,11 @@ const string BundleId = "com.tylersbreton.rostercontrol";
 const string AppName = "Roster Control";
 const string DevProfileName = "Roster Control Development";
 const string StoreProfileName = "Roster Control App Store";
+const string WidgetsBundleId = BundleId + ".widgets";
+const string WidgetsName = "Roster Control Widgets";
+const string WidgetsDevProfileName = "Roster Control Widgets Development";
+const string WidgetsStoreProfileName = "Roster Control Widgets App Store";
+const string AppGroup = "group.com.tylersbreton.rostercontrol";
 
 var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 var keyId = Env("ASC_KEY_ID");
@@ -48,7 +60,10 @@ using var http = new HttpClient { BaseAddress = new Uri("https://api.appstorecon
 
 try
 {
-    var bundle = await EnsureBundleIdAsync();
+    var bundle = await EnsureBundleIdAsync(BundleId, AppName);
+    var widgetsBundle = await EnsureBundleIdAsync(WidgetsBundleId, WidgetsName);
+    await EnsureCapabilityAsync(bundle, BundleId, "APP_GROUPS");
+    await EnsureCapabilityAsync(widgetsBundle, WidgetsBundleId, "APP_GROUPS");
     var devices = await EnsureDevicesAsync();
     await CheckAppRecordAsync();
 
@@ -56,8 +71,19 @@ try
     var dev = await EnsureCertificateAsync("DEVELOPMENT", keychainPassword);
     var dist = await EnsureCertificateAsync("DISTRIBUTION", keychainPassword);
 
-    await EnsureProfileAsync(DevProfileName, "IOS_APP_DEVELOPMENT", bundle, dev.Id, devices);
-    await EnsureProfileAsync(StoreProfileName, "IOS_APP_STORE", bundle, dist.Id, []);
+    var profiles = new[]
+    {
+        await EnsureProfileAsync(DevProfileName, "IOS_APP_DEVELOPMENT", bundle, dev.Id, devices, "ios_app_development"),
+        await EnsureProfileAsync(StoreProfileName, "IOS_APP_STORE", bundle, dist.Id, [], "ios_app_store"),
+        await EnsureProfileAsync(WidgetsDevProfileName, "IOS_APP_DEVELOPMENT", widgetsBundle, dev.Id, devices, "widgets_development"),
+        await EnsureProfileAsync(WidgetsStoreProfileName, "IOS_APP_STORE", widgetsBundle, dist.Id, [], "widgets_app_store"),
+    };
+    // The widgets read what the app writes in the App Group's container: both need it in their profiles.
+    var missing = new List<string>();
+    foreach (var (name, path) in profiles)
+        if (!(await RunAsync("security", "cms", "-D", "-i", path)).Contains($"<string>{AppGroup}</string>"))
+            missing.Add(name);
+    var widgets = missing.Count == 0;
 
     var env = new StringBuilder();
     void Line(string name, string value) => env.Append(name).Append("='").Append(value.Replace("'", "'\\''")).Append("'\n");
@@ -67,10 +93,20 @@ try
     Line("DIST_PROFILE", StoreProfileName);
     Line("SIGNING_KEYCHAIN", keychain);
     Line("SIGNING_KEYCHAIN_PASSWORD_FILE", keychainPasswordFile);
+    // Set only when the profiles carry the App Group: device and TestFlight builds include the widgets then (RosterControl.iOS.csproj).
+    if (widgets)
+    {
+        Line("WIDGETS_DEV_PROFILE", profiles[2].Path);
+        Line("WIDGETS_DIST_PROFILE", profiles[3].Path);
+    }
     WritePrivate(Path.Combine(state, "signing.env"), env.ToString());
 
     Console.WriteLine();
     Console.WriteLine($"Signing is ready: {dev.Identity} (devices), {dist.Identity} (TestFlight and the App Store).");
+    Console.WriteLine(widgets
+        ? $"Widgets: on (App Group {AppGroup} in every profile)."
+        : $"Widgets: off for devices and TestFlight until the App Group {AppGroup} exists and is ticked on {BundleId} and {WidgetsBundleId} "
+          + $"(developer portal → Identifiers); then run this again. Missing from: {string.Join(", ", missing)}.");
 }
 catch (ApiException ex)
 {
@@ -79,24 +115,39 @@ catch (ApiException ex)
 
 // ── App id, devices, app record ─────────────────────────────────────────────────────────────────
 
-async Task<string> EnsureBundleIdAsync()
+async Task<string> EnsureBundleIdAsync(string identifier, string name)
 {
-    var found = await ApiAsync(HttpMethod.Get, $"/v1/bundleIds?filter[identifier]={BundleId}&limit=200");
+    var found = await ApiAsync(HttpMethod.Get, $"/v1/bundleIds?filter[identifier]={identifier}&limit=200");
     foreach (var item in found["data"]!.AsArray())
-        if ((string?)item!["attributes"]!["identifier"] == BundleId)
+        if ((string?)item!["attributes"]!["identifier"] == identifier)
         {
-            Console.WriteLine($"App id {BundleId} is registered.");
+            Console.WriteLine($"App id {identifier} is registered.");
             return (string)item["id"]!;
         }
 
     var created = await ApiAsync(HttpMethod.Post, "/v1/bundleIds", Data("bundleIds", new JsonObject
     {
-        ["identifier"] = BundleId,
-        ["name"] = AppName,
+        ["identifier"] = identifier,
+        ["name"] = name,
         ["platform"] = "IOS",
     }));
-    Console.WriteLine($"Registered the app id {BundleId}.");
+    Console.WriteLine($"Registered the app id {identifier}.");
     return (string)created["data"]!["id"]!;
+}
+
+/// <summary>Turns a capability on for an app id (App Groups: which groups it may use is set in the developer portal).</summary>
+async Task EnsureCapabilityAsync(string bundle, string identifier, string capability)
+{
+    var current = await ApiAsync(HttpMethod.Get, $"/v1/bundleIds/{bundle}/bundleIdCapabilities");
+    if (current["data"]!.AsArray().Any(c => (string?)c!["attributes"]!["capabilityType"] == capability))
+    {
+        Console.WriteLine($"{capability} is on for {identifier}.");
+        return;
+    }
+    var body = Data("bundleIdCapabilities", new JsonObject { ["capabilityType"] = capability });
+    body["data"]!["relationships"] = new JsonObject { ["bundleId"] = new JsonObject { ["data"] = Ref("bundleIds", bundle) } };
+    await ApiAsync(HttpMethod.Post, "/v1/bundleIdCapabilities", body);
+    Console.WriteLine($"Turned on {capability} for {identifier}.");
 }
 
 /// <summary>Registers the physical iPhones and iPads paired with this Mac; returns every enabled iOS device's id.</summary>
@@ -253,9 +304,9 @@ string EnsureKeychain()
     {
         password = File.ReadAllText(keychainPasswordFile).Trim();
     }
-    // No auto-lock, unlocked now, and in the search list so codesign finds the intermediate certificate.
-    RunAsync("security", "set-keychain-settings", keychain).GetAwaiter().GetResult();
+    // Unlocked now (a locked one can't be changed over ssh), no auto-lock, and in the search list so codesign finds the intermediate certificate.
     RunAsync("security", "unlock-keychain", "-p", password, keychain).GetAwaiter().GetResult();
+    RunAsync("security", "set-keychain-settings", keychain).GetAwaiter().GetResult();
     var list = RunAsync("security", "list-keychains", "-d", "user").GetAwaiter().GetResult()
         .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Select(k => k.Trim('"'))
@@ -267,8 +318,8 @@ string EnsureKeychain()
 
 // ── Profiles ────────────────────────────────────────────────────────────────────────────────────
 
-/// <summary>Replaces the profile so it always has the current certificate and devices, and installs it.</summary>
-async Task EnsureProfileAsync(string name, string type, string bundle, string certificateId, List<string> deviceIds)
+/// <summary>Replaces the profile so it always has the current certificate and devices, and installs it; returns where.</summary>
+async Task<(string Name, string Path)> EnsureProfileAsync(string name, string type, string bundle, string certificateId, List<string> deviceIds, string key)
 {
     var existing = await ApiAsync(HttpMethod.Get, $"/v1/profiles?filter[name]={Uri.EscapeDataString(name)}&limit=200");
     foreach (var item in existing["data"]!.AsArray())
@@ -289,7 +340,7 @@ async Task EnsureProfileAsync(string name, string type, string bundle, string ce
     var uuid = (string)created["uuid"]!;
     var content = Convert.FromBase64String((string)created["profileContent"]!);
 
-    var lastFile = Path.Combine(state, type.ToLowerInvariant() + ".profile");
+    var lastFile = Path.Combine(state, key + ".profile");
     var last = File.Exists(lastFile) ? File.ReadAllText(lastFile).Trim() : null;
     foreach (var dir in profileDirs)
     {
@@ -299,6 +350,7 @@ async Task EnsureProfileAsync(string name, string type, string bundle, string ce
     }
     File.WriteAllText(lastFile, uuid);
     Console.WriteLine($"Installed the profile \"{name}\".");
+    return (name, Path.Combine(profileDirs[0], uuid + ".mobileprovision"));
 }
 
 // ── App Store Connect API ───────────────────────────────────────────────────────────────────────

@@ -1,0 +1,8 @@
+/* Written by tools/widgets/strings.mjs from tools/widgets/strings.json: edit that instead */
+"widget_today_name" = "今日對戰";
+"widget_today_description" = "今天的對戰和勝點，以及你的段位。";
+"widget_goals_name" = "目標";
+"widget_goals_description" = "你的目標進度。";
+"widget_today_label" = "今日";
+"widget_goals_label" = "目標";
+"widget_open_app" = "開啟 Roster Control，即可在這裡查看你的對戰。";

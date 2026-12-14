@@ -193,6 +193,10 @@
   "one": "{0} partida",
   "other": "{0} partidas"
  },
+ "{0} games today": {
+  "one": "{0} partida hoy",
+  "other": "{0} partidas hoy"
+ },
  "{0} ganks": {
   "one": "{0} gank",
   "other": "{0} ganks"
@@ -457,6 +461,7 @@
  "{0}W {1}L": "{0}V {1}D",
  "* Estimated: the app's rank checks spanned several games.": "* Estimado: las comprobaciones de rango de la app abarcaron varias partidas.",
  "* Estimated: when one change covers several games, it's spread over them using your typical LP gains and losses (dashed on the chart).": "* Estimado: cuando un cambio abarca varias partidas, se reparte entre ellas según tus ganancias y pérdidas típicas de PL (con línea discontinua en la gráfica).",
+ "* includes games from before today: the app last saw your rank before them.": "* incluye partidas de antes de hoy: la app vio tu rango por última vez antes de ellas.",
  "**bold**  ·  - bullet  ·  [ ] checkbox": "**negrita**  ·  - viñeta  ·  [ ] casilla",
  "#{0} of {1}": "{0}.º de {1}",
  "• Click a champion to save rune pages, item sets and matchups. Hover a card and press 1–5 to rate it. Ctrl+K searches everything.": "• Haz clic en un campeón para guardar páginas de runas, sets de objetos y enfrentamientos. Pasa el cursor sobre una tarjeta y pulsa 1–5 para calificarla. Ctrl+K busca en todo.",
@@ -467,6 +472,7 @@
  "• Tap champions in your groups to select them, then move, rate or remove them — or hold one to drag it.": "• Toca campeones de tus grupos para seleccionarlos y luego muévelos, califícalos o quítalos, o mantén pulsado uno para arrastrarlo.",
  "↑ ↓ to choose · Enter to open · Esc to close": "↑ ↓ para elegir · Intro para abrir · Esc para cerrar",
  "+ only in the second build, − only in the first; the rest are in both.": "+ solo en la segunda build, − solo en la primera; el resto están en ambas.",
+ "+{0} more": "+{0} más",
  "+{0} over {1}": "+{0} sobre {1}",
  "+{0}% bonus": "+{0}% adicional",
  "~{0} g": "~{0} o",
@@ -560,6 +566,7 @@
  "Add to {0}?": "¿Añadir a {0}?",
  "Add to group": "Añadir al grupo",
  "Add your first overlay": "Añade tu primer overlay",
+ "Add your Riot account in Roster Control to see your games here.": "Añade tu cuenta de Riot en Roster Control para ver aquí tus partidas.",
  "Added": "Añadido",
  "Added \"{0}\" to {1}": "Se añadió \"{0}\" a {1}",
  "Added {0} to {1}": "Se añadió a {0} a {1}",
@@ -1231,6 +1238,7 @@
  "Global shortcut opens quick look from anywhere": "El atajo global abre la vista rápida desde cualquier lugar",
  "Goal": "Meta",
  "Goal, This season…": "Objetivo, Esta temporada…",
+ "Goals": "Metas",
  "GOALS": "METAS",
  "Gold": "Oro",
  "Gold and stats of the core block": "Oro y estadísticas del bloque principal",
@@ -1668,6 +1676,7 @@
  "No games in this queue and role yet.": "Aún no hay partidas en esta cola y este rol.",
  "No games in this queue yet.": "Aún no hay partidas en esta cola.",
  "No games match these filters.": "Ninguna partida coincide con estos filtros.",
+ "No games yet today": "Aún no hay partidas hoy",
  "No games yet. Press Refresh in Settings → Riot account.": "Aún no hay partidas. Pulsa Actualizar en Configuración → Cuenta de Riot.",
  "No ganks before 14:00.": "Ningún gank antes del 14:00.",
  "No ganks in these games.": "Ningún gank en estas partidas.",
@@ -2214,6 +2223,7 @@
  "Sending…": "Enviando…",
  "Set a rank to reach, a stat to average, a win rate, or a playing habit, and see how you're doing as you play.": "Ponte un rango que alcanzar, una estadística que promediar, una tasa de victorias o un hábito de juego, y mira cómo vas mientras juegas.",
  "Set as default for {0}": "Establecer como predeterminada para {0}",
+ "Set goals on the Rank page.": "Fija metas en la página Rango.",
  "Set priority": "Establecer prioridad",
  "Set proficiency (or press 0–5)": "Establecer dominio (o pulsa 0–5)",
  "Set when you usually finish each item; starter items count from level 1.": "Indica cuándo sueles completar cada objeto; los objetos iniciales cuentan desde el nivel 1.",

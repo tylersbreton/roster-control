@@ -19,6 +19,23 @@ public sealed class App : Application
     /// <summary>Creates the main window on desktop (set by the desktop app). Other platforms show <see cref="MainView"/>.</summary>
     public static Func<IServiceProvider, MainWindowViewModel, Window>? CreateMainWindow { get; set; }
 
+    /// <summary>
+    /// Android: the process also starts for a home-screen widget's update, with nothing on screen. Then the app's own
+    /// start (game data, downloads, the Riot refresh) waits for the window: <see cref="StartIfWaiting"/>, from the activity.
+    /// </summary>
+    public static bool StartWhenShown { get; set; }
+
+    private static Func<Task>? _waitingStart;
+    private static bool _shown;
+
+    /// <summary>The window is up: starts the app if it was waiting for it (<see cref="StartWhenShown"/>), once.</summary>
+    public static void StartIfWaiting()
+    {
+        _shown = true;
+        var start = Interlocked.Exchange(ref _waitingStart, null);
+        if (start is not null) _ = start();
+    }
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -62,7 +79,8 @@ public sealed class App : Application
                     else if (e is ProtocolActivatedEventArgs link) _ = vm.ReceiveLinkAsync(link.Uri);
                 };
             }
-            _ = vm.InitializeAsync();
+            if (StartWhenShown && !_shown) _waitingStart = vm.InitializeAsync;
+            else _ = vm.InitializeAsync();
         }
         base.OnFrameworkInitializationCompleted();
     }

@@ -1,0 +1,8 @@
+/* Written by tools/widgets/strings.mjs from tools/widgets/strings.json: edit that instead */
+"widget_today_name" = "Today's games";
+"widget_today_description" = "Your games and LP today, and your rank.";
+"widget_goals_name" = "Goals";
+"widget_goals_description" = "How your goals are going.";
+"widget_today_label" = "Today";
+"widget_goals_label" = "Goals";
+"widget_open_app" = "Open Roster Control to show your games here.";

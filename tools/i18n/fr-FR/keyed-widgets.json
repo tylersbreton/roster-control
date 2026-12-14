@@ -1,0 +1,14 @@
+{
+ "entries": {
+  "{0} games today": {
+   "one": "{0} partie aujourd'hui",
+   "other": "{0} parties aujourd'hui"
+  },
+  "* includes games from before today: the app last saw your rank before them.": "* inclut des parties d'avant aujourd'hui : l'app a vu votre rang pour la dernière fois avant elles.",
+  "+{0} more": "+{0} de plus",
+  "Add your Riot account in Roster Control to see your games here.": "Ajoutez votre compte Riot dans Roster Control pour voir vos parties ici.",
+  "Goals": "Objectifs",
+  "No games yet today": "Pas encore de partie aujourd'hui",
+  "Set goals on the Rank page.": "Fixez des objectifs sur la page Rang."
+ }
+}

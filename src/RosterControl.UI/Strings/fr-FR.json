@@ -193,6 +193,10 @@
   "one": "{0} partie",
   "other": "{0} parties"
  },
+ "{0} games today": {
+  "one": "{0} partie aujourd'hui",
+  "other": "{0} parties aujourd'hui"
+ },
  "{0} ganks": {
   "one": "{0} gank",
   "other": "{0} ganks"
@@ -457,6 +461,7 @@
  "{0}W {1}L": "{0}V {1}D",
  "* Estimated: the app's rank checks spanned several games.": "* Estimation : les vérifications de rang de l'app couvraient plusieurs parties.",
  "* Estimated: when one change covers several games, it's spread over them using your typical LP gains and losses (dashed on the chart).": "* Estimé : quand un changement couvre plusieurs parties, il est réparti entre elles selon vos gains et pertes de PL habituels (en pointillé sur le graphique).",
+ "* includes games from before today: the app last saw your rank before them.": "* inclut des parties d'avant aujourd'hui : l'app a vu votre rang pour la dernière fois avant elles.",
  "**bold**  ·  - bullet  ·  [ ] checkbox": "**gras**  ·  - puce  ·  [ ] case à cocher",
  "#{0} of {1}": "{0}e sur {1}",
  "• Click a champion to save rune pages, item sets and matchups. Hover a card and press 1–5 to rate it. Ctrl+K searches everything.": "• Cliquez sur un champion pour enregistrer des pages de runes, des ensembles d'objets et des affrontements. Survolez une carte et appuyez sur 1–5 pour la noter. Ctrl+K recherche partout.",
@@ -467,6 +472,7 @@
  "• Tap champions in your groups to select them, then move, rate or remove them — or hold one to drag it.": "• Touchez les champions de vos groupes pour les sélectionner, puis déplacez-les, notez-les ou retirez-les, ou maintenez-en un pour le faire glisser.",
  "↑ ↓ to choose · Enter to open · Esc to close": "↑ ↓ pour choisir · Entrée pour ouvrir · Échap pour fermer",
  "+ only in the second build, − only in the first; the rest are in both.": "+ seulement dans la deuxième build, − seulement dans la première ; le reste est dans les deux.",
+ "+{0} more": "+{0} de plus",
  "+{0} over {1}": "+{0} par rapport à {1}",
  "+{0}% bonus": "+{0} % bonus",
  "~{0} g": "~{0} po",
@@ -560,6 +566,7 @@
  "Add to {0}?": "Ajouter à {0} ?",
  "Add to group": "Ajouter au groupe",
  "Add your first overlay": "Ajoutez votre premier overlay",
+ "Add your Riot account in Roster Control to see your games here.": "Ajoutez votre compte Riot dans Roster Control pour voir vos parties ici.",
  "Added": "Ajouté",
  "Added \"{0}\" to {1}": "« {0} » ajouté à {1}",
  "Added {0} to {1}": "{0} ajouté à {1}",
@@ -1231,6 +1238,7 @@
  "Global shortcut opens quick look from anywhere": "Le raccourci global ouvre l'aperçu rapide depuis n'importe où",
  "Goal": "Objectif",
  "Goal, This season…": "Objectif, Cette saison…",
+ "Goals": "Objectifs",
  "GOALS": "OBJECTIFS",
  "Gold": "Or",
  "Gold and stats of the core block": "Or et statistiques du bloc principal",
@@ -1668,6 +1676,7 @@
  "No games in this queue and role yet.": "Pas encore de parties dans cette file et ce rôle.",
  "No games in this queue yet.": "Pas encore de parties dans cette file.",
  "No games match these filters.": "Aucune partie ne correspond à ces filtres.",
+ "No games yet today": "Pas encore de partie aujourd'hui",
  "No games yet. Press Refresh in Settings → Riot account.": "Aucune partie pour l'instant. Appuyez sur Actualiser dans Paramètres → Compte Riot.",
  "No ganks before 14:00.": "Aucun gank avant 14:00.",
  "No ganks in these games.": "Aucun gank dans ces parties.",
@@ -2214,6 +2223,7 @@
  "Sending…": "Envoi…",
  "Set a rank to reach, a stat to average, a win rate, or a playing habit, and see how you're doing as you play.": "Fixez-vous un rang à atteindre, une statistique, un taux de victoire ou une habitude de jeu, et voyez où vous en êtes au fil de vos parties.",
  "Set as default for {0}": "Définir par défaut pour {0}",
+ "Set goals on the Rank page.": "Fixez des objectifs sur la page Rang.",
  "Set priority": "Définir la priorité",
  "Set proficiency (or press 0–5)": "Définir la maîtrise (ou appuyez sur 0–5)",
  "Set when you usually finish each item; starter items count from level 1.": "Indiquez quand vous terminez habituellement chaque objet ; les objets de départ comptent dès le niveau 1.",

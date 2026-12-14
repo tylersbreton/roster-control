@@ -81,6 +81,7 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
             services.AddSingleton<ISystemLauncher, IosLauncher>();
             services.AddSingleton<IFileSharer, IosFileSharer>();
             services.AddSingleton<ITipJar>(tips);
+            services.AddSingleton<IHomeWidgets>(new IosHomeWidgets());
         });
         App.Host = _host;
         _host.Start();

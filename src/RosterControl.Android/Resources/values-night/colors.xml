@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="app_background">#060A11</color>
+  <!-- Home-screen widgets (dark) -->
+  <color name="widget_surface">#121822</color>
+  <color name="widget_text">#E8ECF2</color>
+  <color name="widget_muted">#8C99AD</color>
+  <color name="widget_accent">#E5C35C</color>
+  <color name="widget_track">#263040</color>
+  <color name="widget_good">#6FCB74</color>
+  <color name="widget_bad">#EE5A6F</color>
 </resources>
