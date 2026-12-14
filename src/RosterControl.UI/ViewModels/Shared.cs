@@ -113,6 +113,8 @@ public interface IShell
     /// </summary>
     Task<Build?> ImportSharedBuildAsync(string? targetChampionId);
     Task NavigateAsync(Section section, bool pushHistory = false);
+    /// <summary>Opens the Tier lists page on one list (from a champion's tier pill; Back returns).</summary>
+    Task OpenTierListAsync(int listId);
     /// <summary>Roster/builds/matchups changed: pages refresh their derived data when next shown.</summary>
     void MarkDirty();
 }

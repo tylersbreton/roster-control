@@ -1,0 +1,351 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
+             xmlns:s="using:RosterControl.UI.Services"
+             x:Class="RosterControl.UI.Views.TierListsView"
+             x:DataType="vm:TierListsViewModel"
+             c:Responsive.NarrowBelow="720">
+  <UserControl.Styles>
+    <!-- Wide: pool | tiers side by side; narrow: the tiers, with the pool in a sheet ("Add champions") -->
+    <Style Selector="v|TierListsView Grid#TiersArea">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <Style Selector="v|TierListsView.narrow Grid#TiersArea">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+    <Style Selector="v|TierListsView Button#AddChampionsButton">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|TierListsView.narrow Button#AddChampionsButton">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="v|TierListsView Grid#HeaderGrid StackPanel#HeaderActions">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="v|TierListsView.narrow Grid#HeaderGrid StackPanel#HeaderActions">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="Margin" Value="0,10,0,0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="v|TierListsView Border#PoolCard.insheet">
+      <Setter Property="Padding" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="v|TierListsView Border#PoolCard.insheet StackPanel#PoolTitle">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- A tier's label: wide enough for "S" or a short name; names wrap rather than widen it -->
+    <Style Selector="v|TierListsView Border.tierlabel">
+      <Setter Property="MinWidth" Value="64" />
+      <Setter Property="MaxWidth" Value="132" />
+      <Setter Property="MinHeight" Value="68" />
+    </Style>
+    <Style Selector="v|TierListsView.narrow Border.tierlabel">
+      <Setter Property="MinWidth" Value="48" />
+      <Setter Property="MaxWidth" Value="84" />
+      <Setter Property="MinHeight" Value="60" />
+    </Style>
+    <Style Selector="v|TierListsView Border.tierchamp">
+      <Setter Property="Margin" Value="2" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="314,14,*" RowDefinitions="Auto,*">
+    <!-- ── Champion pool (also a drop zone: drop a ranked champion here to take it out); a sheet on narrow screens ── -->
+    <c:Sheet Name="PoolSheet" Grid.Row="1" Grid.Column="0" Title="{Binding PoolTitle}" StartLarge="True" Scrolls="False">
+    <Border Name="PoolCard" Classes="card dropzone" c:Dnd.Target="{Binding}" Padding="0">
+      <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,14,16,10">
+          <StackPanel Name="PoolTitle" Spacing="2">
+            <TextBlock c:Tr.Text="CHAMPION POOL" Classes="overline" />
+            <TextBlock c:Tr.Text="Drag champions into a tier" Classes="caption" />
+          </StackPanel>
+          <Border Grid.Column="1" Classes="pill" VerticalAlignment="Top">
+            <TextBlock Text="{Binding Pool.CountText}" FontSize="11" Classes="secondary num" />
+          </Border>
+        </Grid>
+        <TextBox Grid.Row="1" Classes="search" Margin="14,0,14,10" c:Tr.Placeholder="Search champions…" Text="{Binding Pool.Search, Delay=250}" />
+        <StackPanel Grid.Row="2" Margin="14,0,14,8" Spacing="8">
+          <v:RoleFilterBar DataContext="{Binding Pool}" />
+          <Grid ColumnDefinitions="*,Auto">
+            <ComboBox Classes="tr" ItemsSource="{Binding Pool.ClassOptions}" SelectedItem="{Binding Pool.SelectedClass}" HorizontalAlignment="Stretch" />
+            <CheckBox Grid.Column="1" Name="HidePlaced" c:Tr.Content="Hide ranked" IsChecked="{Binding HidePlaced}" Margin="10,0,0,0" c:Tr.Tip="Hide champions already in a tier of this list" />
+          </Grid>
+        </StackPanel>
+        <ScrollViewer Grid.Row="3">
+          <ItemsControl Name="PoolTiles" Margin="8,0,6,8" ItemsSource="{Binding Pool.Tiles}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ChampionTileViewModel">
+                <Border Classes="tile" Classes.selectedbuild="{Binding IsSelected}" Width="70" Padding="4,6" Margin="1" ToolTip.Tip="{Binding Tooltip}"
+                        c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="{Binding $parent[v:TierListsView].((vm:TierListsViewModel)DataContext).TapOpensPoolMenu}"
+                        c:Dnd.ClickCommand="{Binding $parent[v:TierListsView].((vm:TierListsViewModel)DataContext).PoolTileClickedCommand}"
+                        c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Subtitle="{Binding Champion.Title}" c:ActionSheet.Image="{Binding IconUrl}">
+                  <Border.ContextMenu>
+                    <ContextMenu Opening="OnPoolTileMenuOpening" />
+                  </Border.ContextMenu>
+                  <StackPanel Spacing="4">
+                    <Panel Width="52" Height="52">
+                      <c:AssetImage Source="{Binding IconUrl}" Width="52" Height="52" CornerRadius="6" Zoom="1.08" FallbackText="{Binding Name}"
+                                    Ring="{DynamicResource Brush.GoldDark}" RingThickness="1" />
+                      <Border IsVisible="{Binding IsInRoster}" Width="17" Height="17" CornerRadius="9" Background="{DynamicResource Brush.Teal}" BorderBrush="{DynamicResource Brush.AppBackground}" BorderThickness="2"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4" c:Tr.Tip="Ranked in this list">
+                        <c:LucideIcon Kind="check" Width="10" Height="10" Foreground="#04121A" StrokeWidth="3.4" />
+                      </Border>
+                    </Panel>
+                    <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Classes="secondary" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <StackPanel Grid.Row="3" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="16,30,16,0" IsVisible="{Binding Pool.IsEmpty}">
+          <TextBlock c:Tr.Text="No champions match these filters." Classes="secondary" HorizontalAlignment="Center" TextWrapping="Wrap" />
+          <Button Classes="small" HorizontalAlignment="Center" Command="{Binding Pool.ClearFiltersCommand}">
+            <TextBlock c:Tr.Text="Clear filters" FontSize="12" />
+          </Button>
+        </StackPanel>
+        <Border Grid.Row="4" Classes="divider" VerticalAlignment="Top" />
+        <Grid Grid.Row="4" ColumnDefinitions="Auto,*" Margin="16,10,16,12">
+          <c:LucideIcon Kind="hand-metal" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Top" Margin="0,1,7,0" />
+          <TextBlock Grid.Column="1" c:Tr.Text="Click to open · right-click to rank · drag a champion back here to unrank it" Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+          <TextBlock Grid.Column="1" c:Tr.Text="Tap a champion to rank it · hold one to drag it" Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
+        </Grid>
+      </Grid>
+    </Border>
+    </c:Sheet>
+
+    <!-- ── The list ─────────────────────────────────────────────────────────────────────── -->
+    <Grid Name="TiersArea" Grid.Row="1" RowDefinitions="Auto,*">
+      <Grid Name="HeaderGrid" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
+        <StackPanel Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
+          <Button Name="ListSwitcher" Classes="plain" HorizontalAlignment="Left" c:Tr.Tip="Switch, create, rename or delete tier lists">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:AssetImage Source="{Binding RoleIconUrl}" Width="20" Height="20" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasRole}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ListName}" Classes="heading" TextTrimming="CharacterEllipsis" />
+              <c:LucideIcon Kind="chevron-down" Width="15" Height="15" Foreground="{DynamicResource Brush.Gold}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <StackPanel MinWidth="260" MaxWidth="340" Spacing="8">
+                  <TextBlock c:Tr.Text="TIER LISTS" Classes="overline" />
+                  <ItemsControl ItemsSource="{Binding Lists}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:TierListChoice">
+                        <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6"
+                                Command="{Binding $parent[UserControl].((vm:TierListsViewModel)DataContext).SwitchListCommand}" CommandParameter="{Binding}">
+                          <Grid ColumnDefinitions="18,*,Auto">
+                            <c:LucideIcon Kind="check" Width="14" Height="14" Foreground="{DynamicResource Brush.Gold}" IsVisible="{Binding IsActive}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource Brush.TextPrimary}" FontWeight="SemiBold" Margin="6,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding Detail}" Classes="caption" VerticalAlignment="Center" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Border Classes="divider" />
+                  <TextBlock c:Tr.Text="NEW TIER LIST" Classes="overline muted" />
+                  <TextBox Text="{Binding NewListName}" c:Tr.Placeholder="Name, e.g. Mid tiers or Fun picks" />
+                  <TextBlock c:Tr.Text="For which role?" Classes="caption" />
+                  <WrapPanel ItemSpacing="6" LineSpacing="6">
+                    <Button Classes="small" Command="{Binding NewListCommand}" CommandParameter="{x:Null}" c:Tr.Content="Any role" Name="NewListAnyRole" />
+                    <Button Classes="small" Command="{Binding NewListCommand}" CommandParameter="Top" c:Tr.Content="Top" />
+                    <Button Classes="small" Command="{Binding NewListCommand}" CommandParameter="Jungle" c:Tr.Content="Jungle" />
+                    <Button Classes="small" Command="{Binding NewListCommand}" CommandParameter="Middle" c:Tr.Content="Middle" />
+                    <Button Classes="small" Command="{Binding NewListCommand}" CommandParameter="Bottom" c:Tr.Content="Bottom" />
+                    <Button Classes="small" Command="{Binding NewListCommand}" CommandParameter="Support" c:Tr.Content="Support" />
+                  </WrapPanel>
+                  <StackPanel Spacing="8" IsVisible="{Binding HasList}">
+                    <Border Classes="divider" />
+                    <TextBlock c:Tr.Text="THIS LIST" Classes="overline muted" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBox Text="{Binding RenameText}" c:InputHelpers.EnterCommand="{Binding RenameListCommand}" />
+                      <Button Grid.Column="1" Classes="small" Margin="6,0,0,0" Command="{Binding RenameListCommand}" c:Tr.Content="Rename" />
+                    </Grid>
+                    <TextBlock c:Tr.Text="Role" Classes="caption" />
+                    <ItemsControl ItemsSource="{Binding RoleChoices}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FilterOption">
+                          <Button Classes="small" Command="{Binding $parent[UserControl].((vm:TierListsViewModel)DataContext).SetRoleCommand}" CommandParameter="{Binding}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                              <c:AssetImage Source="{Binding IconUrl}" Width="14" Height="14" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIconUrl}" />
+                              <TextBlock Text="{Binding Label}" FontSize="12" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="ghost small" HorizontalAlignment="Left" Command="{Binding DeleteListCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:LucideIcon Kind="trash-2" Width="13" Height="13" Foreground="{DynamicResource Brush.Bad}" />
+                        <TextBlock c:Tr.Text="Delete this list…" FontSize="12" Foreground="{DynamicResource Brush.Bad}" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <TextBlock Text="{Binding Summary}" Classes="caption" IsVisible="{Binding HasList}" />
+        </StackPanel>
+        <StackPanel Name="HeaderActions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding HasList}">
+          <Button Name="AddChampionsButton" Classes="primary" Command="{Binding ShowViewCommand}" CommandParameter="pool">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="plus" Width="14" Height="14" />
+              <TextBlock c:Tr.Text="Add champions" />
+            </StackPanel>
+          </Button>
+          <Button Name="AddTierButton" Command="{Binding AddTierCommand}" c:Tr.Tip="Add a row at the bottom">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="rows-3" Width="14" Height="14" />
+              <TextBlock c:Tr.Text="Add tier" />
+            </StackPanel>
+          </Button>
+          <Button Name="SaveImageButton" Classes="ghost icon" Width="36" Height="36" Click="OnSaveImageClick" ToolTip.Tip="{x:Static v:TierListsView.ImageMenuText}">
+            <c:LucideIcon Kind="image" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- No lists yet -->
+      <Border Grid.Row="1" Classes="card" Name="EmptyState" Padding="28,26" HorizontalAlignment="Center" VerticalAlignment="Top" MaxWidth="460" Margin="0,30,0,0" IsVisible="{Binding ShowEmpty}">
+        <StackPanel Spacing="12">
+          <c:LucideIcon Kind="rows-3" Width="30" Height="30" Foreground="{DynamicResource Brush.Gold}" HorizontalAlignment="Center" />
+          <TextBlock c:Tr.Text="Rank champions your way" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Brush.GoldLight}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock c:Tr.Text="Make tier lists for every role or for fun: drag champions into S, A, B, C and D, rename or recolour the tiers, and share the list as an image." Classes="secondary" TextAlignment="Center" TextWrapping="Wrap" />
+          <Button Name="FirstListButton" Classes="primary" HorizontalAlignment="Center" Command="{Binding NewListCommand}" CommandParameter="{x:Null}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="plus" Width="14" Height="14" />
+              <TextBlock c:Tr.Text="New tier list" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <!-- The tiers, top to bottom -->
+      <ScrollViewer Grid.Row="1" Name="TiersScroller" IsVisible="{Binding HasList}">
+        <StackPanel Spacing="8" Margin="0,0,0,12">
+          <ItemsControl Name="TierRows" ItemsSource="{Binding Tiers}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TierRowViewModel">
+                <Border Classes="card dropzone tierrow" Padding="0" ClipToBounds="True" c:Dnd.Target="{Binding}" c:Dnd.Orientation="Horizontal">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <!-- The label: the tier's colour and name (double-click to rename) -->
+                    <Border Classes="tierlabel" Background="{Binding Accent}" Padding="8,6">
+                      <Panel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="20" Foreground="#060A11" TextAlignment="Center" TextWrapping="Wrap"
+                                   HorizontalAlignment="Center" IsVisible="{Binding !IsEditing}" DoubleTapped="OnTierNameDoubleTapped" c:Tr.Tip="Double-click to rename" />
+                        <TextBox Text="{Binding EditName}" IsVisible="{Binding IsEditing}" Padding="4,3" MinHeight="0" MinWidth="0" FontWeight="SemiBold"
+                                 KeyDown="OnRenameKeyDown" LostFocus="OnRenameLostFocus" AttachedToVisualTree="OnRenameAttached" />
+                      </Panel>
+                    </Border>
+
+                    <!-- The champions -->
+                    <Panel Grid.Column="1" Background="{Binding AccentSoft}">
+                      <ItemsControl ItemsSource="{Binding Champions}" Margin="6" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TierChampionViewModel">
+                            <Border Classes="tierchamp" ToolTip.Tip="{Binding Name}"
+                                    c:Dnd.Payload="{Binding DragData}" c:Dnd.Item="{Binding}" c:Dnd.ClickCommand="{Binding OpenCommand}"
+                                    c:Dnd.TapOpensMenu="{x:Static s:DeviceInfo.IsTouch}"
+                                    c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Subtitle="{Binding Row.Name}" c:ActionSheet.Image="{Binding IconUrl}">
+                              <Border.ContextMenu>
+                                <ContextMenu Opening="OnTierChampionMenuOpening" />
+                              </Border.ContextMenu>
+                              <c:AssetImage Source="{Binding IconUrl}" Width="52" Height="52" CornerRadius="7" Zoom="1.08" FallbackText="{Binding Name}"
+                                            Ring="{DynamicResource Brush.GoldDark}" RingThickness="1" />
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <!-- Empty: a hint (mouse) or a button that opens the pool for this tier (touch) -->
+                      <TextBlock c:Tr.Text="Drop champions here" Classes="caption" VerticalAlignment="Center" Margin="16,0" IsHitTestVisible="False">
+                        <TextBlock.IsVisible>
+                          <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsEmpty" />
+                            <Binding Source="{x:Static s:DeviceInfo.IsMouse}" />
+                          </MultiBinding>
+                        </TextBlock.IsVisible>
+                      </TextBlock>
+                      <Button Classes="ghost small" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,0" Command="{Binding AddChampionsCommand}">
+                        <Button.IsVisible>
+                          <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsEmpty" />
+                            <Binding Source="{x:Static s:DeviceInfo.IsTouch}" />
+                          </MultiBinding>
+                        </Button.IsVisible>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:LucideIcon Kind="plus" Width="14" Height="14" Foreground="{DynamicResource Brush.Gold}" />
+                          <TextBlock c:Tr.Text="Add champions" FontSize="12.5" Foreground="{DynamicResource Brush.GoldLight}" />
+                        </StackPanel>
+                      </Button>
+                    </Panel>
+
+                    <!-- Options -->
+                    <Button Grid.Column="2" Classes="ghost icon" Width="32" Height="32" Margin="4,0" VerticalAlignment="Center" c:Tr.Tip="Tier options" Name="TierOptions">
+                      <c:LucideIcon Kind="ellipsis" />
+                      <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                          <MenuItem c:Tr.Header="Add champions" Command="{Binding AddChampionsCommand}" IsVisible="{Binding $parent[v:TierListsView].IsNarrowLayout}"><MenuItem.Icon><c:LucideIcon Kind="plus" /></MenuItem.Icon></MenuItem>
+                          <MenuItem c:Tr.Header="Rename" Command="{Binding BeginRenameCommand}"><MenuItem.Icon><c:LucideIcon Kind="pencil" /></MenuItem.Icon></MenuItem>
+                          <MenuItem c:Tr.Header="Colour">
+                            <MenuItem.Icon><c:LucideIcon Kind="sparkles" /></MenuItem.Icon>
+                            <MenuItem c:Tr.Header="Crimson" Command="{Binding SetColorCommand}" CommandParameter="#EE5A6F"><MenuItem.Icon><Ellipse Width="12" Height="12" Fill="#EE5A6F" /></MenuItem.Icon></MenuItem>
+                            <MenuItem c:Tr.Header="Ember" Command="{Binding SetColorCommand}" CommandParameter="#E0815A"><MenuItem.Icon><Ellipse Width="12" Height="12" Fill="#E0815A" /></MenuItem.Icon></MenuItem>
+                            <MenuItem c:Tr.Header="Sun" Command="{Binding SetColorCommand}" CommandParameter="#E5C35C"><MenuItem.Icon><Ellipse Width="12" Height="12" Fill="#E5C35C" /></MenuItem.Icon></MenuItem>
+                            <MenuItem c:Tr.Header="Jade" Command="{Binding SetColorCommand}" CommandParameter="#6FCB74"><MenuItem.Icon><Ellipse Width="12" Height="12" Fill="#6FCB74" /></MenuItem.Icon></MenuItem>
+                            <MenuItem c:Tr.Header="Sky" Command="{Binding SetColorCommand}" CommandParameter="#6FA8F5"><MenuItem.Icon><Ellipse Width="12" Height="12" Fill="#6FA8F5" /></MenuItem.Icon></MenuItem>
+                            <MenuItem c:Tr.Header="Hextech" Command="{Binding SetColorCommand}" CommandParameter="#5FD3C9"><MenuItem.Icon><Ellipse Width="12" Height="12" Fill="#5FD3C9" /></MenuItem.Icon></MenuItem>
+                            <MenuItem c:Tr.Header="Void" Command="{Binding SetColorCommand}" CommandParameter="#B98CFF"><MenuItem.Icon><Ellipse Width="12" Height="12" Fill="#B98CFF" /></MenuItem.Icon></MenuItem>
+                            <MenuItem c:Tr.Header="Gold" Command="{Binding SetColorCommand}" CommandParameter="#C8AA6E"><MenuItem.Icon><Ellipse Width="12" Height="12" Fill="#C8AA6E" /></MenuItem.Icon></MenuItem>
+                            <MenuItem c:Tr.Header="Slate" Command="{Binding SetColorCommand}" CommandParameter="#8C99AD"><MenuItem.Icon><Ellipse Width="12" Height="12" Fill="#8C99AD" /></MenuItem.Icon></MenuItem>
+                          </MenuItem>
+                          <Separator />
+                          <MenuItem c:Tr.Header="Move up" Command="{Binding MoveUpCommand}" IsEnabled="{Binding !IsFirst}"><MenuItem.Icon><c:LucideIcon Kind="chevron-up" /></MenuItem.Icon></MenuItem>
+                          <MenuItem c:Tr.Header="Move down" Command="{Binding MoveDownCommand}" IsEnabled="{Binding !IsLast}"><MenuItem.Icon><c:LucideIcon Kind="chevron-down" /></MenuItem.Icon></MenuItem>
+                          <Separator />
+                          <MenuItem c:Tr.Header="Clear tier" Command="{Binding ClearCommand}" IsEnabled="{Binding !IsEmpty}"><MenuItem.Icon><c:LucideIcon Kind="rotate-ccw" /></MenuItem.Icon></MenuItem>
+                          <MenuItem c:Tr.Header="Delete tier…" Command="{Binding DeleteCommand}"><MenuItem.Icon><c:LucideIcon Kind="trash-2" Foreground="{DynamicResource Brush.Bad}" /></MenuItem.Icon></MenuItem>
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Name="AddTierBelow" Classes="ghost" HorizontalAlignment="Left" Command="{Binding AddTierCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="plus" Width="14" Height="14" Foreground="{DynamicResource Brush.Gold}" />
+              <TextBlock c:Tr.Text="Add tier" Foreground="{DynamicResource Brush.GoldLight}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- Off-screen host: the image is laid out here (clipped away) so portraits load before capture -->
+    <Canvas Name="ExportHost" Grid.RowSpan="2" Grid.ColumnSpan="3" Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False"
+            HorizontalAlignment="Left" VerticalAlignment="Top" />
+  </Grid>
+</UserControl>

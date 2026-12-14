@@ -31,6 +31,9 @@ public enum Section
     Stats,
     Random,
     Draft,
+    // 13–16 are the history pages on riot-match-history (Games, Rank, Insights, Overlays): kept free so a saved page
+    // means the same thing in both.
+    TierLists = 17,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -160,7 +163,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsTierListsSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -200,6 +203,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsRandomSection => CurrentSection == Section.Random;
     public bool IsCountersSection => CurrentSection == Section.Counters;
     public bool IsDraftSection => CurrentSection == Section.Draft;
+    public bool IsTierListsSection => CurrentSection == Section.TierLists;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
     public string PatchText => _game is null ? "" : L.F("Patch data {0}", _game.Version);
 
@@ -257,6 +261,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public RandomPickViewModel? RandomPick { get; private set; }
     public CounterPicksViewModel? Counters { get; private set; }
     public DraftViewModel? Draft { get; private set; }
+    public TierListsViewModel? TierLists { get; private set; }
     public SettingsViewModel? Settings { get; private set; }
 
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
@@ -457,6 +462,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         RandomPick = new RandomPickViewModel(this);
         Counters = new CounterPicksViewModel(this);
         Draft = new DraftViewModel(this);
+        TierLists = new TierListsViewModel(this);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
         CanGoBack = false;
@@ -519,6 +525,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Random => RandomPick,
             Section.Counters => Counters,
             Section.Draft => Draft,
+            Section.TierLists => TierLists,
             Section.Settings => Settings,
             _ => CurrentPage,
         };
@@ -534,6 +541,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         if (!IsTransient(section)) _preferences.Set("ui.section", section);
         if (page is IPage p) await p.OnNavigatedToAsync();
         if (section == Section.Draft) await OfferLeagueClientDraftAsync();
+    }
+
+    public async Task OpenTierListAsync(int listId)
+    {
+        if (TierLists is null || _game is null) return;
+        // Back returns to the page the pill was on (the champion).
+        if (CurrentPage is not null && !ReferenceEquals(CurrentPage, TierLists)) _history.Push((CurrentSection, CurrentPage));
+        await NavigateAsync(Section.TierLists, pushHistory: true);
+        CanGoBack = _history.Count > 0;
+        await TierLists.ShowListAsync(listId);
     }
 
     public void OpenChampion(string championId, ChampionTab? tab = null, ChampionSequence? sequence = null, int? buildId = null) =>

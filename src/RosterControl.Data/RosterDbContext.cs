@@ -22,6 +22,7 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
     public DbSet<Matchup> Matchups => Set<Matchup>();
     public DbSet<Build> Builds => Set<Build>();
     public DbSet<Preference> Preferences => Set<Preference>();
+    public DbSet<TierList> TierLists => Set<TierList>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -87,6 +88,14 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
         {
             e.ToTable("Preferences");
             e.HasKey(x => x.Key);
+        });
+
+        b.Entity<TierList>(e =>
+        {
+            e.ToTable("TierLists");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Name).HasMaxLength(60).IsRequired();
+            e.Property(x => x.Tiers).HasColumnName("TiersJson").HasConversion(JsonConverter<List<TierData>>(), JsonComparer<List<TierData>>());
         });
     }
 

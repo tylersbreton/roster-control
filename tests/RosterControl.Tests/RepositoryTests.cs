@@ -294,4 +294,71 @@ public class RepositoryTests
         Assert.That(middle.Entries[0].Proficiency, Is.EqualTo(3), "my existing placement isn't changed");
         Assert.That((await _repo.GetRostersAsync()).Count, Is.EqualTo(2), "no new roster when merging");
     }
+
+    [Test]
+    public async Task Tier_lists_save_rank_each_champion_once_and_come_back_in_order()
+    {
+        Assert.That(await _repo.GetTierListsAsync(), Is.Empty, "none until the user makes one");
+        var mid = await _repo.AddTierListAsync("Mid tiers", Position.Middle);
+        var fun = await _repo.AddTierListAsync("  ", null);
+        Assert.That(mid.Tiers.Select(t => t.Name), Is.EqualTo(new[] { "S", "A", "B", "C", "D" }));
+        Assert.That(fun.Name, Is.EqualTo("Tier list"), "a blank name gets the default");
+
+        mid.Tiers[0].Champions.AddRange(["Ahri", "Syndra"]);
+        mid.Tiers[1].Champions.AddRange(["ahri", "Orianna", ""]); // Ahri is already in S
+        mid.Tiers[2].Name = new string('B', 100);
+        mid.Tiers[3].Color = "red";
+        mid.Tiers.Add(new TierData { Name = "F", Color = "#B98CFF", Champions = ["Teemo"] });
+        Assert.That(await _repo.SaveTierListAsync(mid), Is.True);
+        Assert.That(await _repo.SaveTierListAsync(new TierList { Id = 999 }), Is.False, "a deleted list isn't recreated");
+
+        var lists = await _repo.GetTierListsAsync();
+        Assert.That(lists.Select(l => l.Name), Is.EqualTo(new[] { "Mid tiers", "Tier list" }));
+        var saved = lists[0];
+        Assert.That(saved.Role, Is.EqualTo(Position.Middle));
+        Assert.That(saved.Tiers.Select(t => t.Champions.Count), Is.EqualTo(new[] { 2, 1, 0, 0, 0, 1 }));
+        Assert.That(saved.Tiers[1].Champions, Is.EqualTo(new[] { "Orianna" }), "each champion once: the first placement wins");
+        Assert.That(saved.Tiers[2].Name, Has.Length.EqualTo(RosterRepository.TierNameLength));
+        Assert.That(saved.Tiers[3].Color, Is.EqualTo("#8C99AD"), "colours must be #RRGGBB");
+
+        await _repo.ReorderTierListsAsync([fun.Id, mid.Id]);
+        Assert.That((await _repo.GetTierListsAsync()).Select(l => l.Id), Is.EqualTo(new[] { fun.Id, mid.Id }));
+
+        // Delete and undo: back in its old place, with its tiers.
+        Assert.That(await _repo.DeleteTierListAsync(fun.Id), Is.True);
+        var restored = await _repo.RestoreTierListAsync(new TierList { Name = "Tier list", Tiers = [new TierData { Name = "S", Color = "#EE5A6F", Champions = ["Lux"] }] }, 0);
+        lists = await _repo.GetTierListsAsync();
+        Assert.That(lists.Select(l => l.Id), Is.EqualTo(new[] { restored.Id, mid.Id }));
+        Assert.That(lists[0].Tiers.Single().Champions, Is.EqualTo(new[] { "Lux" }));
+    }
+
+    [Test]
+    public async Task Tier_lists_are_in_backups_and_older_backups_leave_them_alone()
+    {
+        var list = await _repo.AddTierListAsync("Fun picks", null);
+        list.Tiers[0].Champions.Add("Teemo");
+        await _repo.SaveTierListAsync(list);
+        var service = new BackupService(_repo, _paths, NullLogger<BackupService>.Instance);
+        using var ms = new MemoryStream();
+        await service.ExportAsync(ms, "16.24.1");
+        ms.Position = 0;
+        var backup = await BackupService.ReadAsync(ms);
+        Assert.That(backup.SchemaVersion, Is.EqualTo(1), "older versions still read it (they skip the tier lists)");
+
+        await _repo.DeleteTierListAsync(list.Id);
+        await _repo.AddTierListAsync("Made after the backup", Position.Top);
+        await service.ImportAsync(backup, "16.24.1");
+        var lists = await _repo.GetTierListsAsync();
+        Assert.That(lists.Select(l => l.Name), Is.EqualTo(new[] { "Fun picks" }), "restoring replaces them");
+        Assert.That(lists[0].Tiers[0].Champions, Is.EqualTo(new[] { "Teemo" }));
+
+        // A backup from before tier lists (no "tierLists" at all) keeps the device's.
+        backup.TierLists = null;
+        await service.ImportAsync(backup, "16.24.1");
+        Assert.That((await _repo.GetTierListsAsync()).Select(l => l.Name), Is.EqualTo(new[] { "Fun picks" }));
+        // An empty list clears them.
+        backup.TierLists = [];
+        await service.ImportAsync(backup, "16.24.1");
+        Assert.That(await _repo.GetTierListsAsync(), Is.Empty);
+    }
 }

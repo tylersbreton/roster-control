@@ -160,6 +160,45 @@ public sealed class ItemBlockData
     public List<string> Items { get; set; } = [];
 }
 
+/// <summary>
+/// A named tier list ("Mid tiers", "Fun picks"): ranked rows of champions, each champion at most once. Unplaced
+/// champions aren't stored. Independent of rosters.
+/// </summary>
+public sealed class TierList
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    /// <summary>Optional role the list ranks champions for (filters the pool and labels the list); null = any role.</summary>
+    public Position? Role { get; set; }
+    public int SortOrder { get; set; }
+    /// <summary>Top tier first.</summary>
+    public List<TierData> Tiers { get; set; } = [];
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>S, A, B, C and D, from red to blue.</summary>
+    public static List<TierData> DefaultTiers() =>
+    [
+        new() { Name = "S", Color = "#EE5A6F" },
+        new() { Name = "A", Color = "#E0815A" },
+        new() { Name = "B", Color = "#E5C35C" },
+        new() { Name = "C", Color = "#6FCB74" },
+        new() { Name = "D", Color = "#6FA8F5" },
+    ];
+}
+
+/// <summary>One row of a tier list.</summary>
+public sealed class TierData
+{
+    public string Name { get; set; } = "";
+    /// <summary>Label colour (#RRGGBB).</summary>
+    public string Color { get; set; } = "#8C99AD";
+    /// <summary>Data Dragon champion ids, in order.</summary>
+    public List<string> Champions { get; set; } = [];
+
+    public TierData Clone() => new() { Name = Name, Color = Color, Champions = [.. Champions] };
+}
+
 public sealed class Preference
 {
     public string Key { get; set; } = "";

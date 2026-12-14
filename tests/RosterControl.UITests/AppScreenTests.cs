@@ -1847,6 +1847,134 @@ public class AppScreenTests
     }
 
     [AvaloniaTest, Order(47)]
+    public void Tier_lists_rank_champions_in_tiers_and_share_an_image()
+    {
+        var window = Window();
+        // Start with none (another test in this process may have made some).
+        foreach (var old in UiTestHost.Run(() => Vm.Repository.GetTierListsAsync())) UiTestHost.Run(() => Vm.Repository.DeleteTierListAsync(old.Id));
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.TierLists));
+        var page = Vm.TierLists!;
+        UiTestHost.Run(async () => { await page.ReloadAsync(); return true; });
+        UiTestHost.Settle(4);
+        Assert.That((page.HasList, page.ShowEmpty), Is.EqualTo((false, true)), "a first-run card until there's a list");
+        Assert.That(window.GetVisualDescendants().OfType<RadioButton>().Single(b => b.IsChecked == true && b.Classes.Contains("nav")).CommandParameter, Is.EqualTo(Section.TierLists));
+
+        UiTestHost.Run(() => page.NewListCommand.ExecuteAsync(null));
+        Assert.That(page.ListName, Is.EqualTo("Tier list"));
+        Assert.That(page.Tiers.Select(t => t.Name), Is.EqualTo(new[] { "S", "A", "B", "C", "D" }));
+        var (s, a, b) = (page.Tiers[0], page.Tiers[1], page.Tiers[2]);
+
+        // Dropping from the pool ranks a champion; dropping on another tier moves it (never in two tiers).
+        ChampionDragData Tile(string id) => page.Pool.Find(id)!.DragData;
+        s.Drop(Tile("Ahri"), null, false, copy: false);
+        s.Drop(Tile("Syndra"), s.Find("Ahri"), after: false, copy: false);
+        a.Drop(Tile("Orianna"), null, false, copy: false);
+        b.Drop(Tile("Lux"), null, false, copy: false);
+        Assert.That(s.Champions.Select(c => c.Id), Is.EqualTo(new[] { "Syndra", "Ahri" }), "inserted before Ahri");
+        Assert.That(s.Describe(Tile("Orianna"), false), Is.EqualTo("Move to S"));
+        Assert.That(s.Describe(Tile("Zed"), false), Is.EqualTo("Add to S"));
+        a.Drop(s.Find("Ahri")!.DragData, a.Find("Orianna"), after: false, copy: false);
+        Assert.That((s.Champions.Select(c => c.Id), a.Champions.Select(c => c.Id)), Is.EqualTo((new[] { "Syndra" }, new[] { "Ahri", "Orianna" })));
+        s.Drop(Tile("Orianna"), null, false, copy: false);
+        Assert.That(a.Champions.Select(c => c.Id), Is.EqualTo(new[] { "Ahri" }), "a pool drop moves a ranked champion");
+        Assert.That(page.Summary, Is.EqualTo("4 champions in 5 tiers"));
+        Assert.That(page.HidePlaced, Is.True, "ranked champions leave the pool by default");
+        Assert.That(page.Pool.Tiles.Any(t => t.Id == "Ahri"), Is.False);
+        page.HidePlaced = false;
+        Assert.That(page.Pool.Find("Ahri")!.IsInRoster, Is.True, "ticked in the pool");
+        // Reordering inside a tier, and dropping back on the pool to unrank.
+        s.Drop(s.Find("Orianna")!.DragData, s.Find("Syndra"), after: false, copy: false);
+        Assert.That(s.Champions.Select(c => c.Id), Is.EqualTo(new[] { "Orianna", "Syndra" }));
+        Assert.That(page.Describe(b.Find("Lux")!.DragData, false), Is.EqualTo("Remove from B"));
+        page.Drop(b.Find("Lux")!.DragData, null, false, false);
+        Assert.That(b.IsEmpty, Is.True);
+
+        // Tiers: rename, recolour, add, move and delete (with Undo).
+        s.BeginRenameCommand.Execute(null);
+        s.EditName = "God";
+        s.CommitRenameCommand.Execute(null);
+        s.SetColorCommand.Execute("#B98CFF");
+        page.AddTierCommand.Execute(null);
+        var e = page.Tiers[^1];
+        Assert.That((e.Name, e.IsEditing), Is.EqualTo(("E", true)), "the next letter, ready to rename");
+        e.CancelRenameCommand.Execute(null);
+        e.MoveUpCommand.Execute(null);
+        Assert.That(page.Tiers.Select(t => t.Name), Is.EqualTo(new[] { "God", "A", "B", "C", "E", "D" }));
+        Assert.That((page.Tiers[0].IsFirst, page.Tiers[^1].IsLast), Is.EqualTo((true, true)));
+        e.Drop(Tile("Teemo"), null, false, false);
+        var deleting = e.DeleteCommand.ExecuteAsync(null);
+        WaitFor(() => Vm.Dialog is not null);
+        Assert.That(Vm.Dialog!.Title, Is.EqualTo("Delete tier \"E\"?"));
+        Vm.Dialog.ConfirmCommand.Execute(null);
+        WaitFor(() => deleting.IsCompleted && page.Tiers.Count == 5);
+        Assert.That(page.Tiers.Count, Is.EqualTo(5), "deleted");
+        UiTestHost.Settle(2); // toasts are posted
+        Assert.That(Vm.Toasts.Select(t => t.Message + "|" + t.ActionText), Has.Some.EqualTo("Deleted tier \"E\"|Undo"));
+        UiTestHost.Run(async () => { await Vm.Toasts.Last(t => t.ActionText == "Undo").Action!(); return true; });
+        Assert.That(page.Tiers.Select(t => t.Name), Is.EqualTo(new[] { "God", "A", "B", "C", "E", "D" }), "Undo puts it back in its place");
+        Assert.That(page.Tiers[4].Champions.Select(c => c.Id), Is.EqualTo(new[] { "Teemo" }));
+
+        // A role: the pool shows that role; a second list for Top; switching between them.
+        page.SetRoleCommand.Execute(page.RoleChoices.Single(o => Equals(o.Value, Position.Middle)));
+        Assert.That((page.ListRole, page.Pool.Role, page.RoleLabel), Is.EqualTo(((Position?)Position.Middle, (Position?)Position.Middle, "Middle")));
+        page.RenameText = "Mid tiers";
+        page.RenameListCommand.Execute(null);
+        UiTestHost.Settle(4);
+        var view = window.GetVisualDescendants().OfType<TierListsView>().Single();
+        WaitForImages();
+        Capture("66-tier-lists");
+        using (var image = UiTestHost.Run(() => view.RenderImageAsync()))
+        {
+            Assert.That(image.PixelSize.Width, Is.GreaterThan(1000));
+            image.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "66b-tier-list-image.png"));
+        }
+
+        UiTestHost.Run(() => page.NewListCommand.ExecuteAsync("Top"));
+        Assert.That((page.ListName, page.ListRole, page.Pool.Role), Is.EqualTo(("Top tier list", (Position?)Position.Top, (Position?)Position.Top)));
+        Assert.That(page.Lists.Select(l => (l.Name, l.Detail, l.IsActive)), Is.EqualTo(new[] { ("Mid tiers", "Middle · 4", false), ("Top tier list", "Top · 0", true) }));
+        UiTestHost.Run(() => page.SwitchListCommand.ExecuteAsync(page.Lists[0]));
+        Assert.That(page.Tiers[0].Champions.Select(c => c.Id), Is.EqualTo(new[] { "Orianna", "Syndra" }));
+
+        // Saved: a fresh page (as after a restart) shows the same.
+        UiTestHost.Run(async () => { await Vm.Saves.FlushAsync(); return true; });
+        var stored = UiTestHost.Run(() => Vm.Repository.GetTierListsAsync());
+        Assert.That(stored.Select(l => l.Name), Is.EqualTo(new[] { "Mid tiers", "Top tier list" }));
+        Assert.That(stored[0].Tiers.Select(t => (t.Name, t.Color, t.Champions.Count)), Is.EqualTo(new[]
+        {
+            ("God", "#B98CFF", 2), ("A", "#E0815A", 1), ("B", "#E5C35C", 0), ("C", "#6FCB74", 0), ("E", "#EE5A6F", 1), ("D", "#6FA8F5", 0),
+        }));
+
+        // The champion page shows a pill with the champion's tier in each list that ranks it; a click opens that list.
+        Vm.OpenChampion("Orianna", ChampionTab.Builds);
+        WaitFor(() => Vm.CurrentPage is ChampionDetailViewModel { HasTierBadges: true });
+        var champion = (ChampionDetailViewModel)Vm.CurrentPage!;
+        Assert.That(champion.TierBadges.Select(t => (t.TierName, t.ListName, t.ColorHex)), Is.EqualTo(new[] { ("God", "Mid tiers", "#B98CFF") }));
+        UiTestHost.Settle(4);
+        Assert.That(window.GetVisualDescendants().OfType<ItemsControl>().Single(c => c.Name == "HeroTierBadges").IsEffectivelyVisible, Is.True);
+        Capture("66c-champion-tier-pill");
+        page.Place(Vm.Game.Champion("Orianna")!, page.Tiers[1]); // the list shown is still "Mid tiers"
+        UiTestHost.Run(() => champion.OpenTierListCommand.ExecuteAsync(champion.TierBadges[0]));
+        Assert.That((Vm.CurrentSection, page.ListName, Vm.CanGoBack), Is.EqualTo((Section.TierLists, "Mid tiers", true)), "Back returns to the champion");
+        UiTestHost.Run(() => Vm.GoBackCommand.ExecuteAsync(null));
+        WaitFor(() => Vm.CurrentPage is ChampionDetailViewModel { TierBadges.Count: 1 } c && c.TierBadges[0].TierName == "A");
+        Assert.That(((ChampionDetailViewModel)Vm.CurrentPage!).TierBadges.Single().TierName, Is.EqualTo("A"), "updated after moving it");
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.TierLists));
+
+        // Deleting a list asks first and can be undone.
+        var deletingList = page.DeleteListCommand.ExecuteAsync(null);
+        WaitFor(() => Vm.Dialog is not null);
+        Vm.Dialog!.ConfirmCommand.Execute(null);
+        WaitFor(() => deletingList.IsCompleted && page.Lists.Count == 1);
+        UiTestHost.Settle(2);
+        Assert.That(page.ListName, Is.EqualTo("Top tier list"));
+        UiTestHost.Run(async () => { await Vm.Toasts.Last(t => t.ActionText == "Undo").Action!(); return true; });
+        Assert.That(page.Lists.Select(l => l.Name), Is.EqualTo(new[] { "Mid tiers", "Top tier list" }));
+        Assert.That(page.ListName, Is.EqualTo("Mid tiers"));
+        Vm.Toasts.Clear();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+    }
+
+    [AvaloniaTest, Order(47)]
     public void Random_pick_rolls_from_ticked_groups_or_every_champion()
     {
         var window = Window();
@@ -2854,6 +2982,20 @@ public class AppScreenTests
             ("counters-picker", w => Check(w, "PickerSheet")),
             ("draft", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft))),
             ("draft-picker", w => Check(w, "PickerSheet")),
+            ("tier-lists", _ =>
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.TierLists));
+                var tiers = Vm.TierLists!;
+                if (!tiers.HasList) UiTestHost.Run(() => tiers.NewListCommand.ExecuteAsync("Middle"));
+                foreach (var (id, row) in new[] { ("Ahri", 0), ("Syndra", 0), ("Orianna", 1), ("Viktor", 1), ("Lux", 2), ("Zed", 3) })
+                    if (tiers.RowOf(id) is null) tiers.Place(Vm.Game.Champion(id)!, tiers.Tiers[row]);
+            }),
+            ("tier-lists-pool", _ => Vm.TierLists!.ShowPool = true),
+            ("champion-tiers", _ =>
+            {
+                Vm.TierLists!.ShowPool = false;
+                Vm.OpenChampion("Ahri", ChampionTab.Builds);
+            }),
             ("settings", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings))),
         };
         Vm.Toasts.Clear();

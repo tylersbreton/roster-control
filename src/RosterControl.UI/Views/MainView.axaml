@@ -447,6 +447,7 @@
     <DataTemplate DataType="vm:RunesViewModel"><v:RunesView /></DataTemplate>
     <DataTemplate DataType="vm:ChampionStatsViewModel"><v:ChampionStatsView /></DataTemplate>
     <DataTemplate DataType="vm:RandomPickViewModel"><v:RandomPickView /></DataTemplate>
+    <DataTemplate DataType="vm:TierListsViewModel"><v:TierListsView /></DataTemplate>
     <DataTemplate DataType="vm:CounterPicksViewModel"><v:CounterPicksView /></DataTemplate>
     <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
@@ -676,6 +677,12 @@
                   <TextBlock c:Tr.Text="Random pick" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsTierListsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.TierLists}" c:Tr.Tip="Tier lists — rank champions in tiers and share them as an image">
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="rows-3" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
+                  <TextBlock c:Tr.Text="Tier lists" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}" c:Tr.Tip="Counter picks — what should I play into this?">
                 <StackPanel Classes="navitem">
                   <Border Classes="navicon"><c:LucideIcon Kind="swords" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
@@ -714,6 +721,9 @@
             </RadioButton>
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="dices" /><TextBlock c:Tr.Text="Random pick" /></StackPanel>
+            </RadioButton>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsTierListsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.TierLists}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="rows-3" /><TextBlock c:Tr.Text="Tier lists" /></StackPanel>
             </RadioButton>
             <Border Classes="divider" Margin="8,4" />
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsSettingsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Settings}">
