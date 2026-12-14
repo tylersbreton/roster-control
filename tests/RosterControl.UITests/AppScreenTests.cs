@@ -3634,1210 +3634,1388 @@ public class AppScreenTests
     /// </summary>
     private static FakeRiot Riot => (FakeRiot)UiTestHost.Services.GetRequiredService<IRiotService>();
 
-    [AvaloniaTest, Order(54)]
-    public void Riot_account_fills_in_your_games()
+    /// <summary>The made-up account's Solo/Duo rank after <see cref="PlayTwoMoreGames"/>: promoted from Gold II, 64 LP.</summary>
+    private static readonly RiotRank Promoted = new("RANKED_SOLO_5x5", "GOLD", "I", 12, 43, 33);
+
+    /// <summary>
+    /// Connects the made-up account (<see cref="FakeRiot"/>) on a clean slate: no notifications, no suggestions seen. Each
+    /// My history test connects its own and removes it after (<see cref="RemoveTestAccount"/>), so they run in any order.
+    /// </summary>
+    private void ConnectTestAccount()
     {
-        var window = Window();
         Riot.KeyOf = id => Vm.Game.Champion(id)!.Key;
+        Vm.ClearNotificationsCommand.Execute(null);
+        UiTestHost.Services.GetRequiredService<PreferencesStore>().Set<List<string>>("suggestions.seen", []);
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
-        Assert.That(Vm.RiotSupported, Is.True);
-        Assert.That(Vm.HasRiotAccount, Is.False);
-
-        // A Riot ID needs its tag; an unknown one says so under the box.
-        Vm.RiotIdInput = "TBiggs";
-        UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
-        Assert.That(Vm.RiotConnectError, Does.Contain("Name#TAG"));
-        Vm.RiotIdInput = "Nobody#000";
-        UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
-        Assert.That(Vm.RiotConnectError, Does.StartWith("No Riot account is called Nobody#000"));
-        Assert.That(Vm.HasRiotAccount, Is.False);
-
         Vm.SelectedRiotRegion = Vm.RiotRegions.First(r => r.Region.Platform == "na1");
         Vm.RiotIdInput = "TBiggs#1414";
         UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
         WaitFor(() => Vm.PlayerStats is not null && !Vm.IsRiotBusy);
-        Assert.That(Vm.RiotAccountText, Is.EqualTo("TBiggs#1414 · North America"));
-        Assert.That(Vm.RiotRankText, Is.EqualTo("Solo/Duo: Gold II, 64 LP · Flex: Silver I, 12 LP"));
-        Assert.That(Vm.RiotGamesText, Does.StartWith("21 Summoner's Rift games · 5 ARAM games · updated"));
-        Assert.That(Vm.RiotError, Is.Null);
+    }
 
-        // A failed refresh says why once it's done (the line was hidden while busy and stayed hidden).
-        Riot.FailWith = "Riot lookups aren't available right now. Try again later.";
-        var changed = new List<string?>();
-        Vm.PropertyChanged += Track;
-        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
-        Vm.PropertyChanged -= Track;
-        Assert.That(Vm.RiotError, Is.EqualTo("Riot lookups aren't available right now. Try again later."));
-        Assert.That(changed, Does.Contain(nameof(Vm.RiotError)), "the card is told to show it");
-        Riot.FailWith = null;
-        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
-        Assert.That(Vm.RiotError, Is.Null);
-        void Track(object? _, System.ComponentModel.PropertyChangedEventArgs e) { if (!Vm.IsRiotBusy) changed.Add(e.PropertyName); }
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        window.GetVisualDescendants().OfType<Control>().First(b => b.Name == "RiotCard" && b.IsEffectivelyVisible).BringIntoView();
-        UiTestHost.Settle(5);
-        Capture("59-settings-riot-account");
-
-        // The champion page: Rift and ARAM apart, mastery, and the lane record on Matchups.
-        Vm.OpenChampion("Ahri", ChampionTab.Matchups);
-        UiTestHost.Settle(30);
-        var page = (ChampionDetailViewModel)Vm.CurrentPage!;
-        WaitFor(() => page.HasPlayerStats);
-        Assert.That(page.RiftText, Is.EqualTo("12 games · 8W 4L · 67% · " + page.RiftText.Split(" · ")[3]));
-        Assert.That(page.AramText, Does.StartWith("2 games · 1W 1L · 50%"));
-        Assert.That(page.MasteryText, Is.EqualTo("Mastery 21 · 245,310 points"));
-        page.Matchups.SelectedRole = null;
-        Assert.That(page.Matchups.HasPlayerVersus, Is.True);
-        Assert.That(page.Matchups.PlayerVersus.Select(v => (v.Name, v.RecordText)).Take(3),
-            Is.EqualTo(new[] { ("Zed", "4W 1L"), ("Syndra", "2W 0L"), ("Yasuo", "1W 1L") }));
-        Assert.That(page.Matchups.PlayerVersusText, Is.EqualTo("From your 12 games on Summoner's Rift"));
-        Capture("60-champion-your-games");
-
-        // The Meta tab: your win rate, CS a minute or KDA on the champion over your games, against your average on every champion.
-        var yours = page.Meta;
-        WaitFor(() => yours.HasYourGames);
-        Assert.That(yours.YourGamesTitle, Is.EqualTo("YOUR GAMES ON AHRI"));
-        Assert.That(yours.YourGames.Stats.Select(x => x.Label), Is.EqualTo(new[] { "Win rate", "CS/min", "KDA" }));
-        var me = Vm.RiotAccount!.Puuid;
-        var riftGames = Vm.RiotHistory.Matches.Where(m => !m.Remake && RiotQueues.ModeOf(m.Queue) == RiotGameMode.Rift && m.Player(me) is not null)
-            .Select(m => (m, m.Player(me)!)).ToList();
-        var ahriGames = riftGames.Where(g => g.Item2.Champion == Game.Champion("Ahri")!.Key).ToList();
-        Assert.That(yours.YourGames.Points, Has.Count.EqualTo(12), "the 12 Rift games");
-        Assert.That(yours.YourGames.Points[^1].Y, Is.EqualTo(StatTrends.Of(TrendStat.WinRate, ahriGames.OrderBy(g => g.m.Start).TakeLast(10).ToList())));
-        Assert.That(yours.YourGames.AverageValue, Is.EqualTo(StatTrends.Of(TrendStat.WinRate, riftGames)).Within(1e-9), "every champion's");
-        Assert.That(yours.YourGames.Text, Does.StartWith("Last 10 games on Ahri: ").And.Contain("win rate"));
-        yours.YourGames.SelectStatCommand.Execute(yours.YourGames.Stats[2]);
-        Assert.That(yours.YourGames.Text, Does.Contain(" KDA"));
-        Assert.That(Vm.Preferences.Get("champion.trend.stat", TrendStat.WinRate), Is.EqualTo(TrendStat.Kda), "remembered");
-        page.IsMetaTab = true;
-        UiTestHost.Settle(10);
-        var yourCard = window.GetVisualDescendants().OfType<Border>().First(b => b.Name is "MetaYourGames" or "MetaYourGamesAlone" && b.IsEffectivelyVisible);
-        yourCard.BringIntoView();
-        UiTestHost.Settle(10);
-        Capture("60b-champion-your-games-trend");
-        yours.YourGames.SelectStatCommand.Execute(yours.YourGames.Stats[0]);
-        page.IsMatchupsTab = true;
-
-        // The roster cards: your games in the group's role.
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
-        UiTestHost.Settle(10);
-        var ahri = Vm.Rosters!.Groups.First(g => g.Role == Position.Middle).Entries.First(e => e.ChampionId == "Ahri");
-        Assert.That(ahri.HasPlayerStat, Is.True);
-        Assert.That(ahri.PlayerStatText, Is.EqualTo("12"));
-        Assert.That(ahri.PlayerStatTip, Does.StartWith("Your games as Ahri in Middle: 12 games"));
-
-        // Suggested from your games: played (3+ Rift games) first, then high mastery; never champions already in the roster.
-        var rosters = Vm.Rosters!;
-        Assert.That(rosters.Suggestions.Select(x => (x.Champion.Id, x.Text)), Is.EqualTo(new[] { ("Viktor", "3 games · 67%"), ("Lux", "Mastery 12") }));
-        Capture("61-rosters-suggested-from-your-games");
-        rosters.Suggestions[1].DismissCommand.Execute(null);
-        Assert.That(rosters.Suggestions.Select(x => x.Champion.Id), Is.EqualTo(new[] { "Viktor" }), "dismissed for good");
-        UiTestHost.Run(() => rosters.Suggestions[0].AddCommand.ExecuteAsync(null));
-        Assert.That(rosters.Groups.First(g => g.Role == Position.Middle).Entries.Any(e => e.ChampionId == "Viktor"), Is.True, "added to the role he's played in");
-        Assert.That(rosters.HasSuggestions, Is.False);
-        var middleGroup = rosters.Groups.First(g => g.Role == Position.Middle);
-        UiTestHost.Run(() => middleGroup.RemoveAsync(middleGroup.Entries.First(e => e.ChampionId == "Viktor"), toast: false));
-        UiTestHost.Services.GetRequiredService<PreferencesStore>().Set<List<string>>("rosters.suggestions.dismissed", []);
-
-        // Games: every game, newest first, with a summary; filters; a row opens the scoreboard.
-        Assert.That(window.GetVisualDescendants().OfType<RadioButton>().First(b => b.Name == "NavGames").IsVisible, Is.True, "in the sidebar once connected");
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-        var games = Vm.Games!;
-        // Art that's missing (Data Dragon has no "centered" image for Fiddlesticks) falls back to the other one, even
-        // when the fallback arrives after the source, as bindings set them.
-        var art = new AssetImage { DecodeWidth = 96 };
-        art.Source = AssetUrls.ChampionCentered("NoSuchChampion");
-        art.FallbackSource = AssetUrls.ChampionSquare(Game.Version, Game.Champion("Ahri")!.ImageFile);
-        for (var i = 0; i < 150 && !art.HasImage; i++) { UiTestHost.Settle(1); Thread.Sleep(40); }
-        Assert.That(art.HasImage, Is.True, "fallback shown");
-        Assert.That(games.Games, Has.Count.EqualTo(26));
-        Assert.That(games.CountText, Is.EqualTo("26 games"));
-        Assert.That(games.Games[0].Me.ChampionName, Is.EqualTo("Ahri"));
-        Assert.That(games.Games[0].ResultText, Is.EqualTo("Victory"));
-        Assert.That(games.Games[0].OpponentText, Is.EqualTo("vs Zed"));
-        Assert.That(games.Games[0].Me.Items.Count(i => !i.IsEmpty), Is.EqualTo(5), "four items and the trinket; empty slots stay as gaps");
-        Assert.That(games.Games[0].Me.Spells.Select(sp => sp.Name), Is.EqualTo(new[] { "Flash", "Ignite" }));
-        Assert.That(games.Games[0].Me.Keystone!.Name, Is.EqualTo("Electrocute"));
-        Assert.That(games.TopChampions[0].Name, Is.EqualTo("Ahri"));
-        games.Games[0].ToggleCommand.Execute(null);
-        Assert.That(games.Games[0].Teams.Select(t => t.Players.Count), Is.EqualTo(new[] { 5, 5 }));
-        Assert.That(games.Games[0].Teams[0].IsYours, Is.True, "your team first");
-        Assert.That(games.Games[0].Teams[0].Players.Single(p => p.IsYou).RiotId, Is.EqualTo("TBiggs#1414"));
-        Assert.That(games.Games[0].Teams[1].Players.Select(p => p.RiotId), Does.Contain("Opponent#NA1"));
-        Assert.That(games.Games[0].Teams[0].Bans.Select(b => b.Name), Is.EqualTo(new[] { "Zed", "Yasuo" }));
-        // The scoreboard as bars: damage to champions (or gold, or vision) for all ten, your team first in its result's colour.
-        var opened = games.Games[0];
-        Assert.That(opened.ScoreBars, Has.Count.EqualTo(10));
-        Assert.That(opened.ScoreBars.Select((b, i) => b.GroupStart ? i : -1).Where(i => i >= 0), Is.EqualTo(new[] { 0, 5 }), "a gap between the teams");
-        Assert.That(opened.ScoreBars.Single(b => b.Strong).Label, Is.EqualTo("Ahri (you)"));
-        Assert.That(opened.ScoreBars.Take(5).Select(b => b.ColorHex).Distinct(), Is.EqualTo(new[] { Palette.Good }), "your team won");
-        Assert.That(opened.ScoreBars.Skip(5).Select(b => b.ColorHex).Distinct(), Is.EqualTo(new[] { Palette.Bad }));
-        Assert.That(opened.ScoreBars.Single(b => b.Strong).Value, Is.EqualTo(opened.Me.Player.Damage));
-        Assert.That(opened.ScoreText, Does.StartWith($"Yours: {opened.Me.Player.Damage:N0} damage to champions, "));
-        opened.SetScoreStatCommand.Execute("Vision");
-        Assert.That((opened.ScoreByVision, opened.ScoreBars.Single(b => b.Strong).Value), Is.EqualTo((true, (double)opened.Me.Player.Vision)));
-        Assert.That(opened.ScoreText, Does.Contain(" vision score, "));
-        opened.SetScoreStatCommand.Execute("Damage");
-        UiTestHost.Settle(10);
-        var scoreChart = window.GetVisualDescendants().OfType<RowBarChart>().First(c => c.Name == "ScoreChart" && c.IsEffectivelyVisible);
-        scoreChart.BringIntoView();
-        UiTestHost.Settle(10);
-        var myRow = opened.ScoreBars.ToList().FindIndex(b => b.Strong);
-        window.MouseMove(scoreChart.TranslatePoint(new Point(scoreChart.Bounds.Width / 2, myRow * 24 + 12), window)!.Value);
-        UiTestHost.Settle(2);
-        Assert.That(scoreChart.HoverIndex, Is.EqualTo(myRow), "your row");
-        Capture("62c-games-scoreboard-bars");
-        window.MouseMove(new Point(2, 2));
-
-        // Opening a game fetches its timeline (once): the lane at 10 and 15 minutes, the gold lead, skill order and items.
-        WaitFor(() => games.Games[0].HasTimeline);
-        var timelinesFetched = Riot.TimelineRequests; // earlier tests in this process may have fetched some
-        var timeline = games.Games[0].Timeline!;
-        Assert.That(timeline.Stats.Select(t => t.Label), Is.EqualTo(new[]
-        {
-            "CS at 10", "Gold at 10", "XP at 10", "CS at 15", "Gold at 15", "XP at 15", "Level 6", "Turret plates", "Share of team damage", "Damage per 1,000 gold",
-        }));
-        Assert.That(timeline.Stats[0].Value, Is.EqualTo("73 vs 70"));
-        Assert.That(timeline.Stats[0].Difference, Is.EqualTo("+3"));
-        Assert.That(timeline.ChartTitle, Is.EqualTo("Gold lead over Zed"));
-        Assert.That(timeline.GoldPoints, Has.Count.EqualTo(26));
-        Assert.That(string.Concat(timeline.Skills.Select(k => k.Letter)), Is.EqualTo("QWEQQRQWQWRWWEEREE"));
-        Assert.That(timeline.Trips.Select(t => (t.TimeText, t.Items.Count)), Is.EqualTo(new[] { ("0:10", 1), ("8:00", 2), ("15:00", 1), ("20:00", 1), ("25:00", 1) }),
-            "potions (and the undone one) aren't the build; buys a minute apart are one trip");
-        games.Games[0].IsExpanded = false;
-        games.Games[0].IsExpanded = true;
-        Assert.That(Riot.TimelineRequests, Is.EqualTo(timelinesFetched), "fetched once: not again on reopening");
-        // While Riot is slow, the opened game shows a loading mask instead.
-        Riot.TimelineGate = new TaskCompletionSource();
-        games.Games[1].IsExpanded = true;
-        UiTestHost.Settle(5);
-        var gamesList = window.GetVisualDescendants().OfType<ItemsControl>().First(l => l.Name == "GamesList");
-        Assert.That(games.Games[1].IsTimelineLoading, Is.True);
-        Assert.That(window.GetVisualDescendants().OfType<Border>().Any(b => b.Name == "TimelineLoading" && b.IsEffectivelyVisible), Is.True, "the mask shows");
-        Riot.TimelineGate.SetResult();
-        Riot.TimelineGate = null;
-        WaitFor(() => games.Games[1].HasTimeline);
-        games.Games[1].IsExpanded = false;
-        window.GetVisualDescendants().OfType<GamesView>().First().GetVisualDescendants().OfType<ScrollViewer>().First().ScrollToHome();
-        // A player who had their Riot ID removed reads as such.
-        var byKey = Vm.Game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
-        var someone = games.Games[0].Match.Players[1];
-        Assert.That(new GamePlayerViewModel(Vm.Game, games.Games[0].Match, someone with { Puuid = "", Name = "", Tag = "", Removed = true }, byKey, isYou: false).RiotId,
-            Is.EqualTo("Removed by user"));
-        UiTestHost.Settle(10);
-        Vm.Toasts.Clear(); // the README and website show this: no leftover notices, nothing unread
-        Vm.MarkNotificationsRead();
-        UiTestHost.Settle(1);
-        Capture("62-games");
-        games.SetQueueCommand.Execute(games.QueueOptions.First(q => q.Queue == GamesQueue.Aram));
-        Assert.That(games.Games, Has.Count.EqualTo(5));
-        Assert.That(games.ShowRoles, Is.False, "no roles in ARAM");
-        games.SetQueueCommand.Execute(games.QueueOptions[0]);
-        games.ChampionQuery = "ahr";
-        Assert.That(games.Games, Has.Count.EqualTo(14), "12 on the Rift and 2 in ARAM");
-        games.SetRoleCommand.Execute(games.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
-        Assert.That(games.Games, Has.Count.EqualTo(12), "a role leaves ARAM out");
-        Assert.That(games.RecordText, Is.EqualTo("8W 4L · 67%"));
-        games.ClearFiltersCommand.Execute(null);
-        Assert.That(games.Games, Has.Count.EqualTo(26));
-
-        // A page of games at a time, more as the page nears its end; line 2's columns match the widest game's (the sizer's)
-        // as pages come in; opening a game down the list leaves the scroll where it was; a notification opens the oldest game.
-        games.PageSize = 10;
-        try
-        {
-            games.Refresh();
-            UiTestHost.Settle(5);
-            var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().First(sv => sv.Name == "GamesScroll");
-            Assert.That(games.Games.Count, Is.LessThan(26), "not every game yet");
-            Assert.That(games.HasMore, Is.True);
-            scroll.ScrollToEnd();
-            Assert.That(UiTestHost.WaitUntil(() => !games.HasMore, 5), Is.True, "scrolling to the end lists the rest");
-            Assert.That(games.Games, Has.Count.EqualTo(26));
-            var lineColumns = (IEnumerable<Grid> grids) => grids.Where(g => g.Classes.Contains("gameline") && g.IsEffectivelyVisible).Select(g => g.ColumnDefinitions[1].ActualWidth).ToList();
-            var sizer = window.GetVisualDescendants().OfType<ItemsControl>().First(l => l.Name == "GamesSizer");
-            var sizerKda = lineColumns(sizer.GetVisualDescendants().OfType<Grid>());
-            Assert.That(sizerKda, Is.Not.Empty.And.All.GreaterThan(0));
-            Assert.That(lineColumns(gamesList.GetVisualDescendants().OfType<Grid>()), Has.Count.EqualTo(26).And.All.EqualTo(sizerKda[0]), "KDA columns line up with the sizer's");
-
-            var middle = games.Games[15];
-            var row = gamesList.ContainerFromItem(middle)!;
-            row.BringIntoView();
-            UiTestHost.Settle(5);
-            var offset = scroll.Offset.Y;
-            var top = row.TranslatePoint(default, scroll)!.Value.Y;
-            var height = row.Bounds.Height;
-            middle.IsExpanded = true;
-            UiTestHost.Settle(1);
-            Assert.That(row.Bounds.Height, Is.GreaterThan(height + 100), "the scoreboard shows straight away");
-            UiTestHost.Settle(5);
-            Assert.That(scroll.Offset.Y, Is.EqualTo(offset).Within(1), "the page doesn't scroll");
-            Assert.That(row.TranslatePoint(default, scroll)!.Value.Y, Is.EqualTo(top).Within(1), "the game stays where it was");
-            middle.IsExpanded = false;
-
-            games.ShowMatch(games.Games[^1].Match.Id);
-            Assert.That(games.Games, Has.Count.EqualTo(26), "listed down to it");
-            Assert.That(UiTestHost.WaitUntil(() => gamesList.ContainerFromItem(games.Games[^1]) is { IsEffectivelyVisible: true }, 5), Is.True);
-            Assert.That(games.Games[^1].IsExpanded, Is.True);
-            games.Games[^1].IsExpanded = false;
-            scroll.ScrollToHome();
-        }
-        finally
-        {
-            games.PageSize = 30;
-            games.Refresh();
-        }
-
-        // The Games page at phone, Duo, iPad and Android sizes (artifacts/screenshots/devices), the first game's scoreboard open.
-        var devicesDir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
-        Directory.CreateDirectory(devicesDir);
-        CloseWindow(_window);
-        _window = null;
-        foreach (var device in Devices.Where(d => d.Name is "iphone" or "duo-folded" or "duo-open" or "ipad-mini" or "android-phone" or "android-fold-open" or "android-tablet-landscape"))
-        {
-            var android = device.Name.StartsWith("android-", StringComparison.Ordinal);
-            DeviceInfo.IsTouch = true;
-            DeviceInfo.IsAndroid = android;
-            DeviceInfo.IsPhone = device.Phone && !android;
-            var deviceWindow = new Window { Content = new MainView { DataContext = Vm }, Width = device.Width, Height = device.Height };
-            deviceWindow.Show();
-            try
-            {
-                UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-                UiTestHost.Settle(6);
-                WaitForImages(12);
-                Vm.Games!.Games[0].IsExpanded = true;
-                UiTestHost.Settle(4);
-                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games.png"));
-                var you = deviceWindow.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("you") && b.IsEffectivelyVisible);
-                you.BringIntoView();
-                UiTestHost.Settle(4);
-                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games-scoreboard.png"));
-            }
-            finally
-            {
-                CloseWindow(deviceWindow);
-                DeviceInfo.IsTouch = false;
-                DeviceInfo.IsPhone = false;
-                DeviceInfo.IsAndroid = false;
-            }
-        }
-        window = Window();
-
-        // Counter Picks: your record with each suggestion against the enemies entered.
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Counters));
-        var counters = Vm.Counters!;
-        counters.ClearEnemiesCommand.Execute(null);
-        counters.AddEnemyCommand.Execute(counters.Picker.Find("Zed")!);
-        var vsZed = counters.Strong.Concat(counters.Risky).Concat(counters.Neutral).First(r => r.Champion.Id == "Ahri");
-        Assert.That(vsZed.YourText, Is.EqualTo("You: 4W 1L vs these"));
-        Assert.That(vsZed.YourTip, Does.EndWith("vs Zed: 4W 1L"));
-        counters.ClearEnemiesCommand.Execute(null);
-
-        // Draft: your record in the role with each of your options.
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
-        var draft = Vm.Draft!;
-        WaitFor(() => draft.HasMeta);
-        draft.NewDraftCommand.Execute(null);
-        draft.IsBlue = true;
-        draft.SeatNumber = 1;
-        draft.SelectedGroup = draft.Groups.First(g => g.Role == Position.Middle);
-        WaitFor(() => draft.Options.Any(o => o.Champion.Id == "Ahri"));
-        Assert.That(draft.Options.First(o => o.Champion.Id == "Ahri").YourText, Is.EqualTo("You: 8W 4L in Middle"));
-        Assert.That(draft.Options.Where(o => o.Champion.Id is not ("Ahri" or "Orianna" or "Syndra" or "Viktor")).All(o => !o.HasYourText), Is.True, "only champions you've played");
-
-        // New games: a summary each in the notifications (the newest also as a toast), and the LP history records the promotion.
-        Assert.That(window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text),
-            Is.SupersetOf(new[] { "PREPARE", "MY HISTORY", "LIBRARY" }), "the sidebar's groups");
-        IEnumerable<NotificationViewModel> Riots() => Vm.Notifications.Where(n => n.Stored.Kind is not (NotificationKind.Patch or NotificationKind.Update or NotificationKind.Suggestion));
-        // Roster suggestions from the games: Ahri is 4-1 against Zed in mid, with no matchup note for it yet.
-        var suggestion = Vm.Notifications.Single(n => n.IsSuggestion);
-        Assert.That((suggestion.Title, suggestion.Text), Is.EqualTo(("Ahri: good against Zed?", "You won 4 of 5 Middle games as Ahri against Zed. Adds it to Ahri's matchup notes.")));
-        Assert.That(suggestion.CanAct, Is.True);
-        Assert.That(Riots().Select(n => n.Stored.Kind), Is.EqualTo(new[] { NotificationKind.Riot }), "the failed refresh earlier; the account's first games aren't news");
+    /// <summary>Two wins since the made-up month, and the promotion they brought (Gold II, 64 LP → Gold I, 12 LP), seen on a refresh.</summary>
+    private void PlayTwoMoreGames()
+    {
         Riot.NewerGames = 2;
-        Riot.Solo = new RiotRank("RANKED_SOLO_5x5", "GOLD", "I", 12, 43, 33);
+        Riot.Solo = Promoted;
         UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
-        Assert.That(Vm.Notifications.Select(n => n.Stored.Kind).Take(3), Is.EqualTo(new[] { NotificationKind.Rank, NotificationKind.PostGame, NotificationKind.PostGame }));
-        Assert.That(Vm.Notifications[0].Title, Is.EqualTo("Promoted to Gold I"));
-        Assert.That(Vm.Notifications[0].Text, Is.EqualTo("Ranked Solo/Duo · 12 LP · over 2 games since the last check"), "41W → 43W: two games in one change");
-        var recap = Vm.Notifications[1];
-        Assert.That(recap.Title, Is.EqualTo("Victory as Ahri"));
-        Assert.That(recap.Text, Is.EqualTo("6/3/8, your 7th win against Zed. 4 wins in a row."), "every champion of yours counts: 5 wins against Zed in the month (one on Viktor), and today's two");
-        Assert.That(Vm.UnreadNotifications, Is.EqualTo(3));
-        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
-        Assert.That(Riots().Count(), Is.EqualTo(4), "a game gets one summary");
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-        Vm.ToggleNotificationsCommand.Execute(null);
-        UiTestHost.Settle(10);
+    }
+
+    /// <summary>Removes the made-up account (and what it left), and sets the fake back as the next test expects it.</summary>
+    private void RemoveTestAccount()
+    {
+        Riot.NewerGames = Riot.SupportGames = Riot.JungleGames = Riot.TopGames = Riot.AdcGames = 0;
+        Riot.FailWith = null;
+        Riot.Solo = new RiotRank("RANKED_SOLO_5x5", "GOLD", "II", 64, 41, 33);
+        Riot.TimelineGate?.TrySetResult();
+        Riot.TimelineGate = null;
+        MainWindowViewModel.FetchTimelinesInBackground = false;
+        if (Vm.HasRiotAccount)
+        {
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+            var removing = Vm.RemoveRiotCommand.ExecuteAsync(null);
+            WaitFor(() => Vm.Dialog is not null);
+            Vm.Dialog!.ConfirmCommand.Execute(null);
+            UiTestHost.Run(() => removing);
+        }
+        Vm.ClearNotificationsCommand.Execute(null);
+        UiTestHost.Services.GetRequiredService<PreferencesStore>().Set<List<string>>("suggestions.seen", []);
         Vm.Toasts.Clear();
-        UiTestHost.Settle(2);
-        Assert.That(window.GetVisualDescendants().OfType<Panel>().Any(x => x.Name == "NotificationsPanel" && x.IsEffectivelyVisible), Is.True);
-        Capture("63-notifications");
-        // A summary opens its game.
-        UiTestHost.Run(() => Vm.OpenNotificationCommand.ExecuteAsync(recap));
-        Assert.That((Vm.CurrentSection, Vm.IsNotificationsOpen, Vm.UnreadNotifications), Is.EqualTo((Section.Games, false, 0)), "closing marks them read");
-        Assert.That(Vm.Games!.Games.First(g => g.Match.Id == recap.Stored.MatchId).IsExpanded, Is.True);
-        Assert.That(Vm.Notifications.Count(n => n.IsSuggestion), Is.EqualTo(1), "made once: not again with the new games");
+    }
 
-        // Apply: the matchup note is written (and the suggestion says so); a stale one says it no longer applies; Dismiss.
-        UiTestHost.Run(() => Vm.ApplySuggestionCommand.ExecuteAsync(suggestion));
-        Assert.That((suggestion.Outcome, suggestion.CanAct, suggestion.OutcomeText), Is.EqualTo(((SuggestionOutcome?)SuggestionOutcome.Applied, false, "Applied")));
-        var noted = UiTestHost.Run(() => Repo.GetMatchupsAsync("Ahri")).Single(m => m.OpponentId == "Zed");
-        Assert.That((noted.Kind, noted.Role, noted.Note), Is.EqualTo((MatchupKind.GoodAgainst, (Position?)Position.Middle, "From your games: 4W 1L.")));
-        UiTestHost.Run(() => Repo.DeleteMatchupAsync(noted.Id));
-        Vm.Notify(NotificationKind.Suggestion, "Ahri: Main → Secondary?", "…", toast: false,
-            suggestion: new RosterSuggestion("test:stale", SuggestionKind.Demote, "Ahri", Position.Middle, 12, 3, EntryId: 999999, GroupId: 1, From: ChampionPriority.Main, To: ChampionPriority.Secondary));
-        var stale = Vm.Notifications[0];
-        UiTestHost.Run(() => Vm.ApplySuggestionCommand.ExecuteAsync(stale));
-        Assert.That(stale.Outcome, Is.EqualTo(SuggestionOutcome.Stale), "no such entry any more");
-        Vm.Notify(NotificationKind.Suggestion, "Add Garen to Middle?", "…", toast: false,
-            suggestion: new RosterSuggestion("test:dismiss", SuggestionKind.Add, "Garen", Position.Middle, 5, 3, GroupId: 1, To: ChampionPriority.Pocket));
-        var dismissed = Vm.Notifications[0];
-        Vm.DismissSuggestionCommand.Execute(dismissed);
-        Assert.That(dismissed.Outcome, Is.EqualTo(SuggestionOutcome.Dismissed));
-        Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<List<StoredNotification>>("notifications", [])
-            .Where(n => n.Suggestion is not null).Select(n => n.Outcome), Is.EqualTo(new SuggestionOutcome?[] { SuggestionOutcome.Dismissed, SuggestionOutcome.Stale, SuggestionOutcome.Applied }), "kept");
-        Vm.Notifications.Remove(dismissed);
-        Vm.Notifications.Remove(stale);
-
-        // Rank: the current rank and the LP history (from connecting, a point each time it changed).
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
-        var rank = Vm.Rank!;
-        Assert.That(rank.RankText, Is.EqualTo("Gold I, 12 LP"));
-        Assert.That(rank.RecordText, Is.EqualTo("43W 33L · 57%"));
-        // The two snapshots, and an estimated point between them for the first of the two games the change covers.
-        Assert.That(rank.Points.Select(p => p.Estimated), Is.EqualTo(new[] { false, true, false }));
-        Assert.That(rank.HasEstimates, Is.True, "the footnote explains the asterisks and the dashes");
-        Assert.That(rank.TypicalText, Is.EqualTo("Until the app has seen a change game by game, estimates use 20 LP a win or loss."), "what the estimates go by");
-        Assert.That(rank.Entries.Any(e => e.IsUnusual), Is.False, "nothing to compare with until the usual is the player's own");
-        Assert.That(rank.Entries.Select(e => (e.RankText, e.ChangeText)), Is.EqualTo(new[] { ("Gold I, 12 LP", "+48 LP"), ("Gold II, 64 LP", "") }));
-        // The change covers two games (the app wasn't checking between them), and says so.
-        Assert.That((rank.Entries[0].GamesText, rank.Entries[0].IsCombined), Is.EqualTo(("Over 2 games (2W 0L)", true)));
-        Assert.That(rank.Entries[1].GamesText, Is.EqualTo("History starts"));
-        Assert.That(rank.SinceText, Does.Contain("Games played while it wasn't running show up as one change."));
-        // Each day: LP the app saw the rank move by (the +48 today), and the ranked games played that day.
-        Assert.That(rank.HasDays, Is.True);
-        Assert.That(rank.LpDayBars, Has.Count.EqualTo(rank.GameDayBars.Count).And.Count.InRange(1, 14));
-        Assert.That((rank.LpDayBars[^1].Value, rank.LpDayBars[^1].ValueText), Is.EqualTo((48.0, "+48")));
-        Assert.That(rank.LpDayBars.Take(rank.LpDayBars.Count - 1).All(b => b.ValueText == ""), Is.True, "no change seen before today");
-        var firstDay = DateOnly.FromDateTime(DateTime.Now).AddDays(1 - rank.GameDayBars.Count);
-        var soloGames = Vm.RiotHistory.Matches.Where(m => m.Queue == RiotQueues.RankedSolo && !m.Remake
-            && DateOnly.FromDateTime(m.StartedAt.ToLocalTime().DateTime) >= firstDay).ToList();
-        Assert.That(rank.GameDayBars.Sum(b => b.Value), Is.EqualTo(soloGames.Count), "Solo/Duo games only");
-        Assert.That(rank.DaysText, Does.StartWith($"Last {rank.LpDayBars.Count} days: +48 LP over "));
-        rank.SetQueueCommand.Execute(rank.QueueOptions[1]);
-        Assert.That(rank.RankText, Is.EqualTo("Silver I, 12 LP"));
-        rank.SetQueueCommand.Execute(rank.QueueOptions[0]);
-
-        // Goals: a rank (one division up from where you are), a stat and a habit, set with the form on the Rank page.
-        rank.NewGoalCommand.Execute(null);
-        Assert.That(rank.IsEditingGoal, Is.True);
-        Assert.That((rank.GoalEditor!.Tier.Value, rank.GoalEditor.Division.Value), Is.EqualTo(("PLATINUM", "IV")), "the next division up from Gold I");
-        rank.GoalEditor.SaveCommand.Execute(null);
-        rank.NewGoalCommand.Execute(null);
-        rank.GoalEditor!.Kind = rank.GoalEditor.Kinds.First(k => k.Value == GoalKind.Stat);
-        Assert.That((rank.GoalEditor.IsStat, rank.GoalEditor.IsRank, rank.GoalEditor.Target), Is.EqualTo((true, false, 7m)));
-        rank.GoalEditor.Target = 8;
-        rank.GoalEditor.Champion = rank.GoalEditor.Champions.First(c => c.Label == "Ahri");
-        rank.GoalEditor.SaveCommand.Execute(null);
-        rank.NewGoalCommand.Execute(null);
-        rank.GoalEditor!.Kind = rank.GoalEditor.Kinds.First(k => k.Value == GoalKind.Habit);
-        rank.GoalEditor.Habit = rank.GoalEditor.Habits.First(h => h.Value == HabitKind.MaxGamesPerDay);
-        rank.GoalEditor.Limit = 1;
-        rank.GoalEditor.SaveCommand.Execute(null);
-        Assert.That(rank.Goals.Select(g => g.Title), Is.EqualTo(new[] { "Reach Platinum IV in Ranked Solo/Duo", "At least 8.0 CS a minute over my last 20 games (Ahri)", "At most 1 game a day" }));
-        Assert.That(rank.Goals[0].ProgressText, Does.StartWith("88 LP to go"));
-        // Today's games (the fake's newest are minutes old, so near midnight they're yesterday's): over 1 is over the goal.
-        var todays = Vm.RiotHistory.Matches.Count(m => !m.Remake && m.StartedAt.ToLocalTime().Date == DateTimeOffset.Now.Date);
-        Assert.That(rank.Goals[2].ProgressText, Is.EqualTo(todays > 1 ? $"Over today ({todays} games)" : todays == 1 ? "Kept today (1 game)" : "Kept today (0 games)"));
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("64-rank");
-        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "RankDays").BringIntoView();
-        UiTestHost.Settle(10);
-        var dayBars = window.GetVisualDescendants().OfType<BarChart>().First(b => b.Name == "RankGameDays");
-        window.MouseMove(dayBars.TranslatePoint(new Point(dayBars.Bounds.Width - 4, dayBars.Bounds.Height / 2), window)!.Value);
-        UiTestHost.Settle(2);
-        Assert.That(dayBars.HoverIndex, Is.EqualTo(rank.GameDayBars.Count - 1), "today's bar");
-        Capture("64b-rank-days");
-        window.MouseMove(new Point(2, 2));
-
-        // Insights: form, champions, when you play, matchups, and the goals.
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
-        var insights = Vm.Insights!;
-        Assert.That(insights.HasGames, Is.True);
-        Assert.That(insights.Champions[0].Name, Is.EqualTo("Ahri"));
-        Assert.That((insights.WeekdayBars.Count, insights.TimeBars.Count, insights.SessionBars.Count), Is.EqualTo((7, 6, 5)));
-        Assert.That(insights.Beats.Select(o => o.Name), Does.Contain("Syndra"), "3W 0L in lane against her");
-        Assert.That(insights.Goals, Has.Count.EqualTo(3));
-        // Any stat over time: CS a minute by default, for every champion or one, against the average.
-        var trend = insights.Trend;
-        Assert.That(trend.Stats.Select(x => x.Label), Is.EqualTo(new[] { "CS/min", "KDA", "Vision/min", "Damage share", "Kill participation", "Gold/min" }));
-        Assert.That(trend.Stat, Is.EqualTo(TrendStat.CsPerMinute));
-        var riftNow = Vm.RiotHistory.Matches.Where(m => !m.Remake && RiotQueues.ModeOf(m.Queue) == RiotGameMode.Rift && m.Player(me) is not null)
-            .Select(m => (m, m.Player(me)!)).ToList();
-        Assert.That(trend.Points, Has.Count.EqualTo(riftNow.Count));
-        Assert.That(trend.AverageValue, Is.EqualTo(StatTrends.Of(TrendStat.CsPerMinute, riftNow)).Within(1e-9));
-        Assert.That(trend.Text, Does.StartWith("Last 10 games: ").And.Contain("CS/min"));
-        Assert.That(trend.ChampionChoices.Select(c => c.Label).Take(2), Is.EqualTo(new[] { "All champions", "Ahri" }), "most played first");
-        trend.Champion = trend.ChampionChoices[1];
-        Assert.That(trend.Points, Has.Count.EqualTo(riftNow.Count(g => g.Item2.Champion == Game.Champion("Ahri")!.Key)));
-        Assert.That(trend.AverageValue, Is.EqualTo(StatTrends.Of(TrendStat.CsPerMinute, riftNow)).Within(1e-9), "still every champion's average");
-        Assert.That(trend.Text, Does.StartWith("Last 10 games on Ahri: "));
-        trend.SelectStatCommand.Execute(trend.Stats[1]);
-        Assert.That(Vm.Preferences.Get("insights.trend.stat", TrendStat.CsPerMinute), Is.EqualTo(TrendStat.Kda));
-        UiTestHost.Settle(10);
-        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsTrend").BringIntoView();
-        UiTestHost.Settle(10);
-        // Tap and drag on a phone: a tap shows a game, lifting the finger hides it.
-        var trendChart = window.GetVisualDescendants().OfType<TrendChart>().First(c => c.Name == "TrendChart" && c.IsEffectivelyVisible);
-        var tapAt = trendChart.TranslatePoint(new Point(trendChart.Bounds.Width * 0.6, trendChart.Bounds.Height / 2), window)!.Value;
-        var touch = window.TouchBegin(tapAt);
-        UiTestHost.Settle(1);
-        Assert.That(trendChart.HoverIndex, Is.GreaterThanOrEqualTo(0), "a tap shows the nearest game");
-        Capture("65b-insights-stat-trend");
-        window.TouchEnd(touch, tapAt);
-        UiTestHost.Settle(1);
-        Assert.That(trendChart.HoverIndex, Is.EqualTo(-1));
-        trend.SelectStatCommand.Execute(trend.Stats[0]);
-        trend.Champion = trend.ChampionChoices[0];
-        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
-        // One role: only games played there; the by-role chart gives way to the opponents.
-        insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Top)));
-        Assert.That((insights.HasGames, insights.ShowRoleChart), Is.EqualTo((false, false)), "no Top games in the made-up month");
-        insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
-        Assert.That(insights.HasGames, Is.True);
-        Assert.That(insights.Champions.Select(c => c.Name), Does.Contain("Ahri").And.Not.Contain("Lux"), "Lux was only played in ARAM");
-        insights.SetQueueCommand.Execute(insights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
-        Assert.That((insights.ShowRoles, insights.ShowRoleFilter, insights.Role), Is.EqualTo((false, false, (Position?)null)), "no roles in ARAM");
-        insights.SetQueueCommand.Execute(insights.QueueOptions[0]);
-        insights.SetRoleCommand.Execute(insights.RoleOptions[0]);
-        // Early game: the games' timelines, fetched in the background after a refresh, then averaged.
-        MainWindowViewModel.FetchTimelinesInBackground = true;
+    /// <summary>
+    /// Connecting a Riot account (Settings): your record on the champion page and its Meta tab, the roster cards and
+    /// suggestions, Counter Picks and the Draft, builds from your games; a backup carries the account, removing it clears it.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Riot_account_fills_in_your_games()
+    {
         try
         {
+            var window = Window();
+            Riot.KeyOf = id => Vm.Game.Champion(id)!.Key;
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+            Assert.That(Vm.RiotSupported, Is.True);
+            Assert.That(Vm.HasRiotAccount, Is.False);
+
+            // A Riot ID needs its tag; an unknown one says so under the box.
+            Vm.RiotIdInput = "TBiggs";
+            UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
+            Assert.That(Vm.RiotConnectError, Does.Contain("Name#TAG"));
+            Vm.RiotIdInput = "Nobody#000";
+            UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
+            Assert.That(Vm.RiotConnectError, Does.StartWith("No Riot account is called Nobody#000"));
+            Assert.That(Vm.HasRiotAccount, Is.False);
+
+            Vm.SelectedRiotRegion = Vm.RiotRegions.First(r => r.Region.Platform == "na1");
+            Vm.RiotIdInput = "TBiggs#1414";
+            UiTestHost.Run(() => Vm.ConnectRiotCommand.ExecuteAsync(null));
+            WaitFor(() => Vm.PlayerStats is not null && !Vm.IsRiotBusy);
+            Assert.That(Vm.RiotAccountText, Is.EqualTo("TBiggs#1414 · North America"));
+            Assert.That(Vm.RiotRankText, Is.EqualTo("Solo/Duo: Gold II, 64 LP · Flex: Silver I, 12 LP"));
+            Assert.That(Vm.RiotGamesText, Does.StartWith("21 Summoner's Rift games · 5 ARAM games · updated"));
+            Assert.That(Vm.RiotError, Is.Null);
+
+            // A failed refresh says why once it's done (the line was hidden while busy and stayed hidden).
+            Riot.FailWith = "Riot lookups aren't available right now. Try again later.";
+            var changed = new List<string?>();
+            Vm.PropertyChanged += Track;
             UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
-            var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
-            WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0 && insights.HasEarly);
+            Vm.PropertyChanged -= Track;
+            Assert.That(Vm.RiotError, Is.EqualTo("Riot lookups aren't available right now. Try again later."));
+            Assert.That(changed, Does.Contain(nameof(Vm.RiotError)), "the card is told to show it");
+            Riot.FailWith = null;
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            Assert.That(Vm.RiotError, Is.Null);
+            void Track(object? _, System.ComponentModel.PropertyChangedEventArgs e) { if (!Vm.IsRiotBusy) changed.Add(e.PropertyName); }
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            window.GetVisualDescendants().OfType<Control>().First(b => b.Name == "RiotCard" && b.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(5);
+            Capture("59-settings-riot-account");
+
+            // The champion page: Rift and ARAM apart, mastery, and the lane record on Matchups.
+            Vm.OpenChampion("Ahri", ChampionTab.Matchups);
+            UiTestHost.Settle(30);
+            var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+            WaitFor(() => page.HasPlayerStats);
+            Assert.That(page.RiftText, Is.EqualTo("12 games · 8W 4L · 67% · " + page.RiftText.Split(" · ")[3]));
+            Assert.That(page.AramText, Does.StartWith("2 games · 1W 1L · 50%"));
+            Assert.That(page.MasteryText, Is.EqualTo("Mastery 21 · 245,310 points"));
+            page.Matchups.SelectedRole = null;
+            Assert.That(page.Matchups.HasPlayerVersus, Is.True);
+            Assert.That(page.Matchups.PlayerVersus.Select(v => (v.Name, v.RecordText)).Take(3),
+                Is.EqualTo(new[] { ("Zed", "4W 1L"), ("Syndra", "2W 0L"), ("Yasuo", "1W 1L") }));
+            Assert.That(page.Matchups.PlayerVersusText, Is.EqualTo("From your 12 games on Summoner's Rift"));
+            Capture("60-champion-your-games");
+
+            // The Meta tab: your win rate, CS a minute or KDA on the champion over your games, against your average on every champion.
+            var yours = page.Meta;
+            WaitFor(() => yours.HasYourGames);
+            Assert.That(yours.YourGamesTitle, Is.EqualTo("YOUR GAMES ON AHRI"));
+            Assert.That(yours.YourGames.Stats.Select(x => x.Label), Is.EqualTo(new[] { "Win rate", "CS/min", "KDA" }));
+            var me = Vm.RiotAccount!.Puuid;
+            var riftGames = Vm.RiotHistory.Matches.Where(m => !m.Remake && RiotQueues.ModeOf(m.Queue) == RiotGameMode.Rift && m.Player(me) is not null)
+                .Select(m => (m, m.Player(me)!)).ToList();
+            var ahriGames = riftGames.Where(g => g.Item2.Champion == Game.Champion("Ahri")!.Key).ToList();
+            Assert.That(yours.YourGames.Points, Has.Count.EqualTo(12), "the 12 Rift games");
+            Assert.That(yours.YourGames.Points[^1].Y, Is.EqualTo(StatTrends.Of(TrendStat.WinRate, ahriGames.OrderBy(g => g.m.Start).TakeLast(10).ToList())));
+            Assert.That(yours.YourGames.AverageValue, Is.EqualTo(StatTrends.Of(TrendStat.WinRate, riftGames)).Within(1e-9), "every champion's");
+            Assert.That(yours.YourGames.Text, Does.StartWith("Last 10 games on Ahri: ").And.Contain("win rate"));
+            yours.YourGames.SelectStatCommand.Execute(yours.YourGames.Stats[2]);
+            Assert.That(yours.YourGames.Text, Does.Contain(" KDA"));
+            Assert.That(Vm.Preferences.Get("champion.trend.stat", TrendStat.WinRate), Is.EqualTo(TrendStat.Kda), "remembered");
+            page.IsMetaTab = true;
+            UiTestHost.Settle(10);
+            var yourCard = window.GetVisualDescendants().OfType<Border>().First(b => b.Name is "MetaYourGames" or "MetaYourGamesAlone" && b.IsEffectivelyVisible);
+            yourCard.BringIntoView();
+            UiTestHost.Settle(10);
+            Capture("60b-champion-your-games-trend");
+            yours.YourGames.SelectStatCommand.Execute(yours.YourGames.Stats[0]);
+            page.IsMatchupsTab = true;
+
+            // The roster cards: your games in the group's role.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+            UiTestHost.Settle(10);
+            var ahri = Vm.Rosters!.Groups.First(g => g.Role == Position.Middle).Entries.First(e => e.ChampionId == "Ahri");
+            Assert.That(ahri.HasPlayerStat, Is.True);
+            Assert.That(ahri.PlayerStatText, Is.EqualTo("12"));
+            Assert.That(ahri.PlayerStatTip, Does.StartWith("Your games as Ahri in Middle: 12 games"));
+
+            // Suggested from your games: played (3+ Rift games) first, then high mastery; never champions already in the roster.
+            var rosters = Vm.Rosters!;
+            Assert.That(rosters.Suggestions.Select(x => (x.Champion.Id, x.Text)), Is.EqualTo(new[] { ("Viktor", "3 games · 67%"), ("Lux", "Mastery 12") }));
+            Capture("61-rosters-suggested-from-your-games");
+            rosters.Suggestions[1].DismissCommand.Execute(null);
+            Assert.That(rosters.Suggestions.Select(x => x.Champion.Id), Is.EqualTo(new[] { "Viktor" }), "dismissed for good");
+            UiTestHost.Run(() => rosters.Suggestions[0].AddCommand.ExecuteAsync(null));
+            Assert.That(rosters.Groups.First(g => g.Role == Position.Middle).Entries.Any(e => e.ChampionId == "Viktor"), Is.True, "added to the role he's played in");
+            Assert.That(rosters.HasSuggestions, Is.False);
+            var middleGroup = rosters.Groups.First(g => g.Role == Position.Middle);
+            UiTestHost.Run(() => middleGroup.RemoveAsync(middleGroup.Entries.First(e => e.ChampionId == "Viktor"), toast: false));
+            UiTestHost.Services.GetRequiredService<PreferencesStore>().Set<List<string>>("rosters.suggestions.dismissed", []);
+
+            // Counter Picks: your record with each suggestion against the enemies entered.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Counters));
+            var counters = Vm.Counters!;
+            counters.ClearEnemiesCommand.Execute(null);
+            counters.AddEnemyCommand.Execute(counters.Picker.Find("Zed")!);
+            var vsZed = counters.Strong.Concat(counters.Risky).Concat(counters.Neutral).First(r => r.Champion.Id == "Ahri");
+            Assert.That(vsZed.YourText, Is.EqualTo("You: 4W 1L vs these"));
+            Assert.That(vsZed.YourTip, Does.EndWith("vs Zed: 4W 1L"));
+            counters.ClearEnemiesCommand.Execute(null);
+
+            // Draft: your record in the role with each of your options.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
+            var draft = Vm.Draft!;
+            WaitFor(() => draft.HasMeta);
+            draft.NewDraftCommand.Execute(null);
+            draft.IsBlue = true;
+            draft.SeatNumber = 1;
+            draft.SelectedGroup = draft.Groups.First(g => g.Role == Position.Middle);
+            WaitFor(() => draft.Options.Any(o => o.Champion.Id == "Ahri"));
+            Assert.That(draft.Options.First(o => o.Champion.Id == "Ahri").YourText, Is.EqualTo("You: 8W 4L in Middle"));
+            Assert.That(draft.Options.Where(o => o.Champion.Id is not ("Ahri" or "Orianna" or "Syndra" or "Viktor")).All(o => !o.HasYourText), Is.True, "only champions you've played");
+
+            // A champion's Builds tab: what you built in your games, saved as a build in one click.
+            Vm.OpenChampion("Ahri", ChampionTab.Builds);
+            UiTestHost.Settle(20);
+            var ahriPage = (ChampionDetailViewModel)Vm.CurrentPage!;
+            WaitFor(() => ahriPage.HasPlayedBuilds);
+            var played = ahriPage.PlayedBuilds[0];
+            Assert.That(played.Items.Count, Is.EqualTo(4), "Luden's, Sorcerer's Shoes, Rabadon's, Void Staff");
+            var buildCount = ahriPage.Builds.Count;
+            UiTestHost.Run(() => played.SaveCommand.ExecuteAsync(null));
+            Assert.That(ahriPage.Builds, Has.Count.EqualTo(buildCount + 1));
+            Assert.That(ahriPage.SelectedBuild!.Name, Does.StartWith("From your games ("));
+            Assert.That(ahriPage.SelectedBuild.Model.Runes.PrimaryPerks[0], Is.EqualTo(8112));
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("66-builds-from-your-games");
+            UiTestHost.Run(() => Vm.Repository.DeleteBuildAsync(ahriPage.SelectedBuild.Model.Id));
+            // A backup now carries the account, its LP history and goals (restored after removing, below).
+            var backups = UiTestHost.Services.GetRequiredService<BackupService>();
+            var riotId = Vm.RiotAccount!.RiotId;
+            var checks = Vm.RankSnapshots.Count;
+            var goals = Vm.GoalViewModels().Count;
+            using var backupStream = new MemoryStream();
+            UiTestHost.Run(() => backups.ExportAsync(backupStream, "16.23.1"));
+            Assert.That(checks, Is.GreaterThan(0));
+
+            // Remove: asks, then everything of it goes.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+            var clearsBefore = Riot.Clears; // earlier tests in this process may have removed an account
+            var removing = Vm.RemoveRiotCommand.ExecuteAsync(null);
+            WaitFor(() => Vm.Dialog is not null);
+            Assert.That(Vm.Dialog!.Title, Is.EqualTo("Remove your Riot account?"));
+            Vm.Dialog.ConfirmCommand.Execute(null);
+            UiTestHost.Run(() => removing);
+            Assert.That((Vm.HasRiotAccount, Vm.PlayerStats), Is.EqualTo((false, (PlayerStatsIndex?)null)));
+            Assert.That(Riot.Clears, Is.EqualTo(clearsBefore + 1));
+            Assert.That(ahri.HasPlayerStat, Is.False);
+            Assert.That(Vm.Games!.HasAccount, Is.False);
+            Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<RiotAccount?>("riot.account", null), Is.Null);
+            Assert.That(Vm.RankSnapshots, Is.Empty);
+            Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get("riot.rankHistory", new List<RosterControl.Core.Rules.RankSnapshot>()), Is.Empty, "the LP history goes too");
+
+            // Restoring the backup brings them back (Riot only gives the current rank, so the history couldn't be fetched).
+            backupStream.Position = 0;
+            var backup = UiTestHost.Run(() => BackupService.ReadAsync(backupStream));
+            var restoring = Vm.Settings!.ImportBackupAsync(backup, "The backup");
+            WaitFor(() => Vm.Dialog is not null);
+            Assert.That(Vm.Dialog!.Message, Does.EndWith($"It also has My history, which replaces this device's: the Riot account {riotId}, LP history points: {checks}, goals: {goals}."));
+            Vm.Dialog.ConfirmCommand.Execute(null);
+            UiTestHost.Run(() => restoring);
+            Assert.That((Vm.HasRiotAccount, Vm.RiotAccount?.RiotId, Vm.RankSnapshots.Count, Vm.GoalViewModels().Count), Is.EqualTo((true, riotId, checks, goals)));
+            Assert.That(Riot.Clears, Is.EqualTo(clearsBefore + 1), "nothing to clear: no other account was linked");
+
+            // Leave no account for the tests after this one.
+            var removingAgain = Vm.RemoveRiotCommand.ExecuteAsync(null);
+            WaitFor(() => Vm.Dialog is not null);
+            Vm.Dialog!.ConfirmCommand.Execute(null);
+            UiTestHost.Run(() => removingAgain);
+            Assert.That(Vm.HasRiotAccount, Is.False);
         }
         finally
         {
-            MainWindowViewModel.FetchTimelinesInBackground = false;
+            RemoveTestAccount();
         }
-        Assert.That(insights.EarlyCoverageText, Does.StartWith("From ").And.Not.Contain("on the way"));
-        Assert.That(insights.EarlyTiles.Select(t => t.Label), Is.EqualTo(new[] { "CS at 10", "XP at 10", "Gold at 15", "Ahead at 15", "Level 6 first", "Early deaths", "First blood" }));
-        Assert.That(insights.DeathBars, Has.Count.EqualTo(4));
-        Assert.That(insights.EarlyPoints, Is.Not.Empty);
-        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsEarly").BringIntoView();
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("74-insights-early-game");
-        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
-        // Played with: the teammate in every third game; clicking lists those games.
-        Assert.That(insights.Teammates[0].RiotId, Is.EqualTo("Teammate1#NA1"));
-        Assert.That(insights.TeammatesText, Does.StartWith("You've played most with Teammate1#NA1"));
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("65-insights");
-        UiTestHost.Run(() => insights.Teammates[0].OpenCommand.ExecuteAsync(null));
-        Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
-        Assert.That(Vm.Games!.HasWithPlayer, Is.True);
-        Assert.That(Vm.Games.Games.All(g => g.Match.Players.Any(p => p.Puuid == "duo-friend")), Is.True);
-        Assert.That(Vm.Games.Games.Count, Is.GreaterThanOrEqualTo(2));
-        Vm.Games.ClearWithPlayerCommand.Execute(null);
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+    }
 
-        // Match history's calendar: a day picked shows its games.
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-        var history = Vm.Games!;
-        Assert.That(history.HasCalendar, Is.True);
-        var newest = DateOnly.FromDateTime(history.Games[0].Match.StartedAt.ToLocalTime().DateTime);
-        history.PickDay(newest);
-        Assert.That(history.Games.All(g => DateOnly.FromDateTime(g.Match.StartedAt.ToLocalTime().DateTime) == newest), Is.True);
-        Assert.That(history.Games.Count, Is.EqualTo(history.CalendarDays[newest].Games));
-        history.PickDay(newest);
-        Assert.That(history.HasDay, Is.False, "clicking the day again shows them all");
-
-        // A champion's Builds tab: what you built in your games, saved as a build in one click.
-        Vm.OpenChampion("Ahri", ChampionTab.Builds);
-        UiTestHost.Settle(20);
-        var ahriPage = (ChampionDetailViewModel)Vm.CurrentPage!;
-        WaitFor(() => ahriPage.HasPlayedBuilds);
-        var played = ahriPage.PlayedBuilds[0];
-        Assert.That(played.Items.Count, Is.EqualTo(4), "Luden's, Sorcerer's Shoes, Rabadon's, Void Staff");
-        var buildCount = ahriPage.Builds.Count;
-        UiTestHost.Run(() => played.SaveCommand.ExecuteAsync(null));
-        Assert.That(ahriPage.Builds, Has.Count.EqualTo(buildCount + 1));
-        Assert.That(ahriPage.SelectedBuild!.Name, Does.StartWith("From your games ("));
-        Assert.That(ahriPage.SelectedBuild.Model.Runes.PrimaryPerks[0], Is.EqualTo(8112));
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("66-builds-from-your-games");
-        UiTestHost.Run(() => Vm.Repository.DeleteBuildAsync(ahriPage.SelectedBuild.Model.Id));
-        CloseWindow(_window);
-        _window = null;
-        // Rank, Insights, the calendar and notifications on an iPhone, an iPad and Android's phone, rail and drawer.
-        foreach (var device in Devices.Where(d => d.Name is "iphone" or "ipad-mini" or "android-phone" or "android-tablet" or "android-tablet-landscape"))
+    /// <summary>
+    /// Match history: every game with filters and pages, a game's scoreboard (and its bars) and timeline, the calendar,
+    /// and the page at phone, Duo, iPad and Android sizes.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Match_history_lists_your_games_with_scoreboards()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        try
         {
-            var android = device.Name.StartsWith("android-", StringComparison.Ordinal);
-            DeviceInfo.IsTouch = true;
-            DeviceInfo.IsAndroid = android;
-            DeviceInfo.IsPhone = device.Phone && !android;
-            var deviceView = new MainView { DataContext = Vm };
-            var deviceWindow = new Window { Content = deviceView, Width = device.Width, Height = device.Height };
-            deviceWindow.Show();
+            // Games: every game, newest first, with a summary; filters; a row opens the scoreboard.
+            Assert.That(window.GetVisualDescendants().OfType<RadioButton>().First(b => b.Name == "NavGames").IsVisible, Is.True, "in the sidebar once connected");
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            var games = Vm.Games!;
+            // Art that's missing (Data Dragon has no "centered" image for Fiddlesticks) falls back to the other one, even
+            // when the fallback arrives after the source, as bindings set them.
+            var art = new AssetImage { DecodeWidth = 96 };
+            art.Source = AssetUrls.ChampionCentered("NoSuchChampion");
+            art.FallbackSource = AssetUrls.ChampionSquare(Game.Version, Game.Champion("Ahri")!.ImageFile);
+            for (var i = 0; i < 150 && !art.HasImage; i++) { UiTestHost.Settle(1); Thread.Sleep(40); }
+            Assert.That(art.HasImage, Is.True, "fallback shown");
+            Assert.That(games.Games, Has.Count.EqualTo(26));
+            Assert.That(games.CountText, Is.EqualTo("26 games"));
+            Assert.That(games.Games[0].Me.ChampionName, Is.EqualTo("Ahri"));
+            Assert.That(games.Games[0].ResultText, Is.EqualTo("Victory"));
+            Assert.That(games.Games[0].OpponentText, Is.EqualTo("vs Zed"));
+            Assert.That(games.Games[0].Me.Items.Count(i => !i.IsEmpty), Is.EqualTo(5), "four items and the trinket; empty slots stay as gaps");
+            Assert.That(games.Games[0].Me.Spells.Select(sp => sp.Name), Is.EqualTo(new[] { "Flash", "Ignite" }));
+            Assert.That(games.Games[0].Me.Keystone!.Name, Is.EqualTo("Electrocute"));
+            Assert.That(games.TopChampions[0].Name, Is.EqualTo("Ahri"));
+            games.Games[0].ToggleCommand.Execute(null);
+            Assert.That(games.Games[0].Teams.Select(t => t.Players.Count), Is.EqualTo(new[] { 5, 5 }));
+            Assert.That(games.Games[0].Teams[0].IsYours, Is.True, "your team first");
+            Assert.That(games.Games[0].Teams[0].Players.Single(p => p.IsYou).RiotId, Is.EqualTo("TBiggs#1414"));
+            Assert.That(games.Games[0].Teams[1].Players.Select(p => p.RiotId), Does.Contain("Opponent#NA1"));
+            Assert.That(games.Games[0].Teams[0].Bans.Select(b => b.Name), Is.EqualTo(new[] { "Zed", "Yasuo" }));
+            // The scoreboard as bars: damage to champions (or gold, or vision) for all ten, your team first in its result's colour.
+            var opened = games.Games[0];
+            Assert.That(opened.ScoreBars, Has.Count.EqualTo(10));
+            Assert.That(opened.ScoreBars.Select((b, i) => b.GroupStart ? i : -1).Where(i => i >= 0), Is.EqualTo(new[] { 0, 5 }), "a gap between the teams");
+            Assert.That(opened.ScoreBars.Single(b => b.Strong).Label, Is.EqualTo("Ahri (you)"));
+            Assert.That(opened.ScoreBars.Take(5).Select(b => b.ColorHex).Distinct(), Is.EqualTo(new[] { Palette.Good }), "your team won");
+            Assert.That(opened.ScoreBars.Skip(5).Select(b => b.ColorHex).Distinct(), Is.EqualTo(new[] { Palette.Bad }));
+            Assert.That(opened.ScoreBars.Single(b => b.Strong).Value, Is.EqualTo(opened.Me.Player.Damage));
+            Assert.That(opened.ScoreText, Does.StartWith($"Yours: {opened.Me.Player.Damage:N0} damage to champions, "));
+            opened.SetScoreStatCommand.Execute("Vision");
+            Assert.That((opened.ScoreByVision, opened.ScoreBars.Single(b => b.Strong).Value), Is.EqualTo((true, (double)opened.Me.Player.Vision)));
+            Assert.That(opened.ScoreText, Does.Contain(" vision score, "));
+            opened.SetScoreStatCommand.Execute("Damage");
+            UiTestHost.Settle(10);
+            var scoreChart = window.GetVisualDescendants().OfType<RowBarChart>().First(c => c.Name == "ScoreChart" && c.IsEffectivelyVisible);
+            scoreChart.BringIntoView();
+            UiTestHost.Settle(10);
+            var myRow = opened.ScoreBars.ToList().FindIndex(b => b.Strong);
+            // Under load the scroll from BringIntoView can still be settling: move again until the chart sees the pointer.
+            for (var i = 0; i < 20 && scoreChart.HoverIndex != myRow; i++)
+            {
+                window.MouseMove(new Point(2, 2));
+                window.MouseMove(scoreChart.TranslatePoint(new Point(scoreChart.Bounds.Width / 2, myRow * 24 + 12), window)!.Value);
+                UiTestHost.Settle(2);
+                if (scoreChart.HoverIndex != myRow) Thread.Sleep(50);
+            }
+            Assert.That(scoreChart.HoverIndex, Is.EqualTo(myRow), "your row");
+            Capture("62c-games-scoreboard-bars");
+            window.MouseMove(new Point(2, 2));
+
+            // Opening a game fetches its timeline (once): the lane at 10 and 15 minutes, the gold lead, skill order and items.
+            WaitFor(() => games.Games[0].HasTimeline);
+            var timelinesFetched = Riot.TimelineRequests; // earlier tests in this process may have fetched some
+            var timeline = games.Games[0].Timeline!;
+            Assert.That(timeline.Stats.Select(t => t.Label), Is.EqualTo(new[]
+            {
+                "CS at 10", "Gold at 10", "XP at 10", "CS at 15", "Gold at 15", "XP at 15", "Level 6", "Turret plates", "Share of team damage", "Damage per 1,000 gold",
+            }));
+            Assert.That(timeline.Stats[0].Value, Is.EqualTo("73 vs 70"));
+            Assert.That(timeline.Stats[0].Difference, Is.EqualTo("+3"));
+            Assert.That(timeline.ChartTitle, Is.EqualTo("Gold lead over Zed"));
+            Assert.That(timeline.GoldPoints, Has.Count.EqualTo(26));
+            Assert.That(string.Concat(timeline.Skills.Select(k => k.Letter)), Is.EqualTo("QWEQQRQWQWRWWEEREE"));
+            Assert.That(timeline.Trips.Select(t => (t.TimeText, t.Items.Count)), Is.EqualTo(new[] { ("0:10", 1), ("8:00", 2), ("15:00", 1), ("20:00", 1), ("25:00", 1) }),
+                "potions (and the undone one) aren't the build; buys a minute apart are one trip");
+            games.Games[0].IsExpanded = false;
+            games.Games[0].IsExpanded = true;
+            Assert.That(Riot.TimelineRequests, Is.EqualTo(timelinesFetched), "fetched once: not again on reopening");
+            // While Riot is slow, the opened game shows a loading mask instead.
+            Riot.TimelineGate = new TaskCompletionSource();
+            games.Games[1].IsExpanded = true;
+            UiTestHost.Settle(5);
+            var gamesList = window.GetVisualDescendants().OfType<ItemsControl>().First(l => l.Name == "GamesList");
+            Assert.That(games.Games[1].IsTimelineLoading, Is.True);
+            Assert.That(window.GetVisualDescendants().OfType<Border>().Any(b => b.Name == "TimelineLoading" && b.IsEffectivelyVisible), Is.True, "the mask shows");
+            Riot.TimelineGate.SetResult();
+            Riot.TimelineGate = null;
+            WaitFor(() => games.Games[1].HasTimeline);
+            games.Games[1].IsExpanded = false;
+            window.GetVisualDescendants().OfType<GamesView>().First().GetVisualDescendants().OfType<ScrollViewer>().First().ScrollToHome();
+            // A player who had their Riot ID removed reads as such.
+            var byKey = Vm.Game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
+            var someone = games.Games[0].Match.Players[1];
+            Assert.That(new GamePlayerViewModel(Vm.Game, games.Games[0].Match, someone with { Puuid = "", Name = "", Tag = "", Removed = true }, byKey, isYou: false).RiotId,
+                Is.EqualTo("Removed by user"));
+            UiTestHost.Settle(10);
+            Vm.Toasts.Clear(); // the README and website show this: no leftover notices, nothing unread
+            Vm.MarkNotificationsRead();
+            UiTestHost.Settle(1);
+            Capture("62-games");
+            games.SetQueueCommand.Execute(games.QueueOptions.First(q => q.Queue == GamesQueue.Aram));
+            Assert.That(games.Games, Has.Count.EqualTo(5));
+            Assert.That(games.ShowRoles, Is.False, "no roles in ARAM");
+            games.SetQueueCommand.Execute(games.QueueOptions[0]);
+            games.ChampionQuery = "ahr";
+            Assert.That(games.Games, Has.Count.EqualTo(14), "12 on the Rift and 2 in ARAM");
+            games.SetRoleCommand.Execute(games.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
+            Assert.That(games.Games, Has.Count.EqualTo(12), "a role leaves ARAM out");
+            Assert.That(games.RecordText, Is.EqualTo("8W 4L · 67%"));
+            games.ClearFiltersCommand.Execute(null);
+            Assert.That(games.Games, Has.Count.EqualTo(26));
+
+            // A page of games at a time, more as the page nears its end; line 2's columns match the widest game's (the sizer's)
+            // as pages come in; opening a game down the list leaves the scroll where it was; a notification opens the oldest game.
+            games.PageSize = 10;
             try
             {
-                UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
-                UiTestHost.Settle(6);
-                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-rank.png"));
-                UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
-                UiTestHost.Settle(6);
-                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-insights.png"));
-                deviceWindow.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsWhen").BringIntoView();
-                UiTestHost.Settle(4);
-                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-insights-when.png"));
-                UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-                UiTestHost.Settle(6);
-                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games-calendar.png"));
-                Vm.ToggleNotificationsCommand.Execute(null);
-                UiTestHost.Settle(4);
-                deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-notifications.png"));
-                if (android)
-                {
-                    // Android's back closes the notifications, then goes back from the page.
-                    var back = new RoutedEventArgs(TopLevel.BackRequestedEvent);
-                    deviceWindow.RaiseEvent(back);
-                    UiTestHost.Settle(3);
-                    Assert.That((back.Handled, Vm.IsNotificationsOpen), Is.EqualTo((true, false)), device.Name + ": back closes the notifications");
-                    Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
-                    // My history's pages are in the rail and the drawer, named, and in More on a phone.
-                    if (Vm.ShowSidebar)
-                        Assert.That(new[] { "NavGames", "NavRank", "NavInsights" }.Select(n => deviceView.FindControl<RadioButton>(n)!.IsEffectivelyVisible), Is.All.True, device.Name);
-                }
-                else Vm.CloseNotificationsCommand.Execute(null);
-                Vm.ToggleMoreCommand.Execute(null);
-                UiTestHost.Settle(4);
-                if (device.Phone) deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-more.png"));
-                Vm.IsMoreOpen = false;
+                games.Refresh();
+                UiTestHost.Settle(5);
+                var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().First(sv => sv.Name == "GamesScroll");
+                Assert.That(games.Games.Count, Is.LessThan(26), "not every game yet");
+                Assert.That(games.HasMore, Is.True);
+                scroll.ScrollToEnd();
+                Assert.That(UiTestHost.WaitUntil(() => !games.HasMore, 5), Is.True, "scrolling to the end lists the rest");
+                Assert.That(games.Games, Has.Count.EqualTo(26));
+                var lineColumns = (IEnumerable<Grid> grids) => grids.Where(g => g.Classes.Contains("gameline") && g.IsEffectivelyVisible).Select(g => g.ColumnDefinitions[1].ActualWidth).ToList();
+                var sizer = window.GetVisualDescendants().OfType<ItemsControl>().First(l => l.Name == "GamesSizer");
+                var sizerKda = lineColumns(sizer.GetVisualDescendants().OfType<Grid>());
+                Assert.That(sizerKda, Is.Not.Empty.And.All.GreaterThan(0));
+                Assert.That(lineColumns(gamesList.GetVisualDescendants().OfType<Grid>()), Has.Count.EqualTo(26).And.All.EqualTo(sizerKda[0]), "KDA columns line up with the sizer's");
+
+                var middle = games.Games[15];
+                var row = gamesList.ContainerFromItem(middle)!;
+                row.BringIntoView();
+                UiTestHost.Settle(5);
+                var offset = scroll.Offset.Y;
+                var top = row.TranslatePoint(default, scroll)!.Value.Y;
+                var height = row.Bounds.Height;
+                middle.IsExpanded = true;
+                UiTestHost.Settle(1);
+                Assert.That(row.Bounds.Height, Is.GreaterThan(height + 100), "the scoreboard shows straight away");
+                UiTestHost.Settle(5);
+                Assert.That(scroll.Offset.Y, Is.EqualTo(offset).Within(1), "the page doesn't scroll");
+                Assert.That(row.TranslatePoint(default, scroll)!.Value.Y, Is.EqualTo(top).Within(1), "the game stays where it was");
+                middle.IsExpanded = false;
+
+                games.ShowMatch(games.Games[^1].Match.Id);
+                Assert.That(games.Games, Has.Count.EqualTo(26), "listed down to it");
+                Assert.That(UiTestHost.WaitUntil(() => gamesList.ContainerFromItem(games.Games[^1]) is { IsEffectivelyVisible: true }, 5), Is.True);
+                Assert.That(games.Games[^1].IsExpanded, Is.True);
+                games.Games[^1].IsExpanded = false;
+                scroll.ScrollToHome();
             }
             finally
             {
-                CloseWindow(deviceWindow);
-                DeviceInfo.IsTouch = false;
-                DeviceInfo.IsPhone = false;
-                DeviceInfo.IsAndroid = false;
+                games.PageSize = 30;
+                games.Refresh();
             }
-        }
-        window = Window();
-        Riot.NewerGames = 0;
 
-        // Support: a few older games as Thresh. The game's timeline swaps CS for the support's figures (the quest race,
-        // the bottom lane pair, vision), with roams, a death caught out and the wards before the dragon; Insights has a
-        // Support card with the ADCs played with.
-        Riot.SupportGames = 4;
-        Riot.JungleGames = 4;
-        MainWindowViewModel.FetchTimelinesInBackground = true;
-        try
-        {
-            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
-            var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
-            WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0);
-        }
-        finally
-        {
-            MainWindowViewModel.FetchTimelinesInBackground = false;
-        }
-        Assert.That(Vm.LaneReports.Count(r => r.Support is not null), Is.EqualTo(4));
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-        Vm.Games!.ChampionQuery = "thresh";
-        UiTestHost.Settle(4);
-        var supportGame = Vm.Games.Games[0];
-        Assert.That(supportGame.Me.ChampionName, Is.EqualTo("Thresh"));
-        supportGame.IsExpanded = true;
-        WaitFor(() => supportGame.HasTimeline);
-        var supportTimeline = supportGame.Timeline!;
-        Assert.That(supportTimeline.IsSupport, Is.True);
-        Assert.That(supportTimeline.Stats.Select(t => t.Label), Is.EqualTo(new[]
-        {
-            "Bottom lane gold at 10", "XP at 10", "Bottom lane gold at 15", "XP at 15", "Level 6", "Support quest", "Vision score", "Wards placed",
-            "Control wards", "Wards destroyed", "Healing and shielding on allies", "Allies saved",
-        }));
-        Assert.That(supportTimeline.Stats.Single(t => t.Label == "Support quest").Difference, Is.EqualTo("0:40 sooner"));
-        Assert.That(supportTimeline.ChartTitle, Is.EqualTo("Bottom lane gold lead over Caitlyn and Lulu"));
-        Assert.That(supportTimeline.CsChartTitle, Is.EqualTo("Wards placed: lead over Lulu"));
-        Assert.That(supportTimeline.Roams.Select(r => (r.TimeText, r.Text)), Is.EqualTo(new[] { ("6:00–9:00", "1 takedown") }));
-        Assert.That(supportTimeline.CaughtOut.Select(c => (c.TimeText, c.CauseText)), Is.EqualTo(new[] { ("23:20", "Caught out in their jungle") }));
-        Assert.That(supportTimeline.Setups.Select(st => (st.Label, st.WardsText)), Is.EqualTo(new[] { ("Dragon", "Your wards: 2 · team 2 · theirs 0") }));
-        Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "SupportGame" && sp.IsEffectivelyVisible), Is.True);
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("75-games-support");
-        window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "SupportGame").BringIntoView();
-        UiTestHost.Settle(6);
-        Capture("75-games-support-roams");
-        Vm.Games.ChampionQuery = "";
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
-        var supportInsights = Vm.Insights!;
-        supportInsights.SetRoleCommand.Execute(supportInsights.RoleOptions.First(o => Equals(o.Value, Position.Support)));
-        WaitFor(() => supportInsights.HasSupport);
-        Assert.That(supportInsights.SupportCoverageText, Is.EqualTo("From 4 support games, 4 of them with timelines."));
-        Assert.That(supportInsights.SupportTiles.Select(t => t.Label), Is.EqualTo(new[]
-        {
-            "Vision a minute", "Vision score", "Control wards", "Kill participation", "Healing and shielding", "Allies saved", "Quest in time",
-            "Support quest", "Bottom lane gold at 15", "Roams", "Caught out", "Dragon setup",
-        }));
-        Assert.That(supportInsights.SupportPartners.Select(p => p.Name), Is.EqualTo(new[] { "Jinx" }));
-        Assert.That(supportInsights.EarlyTiles.Select(t => t.Label), Does.Not.Contain("CS at 10"), "a support's CS says little");
-        UiTestHost.Settle(6);
-        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsSupport" && b.IsEffectivelyVisible).BringIntoView();
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("76-insights-support");
-        supportInsights.SetRoleCommand.Execute(supportInsights.RoleOptions[0]);
-        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
-
-        // Jungle: a few older games as Lee Sin. The game's timeline swaps lane CS for jungle CS against their jungler, with
-        // the ganks (yours and theirs) and the epic monsters; every game has a map of where you died. Insights has a Jungle
-        // card and a death map over the games shown.
-        Assert.That(Vm.LaneReports.Count(r => r.Jungle is not null), Is.EqualTo(4));
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-        Vm.Games!.ChampionQuery = "lee";
-        UiTestHost.Settle(4);
-        var jungleGame = Vm.Games.Games[0];
-        Assert.That(jungleGame.Me.ChampionName, Is.EqualTo("Lee Sin"));
-        jungleGame.IsExpanded = true;
-        WaitFor(() => jungleGame.HasTimeline);
-        var jungleTimeline = jungleGame.Timeline!;
-        Assert.That(jungleTimeline.IsJungle, Is.True);
-        Assert.That(jungleTimeline.Stats.Select(t => t.Label), Is.SupersetOf(new[] { "Jungle CS at 4", "Jungle CS at 10", "Ganks before 14:00", "Camps on their side", "Scuttle crabs", "Buffs stolen" }));
-        Assert.That(jungleTimeline.Stats.Select(t => t.Label), Does.Not.Contain("CS at 10"));
-        Assert.That(jungleTimeline.Stats.Single(t => t.Label == "Jungle CS at 4").Value, Is.EqualTo("24 vs 20"));
-        Assert.That(jungleTimeline.CsChartTitle, Is.EqualTo("Jungle CS lead over Vi"));
-        Assert.That(jungleTimeline.Ganks.Select(g => (g.TimeText, g.Text)), Is.EqualTo(new[]
-        {
-            ("5:00", "Top · 1 takedown"), ("6:00", "Mid · nothing came of it"), ("9:20", "Bot · 1 takedown · you died"),
-        }));
-        Assert.That(jungleTimeline.GankSummary, Is.EqualTo("3 ganks before 14:00, 1 with a takedown and no death."));
-        Assert.That(jungleTimeline.TheirGankSummary, Is.EqualTo("Vi: 2 ganks before 14:00 (Top 1, Mid 1)."), "dying at mid to our mid side counts as theirs");
-        Assert.That(jungleTimeline.Epics.Select(e => (e.TimeText, e.TeamText, e.WardsText)), Is.EqualTo(new[]
-        {
-            ("5:30", "Their team", "You weren't there"), ("11:40", "Your team", "You were in on it"), ("15:00", "Your team", "You were in on it"), ("23:20", "Their team", "You weren't there"),
-        }));
-        Assert.That(jungleTimeline.Epics[0].Label, Does.EndWith("×3"), "the grubs taken together are one");
-        var gameMap = jungleTimeline.DeathMap!;
-        Assert.That((gameMap.HasMarks, gameMap.Dots.Count, gameMap.MapUrl), Is.EqualTo((true, 2, AssetUrls.Map(Vm.Game.Version, 11))));
-        gameMap.ShowTakedownMarksCommand.Execute(null);
-        Assert.That(gameMap.Dots.Count, Is.EqualTo(3));
-        gameMap.ShowDeathMarksCommand.Execute(null);
-        Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "JungleGame" && sp.IsEffectivelyVisible), Is.True);
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("80-games-jungle");
-        window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "JungleGame").BringIntoView();
-        UiTestHost.Settle(6);
-        Capture("80-games-jungle-ganks");
-        window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "GameDeathMap" && sp.IsEffectivelyVisible).BringIntoView();
-        UiTestHost.Settle(10);
-        Capture("80-games-death-map");
-        Vm.Games.ChampionQuery = "";
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
-        var jungleInsights = Vm.Insights!;
-        jungleInsights.SetRoleCommand.Execute(jungleInsights.RoleOptions.First(o => Equals(o.Value, Position.Jungle)));
-        WaitFor(() => jungleInsights.HasJungle);
-        Assert.That(jungleInsights.JungleCoverageText, Is.EqualTo("From 4 jungle games, 4 of them with timelines."));
-        Assert.That(jungleInsights.JungleTiles.Select(t => t.Label), Is.EqualTo(new[]
-        {
-            "Jungle CS at 4", "Jungle CS at 10", "Ganks", "Enemy jungler's ganks", "Dragons", "Void Grubs", "Rift Herald", "Baron Nashor",
-            "Camps on their side", "Scuttle crabs", "Buffs stolen", "On spawn",
-        }));
-        Assert.That(jungleInsights.JungleTiles[0].Value, Is.EqualTo("+4.0"));
-        Assert.That(jungleInsights.GankBars.Select(b => (b.Label, b.Value)), Is.EqualTo(new[] { ("Top", 4.0), ("Mid", 4.0), ("Bot", 4.0) }));
-        Assert.That(jungleInsights.ShowDeathMap, Is.True);
-        Assert.That(jungleInsights.DeathMapCoverageText, Is.EqualTo("From 4 of 4 games with places (timelines on the device)."));
-        Assert.That(jungleInsights.DeathMap!.Dots, Has.Count.EqualTo(8));
-        Assert.That(jungleInsights.DeathMap.Legend.Select(l => l.CountText), Is.EqualTo(new[] { "4", "4", "0" }));
-        UiTestHost.Settle(6);
-        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsJungle" && b.IsEffectivelyVisible).BringIntoView();
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("81-insights-jungle");
-        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsDeathMap" && b.IsEffectivelyVisible).BringIntoView();
-        UiTestHost.Settle(10);
-        Capture("82-insights-death-map");
-        jungleInsights.SetRoleCommand.Execute(jungleInsights.RoleOptions[0]);
-        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
-
-        // ARAM: the ARAM games' timelines came in with the rest. An ARAM game shows your share of your team's damage and
-        // what you took, the comps, the teamfights and the towers on the gold chart; Insights → ARAM sums them up.
-        Assert.That(Vm.AramReports.Count, Is.EqualTo(Vm.RiotHistory.Matches.Count(AramReport.IsAram)));
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-        Vm.Games!.ChampionQuery = "lux";
-        UiTestHost.Settle(4);
-        var aramGame = Vm.Games.Games.First(g => g.Match.Map == 12);
-        aramGame.IsExpanded = true;
-        WaitFor(() => aramGame.HasTimeline);
-        var aramTimeline = aramGame.Timeline!;
-        Assert.That(aramTimeline.IsAram, Is.True);
-        Assert.That(aramTimeline.Stats.Select(t => t.Label).Take(8), Is.EqualTo(new[]
-        {
-            "Share of team damage", "Share of damage taken", "Share of crowd control", "Towers", "First legendary item", "Second legendary item", "Time dead", "Snowball hits",
-        }));
-        Assert.That(aramTimeline.Stats[0].Difference, Is.EqualTo("#1 of 10"));
-        Assert.That((aramTimeline.Stats[3].Value, aramTimeline.Stats[3].Difference), Is.EqualTo(("2–1", "inhibitors 1–0")));
-        Assert.That(aramTimeline.AramFightSummary, Is.EqualTo("Won 2 of 3 fights, in on 3."));
-        Assert.That(aramTimeline.AramFights.Select(f => (f.TimeText, f.ScoreText, f.ResultText, f.YouText)), Is.EqualTo(new[]
-        {
-            ("5:00–5:15", "2–1", "Won", "1 kill · 1 assist"), ("12:00–12:18", "1–2", "Lost", "1 assist · you died"), ("18:20–18:38", "3–1", "Won", "1 kill · 2 assists"),
-        }));
-        Assert.That(aramTimeline.AramJobText, Does.StartWith("Your job: Carry"));
-        Assert.That(aramTimeline.AramTheirCompText, Does.Contain("2 frontline"));
-        Assert.That(aramTimeline.GoldMarkers, Has.Count.EqualTo(4));
-        Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "AramGame" && sp.IsEffectivelyVisible), Is.True);
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("77-games-aram");
-        window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "AramGame").BringIntoView();
-        UiTestHost.Settle(6);
-        Capture("77-games-aram-fights");
-        Vm.Games.ChampionQuery = "";
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
-        var aramInsights = Vm.Insights!;
-        aramInsights.SetQueueCommand.Execute(aramInsights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
-        WaitFor(() => aramInsights.HasAram);
-        Assert.That(aramInsights.AramCoverageText, Is.EqualTo("From 5 ARAM games, 5 of them with timelines."));
-        Assert.That(aramInsights.AramTiles.Select(t => t.Label), Is.EqualTo(new[]
-        {
-            "Share of team damage", "Share of damage taken", "Deaths", "Teamfights won", "In on fights", "First legendary item", "Snowball hits", "Poro explosions",
-        }));
-        Assert.That(aramInsights.AramTiles.Single(t => t.Label == "Teamfights won").Value, Is.EqualTo("67%"));
-        Assert.That(aramInsights.AramFrontlineBars.Select(b => b.Label), Is.EqualTo(new[] { "None", "1", "2", "3+" }));
-        Assert.That(aramInsights.AramDamagePoints, Has.Count.EqualTo(3));
-        Assert.That(aramInsights.ShowEarly, Is.False);
-        UiTestHost.Settle(6);
-        window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsAram" && b.IsEffectivelyVisible).BringIntoView();
-        Vm.Toasts.Clear();
-        UiTestHost.Settle(10);
-        Capture("78-insights-aram");
-        aramInsights.SetQueueCommand.Execute(aramInsights.QueueOptions[0]);
-        window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
-
-        // Match history looks for new games when it's opened (not again within two minutes), with a bar over the list
-        // while it does.
-        MainWindowViewModel.RefreshOnVisit = true;
-        MainWindowViewModel.VisitGap = TimeSpan.Zero;
-        try
-        {
-            UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
-            var refreshes = Riot.Refreshes;
-            var gate = Riot.HistoryGate = new TaskCompletionSource();
-            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-            WaitFor(() => Vm.IsRiotBusy && Vm.RiotHistory.Pending == 3);
-            Assert.That(Riot.Refreshes, Is.EqualTo(refreshes + 1));
-            Assert.That(Vm.RiotFetchText, Is.EqualTo("Fetching 3 new games…"));
-            UiTestHost.Settle(6);
-            Assert.That(window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "GamesFetching").IsEffectivelyVisible, Is.True);
-            Vm.Toasts.Clear();
-            UiTestHost.Settle(4);
-            Capture("79-games-fetching");
-            gate.SetResult();
-            Riot.HistoryGate = null;
-            WaitFor(() => !Vm.IsRiotBusy);
-            UiTestHost.Settle(4);
-            Assert.That(window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "GamesFetching").IsEffectivelyVisible, Is.False);
-
-            MainWindowViewModel.VisitGap = TimeSpan.FromMinutes(2);
-            UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
-            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
-            UiTestHost.Settle(4);
-            Assert.That(Riot.Refreshes, Is.EqualTo(refreshes + 1), "just checked: not again");
-        }
-        finally
-        {
-            MainWindowViewModel.RefreshOnVisit = false;
-            MainWindowViewModel.VisitGap = TimeSpan.FromMinutes(2);
-            Riot.HistoryGate?.TrySetResult();
-            Riot.HistoryGate = null;
-        }
-        Riot.SupportGames = 0;
-        Riot.JungleGames = 0;
-        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
-        UiTestHost.Settle(4);
-
-        // Stream overlays: in the sidebar with an account; off (nothing listening) until turned on and saved; then OBS
-        // (here a plain HTTP client) gets each overlay's page and its live state. A free port, so a copy of the app running
-        // on this PC doesn't get in the way.
-        Assert.That(Vm.ShowOverlays, Is.True);
-        Assert.That(window.GetVisualDescendants().OfType<RadioButton>().First(b => b.Name == "NavOverlays").IsVisible, Is.True);
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Overlays));
-        var overlays = Vm.Overlays!;
-        var web = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
-        string State(OverlayItemViewModel item) => System.Text.Json.JsonSerializer.Serialize(Vm.OverlayState(item.Item), web);
-        System.Text.Json.JsonDocument StateDoc(OverlayItemViewModel item) => System.Text.Json.JsonDocument.Parse(State(item));
-        // Opens an "Add" button's menu and clicks a type in it, as a person does; the menu then closes.
-        static void PickFromMenu(Window window, string buttonName, string type)
-        {
-            UiTestHost.Settle(4);
-            var button = window.GetVisualDescendants().OfType<Button>().First(b => b.Name == buttonName && b.IsEffectivelyVisible);
-            var flyout = (Flyout)button.Flyout!;
-            flyout.ShowAt(button);
-            UiTestHost.Settle(4);
-            var choice = ((Control)flyout.Content!).GetVisualDescendants().OfType<Button>()
-                .First(b => b.DataContext is OverlayTypeChoice c && c.Type == type);
-            choice.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-            UiTestHost.Settle(4);
-            Assert.That(flyout.IsOpen, Is.False, "the menu closes once a type is picked");
-        }
-        OverlaySettings Saved() => UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<OverlaySettings?>("overlays", null)!;
-        Assert.That((overlays.Enabled, Vm.OverlaysRunning, overlays.HasUnsavedChanges), Is.EqualTo((false, false, false)), "off by default, even with an account");
-        Assert.That(overlays.StatusText, Is.EqualTo("Off: turn it on and press Save to use the links in OBS."));
-        Assert.That(overlays.StepsOpen, Is.False, "the OBS steps start closed");
-
-        // None to start: what each type shows, to pick one.
-        Assert.That((overlays.HasItems, overlays.HasSelection), Is.EqualTo((false, false)));
-        Assert.That(overlays.AddChoices.Select(c => c.Type), Is.EqualTo(OverlayTypes.All));
-        Assert.That(overlays.AddChoices.All(c => c.Name.Length > 0 && c.Description.Length > 0), Is.True);
-        UiTestHost.Settle(4);
-        Capture("70-stream-overlays-gallery");
-
-        // Adding one opens it: a name of its own (told apart in the list and in OBS), its own link.
-        overlays.AddCommand.Execute(OverlayTypes.Record);
-        var record = overlays.Selected!;
-        var counter = (RecordPartViewModel)record.Content!;
-        Assert.That((overlays.Items.Count, record.Name, record.IsSelected), Is.EqualTo((1, "W/L counter", true)));
-        Assert.That(Saved().Items!.Single().Type, Is.EqualTo(OverlayTypes.Record), "saved at once");
-
-        // Allowing the network changes the links to this PC's network address (or its name), not 127.0.0.1; undone, not saved.
-        overlays.AllowNetwork = true;
-        Assert.That((overlays.HasUnsavedChanges, overlays.SaveServerCommand.CanExecute(null), Vm.OverlaysRunning), Is.EqualTo((true, true, false)));
-        if (overlays.HasNetworkHosts)
-        {
-            Assert.That(record.Url, Does.StartWith($"http://{overlays.NetworkHosts[0]}:"));
-            Assert.That(overlays.LinkCaption, Is.EqualTo("Link (works on this PC and from another PC on your network)"));
-            overlays.NetworkHost = overlays.NetworkHosts[^1];
-            Assert.That(record.Url, Does.StartWith($"http://{overlays.NetworkHosts[^1]}:"), "the PC's name");
-            overlays.NetworkHost = overlays.NetworkHosts[0];
-        }
-        overlays.UndoServerChangesCommand.Execute(null);
-        Assert.That((overlays.AllowNetwork, overlays.HasUnsavedChanges), Is.EqualTo((false, false)));
-        Assert.That(record.Url, Does.StartWith("http://127.0.0.1:"));
-        Assert.That(overlays.LinkCaption, Is.EqualTo("Link (works on this PC)"));
-        var freePort = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
-        freePort.Start();
-        var port = ((System.Net.IPEndPoint)freePort.LocalEndpoint).Port;
-        freePort.Stop();
-        overlays.PortText = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        overlays.PortText = "80";
-        Assert.That(overlays.PortError, Is.EqualTo("A number from 1024 to 65535."));
-        overlays.PortText = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        Assert.That(overlays.PortError, Is.Null);
-        overlays.Enabled = true;
-        Assert.That(Vm.OverlaysRunning, Is.False, "not until saved");
-        Assert.That(Saved().Enabled, Is.False);
-        overlays.SaveServerCommand.Execute(null);
-        try
-        {
-            Assert.That(Vm.OverlaysRunning, Is.True, Vm.OverlayError);
-            Assert.That(overlays.HasUnsavedChanges, Is.False);
-            Assert.That(record.Url, Does.Match($@"^http://127\.0\.0\.1:{port}/k/[0-9a-f]{{24}}/{record.Item.Id}$"));
-            Assert.That(record.Item.Id, Does.Match("^[0-9a-f]{8}$"));
-            Assert.That(overlays.StatusText, Is.EqualTo("On. No overlay is open yet."));
-            UiTestHost.Run(() => overlays.CopyCommand.ExecuteAsync(record.Url));
-            UiTestHost.Settle(3);
-            Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("Link copied. Paste it into the Browser Source's URL in OBS."));
-            Assert.That(UiTestHost.Run(() => Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!)), Is.EqualTo(record.Url));
-
-            // Reset: 0-0 from now. The League client's result counts at once (Riot publishes the game a minute or two
-            // later); a remake never counts.
-            counter.ResetCommand.Execute(null);
-            Assert.That(Vm.OverlayRecordCount(record.Item.Record!), Is.EqualTo((0, 0, 0)));
-            League.FinishGame(new ClientGameResult(5555001, RiotQueues.RankedSolo, true, false, DateTimeOffset.UtcNow));
-            League.FinishGame(new ClientGameResult(5555002, RiotQueues.RankedSolo, false, true, DateTimeOffset.UtcNow));
-            League.FinishGame(new ClientGameResult(5555003, RiotQueues.Aram, false, false, DateTimeOffset.UtcNow));
-            UiTestHost.Settle(2);
-            Assert.That(Vm.OverlayRecordCount(record.Item.Record!), Is.EqualTo((1, 0, 1)), "the win counts; the remake and the ARAM game (not picked) don't");
-            Assert.That(counter.RecordText, Does.StartWith("1W 0L since "));
-            Assert.That(counter.RecordNote, Is.EqualTo("The newest game is from the League client until Riot publishes it, a minute or two after it ends."));
-            Assert.That(record.Summary, Does.Contain("1W 0L"));
-            counter.Label = "Today";
-            counter.ShowStreak = true;
-            Assert.That(State(record), Does.Match("\"streak\":\"[0-9]+ win streak\",\"streakWin\":true"), "the streak as it stands: the games before the reset too");
-
-            // What OBS gets: the page (no-store, transparent) and the live state over its event stream.
-            using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) })
+            // The Games page at phone, Duo, iPad and Android sizes (artifacts/screenshots/devices), the first game's scoreboard open.
+            var devicesDir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
+            Directory.CreateDirectory(devicesDir);
+            CloseWindow(_window);
+            _window = null;
+            foreach (var device in Devices.Where(d => d.Name is "iphone" or "duo-folded" or "duo-open" or "ipad-mini" or "android-phone" or "android-fold-open" or "android-tablet-landscape"))
             {
-                var overlayPage = Task.Run(() => http.GetStringAsync(record.Url)).GetAwaiter().GetResult();
-                Assert.That(overlayPage, Does.Contain("EventSource"));
-                Assert.That(Task.Run(() => http.GetAsync(record.Url.Replace("/k/", "/k/0"))).GetAwaiter().GetResult().StatusCode,
-                    Is.EqualTo(System.Net.HttpStatusCode.NotFound), "a wrong key gets nothing");
-                var first = Task.Run(async () =>
+                var android = device.Name.StartsWith("android-", StringComparison.Ordinal);
+                DeviceInfo.IsTouch = true;
+                DeviceInfo.IsAndroid = android;
+                DeviceInfo.IsPhone = device.Phone && !android;
+                var deviceWindow = new Window { Content = new MainView { DataContext = Vm }, Width = device.Width, Height = device.Height };
+                deviceWindow.Show();
+                try
                 {
-                    using var response = await http.GetAsync(record.Url + "/events", HttpCompletionOption.ResponseHeadersRead);
-                    using var reader = new StreamReader(await response.Content.ReadAsStreamAsync());
-                    while (await reader.ReadLineAsync() is { } line)
-                        if (line.StartsWith("data:", StringComparison.Ordinal)) return line[5..];
-                    return "";
-                }).GetAwaiter().GetResult();
-                using var state = System.Text.Json.JsonDocument.Parse(first);
-                Assert.That(state.RootElement.GetProperty("kind").GetString(), Is.EqualTo("record"));
-                var data = state.RootElement.GetProperty("record");
-                Assert.That((data.GetProperty("wins").GetInt32(), data.GetProperty("losses").GetInt32(), data.GetProperty("label").GetString()),
-                    Is.EqualTo((1, 0, "Today")));
-                var emblem = Task.Run(() => http.GetAsync(record.Url[..record.Url.LastIndexOf('/')] + "/emblem/gold.png")).GetAwaiter().GetResult();
-                Assert.That(emblem.Content.Headers.ContentType?.MediaType, Is.EqualTo("image/png"));
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+                    UiTestHost.Settle(6);
+                    WaitForImages(12);
+                    Vm.Games!.Games[0].IsExpanded = true;
+                    UiTestHost.Settle(4);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games.png"));
+                    var you = deviceWindow.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("you") && b.IsEffectivelyVisible);
+                    you.BringIntoView();
+                    UiTestHost.Settle(4);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games-scoreboard.png"));
+                }
+                finally
+                {
+                    CloseWindow(deviceWindow);
+                    DeviceInfo.IsTouch = false;
+                    DeviceInfo.IsPhone = false;
+                    DeviceInfo.IsAndroid = false;
+                }
             }
+            window = Window();
 
-            // A second overlay, the badge: the rank, a name of the streamer's choosing, and the season record.
-            overlays.AddCommand.Execute(OverlayTypes.Badge);
-            var badge = overlays.Selected!;
-            var badgePart = (BadgePartViewModel)badge.Content!;
-            Assert.That((overlays.Items.Count, record.IsSelected, badge.Item.Id == record.Item.Id), Is.EqualTo((2, false, false)));
-            badgePart.NameOverride = "tbiggs_live";
-            Assert.That(State(badge), Does.Contain("\"name\":\"tbiggs_live\"").And.Contain("\"rank\":\"Gold I\"").And.Contain("\"emblem\":\"emblem/gold.png\""));
-            Assert.That(State(badge), Does.Contain("43W 33L"));
-            // Now and then, with transitions: what the page is given to time and animate it, and Show now.
-            var timing = badge.Timing;
-            Assert.That((timing.Mode.Value, timing.Transitions.Where(t => t.IsSelected).Select(t => t.Value)), Is.EqualTo(("always", new[] { "fade" })));
-            Assert.That(timing.Modes.Select(m => m.Value), Is.EqualTo(new[] { "always", "periodic", "change" }));
-            timing.Mode = timing.Modes.First(m => m.Value == OverlayTimingModes.Periodic);
-            timing.EveryMinutes = 10;
-            timing.Transitions.First(t => t.Value == "fade").IsSelected = false;
-            Assert.That(timing.NoTransitionPicked, Is.True);
-            timing.Transitions.First(t => t.Value == "wipe").IsSelected = true;
-            timing.Transitions.First(t => t.Value == "flip").IsSelected = true;
-            Assert.That((timing.NoTransitionPicked, timing.SeveralTransitions), Is.EqualTo((false, true)));
-            using (var badgeState = StateDoc(badge))
-            {
-                var t = badgeState.RootElement.GetProperty("timing");
-                Assert.That((t.GetProperty("mode").GetString(), t.GetProperty("everyMinutes").GetInt32(), t.GetProperty("showSeconds").GetInt32()), Is.EqualTo(("periodic", 10, 20)));
-                Assert.That(t.GetProperty("transitions").EnumerateArray().Select(x => x.GetString()), Is.EqualTo(new[] { "flip", "wipe" }));
-                Assert.That(badgeState.RootElement.GetProperty("showNow").GetInt32(), Is.Zero);
-            }
-            badge.ShowNowCommand.Execute(null);
-            Assert.That(State(badge), Does.Contain("\"showNow\":1"));
-            Assert.That(State(record), Does.Contain("\"showNow\":0"), "only that overlay");
-            Assert.That(Saved().Items![1].Timing.Mode, Is.EqualTo("periodic"), "saved");
+            // Match history's calendar: a day picked shows its games.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            var history = Vm.Games!;
+            Assert.That(history.HasCalendar, Is.True);
+            var newest = DateOnly.FromDateTime(history.Games[0].Match.StartedAt.ToLocalTime().DateTime);
+            history.PickDay(newest);
+            Assert.That(history.Games.All(g => DateOnly.FromDateTime(g.Match.StartedAt.ToLocalTime().DateTime) == newest), Is.True);
+            Assert.That(history.Games.Count, Is.EqualTo(history.CalendarDays[newest].Games));
+            history.PickDay(newest);
+            Assert.That(history.HasDay, Is.False, "clicking the day again shows them all");
 
-            // The list: copy, move, remove (asks first: its link stops working).
-            overlays.DuplicateCommand.Execute(record);
-            var copy = overlays.Selected!;
-            Assert.That((overlays.Items.IndexOf(copy), copy.Name, copy.Item.Id == record.Item.Id), Is.EqualTo((1, "W/L counter 2", false)));
-            Assert.That(((RecordPartViewModel)copy.Content!).Label, Is.EqualTo("Today"));
-            overlays.MoveUpCommand.Execute(copy);
-            Assert.That((overlays.Items.IndexOf(copy), copy.CanMoveUp, Saved().Items![0].Id), Is.EqualTo((0, false, copy.Item.Id)));
-            var removingCopy = overlays.DeleteCommand.ExecuteAsync(copy);
-            WaitFor(() => Vm.Dialog is not null);
-            Assert.That(Vm.Dialog!.Title, Is.EqualTo("Remove W/L counter 2?"));
-            Vm.Dialog.ConfirmCommand.Execute(null);
-            UiTestHost.Run(() => removingCopy);
-            Assert.That(overlays.Items, Is.EqualTo(new[] { record, badge }));
-            Assert.That(Saved().Items!.Select(i => i.Id), Is.EqualTo(new[] { record.Item.Id, badge.Item.Id }));
+        }
+        finally
+        {
+            RemoveTestAccount();
+        }
+    }
 
-            // As it opens: the OBS steps and every section closed; the list, and the W/L counter's settings.
-            overlays.SelectCommand.Execute(record);
-            UiTestHost.Settle(2);
-            Assert.That(window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Where(x => x.Classes.Contains("disclosure")).All(x => x.IsChecked != true), Is.True);
-            UiTestHost.Settle(6);
+    /// <summary>
+    /// New games: a summary each and the promotion in the notifications, a summary opening its game; roster suggestions
+    /// from the games, applied or dismissed.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void New_games_notify_and_suggest_roster_changes()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        try
+        {
+            // New games: a summary each in the notifications (the newest also as a toast), and the LP history records the promotion.
+            Assert.That(window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text),
+                Is.SupersetOf(new[] { "PREPARE", "MY HISTORY", "LIBRARY" }), "the sidebar's groups");
+            IEnumerable<NotificationViewModel> Riots() => Vm.Notifications.Where(n => n.Stored.Kind is not (NotificationKind.Patch or NotificationKind.Update or NotificationKind.Suggestion));
+            // Roster suggestions from the games: Ahri is 4-1 against Zed in mid, with no matchup note for it yet.
+            var suggestion = Vm.Notifications.Single(n => n.IsSuggestion);
+            Assert.That((suggestion.Title, suggestion.Text), Is.EqualTo(("Ahri: good against Zed?", "You won 4 of 5 Middle games as Ahri against Zed. Adds it to Ahri's matchup notes.")));
+            Assert.That(suggestion.CanAct, Is.True);
+            Assert.That(Riots(), Is.Empty, "the account's first games aren't news");
+            Vm.MarkNotificationsRead();
+            PlayTwoMoreGames();
+            Assert.That(Vm.Notifications.Select(n => n.Stored.Kind).Take(3), Is.EqualTo(new[] { NotificationKind.Rank, NotificationKind.PostGame, NotificationKind.PostGame }));
+            Assert.That(Vm.Notifications[0].Title, Is.EqualTo("Promoted to Gold I"));
+            Assert.That(Vm.Notifications[0].Text, Is.EqualTo("Ranked Solo/Duo · 12 LP · over 2 games since the last check"), "41W → 43W: two games in one change");
+            var recap = Vm.Notifications[1];
+            Assert.That(recap.Title, Is.EqualTo("Victory as Ahri"));
+            Assert.That(recap.Text, Is.EqualTo("6/3/8, your 7th win against Zed. 4 wins in a row."), "every champion of yours counts: 5 wins against Zed in the month (one on Viktor), and today's two");
+            Assert.That(Vm.UnreadNotifications, Is.EqualTo(3));
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            Assert.That(Riots().Count(), Is.EqualTo(3), "a game gets one summary");
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            Vm.ToggleNotificationsCommand.Execute(null);
+            UiTestHost.Settle(10);
             Vm.Toasts.Clear();
             UiTestHost.Settle(2);
-            Capture("67-stream-overlays");
-            // The badge's On screen and transitions, open.
-            overlays.SelectCommand.Execute(badge);
-            UiTestHost.Settle(4);
-            var timingToggle = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().First(x => x.Name == "TimingToggle" && x.IsEffectivelyVisible);
-            timingToggle.IsChecked = true;
-            UiTestHost.Settle(4);
-            timingToggle.BringIntoView();
-            UiTestHost.Settle(4);
-            Capture("68-stream-overlays-timing");
-            timingToggle.IsChecked = false;
+            Assert.That(window.GetVisualDescendants().OfType<Panel>().Any(x => x.Name == "NotificationsPanel" && x.IsEffectivelyVisible), Is.True);
+            Capture("63-notifications");
+            // A summary opens its game.
+            UiTestHost.Run(() => Vm.OpenNotificationCommand.ExecuteAsync(recap));
+            Assert.That((Vm.CurrentSection, Vm.IsNotificationsOpen, Vm.UnreadNotifications), Is.EqualTo((Section.Games, false, 0)), "closing marks them read");
+            Assert.That(Vm.Games!.Games.First(g => g.Match.Id == recap.Stored.MatchId).IsExpanded, Is.True);
+            Assert.That(Vm.Notifications.Count(n => n.IsSuggestion), Is.EqualTo(1), "made once: not again with the new games");
 
-            // Your champion in a game: splash art behind the counter, the icon on the badge; from the League client.
-            var clientWasOn = Vm.LeagueClientEnabled;
-            var jinx = Vm.Game.Champions.First();
+            // Apply: the matchup note is written (and the suggestion says so); a stale one says it no longer applies; Dismiss.
+            UiTestHost.Run(() => Vm.ApplySuggestionCommand.ExecuteAsync(suggestion));
+            Assert.That((suggestion.Outcome, suggestion.CanAct, suggestion.OutcomeText), Is.EqualTo(((SuggestionOutcome?)SuggestionOutcome.Applied, false, "Applied")));
+            var noted = UiTestHost.Run(() => Repo.GetMatchupsAsync("Ahri")).Single(m => m.OpponentId == "Zed");
+            Assert.That((noted.Kind, noted.Role, noted.Note), Is.EqualTo((MatchupKind.GoodAgainst, (Position?)Position.Middle, "From your games: 4W 1L.")));
+            UiTestHost.Run(() => Repo.DeleteMatchupAsync(noted.Id));
+            Vm.Notify(NotificationKind.Suggestion, "Ahri: Main → Secondary?", "…", toast: false,
+                suggestion: new RosterSuggestion("test:stale", SuggestionKind.Demote, "Ahri", Position.Middle, 12, 3, EntryId: 999999, GroupId: 1, From: ChampionPriority.Main, To: ChampionPriority.Secondary));
+            var stale = Vm.Notifications[0];
+            UiTestHost.Run(() => Vm.ApplySuggestionCommand.ExecuteAsync(stale));
+            Assert.That(stale.Outcome, Is.EqualTo(SuggestionOutcome.Stale), "no such entry any more");
+            Vm.Notify(NotificationKind.Suggestion, "Add Garen to Middle?", "…", toast: false,
+                suggestion: new RosterSuggestion("test:dismiss", SuggestionKind.Add, "Garen", Position.Middle, 5, 3, GroupId: 1, To: ChampionPriority.Pocket));
+            var dismissed = Vm.Notifications[0];
+            Vm.DismissSuggestionCommand.Execute(dismissed);
+            Assert.That(dismissed.Outcome, Is.EqualTo(SuggestionOutcome.Dismissed));
+            Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<List<StoredNotification>>("notifications", [])
+                .Where(n => n.Suggestion is not null).Select(n => n.Outcome), Is.EqualTo(new SuggestionOutcome?[] { SuggestionOutcome.Dismissed, SuggestionOutcome.Stale, SuggestionOutcome.Applied }), "kept");
+            Vm.Notifications.Remove(dismissed);
+            Vm.Notifications.Remove(stale);
+
+        }
+        finally
+        {
+            RemoveTestAccount();
+        }
+    }
+
+    /// <summary>
+    /// Rank: the current rank, the LP history (estimated between checks), LP and games each day, and goals.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Rank_page_charts_LP_and_sets_goals()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        PlayTwoMoreGames();
+        try
+        {
+            // Rank: the current rank and the LP history (from connecting, a point each time it changed).
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
+            var rank = Vm.Rank!;
+            Assert.That(rank.RankText, Is.EqualTo("Gold I, 12 LP"));
+            Assert.That(rank.RecordText, Is.EqualTo("43W 33L · 57%"));
+            // The two snapshots, and an estimated point between them for the first of the two games the change covers.
+            Assert.That(rank.Points.Select(p => p.Estimated), Is.EqualTo(new[] { false, true, false }));
+            Assert.That(rank.HasEstimates, Is.True, "the footnote explains the asterisks and the dashes");
+            Assert.That(rank.TypicalText, Is.EqualTo("Until the app has seen a change game by game, estimates use 20 LP a win or loss."), "what the estimates go by");
+            Assert.That(rank.Entries.Any(e => e.IsUnusual), Is.False, "nothing to compare with until the usual is the player's own");
+            Assert.That(rank.Entries.Select(e => (e.RankText, e.ChangeText)), Is.EqualTo(new[] { ("Gold I, 12 LP", "+48 LP"), ("Gold II, 64 LP", "") }));
+            // The change covers two games (the app wasn't checking between them), and says so.
+            Assert.That((rank.Entries[0].GamesText, rank.Entries[0].IsCombined), Is.EqualTo(("Over 2 games (2W 0L)", true)));
+            Assert.That(rank.Entries[1].GamesText, Is.EqualTo("History starts"));
+            Assert.That(rank.SinceText, Does.Contain("Games played while it wasn't running show up as one change."));
+            // Each day: LP the app saw the rank move by (the +48 today), and the ranked games played that day.
+            Assert.That(rank.HasDays, Is.True);
+            Assert.That(rank.LpDayBars, Has.Count.EqualTo(rank.GameDayBars.Count).And.Count.InRange(1, 14));
+            Assert.That((rank.LpDayBars[^1].Value, rank.LpDayBars[^1].ValueText), Is.EqualTo((48.0, "+48")));
+            Assert.That(rank.LpDayBars.Take(rank.LpDayBars.Count - 1).All(b => b.ValueText == ""), Is.True, "no change seen before today");
+            var firstDay = DateOnly.FromDateTime(DateTime.Now).AddDays(1 - rank.GameDayBars.Count);
+            var soloGames = Vm.RiotHistory.Matches.Where(m => m.Queue == RiotQueues.RankedSolo && !m.Remake
+                && DateOnly.FromDateTime(m.StartedAt.ToLocalTime().DateTime) >= firstDay).ToList();
+            Assert.That(rank.GameDayBars.Sum(b => b.Value), Is.EqualTo(soloGames.Count), "Solo/Duo games only");
+            Assert.That(rank.DaysText, Does.StartWith($"Last {rank.LpDayBars.Count} days: +48 LP over "));
+            rank.SetQueueCommand.Execute(rank.QueueOptions[1]);
+            Assert.That(rank.RankText, Is.EqualTo("Silver I, 12 LP"));
+            rank.SetQueueCommand.Execute(rank.QueueOptions[0]);
+
+            // Goals: a rank (one division up from where you are), a stat and a habit, set with the form on the Rank page.
+            rank.NewGoalCommand.Execute(null);
+            Assert.That(rank.IsEditingGoal, Is.True);
+            Assert.That((rank.GoalEditor!.Tier.Value, rank.GoalEditor.Division.Value), Is.EqualTo(("PLATINUM", "IV")), "the next division up from Gold I");
+            rank.GoalEditor.SaveCommand.Execute(null);
+            rank.NewGoalCommand.Execute(null);
+            rank.GoalEditor!.Kind = rank.GoalEditor.Kinds.First(k => k.Value == GoalKind.Stat);
+            Assert.That((rank.GoalEditor.IsStat, rank.GoalEditor.IsRank, rank.GoalEditor.Target), Is.EqualTo((true, false, 7m)));
+            rank.GoalEditor.Target = 8;
+            rank.GoalEditor.Champion = rank.GoalEditor.Champions.First(c => c.Label == "Ahri");
+            rank.GoalEditor.SaveCommand.Execute(null);
+            rank.NewGoalCommand.Execute(null);
+            rank.GoalEditor!.Kind = rank.GoalEditor.Kinds.First(k => k.Value == GoalKind.Habit);
+            rank.GoalEditor.Habit = rank.GoalEditor.Habits.First(h => h.Value == HabitKind.MaxGamesPerDay);
+            rank.GoalEditor.Limit = 1;
+            rank.GoalEditor.SaveCommand.Execute(null);
+            Assert.That(rank.Goals.Select(g => g.Title), Is.EqualTo(new[] { "Reach Platinum IV in Ranked Solo/Duo", "At least 8.0 CS a minute over my last 20 games (Ahri)", "At most 1 game a day" }));
+            Assert.That(rank.Goals[0].ProgressText, Does.StartWith("88 LP to go"));
+            // Today's games (the fake's newest are minutes old, so near midnight they're yesterday's): over 1 is over the goal.
+            var todays = Vm.RiotHistory.Matches.Count(m => !m.Remake && m.StartedAt.ToLocalTime().Date == DateTimeOffset.Now.Date);
+            Assert.That(rank.Goals[2].ProgressText, Is.EqualTo(todays > 1 ? $"Over today ({todays} games)" : todays == 1 ? "Kept today (1 game)" : "Kept today (0 games)"));
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("64-rank");
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "RankDays").BringIntoView();
+            UiTestHost.Settle(10);
+            var dayBars = window.GetVisualDescendants().OfType<BarChart>().First(b => b.Name == "RankGameDays");
+            window.MouseMove(dayBars.TranslatePoint(new Point(dayBars.Bounds.Width - 4, dayBars.Bounds.Height / 2), window)!.Value);
+            UiTestHost.Settle(2);
+            Assert.That(dayBars.HoverIndex, Is.EqualTo(rank.GameDayBars.Count - 1), "today's bar");
+            Capture("64b-rank-days");
+            window.MouseMove(new Point(2, 2));
+
+        }
+        finally
+        {
+            RemoveTestAccount();
+        }
+    }
+
+    /// <summary>
+    /// Insights: form, any stat over time, champions, when you play, roles and opponents, the early game, who you play
+    /// with, the goals; and My history's pages on an iPhone, an iPad and Android.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Insights_find_patterns_in_your_games()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        PlayTwoMoreGames();
+        new GoalEditorViewModel(Vm, () => { }).SaveCommand.Execute(null);
+        try
+        {
+            // Insights: form, champions, when you play, matchups, and the goals.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+            var insights = Vm.Insights!;
+            var me = Vm.RiotAccount!.Puuid;
+            Assert.That(insights.HasGames, Is.True);
+            Assert.That(insights.Champions[0].Name, Is.EqualTo("Ahri"));
+            Assert.That((insights.WeekdayBars.Count, insights.TimeBars.Count, insights.SessionBars.Count), Is.EqualTo((7, 6, 5)));
+            Assert.That(insights.Beats.Select(o => o.Name), Does.Contain("Syndra"), "3W 0L in lane against her");
+            Assert.That(insights.Goals, Has.Count.EqualTo(1));
+            // Any stat over time: CS a minute by default, for every champion or one, against the average.
+            var trend = insights.Trend;
+            Assert.That(trend.Stats.Select(x => x.Label), Is.EqualTo(new[] { "CS/min", "KDA", "Vision/min", "Damage share", "Kill participation", "Gold/min" }));
+            Assert.That(trend.Stat, Is.EqualTo(TrendStat.CsPerMinute));
+            var riftNow = Vm.RiotHistory.Matches.Where(m => !m.Remake && RiotQueues.ModeOf(m.Queue) == RiotGameMode.Rift && m.Player(me) is not null)
+                .Select(m => (m, m.Player(me)!)).ToList();
+            Assert.That(trend.Points, Has.Count.EqualTo(riftNow.Count));
+            Assert.That(trend.AverageValue, Is.EqualTo(StatTrends.Of(TrendStat.CsPerMinute, riftNow)).Within(1e-9));
+            Assert.That(trend.Text, Does.StartWith("Last 10 games: ").And.Contain("CS/min"));
+            Assert.That(trend.ChampionChoices.Select(c => c.Label).Take(2), Is.EqualTo(new[] { "All champions", "Ahri" }), "most played first");
+            trend.Champion = trend.ChampionChoices[1];
+            Assert.That(trend.Points, Has.Count.EqualTo(riftNow.Count(g => g.Item2.Champion == Game.Champion("Ahri")!.Key)));
+            Assert.That(trend.AverageValue, Is.EqualTo(StatTrends.Of(TrendStat.CsPerMinute, riftNow)).Within(1e-9), "still every champion's average");
+            Assert.That(trend.Text, Does.StartWith("Last 10 games on Ahri: "));
+            trend.SelectStatCommand.Execute(trend.Stats[1]);
+            Assert.That(Vm.Preferences.Get("insights.trend.stat", TrendStat.CsPerMinute), Is.EqualTo(TrendStat.Kda));
+            UiTestHost.Settle(10);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsTrend").BringIntoView();
+            UiTestHost.Settle(10);
+            // Tap and drag on a phone: a tap shows a game, lifting the finger hides it.
+            var trendChart = window.GetVisualDescendants().OfType<TrendChart>().First(c => c.Name == "TrendChart" && c.IsEffectivelyVisible);
+            var tapAt = trendChart.TranslatePoint(new Point(trendChart.Bounds.Width * 0.6, trendChart.Bounds.Height / 2), window)!.Value;
+            var touch = window.TouchBegin(tapAt);
+            UiTestHost.Settle(1);
+            Assert.That(trendChart.HoverIndex, Is.GreaterThanOrEqualTo(0), "a tap shows the nearest game");
+            Capture("65b-insights-stat-trend");
+            window.TouchEnd(touch, tapAt);
+            UiTestHost.Settle(1);
+            Assert.That(trendChart.HoverIndex, Is.EqualTo(-1));
+            trend.SelectStatCommand.Execute(trend.Stats[0]);
+            trend.Champion = trend.ChampionChoices[0];
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+            // One role: only games played there; the by-role chart gives way to the opponents.
+            insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Top)));
+            Assert.That((insights.HasGames, insights.ShowRoleChart), Is.EqualTo((false, false)), "no Top games in the made-up month");
+            insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
+            Assert.That(insights.HasGames, Is.True);
+            Assert.That(insights.Champions.Select(c => c.Name), Does.Contain("Ahri").And.Not.Contain("Lux"), "Lux was only played in ARAM");
+            insights.SetQueueCommand.Execute(insights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
+            Assert.That((insights.ShowRoles, insights.ShowRoleFilter, insights.Role), Is.EqualTo((false, false, (Position?)null)), "no roles in ARAM");
+            insights.SetQueueCommand.Execute(insights.QueueOptions[0]);
+            insights.SetRoleCommand.Execute(insights.RoleOptions[0]);
+            // Early game: the games' timelines, fetched in the background after a refresh, then averaged.
+            MainWindowViewModel.FetchTimelinesInBackground = true;
             try
             {
-                Vm.LeagueClientEnabled = false;
-                counter.Style.Champion = counter.Style.Champions.First(c => c.Value == OverlayChampionModes.Splash);
-                badgePart.Style.Champion = badgePart.Style.Champions.First(c => c.Value == OverlayChampionModes.Icon);
-                Assert.That(overlays.ChampionNote, Does.StartWith("Needs League client integration"));
-                Assert.That(counter.Style.Summary, Does.EndWith("· Splash art"));
-                Vm.LeagueClientEnabled = true;
-                Assert.That(overlays.ChampionNote, Does.StartWith("Shows while you're in a game. The preview uses "), "an example outside a game");
-                Assert.That((counter.Art, badgePart.Art), Is.Not.EqualTo(((OverlayChampionArt?)null, (OverlayChampionArt?)null)));
-                Assert.That(State(record), Does.Contain("\"champion\":null"), "not on the stream outside a game");
+                UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+                var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
+                WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0 && insights.HasEarly);
+            }
+            finally
+            {
+                MainWindowViewModel.FetchTimelinesInBackground = false;
+            }
+            Assert.That(insights.EarlyCoverageText, Does.StartWith("From ").And.Not.Contain("on the way"));
+            Assert.That(insights.EarlyTiles.Select(t => t.Label), Is.EqualTo(new[] { "CS at 10", "XP at 10", "Gold at 15", "Ahead at 15", "Level 6 first", "Early deaths", "First blood" }));
+            Assert.That(insights.DeathBars, Has.Count.EqualTo(4));
+            Assert.That(insights.EarlyPoints, Is.Not.Empty);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsEarly").BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("74-insights-early-game");
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+            // Played with: the teammate in every third game; clicking lists those games.
+            Assert.That(insights.Teammates[0].RiotId, Is.EqualTo("Teammate1#NA1"));
+            Assert.That(insights.TeammatesText, Does.StartWith("You've played most with Teammate1#NA1"));
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("65-insights");
+            UiTestHost.Run(() => insights.Teammates[0].OpenCommand.ExecuteAsync(null));
+            Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
+            Assert.That(Vm.Games!.HasWithPlayer, Is.True);
+            Assert.That(Vm.Games.Games.All(g => g.Match.Players.Any(p => p.Puuid == "duo-friend")), Is.True);
+            Assert.That(Vm.Games.Games.Count, Is.GreaterThanOrEqualTo(2));
+            Vm.Games.ClearWithPlayerCommand.Execute(null);
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
 
-                League.SetInGame(new InGameChampion(jinx.Key, 1));
-                UiTestHost.Settle(2);
-                Assert.That(overlays.ChampionNote, Is.EqualTo($"In a game as {jinx.Name}: it's on the overlays now."));
-                using (var recordState = StateDoc(record))
+            var devicesDir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
+            Directory.CreateDirectory(devicesDir);
+            CloseWindow(_window);
+            _window = null;
+            // Rank, Insights, the calendar and notifications on an iPhone, an iPad and Android's phone, rail and drawer.
+            foreach (var device in Devices.Where(d => d.Name is "iphone" or "ipad-mini" or "android-phone" or "android-tablet" or "android-tablet-landscape"))
+            {
+                var android = device.Name.StartsWith("android-", StringComparison.Ordinal);
+                DeviceInfo.IsTouch = true;
+                DeviceInfo.IsAndroid = android;
+                DeviceInfo.IsPhone = device.Phone && !android;
+                var deviceView = new MainView { DataContext = Vm };
+                var deviceWindow = new Window { Content = deviceView, Width = device.Width, Height = device.Height };
+                deviceWindow.Show();
+                try
                 {
-                    var champion = recordState.RootElement.GetProperty("champion");
-                    Assert.That(champion.GetProperty("splash").GetString(), Does.EndWith($"/centered/{jinx.Id}_1.jpg"));
-                    Assert.That(champion.GetProperty("splashBase").GetString(), Does.EndWith($"/centered/{jinx.Id}_0.jpg"), "a chroma's art falls back to the base skin");
-                    Assert.That(recordState.RootElement.GetProperty("style").GetProperty("champion").GetString(), Is.EqualTo("splash"));
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
+                    UiTestHost.Settle(6);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-rank.png"));
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+                    UiTestHost.Settle(6);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-insights.png"));
+                    deviceWindow.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsWhen").BringIntoView();
+                    UiTestHost.Settle(4);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-insights-when.png"));
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+                    UiTestHost.Settle(6);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games-calendar.png"));
+                    Vm.ToggleNotificationsCommand.Execute(null);
+                    UiTestHost.Settle(4);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-notifications.png"));
+                    if (android)
+                    {
+                        // Android's back closes the notifications, then goes back from the page.
+                        var back = new RoutedEventArgs(TopLevel.BackRequestedEvent);
+                        deviceWindow.RaiseEvent(back);
+                        UiTestHost.Settle(3);
+                        Assert.That((back.Handled, Vm.IsNotificationsOpen), Is.EqualTo((true, false)), device.Name + ": back closes the notifications");
+                        Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
+                        // My history's pages are in the rail and the drawer, named, and in More on a phone.
+                        if (Vm.ShowSidebar)
+                            Assert.That(new[] { "NavGames", "NavRank", "NavInsights" }.Select(n => deviceView.FindControl<RadioButton>(n)!.IsEffectivelyVisible), Is.All.True, device.Name);
+                    }
+                    else Vm.CloseNotificationsCommand.Execute(null);
+                    Vm.ToggleMoreCommand.Execute(null);
+                    UiTestHost.Settle(4);
+                    if (device.Phone) deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-more.png"));
+                    Vm.IsMoreOpen = false;
                 }
-                Assert.That(State(badge), Does.Contain(jinx.ImageFile));
-                Assert.That(Saved().Items![0].Style.Champion, Is.EqualTo("splash"), "saved");
+                finally
+                {
+                    CloseWindow(deviceWindow);
+                    DeviceInfo.IsTouch = false;
+                    DeviceInfo.IsPhone = false;
+                    DeviceInfo.IsAndroid = false;
+                }
+            }
+            window = Window();
+        }
+        finally
+        {
+            RemoveTestAccount();
+        }
+    }
+
+    /// <summary>
+    /// Support, jungle and ARAM games: their own figures in the game and a card in Insights; Match history looks for new
+    /// games when it's opened.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Support_jungle_and_aram_games_get_their_own_views()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        try
+        {
+            // Support: a few older games as Thresh. The game's timeline swaps CS for the support's figures (the quest race,
+            // the bottom lane pair, vision), with roams, a death caught out and the wards before the dragon; Insights has a
+            // Support card with the ADCs played with.
+            Riot.SupportGames = 4;
+            Riot.JungleGames = 4;
+            MainWindowViewModel.FetchTimelinesInBackground = true;
+            try
+            {
+                UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+                var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
+                WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0);
+            }
+            finally
+            {
+                MainWindowViewModel.FetchTimelinesInBackground = false;
+            }
+            Assert.That(Vm.LaneReports.Count(r => r.Support is not null), Is.EqualTo(4));
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            Vm.Games!.ChampionQuery = "thresh";
+            UiTestHost.Settle(4);
+            var supportGame = Vm.Games.Games[0];
+            Assert.That(supportGame.Me.ChampionName, Is.EqualTo("Thresh"));
+            supportGame.IsExpanded = true;
+            WaitFor(() => supportGame.HasTimeline);
+            var supportTimeline = supportGame.Timeline!;
+            Assert.That(supportTimeline.IsSupport, Is.True);
+            Assert.That(supportTimeline.Stats.Select(t => t.Label), Is.EqualTo(new[]
+            {
+                "Bottom lane gold at 10", "XP at 10", "Bottom lane gold at 15", "XP at 15", "Level 6", "Support quest", "Vision score", "Wards placed",
+                "Control wards", "Wards destroyed", "Healing and shielding on allies", "Allies saved",
+            }));
+            Assert.That(supportTimeline.Stats.Single(t => t.Label == "Support quest").Difference, Is.EqualTo("0:40 sooner"));
+            Assert.That(supportTimeline.ChartTitle, Is.EqualTo("Bottom lane gold lead over Caitlyn and Lulu"));
+            Assert.That(supportTimeline.CsChartTitle, Is.EqualTo("Wards placed: lead over Lulu"));
+            Assert.That(supportTimeline.Roams.Select(r => (r.TimeText, r.Text)), Is.EqualTo(new[] { ("6:00–9:00", "1 takedown") }));
+            Assert.That(supportTimeline.CaughtOut.Select(c => (c.TimeText, c.CauseText)), Is.EqualTo(new[] { ("23:20", "Caught out in their jungle") }));
+            Assert.That(supportTimeline.Setups.Select(st => (st.Label, st.WardsText)), Is.EqualTo(new[] { ("Dragon", "Your wards: 2 · team 2 · theirs 0") }));
+            Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "SupportGame" && sp.IsEffectivelyVisible), Is.True);
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("75-games-support");
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "SupportGame").BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("75-games-support-roams");
+            Vm.Games.ChampionQuery = "";
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+            var supportInsights = Vm.Insights!;
+            supportInsights.SetRoleCommand.Execute(supportInsights.RoleOptions.First(o => Equals(o.Value, Position.Support)));
+            WaitFor(() => supportInsights.HasSupport);
+            Assert.That(supportInsights.SupportCoverageText, Is.EqualTo("From 4 support games, 4 of them with timelines."));
+            Assert.That(supportInsights.SupportTiles.Select(t => t.Label), Is.EqualTo(new[]
+            {
+                "Vision a minute", "Vision score", "Control wards", "Kill participation", "Healing and shielding", "Allies saved", "Quest in time",
+                "Support quest", "Bottom lane gold at 15", "Roams", "Caught out", "Dragon setup",
+            }));
+            Assert.That(supportInsights.SupportPartners.Select(p => p.Name), Is.EqualTo(new[] { "Jinx" }));
+            Assert.That(supportInsights.EarlyTiles.Select(t => t.Label), Does.Not.Contain("CS at 10"), "a support's CS says little");
+            UiTestHost.Settle(6);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsSupport" && b.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("76-insights-support");
+            supportInsights.SetRoleCommand.Execute(supportInsights.RoleOptions[0]);
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+
+            // Jungle: a few older games as Lee Sin. The game's timeline swaps lane CS for jungle CS against their jungler, with
+            // the ganks (yours and theirs) and the epic monsters; every game has a map of where you died. Insights has a Jungle
+            // card and a death map over the games shown.
+            Assert.That(Vm.LaneReports.Count(r => r.Jungle is not null), Is.EqualTo(4));
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            Vm.Games!.ChampionQuery = "lee";
+            UiTestHost.Settle(4);
+            var jungleGame = Vm.Games.Games[0];
+            Assert.That(jungleGame.Me.ChampionName, Is.EqualTo("Lee Sin"));
+            jungleGame.IsExpanded = true;
+            WaitFor(() => jungleGame.HasTimeline);
+            var jungleTimeline = jungleGame.Timeline!;
+            Assert.That(jungleTimeline.IsJungle, Is.True);
+            Assert.That(jungleTimeline.Stats.Select(t => t.Label), Is.SupersetOf(new[] { "Jungle CS at 4", "Jungle CS at 10", "Ganks before 14:00", "Camps on their side", "Scuttle crabs", "Buffs stolen" }));
+            Assert.That(jungleTimeline.Stats.Select(t => t.Label), Does.Not.Contain("CS at 10"));
+            Assert.That(jungleTimeline.Stats.Single(t => t.Label == "Jungle CS at 4").Value, Is.EqualTo("24 vs 20"));
+            Assert.That(jungleTimeline.CsChartTitle, Is.EqualTo("Jungle CS lead over Vi"));
+            Assert.That(jungleTimeline.Ganks.Select(g => (g.TimeText, g.Text)), Is.EqualTo(new[]
+            {
+                ("5:00", "Top · 1 takedown"), ("6:00", "Mid · nothing came of it"), ("9:20", "Bot · 1 takedown · you died"),
+            }));
+            Assert.That(jungleTimeline.GankSummary, Is.EqualTo("3 ganks before 14:00, 1 with a takedown and no death."));
+            Assert.That(jungleTimeline.TheirGankSummary, Is.EqualTo("Vi: 2 ganks before 14:00 (Top 1, Mid 1)."), "dying at mid to our mid side counts as theirs");
+            Assert.That(jungleTimeline.Epics.Select(e => (e.TimeText, e.TeamText, e.WardsText)), Is.EqualTo(new[]
+            {
+                ("5:30", "Their team", "You weren't there"), ("11:40", "Your team", "You were in on it"), ("15:00", "Your team", "You were in on it"), ("23:20", "Their team", "You weren't there"),
+            }));
+            Assert.That(jungleTimeline.Epics[0].Label, Does.EndWith("×3"), "the grubs taken together are one");
+            var gameMap = jungleTimeline.DeathMap!;
+            Assert.That((gameMap.HasMarks, gameMap.Dots.Count, gameMap.MapUrl), Is.EqualTo((true, 2, AssetUrls.Map(Vm.Game.Version, 11))));
+            gameMap.ShowTakedownMarksCommand.Execute(null);
+            Assert.That(gameMap.Dots.Count, Is.EqualTo(3));
+            gameMap.ShowDeathMarksCommand.Execute(null);
+            Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "JungleGame" && sp.IsEffectivelyVisible), Is.True);
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("80-games-jungle");
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "JungleGame").BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("80-games-jungle-ganks");
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "GameDeathMap" && sp.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(10);
+            Capture("80-games-death-map");
+            Vm.Games.ChampionQuery = "";
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+            var jungleInsights = Vm.Insights!;
+            jungleInsights.SetRoleCommand.Execute(jungleInsights.RoleOptions.First(o => Equals(o.Value, Position.Jungle)));
+            WaitFor(() => jungleInsights.HasJungle);
+            Assert.That(jungleInsights.JungleCoverageText, Is.EqualTo("From 4 jungle games, 4 of them with timelines."));
+            Assert.That(jungleInsights.JungleTiles.Select(t => t.Label), Is.EqualTo(new[]
+            {
+                "Jungle CS at 4", "Jungle CS at 10", "Ganks", "Enemy jungler's ganks", "Dragons", "Void Grubs", "Rift Herald", "Baron Nashor",
+                "Camps on their side", "Scuttle crabs", "Buffs stolen", "On spawn",
+            }));
+            Assert.That(jungleInsights.JungleTiles[0].Value, Is.EqualTo("+4.0"));
+            Assert.That(jungleInsights.GankBars.Select(b => (b.Label, b.Value)), Is.EqualTo(new[] { ("Top", 4.0), ("Mid", 4.0), ("Bot", 4.0) }));
+            Assert.That(jungleInsights.ShowDeathMap, Is.True);
+            Assert.That(jungleInsights.DeathMapCoverageText, Is.EqualTo("From 4 of 4 games with places (timelines on the device)."));
+            Assert.That(jungleInsights.DeathMap!.Dots, Has.Count.EqualTo(8));
+            Assert.That(jungleInsights.DeathMap.Legend.Select(l => l.CountText), Is.EqualTo(new[] { "4", "4", "0" }));
+            UiTestHost.Settle(6);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsJungle" && b.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("81-insights-jungle");
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsDeathMap" && b.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(10);
+            Capture("82-insights-death-map");
+            jungleInsights.SetRoleCommand.Execute(jungleInsights.RoleOptions[0]);
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+
+            // ARAM: the ARAM games' timelines came in with the rest. An ARAM game shows your share of your team's damage and
+            // what you took, the comps, the teamfights and the towers on the gold chart; Insights → ARAM sums them up.
+            Assert.That(Vm.AramReports.Count, Is.EqualTo(Vm.RiotHistory.Matches.Count(AramReport.IsAram)));
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            Vm.Games!.ChampionQuery = "lux";
+            UiTestHost.Settle(4);
+            var aramGame = Vm.Games.Games.First(g => g.Match.Map == 12);
+            aramGame.IsExpanded = true;
+            WaitFor(() => aramGame.HasTimeline);
+            var aramTimeline = aramGame.Timeline!;
+            Assert.That(aramTimeline.IsAram, Is.True);
+            Assert.That(aramTimeline.Stats.Select(t => t.Label).Take(8), Is.EqualTo(new[]
+            {
+                "Share of team damage", "Share of damage taken", "Share of crowd control", "Towers", "First legendary item", "Second legendary item", "Time dead", "Snowball hits",
+            }));
+            Assert.That(aramTimeline.Stats[0].Difference, Is.EqualTo("#1 of 10"));
+            Assert.That((aramTimeline.Stats[3].Value, aramTimeline.Stats[3].Difference), Is.EqualTo(("2–1", "inhibitors 1–0")));
+            Assert.That(aramTimeline.AramFightSummary, Is.EqualTo("Won 2 of 3 fights, in on 3."));
+            Assert.That(aramTimeline.AramFights.Select(f => (f.TimeText, f.ScoreText, f.ResultText, f.YouText)), Is.EqualTo(new[]
+            {
+                ("5:00–5:15", "2–1", "Won", "1 kill · 1 assist"), ("12:00–12:18", "1–2", "Lost", "1 assist · you died"), ("18:20–18:38", "3–1", "Won", "1 kill · 2 assists"),
+            }));
+            Assert.That(aramTimeline.AramJobText, Does.StartWith("Your job: Carry"));
+            Assert.That(aramTimeline.AramTheirCompText, Does.Contain("2 frontline"));
+            Assert.That(aramTimeline.GoldMarkers, Has.Count.EqualTo(4));
+            Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "AramGame" && sp.IsEffectivelyVisible), Is.True);
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("77-games-aram");
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "AramGame").BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("77-games-aram-fights");
+            Vm.Games.ChampionQuery = "";
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+            var aramInsights = Vm.Insights!;
+            aramInsights.SetQueueCommand.Execute(aramInsights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
+            WaitFor(() => aramInsights.HasAram);
+            Assert.That(aramInsights.AramCoverageText, Is.EqualTo("From 5 ARAM games, 5 of them with timelines."));
+            Assert.That(aramInsights.AramTiles.Select(t => t.Label), Is.EqualTo(new[]
+            {
+                "Share of team damage", "Share of damage taken", "Deaths", "Teamfights won", "In on fights", "First legendary item", "Snowball hits", "Poro explosions",
+            }));
+            Assert.That(aramInsights.AramTiles.Single(t => t.Label == "Teamfights won").Value, Is.EqualTo("67%"));
+            Assert.That(aramInsights.AramFrontlineBars.Select(b => b.Label), Is.EqualTo(new[] { "None", "1", "2", "3+" }));
+            Assert.That(aramInsights.AramDamagePoints, Has.Count.EqualTo(3));
+            Assert.That(aramInsights.ShowEarly, Is.False);
+            UiTestHost.Settle(6);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsAram" && b.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("78-insights-aram");
+            aramInsights.SetQueueCommand.Execute(aramInsights.QueueOptions[0]);
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+
+            // Match history looks for new games when it's opened (not again within two minutes), with a bar over the list
+            // while it does.
+            MainWindowViewModel.RefreshOnVisit = true;
+            MainWindowViewModel.VisitGap = TimeSpan.Zero;
+            try
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+                var refreshes = Riot.Refreshes;
+                var gate = Riot.HistoryGate = new TaskCompletionSource();
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+                WaitFor(() => Vm.IsRiotBusy && Vm.RiotHistory.Pending == 3);
+                Assert.That(Riot.Refreshes, Is.EqualTo(refreshes + 1));
+                Assert.That(Vm.RiotFetchText, Is.EqualTo("Fetching 3 new games…"));
+                UiTestHost.Settle(6);
+                Assert.That(window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "GamesFetching").IsEffectivelyVisible, Is.True);
+                Vm.Toasts.Clear();
+                UiTestHost.Settle(4);
+                Capture("79-games-fetching");
+                gate.SetResult();
+                Riot.HistoryGate = null;
+                WaitFor(() => !Vm.IsRiotBusy);
+                UiTestHost.Settle(4);
+                Assert.That(window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "GamesFetching").IsEffectivelyVisible, Is.False);
+
+                MainWindowViewModel.VisitGap = TimeSpan.FromMinutes(2);
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+                UiTestHost.Settle(4);
+                Assert.That(Riot.Refreshes, Is.EqualTo(refreshes + 1), "just checked: not again");
+            }
+            finally
+            {
+                MainWindowViewModel.RefreshOnVisit = false;
+                MainWindowViewModel.VisitGap = TimeSpan.FromMinutes(2);
+                Riot.HistoryGate?.TrySetResult();
+                Riot.HistoryGate = null;
+            }
+            Riot.SupportGames = 0;
+            Riot.JungleGames = 0;
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            UiTestHost.Settle(4);
+
+        }
+        finally
+        {
+            RemoveTestAccount();
+        }
+    }
+
+    /// <summary>
+    /// Stream overlays: off until turned on, then each overlay's page and live state for OBS: the W/L counter, the badge,
+    /// the last game, a streak, a goal, the randomizer and a carousel.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Stream_overlays_show_your_games_in_OBS()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        Riot.Solo = Promoted;
+        UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+        try
+        {
+            // Stream overlays: in the sidebar with an account; off (nothing listening) until turned on and saved; then OBS
+            // (here a plain HTTP client) gets each overlay's page and its live state. A free port, so a copy of the app running
+            // on this PC doesn't get in the way.
+            Assert.That(Vm.ShowOverlays, Is.True);
+            Assert.That(window.GetVisualDescendants().OfType<RadioButton>().First(b => b.Name == "NavOverlays").IsVisible, Is.True);
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Overlays));
+            var overlays = Vm.Overlays!;
+            var web = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+            string State(OverlayItemViewModel item) => System.Text.Json.JsonSerializer.Serialize(Vm.OverlayState(item.Item), web);
+            System.Text.Json.JsonDocument StateDoc(OverlayItemViewModel item) => System.Text.Json.JsonDocument.Parse(State(item));
+            // Opens an "Add" button's menu and clicks a type in it, as a person does; the menu then closes.
+            static void PickFromMenu(Window window, string buttonName, string type)
+            {
+                UiTestHost.Settle(4);
+                var button = window.GetVisualDescendants().OfType<Button>().First(b => b.Name == buttonName && b.IsEffectivelyVisible);
+                var flyout = (Flyout)button.Flyout!;
+                flyout.ShowAt(button);
+                UiTestHost.Settle(4);
+                var choice = ((Control)flyout.Content!).GetVisualDescendants().OfType<Button>()
+                    .First(b => b.DataContext is OverlayTypeChoice c && c.Type == type);
+                choice.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                UiTestHost.Settle(4);
+                Assert.That(flyout.IsOpen, Is.False, "the menu closes once a type is picked");
+            }
+            OverlaySettings Saved() => UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<OverlaySettings?>("overlays", null)!;
+            Assert.That((overlays.Enabled, Vm.OverlaysRunning, overlays.HasUnsavedChanges), Is.EqualTo((false, false, false)), "off by default, even with an account");
+            Assert.That(overlays.StatusText, Is.EqualTo("Off: turn it on and press Save to use the links in OBS."));
+            Assert.That(overlays.StepsOpen, Is.False, "the OBS steps start closed");
+
+            // None to start: what each type shows, to pick one.
+            Assert.That((overlays.HasItems, overlays.HasSelection), Is.EqualTo((false, false)));
+            Assert.That(overlays.AddChoices.Select(c => c.Type), Is.EqualTo(OverlayTypes.All));
+            Assert.That(overlays.AddChoices.All(c => c.Name.Length > 0 && c.Description.Length > 0), Is.True);
+            UiTestHost.Settle(4);
+            Capture("70-stream-overlays-gallery");
+
+            // Adding one opens it: a name of its own (told apart in the list and in OBS), its own link.
+            overlays.AddCommand.Execute(OverlayTypes.Record);
+            var record = overlays.Selected!;
+            var counter = (RecordPartViewModel)record.Content!;
+            Assert.That((overlays.Items.Count, record.Name, record.IsSelected), Is.EqualTo((1, "W/L counter", true)));
+            Assert.That(Saved().Items!.Single().Type, Is.EqualTo(OverlayTypes.Record), "saved at once");
+
+            // Allowing the network changes the links to this PC's network address (or its name), not 127.0.0.1; undone, not saved.
+            overlays.AllowNetwork = true;
+            Assert.That((overlays.HasUnsavedChanges, overlays.SaveServerCommand.CanExecute(null), Vm.OverlaysRunning), Is.EqualTo((true, true, false)));
+            if (overlays.HasNetworkHosts)
+            {
+                Assert.That(record.Url, Does.StartWith($"http://{overlays.NetworkHosts[0]}:"));
+                Assert.That(overlays.LinkCaption, Is.EqualTo("Link (works on this PC and from another PC on your network)"));
+                overlays.NetworkHost = overlays.NetworkHosts[^1];
+                Assert.That(record.Url, Does.StartWith($"http://{overlays.NetworkHosts[^1]}:"), "the PC's name");
+                overlays.NetworkHost = overlays.NetworkHosts[0];
+            }
+            overlays.UndoServerChangesCommand.Execute(null);
+            Assert.That((overlays.AllowNetwork, overlays.HasUnsavedChanges), Is.EqualTo((false, false)));
+            Assert.That(record.Url, Does.StartWith("http://127.0.0.1:"));
+            Assert.That(overlays.LinkCaption, Is.EqualTo("Link (works on this PC)"));
+            var freePort = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            freePort.Start();
+            var port = ((System.Net.IPEndPoint)freePort.LocalEndpoint).Port;
+            freePort.Stop();
+            overlays.PortText = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            overlays.PortText = "80";
+            Assert.That(overlays.PortError, Is.EqualTo("A number from 1024 to 65535."));
+            overlays.PortText = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Assert.That(overlays.PortError, Is.Null);
+            overlays.Enabled = true;
+            Assert.That(Vm.OverlaysRunning, Is.False, "not until saved");
+            Assert.That(Saved().Enabled, Is.False);
+            overlays.SaveServerCommand.Execute(null);
+            try
+            {
+                Assert.That(Vm.OverlaysRunning, Is.True, Vm.OverlayError);
+                Assert.That(overlays.HasUnsavedChanges, Is.False);
+                Assert.That(record.Url, Does.Match($@"^http://127\.0\.0\.1:{port}/k/[0-9a-f]{{24}}/{record.Item.Id}$"));
+                Assert.That(record.Item.Id, Does.Match("^[0-9a-f]{8}$"));
+                Assert.That(overlays.StatusText, Is.EqualTo("On. No overlay is open yet."));
+                UiTestHost.Run(() => overlays.CopyCommand.ExecuteAsync(record.Url));
+                UiTestHost.Settle(3);
+                Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("Link copied. Paste it into the Browser Source's URL in OBS."));
+                Assert.That(UiTestHost.Run(() => Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(window.Clipboard!)), Is.EqualTo(record.Url));
+
+                // Reset: 0-0 from now. The League client's result counts at once (Riot publishes the game a minute or two
+                // later); a remake never counts.
+                counter.ResetCommand.Execute(null);
+                Assert.That(Vm.OverlayRecordCount(record.Item.Record!), Is.EqualTo((0, 0, 0)));
+                League.FinishGame(new ClientGameResult(5555001, RiotQueues.RankedSolo, true, false, DateTimeOffset.UtcNow));
+                League.FinishGame(new ClientGameResult(5555002, RiotQueues.RankedSolo, false, true, DateTimeOffset.UtcNow));
+                League.FinishGame(new ClientGameResult(5555003, RiotQueues.Aram, false, false, DateTimeOffset.UtcNow));
+                UiTestHost.Settle(2);
+                Assert.That(Vm.OverlayRecordCount(record.Item.Record!), Is.EqualTo((1, 0, 1)), "the win counts; the remake and the ARAM game (not picked) don't");
+                Assert.That(counter.RecordText, Does.StartWith("1W 0L since "));
+                Assert.That(counter.RecordNote, Is.EqualTo("The newest game is from the League client until Riot publishes it, a minute or two after it ends."));
+                Assert.That(record.Summary, Does.Contain("1W 0L"));
+                counter.Label = "Today";
+                counter.ShowStreak = true;
+                Assert.That(State(record), Does.Match("\"streak\":\"[0-9]+ win streak\",\"streakWin\":true"), "the streak as it stands: the games before the reset too");
+
+                // What OBS gets: the page (no-store, transparent) and the live state over its event stream.
+                using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) })
+                {
+                    var overlayPage = Task.Run(() => http.GetStringAsync(record.Url)).GetAwaiter().GetResult();
+                    Assert.That(overlayPage, Does.Contain("EventSource"));
+                    Assert.That(Task.Run(() => http.GetAsync(record.Url.Replace("/k/", "/k/0"))).GetAwaiter().GetResult().StatusCode,
+                        Is.EqualTo(System.Net.HttpStatusCode.NotFound), "a wrong key gets nothing");
+                    var first = Task.Run(async () =>
+                    {
+                        using var response = await http.GetAsync(record.Url + "/events", HttpCompletionOption.ResponseHeadersRead);
+                        using var reader = new StreamReader(await response.Content.ReadAsStreamAsync());
+                        while (await reader.ReadLineAsync() is { } line)
+                            if (line.StartsWith("data:", StringComparison.Ordinal)) return line[5..];
+                        return "";
+                    }).GetAwaiter().GetResult();
+                    using var state = System.Text.Json.JsonDocument.Parse(first);
+                    Assert.That(state.RootElement.GetProperty("kind").GetString(), Is.EqualTo("record"));
+                    var data = state.RootElement.GetProperty("record");
+                    Assert.That((data.GetProperty("wins").GetInt32(), data.GetProperty("losses").GetInt32(), data.GetProperty("label").GetString()),
+                        Is.EqualTo((1, 0, "Today")));
+                    var emblem = Task.Run(() => http.GetAsync(record.Url[..record.Url.LastIndexOf('/')] + "/emblem/gold.png")).GetAwaiter().GetResult();
+                    Assert.That(emblem.Content.Headers.ContentType?.MediaType, Is.EqualTo("image/png"));
+                }
+
+                // A second overlay, the badge: the rank, a name of the streamer's choosing, and the season record.
+                overlays.AddCommand.Execute(OverlayTypes.Badge);
+                var badge = overlays.Selected!;
+                var badgePart = (BadgePartViewModel)badge.Content!;
+                Assert.That((overlays.Items.Count, record.IsSelected, badge.Item.Id == record.Item.Id), Is.EqualTo((2, false, false)));
+                badgePart.NameOverride = "tbiggs_live";
+                Assert.That(State(badge), Does.Contain("\"name\":\"tbiggs_live\"").And.Contain("\"rank\":\"Gold I\"").And.Contain("\"emblem\":\"emblem/gold.png\""));
+                Assert.That(State(badge), Does.Contain("43W 33L"));
+                // Now and then, with transitions: what the page is given to time and animate it, and Show now.
+                var timing = badge.Timing;
+                Assert.That((timing.Mode.Value, timing.Transitions.Where(t => t.IsSelected).Select(t => t.Value)), Is.EqualTo(("always", new[] { "fade" })));
+                Assert.That(timing.Modes.Select(m => m.Value), Is.EqualTo(new[] { "always", "periodic", "change" }));
+                timing.Mode = timing.Modes.First(m => m.Value == OverlayTimingModes.Periodic);
+                timing.EveryMinutes = 10;
+                timing.Transitions.First(t => t.Value == "fade").IsSelected = false;
+                Assert.That(timing.NoTransitionPicked, Is.True);
+                timing.Transitions.First(t => t.Value == "wipe").IsSelected = true;
+                timing.Transitions.First(t => t.Value == "flip").IsSelected = true;
+                Assert.That((timing.NoTransitionPicked, timing.SeveralTransitions), Is.EqualTo((false, true)));
+                using (var badgeState = StateDoc(badge))
+                {
+                    var t = badgeState.RootElement.GetProperty("timing");
+                    Assert.That((t.GetProperty("mode").GetString(), t.GetProperty("everyMinutes").GetInt32(), t.GetProperty("showSeconds").GetInt32()), Is.EqualTo(("periodic", 10, 20)));
+                    Assert.That(t.GetProperty("transitions").EnumerateArray().Select(x => x.GetString()), Is.EqualTo(new[] { "flip", "wipe" }));
+                    Assert.That(badgeState.RootElement.GetProperty("showNow").GetInt32(), Is.Zero);
+                }
+                badge.ShowNowCommand.Execute(null);
+                Assert.That(State(badge), Does.Contain("\"showNow\":1"));
+                Assert.That(State(record), Does.Contain("\"showNow\":0"), "only that overlay");
+                Assert.That(Saved().Items![1].Timing.Mode, Is.EqualTo("periodic"), "saved");
+
+                // The list: copy, move, remove (asks first: its link stops working).
+                overlays.DuplicateCommand.Execute(record);
+                var copy = overlays.Selected!;
+                Assert.That((overlays.Items.IndexOf(copy), copy.Name, copy.Item.Id == record.Item.Id), Is.EqualTo((1, "W/L counter 2", false)));
+                Assert.That(((RecordPartViewModel)copy.Content!).Label, Is.EqualTo("Today"));
+                overlays.MoveUpCommand.Execute(copy);
+                Assert.That((overlays.Items.IndexOf(copy), copy.CanMoveUp, Saved().Items![0].Id), Is.EqualTo((0, false, copy.Item.Id)));
+                var removingCopy = overlays.DeleteCommand.ExecuteAsync(copy);
+                WaitFor(() => Vm.Dialog is not null);
+                Assert.That(Vm.Dialog!.Title, Is.EqualTo("Remove W/L counter 2?"));
+                Vm.Dialog.ConfirmCommand.Execute(null);
+                UiTestHost.Run(() => removingCopy);
+                Assert.That(overlays.Items, Is.EqualTo(new[] { record, badge }));
+                Assert.That(Saved().Items!.Select(i => i.Id), Is.EqualTo(new[] { record.Item.Id, badge.Item.Id }));
+
+                // As it opens: the OBS steps and every section closed; the list, and the W/L counter's settings.
                 overlays.SelectCommand.Execute(record);
                 UiTestHost.Settle(2);
-                window.GetVisualDescendants().OfType<Border>().First(x => x.Name == "OverlayPreview" && x.IsEffectivelyVisible).BringIntoView();
+                Assert.That(window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().Where(x => x.Classes.Contains("disclosure")).All(x => x.IsChecked != true), Is.True);
                 UiTestHost.Settle(6);
-                Capture("69-stream-overlays-champion");
+                Vm.Toasts.Clear();
+                UiTestHost.Settle(2);
+                Capture("67-stream-overlays");
+                // The badge's On screen and transitions, open.
+                overlays.SelectCommand.Execute(badge);
+                UiTestHost.Settle(4);
+                var timingToggle = window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().First(x => x.Name == "TimingToggle" && x.IsEffectivelyVisible);
+                timingToggle.IsChecked = true;
+                UiTestHost.Settle(4);
+                timingToggle.BringIntoView();
+                UiTestHost.Settle(4);
+                Capture("68-stream-overlays-timing");
+                timingToggle.IsChecked = false;
 
-                // The game ends: off the stream.
-                League.SetInGame(null);
-                Assert.That(State(badge), Does.Contain("\"champion\":null"));
+                // Your champion in a game: splash art behind the counter, the icon on the badge; from the League client.
+                var clientWasOn = Vm.LeagueClientEnabled;
+                var jinx = Vm.Game.Champions.First();
+                try
+                {
+                    Vm.LeagueClientEnabled = false;
+                    counter.Style.Champion = counter.Style.Champions.First(c => c.Value == OverlayChampionModes.Splash);
+                    badgePart.Style.Champion = badgePart.Style.Champions.First(c => c.Value == OverlayChampionModes.Icon);
+                    Assert.That(overlays.ChampionNote, Does.StartWith("Needs League client integration"));
+                    Assert.That(counter.Style.Summary, Does.EndWith("· Splash art"));
+                    Vm.LeagueClientEnabled = true;
+                    Assert.That(overlays.ChampionNote, Does.StartWith("Shows while you're in a game. The preview uses "), "an example outside a game");
+                    Assert.That((counter.Art, badgePart.Art), Is.Not.EqualTo(((OverlayChampionArt?)null, (OverlayChampionArt?)null)));
+                    Assert.That(State(record), Does.Contain("\"champion\":null"), "not on the stream outside a game");
+
+                    League.SetInGame(new InGameChampion(jinx.Key, 1));
+                    UiTestHost.Settle(2);
+                    Assert.That(overlays.ChampionNote, Is.EqualTo($"In a game as {jinx.Name}: it's on the overlays now."));
+                    using (var recordState = StateDoc(record))
+                    {
+                        var champion = recordState.RootElement.GetProperty("champion");
+                        Assert.That(champion.GetProperty("splash").GetString(), Does.EndWith($"/centered/{jinx.Id}_1.jpg"));
+                        Assert.That(champion.GetProperty("splashBase").GetString(), Does.EndWith($"/centered/{jinx.Id}_0.jpg"), "a chroma's art falls back to the base skin");
+                        Assert.That(recordState.RootElement.GetProperty("style").GetProperty("champion").GetString(), Is.EqualTo("splash"));
+                    }
+                    Assert.That(State(badge), Does.Contain(jinx.ImageFile));
+                    Assert.That(Saved().Items![0].Style.Champion, Is.EqualTo("splash"), "saved");
+                    overlays.SelectCommand.Execute(record);
+                    UiTestHost.Settle(2);
+                    window.GetVisualDescendants().OfType<Border>().First(x => x.Name == "OverlayPreview" && x.IsEffectivelyVisible).BringIntoView();
+                    UiTestHost.Settle(6);
+                    Capture("69-stream-overlays-champion");
+
+                    // The game ends: off the stream.
+                    League.SetInGame(null);
+                    Assert.That(State(badge), Does.Contain("\"champion\":null"));
+                }
+                finally
+                {
+                    League.SetInGame(null);
+                    counter.Style.Champion = counter.Style.Champions[0];
+                    badgePart.Style.Champion = badgePart.Style.Champions[0];
+                }
+
+                // The last game: pops up when a game ends, with the champion (and skin) played, from the League client's
+                // end-of-game screen until Riot publishes it.
+                overlays.AddCommand.Execute(OverlayTypes.LastGame);
+                var lastGame = overlays.Selected!;
+                Assert.That(lastGame.Timing.Mode.Value, Is.EqualTo(OverlayTimingModes.Change));
+                ((LastGamePartViewModel)lastGame.Content!).ShowDuration = true;
+                League.FinishGame(new ClientGameResult(5555004, RiotQueues.RankedSolo, true, false, DateTimeOffset.UtcNow, jinx.Key, 9, 2, 11, 212, 1721));
+                UiTestHost.Settle(2);
+                using (var lastState = StateDoc(lastGame))
+                {
+                    var game = lastState.RootElement.GetProperty("lastGame");
+                    Assert.That((game.GetProperty("gameId").GetInt64(), game.GetProperty("result").GetString(), game.GetProperty("champion").GetString()),
+                        Is.EqualTo((5555004L, "Victory", jinx.Name)));
+                    Assert.That((game.GetProperty("kda").GetString(), game.GetProperty("cs").GetString(), game.GetProperty("duration").GetString()),
+                        Is.EqualTo(("9 / 2 / 11", "212 CS · 7.4/min", "28:41")));
+                    Assert.That(game.GetProperty("splash").GetString(), Does.EndWith($"/centered/{jinx.Id}_1.jpg"), "the skin it was played with");
+                    Assert.That(lastState.RootElement.GetProperty("empty").GetBoolean(), Is.False);
+                }
+                Assert.That(lastGame.Summary, Does.Contain("Victory"));
+                UiTestHost.Settle(6);
+                Capture("72-stream-overlays-last-game");
+
+                // A streak: hidden until 3 in a row (a setting); the goal: the first one not reached yet.
+                overlays.AddCommand.Execute(OverlayTypes.Streak);
+                var streak = overlays.Selected!;
+                var streakPart = (StreakPartViewModel)streak.Content!;
+                Assert.That((streakPart.MinGames, streakPart.ShowLosses), Is.EqualTo((3, true)));
+                Assert.That(State(streak), Does.Contain("\"empty\":"));
+                overlays.AddCommand.Execute(OverlayTypes.Goal);
+                var goal = overlays.Selected!;
+                Assert.That(((GoalPartViewModel)goal.Content!).Goals[0].Label, Is.EqualTo("The first goal not reached yet"));
+                Assert.That(StateDoc(goal).RootElement.GetProperty("kind").GetString(), Is.EqualTo("goal"));
+
+                // The randomizer: hidden until a roll; each roll spins and lands on the overlay.
+                overlays.AddCommand.Execute(OverlayTypes.Randomizer);
+                var randomizer = overlays.Selected!;
+                var rollPart = (RandomizerPartViewModel)randomizer.Content!;
+                Assert.That(randomizer.Timing.Mode.Value, Is.EqualTo(OverlayTimingModes.Change));
+                rollPart.Label = "Viewers' pick";
+                rollPart.TestRollCommand.Execute(null);
+                int firstRoll;
+                using (var rollState = StateDoc(randomizer))
+                {
+                    var roll = rollState.RootElement.GetProperty("roll");
+                    firstRoll = roll.GetProperty("id").GetInt32();
+                    Assert.That((roll.GetProperty("team").GetBoolean(), roll.GetProperty("label").GetString(), roll.GetProperty("spin").GetBoolean()), Is.EqualTo((false, "Viewers' pick", true)));
+                    Assert.That(roll.GetProperty("picks").GetArrayLength(), Is.EqualTo(1));
+                    Assert.That(roll.GetProperty("reel").GetArrayLength(), Is.GreaterThan(1), "the champions it spins through");
+                }
+                rollPart.TestRollCommand.Execute(null);
+                Assert.That(StateDoc(randomizer).RootElement.GetProperty("roll").GetProperty("id").GetInt32(), Is.Not.EqualTo(firstRoll), "a new roll spins again");
+                UiTestHost.Settle(6);
+                Capture("73-stream-overlays-randomizer");
+
+                // A carousel: its own slides in turn, each with its own look; no randomizer among them.
+                // Added the way a person does: "Add", then the type in its menu (and likewise "Add slide").
+                PickFromMenu(window, "AddOverlay", OverlayTypes.Carousel);
+                var carousel = overlays.Selected!;
+                Assert.That((carousel.IsCarousel, carousel.Slides.Select(s => s.Type)), Is.EqualTo((true, new[] { "record", "badge" })));
+                Assert.That(carousel.SlideChoices.Select(c => c.Type), Is.EqualTo(OverlayTypes.Slides));
+                PickFromMenu(window, "AddSlide", OverlayTypes.LastGame);
+                Assert.That((carousel.Slides.Count, carousel.SelectedSlide?.Type), Is.EqualTo((3, "lastgame")));
+                carousel.MoveSlideUpCommand.Execute(carousel.SelectedSlide);
+                carousel.Slides[0].Style.Accent = "#60A5FA";
+                carousel.SlideSeconds = 6;
+                using (var carouselState = StateDoc(carousel))
+                {
+                    var root = carouselState.RootElement;
+                    Assert.That((root.GetProperty("kind").GetString(), root.GetProperty("slideSeconds").GetInt32()), Is.EqualTo(("carousel", 6)));
+                    Assert.That(root.GetProperty("slides").EnumerateArray().Select(s => s.GetProperty("kind").GetString()), Is.EqualTo(new[] { "record", "lastgame", "badge" }));
+                    Assert.That(root.GetProperty("slides")[0].GetProperty("style").GetProperty("accent").GetString(), Is.EqualTo("#60A5FA"));
+                    Assert.That(root.GetProperty("slides")[2].GetProperty("style").GetProperty("accent").GetString(), Is.Not.EqualTo("#60A5FA"), "each slide its own look");
+                }
+                Assert.That(Saved().Items!.Last().Slides!.Select(s => s.Type), Is.EqualTo(new[] { "record", "lastgame", "badge" }));
+                carousel.SelectSlideCommand.Execute(carousel.Slides[1]);
+                UiTestHost.Settle(6);
+                Capture("71-stream-overlays-carousel");
+
+                // Narrow: the list, then one overlay's settings with a way back.
+                Assert.That((overlays.ShowList, overlays.ShowEditor, overlays.ShowBack), Is.EqualTo((true, true, false)));
+                overlays.IsNarrow = true;
+                Assert.That((overlays.ShowList, overlays.ShowEditor, overlays.ShowBack), Is.EqualTo((false, true, true)));
+                overlays.BackToListCommand.Execute(null);
+                Assert.That((overlays.ShowList, overlays.ShowEditor), Is.EqualTo((true, false)));
+                overlays.IsNarrow = false;
+
+                // Resetting again starts from 0-0 again: the client's games were before it.
+                counter.ResetCommand.Execute(null);
+                Assert.That(Vm.OverlayRecordCount(record.Item.Record!), Is.EqualTo((0, 0, 0)));
+                Vm.LeagueClientEnabled = clientWasOn;
             }
             finally
             {
-                League.SetInGame(null);
-                counter.Style.Champion = counter.Style.Champions[0];
-                badgePart.Style.Champion = badgePart.Style.Champions[0];
+                overlays.Enabled = false;
+                overlays.SaveServerCommand.Execute(null);
             }
+            Assert.That(Vm.OverlaysRunning, Is.False);
 
-            // The last game: pops up when a game ends, with the champion (and skin) played, from the League client's
-            // end-of-game screen until Riot publishes it.
-            overlays.AddCommand.Execute(OverlayTypes.LastGame);
-            var lastGame = overlays.Selected!;
-            Assert.That(lastGame.Timing.Mode.Value, Is.EqualTo(OverlayTimingModes.Change));
-            ((LastGamePartViewModel)lastGame.Content!).ShowDuration = true;
-            League.FinishGame(new ClientGameResult(5555004, RiotQueues.RankedSolo, true, false, DateTimeOffset.UtcNow, jinx.Key, 9, 2, 11, 212, 1721));
-            UiTestHost.Settle(2);
-            using (var lastState = StateDoc(lastGame))
-            {
-                var game = lastState.RootElement.GetProperty("lastGame");
-                Assert.That((game.GetProperty("gameId").GetInt64(), game.GetProperty("result").GetString(), game.GetProperty("champion").GetString()),
-                    Is.EqualTo((5555004L, "Victory", jinx.Name)));
-                Assert.That((game.GetProperty("kda").GetString(), game.GetProperty("cs").GetString(), game.GetProperty("duration").GetString()),
-                    Is.EqualTo(("9 / 2 / 11", "212 CS · 7.4/min", "28:41")));
-                Assert.That(game.GetProperty("splash").GetString(), Does.EndWith($"/centered/{jinx.Id}_1.jpg"), "the skin it was played with");
-                Assert.That(lastState.RootElement.GetProperty("empty").GetBoolean(), Is.False);
-            }
-            Assert.That(lastGame.Summary, Does.Contain("Victory"));
-            UiTestHost.Settle(6);
-            Capture("72-stream-overlays-last-game");
-
-            // A streak: hidden until 3 in a row (a setting); the goal: the first one not reached yet.
-            overlays.AddCommand.Execute(OverlayTypes.Streak);
-            var streak = overlays.Selected!;
-            var streakPart = (StreakPartViewModel)streak.Content!;
-            Assert.That((streakPart.MinGames, streakPart.ShowLosses), Is.EqualTo((3, true)));
-            Assert.That(State(streak), Does.Contain("\"empty\":"));
-            overlays.AddCommand.Execute(OverlayTypes.Goal);
-            var goal = overlays.Selected!;
-            Assert.That(((GoalPartViewModel)goal.Content!).Goals[0].Label, Is.EqualTo("The first goal not reached yet"));
-            Assert.That(StateDoc(goal).RootElement.GetProperty("kind").GetString(), Is.EqualTo("goal"));
-
-            // The randomizer: hidden until a roll; each roll spins and lands on the overlay.
-            overlays.AddCommand.Execute(OverlayTypes.Randomizer);
-            var randomizer = overlays.Selected!;
-            var rollPart = (RandomizerPartViewModel)randomizer.Content!;
-            Assert.That(randomizer.Timing.Mode.Value, Is.EqualTo(OverlayTimingModes.Change));
-            rollPart.Label = "Viewers' pick";
-            rollPart.TestRollCommand.Execute(null);
-            int firstRoll;
-            using (var rollState = StateDoc(randomizer))
-            {
-                var roll = rollState.RootElement.GetProperty("roll");
-                firstRoll = roll.GetProperty("id").GetInt32();
-                Assert.That((roll.GetProperty("team").GetBoolean(), roll.GetProperty("label").GetString(), roll.GetProperty("spin").GetBoolean()), Is.EqualTo((false, "Viewers' pick", true)));
-                Assert.That(roll.GetProperty("picks").GetArrayLength(), Is.EqualTo(1));
-                Assert.That(roll.GetProperty("reel").GetArrayLength(), Is.GreaterThan(1), "the champions it spins through");
-            }
-            rollPart.TestRollCommand.Execute(null);
-            Assert.That(StateDoc(randomizer).RootElement.GetProperty("roll").GetProperty("id").GetInt32(), Is.Not.EqualTo(firstRoll), "a new roll spins again");
-            UiTestHost.Settle(6);
-            Capture("73-stream-overlays-randomizer");
-
-            // A carousel: its own slides in turn, each with its own look; no randomizer among them.
-            // Added the way a person does: "Add", then the type in its menu (and likewise "Add slide").
-            PickFromMenu(window, "AddOverlay", OverlayTypes.Carousel);
-            var carousel = overlays.Selected!;
-            Assert.That((carousel.IsCarousel, carousel.Slides.Select(s => s.Type)), Is.EqualTo((true, new[] { "record", "badge" })));
-            Assert.That(carousel.SlideChoices.Select(c => c.Type), Is.EqualTo(OverlayTypes.Slides));
-            PickFromMenu(window, "AddSlide", OverlayTypes.LastGame);
-            Assert.That((carousel.Slides.Count, carousel.SelectedSlide?.Type), Is.EqualTo((3, "lastgame")));
-            carousel.MoveSlideUpCommand.Execute(carousel.SelectedSlide);
-            carousel.Slides[0].Style.Accent = "#60A5FA";
-            carousel.SlideSeconds = 6;
-            using (var carouselState = StateDoc(carousel))
-            {
-                var root = carouselState.RootElement;
-                Assert.That((root.GetProperty("kind").GetString(), root.GetProperty("slideSeconds").GetInt32()), Is.EqualTo(("carousel", 6)));
-                Assert.That(root.GetProperty("slides").EnumerateArray().Select(s => s.GetProperty("kind").GetString()), Is.EqualTo(new[] { "record", "lastgame", "badge" }));
-                Assert.That(root.GetProperty("slides")[0].GetProperty("style").GetProperty("accent").GetString(), Is.EqualTo("#60A5FA"));
-                Assert.That(root.GetProperty("slides")[2].GetProperty("style").GetProperty("accent").GetString(), Is.Not.EqualTo("#60A5FA"), "each slide its own look");
-            }
-            Assert.That(Saved().Items!.Last().Slides!.Select(s => s.Type), Is.EqualTo(new[] { "record", "lastgame", "badge" }));
-            carousel.SelectSlideCommand.Execute(carousel.Slides[1]);
-            UiTestHost.Settle(6);
-            Capture("71-stream-overlays-carousel");
-
-            // Narrow: the list, then one overlay's settings with a way back.
-            Assert.That((overlays.ShowList, overlays.ShowEditor, overlays.ShowBack), Is.EqualTo((true, true, false)));
-            overlays.IsNarrow = true;
-            Assert.That((overlays.ShowList, overlays.ShowEditor, overlays.ShowBack), Is.EqualTo((false, true, true)));
-            overlays.BackToListCommand.Execute(null);
-            Assert.That((overlays.ShowList, overlays.ShowEditor), Is.EqualTo((true, false)));
-            overlays.IsNarrow = false;
-
-            // Resetting again starts from 0-0 again: the client's games were before it.
-            counter.ResetCommand.Execute(null);
-            Assert.That(Vm.OverlayRecordCount(record.Item.Record!), Is.EqualTo((0, 0, 0)));
-            Vm.LeagueClientEnabled = clientWasOn;
         }
         finally
         {
-            overlays.Enabled = false;
-            overlays.SaveServerCommand.Execute(null);
+            RemoveTestAccount();
         }
-        Assert.That(Vm.OverlaysRunning, Is.False);
-
-        // A backup now carries the account, its LP history and goals (restored after removing, below).
-        var backups = UiTestHost.Services.GetRequiredService<BackupService>();
-        var riotId = Vm.RiotAccount!.RiotId;
-        var checks = Vm.RankSnapshots.Count;
-        var goals = Vm.GoalViewModels().Count;
-        using var backupStream = new MemoryStream();
-        UiTestHost.Run(() => backups.ExportAsync(backupStream, "16.23.1"));
-        Assert.That(checks, Is.GreaterThan(0));
-
-        // Remove: asks, then everything of it goes.
-        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
-        var clearsBefore = Riot.Clears; // earlier tests in this process may have removed an account
-        var removing = Vm.RemoveRiotCommand.ExecuteAsync(null);
-        WaitFor(() => Vm.Dialog is not null);
-        Assert.That(Vm.Dialog!.Title, Is.EqualTo("Remove your Riot account?"));
-        Vm.Dialog.ConfirmCommand.Execute(null);
-        UiTestHost.Run(() => removing);
-        Assert.That((Vm.HasRiotAccount, Vm.PlayerStats), Is.EqualTo((false, (PlayerStatsIndex?)null)));
-        Assert.That(Riot.Clears, Is.EqualTo(clearsBefore + 1));
-        Assert.That(ahri.HasPlayerStat, Is.False);
-        Assert.That(Vm.Games!.HasAccount, Is.False);
-        Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<RiotAccount?>("riot.account", null), Is.Null);
-        Assert.That(Vm.RankSnapshots, Is.Empty);
-        Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().Get("riot.rankHistory", new List<RosterControl.Core.Rules.RankSnapshot>()), Is.Empty, "the LP history goes too");
-
-        // Restoring the backup brings them back (Riot only gives the current rank, so the history couldn't be fetched).
-        backupStream.Position = 0;
-        var backup = UiTestHost.Run(() => BackupService.ReadAsync(backupStream));
-        var restoring = Vm.Settings!.ImportBackupAsync(backup, "The backup");
-        WaitFor(() => Vm.Dialog is not null);
-        Assert.That(Vm.Dialog!.Message, Does.EndWith($"It also has My history, which replaces this device's: the Riot account {riotId}, LP history points: {checks}, goals: {goals}."));
-        Vm.Dialog.ConfirmCommand.Execute(null);
-        UiTestHost.Run(() => restoring);
-        Assert.That((Vm.HasRiotAccount, Vm.RiotAccount?.RiotId, Vm.RankSnapshots.Count, Vm.GoalViewModels().Count), Is.EqualTo((true, riotId, checks, goals)));
-        Assert.That(Riot.Clears, Is.EqualTo(clearsBefore + 1), "nothing to clear: no other account was linked");
-
-        // Leave no account for the tests after this one.
-        var removingAgain = Vm.RemoveRiotCommand.ExecuteAsync(null);
-        WaitFor(() => Vm.Dialog is not null);
-        Vm.Dialog!.ConfirmCommand.Execute(null);
-        UiTestHost.Run(() => removingAgain);
-        Assert.That(Vm.HasRiotAccount, Is.False);
     }
 
     [AvaloniaTest, Order(60)]
