@@ -249,6 +249,39 @@ namespace RosterControl.Data.Migrations
                     b.ToTable("RosterGroups", (string)null);
                 });
 
+            modelBuilder.Entity("RosterControl.Core.Model.TierList", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tiers")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("TiersJson");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TierLists", (string)null);
+                });
+
             modelBuilder.Entity("RosterControl.Core.Model.RosterEntry", b =>
                 {
                     b.HasOne("RosterControl.Core.Model.RosterGroup", null)

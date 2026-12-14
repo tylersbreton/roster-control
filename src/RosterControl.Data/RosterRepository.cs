@@ -474,6 +474,76 @@ public sealed class RosterRepository
         return await db.SaveChangesAsync(ct).ConfigureAwait(false);
     }, ct);
 
+    // ── Tier lists ──────────────────────────────────────────────────────────────────────────────────
+
+    public const int TierListNameLength = 60;
+    public const int TierNameLength = 40;
+
+    public async Task<List<TierList>> GetTierListsAsync(CancellationToken ct = default)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return (await db.TierLists.AsNoTracking().ToListAsync(ct).ConfigureAwait(false)).OrderBy(t => t.SortOrder).ThenBy(t => t.Id).ToList();
+    }
+
+    /// <summary>A new list, last, with the default S–D tiers.</summary>
+    public Task<TierList> AddTierListAsync(string name, Position? role, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        var max = await db.TierLists.Select(t => (int?)t.SortOrder).MaxAsync(ct).ConfigureAwait(false) ?? -1;
+        var list = new TierList { Name = Clean(name, TierListNameLength, L.T("Tier list")), Role = role, SortOrder = max + 1, Tiers = TierList.DefaultTiers() };
+        db.TierLists.Add(list);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return list;
+    }, ct);
+
+    /// <summary>Saves a list's name, role and tiers (a champion appears at most once: its first placement wins).</summary>
+    public Task<bool> SaveTierListAsync(TierList list, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        var stored = await db.TierLists.FirstOrDefaultAsync(t => t.Id == list.Id, ct).ConfigureAwait(false);
+        if (stored is null) return false;
+        stored.Name = Clean(list.Name, TierListNameLength, L.T("Tier list"));
+        stored.Role = list.Role;
+        stored.Tiers = CleanTiers(list.Tiers);
+        stored.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return true;
+    }, ct);
+
+    public Task<bool> DeleteTierListAsync(int id, CancellationToken ct = default) => WriteAsync(async db =>
+        await db.TierLists.Where(t => t.Id == id).ExecuteDeleteAsync(ct).ConfigureAwait(false) > 0, ct);
+
+    /// <summary>Puts a deleted list back (undo), at its old place.</summary>
+    public Task<TierList> RestoreTierListAsync(TierList list, int index, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        var copy = new TierList { Name = Clean(list.Name, TierListNameLength, L.T("Tier list")), Role = list.Role, Tiers = CleanTiers(list.Tiers), CreatedAt = list.CreatedAt };
+        var others = (await db.TierLists.ToListAsync(ct).ConfigureAwait(false)).OrderBy(t => t.SortOrder).ThenBy(t => t.Id).ToList();
+        others.Insert(Math.Clamp(index, 0, others.Count), copy);
+        for (var i = 0; i < others.Count; i++) others[i].SortOrder = i;
+        db.TierLists.Add(copy);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return copy;
+    }, ct);
+
+    public Task ReorderTierListsAsync(IReadOnlyList<int> ids, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        var lists = await db.TierLists.Where(t => ids.Contains(t.Id)).ToListAsync(ct).ConfigureAwait(false);
+        foreach (var t in lists) t.SortOrder = ids.IndexOf(t.Id);
+        return await db.SaveChangesAsync(ct).ConfigureAwait(false);
+    }, ct);
+
+    private static List<TierData> CleanTiers(IEnumerable<TierData>? tiers)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return (tiers ?? []).Select(t => new TierData
+        {
+            Name = Clean(t.Name, TierNameLength, "?"),
+            Color = IsHexColor(t.Color) ? t.Color : "#8C99AD",
+            Champions = (t.Champions ?? []).Where(c => !string.IsNullOrWhiteSpace(c) && seen.Add(c)).ToList(),
+        }).ToList();
+    }
+
+    private static bool IsHexColor(string? value) =>
+        value is { Length: 7 } && value[0] == '#' && value.Skip(1).All(Uri.IsHexDigit);
+
     // ── Backup support ──────────────────────────────────────────────────────────────────────────────
 
     public async Task<RosterBackup> ExportAsync(string? gameVersion, CancellationToken ct = default)
@@ -493,6 +563,8 @@ public sealed class RosterRepository
             Profiles = await db.Profiles.AsNoTracking().ToListAsync(ct).ConfigureAwait(false),
             Matchups = (await db.Matchups.AsNoTracking().ToListAsync(ct).ConfigureAwait(false)).OrderBy(m => m.ChampionId).ThenBy(m => m.SortOrder).ToList(),
             Builds = (await db.Builds.AsNoTracking().ToListAsync(ct).ConfigureAwait(false)).OrderBy(b => b.ChampionId).ThenBy(b => b.SortOrder).ToList(),
+            TierLists = (await GetTierListsAsync(ct).ConfigureAwait(false))
+                .Select(t => new BackupTierList { Name = t.Name, Role = t.Role, Tiers = t.Tiers.Select(x => x.Clone()).ToList(), CreatedAt = t.CreatedAt }).ToList(),
         };
     }
 
@@ -554,6 +626,14 @@ public sealed class RosterRepository
             var copy = Copy(b);
             copy.Id = 0;
             db.Builds.Add(copy);
+        }
+        // Tier lists: a backup made before they existed has none (null) and leaves the device's alone.
+        if (backup.TierLists is { } tierLists)
+        {
+            await db.TierLists.ExecuteDeleteAsync(ct).ConfigureAwait(false);
+            var order = 0;
+            foreach (var t in tierLists)
+                db.TierLists.Add(new TierList { Name = Clean(t.Name, TierListNameLength, L.T("Tier list")), Role = t.Role, SortOrder = order++, Tiers = CleanTiers(t.Tiers), CreatedAt = t.CreatedAt });
         }
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         await tx.CommitAsync(ct).ConfigureAwait(false);
@@ -754,6 +834,19 @@ public sealed class RosterBackup
     /// the device's alone. Older versions skip it (unknown members are ignored), so the schema version stays 1.
     /// </summary>
     public Dictionary<string, System.Text.Json.JsonElement>? History { get; set; }
+    /// <summary>
+    /// Tier lists (1.17+). Null when the backup has none because it was made before they existed: restoring then leaves
+    /// the device's alone; an empty list clears them. Older versions skip it, so the schema version stays 1.
+    /// </summary>
+    public List<BackupTierList>? TierLists { get; set; }
+}
+
+public sealed class BackupTierList
+{
+    public string Name { get; set; } = "";
+    public Position? Role { get; set; }
+    public List<TierData> Tiers { get; set; } = [];
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 public sealed class BackupRoster

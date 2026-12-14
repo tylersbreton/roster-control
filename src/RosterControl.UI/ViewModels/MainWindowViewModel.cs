@@ -35,6 +35,8 @@ public enum Section
     Rank,
     Insights,
     Overlays,
+    // 17 on main too, where 13–16 are kept free for the pages above.
+    TierLists = 17,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -167,7 +169,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsOverlaysSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsOverlaysSection), nameof(IsTierListsSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -211,6 +213,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsRankSection => CurrentSection == Section.Rank;
     public bool IsInsightsSection => CurrentSection == Section.Insights;
     public bool IsOverlaysSection => CurrentSection == Section.Overlays;
+    public bool IsTierListsSection => CurrentSection == Section.TierLists;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
     public string PatchText => _game is null ? "" : L.F("Patch data {0}", _game.Version);
 
@@ -273,6 +276,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public RankViewModel? Rank { get; private set; }
     public InsightsViewModel? Insights { get; private set; }
     public OverlaysViewModel? Overlays { get; private set; }
+    public TierListsViewModel? TierLists { get; private set; }
     public SettingsViewModel? Settings { get; private set; }
 
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
@@ -479,6 +483,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Rank = new RankViewModel(this);
         Insights = new InsightsViewModel(this);
         Overlays = OverlaysSupported ? new OverlaysViewModel(this) : null;
+        TierLists = new TierListsViewModel(this);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
         CanGoBack = false;
@@ -545,6 +550,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Rank => Rank,
             Section.Insights => Insights,
             Section.Overlays => ShowOverlays ? Overlays : null,
+            Section.TierLists => TierLists,
             Section.Settings => Settings,
             _ => CurrentPage,
         };
@@ -560,6 +566,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         if (!IsTransient(section)) _preferences.Set("ui.section", section);
         if (page is IPage p) await p.OnNavigatedToAsync();
         if (section == Section.Draft) await OfferLeagueClientDraftAsync();
+    }
+
+    public async Task OpenTierListAsync(int listId)
+    {
+        if (TierLists is null || _game is null) return;
+        // Back returns to the page the pill was on (the champion).
+        if (CurrentPage is not null && !ReferenceEquals(CurrentPage, TierLists)) _history.Push((CurrentSection, CurrentPage));
+        await NavigateAsync(Section.TierLists, pushHistory: true);
+        CanGoBack = _history.Count > 0;
+        await TierLists.ShowListAsync(listId);
     }
 
     public void OpenChampion(string championId, ChampionTab? tab = null, ChampionSequence? sequence = null, int? buildId = null) =>

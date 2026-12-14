@@ -453,6 +453,7 @@
     <DataTemplate DataType="vm:RunesViewModel"><v:RunesView /></DataTemplate>
     <DataTemplate DataType="vm:ChampionStatsViewModel"><v:ChampionStatsView /></DataTemplate>
     <DataTemplate DataType="vm:RandomPickViewModel"><v:RandomPickView /></DataTemplate>
+    <DataTemplate DataType="vm:TierListsViewModel"><v:TierListsView /></DataTemplate>
     <DataTemplate DataType="vm:CounterPicksViewModel"><v:CounterPicksView /></DataTemplate>
     <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
     <DataTemplate DataType="vm:GamesViewModel"><v:GamesView /></DataTemplate>
@@ -685,6 +686,12 @@
                   <TextBlock c:Tr.Text="Random pick" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
+              <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsTierListsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.TierLists}" c:Tr.Tip="Tier lists — rank champions in tiers and share them as an image">
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="rows-3" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
+                  <TextBlock c:Tr.Text="Tier lists" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
               <!-- Your own games and rank (Settings → Riot account): everything about your game history goes here -->
               <StackPanel Spacing="2" IsVisible="{Binding HasRiotAccount}">
                 <TextBlock c:Tr.Text="MY HISTORY" Classes="overline muted" Margin="11,14,0,8" IsVisible="{Binding ShowSidebarHeadings}" />
@@ -768,6 +775,9 @@
             </RadioButton>
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="dices" /><TextBlock c:Tr.Text="Random pick" /></StackPanel>
+            </RadioButton>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsTierListsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.TierLists}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="rows-3" /><TextBlock c:Tr.Text="Tier lists" /></StackPanel>
             </RadioButton>
             <StackPanel Spacing="2" IsVisible="{Binding HasRiotAccount}">
               <TextBlock c:Tr.Text="MY HISTORY" Classes="overline muted" Margin="14,10,0,4" />

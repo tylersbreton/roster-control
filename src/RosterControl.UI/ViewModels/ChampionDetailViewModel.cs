@@ -191,8 +191,20 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
 
     partial void OnNotesChanged(string value) => SaveProfile();
 
+    /// <summary>The champion's tier in each tier list that ranks it (pills by the name).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTierBadges))]
+    private IReadOnlyList<TierBadge> _tierBadges = [];
+
+    public bool HasTierBadges => TierBadges.Count > 0;
+
+    [RelayCommand]
+    private Task OpenTierListAsync(TierBadge badge) => _shell.OpenTierListAsync(badge.ListId);
+
     public async Task OnNavigatedToAsync()
     {
+        // Every time: the lists may have changed while away (Back from the tier list).
+        TierBadges = TierBadge.For(await _shell.Repository.GetTierListsAsync(), Champion.Id);
         if (_loaded) return;
         _loaded = true;
         await LoadPlacementsAsync();

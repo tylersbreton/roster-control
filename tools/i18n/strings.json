@@ -780,12 +780,14 @@
   "plural": "{0} champion",
   "files": [
    "src/RosterControl.UI/Controls/RosterImage.cs",
+   "src/RosterControl.UI/Controls/TierListImage.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs",
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.cs",
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs",
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs",
-   "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+   "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -997,7 +999,14 @@
   "key": "{0} in {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
-   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
+   "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} in {1} · open the tier list",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -1589,6 +1598,19 @@
   "key": "{0} taken · {1} lost",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} tier list",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} tiers",
+  "plural": "{0} tier",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -2322,6 +2344,12 @@
   ]
  },
  {
+  "key": "Add a row at the bottom",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "Add a shared roster",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs"
@@ -2355,8 +2383,10 @@
   "key": "Add champions",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs",
    "src/RosterControl.UI/Views/MatchupsView.axaml",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -2420,13 +2450,21 @@
   ]
  },
  {
+  "key": "Add tier",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "Add to {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dialogs.cs",
    "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml.cs"
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs",
+   "src/RosterControl.UI/Views/RostersView.axaml.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -2656,6 +2694,7 @@
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs",
    "src/RosterControl.UI/Views/MatchupsView.axaml"
   ]
  },
@@ -2694,7 +2733,8 @@
   "key": "Already in {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml.cs"
+   "src/RosterControl.UI/Views/RostersView.axaml.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -2817,7 +2857,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
-   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -3441,7 +3482,8 @@
   "key": "Bottom",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -3781,13 +3823,15 @@
  {
   "key": "Champion pool",
   "files": [
-   "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+   "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
   "key": "CHAMPION POOL",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -4114,7 +4158,8 @@
    "src/RosterControl.UI/Views/LibraryView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
-   "src/RosterControl.UI/Views/RunesView.axaml"
+   "src/RosterControl.UI/Views/RunesView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -4166,6 +4211,18 @@
   ]
  },
  {
+  "key": "Clear tier",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
+  "key": "Cleared \"{0}\"",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
   "key": "Cleared all items",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
@@ -4214,6 +4271,12 @@
   ]
  },
  {
+  "key": "Click to open · right-click to rank · drag a champion back here to unrank it",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "Click to open and add a build",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs"
@@ -4256,7 +4319,8 @@
  {
   "key": "Colour",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -4713,7 +4777,8 @@
   "key": "Couldn't save the image: ",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml.cs"
+   "src/RosterControl.UI/Views/RostersView.axaml.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -4802,7 +4867,8 @@
   "key": "Crimson",
   "files": [
    "src/RosterControl.UI/Services/AppTheme.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -5127,7 +5193,8 @@
  {
   "key": "Delete \"{0}\"?",
   "files": [
-   "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+   "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -5161,6 +5228,12 @@
   ]
  },
  {
+  "key": "Delete list",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
   "key": "Delete roster",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs"
@@ -5185,15 +5258,40 @@
   ]
  },
  {
+  "key": "Delete this list…",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "Delete this roster…",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
   ]
  },
  {
+  "key": "Delete tier",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Delete tier \"{0}\"?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Delete tier…",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "Deleted \"{0}\"",
   "files": [
-   "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+   "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -5212,6 +5310,12 @@
   "key": "Deleted roster \"{0}\"",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs"
+  ]
+ },
+ {
+  "key": "Deleted tier \"{0}\"",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -5304,7 +5408,8 @@
  {
   "key": "Double-click to rename",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -5353,6 +5458,12 @@
   ]
  },
  {
+  "key": "Drag champions into a tier",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "Drag champions into your groups",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -5397,7 +5508,8 @@
  {
   "key": "Drop champions here",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -5549,7 +5661,8 @@
  {
   "key": "Ember",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -6192,6 +6305,12 @@
   ]
  },
  {
+  "key": "For which role?",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "FORM",
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml"
@@ -6449,7 +6568,8 @@
   "key": "Gold",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -6784,7 +6904,8 @@
  {
   "key": "Hextech",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -6836,6 +6957,12 @@
   ]
  },
  {
+  "key": "Hide champions already in a tier of this list",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "Hide champions that are already in a group",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -6845,6 +6972,12 @@
   "key": "Hide ignored",
   "files": [
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Hide ranked",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -7305,6 +7438,20 @@
   ]
  },
  {
+  "key": "Its {0} champions go back to the pool.",
+  "plural": "Its {0} champion goes back to the pool.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Its {0} ranked champions will be removed.",
+  "plural": "Its {0} ranked champion will be removed.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
   "key": "Its link stops working: remove its Browser Source from OBS too.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
@@ -7320,14 +7467,16 @@
   "key": "Jade",
   "files": [
    "src/RosterControl.UI/Services/AppTheme.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
   "key": "Jungle",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -8136,6 +8285,12 @@
   ]
  },
  {
+  "key": "Make tier lists for every role or for fun: drag champions into S, A, B, C and D, rename or recolour the tiers, and share the list as an image.",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "Making a code…",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -8410,7 +8565,8 @@
   "key": "Middle",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -8499,7 +8655,8 @@
    "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/ItemSetView.axaml",
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -8562,14 +8719,17 @@
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml.cs",
-   "src/RosterControl.UI/Views/SelectionToolbar.axaml"
+   "src/RosterControl.UI/Views/SelectionToolbar.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
   "key": "Move to {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs",
-   "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs"
+   "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -8590,7 +8750,8 @@
    "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/ItemSetView.axaml",
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -8666,6 +8827,12 @@
   "key": "Name, e.g. Flex, Clash or ARAM",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Name, e.g. Mid tiers or Fun picks",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -8790,6 +8957,18 @@
   "key": "New this patch: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.cs"
+  ]
+ },
+ {
+  "key": "New tier list",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
+  "key": "NEW TIER LIST",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -8918,7 +9097,8 @@
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/LibraryView.axaml",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -9990,7 +10170,8 @@
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml.cs",
-   "src/RosterControl.UI/Views/SelectionToolbar.axaml"
+   "src/RosterControl.UI/Views/SelectionToolbar.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -10315,6 +10496,12 @@
   ]
  },
  {
+  "key": "Page · rank champions in S–D tiers and share the list as an image",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
   "key": "Page · side by side",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -10397,6 +10584,7 @@
   "key": "patch {0}",
   "files": [
    "src/RosterControl.UI/Controls/RosterImage.cs",
+   "src/RosterControl.UI/Controls/TierListImage.cs",
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
   ]
  },
@@ -10667,7 +10855,8 @@
   "key": "PNG image",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml.cs"
+   "src/RosterControl.UI/Views/RostersView.axaml.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -10991,6 +11180,12 @@
   ]
  },
  {
+  "key": "Rank champions your way",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "Rank emblem",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -11018,6 +11213,12 @@
   "key": "Ranked games",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "Ranked in this list",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -11247,7 +11448,9 @@
  {
   "key": "Remove from {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+   "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -11341,7 +11544,8 @@
  {
   "key": "Rename",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -11361,7 +11565,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs",
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs"
+   "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -11435,7 +11640,8 @@
  {
   "key": "Restored \"{0}\"",
   "files": [
-   "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+   "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -11584,7 +11790,8 @@
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/RankView.axaml",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -11959,7 +12166,8 @@
  {
   "key": "Save as image…",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml.cs"
+   "src/RosterControl.UI/Views/RostersView.axaml.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -12023,6 +12231,12 @@
   ]
  },
  {
+  "key": "Save tier list image",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
+  ]
+ },
+ {
   "key": "Saved",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -12033,7 +12247,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml.cs"
+   "src/RosterControl.UI/Views/RostersView.axaml.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -12125,7 +12340,8 @@
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/CompareView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -12354,7 +12570,8 @@
  {
   "key": "Share as image",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml.cs"
+   "src/RosterControl.UI/Views/RostersView.axaml.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -12424,7 +12641,8 @@
   "key": "Shared {0}",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml.cs"
+   "src/RosterControl.UI/Views/RostersView.axaml.cs",
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
  },
  {
@@ -12710,13 +12928,15 @@
  {
   "key": "Sky",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
   "key": "Slate",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -13237,7 +13457,8 @@
  {
   "key": "Sun",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -13246,7 +13467,8 @@
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Model/Enums.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -13316,6 +13538,12 @@
   "key": "Switch, create, rename or delete rosters (e.g. Solo/Duo, Flex, ARAM)",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Switch, create, rename or delete tier lists",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -13395,6 +13623,12 @@
   "key": "Tap a champion to add it to a group · hold one to drag it",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Tap a champion to rank it · hold one to drag it",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -13731,6 +13965,12 @@
   "key": "The line: your last {0} games at each game (fewer at the start). Dashed: your average over {1}, green above it and red below.",
   "files": [
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+  ]
+ },
+ {
+  "key": "The list is empty.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -14074,6 +14314,12 @@
   ]
  },
  {
+  "key": "THIS LIST",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
   "key": "This PC isn't on a network right now, so there's no link for another PC.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -14126,6 +14372,46 @@
   "key": "TIER",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Tier list",
+  "files": [
+   "src/RosterControl.Data/RosterRepository.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Tier list - {0}.png",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml.cs"
+  ]
+ },
+ {
+  "key": "Tier lists",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs",
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "TIER LISTS",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
+  "key": "Tier lists — rank champions in tiers and share them as an image",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Tier options",
+  "files": [
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -14220,7 +14506,8 @@
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {
@@ -14360,7 +14647,8 @@
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
    "src/RosterControl.UI/ViewModels/RosterGroupViewModel.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Selection.cs",
-   "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+   "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
+   "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
  },
  {
@@ -14548,7 +14836,8 @@
  {
   "key": "Void",
   "files": [
-   "src/RosterControl.UI/Views/RostersView.axaml"
+   "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
  {

@@ -90,6 +90,27 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              <!-- Its tier in each tier list that ranks it; a click opens the list -->
+              <ItemsControl Name="HeroTierBadges" ItemsSource="{Binding TierBadges}" VerticalAlignment="Center" IsVisible="{Binding HasTierBadges}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:TierBadge">
+                    <Button Classes="plain" ToolTip.Tip="{Binding Tip}" Cursor="Hand"
+                            Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).OpenTierListCommand}" CommandParameter="{Binding}">
+                      <Border CornerRadius="4" Background="{DynamicResource Brush.Glass}" BorderBrush="{Binding Accent}" BorderThickness="1" ClipToBounds="True">
+                        <StackPanel Orientation="Horizontal">
+                          <Border Background="{Binding Accent}" Padding="6,1" MinWidth="20">
+                            <TextBlock Text="{Binding TierName}" FontSize="11" FontWeight="Bold" Foreground="#060A11" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       MaxWidth="90" TextTrimming="CharacterEllipsis" />
+                          </Border>
+                          <TextBlock Text="{Binding ListName}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Margin="6,2,7,2"
+                                     MaxWidth="160" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
               <ItemsControl ItemsSource="{Binding Positions}" VerticalAlignment="Center" IsVisible="{Binding HasPositions}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>

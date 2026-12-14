@@ -1,0 +1,52 @@
+{
+ "entries": {
+  "{0} in {1}": "{0} en {1}",
+  "{0} tier list": "Tier list de {0}",
+  "{0} tiers": {
+   "one": "{0} tier",
+   "other": "{0} tiers"
+  },
+  "Add a row at the bottom": "Añadir una fila al final",
+  "Add tier": "Añadir tier",
+  "Clear tier": "Vaciar tier",
+  "Cleared \"{0}\"": "«{0}» vaciado",
+  "Click to open · right-click to rank · drag a champion back here to unrank it": "Clic para abrir · clic derecho para clasificar · arrastra un campeón aquí para quitarlo de la clasificación",
+  "Delete list": "Eliminar lista",
+  "Delete this list…": "Eliminar esta lista…",
+  "Delete tier": "Eliminar tier",
+  "Delete tier \"{0}\"?": "¿Eliminar el tier «{0}»?",
+  "Delete tier…": "Eliminar tier…",
+  "Deleted tier \"{0}\"": "Tier «{0}» eliminado",
+  "Drag champions into a tier": "Arrastra campeones a un tier",
+  "For which role?": "¿Para qué rol?",
+  "Hide champions already in a tier of this list": "Ocultar los campeones que ya están en un tier de esta lista",
+  "Hide ranked": "Ocultar clasificados",
+  "Its {0} champions go back to the pool.": {
+   "one": "Su {0} campeón vuelve al pool.",
+   "other": "Sus {0} campeones vuelven al pool."
+  },
+  "Its {0} ranked champions will be removed.": {
+   "one": "Se quitará su {0} campeón clasificado.",
+   "other": "Se quitarán sus {0} campeones clasificados."
+  },
+  "Make tier lists for every role or for fun: drag champions into S, A, B, C and D, rename or recolour the tiers, and share the list as an image.": "Crea tier lists para cada rol o por diversión: arrastra campeones a S, A, B, C y D, cambia el nombre o el color de los tiers y comparte la lista como imagen.",
+  "Name, e.g. Mid tiers or Fun picks": "Nombre, p. ej. Tiers de mid o Picks divertidos",
+  "New tier list": "Nueva tier list",
+  "NEW TIER LIST": "NUEVA TIER LIST",
+  "Page · rank champions in S–D tiers and share the list as an image": "Página · clasifica campeones en tiers S–D y comparte la lista como imagen",
+  "Rank champions your way": "Clasifica a los campeones a tu manera",
+  "Ranked in this list": "Clasificado en esta lista",
+  "Save tier list image": "Guardar imagen de la tier list",
+  "Switch, create, rename or delete tier lists": "Cambiar, crear, renombrar o eliminar tier lists",
+  "Tap a champion to rank it · hold one to drag it": "Toca un campeón para clasificarlo · mantenlo pulsado para arrastrarlo",
+  "The list is empty.": "La lista está vacía.",
+  "THIS LIST": "ESTA LISTA",
+  "Tier list": "Tier list",
+  "Tier list - {0}.png": "Tier list - {0}.png",
+  "Tier lists": "Tier lists",
+  "TIER LISTS": "TIER LISTS",
+  "Tier lists — rank champions in tiers and share them as an image": "Tier lists: clasifica campeones en tiers y compártelos como imagen",
+  "Tier options": "Opciones del tier",
+  "{0} in {1} · open the tier list": "{0} en {1} · abrir la tier list"
+ }
+}

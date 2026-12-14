@@ -24,6 +24,7 @@ public class UpgradeTests
         "20261125171225_MatchupRole",
         "20261125212436_BuildDefault",
         "20261126145204_Rosters",
+        "20261214035341_TierLists",
     ];
 
     /// <summary>Released versions and the last migration they shipped with.</summary>
