@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json.Nodes;
 using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
@@ -235,6 +236,184 @@ public class LeagueClientTests
         Assert.That(ChampSelectParser.IsSummonersRift("oops"), Is.Null);
     }
 
+    // ── Item by item: each reads only its own part of the client ─────────────────────────────────────
+
+    /// <summary>A League client on a fake connection: answers what it's set to answer and records every request.</summary>
+    private sealed class FakeClient : HttpMessageHandler
+    {
+        private readonly object _gate = new();
+        private readonly List<string> _requests = [];
+        public volatile string Phase = "Lobby";
+        public volatile bool InChampSelect;
+        public int Finds;
+
+        public string[] Requests
+        {
+            get
+            {
+                lock (_gate) return [.. _requests];
+            }
+        }
+
+        public void Clear()
+        {
+            lock (_gate) _requests.Clear();
+        }
+
+        public ClientConnection? Find(CancellationToken ct)
+        {
+            Interlocked.Increment(ref Finds);
+            return new ClientConnection(new HttpClient(this, disposeHandler: false) { BaseAddress = new Uri("https://127.0.0.1:1/") });
+        }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var path = request.RequestUri!.AbsolutePath.TrimStart('/');
+            lock (_gate) _requests.Add(path);
+            string? body = path switch
+            {
+                "lol-champ-select/v1/session" => InChampSelect ? Session().ToJsonString() : null,
+                "lol-gameflow/v1/gameflow-phase" => $"\"{Phase}\"",
+                "lol-gameflow/v1/session" => """{"gameData":{"gameId":77,"queue":{"id":420,"mapId":11,"gameMode":"CLASSIC"},"playerChampionSelections":[{"puuid":"me","championId":103,"selectedSkinIndex":2}]},"map":{"id":11},"gameMode":"CLASSIC"}""",
+                "lol-summoner/v1/current-summoner" => """{"puuid":"me"}""",
+                "lol-end-of-game/v1/eog-stats-block" => """{"gameId":77,"teams":[{"isPlayerTeam":true,"isWinningTeam":true}]}""",
+                _ => null,
+            };
+            return Task.FromResult(body is null
+                ? new HttpResponseMessage(HttpStatusCode.NotFound)
+                : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
+        }
+    }
+
+    private static void WaitFor(Func<bool> condition, string what)
+    {
+        var until = DateTime.UtcNow.AddSeconds(10);
+        while (!condition())
+        {
+            if (DateTime.UtcNow > until) Assert.Fail("Timed out waiting for " + what);
+            Thread.Sleep(5);
+        }
+    }
+
+    /// <summary>Lets the loop go round a good number of times.</summary>
+    private static void Rounds(FakeClient client, int rounds = 30)
+    {
+        var start = client.Requests.Length;
+        WaitFor(() => client.Requests.Length >= start + rounds, rounds + " requests");
+    }
+
+    private static LeagueClientWatcher Watcher(FakeClient client) => new(null, client.Find) { Pace = 0.002 };
+
+    [Test]
+    public void With_nothing_on_the_client_isnt_looked_for()
+    {
+        var client = new FakeClient();
+        using var watcher = Watcher(client);
+        watcher.SetFeatures(LeagueClientFeatures.None);
+        Thread.Sleep(100);
+        Assert.That(watcher.Loop, Is.Null);
+        Assert.That(watcher.IsRunning, Is.False);
+        Assert.That(client.Finds, Is.Zero, "no process, lockfile or port");
+        Assert.That(client.Requests, Is.Empty);
+
+        // On, then every item off: it stops, and nothing more is read.
+        watcher.SetFeatures(LeagueClientFeatures.All);
+        Rounds(client, 5);
+        var loop = watcher.Loop!;
+        watcher.SetFeatures(LeagueClientFeatures.None);
+        Assert.That(watcher.IsRunning, Is.False);
+        Assert.That(watcher.Features, Is.EqualTo(LeagueClientFeatures.None));
+        Assert.That(loop.Wait(TimeSpan.FromSeconds(10)), Is.True);
+        var finds = client.Finds;
+        client.Clear();
+        Thread.Sleep(100);
+        Assert.That(client.Requests, Is.Empty);
+        Assert.That(client.Finds, Is.EqualTo(finds));
+    }
+
+    [Test]
+    public void Draft_sync_alone_reads_only_champ_select()
+    {
+        var client = new FakeClient { Phase = "InProgress", InChampSelect = true };
+        using var watcher = Watcher(client);
+        var ended = 0;
+        watcher.GameEnded += () => Interlocked.Increment(ref ended);
+        watcher.SetFeatures(LeagueClientFeatures.Draft);
+        WaitFor(() => watcher.Current is not null, "the champ select");
+        client.InChampSelect = false;
+        client.Phase = "EndOfGame";
+        Rounds(client);
+        Assert.That(client.Requests.Distinct(), Is.EquivalentTo(new[] { "lol-champ-select/v1/session", "lol-gameflow/v1/session" }),
+            "the session, and once per champ select its map and mode");
+        Assert.That(watcher.Current, Is.Null);
+        Assert.That(watcher.InGame, Is.Null);
+        Assert.That(ended, Is.Zero);
+    }
+
+    [Test]
+    public void After_a_game_alone_reads_the_game_flow_and_the_end_screen()
+    {
+        var client = new FakeClient { Phase = "InProgress", InChampSelect = true };
+        using var watcher = Watcher(client);
+        var results = new List<ClientGameResult>();
+        watcher.GameFinished += r => { lock (results) results.Add(r); };
+        watcher.SetFeatures(LeagueClientFeatures.AfterGame);
+        Rounds(client);
+        client.Phase = "EndOfGame";
+        WaitFor(() => { lock (results) return results.Count == 1; }, "the game's result");
+        Rounds(client);
+        Assert.That(results[0].GameId, Is.EqualTo(77));
+        Assert.That(results[0].Win, Is.True);
+        Assert.That(client.Requests.Distinct(), Is.EquivalentTo(new[] { "lol-gameflow/v1/gameflow-phase", "lol-end-of-game/v1/eog-stats-block", "lol-gameflow/v1/session" }));
+        Assert.That(client.Requests.Count(r => r == "lol-end-of-game/v1/eog-stats-block"), Is.EqualTo(1), "once per game");
+        Assert.That(watcher.Current, Is.Null, "champ select isn't read");
+        Assert.That(watcher.InGame, Is.Null, "nor the game under way");
+    }
+
+    [Test]
+    public void Your_champion_alone_reads_the_game_under_way()
+    {
+        var client = new FakeClient { Phase = "InProgress", InChampSelect = true };
+        using var watcher = Watcher(client);
+        var ended = 0;
+        watcher.GameEnded += () => Interlocked.Increment(ref ended);
+        watcher.SetFeatures(LeagueClientFeatures.InGame);
+        WaitFor(() => watcher.InGame is not null, "your champion");
+        Assert.That(watcher.InGame, Is.EqualTo(new InGameChampion(103, 2)));
+        client.Phase = "EndOfGame";
+        WaitFor(() => watcher.InGame is null, "the game to end");
+        Rounds(client);
+        Assert.That(client.Requests.Distinct(), Is.EquivalentTo(new[] { "lol-gameflow/v1/gameflow-phase", "lol-summoner/v1/current-summoner", "lol-gameflow/v1/session" }));
+        Assert.That(ended, Is.Zero, "the end screen isn't read");
+        Assert.That(watcher.Current, Is.Null);
+    }
+
+    [Test]
+    public void Turning_an_item_off_clears_what_it_showed_and_stops_its_reads()
+    {
+        var client = new FakeClient { Phase = "InProgress" };
+        using var watcher = Watcher(client);
+        watcher.SetFeatures(LeagueClientFeatures.All);
+        WaitFor(() => watcher.InGame is not null, "your champion");
+        watcher.SetFeatures(LeagueClientFeatures.Draft | LeagueClientFeatures.AfterGame);
+        Assert.That(watcher.InGame, Is.Null, "cleared at once");
+        Thread.Sleep(50);
+        client.Clear();
+        Rounds(client);
+        Assert.That(client.Requests, Has.None.EqualTo("lol-summoner/v1/current-summoner"));
+        Assert.That(watcher.InGame, Is.Null);
+        Assert.That(watcher.IsRunning, Is.True);
+
+        client.InChampSelect = true;
+        WaitFor(() => watcher.Current is not null, "the champ select");
+        watcher.SetFeatures(LeagueClientFeatures.AfterGame);
+        Assert.That(watcher.Current, Is.Null, "Draft sync off: the Draft page stops following");
+        Thread.Sleep(50);
+        client.Clear();
+        Rounds(client);
+        Assert.That(client.Requests, Has.None.EqualTo("lol-champ-select/v1/session"));
+    }
+
     [Test]
     public void Stopping_ends_the_loop_at_once()
     {
@@ -264,7 +443,10 @@ public class LeagueClientTests
     [Test]
     public void Each_champ_select_is_numbered_and_only_changes_are_raised()
     {
-        using var watcher = new LeagueClientWatcher();
+        // Draft sync on, with no client to find (the loop finds nothing, so it publishes only null).
+        using var watcher = new LeagueClientWatcher(null, _ => null) { Pace = 100 };
+        watcher.SetFeatures(LeagueClientFeatures.Draft);
+        Thread.Sleep(50);
         var seen = new List<ChampSelectState?>();
         watcher.Changed += seen.Add;
         var first = ChampSelectParser.Parse(Session().ToJsonString())!;

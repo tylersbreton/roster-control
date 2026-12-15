@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "Reads the League client on this PC for the items below. It only reads: it never clicks or changes anything in the client, and nothing it reads goes over the internet.": "Lee el cliente de League de este ordenador para los elementos de abajo. Solo lee: nunca hace clic ni cambia nada en el cliente, y nada de lo que lee pasa por internet.",
+  "Draft sync": "Sincronizar el draft",
+  "The Draft page follows your champ select: picks, bans, your team's roles and swaps fill in by themselves.": "La página de Draft sigue tu selección de campeones: las selecciones, los vetos, los roles de tu equipo y los cambios se llenan solos.",
+  "After a game": "Después de una partida",
+  "When a game ends, your new game is fetched sooner and the stream overlays show its result right away, from the end-of-game screen.": "Cuando termina una partida, tu nueva partida se descarga antes y los overlays de stream muestran su resultado al momento, desde la pantalla de fin de partida.",
+  "Your champion on the overlays": "Tu campeón en los overlays",
+  "While a game is on, the stream overlays show the champion and skin you're playing.": "Durante una partida, los overlays de stream muestran el campeón y el aspecto con el que juegas.",
+  "Everything is off, so Roster Control doesn't look for the League client at all.": "Todo está desactivado, así que Roster Control no busca el cliente de League en absoluto.",
+  "Turn on League client integration?": "¿Activar la integración con el cliente de League?",
+  "Roster Control can read the League client on this PC: the Draft page fills in picks, bans and roles by itself, your new games come in as soon as they end, and the stream overlays show your result and champion. It only reads: it never clicks or changes anything in the client, and nothing it reads goes over the internet. In Settings you can choose which of these it reads, or turn it off.": "Roster Control puede leer el cliente de League de este ordenador: la página de Draft llena sola las selecciones, los vetos y los roles, tus nuevas partidas llegan en cuanto terminan y los overlays de stream muestran tu resultado y tu campeón. Solo lee: nunca hace clic ni cambia nada en el cliente, y nada de lo que lee pasa por internet. En Configuración puedes elegir qué lee, o desactivarla.",
+  "Needs “Your champion on the overlays”: turn it on in Settings → League client integration.": "Necesita «Tu campeón en los overlays»: actívalo en Configuración → Integración con el cliente de League."
+ }
+}

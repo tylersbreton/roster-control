@@ -315,10 +315,11 @@ public sealed partial class OverlaysViewModel : ObservableObject
     /// <summary>Under "Your champion": where it comes from, and whether it can show.</summary>
     public string ChampionNote =>
         !_main.LeagueClientEnabled ? L.T("Needs League client integration: turn it on in Settings. The overlays show your champion while you're in a game.")
+        : !_main.LeagueClientInGame ? L.T("Needs “Your champion on the overlays”: turn it on in Settings → League client integration.")
         : _main.InGameChampionArt() is { } playing ? L.F("In a game as {0}: it's on the overlays now.", playing.Name)
         : _main.ExampleChampionArt() is { } example ? L.F("Shows while you're in a game. The preview uses {0} as an example.", example.Name)
         : L.T("Shows while you're in a game.");
-    public bool ChampionNeedsClient => !_main.LeagueClientEnabled;
+    public bool ChampionNeedsClient => !_main.LeagueClientFeatures.HasFlag(Core.Rules.LeagueClientFeatures.InGame);
 
     private readonly Dictionary<string, Avalonia.Media.Imaging.Bitmap?> _emblems = [];
 

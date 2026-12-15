@@ -2717,7 +2717,7 @@ public class AppScreenTests
     [AvaloniaTest, Order(53)]
     public void Draft_follows_the_League_client()
     {
-        Window();
+        var window = Window();
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
         var draft = Vm.Draft!;
         WaitFor(() => draft.HasMeta);
@@ -2830,9 +2830,46 @@ public class AppScreenTests
         Assert.That(Vm.Dialog, Is.Null);
         League.Set(null);
 
-        // The setting starts and stops watching the client.
+        // The setting starts and stops watching the client: every item on by default.
         Vm.LeagueClientEnabled = true;
-        Assert.That(League.Enabled, Is.True);
+        Assert.That(League.Features, Is.EqualTo(LeagueClientFeatures.All));
+        // Item by item: Draft sync off stops following the champ select at once; the other items keep reading.
+        League.Set(ChampSelect(4, DraftSide.Red, [(null, null, Position.Top), (null, null, Position.Jungle), (null, null, Position.Middle), (null, null, Position.Bottom), (null, null, Position.Support)],
+            0, [null, null, null, null, null], noBans, noBans, new ChampSelectTurn(ChampSelectTurnKind.Ban, DraftSide.Red, 0)));
+        UiTestHost.Settle(3);
+        Assert.That(Vm.Dialog!.Title, Is.EqualTo("Draft detected"));
+        Vm.Dialog!.ConfirmCommand.Execute(null);
+        UiTestHost.Settle(3);
+        Assert.That(draft.IsTracking, Is.True, "a new champ select, followed");
+        Vm.LeagueClientDraft = false;
+        Assert.That(League.Features, Is.EqualTo(LeagueClientFeatures.AfterGame | LeagueClientFeatures.InGame));
+        Assert.That(draft.IsTracking, Is.False);
+        League.Set(null);
+        // Every item off with the main switch on: the client isn't read at all, and Settings says so.
+        Assert.That(Vm.LeagueClientReadsNothing, Is.False);
+        Vm.LeagueClientAfterGame = false;
+        Vm.LeagueClientInGame = false;
+        Assert.That(League.Features, Is.EqualTo(LeagueClientFeatures.None));
+        Assert.That(League.Enabled, Is.False);
+        Assert.That(Vm.LeagueClientReadsNothing, Is.True);
+        Vm.LeagueClientDraft = true;
+        Vm.LeagueClientAfterGame = true;
+        Vm.LeagueClientInGame = true;
+        Assert.That(League.Features, Is.EqualTo(LeagueClientFeatures.All));
+
+        // Settings: the main switch and its items (the card shows on Windows only; shown here for the picture).
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        UiTestHost.Settle(3);
+        var card = window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "LeagueClientCard");
+        card.IsVisible = true;
+        Vm.LeagueClientDraft = false;
+        UiTestHost.Settle(3);
+        card.BringIntoView();
+        UiTestHost.Settle(3);
+        Capture("54-settings-league-client-items");
+        Vm.LeagueClientDraft = true;
+        card.IsVisible = false;
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
         Vm.LeagueClientEnabled = false;
         Assert.That(League.Enabled, Is.False);
         draft.NewDraftCommand.Execute(null);
@@ -5096,6 +5133,12 @@ public class AppScreenTests
                     Assert.That(overlays.ChampionNote, Does.StartWith("Needs League client integration"));
                     Assert.That(counter.Style.Summary, Does.EndWith("· Splash art"));
                     Vm.LeagueClientEnabled = true;
+                    // The main switch on but "Your champion on the overlays" off: the note names the item.
+                    Vm.LeagueClientInGame = false;
+                    Assert.That(overlays.ChampionNeedsClient, Is.True);
+                    Assert.That(overlays.ChampionNote, Does.StartWith("Needs “Your champion on the overlays”"));
+                    Vm.LeagueClientInGame = true;
+                    Assert.That(overlays.ChampionNeedsClient, Is.False);
                     Assert.That(overlays.ChampionNote, Does.StartWith("Shows while you're in a game. The preview uses "), "an example outside a game");
                     Assert.That((counter.Art, badgePart.Art), Is.Not.EqualTo(((OverlayChampionArt?)null, (OverlayChampionArt?)null)));
                     Assert.That(State(record), Does.Contain("\"champion\":null"), "not on the stream outside a game");

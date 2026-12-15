@@ -99,27 +99,52 @@ public static partial class Lockfile
 }
 
 /// <summary>
-/// Watches the League client for champ select while it's turned on: once a second during champ select, every few
-/// seconds otherwise, a GET of the client's local API on 127.0.0.1. Read only: it never sends anything that changes
-/// the client. Only Summoner's Rift drafts count (the game flow's map and mode are checked once per champ select):
-/// ARAM, arcade modes, Arena and the rest are ignored. <see cref="Changed"/> is raised (on a background thread) when
-/// what the Draft page shows changes, and with null when champ select ends or the client closes.
+/// Watches the League client for the items turned on (<see cref="LeagueClientFeatures"/>): once a second during champ
+/// select, every few seconds otherwise, a GET of the client's local API on 127.0.0.1. Read only: it never sends
+/// anything that changes the client. Each item reads only its own endpoints: Draft sync the champ select session (only
+/// Summoner's Rift drafts count: the game flow's map and mode are checked once per champ select); after a game and
+/// your champion the game flow phase, then the end-of-game screen or the game's session. <see cref="Changed"/> is
+/// raised (on a background thread) when what the Draft page shows changes, and with null when champ select ends, the
+/// client closes or Draft sync is turned off.
 /// </summary>
 /// <remarks>
-/// Off is off: until <see cref="Start"/> and after <see cref="Stop"/>, nothing looks for the client's process or
-/// lockfile and nothing connects to its port. <see cref="Stop"/> cancels the loop, including a request under way, and
-/// the loop closes its connection as it ends.
+/// Off is off: with no item on (before <see cref="SetFeatures"/>, after <see cref="Stop"/> or
+/// <c>SetFeatures(None)</c>), nothing looks for the client's process or lockfile and nothing connects to its port.
+/// Stopping cancels the loop, including a request under way, and the loop closes its connection as it ends.
 /// </remarks>
 public sealed class LeagueClientWatcher : IDisposable
 {
     private readonly ILogger _logger;
+    private readonly Func<CancellationToken, ClientConnection?> _find;
     private readonly object _gate = new();
     private CancellationTokenSource? _cts;
     private bool _stopped;
+    private LeagueClientFeatures _features;
     private int _sessions;
     private string? _signature;
 
-    public LeagueClientWatcher(ILogger<LeagueClientWatcher>? logger = null) => _logger = (ILogger?)logger ?? NullLogger.Instance;
+    public LeagueClientWatcher(ILogger<LeagueClientWatcher>? logger = null) : this(logger, ClientConnection.Find)
+    {
+    }
+
+    /// <param name="find">Finds the client (tests: a fake one). Called only while an item is on.</param>
+    internal LeagueClientWatcher(ILogger<LeagueClientWatcher>? logger, Func<CancellationToken, ClientConnection?> find)
+    {
+        _logger = (ILogger?)logger ?? NullLogger.Instance;
+        _find = find;
+    }
+
+    /// <summary>The items being read now (<see cref="LeagueClientFeatures.None"/>: stopped).</summary>
+    public LeagueClientFeatures Features
+    {
+        get
+        {
+            lock (_gate) return _features;
+        }
+    }
+
+    /// <summary>Waits are multiplied by this (tests make the loop fast).</summary>
+    internal double Pace { get; set; } = 1;
 
     /// <summary>The champ select now, or null when there's none (or the client isn't running).</summary>
     public ChampSelectState? Current { get; private set; }
@@ -167,16 +192,36 @@ public sealed class LeagueClientWatcher : IDisposable
     /// <summary>Game flow phases while a game is on.</summary>
     internal static bool IsInGame(string? phase) => phase is "GameStart" or "InProgress" or "Reconnect";
 
-    public void Start()
+    /// <summary>Reads every item (Draft sync, after a game, your champion).</summary>
+    public void Start() => SetFeatures(LeagueClientFeatures.All);
+
+    /// <summary>
+    /// Reads only <paramref name="features"/> from now on. None stops everything, as <see cref="Stop"/>. An item turned off
+    /// clears what it showed (the champ select, your champion) at once.
+    /// </summary>
+    public void SetFeatures(LeagueClientFeatures features)
     {
+        features &= LeagueClientFeatures.All;
+        if (features == LeagueClientFeatures.None)
+        {
+            Stop();
+            return;
+        }
+        LeagueClientFeatures dropped;
         lock (_gate)
         {
-            if (_cts is not null) return;
-            _stopped = false;
-            _cts = new CancellationTokenSource();
-            var token = _cts.Token;
-            Loop = Task.Run(() => RunAsync(token), CancellationToken.None);
+            dropped = _features & ~features;
+            _features = features;
+            if (_cts is null)
+            {
+                _stopped = false;
+                _cts = new CancellationTokenSource();
+                var token = _cts.Token;
+                Loop = Task.Run(() => RunAsync(token), CancellationToken.None);
+            }
         }
+        if (dropped.HasFlag(LeagueClientFeatures.Draft)) Publish(null);
+        if (dropped.HasFlag(LeagueClientFeatures.InGame)) PublishInGame(null);
     }
 
     /// <summary>Stops everything at once: the loop, any request under way, and the connection.</summary>
@@ -185,6 +230,7 @@ public sealed class LeagueClientWatcher : IDisposable
         lock (_gate)
         {
             _stopped = true;
+            _features = LeagueClientFeatures.None;
             if (_cts is not null)
             {
                 _cts.Cancel();
@@ -196,12 +242,19 @@ public sealed class LeagueClientWatcher : IDisposable
         PublishInGame(null);
     }
 
+    private bool Reads(LeagueClientFeatures feature)
+    {
+        lock (_gate) return !_stopped && (_features & feature) != 0;
+    }
+
+    private Task Wait(TimeSpan delay, CancellationToken ct) => Task.Delay(TimeSpan.FromMilliseconds(delay.TotalMilliseconds * Pace), ct);
+
     public void Dispose() => Stop();
 
     private async Task RunAsync(CancellationToken ct)
     {
-        _logger.LogInformation("League client sync on");
-        Connection? connection = null;
+        _logger.LogInformation("League client sync on ({Features})", Features);
+        ClientConnection? connection = null;
         // Summoner's Rift (true) or another map or mode (false) for the champ select under way; null: not checked yet.
         bool? rift = null;
         try
@@ -214,7 +267,7 @@ public sealed class LeagueClientWatcher : IDisposable
                     if (connection is null || !connection.StillValid())
                     {
                         connection?.Dispose();
-                        connection = Connection.Find(ct);
+                        connection = _find(ct);
                         _puuid = null;
                         if (connection is not null) _logger.LogInformation("Found the League client");
                     }
@@ -226,23 +279,36 @@ public sealed class LeagueClientWatcher : IDisposable
                     }
                     else
                     {
-                        using var response = await connection.Http.GetAsync("lol-champ-select/v1/session", ct);
-                        if (response.IsSuccessStatusCode)
+                        var inChampSelect = false;
+                        if (Reads(LeagueClientFeatures.Draft))
                         {
-                            var session = await response.Content.ReadAsStringAsync(ct);
-                            _lastPick = ChampSelectParser.LocalPick(session) ?? _lastPick;
-                            rift ??= await IsSummonersRiftAsync(connection.Http, ct);
-                            Publish(rift == true ? ChampSelectParser.Parse(session) : null);
-                            delay = TimeSpan.FromSeconds(rift is null ? 2 : 1);
+                            using var response = await connection.Http.GetAsync("lol-champ-select/v1/session", ct);
+                            if (response.IsSuccessStatusCode)
+                            {
+                                inChampSelect = true;
+                                var session = await response.Content.ReadAsStringAsync(ct);
+                                _lastPick = ChampSelectParser.LocalPick(session) ?? _lastPick;
+                                rift ??= await IsSummonersRiftAsync(connection.Http, ct);
+                                Publish(rift == true ? ChampSelectParser.Parse(session) : null);
+                                delay = TimeSpan.FromSeconds(rift is null ? 2 : 1);
+                            }
+                            else
+                            {
+                                // 404: no champ select. The next one is checked for its map and mode again.
+                                rift = null;
+                                Publish(null);
+                                delay = TimeSpan.FromSeconds(response.StatusCode == HttpStatusCode.NotFound ? 2 : 3);
+                            }
                         }
                         else
                         {
-                            // 404: no champ select. The next one is checked for its map and mode again.
                             rift = null;
-                            Publish(null);
-                            delay = TimeSpan.FromSeconds(response.StatusCode == HttpStatusCode.NotFound ? 2 : 3);
-                            await CheckGameEndAsync(connection.Http, ct);
+                            _lastPick = null;
+                            delay = TimeSpan.FromSeconds(2);
                         }
+                        // The game flow only for the items that need it (not while Draft sync follows a champ select).
+                        if (!inChampSelect && Reads(LeagueClientFeatures.AfterGame | LeagueClientFeatures.InGame))
+                            await CheckGameFlowAsync(connection.Http, ct);
                     }
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -261,7 +327,7 @@ public sealed class LeagueClientWatcher : IDisposable
                 }
                 try
                 {
-                    await Task.Delay(delay, ct);
+                    await Wait(delay, ct);
                 }
                 catch (OperationCanceledException)
                 {
@@ -276,18 +342,23 @@ public sealed class LeagueClientWatcher : IDisposable
         }
     }
 
-    /// <summary>Raises <see cref="GameEnded"/> when the game flow moves on to its end-of-game screen.</summary>
-    private async Task CheckGameEndAsync(HttpClient http, CancellationToken ct)
+    /// <summary>
+    /// The game flow phase: your champion as a game starts (your champion item), and <see cref="GameEnded"/> with the
+    /// end-of-game screen's result as it ends (the after-a-game item).
+    /// </summary>
+    private async Task CheckGameFlowAsync(HttpClient http, CancellationToken ct)
     {
         using var response = await http.GetAsync("lol-gameflow/v1/gameflow-phase", ct);
         var phase = response.IsSuccessStatusCode ? (await response.Content.ReadAsStringAsync(ct)).Trim().Trim('"') : null;
         var ended = IsGameEnd(_phase, phase);
         _phase = phase;
-        bool stopped;
-        lock (_gate) stopped = _stopped;
-        if (stopped) return;
-        await CheckInGameAsync(http, phase, ct);
-        if (!ended) return;
+        if (Reads(LeagueClientFeatures.InGame)) await CheckInGameAsync(http, phase, ct);
+        else
+        {
+            _inGameTries = 0;
+            PublishInGame(null);
+        }
+        if (!ended || !Reads(LeagueClientFeatures.AfterGame)) return;
         GameEnded?.Invoke();
         try
         {
@@ -388,7 +459,7 @@ public sealed class LeagueClientWatcher : IDisposable
     {
         lock (_gate)
         {
-            if (champion is not null && _stopped) return;
+            if (champion is not null && (_stopped || !_features.HasFlag(LeagueClientFeatures.InGame))) return;
             if (champion == InGame) return;
             InGame = champion;
         }
@@ -468,50 +539,14 @@ public sealed class LeagueClientWatcher : IDisposable
         return ChampSelectParser.IsSummonersRift(await response.Content.ReadAsStringAsync(ct));
     }
 
-    /// <summary>A connection to the running client, found through its lockfile. Only the loop uses it.</summary>
-    private sealed class Connection : IDisposable
-    {
-        private readonly string _lockfile;
-        private readonly LcuEndpoint _endpoint;
-
-        private Connection(string lockfile, LcuEndpoint endpoint)
-        {
-            _lockfile = lockfile;
-            _endpoint = endpoint;
-            // The client's certificate is its own (self-signed); the connection only ever goes to this PC.
-            var handler = new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(2) };
-            handler.SslOptions.RemoteCertificateValidationCallback = (_, _, _, _) => true;
-            Http = new HttpClient(handler) { BaseAddress = new Uri($"https://127.0.0.1:{endpoint.Port}/"), Timeout = TimeSpan.FromSeconds(4) };
-            Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.ASCII.GetBytes("riot:" + endpoint.Password)));
-            Http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
-        }
-
-        public HttpClient Http { get; }
-
-        /// <summary>The lockfile still names this port and password (a restarted client writes a new one).</summary>
-        public bool StillValid() => Lockfile.Parse(Lockfile.Read(_lockfile)) == _endpoint;
-
-        public static Connection? Find(CancellationToken ct)
-        {
-            foreach (var folder in Lockfile.Folders().Distinct(StringComparer.OrdinalIgnoreCase))
-            {
-                ct.ThrowIfCancellationRequested();
-                var path = Path.Combine(folder, "lockfile");
-                if (Lockfile.Parse(Lockfile.Read(path)) is { } endpoint) return new Connection(path, endpoint);
-            }
-            return null;
-        }
-
-        public void Dispose() => Http.Dispose();
-    }
-
     /// <summary>Numbers each new champ select and raises <see cref="Changed"/> when the state shown changes.</summary>
     internal void Publish(ChampSelectState? parsed)
     {
         ChampSelectState? next;
         lock (_gate)
         {
-            if (parsed is not null && _stopped) return; // a poll that finished after Stop
+            // A poll that finished after Stop, or after Draft sync was turned off.
+            if (parsed is not null && (_stopped || !_features.HasFlag(LeagueClientFeatures.Draft))) return;
             if (parsed is not null && Current is null) _sessions++;
             next = parsed is null ? null : parsed with { Session = _sessions };
             var signature = next?.Signature;
@@ -521,4 +556,46 @@ public sealed class LeagueClientWatcher : IDisposable
         }
         Changed?.Invoke(next);
     }
+}
+
+/// <summary>A connection to the running client, found through its lockfile. Only the watcher's loop uses it.</summary>
+internal sealed class ClientConnection : IDisposable
+{
+    private readonly Func<bool> _stillValid;
+
+    /// <summary>Tests: a client that answers through <paramref name="http"/>.</summary>
+    internal ClientConnection(HttpClient http, Func<bool>? stillValid = null)
+    {
+        Http = http;
+        _stillValid = stillValid ?? (() => true);
+    }
+
+    private ClientConnection(string lockfile, LcuEndpoint endpoint)
+    {
+        _stillValid = () => Lockfile.Parse(Lockfile.Read(lockfile)) == endpoint;
+        // The client's certificate is its own (self-signed); the connection only ever goes to this PC.
+        var handler = new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(2) };
+        handler.SslOptions.RemoteCertificateValidationCallback = (_, _, _, _) => true;
+        Http = new HttpClient(handler) { BaseAddress = new Uri($"https://127.0.0.1:{endpoint.Port}/"), Timeout = TimeSpan.FromSeconds(4) };
+        Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.ASCII.GetBytes("riot:" + endpoint.Password)));
+        Http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+    }
+
+    public HttpClient Http { get; }
+
+    /// <summary>The lockfile still names this port and password (a restarted client writes a new one).</summary>
+    public bool StillValid() => _stillValid();
+
+    public static ClientConnection? Find(CancellationToken ct)
+    {
+        foreach (var folder in Lockfile.Folders().Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            ct.ThrowIfCancellationRequested();
+            var path = Path.Combine(folder, "lockfile");
+            if (Lockfile.Parse(Lockfile.Read(path)) is { } endpoint) return new ClientConnection(path, endpoint);
+        }
+        return null;
+    }
+
+    public void Dispose() => Http.Dispose();
 }

@@ -36,11 +36,7 @@ public sealed class DesktopLeagueClient : ILeagueClient, IDisposable
     public InGameChampion? InGame { get; private set; }
     public event EventHandler? InGameChanged;
 
-    public void SetEnabled(bool enabled)
-    {
-        if (enabled) _watcher.Start();
-        else _watcher.Stop();
-    }
+    public void SetFeatures(LeagueClientFeatures features) => _watcher.SetFeatures(features);
 
     public void Dispose() => _watcher.Dispose();
 }

@@ -2597,6 +2597,12 @@
   ]
  },
  {
+  "key": "After a game",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "AFTER LANING",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
@@ -5477,6 +5483,12 @@
   ]
  },
  {
+  "key": "Draft sync",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Drag champions here",
   "files": [
    "src/RosterControl.UI/Views/MatchupsView.axaml"
@@ -5997,6 +6009,12 @@
   "key": "Everything else the items give, added up and kept out of the stats above: many only count in some situations. Passive amounts are the most they grant.",
   "files": [
    "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+  ]
+ },
+ {
+  "key": "Everything is off, so Roster Control doesn't look for the League client at all.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -8880,6 +8898,12 @@
   ]
  },
  {
+  "key": "Needs “Your champion on the overlays”: turn it on in Settings → League client integration.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
   "key": "Needs League client integration: turn it on in Settings. The overlays show your champion while you're in a game.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
@@ -11334,6 +11358,12 @@
   ]
  },
  {
+  "key": "Reads the League client on this PC for the items below. It only reads: it never clicks or changes anything in the client, and nothing it reads goes over the internet.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Ready",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
@@ -11993,7 +12023,7 @@
   ]
  },
  {
-  "key": "Roster Control can read your champ select from the League client on this PC, so the Draft page fills in picks, bans and roles by itself. It only reads: it never clicks or changes anything in the client, and nothing leaves this PC. You can change this any time in Settings.",
+  "key": "Roster Control can read the League client on this PC: the Draft page fills in picks, bans and roles by itself, your new games come in as soon as they end, and the stream overlays show your result and champion. It only reads: it never clicks or changes anything in the client, and nothing it reads goes over the internet. In Settings you can choose which of these it reads, or turn it off.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
   ]
@@ -13592,12 +13622,6 @@
   ]
  },
  {
-  "key": "Sync drafts from the League client?",
-  "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
-  ]
- },
- {
   "key": "System default ({0})",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -13922,7 +13946,7 @@
   ]
  },
  {
-  "key": "The Draft page follows your champ select in the League client on this PC: picks, bans, your team's roles and swaps fill in by themselves. It only reads: it never clicks or changes anything in the client, and nothing leaves this PC.",
+  "key": "The Draft page follows your champ select: picks, bans, your team's roles and swaps fill in by themselves.",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
@@ -14643,6 +14667,12 @@
   ]
  },
  {
+  "key": "Turn on League client integration?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
+  ]
+ },
+ {
   "key": "Turn on the overlays",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -15027,6 +15057,12 @@
   ]
  },
  {
+  "key": "When a game ends, your new game is fetched sooner and the stream overlays show its result right away, from the end-of-game screen.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "When something goes wrong, Roster Control can send a report so it gets fixed: the error, where in the app it happened, the app version and the kind of device. Folders, email addresses and Riot IDs are taken out, and nothing says who sent it.",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -15049,6 +15085,12 @@
   "key": "WHICH ROLE DO YOU PLAY?",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "While a game is on, the stream overlays show the champion and skin you're playing.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -15598,6 +15640,12 @@
   "key": "Your champion in a game",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Your champion on the overlays",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {

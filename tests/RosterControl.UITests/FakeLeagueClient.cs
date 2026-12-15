@@ -10,7 +10,8 @@ namespace RosterControl.UITests;
 public sealed class FakeLeagueClient : ILeagueClient
 {
     public bool IsSupported { get; set; }
-    public bool Enabled { get; private set; }
+    public bool Enabled => Features != LeagueClientFeatures.None;
+    public LeagueClientFeatures Features { get; private set; }
     public ChampSelectState? Current { get; private set; }
     public event EventHandler? Changed;
     public event EventHandler? GameEnded;
@@ -37,7 +38,7 @@ public sealed class FakeLeagueClient : ILeagueClient
         InGameChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public void SetEnabled(bool enabled) => Enabled = enabled;
+    public void SetFeatures(LeagueClientFeatures features) => Features = features;
 
     public void Set(ChampSelectState? state)
     {

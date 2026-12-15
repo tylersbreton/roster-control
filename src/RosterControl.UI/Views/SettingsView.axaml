@@ -237,8 +237,28 @@
           <StackPanel Grid.Column="1" Spacing="8">
             <TextBlock c:Tr.Text="League client integration" Classes="title" />
             <TextBlock Classes="secondary" TextWrapping="Wrap"
-                       c:Tr.Text="The Draft page follows your champ select in the League client on this PC: picks, bans, your team's roles and swaps fill in by themselves. It only reads: it never clicks or changes anything in the client, and nothing leaves this PC." />
+                       c:Tr.Text="Reads the League client on this PC for the items below. It only reads: it never clicks or changes anything in the client, and nothing it reads goes over the internet." />
             <CheckBox c:Tr.Content="Enable League client integration" IsChecked="{Binding Shell.LeagueClientEnabled}" Name="LeagueClientToggle" />
+            <!-- The items: each reads only its own part of the client. Greyed out while the main switch is off. -->
+            <StackPanel Spacing="10" Margin="28,2,0,0" IsEnabled="{Binding Shell.LeagueClientEnabled}" Name="LeagueClientItems">
+              <StackPanel Spacing="2">
+                <CheckBox c:Tr.Content="Draft sync" IsChecked="{Binding Shell.LeagueClientDraft}" Name="LeagueClientDraftToggle" />
+                <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" Margin="28,-4,0,0"
+                           c:Tr.Text="The Draft page follows your champ select: picks, bans, your team's roles and swaps fill in by themselves." />
+              </StackPanel>
+              <StackPanel Spacing="2">
+                <CheckBox c:Tr.Content="After a game" IsChecked="{Binding Shell.LeagueClientAfterGame}" Name="LeagueClientAfterGameToggle" />
+                <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" Margin="28,-4,0,0"
+                           c:Tr.Text="When a game ends, your new game is fetched sooner and the stream overlays show its result right away, from the end-of-game screen." />
+              </StackPanel>
+              <StackPanel Spacing="2">
+                <CheckBox c:Tr.Content="Your champion on the overlays" IsChecked="{Binding Shell.LeagueClientInGame}" Name="LeagueClientInGameToggle" />
+                <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" Margin="28,-4,0,0"
+                           c:Tr.Text="While a game is on, the stream overlays show the champion and skin you're playing." />
+              </StackPanel>
+              <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding Shell.LeagueClientReadsNothing}"
+                         c:Tr.Text="Everything is off, so Roster Control doesn't look for the League client at all." />
+            </StackPanel>
           </StackPanel>
         </Grid>
       </Border>

@@ -268,8 +268,9 @@ public interface IMainViewHost
 }
 
 /// <summary>
-/// The League client's champ select, for the Draft page's sync. Windows: read from the client running on the PC
-/// (RosterControl.LeagueClient), only while Settings → League client integration is on. Other platforms use
+/// The League client: champ select for the Draft page's sync, game ends and your champion for the overlays. Windows:
+/// read from the client running on the PC (RosterControl.LeagueClient), only the items turned on in Settings → League
+/// client integration, and nothing at all with none on. Other platforms use
 /// <see cref="NoLeagueClient"/>, and the setting isn't shown.
 /// </summary>
 public interface ILeagueClient
@@ -295,8 +296,8 @@ public interface ILeagueClient
     /// <summary>Raised on the UI thread when <see cref="InGame"/> changes.</summary>
     event EventHandler? InGameChanged;
 
-    /// <summary>Starts or stops watching the client.</summary>
-    void SetEnabled(bool enabled);
+    /// <summary>What to read from the client from now on; <see cref="Core.Rules.LeagueClientFeatures.None"/> stops watching it.</summary>
+    void SetFeatures(Core.Rules.LeagueClientFeatures features);
 }
 
 /// <summary>Platforms without the League client (iOS, Android).</summary>
@@ -331,7 +332,7 @@ public sealed class NoLeagueClient : ILeagueClient
         remove { }
     }
 
-    public void SetEnabled(bool enabled)
+    public void SetFeatures(Core.Rules.LeagueClientFeatures features)
     {
     }
 }
