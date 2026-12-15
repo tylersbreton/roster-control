@@ -29,6 +29,9 @@ public partial class MainWindow : Window, IMainViewHost
     public MainWindow()
     {
         InitializeComponent();
+#if BETA
+        Title += " Beta";
+#endif
         View.CaptionReserve = CaptionFallbackWidth; // measured once the caption buttons are laid out
         View.ExitFullScreenRequested += (_, _) => SetFullScreen(false);
         LayoutUpdated += (_, _) => UpdateCaptionArea();

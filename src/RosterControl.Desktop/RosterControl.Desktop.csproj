@@ -14,7 +14,18 @@
 
   <!-- The Windows app: the window, quick look, global shortcut, Velopack updates. Everything else is RosterControl.UI. -->
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\Beta\**" />
+  </ItemGroup>
+
+  <!-- Local beta builds (tools/beta.ps1, -p:BetaBuild=true): violet icon and "Beta" in the window title, so the beta
+       can't be mistaken for the release copy. The icon comes from tools/beta/make-icon.py. -->
+  <PropertyGroup Condition="'$(BetaBuild)' == 'true'">
+    <ApplicationIcon>Assets\Beta\roster.ico</ApplicationIcon>
+    <DefineConstants>$(DefineConstants);BETA</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BetaBuild)' == 'true'">
+    <AvaloniaResource Remove="Assets\roster.ico" />
+    <AvaloniaResource Include="Assets\Beta\roster.ico" Link="Assets\roster.ico" />
   </ItemGroup>
 
   <ItemGroup>
