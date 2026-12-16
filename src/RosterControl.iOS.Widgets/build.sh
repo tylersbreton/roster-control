@@ -34,8 +34,10 @@ fi
 
 rm -rf "$APPEX"
 mkdir -p "$APPEX"
+# The entry point is Foundation's NSExtensionMain, as Xcode links every app extension (App Store Connect rejects an
+# extension without it: ITMS-90898); it hands over to the widget bundle's @main.
 xcrun --sdk "$SDK_NAME" swiftc -target "$TARGET" -sdk "$SDK_PATH" -O -parse-as-library -application-extension -module-name RosterWidgets \
-    -Xlinker -application_extension "$SRC"/*.swift -o "$APPEX/RosterWidgets"
+    -Xlinker -application_extension -Xlinker -e -Xlinker _NSExtensionMain "$SRC"/*.swift -o "$APPEX/RosterWidgets"
 
 # Info.plist with the app's version, and what Xcode would add about the SDK (App Store Connect checks them).
 sed -e "s/\$(VERSION)/$VERSION/" -e "s/\$(BUILD)/$BUILD/" "$SRC/Info.plist" > "$APPEX/Info.plist"

@@ -8,7 +8,8 @@
 #   tools/mac-ios.sh log [device]              print the app's newest log file
 #   tools/mac-ios.sh signing                   create or refresh certificates and profiles (tools/AppleSigning.cs)
 #   tools/mac-ios.sh device [Debug|Release]    build, install and launch on the iPhone or iPad paired with the Mac
-#   tools/mac-ios.sh testflight                build the App Store .ipa and upload it to TestFlight
+#   tools/mac-ios.sh testflight [--any-xcode]  build the App Store .ipa and upload it to TestFlight; --any-xcode builds
+#                                              with an Xcode newer than the ios workload knows (no .NET for it yet)
 #   tools/mac-ios.sh listing [--dry-run]       fill in the App Store listing and screenshots (tools/AppStoreListing.cs)
 #   tools/mac-ios.sh sales [days]              App Store downloads and tips per day, last 7 days (tools/AppStoreSales.cs)
 #
@@ -110,7 +111,8 @@ device() {
 # The same as a release's iOS job (tools/ios-testflight.sh), for the working tree; the version is Directory.Build.props's.
 testflight() {
     sync
-    remote "bash tools/ios-testflight.sh"
+    if [ "${1:-}" = "--any-xcode" ]; then remote "IOS_ANY_XCODE=1 bash tools/ios-testflight.sh"
+    else remote "bash tools/ios-testflight.sh"; fi
 }
 
 # The App Store text in every language (store/ios) and the screenshots the UI test App_Store_screenshots writes to
@@ -131,7 +133,7 @@ case "${1:-}" in
     log) log "${2:-iPhone Duo}" ;;
     signing) signing ;;
     device) device "${2:-Debug}" ;;
-    testflight) testflight ;;
+    testflight) testflight "${2:-}" ;;
     listing) shift; listing "$@" ;;
     sales) sync; remote "dotnet run tools/AppStoreSales.cs -- --days ${2:-7} --tips" ;;
     *) sed -n '2,18p' "$0"; exit 1 ;;

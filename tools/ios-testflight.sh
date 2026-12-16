@@ -29,6 +29,12 @@ security unlock-keychain -p "$(cat "$SIGNING_KEYCHAIN_PASSWORD_FILE")" "$SIGNING
 
 version_args=()
 [ -n "$VERSION" ] && version_args=("-p:Version=$VERSION")
+# IOS_ANY_XCODE=1 (mac-ios.sh testflight --any-xcode): Xcode was updated before .NET for iOS supports it. Skips .NET's
+# Xcode version check; only for a minor Xcode update, until the matching ios workload is out.
+if [ "${IOS_ANY_XCODE:-}" = 1 ]; then
+    echo "Building with $(xcodebuild -version | head -1), skipping .NET's Xcode version check."
+    version_args+=("-p:ValidateXcodeVersion=false")
+fi
 rm -rf src/RosterControl.iOS/obj/Release/net10.0-ios/ios-arm64/AppManifest.plist "$(dirname "$IPA")"
 dotnet publish src/RosterControl.iOS -c Release -r ios-arm64 -nologo -v quiet ${version_args[@]+"${version_args[@]}"} -p:ApplicationVersion="$BUILD" \
     -p:CodesignKey="$DIST_IDENTITY" -p:CodesignProvision="$DIST_PROFILE" -p:CodesignKeychain="$SIGNING_KEYCHAIN" \
