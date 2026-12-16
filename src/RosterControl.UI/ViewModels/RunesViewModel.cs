@@ -238,13 +238,18 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
             var rows = group.GroupBy(x => x.RowLabel).Select(r => new RuneRowGroup(r.Key, r.Select(x => x.Tile).ToList())).ToList();
             sections.Add(new RuneSection(group.Key, tree is null ? null : AssetUrls.Rune(tree.IconPath), tree?.Tagline ?? L.T("Small stat bonuses: one from each row."), tree?.Color, rows));
         }
-        Sections = sections;
+        // Kept when the same runes show (a page visit refreshes): new sections rebuild the whole page, which is slow on phones.
+        if (!SameSections(sections, Sections)) Sections = sections;
         var count = sections.Sum(s => s.Rows.Sum(r => r.Tiles.Count));
         CountText = L.P("{0} rune", "{0} runes", count);
         OnPropertyChanged(nameof(HasActiveFilters));
         FilterChips = BuildFilterChips();
         _shell.Preferences.Set(PrefsKey, new RuneFilterPrefs { Path = SelectedPath, Slot = SelectedSlot, OnlyInBuilds = OnlyInBuilds });
     }
+
+    private static bool SameSections(IReadOnlyList<RuneSection> a, IReadOnlyList<RuneSection> b) =>
+        a.Count == b.Count && a.Zip(b).All(p => p.First.Name == p.Second.Name && p.First.Tagline == p.Second.Tagline && p.First.IconUrl == p.Second.IconUrl && p.First.Rows.Count == p.Second.Rows.Count
+            && p.First.Rows.Zip(p.Second.Rows).All(r => r.First.Label == r.Second.Label && r.First.Tiles.SequenceEqual(r.Second.Tiles)));
 
     private void ShowDetails()
     {

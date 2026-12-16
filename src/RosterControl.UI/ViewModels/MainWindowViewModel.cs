@@ -537,7 +537,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public async Task NavigateAsync(Section section, bool pushHistory = false)
     {
         if (_game is null) return;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         await _saves.FlushAsync();
+        var saved = watch.ElapsedMilliseconds;
         object? page = section switch
         {
             Section.Rosters => Rosters,
@@ -566,8 +568,35 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         CurrentPage = page;
         PageTitle = (page as IPage)?.Title ?? "";
         if (!IsTransient(section)) _preferences.Set("ui.section", section);
+        var shown = watch.ElapsedMilliseconds;
         if (page is IPage p) await p.OnNavigatedToAsync();
+        var loaded = watch.ElapsedMilliseconds;
+        LogSlowNavigation(section, watch, saved, shown, loaded);
         if (section == Section.Draft) await OfferLeagueClientDraftAsync();
+    }
+
+    /// <summary>
+    /// Logs a page change that took over 250 ms to reach the screen: the time spent waiting for saves, switching the
+    /// page, the page's own refresh, and until the next frame was drawn (layout and rendering).
+    /// </summary>
+    private void LogSlowNavigation(Section section, System.Diagnostics.Stopwatch watch, long saved, long shown, long loaded)
+    {
+        if (_topLevel?.Invoke() is not { } top) return;
+        // A frame callback runs before that frame's layout and drawing: the one after it means the page is on screen.
+        top.RequestAnimationFrame(_ =>
+        {
+            var frame = watch.ElapsedMilliseconds;
+            // The frame's layout pass, run here to time it apart from drawing (it would run next anyway).
+            top.UpdateLayout();
+            var laidOut = watch.ElapsedMilliseconds;
+            top.RequestAnimationFrame(_ =>
+            {
+                var drawn = watch.ElapsedMilliseconds;
+                if (drawn > 250)
+                    _logger.LogInformation("Slow page change to {Section}: {Total} ms (saves {Saves}, switch {Switch}, page refresh {Refresh}, until the next frame {Wait}, layout and drawing {Draw}, of it layout {Layout})",
+                        section, drawn, saved, shown - saved, loaded - shown, frame - loaded, drawn - frame, laidOut - frame);
+            });
+        });
     }
 
     public async Task OpenTierListAsync(int listId)

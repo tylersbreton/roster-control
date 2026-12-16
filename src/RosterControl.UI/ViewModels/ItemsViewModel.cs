@@ -424,12 +424,16 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         var tops = shown.ToDictionary(h => h.Column, h => TopTenth(visible.Select(t => t.Value(h.Column, perGold)).OfType<double>().ToList()));
         foreach (var t in visible)
         {
-            t.Cells = shown.Select(h => t.Cell(h.Column, perGold, tops[h.Column])).ToList();
+            // A new list only when a cell changed: each new list rebuilds the row's cells, which is slow on phones.
+            var cells = shown.Select(h => t.Cell(h.Column, perGold, tops[h.Column])).ToList();
+            if (!cells.SequenceEqual(t.Cells)) t.Cells = cells;
             t.SortValueText = sortColumn is null ? "" : t.Cell(sortColumn, perGold, double.MaxValue) is not { Value: not null } c ? "—"
                 : perGold ? L.F("{0} {1} per 1k gold", c.Text, sortColumn.Short) : $"{c.Text} {sortColumn.Short}";
         }
-        ShownHeaders = shown;
-        Tiles = ordered.ToList();
+        if (!shown.SequenceEqual(ShownHeaders)) ShownHeaders = shown;
+        // Kept when nothing moved (a page visit refreshes): a new list regenerates every row.
+        var tiles = ordered.ToList();
+        if (!tiles.SequenceEqual(Tiles)) Tiles = tiles;
 
         OnPropertyChanged(nameof(HasActiveFilters));
         OnPropertyChanged(nameof(SelectedSortOption));

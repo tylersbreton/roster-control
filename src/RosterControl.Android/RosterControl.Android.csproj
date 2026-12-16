@@ -15,6 +15,16 @@
     <ApplicationVersion>1</ApplicationVersion>
   </PropertyGroup>
 
+  <!--
+    Release: compile everything ahead of time. The default (profiled AOT) only precompiles a stock startup profile, so
+    our pages and Avalonia were compiled on the phone the first time each was used, which made taps and page changes lag.
+    Full AOT makes the download bigger; the IL is stripped once compiled to keep that down.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <AndroidStripILAfterAOT>true</AndroidStripILAfterAOT>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\RosterControl.UI\RosterControl.UI.csproj" />
   </ItemGroup>

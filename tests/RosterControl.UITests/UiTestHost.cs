@@ -173,6 +173,9 @@ public static class UiTestHost
 
     private static void Pump(int sleepMilliseconds)
     {
+        // The headless dispatcher only fires due timers (a binding's Delay, debounces) while it runs a job: one to run,
+        // so a timer doesn't wait for unrelated work such as images loading.
+        Dispatcher.UIThread.Post(static () => { }, DispatcherPriority.Background);
         Dispatcher.UIThread.RunJobs();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         if (sleepMilliseconds > 0) Thread.Sleep(sleepMilliseconds);

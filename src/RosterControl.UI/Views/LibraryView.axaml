@@ -115,9 +115,8 @@
     </Border>
 
     <ScrollViewer Grid.Row="2">
-      <ItemsControl Name="Tiles" ItemsSource="{Binding Browser.Tiles}">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
+      <c:TileGrid Name="Tiles" ItemsSource="{Binding Browser.Tiles}">
+        <c:TileGrid.ItemTemplate>
           <DataTemplate x:DataType="vm:ChampionTileViewModel">
             <Border Classes="tile" Width="104" Padding="6,8" Margin="2" ToolTip.Tip="{Binding Tooltip}"
                     c:Dnd.ClickCommand="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).OpenCommand}">
@@ -150,8 +149,8 @@
               </StackPanel>
             </Border>
           </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+        </c:TileGrid.ItemTemplate>
+      </c:TileGrid>
     </ScrollViewer>
     <StackPanel Grid.Row="2" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,60,0,0" IsVisible="{Binding Browser.IsEmpty}">
       <c:LucideIcon Kind="search" Width="30" Height="30" Foreground="{DynamicResource Brush.GoldDark}" HorizontalAlignment="Center" />

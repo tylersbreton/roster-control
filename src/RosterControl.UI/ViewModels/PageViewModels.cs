@@ -120,7 +120,8 @@ public sealed partial class LibraryViewModel : ObservableObject, IPage
         var profiles = await _shell.Repository.GetProfilesAsync();
         _tags = profiles.ToDictionary(p => p.ChampionId, p => p.Tags, StringComparer.OrdinalIgnoreCase);
         var selected = SelectedTag;
-        TagOptions = new[] { AnyTag }.Concat(profiles.SelectMany(p => p.Tags).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)).ToList();
+        var tagOptions = new[] { AnyTag }.Concat(profiles.SelectMany(p => p.Tags).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)).ToList();
+        if (!tagOptions.SequenceEqual(TagOptions)) TagOptions = tagOptions;
         SelectedTag = TagOptions.Contains(selected) ? selected : AnyTag;
         Browser.Refilter();
         Browser.Meta = await _shell.GetMetaIndexAsync();

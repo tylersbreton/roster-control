@@ -486,7 +486,14 @@ public sealed partial class ChampionBrowserViewModel : ObservableObject
             _ => matches.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase),
         };
         // OrderBy is stable: names starting with the search come first, each part keeping the chosen order.
-        Tiles = sorted.OrderBy(t => query.Length > 0 && !ChampionInfo.Normalize(t.Name).StartsWith(query, StringComparison.Ordinal)).ToList();
+        var tiles = sorted.OrderBy(t => query.Length > 0 && !ChampionInfo.Normalize(t.Name).StartsWith(query, StringComparison.Ordinal)).ToList();
+        // Kept when nothing moved (each page visit refilters): a new list regenerates every tile, which is slow on phones.
+        if (!tiles.SequenceEqual(Tiles)) Tiles = tiles;
+        else
+        {
+            OnPropertyChanged(nameof(HasActiveFilters));
+            FilterChips = BuildFilterChips();
+        }
     }
 }
 

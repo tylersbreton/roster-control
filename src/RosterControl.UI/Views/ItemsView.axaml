@@ -263,9 +263,8 @@
     <Grid Grid.Row="2" ColumnDefinitions="*,12,400">
       <ScrollViewer Name="ListPane">
         <Panel>
-          <ItemsControl ItemsSource="{Binding Tiles}" Name="ItemTiles">
-            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
+          <c:TileGrid ItemsSource="{Binding Tiles}" Name="ItemTiles">
+            <c:TileGrid.ItemTemplate>
               <DataTemplate x:DataType="vm:ItemTileViewModel">
                 <Border Classes="tile" Classes.selectedbuild="{Binding IsSelected}" Width="108" Padding="5,8" Margin="2" ToolTip.Tip="{Binding Tooltip}" BorderThickness="1" BorderBrush="Transparent"
                         c:Dnd.ClickCommand="{Binding $parent[UserControl].((vm:ItemsViewModel)DataContext).SelectCommand}">
@@ -294,8 +293,8 @@
                   </StackPanel>
                 </Border>
               </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+            </c:TileGrid.ItemTemplate>
+          </c:TileGrid>
           <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,60,0,0" Spacing="10">
             <TextBlock c:Tr.Text="No items match these filters." Classes="secondary" HorizontalAlignment="Center" />
             <Button Classes="small" c:Tr.Content="Clear filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
