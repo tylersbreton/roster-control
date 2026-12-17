@@ -20,7 +20,7 @@ public partial class ItemsView : UserControl
     protected override void OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ShellInfo.IsCompactProperty) ApplyLayout();
+        if (ShellInfo.IsSmallChange(change)) ApplyLayout();
     }
 
     private void OnFiltersRequested(object? sender, EventArgs e) => FiltersSheet.IsOpen = true;
@@ -40,20 +40,23 @@ public partial class ItemsView : UserControl
     }
 
     /// <summary>
-    /// Narrow screens: the list, with the selected item's details in a sheet. Phones: filters in a sheet too, and tiles
-    /// only (sorted by a stat, each tile shows it), as the table needs the width.
+    /// Narrow and small screens: the list, with the selected item's details in a sheet. Small screens (phones, short
+    /// screens): filters in a sheet too. Phones: tiles only (sorted by a stat, each tile shows it), as the table needs the
+    /// width.
     /// </summary>
     private void ApplyLayout()
     {
         var compact = ShellInfo.GetIsCompact(this);
+        var small = ShellInfo.IsSmall(this);
+        Classes.Set("small", small);
         var table = !compact && _vm?.IsTableView == true;
-        FilterCard.IsVisible = !compact;
-        PhoneFilters.IsVisible = compact;
+        FilterCard.IsVisible = !small;
+        PhoneFilters.IsVisible = small;
         ViewSwitch.IsVisible = !compact;
         ColumnsButton.IsVisible = table;
         ListPane.IsVisible = !table;
         TablePane.IsVisible = table;
-        DetailSheet.Collapsed = Responsive.IsNarrow(this);
+        DetailSheet.Collapsed = Responsive.IsNarrow(this) || small;
         DetailSheet.IsOpen = _vm?.HasSelection == true;
         // Narrow: the stat and effect filters only when "Stats and effects" is on (or one of them is in use).
         MoreFilterRows.IsVisible = !Responsive.IsNarrow(this) || MoreFilters.IsChecked == true

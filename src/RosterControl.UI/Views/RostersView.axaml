@@ -10,7 +10,7 @@
              c:Responsive.NarrowBelow="720">
   <UserControl.Styles>
     <!-- Wide: pool | groups side by side; buttons right of the title -->
-    <Style Selector="v|RostersView Grid#GroupsArea">
+    <Style Selector="v|RostersView ScrollViewer#GroupsArea">
       <Setter Property="Grid.Column" Value="2" />
     </Style>
     <Style Selector="v|RostersView StackPanel#HeaderActions">
@@ -38,7 +38,7 @@
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Height" Value="0" />
     </Style>
-    <Style Selector="v|RostersView.narrow Grid#GroupsArea">
+    <Style Selector="v|RostersView.narrow ScrollViewer#GroupsArea">
       <Setter Property="Grid.Column" Value="0" />
       <Setter Property="Grid.ColumnSpan" Value="3" />
     </Style>
@@ -160,7 +160,9 @@
     </c:Sheet>
 
     <!-- ── Roster groups ─────────────────────────────────────────────────────────────────── -->
-    <Grid Name="GroupsArea" Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*">
+    <!-- Narrow and small screens: the header, notes and groups scroll together (the selection bar stays at the bottom) -->
+    <c:PageScroll Name="GroupsArea" Grid.Row="1" WhenNarrow="True">
+    <Grid Name="GroupsGrid" RowDefinitions="Auto,Auto,Auto,*">
       <Grid Name="HeaderGrid" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
         <StackPanel Name="HeaderTitle" Spacing="3" VerticalAlignment="Center" Margin="0,0,16,0">
           <Button Name="RosterSwitcher" Classes="plain" c:Tr.Tip="Switch, create, rename or delete rosters (e.g. Solo/Duo, Flex, ARAM)">
@@ -351,7 +353,7 @@
       <!-- Multi-selection actions (Ctrl/Shift-click cards, or taps). On phones and the Duo they take the navigation's
            place instead (MainView's SelectionToolbar). On other touch screens (iPads) the bar floats over the bottom of
            the groups, so the cards don't move between taps; a card it would cover scrolls clear of it. -->
-      <Border Name="SelectionBar" Classes="card" Padding="12,8" IsVisible="{Binding ShowSelectionBar}" BorderBrush="{DynamicResource Brush.GoldDark}">
+      <Border Name="SelectionBar" Classes="card" Padding="12,8" IsVisible="{Binding ShowSelectionBar}" c:PageScroll.StickyBottom="True" BorderBrush="{DynamicResource Brush.GoldDark}">
         <WrapPanel ItemSpacing="8" LineSpacing="6">
           <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="2,0,6,0">
             <c:LucideIcon Kind="check-check" Width="15" Height="15" Foreground="{DynamicResource Brush.Gold}" />
@@ -633,6 +635,7 @@
         </ItemsControl>
       </ScrollViewer>
     </Grid>
+    </c:PageScroll>
 
     <!-- Pool check: enemies in a group's role that none of its champions beat -->
     <Panel Grid.RowSpan="2" Grid.ColumnSpan="3" IsVisible="{Binding PoolCheck, Converter={x:Static ObjectConverters.IsNotNull}}">

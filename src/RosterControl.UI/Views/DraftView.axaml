@@ -15,13 +15,13 @@
     <Style Selector="v|DraftView Button#OpenPickerButton">
       <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="v|DraftView.narrow Button#OpenPickerButton">
+    <Style Selector="v|DraftView.sheetpicker Button#OpenPickerButton">
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="v|DraftView Border#PickerPane.insheet StackPanel#PickerIntro">
       <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="v|DraftView.narrow :is(Control)#MainPane">
+    <Style Selector="v|DraftView.sheetpicker :is(Control)#MainPane">
       <Setter Property="Grid.ColumnSpan" Value="3" />
     </Style>
     <Style Selector="v|DraftView Border.slot.ban">
@@ -227,7 +227,7 @@
 
   <Grid ColumnDefinitions="*,14,340" RowDefinitions="Auto,*">
     <!-- Narrow: the whole panel scrolls (wide: only the list at the bottom does) -->
-    <ScrollViewer Name="MainPane" Grid.Row="1" Classes="narrowscroll">
+    <c:PageScroll Name="MainPane" Grid.Row="1" WhenNarrow="True">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
       <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
         <StackPanel Spacing="3">
@@ -423,7 +423,7 @@
         </Border>
       </Panel>
     </Grid>
-    </ScrollViewer>
+    </c:PageScroll>
 
     <!-- Champion picker -->
     <c:Sheet Name="PickerSheet" Grid.Row="1" Title="{Binding StatusText}" StartLarge="True" Scrolls="False">

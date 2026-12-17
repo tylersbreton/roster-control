@@ -23,6 +23,15 @@ public sealed class PageHost : Panel
     /// <summary>How many page views to keep (least recently shown are dropped first).</summary>
     public int MaxCached { get; set; } = 10;
 
+    public PageHost()
+    {
+        // The pages' height decides the short-screen layout (ShellInfo.IsShort), inherited by every page.
+        SizeChanged += (_, e) =>
+        {
+            if (e.NewSize.Height > 0) ShellInfo.SetIsShort(this, e.NewSize.Height < ShellInfo.ShortBelow);
+        };
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);

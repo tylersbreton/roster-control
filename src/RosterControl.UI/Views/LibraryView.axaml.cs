@@ -11,12 +11,12 @@ public partial class LibraryView : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Phones: search and a Filters button (the filters open in a sheet); wider: the filter bar.</summary>
+    /// <summary>Phones and short screens: search and a Filters button (the filters open in a sheet); otherwise the filter bar.</summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property != ShellInfo.IsCompactProperty) return;
-        var compact = ShellInfo.GetIsCompact(this);
+        if (!ShellInfo.IsSmallChange(change)) return;
+        var compact = ShellInfo.IsSmall(this);
         FilterCard.IsVisible = !compact;
         PhoneFilters.IsVisible = compact;
     }

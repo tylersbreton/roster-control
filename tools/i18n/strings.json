@@ -5260,12 +5260,14 @@
   "key": "Level",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
  {
   "key": "LEVEL",
   "files": [
+   "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
   ]
  },
@@ -8760,6 +8762,12 @@
   "key": "Show or hide the champions that rose and fell most this patch",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml"
+  ]
+ },
+ {
+  "key": "Show or hide the suggested bans",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPicksView.axaml"
   ]
  },
  {

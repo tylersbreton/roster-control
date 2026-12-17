@@ -1392,6 +1392,7 @@
  "Show items as tiles": "アイテムをタイルで表示",
  "Show or hide quick look, from any app": "どのアプリからでもクイックルックを表示/非表示",
  "Show or hide the champions that rose and fell most this patch": "このパッチで最も上昇・下降したチャンピオンを表示または非表示",
+ "Show or hide the suggested bans": "おすすめのバンを表示/非表示",
  "Show this build in a small always-on-top window (e.g. next to champ select)": "このビルドを常に手前の小さなウィンドウで表示（チャンピオン選択の横など）",
  "Show win rates": "勝率を表示",
  "Showing {0} in {1}: matchups recorded for {2} plus the ones for all roles. New matchups are recorded for {3} only.": "{1}の{0}を表示中：{2}で記録した対面と、全ロール共通の対面。新しい対面は{3}だけに記録されます。",

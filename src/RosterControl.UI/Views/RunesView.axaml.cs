@@ -19,7 +19,7 @@ public partial class RunesView : UserControl
     protected override void OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ShellInfo.IsCompactProperty) ApplyLayout();
+        if (ShellInfo.IsSmallChange(change)) ApplyLayout();
     }
 
     private void OnFiltersRequested(object? sender, EventArgs e) => FiltersSheet.IsOpen = true;
@@ -38,13 +38,17 @@ public partial class RunesView : UserControl
         if (e.PropertyName == nameof(RunesViewModel.HasSelection)) ApplyLayout();
     }
 
-    /// <summary>Narrow screens: the list, with the selected rune's details in a sheet. Phones: filters in a sheet too.</summary>
+    /// <summary>
+    /// Narrow and small screens: the list, with the selected rune's details in a sheet. Small screens (phones, short
+    /// screens): filters in a sheet too.
+    /// </summary>
     private void ApplyLayout()
     {
-        var compact = ShellInfo.GetIsCompact(this);
-        FilterCard.IsVisible = !compact;
-        PhoneFilters.IsVisible = compact;
-        DetailSheet.Collapsed = Responsive.IsNarrow(this);
+        var small = ShellInfo.IsSmall(this);
+        Classes.Set("small", small);
+        FilterCard.IsVisible = !small;
+        PhoneFilters.IsVisible = small;
+        DetailSheet.Collapsed = Responsive.IsNarrow(this) || small;
         DetailSheet.IsOpen = _vm?.HasSelection == true;
     }
 }

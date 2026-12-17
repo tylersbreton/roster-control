@@ -141,6 +141,69 @@ public class CachingTests
     }
 
     [Test]
+    public async Task Patch_images_that_did_not_change_are_saved_once()
+    {
+        var cache = Images();
+        foreach (var v in new[] { "16.24.1", "16.23.1" })
+            _http.Routes[AssetUrls.Item(v, "3031")] = _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([1, 2, 3]) };
+        _http.Routes[AssetUrls.Item("16.24.1", "3078")] = _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent([4, 5]) };
+
+        var newer = await cache.GetAsync(AssetUrls.Item("16.24.1", "3031"), CancellationToken.None);
+        var older = await cache.GetAsync(AssetUrls.Item("16.23.1", "3031"), CancellationToken.None);
+        var other = await cache.GetAsync(AssetUrls.Item("16.24.1", "3078"), CancellationToken.None);
+        Assert.That(newer, Is.EqualTo(older), "same image, one file");
+        Assert.That(other, Is.Not.EqualTo(newer));
+        var shared = Path.Combine(_paths.CacheDirectory, "images", AssetCache.SharedFolder);
+        Assert.That(Directory.GetFiles(shared, "*.png"), Has.Length.EqualTo(2));
+        Assert.That(Directory.Exists(Path.Combine(_paths.CacheDirectory, "images", "ddragon.leagueoflegends.com", "cdn", "16.24.1")), Is.False);
+
+        // The index is saved, so the next start finds them without downloading.
+        cache.SaveIndex();
+        var before = _http.Requests.Count;
+        var next = Images();
+        Assert.That(next.TryGetCachedPath(AssetUrls.Item("16.23.1", "3031")), Is.EqualTo(older));
+        Assert.That(File.ReadAllBytes(next.TryGetCachedPath(AssetUrls.Item("16.24.1", "3078"))!), Is.EqualTo(new byte[] { 4, 5 }));
+        Assert.That(_http.Requests.Count, Is.EqualTo(before));
+
+        // Pruning a patch keeps the files the kept patches still use.
+        Assert.That(next.PruneVersions(["16.24.1"]), Is.EqualTo(1));
+        Assert.That(next.TryGetCachedPath(AssetUrls.Item("16.23.1", "3031")), Is.Null);
+        Assert.That(next.TryGetCachedPath(AssetUrls.Item("16.24.1", "3031")), Is.EqualTo(newer));
+        Assert.That(Directory.GetFiles(shared, "*.png"), Has.Length.EqualTo(2));
+        Assert.That(next.PruneVersions(["16.25.1"]), Is.EqualTo(1));
+        Assert.That(Directory.GetFiles(shared, "*.png"), Is.Empty, "no patch uses them");
+    }
+
+    [Test]
+    public async Task Images_saved_per_patch_by_earlier_versions_move_to_shared_files_without_downloading()
+    {
+        var cdn = Path.Combine(_paths.CacheDirectory, "images", "ddragon.leagueoflegends.com", "cdn");
+        foreach (var v in new[] { "16.24.1", "16.23.1" })
+        {
+            Directory.CreateDirectory(Path.Combine(cdn, v, "img", "item"));
+            File.WriteAllBytes(Path.Combine(cdn, v, "img", "item", "3031.png"), [1, 2, 3]);
+        }
+        File.WriteAllBytes(Path.Combine(cdn, "16.24.1", "img", "item", "3078.png"), [4, 5]);
+        // Unversioned images (rune icons, splash art) keep their place.
+        var rune = Path.Combine(cdn, "img", "perk-images", "a.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(rune)!);
+        File.WriteAllBytes(rune, [9]);
+
+        var cache = Images();
+        await cache.Migration;
+        Assert.That(Directory.Exists(Path.Combine(cdn, "16.24.1")), Is.False);
+        Assert.That(Directory.Exists(Path.Combine(cdn, "16.23.1")), Is.False);
+        Assert.That(File.Exists(rune), Is.True);
+        Assert.That(Directory.GetFiles(Path.Combine(_paths.CacheDirectory, "images", AssetCache.SharedFolder), "*.png"), Has.Length.EqualTo(2));
+
+        var restarted = Images();
+        await restarted.Migration;
+        Assert.That(await restarted.GetAsync(AssetUrls.Item("16.23.1", "3031"), CancellationToken.None), Is.EqualTo(restarted.TryGetCachedPath(AssetUrls.Item("16.24.1", "3031"))));
+        Assert.That(File.ReadAllBytes(restarted.TryGetCachedPath(AssetUrls.Item("16.24.1", "3078"))!), Is.EqualTo(new byte[] { 4, 5 }));
+        Assert.That(_http.Requests, Is.Empty, "nothing downloaded");
+    }
+
+    [Test]
     public async Task Stale_unversioned_images_are_revalidated_with_their_etag()
     {
         var url = AssetUrls.ChampionCentered("Ahri");
