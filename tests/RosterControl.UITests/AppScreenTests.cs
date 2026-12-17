@@ -2930,6 +2930,30 @@ public class AppScreenTests
         Assert.That(Devices.Select(d => "Every_page_adapts_to_" + d.Name.Replace('-', '_')),
             Is.SubsetOf(typeof(AppScreenTests).GetMethods().Select(m => m.Name)));
 
+    /// <summary>
+    /// Small screens scroll whole pages (PageScroll): halfway down, the sticky rows (search, tabs, column headers) must
+    /// still be on screen, held at the top. Saved as "-scrolled".
+    /// </summary>
+    private static void CaptureScrolled(Window window, string device, string name)
+    {
+        if (Sheet.DismissTop()) return; // a sheet's capture, not the page's
+        var scroll = window.GetVisualDescendants().OfType<PageScroll>().FirstOrDefault(p => p.IsEffectivelyVisible);
+        if (scroll is null || scroll.Extent.Height < scroll.Viewport.Height + 120) return;
+        scroll.Offset = new Vector(0, (scroll.Extent.Height - scroll.Viewport.Height) / 2);
+        UiTestHost.Settle(3);
+        WaitForImages(12);
+        foreach (var sticky in scroll.GetVisualDescendants().OfType<Control>().Where(c => PageScroll.GetSticky(c) && c.IsEffectivelyVisible))
+        {
+            // Never scrolled off the top: where it would be, it's held there (stuck) instead.
+            var top = sticky.TranslatePoint(default, scroll)!.Value.Y;
+            Assert.That(top, Is.InRange(-1, scroll.Viewport.Height / 2), $"{device} {name}: {sticky.Name} stays on screen while scrolled");
+            if (sticky.Classes.Contains("stuck")) Assert.That(top, Is.LessThan(sticky.Bounds.Height * 3), $"{device} {name}: {sticky.Name} held at the top");
+        }
+        window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", $"{device}-{name}-scrolled.png"));
+        scroll.Offset = default;
+        UiTestHost.Settle(2);
+    }
+
     private static void EveryPageAdaptsTo(string deviceName)
     {
         Window();
@@ -3082,6 +3106,7 @@ public class AppScreenTests
                     UiTestHost.Settle(4);
                     WaitForImages(12);
                     window.CaptureRenderedFrame()?.Save(Path.Combine(dir, $"{device.Name}-{name}.png"));
+                    CaptureScrolled(window, device.Name, name);
                     Vm.Toasts.Clear();
                     CloseSheets();
                 }

@@ -11,7 +11,8 @@
     <Style Selector="v|ItemsView c|Sheet#DetailSheet">
       <Setter Property="Grid.Column" Value="2" />
     </Style>
-    <Style Selector="v|ItemsView.narrow ScrollViewer#ListPane, v|ItemsView.narrow Border#TablePane">
+    <!-- Small screens (the whole page scrolls) too, as a panel beside the list would scroll away with it -->
+    <Style Selector="v|ItemsView.narrow ScrollViewer#ListPane, v|ItemsView.narrow Border#TablePane, v|ItemsView.small ScrollViewer#ListPane, v|ItemsView.small Border#TablePane">
       <Setter Property="Grid.ColumnSpan" Value="3" />
     </Style>
     <Style Selector="v|ItemsView Border#DetailPane.insheet">
@@ -56,6 +57,8 @@
       <Setter Property="MinWidth" Value="64" />
     </Style>
   </UserControl.Styles>
+  <!-- Small screens: the whole page scrolls, with the search row held at the top -->
+  <c:PageScroll>
   <Grid RowDefinitions="Auto,Auto,*">
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
@@ -111,7 +114,7 @@
     </Grid>
 
     <!-- Phones: search, Filters (the sheet below) and the filters in use -->
-    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Search}" c:Tr.Placeholder="Search items"
+    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" c:PageScroll.Sticky="True" Search="{Binding Search}" c:Tr.Placeholder="Search items"
                       EnterCommand="{Binding SelectFirstCommand}" Chips="{Binding FilterChips}" FiltersRequested="OnFiltersRequested" />
     <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" c:Tr.Title="Filters">
       <c:Sheet.HeaderContent>
@@ -306,7 +309,7 @@
       <Border Name="TablePane" Classes="card" Padding="8,6,8,8" IsVisible="False">
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Name="ItemsTableScroller">
           <Grid RowDefinitions="Auto,Auto,*">
-            <Grid ColumnDefinitions="220,64,76,Auto,*" Margin="6,0,18,0">
+            <Grid ColumnDefinitions="220,64,76,Auto,*" Margin="6,0,18,0" Name="ItemsHeaderRow" c:PageScroll.Sticky="True">
               <Button Classes="ghost small colhead" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Command="{Binding SortByCommand}" CommandParameter="Name" c:Tr.Tip="Sort by name">
                 <TextBlock Text="{Binding NameHeaderText}" Classes="overline" />
               </Button>
@@ -460,4 +463,5 @@
       </c:Sheet>
     </Grid>
   </Grid>
+  </c:PageScroll>
 </UserControl>

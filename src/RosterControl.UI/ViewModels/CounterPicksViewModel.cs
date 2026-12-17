@@ -24,6 +24,7 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
         Picker = new ChampionBrowserViewModel(shell.Game);
         _includeOutsideRoster = shell.Preferences.Get("counters.includeOutside", true);
         _showNeutral = shell.Preferences.Get("counters.showNeutral", false);
+        _showBans = shell.Preferences.Get("counters.bans.open", true);
         for (var i = 0; i < 5; i++) Enemies.Add(new EnemySlotViewModel(this, i, shell.Game.Version));
     }
 
@@ -96,6 +97,15 @@ public sealed partial class CounterPicksViewModel : ObservableObject, IPage, IDr
     }
 
     partial void OnShowNeutralChanged(bool value) => _shell.Preferences.Set("counters.showNeutral", value);
+
+    /// <summary>The Suggested bans card is open (folded away, remembered, to leave room on small screens).</summary>
+    [ObservableProperty]
+    private bool _showBans = true;
+
+    partial void OnShowBansChanged(bool value) => _shell.Preferences.Set("counters.bans.open", value);
+
+    [RelayCommand]
+    private void ToggleBans() => ShowBans = !ShowBans;
 
     /// <summary>Enter in the enemy search: add the best match to the enemy team.</summary>
     [RelayCommand]

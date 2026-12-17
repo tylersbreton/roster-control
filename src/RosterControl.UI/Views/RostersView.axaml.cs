@@ -80,7 +80,7 @@ public partial class RostersView : UserControl
     private bool? _narrow;
 
     /// <summary>
-    /// Narrow screens: the groups stacked top to bottom, each as wide as the screen, scrolling vertically; the pool opens
+    /// Narrow screens: the groups stacked top to bottom, each as wide as the screen, scrolling with the page; the pool opens
     /// in a sheet ("Add champions": a bottom sheet on phones, a card on tablets).
     /// </summary>
     private void ApplyNarrow()
@@ -97,7 +97,8 @@ public partial class RostersView : UserControl
         if (_narrow == narrow) return;
         _narrow = narrow;
         GroupsScroller.HorizontalScrollBarVisibility = narrow ? Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled : Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
-        GroupsScroller.VerticalScrollBarVisibility = narrow ? Avalonia.Controls.Primitives.ScrollBarVisibility.Auto : Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
+        // Narrow: the groups grow to their full height, and the page around them scrolls (GroupsArea, a PageScroll).
+        GroupsScroller.VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
         if (GroupsScroller.Content is ItemsControl groups)
             groups.ItemsPanel = new FuncTemplate<Panel?>(() => new StackPanel { Orientation = narrow ? Orientation.Vertical : Orientation.Horizontal, Spacing = 12 });
         UpdateColumnWidth();

@@ -30,8 +30,20 @@ public partial class DraftView : UserControl
         }
     }
 
-    /// <summary>Narrow screens: the draft and your options fill the page; the champion picker opens in a sheet.</summary>
-    private void ApplyLayout() => PickerSheet.Collapsed = Controls.Responsive.IsNarrow(this);
+    /// <summary>Narrow screens and phones (also in landscape): the draft and your options fill the page; the champion
+    /// picker opens in a sheet.</summary>
+    private void ApplyLayout()
+    {
+        var sheet = Controls.Responsive.IsNarrow(this) || Controls.ShellInfo.GetIsCompact(this);
+        PickerSheet.Collapsed = sheet;
+        Classes.Set("sheetpicker", sheet);
+    }
+
+    protected override void OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == Controls.ShellInfo.IsCompactProperty) ApplyLayout();
+    }
 
     private void OnOpenPickerClick(object? sender, RoutedEventArgs e) => PickerSheet.IsOpen = true;
 

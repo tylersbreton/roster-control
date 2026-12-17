@@ -11,7 +11,7 @@
     <Style Selector="v|RunesView c|Sheet#DetailSheet">
       <Setter Property="Grid.Column" Value="2" />
     </Style>
-    <Style Selector="v|RunesView.narrow ScrollViewer#ListPane">
+    <Style Selector="v|RunesView.narrow ScrollViewer#ListPane, v|RunesView.small ScrollViewer#ListPane">
       <Setter Property="Grid.ColumnSpan" Value="3" />
     </Style>
     <Style Selector="v|RunesView Border#DetailPane.insheet">
@@ -35,6 +35,8 @@
       <Setter Property="Width" Value="NaN" />
     </Style>
   </UserControl.Styles>
+  <!-- Small screens: the whole page scrolls, with the search row held at the top -->
+  <c:PageScroll>
   <Grid RowDefinitions="Auto,Auto,*">
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
@@ -47,7 +49,7 @@
     </Grid>
 
     <!-- Phones: search, Filters (the sheet below) and the filters in use -->
-    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Search}" c:Tr.Placeholder="Search runes"
+    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" c:PageScroll.Sticky="True" Search="{Binding Search}" c:Tr.Placeholder="Search runes"
                       EnterCommand="{Binding SelectFirstCommand}" Chips="{Binding FilterChips}" FiltersRequested="OnFiltersRequested" />
     <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" c:Tr.Title="Filters">
       <c:Sheet.HeaderContent>
@@ -207,4 +209,5 @@
       </c:Sheet>
     </Grid>
   </Grid>
+  </c:PageScroll>
 </UserControl>
