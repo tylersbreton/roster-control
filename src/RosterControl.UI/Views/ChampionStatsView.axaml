@@ -58,6 +58,8 @@
       </Button>
     </DataTemplate>
   </UserControl.Resources>
+  <!-- Small screens: the whole page scrolls, with the search row (and the table's column headers) held at the top -->
+  <c:PageScroll>
   <Grid RowDefinitions="Auto,Auto,Auto,*">
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
@@ -78,13 +80,28 @@
     </Grid>
 
     <!-- Phones: search, Filters (the sheet below) and the filters in use -->
-    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Search}" c:Tr.Placeholder="Search champions"
+    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" c:PageScroll.Sticky="True" Search="{Binding Search}" c:Tr.Placeholder="Search champions"
                       Chips="{Binding FilterChips}" FiltersRequested="OnFiltersRequested" />
     <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" c:Tr.Title="Filters">
       <c:Sheet.HeaderContent>
         <Button Classes="ghost small" c:Tr.Content="Clear" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
       </c:Sheet.HeaderContent>
       <StackPanel Classes="filterform">
+        <!-- Short screens keep the table, whose level slider is in the filter card: the level is here instead -->
+        <StackPanel Name="SheetLevel">
+          <TextBlock c:Tr.Text="LEVEL" Classes="overline" />
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+            <Button Classes="ghost icon" Width="36" Height="36" Command="{Binding LevelDownCommand}" c:Tr.Name="One level down">
+              <c:LucideIcon Kind="minus" Width="15" Height="15" />
+            </Button>
+            <TextBlock Grid.Column="1" Text="{Binding LevelText}" Classes="num" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="58" TextAlignment="Center" />
+            <Slider Grid.Column="2" Minimum="1" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="3" Value="{Binding Level}"
+                    VerticalAlignment="Center" Margin="4,0" c:Tr.Name="Level" />
+            <Button Grid.Column="3" Classes="ghost icon" Width="36" Height="36" Command="{Binding LevelUpCommand}" c:Tr.Name="One level up">
+              <c:LucideIcon Kind="plus" Width="15" Height="15" />
+            </Button>
+          </Grid>
+        </StackPanel>
         <StackPanel>
           <TextBlock c:Tr.Text="ROLE" Classes="overline" />
           <ComboBox Classes="tr" ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding SelectedRole}" />
@@ -232,7 +249,8 @@
     <!-- Movers this patch: folds to its title -->
     <Border Name="MoversCard" Grid.Row="2" Classes="card" Padding="12,8" Margin="0,0,0,12">
       <StackPanel Spacing="8">
-        <Grid ColumnDefinitions="*,Auto">
+        <!-- Narrow: the win/pick rate switch goes under the title, which keeps its fold chevron in view -->
+        <Grid ColumnDefinitions="*,Auto" c:Responsive.StackBelow="520">
           <Button Classes="plain" Command="{Binding ToggleMoversCommand}" HorizontalAlignment="Left" Name="MoversToggle"
                   c:Tr.Tip="Show or hide the champions that rose and fell most this patch">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -278,8 +296,8 @@
       <!-- Narrow screens: the table scrolls sideways (the champion column scrolls with it) -->
       <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Name="StatsTableScroller">
       <Grid RowDefinitions="Auto,Auto,*">
-        <!-- Column headers -->
-        <Grid ColumnDefinitions="210,*" Margin="6,0,18,0">
+        <!-- Column headers (held under the search row while the whole page scrolls) -->
+        <Grid ColumnDefinitions="210,*" Margin="6,0,18,0" Name="StatsHeaderRow" c:PageScroll.Sticky="True">
           <Button Classes="ghost small colhead" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Command="{Binding SortByNameCommand}" c:Tr.Tip="Sort by name">
             <TextBlock Text="{Binding NameSortGlyph, Converter={x:Static c:Converters.TrFormat}, ConverterParameter='CHAMPION{0}'}" Classes="overline" />
           </Button>
@@ -341,4 +359,5 @@
       </ScrollViewer>
     </Border>
   </Grid>
+  </c:PageScroll>
 </UserControl>

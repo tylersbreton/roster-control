@@ -16,7 +16,7 @@
     <Style Selector="v|CounterPicksView Button#AddEnemyButton">
       <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="v|CounterPicksView.narrow Button#AddEnemyButton">
+    <Style Selector="v|CounterPicksView.sheetpicker Button#AddEnemyButton">
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <!-- In the sheet its title says what it is -->
@@ -30,15 +30,16 @@
     <Style Selector="v|CounterPicksView.narrow TextBlock#BansCaption">
       <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="v|CounterPicksView.narrow :is(Control)#MainPane">
+    <Style Selector="v|CounterPicksView.sheetpicker :is(Control)#MainPane">
       <Setter Property="Grid.ColumnSpan" Value="3" />
     </Style>
-    <!-- Enemy team: slots and "Recommend from" side by side, or stacked (smaller slots) when narrow -->
+    <!-- Enemy team: slots and "Recommend from" side by side, or stacked when there isn't room (smaller slots when narrow) -->
     <Style Selector="v|CounterPicksView StackPanel#ScopePanel">
       <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="20,0,0,0" />
       <Setter Property="Grid.RowSpan" Value="2" />
     </Style>
-    <Style Selector="v|CounterPicksView.narrow StackPanel#ScopePanel">
+    <Style Selector="v|CounterPicksView.stackscope StackPanel#ScopePanel">
       <Setter Property="Grid.Column" Value="0" />
       <Setter Property="Grid.Row" Value="2" />
       <Setter Property="Grid.RowSpan" Value="1" />
@@ -122,7 +123,7 @@
 
   <Grid ColumnDefinitions="*,14,340" RowDefinitions="Auto,*">
     <!-- Narrow: the whole panel scrolls (wide: only the list at the bottom does) -->
-    <ScrollViewer Name="MainPane" Grid.Row="1" Classes="narrowscroll">
+    <c:PageScroll Name="MainPane" Grid.Row="1" WhenNarrow="True">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
       <StackPanel Name="IntroHeader" Spacing="3" Margin="2,2,0,12">
         <TextBlock c:Tr.Text="COUNTER PICKS" Classes="heading" />
@@ -133,14 +134,20 @@
       <Border Grid.Row="1" Classes="card" Padding="16,12" Margin="0,0,0,12">
         <Grid RowDefinitions="Auto,Auto">
           <Grid ColumnDefinitions="Auto,*">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <c:LucideIcon Kind="circle-x" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" />
-              <TextBlock c:Tr.Text="SUGGESTED BANS" Classes="overline" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
-            </StackPanel>
+            <Button Classes="plain" Command="{Binding ToggleBansCommand}" HorizontalAlignment="Left" Name="BansToggle"
+                    c:Tr.Tip="Show or hide the suggested bans">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <c:LucideIcon Kind="circle-x" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" />
+                <TextBlock c:Tr.Text="SUGGESTED BANS" Classes="overline" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
+                <c:LucideIcon Kind="chevron-down" Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding !ShowBans}" />
+                <c:LucideIcon Kind="chevron-up" Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding ShowBans}" />
+              </StackPanel>
+            </Button>
             <TextBlock Grid.Column="1" Name="BansCaption" Classes="caption" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                        c:Tr.Text="Champions that counter the most of your champions in this scope (your notes, then OP.GG) — Mains count most. Hover for details." />
           </Grid>
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding Bans}" Margin="0,10,0,0" IsVisible="{Binding HasBans}">
+          <Panel Grid.Row="1" IsVisible="{Binding ShowBans}">
+          <ItemsControl ItemsSource="{Binding Bans}" Margin="0,10,0,0" IsVisible="{Binding HasBans}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:BanSuggestionViewModel">
@@ -189,13 +196,14 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Grid Grid.Row="1" Margin="0,8,0,0" ColumnDefinitions="*,Auto" IsVisible="{Binding !HasBans}">
+          <Grid Margin="0,8,0,0" ColumnDefinitions="*,Auto" IsVisible="{Binding !HasBans}">
             <TextBlock Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"
                        c:Tr.Text="No suggestions yet — add champions to your roster, or record “Weak against” matchups on their pages, and the champions that threaten your roster will show up here." />
             <Button Grid.Column="1" Classes="small" Margin="12,0,0,0" Command="{Binding GoToChampionsCommand}">
               <TextBlock c:Tr.Text="Open Champions" FontSize="12" />
             </Button>
           </Grid>
+          </Panel>
         </Grid>
       </Border>
 
@@ -315,7 +323,7 @@
         </Border>
       </Panel>
     </Grid>
-    </ScrollViewer>
+    </c:PageScroll>
 
     <!-- Enemy picker (a sheet on narrow screens) -->
     <c:Sheet Name="PickerSheet" Grid.Row="1" c:Tr.Title="Add enemy" StartLarge="True" Scrolls="False">

@@ -9,6 +9,14 @@
     Phones: search, a Filters button (with how many are in use) that opens the page's filter sheet, and the filters in
     use as chips that remove them. Wider layouts show the page's own filter bar instead.
   -->
+  <!-- Held at the top of a scrolled page (c:PageScroll.Sticky on the bar): the backdrop reaches past the bar's edges, over
+       the gap below it, without changing its size (the padding gives back what the negative margin takes) -->
+  <UserControl.Styles>
+    <Style Selector="v|PhoneFilterBar.stuck Border#Backdrop">
+      <Setter Property="Background" Value="{DynamicResource Brush.AppBackground}" />
+    </Style>
+  </UserControl.Styles>
+  <Border Name="Backdrop" Margin="0,-8,0,-10" Padding="0,8,0,10">
   <StackPanel Spacing="8">
     <Grid ColumnDefinitions="*,Auto">
       <TextBox Name="SearchBox" Classes="search" Text="{Binding #Bar.Search, Delay=250}" PlaceholderText="{Binding #Bar.Placeholder}"
@@ -40,4 +48,5 @@
       </ItemsControl>
     </ScrollViewer>
   </StackPanel>
+  </Border>
 </UserControl>

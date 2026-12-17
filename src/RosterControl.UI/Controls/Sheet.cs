@@ -25,11 +25,31 @@ public static class ShellInfo
     public static readonly AttachedProperty<SheetLayer?> SheetLayerProperty =
         AvaloniaProperty.RegisterAttached<Control, SheetLayer?>("SheetLayer", typeof(ShellInfo), null, inherits: true);
 
+    /// <summary>
+    /// The pages get little height (under <see cref="ShortBelow"/>; set by <see cref="PageHost"/>): phones, the Duo,
+    /// tablets in landscape and short windows. Whole pages scroll (<see cref="PageScroll"/>) and filters open in a sheet,
+    /// as in the phone layout, so the lists aren't left a sliver under the title and filters.
+    /// </summary>
+    public static readonly AttachedProperty<bool> IsShortProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>("IsShort", typeof(ShellInfo), false, inherits: true);
+
+    /// <summary>Page height (interface units) below which <see cref="IsShortProperty"/> is set.</summary>
+    public const double ShortBelow = 800;
+
     /// <summary>The interface zoom (the safe area is in screen units, sheets work in interface units).</summary>
     public static readonly AttachedProperty<double> ScaleProperty =
         AvaloniaProperty.RegisterAttached<Control, double>("Scale", typeof(ShellInfo), 1.0, inherits: true);
 
     public static bool GetIsCompact(Control c) => c.GetValue(IsCompactProperty);
+    public static bool GetIsShort(Control c) => c.GetValue(IsShortProperty);
+    public static void SetIsShort(Control c, bool v) => c.SetValue(IsShortProperty, v);
+
+    /// <summary>The small-screen page layout: the phone layout or a short screen (search and a Filters button, whole page scrolls).</summary>
+    public static bool IsSmall(Control c) => GetIsCompact(c) || GetIsShort(c);
+
+    /// <summary>Whether a property change is one of those <see cref="IsSmall"/> depends on.</summary>
+    public static bool IsSmallChange(AvaloniaPropertyChangedEventArgs change) =>
+        change.Property == IsCompactProperty || change.Property == IsShortProperty;
     public static void SetIsCompact(Control c, bool v) => c.SetValue(IsCompactProperty, v);
     public static Thickness GetSafeArea(Control c) => c.GetValue(SafeAreaProperty);
     public static void SetSafeArea(Control c, Thickness v) => c.SetValue(SafeAreaProperty, v);
@@ -248,7 +268,7 @@ public sealed class Sheet : Control
             if (IsOpen) _large = StartLarge;
             Place();
         }
-        else if (change.Property == ShellInfo.IsCompactProperty || change.Property == InlineWhenWideProperty || change.Property == ScrollsProperty
+        else if (ShellInfo.IsSmallChange(change) || change.Property == InlineWhenWideProperty || change.Property == ScrollsProperty
                  || change.Property == CollapsedProperty || change.Property == PhoneOnlyProperty)
         {
             Place();
@@ -339,6 +359,8 @@ public sealed class Sheet : Control
     {
         var mode = _layer is null ? SheetMode.Inline
             : ShellInfo.GetIsCompact(this) ? SheetMode.Bottom
+            // Short screens use the phone filters (search + Filters button): their sheet opens as a card.
+            : PhoneOnly && ShellInfo.GetIsShort(this) ? SheetMode.Card
             : InlineWhenWide && !Collapsed ? SheetMode.Inline
             : SheetMode.Card;
         Mode = mode;
@@ -378,7 +400,7 @@ public sealed class Sheet : Control
         _grabber.IsVisible = mode == SheetMode.Bottom;
         _title.Text = Title;
 
-        var open = mode != SheetMode.Inline && IsOpen && _attached && IsVisible && _watched.All(a => a.IsVisible) && (!PhoneOnly || mode == SheetMode.Bottom);
+        var open = mode != SheetMode.Inline && IsOpen && _attached && IsVisible && _watched.All(a => a.IsVisible) && (!PhoneOnly || mode == SheetMode.Bottom || ShellInfo.GetIsShort(this));
         var opening = open && !_shown;
         SetShown(open);
         if (opening)

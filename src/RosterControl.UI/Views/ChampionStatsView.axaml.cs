@@ -37,16 +37,20 @@ public partial class ChampionStatsView : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ShellInfo.IsCompactProperty) ApplyLayout();
+        if (ShellInfo.IsSmallChange(change)) ApplyLayout();
     }
 
     private void ApplyLayout()
     {
+        // Phones: the one-stat list (the table needs the width). Short screens: the table, with the filters (and the
+        // level) in the sheet.
         var compact = ShellInfo.GetIsCompact(this);
-        FilterCard.IsVisible = !compact;
+        var small = ShellInfo.IsSmall(this);
+        FilterCard.IsVisible = !small;
         TableCard.IsVisible = !compact;
-        PhoneFilters.IsVisible = compact;
+        PhoneFilters.IsVisible = small;
         PhoneList.IsVisible = compact;
+        SheetLevel.IsVisible = small && !compact;
         if (!compact && _vm is not null) _vm.Detail = null;
     }
 

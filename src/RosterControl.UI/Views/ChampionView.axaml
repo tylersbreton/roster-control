@@ -50,8 +50,8 @@
       <Setter Property="Margin" Value="16,40,16,14" />
     </Style>
   </UserControl.Styles>
-  <!-- Narrow screens: the whole page scrolls, so the header scrolls away -->
-  <ScrollViewer Classes="narrowscroll">
+  <!-- Narrow and small screens: the whole page scrolls, so the header scrolls away -->
+  <c:PageScroll WhenNarrow="True">
   <Grid RowDefinitions="Auto,Auto,*">
 
     <!-- ── Hero header: splash art, name, placements ────────────────────────────────────── -->
@@ -188,7 +188,8 @@
     </Border>
 
     <!-- ── Tabs ─────────────────────────────────────────────────────────────────────────── -->
-    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="6,10,0,8">
+    <!-- The tabs: held at the top while the whole page scrolls -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="6,10,0,8" Name="ChampionTabs" c:PageScroll.Sticky="True">
     <!-- Narrow: the tabs scroll sideways -->
     <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="0,0,8,0">
     <StackPanel Orientation="Horizontal" Spacing="26">
@@ -674,5 +675,5 @@
       </Border>
     </Grid>
   </Grid>
-  </ScrollViewer>
+  </c:PageScroll>
 </UserControl>

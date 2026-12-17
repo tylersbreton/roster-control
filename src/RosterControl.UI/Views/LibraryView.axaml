@@ -12,6 +12,8 @@
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
   </UserControl.Styles>
+  <!-- Small screens: the whole page scrolls, with the search row held at the top -->
+  <c:PageScroll>
   <Grid RowDefinitions="Auto,Auto,*">
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
@@ -24,7 +26,7 @@
     </Grid>
 
     <!-- Phones: search, Filters (the sheet below) and the filters in use -->
-    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" Search="{Binding Browser.Search}" c:Tr.Placeholder="Search champions"
+    <v:PhoneFilterBar Name="PhoneFilters" Grid.Row="1" Margin="0,0,0,10" IsVisible="False" c:PageScroll.Sticky="True" Search="{Binding Browser.Search}" c:Tr.Placeholder="Search champions"
                       EnterCommand="{Binding OpenFirstCommand}" Chips="{Binding Browser.FilterChips}" FiltersRequested="OnFiltersRequested" />
     <c:Sheet Name="FiltersSheet" Grid.Row="1" PhoneOnly="True" c:Tr.Title="Filters">
       <c:Sheet.HeaderContent>
@@ -161,4 +163,5 @@
       </Button>
     </StackPanel>
   </Grid>
+  </c:PageScroll>
 </UserControl>

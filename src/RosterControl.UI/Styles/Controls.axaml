@@ -522,13 +522,12 @@
     <Setter Property="IsVisible" Value="False" />
   </Style>
 
-  <!-- A panel that scrolls as a whole only on narrow pages (wide, its own lists scroll) -->
-  <Style Selector="ScrollViewer.narrowscroll">
-    <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
-    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+  <!-- A sticky element (c:PageScroll.Sticky, the search row) while it's held at the top of a scrolled page -->
+  <Style Selector=":is(Panel).stuck">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
   </Style>
-  <Style Selector=".narrow ScrollViewer.narrowscroll">
-    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+  <Style Selector=":is(Border).stuck">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
   </Style>
 
   <!-- Narrow two-panel pages: a switch above them shows one panel at a time (Responsive.ApplyPanes) -->
