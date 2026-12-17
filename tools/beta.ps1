@@ -30,6 +30,9 @@ dotnet publish src/RosterControl.Desktop/RosterControl.Desktop.csproj --artifact
 if ($LASTEXITCODE -ne 0) { throw "Publish failed" }
 $devData = Join-Path $out "data"
 if (Test-Path $devData) { Remove-Item $devData -Recurse -Force }
+# Debug symbols (libSkiaSharp.pdb and libHarfBuzzSharp.pdb come with the packages, about 100 MB): not needed to run it.
+# The mirror below then removes them from the beta too.
+Get-ChildItem $out -Filter *.pdb -File | Remove-Item -Force
 
 # Mirror the new build in, leaving the beta's data folder alone (robocopy keeps excluded folders under /MIR).
 New-Item -ItemType Directory -Force $Destination | Out-Null

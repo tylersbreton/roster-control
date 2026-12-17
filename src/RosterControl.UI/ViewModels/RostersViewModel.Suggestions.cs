@@ -24,6 +24,17 @@ public sealed partial class RostersViewModel
     [ObservableProperty]
     private bool _hasSuggestions;
 
+    private const string SuggestionsOpenKey = "rosters.suggestions.open";
+
+    /// <summary>The suggestions card is open (folded to its title, remembered, to leave room on small screens).</summary>
+    [ObservableProperty]
+    private bool _showSuggestions = true;
+
+    partial void OnShowSuggestionsChanged(bool value) => _shell.Preferences.Set(SuggestionsOpenKey, value);
+
+    [RelayCommand]
+    private void ToggleSuggestions() => ShowSuggestions = !ShowSuggestions;
+
     internal void RefreshSuggestions()
     {
         Suggestions.Clear();

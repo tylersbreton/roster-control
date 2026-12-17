@@ -331,12 +331,18 @@
       <Border Classes="card" Padding="14,10" Margin="0,0,0,12" IsVisible="{Binding HasSuggestions}" Name="Suggestions">
         <StackPanel Spacing="8">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <c:LucideIcon Kind="user" Width="14" Height="14" Foreground="{DynamicResource Brush.Teal}" VerticalAlignment="Center" />
-            <TextBlock c:Tr.Text="SUGGESTED FROM YOUR GAMES" Classes="overline" VerticalAlignment="Center" />
-            <TextBlock Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"
+            <Button Classes="plain" Command="{Binding ToggleSuggestionsCommand}" Name="SuggestionsToggle" c:Tr.Tip="Show or hide the suggestions">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:LucideIcon Kind="user" Width="14" Height="14" Foreground="{DynamicResource Brush.Teal}" VerticalAlignment="Center" />
+                <TextBlock c:Tr.Text="SUGGESTED FROM YOUR GAMES" Classes="overline" VerticalAlignment="Center" />
+                <c:LucideIcon Kind="chevron-down" Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding !ShowSuggestions}" />
+                <c:LucideIcon Kind="chevron-up" Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding ShowSuggestions}" />
+              </StackPanel>
+            </Button>
+            <TextBlock Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding ShowSuggestions}"
                        c:Tr.Text="Champions you play that aren't in this roster. Click one to add it to its role's group, or drag it into any group." />
           </StackPanel>
-          <ItemsControl ItemsSource="{Binding Suggestions}">
+          <ItemsControl ItemsSource="{Binding Suggestions}" IsVisible="{Binding ShowSuggestions}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:RosterSuggestionViewModel">

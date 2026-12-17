@@ -25,6 +25,7 @@ public sealed partial class RostersViewModel : ObservableObject, IPage, IDropTar
         _compact = shell.Preferences.Get("rosters.compact", false);
         _tipsDismissed = shell.Preferences.Get("rosters.tipsDismissed", false);
         _showWinRates = shell.Preferences.Get(ShowWinRatesKey, true);
+        _showSuggestions = shell.Preferences.Get(SuggestionsOpenKey, true);
         Pool.Remember(shell.Preferences, "rosters.pool");
     }
 

@@ -8,7 +8,7 @@
              c:Responsive.NarrowBelow="560">
   <UserControl.Styles>
     <!-- Phones: tiles centred, so the space left over sits evenly on both sides -->
-    <Style Selector="v|LibraryView.narrow ItemsControl#Tiles">
+    <Style Selector="v|LibraryView.narrow c|TileGrid#Tiles">
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
   </UserControl.Styles>

@@ -12845,6 +12845,12 @@
   ]
  },
  {
+  "key": "Show or hide the suggestions",
+  "files": [
+   "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
   "key": "Show the LP change since the reset (ranked)",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
