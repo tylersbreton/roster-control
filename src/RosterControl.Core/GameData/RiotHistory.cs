@@ -73,10 +73,11 @@ public sealed record RiotMatch(
 {
     /// <summary>
     /// The format the app asks for: 2 added each player's <see cref="RiotPlayer.Stats"/> and each team's objectives, 3
-    /// support and vision figures in the stats, 4 ARAM's snowball hits and poro explosions, 5 jungle figures. Games saved in an older format
-    /// (2 on) are still read (the newer figures are 0) and fetched again in the current one in the background.
+    /// support and vision figures in the stats, 4 ARAM's snowball hits and poro explosions, 5 jungle figures, 6 each rune's
+    /// own numbers (<see cref="RiotRunes.Vars"/>). Games saved in an older format (2 on) are still read (the newer figures
+    /// are 0 or missing) and fetched again in the current one in the background.
     /// </summary>
-    public const int Format = 5;
+    public const int Format = 6;
 
     /// <summary>The oldest format the app still reads.</summary>
     public const int OldestFormat = 2;
@@ -123,7 +124,22 @@ public sealed record RiotPlayerStats(
     int AllyJungle = 0, int EnemyJungle = 0, int JungleCsAt10 = 0, int BuffsStolen = 0, int Scuttles = 0, int FirstScuttles = 0, int EpicSteals = 0,
     int EpicOnSpawn = 0, int EarlyGankKills = 0, int DragonTakedowns = 0, int HeraldTakedowns = 0, int BaronTakedowns = 0, int Grubs = 0);
 
-public sealed record RiotRunes(int Primary, int Secondary, IReadOnlyList<int> Perks, IReadOnlyList<int> Shards);
+/// <param name="Vars">
+/// Format 6: each rune's own numbers (Riot's var1-3), in the order of <see cref="Perks"/>: what the client's post-game Runes
+/// tab shows, such as Electrocute's damage or First Strike's damage and gold (<see cref="Rules.RuneStats"/> labels them).
+/// Null in games saved before.
+/// </param>
+public sealed record RiotRunes(int Primary, int Secondary, IReadOnlyList<int> Perks, IReadOnlyList<int> Shards, IReadOnlyList<IReadOnlyList<double>>? Vars = null)
+{
+    /// <summary>The rune's three numbers, or null when the game has none for it.</summary>
+    public IReadOnlyList<double>? VarsOf(int perk)
+    {
+        if (Vars is null) return null;
+        for (var i = 0; i < Perks.Count && i < Vars.Count; i++)
+            if (Perks[i] == perk) return Vars[i];
+        return null;
+    }
+}
 
 /// <summary>
 /// One player in a game: their Riot ID as of that game, champion (Riot's numeric key), role and result.

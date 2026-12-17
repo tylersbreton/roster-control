@@ -1,0 +1,18 @@
+{
+  "entries": {
+    "{0} a minute": "분당 {0}",
+    "{0} older games are still being updated with their runes' numbers.": "이전 게임 {0}개에 룬 수치를 추가하는 중입니다.",
+    "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}: 이번 게임 분당 {1}, {2} 평균은 {3} ({4})",
+    "{0}: {1} with it, {2} won": "{0}: {1}에서 사용, 승률 {2}",
+    "Average a game": "게임당 평균",
+    "In this build": "이 빌드에 포함",
+    "Over every minute of those games": "해당 게임의 모든 시간 기준 분당",
+    "Riot gives a game's total only, so these are per game and per minute of the game, not by when it happened.": "Riot은 게임 전체 합계만 제공하므로, 언제 발생했는지가 아니라 게임당 및 분당 수치입니다.",
+    "Show or hide what your runes did in your games": "내 게임에서 룬이 낸 수치 표시 또는 숨기기",
+    "What each player's runes did themselves, as on the post-game Runes tab": "각 플레이어의 룬 자체가 낸 수치 (게임 후 룬 탭과 동일)",
+    "What each rune did itself in your {0} ARAM games on {1}, as the post-game Runes tab counts it.": "{1}(으)로 플레이한 칼바람 나락 {0}게임에서 각 룬 자체가 낸 수치 (게임 후 룬 탭 기준).",
+    "What each rune did itself in your {0} Summoner's Rift games on {1}, as the post-game Runes tab counts it.": "{1}(으)로 플레이한 소환사의 협곡 {0}게임에서 각 룬 자체가 낸 수치 (게임 후 룬 탭 기준).",
+    "What each rune did itself, as on the post-game Runes tab (hover a rune for all its numbers). Yours are marked against your average a minute on {0}.": "각 룬 자체가 낸 수치입니다 (게임 후 룬 탭과 동일, 룬에 마우스를 올리면 모든 수치 표시). 내 룬은 {0}의 분당 평균과 비교해 표시합니다.",
+    "YOUR RUNES ON {0}": "{0} 내 룬"
+  }
+}

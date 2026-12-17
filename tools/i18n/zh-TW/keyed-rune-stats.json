@@ -1,0 +1,18 @@
+{
+  "entries": {
+    "{0} a minute": "每分鐘 {0}",
+    "{0} older games are still being updated with their runes' numbers.": "{0} 場較早的對局仍在補充符文數據。",
+    "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}：本局每分鐘 {1}，你使用{2}的平均為 {3}（{4}）",
+    "{0}: {1} with it, {2} won": "{0}：{1}，勝率 {2}",
+    "Average a game": "每局平均",
+    "In this build": "在此出裝中",
+    "Over every minute of those games": "按這些對局的每一分鐘計算",
+    "Riot gives a game's total only, so these are per game and per minute of the game, not by when it happened.": "Riot 只提供每局的總數，所以這裡是每局和每分鐘的數值，而不是按發生時間統計。",
+    "Show or hide what your runes did in your games": "顯示或隱藏你的符文在對局中的數據",
+    "What each player's runes did themselves, as on the post-game Runes tab": "每位玩家的符文本身造成的效果，與賽後符文頁相同",
+    "What each rune did itself in your {0} ARAM games on {1}, as the post-game Runes tab counts it.": "你使用{1}的 {0} 場極地大亂鬥中，每個符文本身的數據（按賽後符文頁統計）。",
+    "What each rune did itself in your {0} Summoner's Rift games on {1}, as the post-game Runes tab counts it.": "你使用{1}的 {0} 場召喚師峽谷對局中，每個符文本身的數據（按賽後符文頁統計）。",
+    "What each rune did itself, as on the post-game Runes tab (hover a rune for all its numbers). Yours are marked against your average a minute on {0}.": "每個符文本身的數據，與賽後符文頁相同（將滑鼠停在符文上查看全部數值）。你的符文會與你使用{0}的每分鐘平均值比較。",
+    "YOUR RUNES ON {0}": "你使用{0}的符文"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "{0} a minute": "{0} par minute",
+    "{0} older games are still being updated with their runes' numbers.": {
+      "one": "{0} ancienne partie est encore en cours de mise à jour avec les chiffres de ses runes.",
+      "other": "{0} anciennes parties sont encore en cours de mise à jour avec les chiffres de leurs runes."
+    },
+    "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0} : {1} par minute dans cette partie, votre moyenne avec {2} est de {3} ({4})",
+    "{0}: {1} with it, {2} won": "{0} : {1} avec elle, {2} gagnées",
+    "Average a game": "Moyenne par partie",
+    "In this build": "Dans ce build",
+    "Over every minute of those games": "Sur chaque minute de ces parties",
+    "Riot gives a game's total only, so these are per game and per minute of the game, not by when it happened.": "Riot ne donne que le total d'une partie : ces chiffres sont donc par partie et par minute de jeu, pas selon le moment où ils ont eu lieu.",
+    "Show or hide what your runes did in your games": "Afficher ou masquer ce qu'ont fait vos runes dans vos parties",
+    "What each player's runes did themselves, as on the post-game Runes tab": "Ce qu'ont fait les runes de chaque joueur elles-mêmes, comme dans l'onglet Runes d'après-partie",
+    "What each rune did itself in your {0} ARAM games on {1}, as the post-game Runes tab counts it.": {
+      "one": "Ce qu'a fait chaque rune elle-même dans votre {0} partie en ARAM avec {1}, comme le compte l'onglet Runes d'après-partie.",
+      "other": "Ce qu'a fait chaque rune elle-même dans vos {0} parties en ARAM avec {1}, comme le compte l'onglet Runes d'après-partie."
+    },
+    "What each rune did itself in your {0} Summoner's Rift games on {1}, as the post-game Runes tab counts it.": {
+      "one": "Ce qu'a fait chaque rune elle-même dans votre {0} partie sur la Faille de l'invocateur avec {1}, comme le compte l'onglet Runes d'après-partie.",
+      "other": "Ce qu'a fait chaque rune elle-même dans vos {0} parties sur la Faille de l'invocateur avec {1}, comme le compte l'onglet Runes d'après-partie."
+    },
+    "What each rune did itself, as on the post-game Runes tab (hover a rune for all its numbers). Yours are marked against your average a minute on {0}.": "Ce qu'a fait chaque rune elle-même, comme dans l'onglet Runes d'après-partie (survolez une rune pour voir tous ses chiffres). Les vôtres sont comparées à votre moyenne par minute avec {0}.",
+    "YOUR RUNES ON {0}": "VOS RUNES AVEC {0}"
+  }
+}

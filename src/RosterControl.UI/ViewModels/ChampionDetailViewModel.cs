@@ -187,6 +187,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
             newValue.IsSelected = true;
             if (oldValue is not null) newValue.EditorTab = oldValue.EditorTab; // keep the same editor tab when switching builds
         }
+        _yourRunes?.MarkBuild(newValue?.Model.Runes);
     }
 
     partial void OnNotesChanged(string value) => SaveProfile();
@@ -389,6 +390,10 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     /// <summary>A default build moved to another role takes over as that role's default.</summary>
     private BuildViewModel Track(BuildViewModel build)
     {
+        build.RunesChanged += () =>
+        {
+            if (ReferenceEquals(build, SelectedBuild)) _yourRunes?.MarkBuild(build.Model.Runes);
+        };
         build.PropertyChanged += async (_, e) =>
         {
             if (e.PropertyName != nameof(BuildViewModel.Role) || !build.IsDefault) return;

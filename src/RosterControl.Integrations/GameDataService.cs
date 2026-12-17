@@ -204,7 +204,10 @@ public sealed class GameDataService : IGameDataService
                 GameDataParser.ParseSummonerSpells(spells.RootElement),
                 positions.Count > 0,
                 newChampions,
-                PreviousPatch(version, versions));
+                PreviousPatch(version, versions))
+            {
+                RuneStatTexts = perks is not null ? GameDataParser.ParseRuneStatTexts(perks.RootElement) : new Dictionary<int, IReadOnlyList<string>>(),
+            };
         }
         finally
         {

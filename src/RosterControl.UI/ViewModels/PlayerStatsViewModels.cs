@@ -102,6 +102,21 @@ public sealed partial class ChampionDetailViewModel : IPlayerStatsPage
             OnPropertyChanged(name);
         Matchups.OnPlayerStatsChanged();
         Meta.UpdateYourGames();
+        _yourRunes?.Refresh();
+    }
+
+    private YourRunesViewModel? _yourRunes;
+
+    /// <summary>Builds → Runes: what each rune did itself in the player's games on the champion.</summary>
+    public YourRunesViewModel YourRunes
+    {
+        get
+        {
+            if (_yourRunes is not null) return _yourRunes;
+            _yourRunes = new YourRunesViewModel(_shell, Champion);
+            _yourRunes.MarkBuild(SelectedBuild?.Model.Runes);
+            return _yourRunes;
+        }
     }
 
     /// <summary>Builds tab → "From your games": what the player actually built on the champion, most played first.</summary>

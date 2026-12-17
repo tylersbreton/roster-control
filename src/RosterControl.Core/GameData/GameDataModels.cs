@@ -246,6 +246,8 @@ public sealed class GameDataSnapshot
     public IReadOnlyDictionary<int, RuneInfo> Runes { get; }
     public IReadOnlyList<StatShardRow> ShardRows { get; }
     public IReadOnlyDictionary<int, StatShardInfo> Shards { get; }
+    /// <summary>Each rune's post-game lines ("Total Damage Dealt: @eogvar1@"), from Community Dragon; empty without it.</summary>
+    public IReadOnlyDictionary<int, IReadOnlyList<string>> RuneStatTexts { get; init; } = new Dictionary<int, IReadOnlyList<string>>();
     public IReadOnlyList<SummonerSpellInfo> SummonerSpells { get; }
     public IReadOnlyDictionary<string, SummonerSpellInfo> SummonerSpellsById { get; }
     public bool PositionsAvailable { get; }

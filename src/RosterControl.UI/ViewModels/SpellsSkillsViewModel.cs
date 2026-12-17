@@ -344,7 +344,10 @@ public sealed partial class BuildViewModel : ObservableObject
     public IReadOnlyList<RoleChoice> RoleChoices { get; } =
         new[] { new RoleChoice(null, L.T("Any role")) }.Concat(PositionInfo.All.Select(p => new RoleChoice(p, p.DisplayName()))).ToList();
 
-    public RunePageViewModel Runes => _runes ??= new RunePageViewModel(Game, Model.Runes, () => { RefreshSummary(); Changed(); });
+    public RunePageViewModel Runes => _runes ??= new RunePageViewModel(Game, Model.Runes, () => { RefreshSummary(); Changed(); RunesChanged?.Invoke(); });
+
+    /// <summary>A rune was picked or cleared on this build's page (champion page: "Your runes" marks the page's runes).</summary>
+    public event Action? RunesChanged;
     public ItemSetViewModel Items
     {
         get

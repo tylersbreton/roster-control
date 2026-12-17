@@ -4063,6 +4063,24 @@ public class AppScreenTests
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
             Capture("66-builds-from-your-games");
+            // Builds → Runes: what each rune did itself in your games on Ahri, Rift and ARAM apart, the page's runes marked.
+            ahriPage.SelectedBuild.EditorTab = 0;
+            var yourRunes = ahriPage.YourRunes;
+            Assert.That((yourRunes.HasGames, yourRunes.HasBothModes, yourRunes.IsAram), Is.EqualTo((true, true, false)));
+            var electrocute = yourRunes.Runes[0];
+            Assert.That((electrocute.Name, electrocute.IsKeystone, electrocute.IsInBuild), Is.EqualTo(("Electrocute", true, true)), "the keystone first, on the page");
+            Assert.That(electrocute.Lines.Single().Label, Is.EqualTo("Total Damage Dealt"));
+            Assert.That(electrocute.Lines.Single().PerMinuteText, Does.EndWith(" a minute"));
+            Assert.That(yourRunes.Runes.Single(r => r.Name == "Magical Footwear").Lines.Single().PerGameText, Does.Match(@"^10:0\d$"), "a time, averaged as one");
+            Assert.That(yourRunes.Caption, Does.Contain("Summoner's Rift games on Ahri"));
+            yourRunes.IsAram = true;
+            Assert.That(yourRunes.Caption, Does.Contain("ARAM games on Ahri"));
+            yourRunes.IsAram = false;
+            UiTestHost.Settle(10);
+            var yourRunesPanel = window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "YourRunes" && b.IsEffectivelyVisible);
+            yourRunesPanel.BringIntoView();
+            UiTestHost.Settle(10);
+            Capture("66b-your-runes");
             UiTestHost.Run(() => Vm.Repository.DeleteBuildAsync(ahriPage.SelectedBuild.Model.Id));
             // A backup now carries the account, its LP history and goals (restored after removing, below).
             var backups = UiTestHost.Services.GetRequiredService<BackupService>();
@@ -4162,6 +4180,19 @@ public class AppScreenTests
             opened.SetScoreStatCommand.Execute("Vision");
             Assert.That((opened.ScoreByVision, opened.ScoreBars.Single(b => b.Strong).Value), Is.EqualTo((true, (double)opened.Me.Player.Vision)));
             Assert.That(opened.ScoreText, Does.Contain(" vision score, "));
+            // Runes: each player's runes with their own numbers, yours against your average a minute on Ahri.
+            Assert.That(opened.HasRuneNumbers, Is.True);
+            opened.SetScoreStatCommand.Execute("Runes");
+            Assert.That((opened.ScoreByRunes, opened.ShowScoreBars, opened.RuneLines.Count), Is.EqualTo((true, false, 10)));
+            Assert.That(opened.RuneLines.Select((l, i) => l.TeamStart ? i : -1).Where(i => i >= 0), Is.EqualTo(new[] { 5 }), "a gap before the other team");
+            var myRunes = opened.RuneLines.Single(l => l.Player.IsYou);
+            Assert.That(myRunes.Runes[0].ValueText, Is.EqualTo(opened.Me.Player.Runes!.Vars![0][0].ToString("N0", L.Culture)));
+            Assert.That(myRunes.Runes[0].Tip, Does.StartWith("Electrocute\nTotal Damage Dealt: "));
+            Assert.That(myRunes.Runes[0].Trend, Is.Not.Null, "compared with your average on Ahri");
+            UiTestHost.Settle(10);
+            window.GetVisualDescendants().OfType<ItemsControl>().First(c => c.Name == "GameRunes" && c.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(10);
+            Capture("67b-game-runes");
             opened.SetScoreStatCommand.Execute("Damage");
             UiTestHost.Settle(10);
             var scoreChart = window.GetVisualDescendants().OfType<RowBarChart>().First(c => c.Name == "ScoreChart" && c.IsEffectivelyVisible);

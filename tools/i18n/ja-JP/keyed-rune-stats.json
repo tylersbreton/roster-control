@@ -1,0 +1,18 @@
+{
+  "entries": {
+    "{0} a minute": "毎分{0}",
+    "{0} older games are still being updated with their runes' numbers.": "{0}件の古い試合にルーンの数値を追加しています。",
+    "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}：この試合は毎分{1}、{2}でのあなたの平均は{3}（{4}）",
+    "{0}: {1} with it, {2} won": "{0}：{1}で使用、勝率{2}",
+    "Average a game": "1試合の平均",
+    "In this build": "このビルドで使用",
+    "Over every minute of those games": "それらの試合の全時間の毎分",
+    "Riot gives a game's total only, so these are per game and per minute of the game, not by when it happened.": "Riotは試合ごとの合計しか提供しないため、1試合あたりと毎分の数値で、いつ発生したかではありません。",
+    "Show or hide what your runes did in your games": "自分の試合でのルーンの数値を表示/非表示",
+    "What each player's runes did themselves, as on the post-game Runes tab": "各プレイヤーのルーン自体の効果（試合後のルーンタブと同じ）",
+    "What each rune did itself in your {0} ARAM games on {1}, as the post-game Runes tab counts it.": "{1}でのARAM {0}試合で、各ルーン自体が出した数値（試合後のルーンタブと同じ集計）。",
+    "What each rune did itself in your {0} Summoner's Rift games on {1}, as the post-game Runes tab counts it.": "{1}でのサモナーズリフト {0}試合で、各ルーン自体が出した数値（試合後のルーンタブと同じ集計）。",
+    "What each rune did itself, as on the post-game Runes tab (hover a rune for all its numbers). Yours are marked against your average a minute on {0}.": "各ルーン自体が出した数値です（試合後のルーンタブと同じ。ルーンにカーソルを合わせるとすべての数値を表示）。あなたのルーンは{0}での毎分の平均と比べています。",
+    "YOUR RUNES ON {0}": "{0}でのあなたのルーン"
+  }
+}

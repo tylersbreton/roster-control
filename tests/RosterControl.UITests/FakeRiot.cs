@@ -215,12 +215,16 @@ public sealed class FakeRiot : IRiotService
         // The other eight players: fixed champions per role, made-up Riot IDs.
         (string Role, string Ally, string Enemy)[] others = [("TOP", "Garen", "Darius"), ("JUNGLE", "LeeSin", "Vi"), ("BOTTOM", "Jinx", "Caitlyn"), ("UTILITY", "Thresh", "Lulu")];
         string[] aramAllies = ["Garen", "LeeSin", "Jinx", "Thresh"], aramEnemies = ["Darius", "Vi", "Caitlyn", "Lulu"];
-        var runes = new RiotRunes(8100, 8300, [8112, 8139, 8138, 8135, 8304, 8347], [5008, 5008, 5001]);
+        // Each rune's own numbers (format 6): Electrocute's damage, Taste of Blood's healing, Eyeball Collection's AD/AP,
+        // Treasure Hunter's gold and stacks, Magical Footwear's boots time (m:s s), Cosmic Insight none.
+        static RiotRunes RunesFor(int i) => new(8100, 8300, [8112, 8139, 8138, 8135, 8304, 8347], [5008, 5008, 5001],
+            [[1200 + 60 * (i % 7), 0, 0], [280 + 10 * (i % 5), 0, 0], [18, 0, 0], [450, 4, 0], [10, 0, 5 + i % 4], [0, 0, 0]]);
         var games = new List<RiotMatch>();
         plan = [.. Enumerable.Repeat(("Ahri", "MIDDLE", "Zed", true, 420), NewerGames), .. plan];
         for (var i = 0; i < plan.Length; i++)
         {
             var (mine, role, theirs, win, queue) = plan[i];
+            var runes = RunesFor(i);
             var aram = queue == 450;
             var supporting = role == "UTILITY";
             var jungling = role == "JUNGLE";

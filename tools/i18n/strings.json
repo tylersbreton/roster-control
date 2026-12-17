@@ -697,6 +697,12 @@
   ]
  },
  {
+  "key": "{0} a minute",
+  "files": [
+   "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} across {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
@@ -926,6 +932,7 @@
   "plural": "{0} game",
   "files": [
    "src/RosterControl.UI/Controls/CalendarHeatmap.cs",
+   "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
@@ -937,7 +944,8 @@
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs",
-   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
+   "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
   ]
  },
  {
@@ -1385,6 +1393,13 @@
   ]
  },
  {
+  "key": "{0} older games are still being updated with their runes' numbers.",
+  "plural": "{0} older game is still being updated with its runes' numbers.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} opponents · {1} favourable · {2} unfavourable. {3} one to chart it.",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
@@ -1775,6 +1790,12 @@
   ]
  },
  {
+  "key": "{0}: {1} a minute this game, your average on {2} is {3} ({4})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
+  ]
+ },
+ {
   "key": "{0}: {1} at level {2} → {3} at 18",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
@@ -1790,6 +1811,12 @@
   "key": "{0}: {1} of the likely lane opponents' picks",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0}: {1} with it, {2} won",
+  "files": [
+   "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
   ]
  },
  {
@@ -2946,7 +2973,8 @@
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs",
    "src/RosterControl.UI/Views/InsightsView.axaml",
-   "src/RosterControl.UI/Views/ItemSetView.axaml"
+   "src/RosterControl.UI/Views/ItemSetView.axaml",
+   "src/RosterControl.UI/Views/YourRunesView.axaml"
   ]
  },
  {
@@ -3143,6 +3171,12 @@
   "key": "AVERAGE",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Average a game",
+  "files": [
+   "src/RosterControl.UI/Views/YourRunesView.axaml"
   ]
  },
  {
@@ -7257,6 +7291,12 @@
   ]
  },
  {
+  "key": "In this build",
+  "files": [
+   "src/RosterControl.UI/Views/YourRunesView.axaml"
+  ]
+ },
+ {
   "key": "In your active roster",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml"
@@ -10469,6 +10509,12 @@
   ]
  },
  {
+  "key": "Over every minute of those games",
+  "files": [
+   "src/RosterControl.UI/Views/YourRunesView.axaml"
+  ]
+ },
+ {
   "key": "Over the last … games",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
@@ -11723,7 +11769,8 @@
  {
   "key": "Rift",
   "files": [
-   "src/RosterControl.UI/Views/ItemSetView.axaml"
+   "src/RosterControl.UI/Views/ItemSetView.axaml",
+   "src/RosterControl.UI/Views/YourRunesView.axaml"
   ]
  },
  {
@@ -11755,6 +11802,12 @@
   "key": "Riot doesn't say who queued with you, so this is everyone who was on your team in two or more of these games: friends and players you were matched with again alike.",
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Riot gives a game's total only, so these are per game and per minute of the game, not by when it happened.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
   ]
  },
  {
@@ -12173,6 +12226,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs",
+   "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
@@ -12848,6 +12902,12 @@
   "key": "Show or hide the suggestions",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Show or hide what your runes did in your games",
+  "files": [
+   "src/RosterControl.UI/Views/YourRunesView.axaml"
   ]
  },
  {
@@ -15033,6 +15093,32 @@
   ]
  },
  {
+  "key": "What each player's runes did themselves, as on the post-game Runes tab",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "What each rune did itself in your {0} ARAM games on {1}, as the post-game Runes tab counts it.",
+  "plural": "What each rune did itself in your {0} ARAM game on {1}, as the post-game Runes tab counts it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "What each rune did itself in your {0} Summoner's Rift games on {1}, as the post-game Runes tab counts it.",
+  "plural": "What each rune did itself in your {0} Summoner's Rift game on {1}, as the post-game Runes tab counts it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "What each rune did itself, as on the post-game Runes tab (hover a rune for all its numbers). Yours are marked against your average a minute on {0}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
+  ]
+ },
+ {
   "key": "What happened, and what did you expect? Steps to make it happen again help a lot.",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
@@ -15900,6 +15986,12 @@
   "key": "Your rosters, builds and notes are stored on this device, inside the app, and included in its iCloud or computer backups. To move them to another device, use Backup & restore below.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "YOUR RUNES ON {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
   ]
  },
  {

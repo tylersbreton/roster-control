@@ -1,0 +1,27 @@
+{
+  "entries": {
+    "{0} a minute": "{0} por minuto",
+    "{0} older games are still being updated with their runes' numbers.": {
+      "one": "{0} partida antiga ainda está sendo atualizada com os números das runas.",
+      "other": "{0} partidas antigas ainda estão sendo atualizadas com os números das runas."
+    },
+    "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}: {1} por minuto nesta partida; sua média com {2} é {3} ({4})",
+    "{0}: {1} with it, {2} won": "{0}: {1} com ela, {2} vencidas",
+    "Average a game": "Média por partida",
+    "In this build": "Nesta build",
+    "Over every minute of those games": "Sobre cada minuto dessas partidas",
+    "Riot gives a game's total only, so these are per game and per minute of the game, not by when it happened.": "A Riot só informa o total de cada partida, então estes números são por partida e por minuto de jogo, não por quando aconteceram.",
+    "Show or hide what your runes did in your games": "Mostrar ou ocultar o que suas runas fizeram nas suas partidas",
+    "What each player's runes did themselves, as on the post-game Runes tab": "O que as runas de cada jogador fizeram por si mesmas, como na aba Runas do pós-jogo",
+    "What each rune did itself in your {0} ARAM games on {1}, as the post-game Runes tab counts it.": {
+      "one": "O que cada runa fez por si mesma na sua {0} partida de ARAM com {1}, como a aba Runas do pós-jogo conta.",
+      "other": "O que cada runa fez por si mesma nas suas {0} partidas de ARAM com {1}, como a aba Runas do pós-jogo conta."
+    },
+    "What each rune did itself in your {0} Summoner's Rift games on {1}, as the post-game Runes tab counts it.": {
+      "one": "O que cada runa fez por si mesma na sua {0} partida em Summoner's Rift com {1}, como a aba Runas do pós-jogo conta.",
+      "other": "O que cada runa fez por si mesma nas suas {0} partidas em Summoner's Rift com {1}, como a aba Runas do pós-jogo conta."
+    },
+    "What each rune did itself, as on the post-game Runes tab (hover a rune for all its numbers). Yours are marked against your average a minute on {0}.": "O que cada runa fez por si mesma, como na aba Runas do pós-jogo (passe o cursor sobre uma runa para ver todos os números). As suas são comparadas com sua média por minuto com {0}.",
+    "YOUR RUNES ON {0}": "SUAS RUNAS COM {0}"
+  }
+}

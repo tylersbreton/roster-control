@@ -182,6 +182,24 @@ public static class GameDataParser
         return trees.OrderBy(Order).ThenBy(t => t.Id).ToList();
     }
 
+    /// <summary>
+    /// Each rune's post-game lines from Community Dragon's perks.json ("endOfGameStatDescs", in the data's language), such
+    /// as "Total Damage Dealt: @eogvar1@": what the client's Runes tab shows for a game (<see cref="RuneStats"/>).
+    /// </summary>
+    public static IReadOnlyDictionary<int, IReadOnlyList<string>> ParseRuneStatTexts(JsonElement perks)
+    {
+        var result = new Dictionary<int, IReadOnlyList<string>>();
+        if (perks.ValueKind != JsonValueKind.Array) return result;
+        foreach (var p in perks.EnumerateArray())
+        {
+            if (!p.TryGetProperty("id", out var id) || !id.TryGetInt32(out var v)) continue;
+            if (!p.TryGetProperty("endOfGameStatDescs", out var descs) || descs.ValueKind != JsonValueKind.Array) continue;
+            var lines = descs.EnumerateArray().Where(d => d.ValueKind == JsonValueKind.String).Select(d => d.GetString()!).Where(d => d.Contains("@eogvar", StringComparison.Ordinal)).ToList();
+            if (lines.Count > 0) result[v] = lines;
+        }
+        return result;
+    }
+
     /// <summary>Stat shard rows (Offense / Flex / Defense) from Community Dragon; Data Dragon does not publish them.</summary>
     public static IReadOnlyList<StatShardRow> ParseShardRows(JsonElement perkStyles, JsonElement perks)
     {

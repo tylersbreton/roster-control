@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.YourRunesView"
+             x:DataType="vm:YourRunesViewModel">
+  <!-- Builds → Runes, under the rune page: what each rune did itself in your games on the champion (Riot account) -->
+  <Border CornerRadius="10" Padding="12,10" Background="{DynamicResource Brush.SurfaceSunken}" IsVisible="{Binding HasGames}" Name="YourRunes">
+    <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="*,Auto">
+        <Button Classes="plain" Command="{Binding ToggleOpenCommand}" HorizontalAlignment="Left" Name="YourRunesToggle"
+                c:Tr.Tip="Show or hide what your runes did in your games">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="chevron-down" Width="14" Height="14" IsVisible="{Binding IsOpen}" VerticalAlignment="Center" />
+            <c:LucideIcon Kind="chevron-right" Width="14" Height="14" IsVisible="{Binding !IsOpen}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Title}" Classes="overline" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+        </Button>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasBothModes}" Margin="8,0,0,0">
+          <ToggleButton Classes="chip" Height="26" IsChecked="{Binding IsRift}" c:Tr.Content="Rift" Name="YourRunesRift" />
+          <ToggleButton Classes="chip" Height="26" IsChecked="{Binding IsAram}" c:Tr.Content="ARAM" Name="YourRunesAram" />
+        </StackPanel>
+      </Grid>
+      <StackPanel Spacing="8" IsVisible="{Binding IsOpen}">
+        <TextBlock Text="{Binding Caption}" Classes="caption" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Runes}" Grid.IsSharedSizeScope="True" Name="YourRunesList">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:YourRuneViewModel">
+              <Border Classes="tile" Padding="10,8" Margin="0,0,0,4" BorderThickness="1" BorderBrush="Transparent" ToolTip.Tip="{Binding Tip}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                  <Panel Grid.RowSpan="2" Width="32" Height="32" Margin="0,0,10,0" VerticalAlignment="Top">
+                    <Border CornerRadius="999" BorderThickness="1.5" BorderBrush="{DynamicResource Brush.Gold}" IsVisible="{Binding IsInBuild}" />
+                    <c:AssetImage Source="{Binding IconUrl}" Width="{Binding IconSize}" Height="{Binding IconSize}" CornerRadius="999" ShowPlaceholder="False" />
+                  </Panel>
+                  <WrapPanel Grid.Column="1" ItemSpacing="8" LineSpacing="2">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding GamesText}" Foreground="{Binding WinRateBrush}" Classes="caption num" VerticalAlignment="Center" />
+                    <TextBlock c:Tr.Text="In this build" Classes="caption" Foreground="{DynamicResource Brush.Gold}" IsVisible="{Binding IsInBuild}" VerticalAlignment="Center" />
+                  </WrapPanel>
+                  <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Lines}" IsVisible="{Binding HasLines}" Margin="0,3,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:YourRuneLineViewModel">
+                        <Grid Margin="0,1">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="RunePerGame" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="RunePerMinute" />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding Label}" Classes="secondary" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding PerGameText}" Classes="num" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="12,0,0,0" VerticalAlignment="Center"
+                                     c:Tr.Tip="Average a game" />
+                          <TextBlock Grid.Column="2" Text="{Binding PerMinuteText}" Classes="caption num" HorizontalAlignment="Right" Margin="12,0,0,0" VerticalAlignment="Center"
+                                     c:Tr.Tip="Over every minute of those games" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

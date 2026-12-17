@@ -753,10 +753,39 @@
                       <Button Classes="chip" Classes.selected="{Binding ScoreByDamage}" Height="28" Command="{Binding SetScoreStatCommand}" CommandParameter="Damage" c:Tr.Content="Damage" Name="ScoreDamage" />
                       <Button Classes="chip" Classes.selected="{Binding ScoreByGold}" Height="28" Command="{Binding SetScoreStatCommand}" CommandParameter="Gold" c:Tr.Content="Gold" Name="ScoreGold" />
                       <Button Classes="chip" Classes.selected="{Binding ScoreByVision}" Height="28" Command="{Binding SetScoreStatCommand}" CommandParameter="Vision" c:Tr.Content="Vision" Name="ScoreVision" />
+                      <Button Classes="chip" Classes.selected="{Binding ScoreByRunes}" Height="28" Command="{Binding SetScoreStatCommand}" CommandParameter="Runes" c:Tr.Content="Runes" Name="ScoreRunes"
+                              IsVisible="{Binding HasRuneNumbers}" c:Tr.Tip="What each player's runes did themselves, as on the post-game Runes tab" />
                     </StackPanel>
                   </WrapPanel>
                   <TextBlock Text="{Binding ScoreText}" Classes="secondary" TextWrapping="Wrap" />
-                  <c:RowBarChart Items="{Binding ScoreBars}" Name="ScoreChart" />
+                  <c:RowBarChart Items="{Binding ScoreBars}" Name="ScoreChart" IsVisible="{Binding ShowScoreBars}" />
+                  <!-- Runes: each player's runes with their first number, yours marked against your average -->
+                  <ItemsControl ItemsSource="{Binding RuneLines}" IsVisible="{Binding ScoreByRunes}" Name="GameRunes">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:GameRunesLineViewModel">
+                        <Border Classes="player" Classes.you="{Binding Player.IsYou}" CornerRadius="6" Padding="6,4" Margin="{Binding Gap}">
+                          <Grid ColumnDefinitions="Auto,*">
+                            <c:AssetImage Source="{Binding Player.ChampionIconUrl}" Width="28" Height="28" CornerRadius="5" Zoom="1.1" VerticalAlignment="Top" Margin="0,2,10,0"
+                                          FallbackText="{Binding Player.ChampionName}" ToolTip.Tip="{Binding Player.RiotId}" />
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Runes}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:GameRuneCellViewModel">
+                                  <StackPanel MinWidth="44" Spacing="1" ToolTip.Tip="{Binding Tip}" Background="Transparent">
+                                    <c:AssetImage Source="{Binding IconUrl}" Width="24" Height="24" CornerRadius="12" ShowPlaceholder="False" HorizontalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
+                                      <TextBlock Text="{Binding ValueText}" Classes="caption num" FontSize="11" />
+                                      <TextBlock Text="{Binding TrendText}" Foreground="{Binding TrendBrush}" FontSize="9" VerticalAlignment="Center" IsVisible="{Binding HasTrend}" />
+                                    </StackPanel>
+                                  </StackPanel>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
                 </StackPanel>
                 </StackPanel>
                 </Border>

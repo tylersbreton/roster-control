@@ -36,7 +36,10 @@ internal static class Fixtures
             GameDataParser.ParseRuneTrees(runes.RootElement, styles.RootElement),
             GameDataParser.ParseShardRows(styles.RootElement, perks.RootElement),
             GameDataParser.ParseSummonerSpells(spells.RootElement),
-            positionsAvailable: true);
+            positionsAvailable: true)
+        {
+            RuneStatTexts = GameDataParser.ParseRuneStatTexts(perks.RootElement),
+        };
     }
 
     public static RuneTreeInfo Tree(string key) => Game.RuneTrees.Single(t => t.Key == key);

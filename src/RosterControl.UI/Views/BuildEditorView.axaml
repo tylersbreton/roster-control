@@ -149,7 +149,15 @@
 
       <!-- Editors (created on demand for the selected build) -->
       <Panel Name="Editors" Grid.Row="3" Margin="14,12,14,14">
-        <v:RunePageView DataContext="{Binding Runes}" IsVisible="{Binding $parent[v:BuildEditorView].((vm:BuildViewModel)DataContext).IsRunesTab}" />
+        <!-- Runes: the page, then what your runes did in your games (Riot account); the tab scrolls as a whole, and the page
+             fills it when there's nothing under it -->
+        <ScrollViewer Name="RunesTab" IsVisible="{Binding IsRunesTab}">
+          <Grid RowDefinitions="*,Auto" MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}">
+            <v:RunePageView DataContext="{Binding Runes}" />
+            <v:YourRunesView Grid.Row="1" Margin="0,12,0,0"
+                             DataContext="{Binding $parent[v:ChampionView].((vm:ChampionDetailViewModel)DataContext).YourRunes}" />
+          </Grid>
+        </ScrollViewer>
         <v:ItemSetView DataContext="{Binding Items}" IsVisible="{Binding $parent[v:BuildEditorView].((vm:BuildViewModel)DataContext).IsItemsTab}" />
         <ScrollViewer IsVisible="{Binding IsStatsTab}">
           <v:ItemSetStatsView DataContext="{Binding Stats}" Margin="2,0,6,6" />
