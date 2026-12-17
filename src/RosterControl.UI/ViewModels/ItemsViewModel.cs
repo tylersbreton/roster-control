@@ -332,7 +332,10 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
     [RelayCommand]
     private void SelectFirst()
     {
-        if (Tiles.Count > 0) Selected = Tiles[0];
+        // An item named like the search before one that only mentions it in its text.
+        var query = ChampionInfo.Normalize(Search.Trim());
+        var first = Tiles.FirstOrDefault(t => query.Length > 0 && t.Item.SearchKey.Contains(query, StringComparison.Ordinal)) ?? Tiles.FirstOrDefault();
+        if (first is not null) Selected = first;
     }
 
     [RelayCommand]
@@ -397,7 +400,7 @@ public sealed partial class ItemsViewModel : ObservableObject, IPage
         var stats = StatFilters.Where(f => f.IsOn).ToList();
         var effects = EffectFilters.Where(f => f.IsOn).Select(f => f.Effect).ToList();
         var visible = _all.Where(t =>
-            (query.Length == 0 || t.Item.SearchKey.Contains(query, StringComparison.Ordinal) || ChampionInfo.Normalize(t.Item.PlainText).Contains(query, StringComparison.Ordinal)) &&
+            (query.Length == 0 || t.Item.SearchKey.Contains(query, StringComparison.Ordinal) || t.SearchText.Contains(query, StringComparison.Ordinal)) &&
             TierMatches(t.Item) &&
             (SelectedMap switch { SummonersRift => t.Item.OnSummonersRift, Aram => t.Item.OnAram, _ => true }) &&
             (ShowModeItems || !ItemCatalog.IsModeItem(t.Item)) &&
@@ -607,10 +610,13 @@ public sealed partial class ItemTileViewModel : ObservableObject
         Effects = ItemTraits.Effects(item);
         EffectsText = string.Join(" · ", ItemTraits.EffectInfo.Where(e => Effects.Contains(e.Effect)).Select(e => e.Effect.Name()));
         PassiveText = string.Join(", ", PassiveStats.OrderBy(s => ItemStatColumn.OrderOf(s.Name)).Select(s => s.Text));
+        SearchText = ChampionInfo.Normalize(string.Join(" ", item.PlainText, Controls.RiotText.ToPlainText(item.Description), Controls.RiotText.ToPlainText(item.EnglishDescription)));
     }
 
     public ItemInfo Item { get; }
     public string Name => Item.Name;
+    /// <summary>Everything the item says (summary, stats, passives, actives), in the app's language and English, for search.</summary>
+    internal string SearchText { get; }
     public string IconUrl { get; }
     public string CostText => Item.TotalGold == 0 ? L.T("Free") : Item.TotalGold.ToString("N0", L.Culture);
     public ItemEfficiency? Efficiency { get; }

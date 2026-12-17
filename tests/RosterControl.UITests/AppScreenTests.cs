@@ -1320,6 +1320,33 @@ public class AppScreenTests
         }
     }
 
+    [AvaloniaTest]
+    public void Search_finds_items_by_what_their_text_says()
+    {
+        Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Items));
+        UiTestHost.Settle(5);
+        var items = Vm.Items!;
+        items.ClearFiltersCommand.Execute(null);
+        try
+        {
+            // "Spellblade" is a passive's name: it's in the items' text, not their names.
+            items.Search = "spellblade";
+            Assert.That(items.Tiles.Select(t => t.Name), Is.SupersetOf(new[] { "Sheen", "Trinity Force", "Lich Bane" }).And.Not.Contain("Infinity Edge"));
+
+            // Enter picks an item named like the search before one that only mentions it.
+            items.Search = "sheen";
+            items.SelectFirstCommand.Execute(null);
+            Assert.That(items.Selected?.Name, Is.EqualTo("Sheen"));
+        }
+        finally
+        {
+            items.ClearFiltersCommand.Execute(null);
+            items.Selected = null;
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        }
+    }
+
     [AvaloniaTest, Order(39)]
     public void Roster_shares_as_a_file_and_imports_as_a_new_roster_or_merged()
     {
