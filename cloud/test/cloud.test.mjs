@@ -535,8 +535,8 @@ function riotMatch(id, { queue = 420, remake = false, legacy = false } = {}) {
     totalDamageDealtToChampions: 15000, totalDamageTaken: 12000, visionScore: 20, gameEndedInEarlySurrender: remake,
     item0: 3089, item1: 0, item2: 0, item3: 0, item4: 0, item5: 0, item6: 3340, summoner1Id: 4, summoner2Id: 14,
     perks: { statPerks: { offense: 5008, flex: 5008, defense: 5001 }, styles: [
-      { style: 8100, selections: [{ perk: 8112 }, { perk: 8139 }, { perk: 8138 }, { perk: 8135 }] },
-      { style: 8300, selections: [{ perk: 8304 }, { perk: 8347 }] }] },
+      { style: 8100, selections: [{ perk: 8112, var1: 1840, var2: 0, var3: 0 }, { perk: 8139, var1: 312, var2: 0, var3: 0 }, { perk: 8138 }, { perk: 8135 }] },
+      { style: 8300, selections: [{ perk: 8304, var1: 10, var2: 0, var3: 5 }, { perk: 8347 }] }] },
     challenges: { lots: "of", other: "fields", killParticipation: 0.55, laneMinionsFirst10Minutes: 61, saveAllyFromDeath: n - 1,
       completeSupportQuestInTime: n === 2 ? 1 : 0, visionScorePerMinute: 1.25, controlWardTimeCoverageInRiverOrEnemyHalf: 0.4, snowballsHit: 2 * n, poroExplosions: n,
       jungleCsBefore10Minutes: 44.0000001, buffsStolen: n - 1, scuttleCrabKills: 2, initialCrabCount: 1, epicMonsterSteals: 0, epicMonsterKillsWithin30SecondsOfSpawn: n,
@@ -582,13 +582,14 @@ const riotPost = async (env, path, body, ip = "203.0.113.7") => {
 
 test("a Riot match is trimmed to what the app uses, names and PUUIDs kept", () => {
   const m = trimMatch(riotMatch("NA1_100"));
-  assert.equal(m.v, 5);
+  assert.equal(m.v, 6);
   assert.deepEqual([m.id, m.platform, m.queue, m.map, m.mode, m.patch, m.duration, m.remake], ["NA1_100", "na1", 420, 11, "CLASSIC", "16.23", 1500, false]);
   assert.deepEqual(m.teams, [{ id: 100, win: true, bans: [39], objectives: { dragon: { first: true, kills: 3 }, baron: { first: false, kills: 0 } } },
     { id: 200, win: false, bans: [], objectives: {} }], "no-ban turns (-1) are dropped");
   const p = m.players[0];
   assert.deepEqual([p.puuid, p.name, p.tag, p.team, p.position, p.champion, p.win, p.cs], [PUUID_A, "Player1", "NA1", 100, "MIDDLE", 103, true, 160]);
-  assert.deepEqual(p.runes, { primary: 8100, secondary: 8300, perks: [8112, 8139, 8138, 8135, 8304, 8347], shards: [5008, 5008, 5001] });
+  assert.deepEqual(p.runes, { primary: 8100, secondary: 8300, perks: [8112, 8139, 8138, 8135, 8304, 8347], shards: [5008, 5008, 5001],
+    vars: [[1840, 0, 0], [312, 0, 0], [0, 0, 0], [0, 0, 0], [10, 0, 5], [0, 0, 0]] }, "each rune's own numbers, 0 when Riot leaves one out");
   assert.deepEqual(p.items, [3089, 0, 0, 0, 0, 0, 3340]);
   assert.equal(p.challenges, undefined, "the rest is in raw, not here");
   assert.deepEqual([p.stats.pentaKills, p.stats.firstBlood, p.stats.wardsPlaced, p.stats.timeDead, p.stats.killParticipation, p.stats.csAt10],
@@ -690,21 +691,27 @@ test("matches are fetched from Riot once, kept in D1, and served from there afte
   db.prepare("UPDATE riot_matches SET data = ?1 WHERE id = 'NA1_1'").run(v2("NA1_1"));
   db.prepare("UPDATE riot_matches SET data = ?1 WHERE id = 'NA1_3'").run(v2("NA1_3"));
   const retrimmed = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_1", "NA1_2", "NA1_3"] });
-  assert.deepEqual(retrimmed.body.matches.map(m => [m.id, m.v, m.players[1].stats.saves]), [["NA1_1", 5, 1], ["NA1_2", 5, 1], ["NA1_3", 5, 1]]);
+  assert.deepEqual(retrimmed.body.matches.map(m => [m.id, m.v, m.players[1].stats.saves]), [["NA1_1", 6, 1], ["NA1_2", 6, 1], ["NA1_3", 6, 1]]);
   assert.equal(calls.length, 1, "no new call to Riot");
-  assert.equal(JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_3'").get().data).v, 5, "kept upgraded");
+  assert.equal(JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_3'").get().data).v, 6, "kept upgraded");
   // And one kept in format 3 the same way.
   const v3 = trimMatch(riotMatch("NA1_3")); v3.v = 3; for (const p of v3.players) { delete p.stats.snowballs; delete p.stats.poros; }
   db.prepare("UPDATE riot_matches SET data = ?1 WHERE id = 'NA1_3'").run(JSON.stringify(v3));
   const fromV3 = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_3"] });
-  assert.deepEqual([fromV3.body.matches[0].v, fromV3.body.matches[0].players[1].stats.snowballs], [5, 4]);
+  assert.deepEqual([fromV3.body.matches[0].v, fromV3.body.matches[0].players[1].stats.snowballs], [6, 4]);
   assert.equal(calls.length, 1, "still no new call to Riot");
   // And one kept in format 4.
   const v4 = trimMatch(riotMatch("NA1_3")); v4.v = 4; for (const p of v4.players) delete p.stats.enemyJungle;
   db.prepare("UPDATE riot_matches SET data = ?1 WHERE id = 'NA1_3'").run(JSON.stringify(v4));
   const fromV4 = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_3"] });
-  assert.deepEqual([fromV4.body.matches[0].v, fromV4.body.matches[0].players[1].stats.enemyJungle], [5, 12]);
+  assert.deepEqual([fromV4.body.matches[0].v, fromV4.body.matches[0].players[1].stats.enemyJungle], [6, 12]);
   assert.equal(calls.length, 1, "no call to Riot for format 4 either");
+  // And one kept in format 5, before the runes' own numbers.
+  const v5 = trimMatch(riotMatch("NA1_3")); v5.v = 5; for (const p of v5.players) delete p.runes.vars;
+  db.prepare("UPDATE riot_matches SET data = ?1 WHERE id = 'NA1_3'").run(JSON.stringify(v5));
+  const fromV5 = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_3"] });
+  assert.deepEqual([fromV5.body.matches[0].v, fromV5.body.matches[0].players[0].runes.vars[0]], [6, [1840, 0, 0]]);
+  assert.equal(calls.length, 1, "no call to Riot for format 5 either");
 });
 
 test("pack and unpack round-trip Riot's response", async () => {
@@ -807,7 +814,7 @@ test("removing a player takes their Riot ID out of every stored game, and games 
   const old = JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_2'").get().data);
   db.prepare("UPDATE riot_matches SET data = ?1 WHERE id = 'NA1_2'").run(JSON.stringify({ ...old, v: 2 }));
   const again = await riotPost(env, "/v1/riot/matches", { platform: "na1", ids: ["NA1_2"], self: PUUID_B });
-  assert.equal(again.body.matches[0].v, 5);
+  assert.equal(again.body.matches[0].v, 6);
   assert.equal(again.body.matches[0].players[1].puuid, PUUID_B, "their own app still finds itself");
   const kept = JSON.parse(db.prepare("SELECT data FROM riot_matches WHERE id = 'NA1_2'").get().data);
   assert.deepEqual([kept.players[1].puuid, kept.players[1].name, kept.players[1].removed, kept.players[1].ph], ["", "", true, await puuidHash(PUUID_B)]);
