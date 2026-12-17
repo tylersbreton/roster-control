@@ -44,10 +44,11 @@ const ROWS_PER_INSERT = 5;            // 40 values a statement (8 a game), well 
 /**
  * The trimmed game's format. 2 added each player's "stats" and each team's "objectives" (older rows, kept without Riot's
  * whole answer, are fetched again); 3 added support and vision figures to "stats", 4 ARAM's snowball hits and poro
- * explosions, 5 jungle figures (rows in format 2 to 4 are trimmed again from the whole answer kept beside them, without
- * asking Riot).
+ * explosions, 5 jungle figures, 6 each rune's own numbers ("vars": what the client's post-game Runes tab shows, such as
+ * Electrocute's damage or First Strike's gold, three per rune in the order of "perks") (rows in format 2 to 5 are trimmed
+ * again from the whole answer kept beside them, without asking Riot).
  */
-export const MATCH_VERSION = 5;
+export const MATCH_VERSION = 6;
 
 const PUUID = /^[A-Za-z0-9_-]{60,100}$/;
 const TIMELINE_VERSION = 5;
@@ -83,6 +84,7 @@ export function trimMatch(match) {
   const i = match?.info;
   if (!i || !Array.isArray(i.participants) || i.participants.length === 0) return null;
   const style = (p, n) => p.perks?.styles?.[n];
+  const num = v => (typeof v === "number" && Number.isFinite(v) ? v : 0);
   return {
     v: MATCH_VERSION,
     id: match.metadata.matchId,
@@ -124,6 +126,8 @@ export function trimMatch(match) {
         primary: style(p, 0)?.style ?? 0,
         secondary: style(p, 1)?.style ?? 0,
         perks: [...(style(p, 0)?.selections ?? []), ...(style(p, 1)?.selections ?? [])].map(s => s.perk),
+        // Format 6: each rune's own numbers (var1-3), in the order of perks.
+        vars: [...(style(p, 0)?.selections ?? []), ...(style(p, 1)?.selections ?? [])].map(s => [num(s.var1), num(s.var2), num(s.var3)]),
         shards: [p.perks?.statPerks?.offense ?? 0, p.perks?.statPerks?.flex ?? 0, p.perks?.statPerks?.defense ?? 0],
       },
       stats: playerStats(p),
