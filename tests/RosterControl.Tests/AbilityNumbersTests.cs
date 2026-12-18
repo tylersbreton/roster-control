@@ -49,6 +49,8 @@ public class AbilityNumbersTests
     public void Labels_are_readable()
     {
         Assert.That(AbilityCalculations.Label("TotalDamageTT"), Is.EqualTo("Total damage"));
+        Assert.That(AbilityCalculations.Label("AoEDamage"), Is.EqualTo("AoE damage"));
+        Assert.That(AbilityCalculations.Label("WAoEDamageTT"), Is.EqualTo("AoE damage"));
         Assert.That(AbilityCalculations.Label("RCalculatedDamage"), Is.EqualTo("Damage"));
         Assert.That(AbilityCalculations.Label("PBaseDamage"), Is.EqualTo("Base damage"));
         Assert.That(AbilityCalculations.Label("PercentHPBlast"), Is.EqualTo("Percent HP blast"));

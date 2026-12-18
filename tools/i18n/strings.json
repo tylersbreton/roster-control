@@ -270,6 +270,13 @@
   ]
  },
  {
+  "key": "…and {0} more",
+  "plural": "…and {0} more",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
+  ]
+ },
+ {
   "key": "· Restart to update",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -430,6 +437,7 @@
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs",
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
@@ -779,6 +787,13 @@
   "files": [
    "src/RosterControl.UI/ViewModels/RosterEntryViewModel.cs",
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} builds need a look",
+  "plural": "{0} build needs a look",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -1421,6 +1436,13 @@
   "plural": "{0} of your champions beats it",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} of your champions changed in patch {1}",
+  "plural": "{0} of your champions changed in patch {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -2698,6 +2720,12 @@
   ]
  },
  {
+  "key": "Adjusted",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
   "key": "Affects nearby allies or enemies around you",
   "files": [
    "src/RosterControl.Core/Rules/ItemTraits.cs"
@@ -3105,6 +3133,7 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
@@ -3133,6 +3162,12 @@
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.Core/Rules/ItemCatalog.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Armor per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -3209,7 +3244,8 @@
    "src/RosterControl.Core/Rules/BuildCalculator.cs",
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+   "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -3231,7 +3267,8 @@
  {
   "key": "Attack damage per level",
   "files": [
-   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+   "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -3239,6 +3276,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
@@ -3247,7 +3285,8 @@
   "files": [
    "src/RosterControl.Core/Rules/BuildCalculator.cs",
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
-   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+   "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -3258,6 +3297,12 @@
    "src/RosterControl.Core/Rules/ItemCatalog.cs",
    "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Attack speed per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -3343,6 +3388,12 @@
   "key": "Backup imported",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "ban {0} → {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -3743,6 +3794,18 @@
   ]
  },
  {
+  "key": "Buffed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
+  "key": "Buffed in patch {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
+  ]
+ },
+ {
   "key": "Buffs stolen",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
@@ -3826,6 +3889,12 @@
  },
  {
   "key": "Builds saved on an older patch whose items changed or were removed, or whose runes no longer exist. Open a build to update it (any edit marks it reviewed), or mark it reviewed as it is.",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
+  ]
+ },
+ {
+  "key": "BUILDS TO REVIEW",
   "files": [
    "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
@@ -4014,6 +4083,18 @@
   ]
  },
  {
+  "key": "CHAMPION CHANGES",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "CHAMPION CHANGES · PATCH {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
   "key": "Champion name…",
   "files": [
    "src/RosterControl.UI/Views/BuildEditorView.axaml",
@@ -4177,6 +4258,12 @@
   "key": "Change priority",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Changed in patch {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
   ]
  },
  {
@@ -4454,6 +4541,12 @@
   ]
  },
  {
+  "key": "Click for Patch review.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
+  ]
+ },
+ {
   "key": "Click to add, or drag onto a slot",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
@@ -4669,7 +4762,8 @@
  {
   "key": "Cooldown",
   "files": [
-   "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -4878,7 +4972,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
-   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -6031,7 +6126,26 @@
  {
   "key": "Energy",
   "files": [
-   "src/RosterControl.Core/Localization/GameTerms.cs"
+   "src/RosterControl.Core/Localization/GameTerms.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
+  "key": "Energy per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
+  "key": "Energy regen",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
+  "key": "Energy regen per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -6172,6 +6286,12 @@
   "key": "Every champion in the game, equally likely",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "Every champion whose numbers changed since {0}, from the game files: more damage or a shorter cooldown is a buff, a change that goes both ways is adjusted. Your champions come first.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -6470,6 +6590,12 @@
   "key": "FILTERS",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
+  ]
+ },
+ {
+  "key": "Find alternatives",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -7235,6 +7361,7 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
@@ -7259,13 +7386,26 @@
  {
   "key": "Health per level",
   "files": [
-   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+   "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
+  "key": "Health regen",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
   "key": "Health Regen per 5 seconds",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
+  ]
+ },
+ {
+  "key": "Health regen per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -7840,6 +7980,12 @@
   "key": "Its name in this list (and a good name for its Browser Source in OBS)",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Its numbers didn't change this patch.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -8649,6 +8795,7 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
@@ -8659,6 +8806,12 @@
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Magic resist per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -8720,7 +8873,8 @@
    "src/RosterControl.Core/Rules/BuildTotals.cs",
    "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+   "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -8736,6 +8890,18 @@
   ]
  },
  {
+  "key": "Mana per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
+  "key": "Mana regen",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
   "key": "Mana Regen",
   "files": [
    "src/RosterControl.Core/Rules/BuildTotals.cs"
@@ -8745,6 +8911,12 @@
   "key": "Mana Regen per 5 seconds",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
+  ]
+ },
+ {
+  "key": "Mana regen per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -9130,6 +9302,7 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
@@ -9294,6 +9467,18 @@
   ]
  },
  {
+  "key": "Nerfed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
+  "key": "Nerfed in patch {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
+  ]
+ },
+ {
   "key": "Never send",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -9409,6 +9594,12 @@
   "key": "NEW TIER LIST",
   "files": [
    "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
+  "key": "new: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -9533,6 +9724,12 @@
   ]
  },
  {
+  "key": "No champion's numbers changed in patch {0}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
   "key": "No champions match these filters.",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
@@ -9571,6 +9768,12 @@
   "key": "No change since {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "No changes",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -10505,6 +10708,12 @@
   ]
  },
  {
+  "key": "OP.GG Emerald+ in {0}: {1:N0} games this patch so far",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
   "key": "OP.GG Emerald+ pick rate in the role filter's role (else the champion's main role)",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs"
@@ -10627,6 +10836,12 @@
   ]
  },
  {
+  "key": "OP.GG's win rates for {0} are compared with {1} once {0} has {2} days of games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.PatchImpact.cs"
+  ]
+ },
+ {
   "key": "Open",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs",
@@ -10674,6 +10889,7 @@
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml",
+   "src/RosterControl.UI/Views/PatchReviewView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
   ]
  },
@@ -10857,6 +11073,12 @@
   ]
  },
  {
+  "key": "OTHER CHAMPIONS",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
+  ]
+ },
+ {
   "key": "Other queues",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
@@ -10912,7 +11134,7 @@
   ]
  },
  {
-  "key": "Page · builds affected by patch changes",
+  "key": "Page · champion changes and builds affected by patches",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
   ]
@@ -11029,7 +11251,8 @@
   "key": "Passive",
   "files": [
    "src/RosterControl.Core/Rules/BuildCalculator.cs",
-   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -11141,6 +11364,12 @@
   "key": "Physical",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "pick {0} → {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -12008,6 +12237,12 @@
   "key": "Remove your Riot account?",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "removed (was {0})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -13836,7 +14071,8 @@
  {
   "key": "Stats",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -14195,6 +14431,12 @@
   "key": "Tap an item in the shop to add it to the selected block, or hold it to drag it into any block.",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
+  ]
+ },
+ {
+  "key": "Tap for Patch review.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
   ]
  },
  {
@@ -14564,6 +14806,12 @@
   ]
  },
  {
+  "key": "The newest patch's champion changes are worked out a few hours after it comes out.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
   "key": "The newest stats are from {0}. They're normally collected every night, ",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
@@ -14919,6 +15167,12 @@
   "key": "This PC's address on your network, or its name. The name keeps working when the router gives this PC a new address.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "This role's champions in Champion stats, best win rate first",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -15614,6 +15868,12 @@
   ]
  },
  {
+  "key": "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
+  ]
+ },
+ {
   "key": "What to roll",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -15739,6 +15999,12 @@
   ]
  },
  {
+  "key": "Win rate {0} → {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
   "key": "Win rate % (OP.GG)",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
@@ -15763,6 +16029,12 @@
   ]
  },
  {
+  "key": "Win rate down {0} points in {1} since last patch",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
   "key": "Win rate when your team took the first",
   "files": [
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
@@ -15772,6 +16044,12 @@
   "key": "Win rates",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Win rates are OP.GG Emerald+: {0}'s final numbers against {1} so far ({2} days).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.PatchImpact.cs"
   ]
  },
  {
@@ -16309,6 +16587,12 @@
   "key": "Your champions",
   "files": [
    "src/RosterControl.UI/ViewModels/PoolCheckViewModel.cs"
+  ]
+ },
+ {
+  "key": "YOUR CHAMPIONS",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {

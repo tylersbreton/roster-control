@@ -7,6 +7,8 @@
 //   GET /v1/downloads                      the app's GitHub release downloads, one snapshot a day: all-time totals by
 //                                            kind (install, update_full, update_delta, other) and the newest per release;
 //                                            appStore: the iOS app's App Store units per day (install, redownload, update)
+//   GET /v1/patch-changes?patch=16.24      the champions whose numbers changed that patch (or the newest worked out),
+//                                            from the game files (tools/patch-changes.cs, the patch-changes workflow)
 //   POST /v1/share, POST /v1/share/claim   share codes: encrypted rosters and backups for 30 minutes, single use
 //   POST /v1/feedback                      the app's feedback form: files a GitHub issue (feedback.js)
 //   POST /v1/riot/...                      a player's own Riot match history, rank and mastery (riot.js)
@@ -42,6 +44,16 @@ export async function days(db, tier) {
     `SELECT day, MAX(updated_at) AS updatedAt, MAX(patch) AS patch, COUNT(*) AS rows
      FROM champion_stats WHERE tier = ?1 GROUP BY day ORDER BY day DESC LIMIT ?2`).bind(tier, MAX_DAYS).all();
   return { tier, source: SOURCE, days: results };
+}
+
+/** A patch's champion changes ({ format, patch, previous, version, writtenAt, champions }); null when not worked out. */
+export async function patchChanges(db, patch) {
+  const run = patch
+    ? await db.prepare(`SELECT patch, previous, version, written_at AS writtenAt FROM patch_runs WHERE patch = ?1`).bind(patch).first()
+    : await db.prepare(`SELECT patch, previous, version, written_at AS writtenAt FROM patch_runs ORDER BY written_at DESC LIMIT 1`).first();
+  if (!run) return null;
+  const { results } = await db.prepare(`SELECT body FROM patch_changes WHERE patch = ?1 ORDER BY champion`).bind(run.patch).all();
+  return { format: 1, ...run, champions: results.map(r => JSON.parse(r.body)) };
 }
 
 export async function day(db, tier, date) {
@@ -133,9 +145,16 @@ export async function handle(request, env) {
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
+  if (url.pathname === "/v1/patch-changes") {
+    const patch = url.searchParams.get("patch");
+    if (patch !== null && !/^\d{1,3}\.\d{1,3}$/.test(patch)) return json({ error: "A patch looks like 16.24." }, 400);
+    const body = await patchChanges(env.DB, patch);
+    // Worked out every few hours at most: a short cache, so a new patch (or a re-run after a fix) shows up soon.
+    return body ? json(body, 200, 900) : json({ error: "That patch isn't worked out yet." }, 404, 300);
+  }
   const m = /^\/v1\/day\/(\d{4}-\d{2}-\d{2})$/.exec(url.pathname);
   if (m) {
     const body = await day(env.DB, tier, m[1]);

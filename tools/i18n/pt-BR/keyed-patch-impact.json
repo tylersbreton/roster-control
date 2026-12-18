@@ -1,0 +1,58 @@
+{
+ "entries": {
+  "…and {0} more": {
+   "one": "…e mais {0}",
+   "other": "…e mais {0}"
+  },
+  "{0} builds need a look": {
+   "one": "{0} build precisa de revisão",
+   "other": "{0} builds precisam de revisão"
+  },
+  "{0} of your champions changed in patch {1}": {
+   "one": "{0} dos seus campeões mudou no patch {1}",
+   "other": "{0} dos seus campeões mudaram no patch {1}"
+  },
+  "Adjusted": "Ajustado",
+  "Armor per level": "Armadura por nível",
+  "Attack speed per level": "Velocidade de ataque por nível",
+  "ban {0} → {1}": "ban {0} → {1}",
+  "Buffed": "Fortalecido",
+  "Buffed in patch {0}": "Fortalecido no patch {0}",
+  "BUILDS TO REVIEW": "BUILDS PARA REVISAR",
+  "CHAMPION CHANGES": "MUDANÇAS DE CAMPEÕES",
+  "CHAMPION CHANGES · PATCH {0}": "MUDANÇAS DE CAMPEÕES · PATCH {0}",
+  "Changed in patch {0}": "Alterado no patch {0}",
+  "Click for Patch review.": "Clique para a revisão do patch.",
+  "Energy per level": "Energia por nível",
+  "Energy regen": "Regeneração de energia",
+  "Energy regen per level": "Regeneração de energia por nível",
+  "Every champion whose numbers changed since {0}, from the game files: more damage or a shorter cooldown is a buff, a change that goes both ways is adjusted. Your champions come first.": "Todo campeão cujos números mudaram desde o {0}, pelos arquivos do jogo: mais dano ou recarga menor é um buff; uma mudança nos dois sentidos é um ajuste. Seus campeões vêm primeiro.",
+  "Find alternatives": "Encontrar alternativas",
+  "Health regen": "Regeneração de vida",
+  "Health regen per level": "Regeneração de vida por nível",
+  "Its numbers didn't change this patch.": "Os números dele não mudaram neste patch.",
+  "Magic resist per level": "Resistência mágica por nível",
+  "Mana per level": "Mana por nível",
+  "Mana regen": "Regeneração de mana",
+  "Mana regen per level": "Regeneração de mana por nível",
+  "Nerfed": "Enfraquecido",
+  "Nerfed in patch {0}": "Enfraquecido no patch {0}",
+  "new: {0}": "novo: {0}",
+  "No champion's numbers changed in patch {0}.": "Nenhum campeão teve números alterados no patch {0}.",
+  "No changes": "Sem mudanças",
+  "OP.GG Emerald+ in {0}: {1:N0} games this patch so far": "OP.GG Esmeralda+ na {0}: {1:N0} partidas neste patch até agora",
+  "OP.GG's win rates for {0} are compared with {1} once {0} has {2} days of games.": "As taxas de vitória do OP.GG do {0} são comparadas com as do {1} quando o {0} tiver {2} dias de partidas.",
+  "OTHER CHAMPIONS": "OUTROS CAMPEÕES",
+  "Page · champion changes and builds affected by patches": "Página · mudanças de campeões e builds afetadas pelos patches",
+  "pick {0} → {1}": "escolha {0} → {1}",
+  "removed (was {0})": "removido (era {0})",
+  "Tap for Patch review.": "Toque para a revisão do patch.",
+  "The newest patch's champion changes are worked out a few hours after it comes out.": "As mudanças de campeões do patch mais recente são calculadas algumas horas após o lançamento.",
+  "This role's champions in Champion stats, best win rate first": "Os campeões desta função em Atributos dos campeões, maior taxa de vitória primeiro",
+  "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.": "O que o patch mais recente mudou nos números de cada campeão, os seus primeiro, e as builds afetadas.",
+  "Win rate {0} → {1}": "Taxa de vitória {0} → {1}",
+  "Win rate down {0} points in {1} since last patch": "Taxa de vitória {0} pontos menor na {1} desde o último patch",
+  "Win rates are OP.GG Emerald+: {0}'s final numbers against {1} so far ({2} days).": "Taxas de vitória do OP.GG Esmeralda+: números finais do {0} contra o {1} até agora ({2} dias).",
+  "YOUR CHAMPIONS": "SEUS CAMPEÕES"
+ }
+}

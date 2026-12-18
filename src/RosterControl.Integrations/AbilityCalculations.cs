@@ -32,48 +32,24 @@ public static class AbilityCalculations
             if (!prop.Name.EndsWith("/CharacterRecords/Root", StringComparison.OrdinalIgnoreCase) || prop.Value.ValueKind != JsonValueKind.Object) continue;
             var record = prop.Value;
             if (record.TryGetProperty("damagePerLevelModifiable", out var modifiable) && modifiable.ValueKind == JsonValueKind.Object
-                && modifiable.TryGetProperty("baseValue", out var baseValue) && baseValue.TryGetDouble(out var v1))
+                && modifiable.TryGetProperty("baseValue", out var baseValue) && IsNumber(baseValue, out var v1))
                 return v1;
-            if (record.TryGetProperty("damagePerLevel", out var plain) && plain.TryGetDouble(out var v2)) return v2;
+            if (record.TryGetProperty("damagePerLevel", out var plain) && IsNumber(plain, out var v2)) return v2;
             return null;
         }
         return null;
     }
 
-    public static IReadOnlyDictionary<char, IReadOnlyList<AbilityValue>> Parse(JsonElement root, IReadOnlyDictionary<char, int>? maxRanks = null)
+    /// <param name="maxValues">At most this many numbers per ability (patch comparisons take them all).</param>
+    public static IReadOnlyDictionary<char, IReadOnlyList<AbilityValue>> Parse(JsonElement root, IReadOnlyDictionary<char, int>? maxRanks = null,
+        int maxValues = MaxValuesPerAbility)
     {
         var result = new Dictionary<char, IReadOnlyList<AbilityValue>>();
-        if (root.ValueKind != JsonValueKind.Object) return result;
-        string? recordKey = null;
-        JsonElement record = default;
-        foreach (var prop in root.EnumerateObject())
-        {
-            if (prop.Value.ValueKind == JsonValueKind.Object && Str(prop.Value, "__type") == "CharacterRecord")
-            {
-                recordKey = prop.Name;
-                record = prop.Value;
-                break;
-            }
-        }
-        if (recordKey is null) return result;
-        var prefix = string.Join('/', recordKey.Split('/').Take(2)); // "Characters/Ahri"
-
-        var spellPaths = new Dictionary<char, string>();
-        if (record.TryGetProperty("spellNames", out var names) && names.ValueKind == JsonValueKind.Array)
-        {
-            var i = 0;
-            foreach (var n in names.EnumerateArray())
-            {
-                if (i >= Slots.Length) break;
-                if (n.GetString() is { Length: > 0 } name) spellPaths[Slots[i]] = $"{prefix}/Spells/{name}";
-                i++;
-            }
-        }
-        if (Str(record, "mCharacterPassiveSpell") is { Length: > 0 } passive) spellPaths['P'] = passive;
+        if (SpellPaths(root) is not { } spellPaths) return result;
 
         foreach (var (slot, path) in spellPaths)
         {
-            var ranks = slot == 'P' ? 1 : maxRanks?.GetValueOrDefault(slot) is > 0 and var r ? r : slot == 'R' ? 3 : 5;
+            var ranks = RanksOf(slot, maxRanks);
             var values = new List<AbilityValue>();
             // The ability's main spell first, then other spells of the same ability (recasts, empowered versions…).
             var folder = path[..(path.LastIndexOf('/') + 1)];
@@ -90,13 +66,75 @@ public static class AbilityCalculations
                 if (!spell.TryGetProperty("mSpell", out var data) || data.ValueKind != JsonValueKind.Object) continue;
                 foreach (var v in ParseSpell(data, ranks))
                 {
-                    if (values.Count >= MaxValuesPerAbility) break;
+                    if (values.Count >= maxValues) break;
                     if (!values.Any(x => x.Label == v.Label || x.Text == v.Text)) values.Add(v);
                 }
             }
             if (values.Count > 0) result[slot] = values;
         }
         return result;
+    }
+
+    /// <summary>
+    /// Each ability's cooldown and cost per rank (Q, W, E, R), from its main spell's <c>cooldownTime</c> and <c>mana</c>
+    /// (the cost whatever the resource is); ranks start at the first entry.
+    /// </summary>
+    public static IReadOnlyDictionary<char, SpellBasics> Basics(JsonElement root, IReadOnlyDictionary<char, int>? maxRanks = null)
+    {
+        var result = new Dictionary<char, SpellBasics>();
+        if (SpellPaths(root) is not { } spellPaths) return result;
+        foreach (var (slot, path) in spellPaths)
+        {
+            if (slot == 'P' || !root.TryGetProperty(path, out var spell) || !spell.TryGetProperty("mSpell", out var data) || data.ValueKind != JsonValueKind.Object) continue;
+            var ranks = RanksOf(slot, maxRanks);
+            result[slot] = new SpellBasics(FromFirst(data, "cooldownTime", ranks), FromFirst(data, "mana", ranks));
+        }
+        return result;
+    }
+
+    private static int RanksOf(char slot, IReadOnlyDictionary<char, int>? maxRanks) =>
+        slot == 'P' ? 1 : maxRanks?.GetValueOrDefault(slot) is > 0 and var r ? r : slot == 'R' ? 3 : 5;
+
+    /// <summary>A per-rank list that starts at rank 1 (unlike data values, which start at rank 0); empty when absent.</summary>
+    private static double[] FromFirst(JsonElement spell, string name, int ranks)
+    {
+        if (!spell.TryGetProperty(name, out var list) || list.ValueKind != JsonValueKind.Array) return [];
+        var all = list.EnumerateArray().Select(x => IsNumber(x, out var d) ? d : 0).ToList();
+        if (all.Count == 0) return [];
+        return Enumerable.Range(0, ranks).Select(i => all[Math.Min(i, all.Count - 1)]).ToArray();
+    }
+
+    /// <summary>The spell object paths of P, Q, W, E and R, from the champion's character record; null when there's none.</summary>
+    private static Dictionary<char, string>? SpellPaths(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return null;
+        string? recordKey = null;
+        JsonElement record = default;
+        foreach (var prop in root.EnumerateObject())
+        {
+            if (prop.Value.ValueKind == JsonValueKind.Object && Str(prop.Value, "__type") == "CharacterRecord")
+            {
+                recordKey = prop.Name;
+                record = prop.Value;
+                break;
+            }
+        }
+        if (recordKey is null) return null;
+        var prefix = string.Join('/', recordKey.Split('/').Take(2)); // "Characters/Ahri"
+
+        var spellPaths = new Dictionary<char, string>();
+        if (record.TryGetProperty("spellNames", out var names) && names.ValueKind == JsonValueKind.Array)
+        {
+            var i = 0;
+            foreach (var n in names.EnumerateArray())
+            {
+                if (i >= Slots.Length) break;
+                if (n.GetString() is { Length: > 0 } name) spellPaths[Slots[i]] = $"{prefix}/Spells/{name}";
+                i++;
+            }
+        }
+        if (Str(record, "mCharacterPassiveSpell") is { Length: > 0 } passive) spellPaths['P'] = passive;
+        return spellPaths;
     }
 
     /// <summary>The displayable calculations of one spell (its <c>mSpell</c> object).</summary>
@@ -143,7 +181,7 @@ public static class AbilityCalculations
             {
                 if (amounts.ValueKind != JsonValueKind.Object) return null;
                 foreach (var v in amounts.EnumerateObject())
-                    if (string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase) && v.Value.TryGetDouble(out var d)) return [d];
+                    if (string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase) && IsNumber(v.Value, out var d)) return [d];
                 return null;
             }
             var values = ParseCalculations(calcs, 1, Amount, _ => null, IsHelperCalculation).Take(MaxValuesPerAbility).ToList();
@@ -179,7 +217,8 @@ public static class AbilityCalculations
             if (i > 0) sb.Append(' ');
             sb.Append(i == 0 || acronym ? (acronym ? w : char.ToUpperInvariant(w[0]) + w[1..]) : w.ToLowerInvariant());
         }
-        return sb.ToString();
+        // "AoE" splits like two words ("Ao" + "E"): put it back together.
+        return System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @"\b(A|a)o e\b", "$1oE");
     }
 
     private static IEnumerable<string> SplitWords(string s)
@@ -395,7 +434,7 @@ public static class AbilityCalculations
                 case "ByCharLevelFormulaCalculationPart":
                 {
                     if (!part.TryGetProperty("values", out var arr) || arr.ValueKind != JsonValueKind.Array || arr.GetArrayLength() < 2) return null;
-                    var all = arr.EnumerateArray().Select(x => x.TryGetDouble(out var d) ? d : 0).ToList();
+                    var all = arr.EnumerateArray().Select(x => IsNumber(x, out var d) ? d : 0).ToList();
                     // 19+ entries are indexed by level (entry 0 unused); otherwise entry 0 is level 1.
                     return Value.Levelled(ranks, l => all.Count > Levels ? all[Math.Min(l, all.Count - 1)] : all[Math.Min(l - 1, all.Count - 1)]);
                 }
@@ -409,8 +448,8 @@ public static class AbilityCalculations
                         total = Value.Add(total!, v);
                         if (total is null) return null;
                     }
-                    var floor = part.TryGetProperty("mFloor", out var f) && f.TryGetDouble(out var fv) ? fv : double.MinValue;
-                    var ceiling = part.TryGetProperty("mCeiling", out var ce) && ce.TryGetDouble(out var cv) ? cv : double.MaxValue;
+                    var floor = part.TryGetProperty("mFloor", out var f) && IsNumber(f, out var fv) ? fv : double.MinValue;
+                    var ceiling = part.TryGetProperty("mCeiling", out var ce) && IsNumber(ce, out var cv) ? cv : double.MaxValue;
                     if (total!.Ratios.Count > 0) return null;
                     if (total.ByLevel is null)
                     {
@@ -449,7 +488,7 @@ public static class AbilityCalculations
                 foreach (var bp in breakpoints.Where(b => b.TryGetProperty("mLevel", out var l) && l.TryGetInt32(out var lv) && lv == level))
                 {
                     value += Num(bp, "mAdditionalBonusAtThisLevel");
-                    if (bp.TryGetProperty("mBonusPerLevelAtAndAfter", out var per) && per.TryGetDouble(out var p)) perLevel = p;
+                    if (bp.TryGetProperty("mBonusPerLevelAtAndAfter", out var per) && IsNumber(per, out var p)) perLevel = p;
                 }
                 value += perLevel;
                 values[level - 1] = value;
@@ -492,7 +531,7 @@ public static class AbilityCalculations
     {
         var result = new double[ranks];
         if (values.ValueKind != JsonValueKind.Array) return result; // omitted = all zero
-        var all = values.EnumerateArray().Select(x => x.TryGetDouble(out var d) ? d : 0).ToList();
+        var all = values.EnumerateArray().Select(x => IsNumber(x, out var d) ? d : 0).ToList();
         for (var r = 1; r <= ranks; r++)
             result[r - 1] = all.Count == 0 ? 0 : all[Math.Min(r, all.Count - 1)];
         return result;
@@ -576,7 +615,14 @@ public static class AbilityCalculations
     }
 
     private static double Num(JsonElement e, string name) =>
-        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.TryGetDouble(out var d) ? d : 0;
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && IsNumber(v, out var d) ? d : 0;
+
+    /// <summary>A JSON number (the game files have nulls where a number would be: those count as missing).</summary>
+    private static bool IsNumber(JsonElement e, out double value)
+    {
+        value = 0;
+        return e.ValueKind == JsonValueKind.Number && e.TryGetDouble(out value);
+    }
 
     private static string? Str(JsonElement e, string name) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

@@ -1,0 +1,71 @@
+name: Patch changes
+
+# Works out the newest patch's champion changes from the game files (tools/patch-changes.cs) and stores them in D1 for
+# the Worker's GET /v1/patch-changes, which the app's Patch review shows. Runs every few hours so a new patch (or a
+# mid-patch fix) shows up the same day; does nothing while Data Dragon or Community Dragon hasn't caught up, or when the
+# Worker already has the newest version. The tables come from cloud/migrations, applied by the Meta stats workflow.
+
+on:
+  schedule:
+    - cron: "37 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Work the patch out again even if the Worker has it"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: patch-changes
+  cancel-in-progress: false
+
+env:
+  WRANGLER: npx --yes wrangler@4.160.1
+  DATABASE: roster-control-meta
+  WORKER_URL: https://roster-control-meta.tyler-breton.workers.dev
+
+jobs:
+  changes:
+    if: github.repository == 'tylersbreton/roster-control'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Check secrets
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then exit 0; fi
+          echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (see cloud/README.md)."; exit 1
+
+      - name: Work out the changes
+        run: |
+          force=""
+          if [ "${{ inputs.force }}" = "true" ]; then force="--force"; fi
+          dotnet run tools/patch-changes.cs -- --worker "$WORKER_URL" --sql cloud/patch.sql $force
+
+      - name: Find the D1 database
+        if: hashFiles('cloud/patch.sql') != ''
+        working-directory: cloud
+        run: |
+          id=$($WRANGLER d1 list --json | jq -r --arg n "$DATABASE" '.[] | select(.name == $n) | .uuid')
+          [ -n "$id" ] || { echo "::error::Couldn't find the $DATABASE database."; exit 1; }
+          sed -i "s/^database_id = .*/database_id = \"$id\"/" wrangler.toml
+
+      - name: Write to D1
+        if: hashFiles('cloud/patch.sql') != ''
+        working-directory: cloud
+        run: $WRANGLER d1 execute "$DATABASE" --remote --file patch.sql --yes

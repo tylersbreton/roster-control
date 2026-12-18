@@ -13,86 +13,224 @@
     <Style Selector=".narrow Border.reviewcard">
       <Setter Property="MinWidth" Value="0" />
     </Style>
+    <!-- Buff, nerf, adjusted: an arrow and a word as well as the colour -->
+    <Style Selector="c|LucideIcon.dir">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Gold}" />
+    </Style>
+    <Style Selector="c|LucideIcon.dir.buff">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Good}" />
+    </Style>
+    <Style Selector="c|LucideIcon.dir.nerf">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Bad}" />
+    </Style>
+    <Style Selector="Border.overall">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.GoldDark}" />
+    </Style>
+    <Style Selector="Border.overall.buff">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Good}" />
+    </Style>
+    <Style Selector="Border.overall.nerf">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Bad}" />
+    </Style>
+    <Style Selector="TextBlock.move.up">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Good}" />
+    </Style>
+    <Style Selector="TextBlock.move.down">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Bad}" />
+    </Style>
   </UserControl.Styles>
+
+  <UserControl.Resources>
+    <!-- A champion's changes: what changed in its numbers, its OP.GG rates since last patch, a flag for a big drop -->
+    <DataTemplate x:Key="ImpactCard" x:DataType="vm:ChampionImpact">
+      <Border Classes="card reviewcard" Padding="14,12" Tag="{Binding ChampionId}">
+        <Grid ColumnDefinitions="Auto,*,Auto" c:Responsive.StackBelow="520">
+          <Button Classes="plain" VerticalAlignment="Top" Cursor="Hand" ToolTip.Tip="{Binding ChampionName}"
+                  Command="{Binding $parent[UserControl].((vm:PatchReviewViewModel)DataContext).OpenChampionCommand}" CommandParameter="{Binding}">
+            <c:AssetImage Source="{Binding PortraitUrl}" Width="44" Height="44" CornerRadius="7" Zoom="1.08" Ring="{DynamicResource Brush.GoldDark}" RingThickness="1" />
+          </Button>
+          <StackPanel Grid.Column="1" Margin="14,0,12,0" Spacing="7">
+            <WrapPanel ItemSpacing="8" LineSpacing="4">
+              <TextBlock Text="{Binding ChampionName}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource Brush.GoldLight}" VerticalAlignment="Center" />
+              <Border Classes="overall" Classes.buff="{Binding IsBuff}" Classes.nerf="{Binding IsNerf}" CornerRadius="4" BorderThickness="1"
+                      Background="{DynamicResource Brush.Glass}" Padding="6,1,7,1" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <c:LucideIcon Classes="dir" Classes.buff="{Binding IsBuff}" Classes.nerf="{Binding IsNerf}" Kind="{Binding OverallIcon}" Width="12" Height="12"
+                                VerticalAlignment="Center" IsVisible="{Binding HasLines}" />
+                  <TextBlock Text="{Binding OverallText}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+            </WrapPanel>
+            <TextBlock Text="{Binding NoChangesText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasLines}" />
+            <ItemsControl ItemsSource="{Binding Lines}" IsVisible="{Binding HasLines}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChangeLineRow">
+                  <Grid ColumnDefinitions="Auto,Auto,*" ToolTip.Tip="{Binding DirectionText}">
+                    <c:LucideIcon Classes="dir" Classes.buff="{Binding IsBuff}" Classes.nerf="{Binding IsNerf}" Kind="{Binding Icon}"
+                                  Width="14" Height="14" Margin="0,2,8,0" VerticalAlignment="Top" />
+                    <Border Grid.Column="1" Background="{DynamicResource Brush.Glass}" CornerRadius="3" Padding="5,1" MinWidth="22" Margin="0,0,8,0" VerticalAlignment="Top">
+                      <TextBlock Text="{Binding SlotText}" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" />
+                    </Border>
+                    <TextBlock Grid.Column="2" TextWrapping="Wrap" FontSize="12.5" VerticalAlignment="Center">
+                      <Run Text="{Binding Label}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding ChangeText}" />
+                    </TextBlock>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- OP.GG: win, pick and ban rate, last patch → this patch so far -->
+            <ItemsControl ItemsSource="{Binding Moves}" IsVisible="{Binding HasMoves}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MetaMoveRow">
+                  <WrapPanel ItemSpacing="6" LineSpacing="2" ToolTip.Tip="{Binding Tip}">
+                    <c:AssetImage Source="{Binding RoleIconUrl}" Width="14" Height="14" CornerRadius="0" ShowPlaceholder="False" VerticalAlignment="Center" Opacity="0.85" />
+                    <TextBlock Text="{Binding WinText}" FontSize="12" Classes="secondary" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding WinChangeText}" FontSize="12" FontWeight="SemiBold" Classes="move" Classes.up="{Binding IsUp}" Classes.down="{Binding IsDown}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding RatesText}" FontSize="12" Classes="caption" VerticalAlignment="Center" />
+                  </WrapPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- One of yours lost a lot: say so, and where to look for another pick -->
+            <Border IsVisible="{Binding HasDrop}" CornerRadius="6" Padding="10,6" BorderThickness="1"
+                    BorderBrush="{DynamicResource Brush.WarningBorder}" Background="{DynamicResource Brush.WarningSoft}">
+              <Grid ColumnDefinitions="Auto,*,Auto" c:Responsive.StackBelow="420">
+                <c:LucideIcon Kind="triangle-alert" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" Text="{Binding DropText}" Foreground="{DynamicResource Brush.WarningText}" TextWrapping="Wrap" FontSize="12.5" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Classes="ghost small" Margin="10,0,0,0" Name="FindAlternatives"
+                        Command="{Binding $parent[UserControl].((vm:PatchReviewViewModel)DataContext).FindAlternativesCommand}" CommandParameter="{Binding}"
+                        c:Tr.Tip="This role's champions in Champion stats, best win rate first">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="search" Width="13" Height="13" />
+                    <TextBlock c:Tr.Text="Find alternatives" FontSize="12" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+          </StackPanel>
+          <Button Grid.Column="2" Classes="ghost small" VerticalAlignment="Top"
+                  Command="{Binding $parent[UserControl].((vm:PatchReviewViewModel)DataContext).OpenChampionCommand}" CommandParameter="{Binding}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="external-link" Width="13" Height="13" />
+              <TextBlock c:Tr.Text="Open champion" FontSize="12" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
   <Grid RowDefinitions="Auto,*">
     <Grid Classes="pageheader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="2,2,0,12">
       <StackPanel Spacing="3">
         <TextBlock c:Tr.Text="PATCH REVIEW" Classes="heading" />
         <TextBlock Classes="caption" TextWrapping="Wrap"
-                   c:Tr.Text="Builds saved on an older patch whose items changed or were removed, or whose runes no longer exist. Open a build to update it (any edit marks it reviewed), or mark it reviewed as it is." />
+                   c:Tr.Text="What the newest patch changed in each champion's numbers, yours first, and the builds it affects." />
       </StackPanel>
-      <Button Classes="headeractions small" VerticalAlignment="Center" Command="{Binding MarkAllReviewedCommand}" IsVisible="{Binding State.HasEntries}">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <c:LucideIcon Kind="check-check" Width="13" Height="13" />
-          <TextBlock c:Tr.Text="Mark all reviewed" FontSize="12" />
-        </StackPanel>
-      </Button>
     </Grid>
 
-    <ScrollViewer Grid.Row="1" IsVisible="{Binding State.HasEntries}">
-      <ItemsControl ItemsSource="{Binding State.Entries}" MaxWidth="980" HorizontalAlignment="Left">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:ReviewEntry">
-            <Border Classes="card reviewcard" Padding="14,12">
-              <Grid ColumnDefinitions="Auto,*,Auto" c:Responsive.StackBelow="520">
-                <c:AssetImage Source="{Binding PortraitUrl}" Width="44" Height="44" CornerRadius="7" Zoom="1.08" Ring="{DynamicResource Brush.GoldDark}" RingThickness="1" VerticalAlignment="Top" />
-                <StackPanel Grid.Column="1" Margin="14,0,12,0" Spacing="6">
-                  <StackPanel Spacing="1">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <TextBlock Text="{Binding ChampionName}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource Brush.GoldLight}" />
-                      <TextBlock Text="·" Classes="secondary" />
-                      <TextBlock Text="{Binding BuildName}" FontWeight="SemiBold" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding SavedOnText}" Classes="caption" TextWrapping="Wrap" />
-                  </StackPanel>
-                  <ItemsControl ItemsSource="{Binding Changes}">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:ReviewChangeLine">
-                        <Grid ColumnDefinitions="Auto,*">
-                          <Panel Width="22" Height="22" Margin="0,0,8,0" VerticalAlignment="Top">
-                            <Border Classes="itemframe" IsVisible="{Binding HasItemIcon}">
-                              <c:AssetImage Source="{Binding ItemIconUrl}" Width="20" Height="20" CornerRadius="2" FallbackText="?" />
-                            </Border>
-                            <c:LucideIcon Kind="{Binding Icon}" Width="14" Height="14" IsVisible="{Binding !HasItemIcon}"
-                                          Foreground="{DynamicResource Brush.Bad}" />
-                          </Panel>
-                          <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" FontSize="12.5" VerticalAlignment="Center"
-                                     Foreground="{DynamicResource Brush.Warning}" Classes.removal="{Binding IsRemoval}" />
-                        </Grid>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </StackPanel>
-                <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Top">
-                  <Button Classes="primary small" Command="{Binding $parent[UserControl].((vm:PatchReviewViewModel)DataContext).OpenBuildCommand}" CommandParameter="{Binding}" HorizontalAlignment="Stretch">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <c:LucideIcon Kind="external-link" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" />
-                      <TextBlock c:Tr.Text="Open build" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" />
-                    </StackPanel>
-                  </Button>
-                  <Button Classes="ghost small" Command="{Binding $parent[UserControl].((vm:PatchReviewViewModel)DataContext).MarkReviewedCommand}" CommandParameter="{Binding}" HorizontalAlignment="Stretch">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <c:LucideIcon Kind="check" Width="13" Height="13" />
-                      <TextBlock c:Tr.Text="Mark reviewed" FontSize="12" />
-                    </StackPanel>
-                  </Button>
-                </StackPanel>
-              </Grid>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </ScrollViewer>
+    <ScrollViewer Grid.Row="1" Name="ReviewScroll">
+      <StackPanel Spacing="22" MaxWidth="980" HorizontalAlignment="Left" Margin="0,0,0,16">
+        <!-- Champion changes -->
+        <StackPanel Spacing="8" Name="ChampionChanges">
+          <StackPanel Spacing="3">
+            <TextBlock Text="{Binding State.ChangesHeading}" Classes="overline" />
+            <TextBlock Text="{Binding State.ChangesCaption}" Classes="caption" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding State.MetaNote}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding State.MetaNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <TextBlock c:Tr.Text="YOUR CHAMPIONS" Classes="overline muted" Margin="0,4,0,0" IsVisible="{Binding State.HasYourChampions}" />
+          <ItemsControl Name="YourChampions" ItemsSource="{Binding State.YourChampions}" ItemTemplate="{StaticResource ImpactCard}" IsVisible="{Binding State.HasYourChampions}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <TextBlock c:Tr.Text="OTHER CHAMPIONS" Classes="overline muted" Margin="0,4,0,0" IsVisible="{Binding State.HasOtherChampions}" />
+          <ItemsControl Name="OtherChampions" ItemsSource="{Binding State.OtherChampions}" ItemTemplate="{StaticResource ImpactCard}" IsVisible="{Binding State.HasOtherChampions}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <TextBlock Text="{Binding State.NoChampionChangesText}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding State.ShowNoChampionChanges}" />
+        </StackPanel>
 
-    <!-- Nothing to review -->
-    <Border Grid.Row="1" Classes="card" VerticalAlignment="Top" Padding="24,28" MaxWidth="560" HorizontalAlignment="Left" IsVisible="{Binding !State.HasEntries}">
-      <StackPanel Spacing="10" HorizontalAlignment="Center">
-        <c:LucideIcon Kind="circle-check" Width="34" Height="34" Foreground="{DynamicResource Brush.Good}" HorizontalAlignment="Center" IsVisible="{Binding !IsScanning}" />
-        <TextBlock Text="{Binding EmptyText}" Classes="title" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" IsVisible="{Binding !IsScanning}" />
-        <TextBlock c:Tr.Text="Checking your builds against this patch…" Classes="secondary" HorizontalAlignment="Center" IsVisible="{Binding IsScanning}" />
+        <!-- Builds saved on an older patch -->
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+              <TextBlock c:Tr.Text="BUILDS TO REVIEW" Classes="overline" />
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         c:Tr.Text="Builds saved on an older patch whose items changed or were removed, or whose runes no longer exist. Open a build to update it (any edit marks it reviewed), or mark it reviewed as it is." />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="small" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding MarkAllReviewedCommand}" IsVisible="{Binding State.HasEntries}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="check-check" Width="13" Height="13" />
+                <TextBlock c:Tr.Text="Mark all reviewed" FontSize="12" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding State.Entries}" IsVisible="{Binding State.HasEntries}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReviewEntry">
+                <Border Classes="card reviewcard" Padding="14,12">
+                  <Grid ColumnDefinitions="Auto,*,Auto" c:Responsive.StackBelow="520">
+                    <c:AssetImage Source="{Binding PortraitUrl}" Width="44" Height="44" CornerRadius="7" Zoom="1.08" Ring="{DynamicResource Brush.GoldDark}" RingThickness="1" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Margin="14,0,12,0" Spacing="6">
+                      <StackPanel Spacing="1">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Text="{Binding ChampionName}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource Brush.GoldLight}" />
+                          <TextBlock Text="·" Classes="secondary" />
+                          <TextBlock Text="{Binding BuildName}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding SavedOnText}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <ItemsControl ItemsSource="{Binding Changes}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ReviewChangeLine">
+                            <Grid ColumnDefinitions="Auto,*">
+                              <Panel Width="22" Height="22" Margin="0,0,8,0" VerticalAlignment="Top">
+                                <Border Classes="itemframe" IsVisible="{Binding HasItemIcon}">
+                                  <c:AssetImage Source="{Binding ItemIconUrl}" Width="20" Height="20" CornerRadius="2" FallbackText="?" />
+                                </Border>
+                                <c:LucideIcon Kind="{Binding Icon}" Width="14" Height="14" IsVisible="{Binding !HasItemIcon}"
+                                              Foreground="{DynamicResource Brush.Bad}" />
+                              </Panel>
+                              <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" FontSize="12.5" VerticalAlignment="Center"
+                                         Foreground="{DynamicResource Brush.Warning}" Classes.removal="{Binding IsRemoval}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Top">
+                      <Button Classes="primary small" Command="{Binding $parent[UserControl].((vm:PatchReviewViewModel)DataContext).OpenBuildCommand}" CommandParameter="{Binding}" HorizontalAlignment="Stretch">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:LucideIcon Kind="external-link" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" />
+                          <TextBlock c:Tr.Text="Open build" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="ghost small" Command="{Binding $parent[UserControl].((vm:PatchReviewViewModel)DataContext).MarkReviewedCommand}" CommandParameter="{Binding}" HorizontalAlignment="Stretch">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:LucideIcon Kind="check" Width="13" Height="13" />
+                          <TextBlock c:Tr.Text="Mark reviewed" FontSize="12" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Nothing to review -->
+          <Border Classes="card" Padding="18,14" HorizontalAlignment="Left" IsVisible="{Binding !State.HasEntries}">
+            <Grid ColumnDefinitions="Auto,*">
+              <c:LucideIcon Kind="circle-check" Width="18" Height="18" Foreground="{DynamicResource Brush.Good}" VerticalAlignment="Center" Margin="0,0,10,0" IsVisible="{Binding !IsScanning}" />
+              <TextBlock Grid.Column="1" Text="{Binding EmptyText}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding !IsScanning}" />
+              <TextBlock Grid.Column="1" c:Tr.Text="Checking your builds against this patch…" Classes="secondary" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding IsScanning}" />
+            </Grid>
+          </Border>
+        </StackPanel>
       </StackPanel>
-    </Border>
+    </ScrollViewer>
   </Grid>
 </UserControl>

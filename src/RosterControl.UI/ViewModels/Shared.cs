@@ -85,6 +85,12 @@ public interface IShell
 
     void OpenPatchReview();
 
+    /// <summary>Opens Patch review scrolled to the champion's changes (a champion page's patch pill).</summary>
+    void OpenPatchReviewAt(string championId);
+
+    /// <summary>"Find alternatives" on Patch review: the Meta table for the role, best win rate first.</summary>
+    Task OpenBestInRoleAsync(Position role);
+
     /// <summary>Opens the side-by-side comparison (either side may be empty and picked there).</summary>
     void OpenCompare(string? leftChampionId, string? rightChampionId);
 

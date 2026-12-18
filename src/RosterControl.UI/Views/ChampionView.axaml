@@ -111,6 +111,27 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              <!-- What the newest patch changed in its numbers; a click opens Patch review at it -->
+              <Button Name="HeroPatchChange" Classes="plain" Cursor="Hand" VerticalAlignment="Center" IsVisible="{Binding HasPatchChange}"
+                      ToolTip.Tip="{Binding PatchChangeTip}" Command="{Binding OpenPatchChangesCommand}">
+                <Border CornerRadius="4" Background="{DynamicResource Brush.Glass}" BorderThickness="1" Padding="6,2,7,2"
+                        BorderBrush="{DynamicResource Brush.GoldDark}" Classes.buff="{Binding PatchIsBuff}" Classes.nerf="{Binding PatchIsNerf}">
+                  <Border.Styles>
+                    <Style Selector="Border.buff"><Setter Property="BorderBrush" Value="{DynamicResource Brush.Good}" /></Style>
+                    <Style Selector="Border.nerf"><Setter Property="BorderBrush" Value="{DynamicResource Brush.Bad}" /></Style>
+                  </Border.Styles>
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <c:LucideIcon Kind="{Binding PatchChangeIcon}" Width="12" Height="12" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource Brush.Gold}" Classes.buff="{Binding PatchIsBuff}" Classes.nerf="{Binding PatchIsNerf}">
+                      <c:LucideIcon.Styles>
+                        <Style Selector="c|LucideIcon.buff"><Setter Property="Foreground" Value="{DynamicResource Brush.Good}" /></Style>
+                        <Style Selector="c|LucideIcon.nerf"><Setter Property="Foreground" Value="{DynamicResource Brush.Bad}" /></Style>
+                      </c:LucideIcon.Styles>
+                    </c:LucideIcon>
+                    <TextBlock Text="{Binding PatchChangeText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+              </Button>
               <ItemsControl ItemsSource="{Binding Positions}" VerticalAlignment="Center" IsVisible="{Binding HasPositions}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>

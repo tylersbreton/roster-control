@@ -17,7 +17,7 @@
 
 const KINDS = {
   "/": "index", "/v1": "index",
-  "/v1/days": "meta.days", "/v1/downloads": "downloads",
+  "/v1/days": "meta.days", "/v1/patch-changes": "meta.patch-changes", "/v1/downloads": "downloads",
   "/v1/share": "share.create", "/v1/share/claim": "share.claim",
   "/v1/feedback": "feedback", "/v1/errors": "errors",
   "/v1/riot/account": "riot.account", "/v1/riot/match-ids": "riot.match-ids", "/v1/riot/matches": "riot.matches",
