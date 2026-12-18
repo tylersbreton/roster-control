@@ -111,13 +111,9 @@
           </Grid>
         </StackPanel>
         <ScrollViewer Grid.Row="3">
-          <ItemsControl Margin="8,0,6,8" ItemsSource="{Binding Pool.Tiles}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <WrapPanel />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
+          <!-- Only the rows on screen are built (a WrapPanel built all 170 tiles on the first visit). -->
+          <c:TileGrid Margin="8,0,6,8" ItemsSource="{Binding Pool.Tiles}">
+            <c:TileGrid.ItemTemplate>
               <DataTemplate x:DataType="vm:ChampionTileViewModel">
                 <Border Classes="tile" Classes.selectedbuild="{Binding IsSelected}" Width="70" Padding="4,6" Margin="1" ToolTip.Tip="{Binding Tooltip}"
                         c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="{Binding $parent[v:RostersView].((vm:RostersViewModel)DataContext).TapOpensPoolMenu}"
@@ -140,8 +136,8 @@
                   </StackPanel>
                 </Border>
               </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+            </c:TileGrid.ItemTemplate>
+          </c:TileGrid>
         </ScrollViewer>
         <StackPanel Grid.Row="3" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="16,30,16,0" IsVisible="{Binding Pool.IsEmpty}">
           <TextBlock c:Tr.Text="No champions match these filters." Classes="secondary" HorizontalAlignment="Center" />

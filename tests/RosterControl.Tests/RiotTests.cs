@@ -228,6 +228,32 @@ public class RiotTests
     }
 
     [Test]
+    public async Task One_client_reads_a_saved_game_again_when_it_changes_on_disk()
+    {
+        var games = Enumerable.Range(1, 3).Select(n => Game(n, RiotQueues.RankedSolo, 103, 238, true)).ToList();
+        ServeWorker(new() { [420] = ["NA1_3", "NA1_2", "NA1_1"] }, games);
+        var client = Client();
+        var first = await client.GetHistoryAsync(Account, false, null, CancellationToken.None);
+        Assert.That(first.Matches.All(m => m.V == RiotMatch.Format), Is.True);
+
+        // Changed behind the client's back (an older format): the same client sees it, and asks for it again.
+        var file = Path.Combine(_paths.CacheDirectory, "riot", RiotClient.CacheFormat, "matches", "NA1_2.json");
+        var node = JsonNode.Parse(File.ReadAllText(file))!;
+        node["v"] = 2;
+        File.WriteAllText(file, node.ToJsonString());
+        _http.Routes[Base + "v1/riot/matches"] = _ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("{\"code\":\"unavailable\"}") };
+        var changed = await client.GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That(changed.Matches.Single(m => m.Id == "NA1_2").V, Is.EqualTo(2));
+        Assert.That(Body("v1/riot/matches"), Does.Contain("\"ids\":[\"NA1_2\"]"), "only the outdated game is asked for again");
+
+        // Deleted: gone from the history.
+        File.Delete(file);
+        _http.Routes[Base + "v1/riot/matches"] = _ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("{\"code\":\"unavailable\"}") };
+        var deleted = await client.GetHistoryAsync(Account, forceRefresh: true, null, CancellationToken.None);
+        Assert.That(deleted.Matches.Select(m => m.Id), Is.EqualTo(new[] { "NA1_3", "NA1_1" }));
+    }
+
+    [Test]
     public async Task Games_in_a_format_newer_than_the_app_knows_are_read_and_kept()
     {
         // The server moves ahead of an app not yet updated: its games still show, and stay on the device.

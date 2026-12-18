@@ -220,6 +220,55 @@ public class MetaStatsTests
     }
 
     [Test]
+    public async Task The_newest_day_is_the_history_s_last_day()
+    {
+        Serve("2026-11-28", "2026-11-29", "2026-11-30");
+        var client = Client();
+        var newest = await client.GetNewestDayAsync(false, CancellationToken.None);
+        Assert.That(newest?.Day, Is.EqualTo(new DateOnly(2026, 11, 30)));
+        Assert.That(DayRequests, Is.EqualTo(3), "the missing days are still downloaded");
+
+        var history = await client.GetHistoryAsync(false, CancellationToken.None);
+        Assert.That(history.Days.Select(d => d.Day), Is.EqualTo(new[] { new DateOnly(2026, 11, 28), new DateOnly(2026, 11, 29), new DateOnly(2026, 11, 30) }));
+        Assert.That(newest!.Stats, Is.EqualTo(history.Days[^1].Stats));
+        Assert.That(newest.Matchups, Is.EqualTo(history.Days[^1].Matchups));
+        Assert.That(IndexRequests, Is.EqualTo(1), "one check serves both");
+
+        // Unreadable newest file: the day before, as the history's last day would be.
+        _clock.Now = _clock.Now.AddHours(2);
+        _http.Offline = true;
+        File.WriteAllText(Path.Combine(client.CacheFolder, "2", "emerald_plus", "2026-11-30.json"), "{ not json");
+        var fallback = await Client().GetNewestDayAsync(false, CancellationToken.None);
+        Assert.That(fallback?.Day, Is.EqualTo(new DateOnly(2026, 11, 29)));
+    }
+
+    [Test]
+    public async Task A_day_changed_on_disk_is_read_again()
+    {
+        Serve("2026-11-30");
+        var client = Client();
+        Assert.That((await client.GetHistoryAsync(false, CancellationToken.None)).Days.Single().Stats.First().Games, Is.EqualTo(1030));
+
+        File.WriteAllText(Path.Combine(client.CacheFolder, "2", "emerald_plus", "2026-11-30.json"), DayJson("2026-11-30", _updated["2026-11-30"], games: 7777));
+        _clock.Now = _clock.Now.AddHours(2);
+        var history = await client.GetHistoryAsync(false, CancellationToken.None);
+        Assert.That(DayRequests, Is.EqualTo(1), "same updatedAt: not downloaded again");
+        Assert.That(history.Days.Single().Stats.First().Games, Is.EqualTo(7777));
+    }
+
+    [TestCase("{\"day\":\"2026-11-30\",\"updatedAt\":\"x\",\"matchups\":[[1,2],[\"a\"]]}", true, "x")]
+    [TestCase("{\"UPDATEDAT\":\"x\"}", true, "x")]
+    [TestCase("{\"updatedAt\":null}", true, null)]
+    [TestCase("{\"updatedAt\":\"x\",\"updatedAt\":\"y\"}", true, "y")]
+    [TestCase("{\"stats\":{\"updatedAt\":\"x\"}}", false, null)]
+    [TestCase("{\"updatedAt\":5}", false, null)]
+    [TestCase("[]", false, null)]
+    public void Updated_at_is_read_from_the_top_level(string json, bool found, string? updatedAt)
+    {
+        Assert.That(MetaStatsClient.ReadUpdatedAt(System.Text.Encoding.UTF8.GetBytes(json)), Is.EqualTo((found, updatedAt)));
+    }
+
+    [Test]
     public void New_York_date_follows_daylight_saving()
     {
         Assert.That(MetaStatsClient.NewYorkDate(new DateTimeOffset(2026, 12, 1, 4, 59, 0, TimeSpan.Zero)), Is.EqualTo(new DateOnly(2026, 11, 30)));

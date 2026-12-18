@@ -52,6 +52,12 @@ public sealed class RiotClient : IRiotService
     private readonly SemaphoreSlim _gate = new(1, 1);
     private (string Puuid, RiotHistory History)? _last;
 
+    /// <summary>
+    /// Saved games already read, by id (under <see cref="_gate"/>): a refresh reads the account's games several times
+    /// (before, during and after fetching), so each file is parsed once and again only when it changes on disk.
+    /// </summary>
+    private readonly Dictionary<string, (DateTime WrittenAt, long Length, RiotMatch Match)> _read = new(StringComparer.Ordinal);
+
     public RiotClient(HttpClient http, IAppPaths paths, ILogger<RiotClient> logger, TimeProvider? time = null, string? baseUrl = null,
         Func<TimeSpan, CancellationToken, Task>? delay = null)
     {
@@ -82,7 +88,11 @@ public sealed class RiotClient : IRiotService
         return new RiotAccount(platform, body.Puuid, body.GameName ?? name, body.TagLine ?? tag);
     }
 
-    public async Task<RiotHistory> GetHistoryAsync(RiotAccount account, bool forceRefresh, IProgress<RiotHistory>? progress, CancellationToken cancellationToken)
+    /// <remarks>Off the caller's thread: reading the saved games takes a while, and the caller is usually the UI.</remarks>
+    public Task<RiotHistory> GetHistoryAsync(RiotAccount account, bool forceRefresh, IProgress<RiotHistory>? progress, CancellationToken cancellationToken) =>
+        Task.Run(() => LoadHistoryAsync(account, forceRefresh, progress, cancellationToken), cancellationToken);
+
+    private async Task<RiotHistory> LoadHistoryAsync(RiotAccount account, bool forceRefresh, IProgress<RiotHistory>? progress, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -192,7 +202,13 @@ public sealed class RiotClient : IRiotService
             var path = MatchPath(id);
             try
             {
-                if (File.Exists(path) && JsonSerializer.Deserialize<VersionOnly>(File.ReadAllText(path), Json) is { V: < RiotMatch.Format }) outdated.Add(id);
+                // The copy already read says its version; other files (unreadable as a game) are checked as before.
+                var file = new FileInfo(path);
+                if (file.Exists && _read.TryGetValue(id, out var known) && known.WrittenAt == file.LastWriteTimeUtc && known.Length == file.Length)
+                {
+                    if (known.Match.V < RiotMatch.Format) outdated.Add(id);
+                }
+                else if (file.Exists && JsonSerializer.Deserialize<VersionOnly>(File.ReadAllText(path), Json) is { V: < RiotMatch.Format }) outdated.Add(id);
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
             {
@@ -272,7 +288,8 @@ public sealed class RiotClient : IRiotService
 
     public async Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken, int minVersion = 0)
     {
-        var saved = GetSavedTimeline(matchId);
+        // A timeline is about 100 KB: read off the caller's (UI) thread.
+        var saved = await Task.Run(() => GetSavedTimeline(matchId), cancellationToken).ConfigureAwait(false);
         if (saved is not null && saved.V >= minVersion) return saved;
         try
         {
@@ -331,6 +348,8 @@ public sealed class RiotClient : IRiotService
         try
         {
             _last = null;
+            _read.Clear();
+            _matchesDirectory = null;
             if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
         }
         finally
@@ -351,11 +370,25 @@ public sealed class RiotClient : IRiotService
         var matches = new List<RiotMatch>(player.Games.Count);
         foreach (var id in player.Games)
         {
-            var path = MatchPath(id);
-            if (!File.Exists(path)) continue;
+            var file = new FileInfo(MatchPath(id));
+            if (!file.Exists)
+            {
+                _read.Remove(id);
+                continue;
+            }
             try
             {
-                if (JsonSerializer.Deserialize<RiotMatch>(File.ReadAllText(path), Json) is { } match && RiotMatch.Readable(match.V)) matches.Add(match);
+                if (_read.TryGetValue(id, out var known) && known.WrittenAt == file.LastWriteTimeUtc && known.Length == file.Length)
+                {
+                    if (RiotMatch.Readable(known.Match.V)) matches.Add(known.Match);
+                    continue;
+                }
+                _read.Remove(id);
+                if (JsonSerializer.Deserialize<RiotMatch>(File.ReadAllBytes(file.FullName), Json) is { } match)
+                {
+                    _read[id] = (file.LastWriteTimeUtc, file.Length, match);
+                    if (RiotMatch.Readable(match.V)) matches.Add(match);
+                }
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
             {
@@ -372,9 +405,13 @@ public sealed class RiotClient : IRiotService
 
     private string MatchPath(string id)
     {
-        Directory.CreateDirectory(Path.Combine(Dir, "matches"));
-        return Path.Combine(Dir, "matches", SafeName(id) + ".json");
+        // Made once (it was made on every call, several hundred times a refresh), and again after ClearAsync.
+        if (_matchesDirectory is not { } dir || !Directory.Exists(dir))
+            _matchesDirectory = dir = Directory.CreateDirectory(Path.Combine(Dir, "matches")).FullName;
+        return Path.Combine(dir, SafeName(id) + ".json");
     }
+
+    private string? _matchesDirectory;
 
     /// <summary>PUUIDs are case-sensitive and Windows file names aren't, so the file is named by a hash.</summary>
     private string PlayerPath(string puuid)

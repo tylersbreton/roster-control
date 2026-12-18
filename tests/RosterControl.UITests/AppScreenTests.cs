@@ -4141,6 +4141,10 @@ public class AppScreenTests
         ConnectTestAccount();
         try
         {
+            // Connecting also reads the saved games again two seconds later, which rebuilds the rows: let that happen
+            // first, so the game opened below is the one shown.
+            var connected = Vm.PlayerStats;
+            WaitFor(() => Vm.PlayerStats != connected && !Vm.IsRiotBusy, 200);
             // Games: every game, newest first, with a summary; filters; a row opens the scoreboard.
             Assert.That(window.GetVisualDescendants().OfType<RadioButton>().First(b => b.Name == "NavGames").IsVisible, Is.True, "in the sidebar once connected");
             UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
@@ -4189,6 +4193,7 @@ public class AppScreenTests
             Assert.That(myRunes.Runes[0].Tip, Does.StartWith("Electrocute\nTotal Damage Dealt: "));
             Assert.That(myRunes.Runes[0].Trend, Is.Not.Null, "compared with your average on Ahri");
             UiTestHost.Settle(10);
+            UiTestHost.Settle(2); // the opened game's details are built on the next layout pass
             window.GetVisualDescendants().OfType<ItemsControl>().First(c => c.Name == "GameRunes" && c.IsEffectivelyVisible).BringIntoView();
             UiTestHost.Settle(10);
             Capture("67b-game-runes");
@@ -4987,6 +4992,8 @@ public class AppScreenTests
             Assert.That(supportTimeline.Roams.Select(r => (r.TimeText, r.Text)), Is.EqualTo(new[] { ("6:00–9:00", "1 takedown") }));
             Assert.That(supportTimeline.CaughtOut.Select(c => (c.TimeText, c.CauseText)), Is.EqualTo(new[] { ("23:20", "Caught out in their jungle") }));
             Assert.That(supportTimeline.Setups.Select(st => (st.Label, st.WardsText)), Is.EqualTo(new[] { ("Dragon", "Your wards: 2 · team 2 · theirs 0") }));
+            // An opened game's details are built on the next layout pass (a collapsed row doesn't build them).
+            UiTestHost.Settle(2);
             Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "SupportGame" && sp.IsEffectivelyVisible), Is.True);
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
@@ -5048,6 +5055,7 @@ public class AppScreenTests
             gameMap.ShowTakedownMarksCommand.Execute(null);
             Assert.That(gameMap.Dots.Count, Is.EqualTo(3));
             gameMap.ShowDeathMarksCommand.Execute(null);
+            UiTestHost.Settle(2); // the opened game's details are built on the next layout pass
             Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "JungleGame" && sp.IsEffectivelyVisible), Is.True);
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
@@ -5111,6 +5119,7 @@ public class AppScreenTests
             Assert.That(aramTimeline.AramJobText, Does.StartWith("Your job: Carry"));
             Assert.That(aramTimeline.AramTheirCompText, Does.Contain("2 frontline"));
             Assert.That(aramTimeline.GoldMarkers, Has.Count.EqualTo(4));
+            UiTestHost.Settle(2); // the opened game's details are built on the next layout pass
             Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(sp => sp.Name == "AramGame" && sp.IsEffectivelyVisible), Is.True);
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);

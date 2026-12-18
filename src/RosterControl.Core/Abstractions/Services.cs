@@ -35,6 +35,16 @@ public interface IMetaStatsService
     /// <param name="forceRefresh">Check for new days now instead of at most once an hour.</param>
     Task<MetaHistory> GetHistoryAsync(bool forceRefresh, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// The newest day (the last of <see cref="GetHistoryAsync"/>'s days), or null when there is none. Pages that only show
+    /// today's numbers use this, so they don't wait for every saved day to be read.
+    /// </summary>
+    async Task<MetaDay?> GetNewestDayAsync(bool forceRefresh, CancellationToken cancellationToken)
+    {
+        var history = await GetHistoryAsync(forceRefresh, cancellationToken).ConfigureAwait(false);
+        return history.Days.Count > 0 ? history.Days[^1] : null;
+    }
+
     /// <summary>Deletes every saved day, so the next request downloads them again (Meta tab → Re-download, Settings).</summary>
     Task ClearCacheAsync(CancellationToken cancellationToken);
 

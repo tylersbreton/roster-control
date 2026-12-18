@@ -138,12 +138,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         if (!Meta.IsConfigured) return null;
         try
         {
-            var history = await Meta.GetHistoryAsync(false, CancellationToken.None);
-            if (history.Days.Count == 0) return _metaIndex;
-            var newest = history.Days[^1];
+            // The newest day only: the older ones are read when a page charts them.
+            if (await Meta.GetNewestDayAsync(false, CancellationToken.None) is not { } newest) return _metaIndex;
             // Reuse the index while the newest day is the same one (the history is checked at most hourly).
             if (_metaIndex is null || _metaIndex.Day.Day != newest.Day || _metaIndex.Day.UpdatedAt != newest.UpdatedAt)
-                _metaIndex = new MetaIndex(newest);
+            {
+                // Indexing 13,000 matchups: off the UI thread. Pages asking meanwhile build their own; the newest one stays.
+                var index = await Task.Run(() => new MetaIndex(newest));
+                if (_metaIndex is null || _metaIndex.Day.Day != newest.Day || _metaIndex.Day.UpdatedAt != newest.UpdatedAt) _metaIndex = index;
+            }
             return _metaIndex;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
@@ -274,7 +277,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
 
     public RostersViewModel? Rosters { get; private set; }
     public LibraryViewModel? Library { get; private set; }
-    public ItemsViewModel? Items { get; private set; }
+    /// <summary>
+    /// Made on first use (the Items page, or opening an item from search): it reads and measures every shop item, which
+    /// was a tenth of a second of each start, needed only once the page is opened.
+    /// </summary>
+    public ItemsViewModel? Items => _game is null ? null : _items ??= new ItemsViewModel(this);
+
+    private ItemsViewModel? _items;
     public RunesViewModel? Runes { get; private set; }
     public ChampionStatsViewModel? Stats { get; private set; }
     public RandomPickViewModel? RandomPick { get; private set; }
@@ -397,6 +406,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         await page.OnNavigatedToAsync();
     }
 
+    /// <summary>One of the main pages (a view model for the app's life, until the pages are made again), not one opened on top.</summary>
+    public bool IsSectionPage(object page) =>
+        page is not null && (ReferenceEquals(page, Rosters) || ReferenceEquals(page, Library) || ReferenceEquals(page, _items) ||
+            ReferenceEquals(page, Runes) || ReferenceEquals(page, Stats) || ReferenceEquals(page, RandomPick) || ReferenceEquals(page, Counters) ||
+            ReferenceEquals(page, Draft) || ReferenceEquals(page, Games) || ReferenceEquals(page, Rank) || ReferenceEquals(page, Insights) ||
+            ReferenceEquals(page, RoleInsights) || ReferenceEquals(page, MatchupInsights) || ReferenceEquals(page, Overlays) ||
+            ReferenceEquals(page, TierLists) || ReferenceEquals(page, Settings));
+
     /// <summary>Pages opened on top of a section (not restored at startup, not remembered).</summary>
     private static bool IsTransient(Section section) => section is Section.Champion or Section.Compare or Section.Review;
 
@@ -483,7 +500,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         };
         SyncSelectionInNavigation();
         Library = new LibraryViewModel(this);
-        Items = new ItemsViewModel(this);
+        _items = null;
         Runes = new RunesViewModel(this);
         Stats = new ChampionStatsViewModel(this);
         RandomPick = new RandomPickViewModel(this);

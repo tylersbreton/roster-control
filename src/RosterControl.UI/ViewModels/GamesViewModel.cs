@@ -191,12 +191,24 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     [RelayCommand]
     private void ClearFilters()
     {
-        WithPlayer = null;
-        Day = null;
-        ChampionQuery = "";
-        Role = null;
-        Queue = GamesQueue.All;
+        // One rebuild for all of them, not one per filter.
+        _clearing = true;
+        try
+        {
+            WithPlayer = null;
+            Day = null;
+            ChampionQuery = "";
+            Role = null;
+            Queue = GamesQueue.All;
+        }
+        finally
+        {
+            _clearing = false;
+        }
+        Refresh();
     }
+
+    private bool _clearing;
 
     [RelayCommand]
     private Task OpenSettings() => Main?.NavigateAsync(Section.Settings) ?? Task.CompletedTask;
@@ -236,6 +248,9 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
             .ToList();
     }
 
+    private static bool SameLp(IReadOnlyDictionary<string, GameLp> a, IReadOnlyDictionary<string, GameLp> b) =>
+        a.Count == b.Count && a.All(p => b.TryGetValue(p.Key, out var other) && other == p.Value);
+
     internal static bool InQueue(GamesQueue queue, int riotQueue) => queue switch
     {
         GamesQueue.RankedSolo => riotQueue == RiotQueues.RankedSolo,
@@ -245,15 +260,34 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
         _ => RiotQueues.All.Contains(riotQueue),
     };
 
+    /// <summary>What the listed rows were made from: a visit that finds the same keeps them (a new list rebuilds every row).</summary>
+    private object? _builtFrom;
+    private IReadOnlyDictionary<string, GameLp>? _builtLp;
+
     internal void Refresh()
     {
+        if (_clearing) return;
         OnPropertyChanged(nameof(HasAccount));
+        var stats = _shell.PlayerStats;
+        IReadOnlyDictionary<string, GameLp>? lp = null;
+        if (stats?.History.Account is { } known)
+        {
+            lp = Main?.LpByMatch() ?? new Dictionary<string, GameLp>();
+            var from = (stats, known.Puuid, Queue, Role, ChampionQuery, WithPlayer, Day, _shell.Game, PageSize);
+            if (from.Equals(_builtFrom) && _builtLp is { } builtLp && SameLp(builtLp, lp)) return;
+            _builtFrom = from;
+            _builtLp = lp;
+        }
+        else
+        {
+            _builtFrom = null;
+            _builtLp = null;
+        }
         var expanded = _rows.Where(g => g.IsExpanded).Select(g => g.Match.Id).ToHashSet();
         _rows = [];
         Games.Clear();
         SizerRows = [];
         TopChampions.Clear();
-        var stats = _shell.PlayerStats;
         if (stats?.History.Account is not { } account)
         {
             HasGames = HasSummary = false;
@@ -280,9 +314,8 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
             .GroupBy(s => DateOnly.FromDateTime(s.Match.StartedAt.ToLocalTime().DateTime))
             .ToDictionary(g => g.Key, g => new CalendarDay(g.Key, g.Count(), g.Count(x => x.Me.Win)));
         if (Day is { } day) shown = shown.Where(s => DateOnly.FromDateTime(s.Match.StartedAt.ToLocalTime().DateTime) == day).ToList();
-        var lp = Main?.LpByMatch() ?? new Dictionary<string, GameLp>();
         var rows = shown.Take(MaxRows)
-            .Select(s => new GameRowViewModel(this, game, s.Match, s.Me, _byKey, account.Puuid) { IsExpanded = expanded.Contains(s.Match.Id), Lp = lp.GetValueOrDefault(s.Match.Id) })
+            .Select(s => new GameRowViewModel(this, game, s.Match, s.Me, _byKey, account.Puuid) { IsExpanded = expanded.Contains(s.Match.Id), Lp = lp!.GetValueOrDefault(s.Match.Id) })
             .ToList();
         _rows = rows;
         SizerRows = Widest(rows);
@@ -446,9 +479,20 @@ public sealed partial class GameRowViewModel : ObservableObject
         .Select(g => new GameTeamViewModel(_game, Match, g.Key, g.OrderBy(p => RoleOrder(p.Role)).ToList(), _byKey, _puuid))
         .ToList();
 
+    /// <summary>The opened game's view model for its details (timeline, scoreboard): null until it is first opened, so a
+    /// collapsed row doesn't build them; kept after, like the rest of the opened game.</summary>
+    public GameRowViewModel? Details => _opened ? this : null;
+
+    private bool _opened;
+
     partial void OnIsExpandedChanged(bool value)
     {
         if (!value) return;
+        if (!_opened)
+        {
+            _opened = true;
+            OnPropertyChanged(nameof(Details));
+        }
         OnPropertyChanged(nameof(Teams));
         OnPropertyChanged(nameof(ScoreBars));
         OnPropertyChanged(nameof(ScoreText));

@@ -20,8 +20,15 @@ public sealed class PageHost : Panel
 
     public object? Page { get => GetValue(PageProperty); set => SetValue(PageProperty, value); }
 
-    /// <summary>How many page views to keep (least recently shown are dropped first).</summary>
+    /// <summary>
+    /// How many views of pages opened on top (a champion, Compare…) to keep, least recently shown dropped first. Pages
+    /// <see cref="KeepAlways"/> picks don't count: a user going through more than ten of the main pages had each one
+    /// rebuilt on the way back.
+    /// </summary>
     public int MaxCached { get; set; } = 10;
+
+    /// <summary>Pages whose views are never dropped (the main sections, one view model each for the app's life).</summary>
+    public Func<object, bool>? KeepAlways { get; set; }
 
     public PageHost()
     {
@@ -69,10 +76,11 @@ public sealed class PageHost : Panel
         }
         _views.Add((page, view));
         view.IsVisible = true;
-        while (_views.Count > MaxCached)
+        while (_views.Count(v => KeepAlways?.Invoke(v.Page) != true) > MaxCached)
         {
-            Children.Remove(_views[0].View);
-            _views.RemoveAt(0);
+            var oldest = _views.FindIndex(v => KeepAlways?.Invoke(v.Page) != true);
+            Children.Remove(_views[oldest].View);
+            _views.RemoveAt(oldest);
         }
     }
 }

@@ -32,7 +32,16 @@ public sealed partial class OverlaysViewModel : ObservableObject
         // The OBS steps start closed: open them from their heading.
         _stepsOpen = false;
         _loading = false;
-        Refresh();
+        // This PC's network addresses take a while to list (tens of ms): off the UI thread, filled in when known.
+        ApplyNetworkHosts([]);
+        OnOverlayDataChanged();
+        _ = LoadNetworkHostsAsync();
+    }
+
+    private async Task LoadNetworkHostsAsync()
+    {
+        var hosts = await Task.Run(ReadNetworkHosts);
+        ApplyNetworkHosts(hosts);
     }
 
     internal MainWindowViewModel Main => _main;
@@ -363,16 +372,26 @@ public sealed partial class OverlaysViewModel : ObservableObject
     /// <summary>Everything that depends on the server's settings and this PC's network.</summary>
     internal void Refresh()
     {
+        ApplyNetworkHosts(ReadNetworkHosts());
+        OnOverlayDataChanged();
+    }
+
+    private static IReadOnlyList<string> ReadNetworkHosts()
+    {
         var addresses = OverlayServer.NetworkAddresses();
-        NetworkHosts = addresses.Count > 0 && OverlayServer.MachineName() is { } machine ? [.. addresses, machine] : addresses;
+        return addresses.Count > 0 && OverlayServer.MachineName() is { } machine ? [.. addresses, machine] : addresses;
+    }
+
+    private void ApplyNetworkHosts(IReadOnlyList<string> hosts)
+    {
+        NetworkHosts = hosts;
         var wasLoading = _loading;
         _loading = true;
         NetworkHost = NetworkHosts.FirstOrDefault(h => string.Equals(h, Settings.NetworkHost, StringComparison.OrdinalIgnoreCase)) ?? NetworkHosts.FirstOrDefault();
         _loading = wasLoading;
-        OnPropertyChanged(nameof(NetworkHosts));
-        OnPropertyChanged(nameof(HasNetworkHosts));
+        foreach (var name in new[] { nameof(NetworkHosts), nameof(HasNetworkHosts), nameof(ShowNetworkHost), nameof(NoNetworkAddress), nameof(LinkCaption) })
+            OnPropertyChanged(name);
         RefreshLinks();
-        OnOverlayDataChanged();
     }
 
     /// <summary>The server's state changed (it started, stopped, or a page connected).</summary>

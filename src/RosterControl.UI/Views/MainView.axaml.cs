@@ -164,6 +164,7 @@ public partial class MainView : UserControl
         vm.AttachTopLevel(() => TopLevel.GetTopLevel(this));
         vm.PagesReset += OnPagesReset;
         vm.Palette.PropertyChanged += OnPalettePropertyChanged;
+        Pages.KeepAlways = vm.IsSectionPage;
     }
 
     private void OnPagesReset(object? sender, EventArgs e) => Pages.Clear();

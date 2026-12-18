@@ -27,42 +27,82 @@ public static partial class Lockfile
     /// <summary>Folders the lockfile can be in: the running client's own folder first, then where Riot says League is installed, then the default.</summary>
     public static IEnumerable<string> Folders()
     {
-        foreach (var name in new[] { "LeagueClientUx", "LeagueClient" })
-        {
-            Process[] processes;
-            try
-            {
-                processes = Process.GetProcessesByName(name);
-            }
-            catch (InvalidOperationException)
-            {
-                continue;
-            }
-            foreach (var p in processes)
-            {
-                string? folder = null;
-                try
-                {
-                    folder = Path.GetDirectoryName(p.MainModule?.FileName);
-                }
-                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException)
-                {
-                    // Not allowed to read its path (a different user, or elevated): the other places are still tried.
-                }
-                finally
-                {
-                    p.Dispose();
-                }
-                if (folder is not null) yield return folder;
-            }
-        }
-        var programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
-        var settings = Path.Combine(programData, "Riot Games", "Metadata", "league_of_legends.live", "league_of_legends.live.product_settings.yaml");
-        string? installed = null;
+        // One look at the running processes for both names (each GetProcessesByName lists them all: this runs every few
+        // seconds while the client is closed). LeagueClientUx's folders come first, as before.
+        Process[] processes;
         try
         {
-            if (File.Exists(settings) && InstallPath().Match(File.ReadAllText(settings)) is { Success: true } m)
-                installed = m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar);
+            processes = Process.GetProcesses();
+        }
+        catch (InvalidOperationException)
+        {
+            processes = [];
+        }
+        var found = new List<(int Order, Process Process)>();
+        foreach (var p in processes)
+        {
+            var order = ProcessOrder(p);
+            if (order >= 0) found.Add((order, p));
+            else p.Dispose();
+        }
+        foreach (var (_, p) in found.OrderBy(f => f.Order))
+        {
+            string? folder = null;
+            try
+            {
+                folder = Path.GetDirectoryName(p.MainModule?.FileName);
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException)
+            {
+                // Not allowed to read its path (a different user, or elevated): the other places are still tried.
+            }
+            finally
+            {
+                p.Dispose();
+            }
+            if (folder is not null) yield return folder;
+        }
+        if (InstalledFolder() is { } installed) yield return installed;
+        yield return @"C:\Riot Games\League of Legends";
+    }
+
+    /// <summary>0 for LeagueClientUx, 1 for LeagueClient (looked for in that order, like GetProcessesByName), -1 otherwise.</summary>
+    private static int ProcessOrder(Process p)
+    {
+        try
+        {
+            return p.ProcessName switch
+            {
+                "LeagueClientUx" => 0,
+                "LeagueClient" => 1,
+                _ => -1,
+            };
+        }
+        catch (InvalidOperationException)
+        {
+            return -1; // exited meanwhile
+        }
+    }
+
+    private static readonly object InstalledGate = new();
+    private static (DateTime WrittenAt, string? Folder)? _installed;
+
+    /// <summary>Where Riot's settings say League is installed: the file is read again only when it changes.</summary>
+    private static string? InstalledFolder()
+    {
+        var programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+        var settings = Path.Combine(programData, "Riot Games", "Metadata", "league_of_legends.live", "league_of_legends.live.product_settings.yaml");
+        try
+        {
+            var file = new FileInfo(settings);
+            if (!file.Exists) return null;
+            lock (InstalledGate)
+            {
+                if (_installed is { } known && known.WrittenAt == file.LastWriteTimeUtc) return known.Folder;
+                var folder = InstallPath().Match(File.ReadAllText(settings)) is { Success: true } m ? m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar) : null;
+                _installed = (file.LastWriteTimeUtc, folder);
+                return folder;
+            }
         }
         catch (IOException)
         {
@@ -70,8 +110,7 @@ public static partial class Lockfile
         catch (UnauthorizedAccessException)
         {
         }
-        if (installed is not null) yield return installed;
-        yield return @"C:\Riot Games\League of Legends";
+        return null;
     }
 
     /// <summary>The lockfile's text (the client keeps it open, so it's read with sharing), or null.</summary>
