@@ -7,8 +7,9 @@ using RosterControl.Core.Rules;
 namespace RosterControl.UI.ViewModels;
 
 /// <summary>
-/// Builds affected by patches since they were saved (items changed or removed, runes removed), kept up to date by the
-/// shell; drives the banner on the Rosters page and the Patch review page.
+/// Builds affected by patches since they were saved (items changed or removed, runes removed), and the newest patch's
+/// champion changes (yours first), kept up to date by the shell; drives the banner on the Rosters page and the Patch
+/// review page.
 /// </summary>
 public sealed partial class PatchReviewState(Action open) : ObservableObject
 {
@@ -25,10 +26,59 @@ public sealed partial class PatchReviewState(Action open) : ObservableObject
     [NotifyPropertyChangedFor(nameof(BannerText))]
     private string _patch = "";
 
+    // ── Champion changes ──
+
+    /// <summary>The newest patch's champion changes; null until the Worker has them (a few hours after a patch).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasChanges), nameof(ChangesHeading), nameof(ChangesCaption), nameof(ShowBanner), nameof(BannerText),
+        nameof(ShowNoChampionChanges), nameof(NoChampionChangesText))]
+    private PatchChanges? _changes;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasYourChampions), nameof(YourCount), nameof(ShowBanner), nameof(BannerText), nameof(ShowNoChampionChanges))]
+    private IReadOnlyList<ChampionImpact> _yourChampions = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOtherChampions), nameof(ShowNoChampionChanges))]
+    private IReadOnlyList<ChampionImpact> _otherChampions = [];
+
+    /// <summary>What the OP.GG numbers compare (or when they will), under the champion changes.</summary>
+    [ObservableProperty]
+    private string _metaNote = "";
+
+    /// <summary>Patch review was opened since these changes came in: the banner stops counting your champions.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowBanner), nameof(BannerText))]
+    private bool _championsSeen;
+
+    public bool HasChanges => Changes is not null;
+    public bool HasYourChampions => YourChampions.Count > 0;
+    public bool HasOtherChampions => OtherChampions.Count > 0;
+
+    /// <summary>A patch that changed no champion's numbers (it happens with item-only patches).</summary>
+    public bool ShowNoChampionChanges => Changes is not null && YourChampions.Count == 0 && OtherChampions.Count == 0;
+    public string NoChampionChangesText => L.F("No champion's numbers changed in patch {0}.", Changes?.Patch ?? "");
+
+    /// <summary>Your champions that changed or whose win rate dropped a lot.</summary>
+    public int YourCount => YourChampions.Count(c => c.NeedsALook);
+
+    public string ChangesHeading => Changes is { } c ? L.F("CHAMPION CHANGES · PATCH {0}", c.Patch) : L.T("CHAMPION CHANGES");
+    public string ChangesCaption => Changes is { } c
+        ? L.F("Every champion whose numbers changed since {0}, from the game files: more damage or a shorter cooldown is a buff, a change that goes both ways is adjusted. Your champions come first.", c.Previous)
+        : L.T("The newest patch's champion changes are worked out a few hours after it comes out.");
+
     public int Count => Entries.Count;
     public bool HasEntries => Count > 0;
-    public bool ShowBanner => Count > 0 && !HiddenThisSession;
-    public string BannerText => L.P("{0} build needs a look after patch changes (now {1})", "{0} builds need a look after patch changes (now {1})", Count, Patch);
+    private bool CountsChampions => YourCount > 0 && !ChampionsSeen;
+    public bool ShowBanner => (Count > 0 || CountsChampions) && !HiddenThisSession;
+    public string BannerText => (Count > 0, CountsChampions) switch
+    {
+        (true, true) => L.F("{0} · {1}", ChampionsText(), L.P("{0} build needs a look", "{0} builds need a look", Count)),
+        (false, true) => ChampionsText(),
+        _ => L.P("{0} build needs a look after patch changes (now {1})", "{0} builds need a look after patch changes (now {1})", Count, Patch),
+    };
+
+    private string ChampionsText() => L.P("{0} of your champions changed in patch {1}", "{0} of your champions changed in patch {1}", YourCount, Changes?.Patch ?? "");
 
     [RelayCommand]
     private void Open() => open();
@@ -82,12 +132,19 @@ public sealed class ReviewChangeLine(GameDataSnapshot game, Build build, BuildCh
     public bool HasItemIcon => ItemIconUrl is not null;
 }
 
-/// <summary>The Patch review page: every affected build, with Open and Mark reviewed.</summary>
-public sealed partial class PatchReviewViewModel(IShell shell) : ObservableObject, IPage
+/// <summary>
+/// The Patch review page: the newest patch's champion changes (yours first), then every affected build, with Open and
+/// Mark reviewed.
+/// </summary>
+/// <param name="focus">A champion to scroll to (from its page's patch pill); null for the top.</param>
+public sealed partial class PatchReviewViewModel(IShell shell, string? focus = null) : ObservableObject, IPage
 {
     public string Title => L.T("Patch review");
     public PatchReviewState State => shell.Review;
     public string EmptyText => L.F("Every build is up to date with patch {0}.", shell.Game.Version);
+
+    /// <summary>The champion the view scrolls to once the changes are shown.</summary>
+    public string? Focus { get; } = focus;
 
     [ObservableProperty]
     private bool _isScanning;
@@ -103,7 +160,24 @@ public sealed partial class PatchReviewViewModel(IShell shell) : ObservableObjec
         {
             IsScanning = false;
         }
+        // Looked at: the Rosters banner stops counting this patch's champion changes.
+        if (State.Changes is { } changes)
+        {
+            shell.Preferences.Set(MainWindowViewModel.ChampionsSeenKey, changes.Patch);
+            State.ChampionsSeen = true;
+        }
+        FocusRequested?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Raised once the page is filled in: the view scrolls to <see cref="Focus"/>.</summary>
+    public event EventHandler? FocusRequested;
+
+    [RelayCommand]
+    private void OpenChampion(ChampionImpact impact) => shell.OpenChampion(impact.ChampionId, ChampionTab.Abilities);
+
+    [RelayCommand]
+    private Task FindAlternativesAsync(ChampionImpact impact) =>
+        impact.Drop is { } drop ? shell.OpenBestInRoleAsync(drop.Position) : Task.CompletedTask;
 
     [RelayCommand]
     private void OpenBuild(ReviewEntry entry)

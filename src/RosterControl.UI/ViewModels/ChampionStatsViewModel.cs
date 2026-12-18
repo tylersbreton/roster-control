@@ -203,6 +203,18 @@ public sealed partial class ChampionStatsViewModel : ObservableObject, IPage
     [RelayCommand]
     private void SortByName() => SortBy(NameKey);
 
+    /// <summary>Patch review's "Find alternatives": the role's champions, best OP.GG win rate first.</summary>
+    internal void ShowBestInRole(Position role)
+    {
+        _restoring = true;
+        SortKey = "winrate";
+        Descending = true;
+        _restoring = false;
+        var name = role.DisplayName();
+        if (RoleOptions.Contains(name) && SelectedRole != name) SelectedRole = name;
+        else Refresh();
+    }
+
     private void SortBy(string key)
     {
         _restoring = true;

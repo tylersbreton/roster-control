@@ -30,6 +30,12 @@ public sealed class FakeMetaStats : IMetaStatsService
 
     public bool IsConfigured => true;
     public int Calls { get; private set; }
+
+    /// <summary>
+    /// Patch review's comparison: the newest <c>CurrentDays</c> days belong to <c>Current</c> and the rest to
+    /// <c>Previous</c>, and Ahri mid's win rate is <c>AhriDrop</c> lower on the current patch. Null: every day is 16.23.
+    /// </summary>
+    public (string Previous, string Current, int CurrentDays, double AhriDrop)? PatchSplit { get; set; }
     public int Clears { get; private set; }
     public string CacheFolder => Path.Combine(UiTestHost.Root, "meta-cache");
 
@@ -65,7 +71,7 @@ public sealed class FakeMetaStats : IMetaStatsService
             var share = 0.6 + 0.4 * i / 29.0; // fewer games earlier in the patch
             var stats = new List<MetaStat>
             {
-                new("Ahri", Position.Middle, (int)(268757 * share), 0.514 + drift, 0.11 + (29 - i) * 0.0004, 0.04, 0.96),
+                new("Ahri", Position.Middle, (int)(268757 * share), 0.514 + drift - (InCurrent(i) ? PatchSplit!.Value.AhriDrop : 0), 0.11 + (29 - i) * 0.0004, 0.04, 0.96),
                 new("Ahri", Position.Top, 4000 + i * 50, 0.47 - drift, 0.002, 0.04, 0.03),
                 new("Ahri", Position.Jungle, 2200, 0.477, null, null, null, Estimated: true),
                 new("Annie", Position.Middle, 70000, 0.52, 0.03, 0.01, 0.83),
@@ -85,8 +91,11 @@ public sealed class FakeMetaStats : IMetaStatsService
             matchups.Add(new("Annie", Position.Middle, "Ahri", 5096, 2638));
             matchups.Add(new("Galio", Position.Middle, "Katarina", 4000, 2240)); // 56%: OP.GG's pick from outside the roster
             matchups.Add(new("Orianna", Position.Middle, "Katarina", 3000, 1350)); // 45%: weak, with no note of yours
-            return new MetaDay(day, "16.23", new DateTimeOffset(day.ToDateTime(new TimeOnly(5, 2)), TimeSpan.Zero), stats, matchups);
+            var patch = PatchSplit is { } split ? (InCurrent(i) ? split.Current : split.Previous) : "16.23";
+            return new MetaDay(day, patch, new DateTimeOffset(day.ToDateTime(new TimeOnly(5, 2)), TimeSpan.Zero), stats, matchups);
         }).ToList();
         return Task.FromResult(new MetaHistory(days, null));
     }
+
+    private bool InCurrent(int i) => PatchSplit is { } split && i >= MetaHistory.MaxDays - split.CurrentDays;
 }

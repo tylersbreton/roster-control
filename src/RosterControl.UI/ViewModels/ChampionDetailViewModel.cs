@@ -198,6 +198,42 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
 
     public bool HasTierBadges => TierBadges.Count > 0;
 
+    /// <summary>What changed in the champion's numbers in the newest patch (a pill by the name); null when nothing.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPatchChange), nameof(PatchChangeText), nameof(PatchChangeIcon), nameof(PatchIsBuff), nameof(PatchIsNerf), nameof(PatchChangeTip))]
+    private ChampionPatchChange? _patchChange;
+
+    private string _changePatch = "";
+
+    public bool HasPatchChange => PatchChange is not null;
+    public bool PatchIsBuff => PatchChange?.Overall == ChangeDirection.Buff;
+    public bool PatchIsNerf => PatchChange?.Overall == ChangeDirection.Nerf;
+    public string PatchChangeIcon => ChampionImpact.DirectionIcon(PatchChange?.Overall ?? ChangeDirection.Adjusted);
+    public string PatchChangeText => PatchChange?.Overall switch
+    {
+        ChangeDirection.Buff => L.F("Buffed in patch {0}", _changePatch),
+        ChangeDirection.Nerf => L.F("Nerfed in patch {0}", _changePatch),
+        null => "",
+        _ => L.F("Changed in patch {0}", _changePatch),
+    };
+
+    /// <summary>The first few changes, then where to see them all.</summary>
+    public string PatchChangeTip
+    {
+        get
+        {
+            if (PatchChange is not { } change) return "";
+            const int shown = 6;
+            var lines = change.Lines.Take(shown).Select(l => new ChangeLineRow(l, Champion)).Select(r => $"{r.SlotText} · {r.Label}: {r.ChangeText}").ToList();
+            if (change.Lines.Count > shown) lines.Add(L.P("…and {0} more", "…and {0} more", change.Lines.Count - shown));
+            lines.Add(Services.DeviceInfo.IsTouch ? L.T("Tap for Patch review.") : L.T("Click for Patch review."));
+            return string.Join("\n", lines);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenPatchChanges() => _shell.OpenPatchReviewAt(Champion.Id);
+
     [RelayCommand]
     private Task OpenTierListAsync(TierBadge badge) => _shell.OpenTierListAsync(badge.ListId);
 
@@ -205,6 +241,8 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     {
         // Every time: the lists may have changed while away (Back from the tier list).
         TierBadges = TierBadge.For(await _shell.Repository.GetTierListsAsync(), Champion.Id);
+        _changePatch = _shell.Review.Changes?.Patch ?? "";
+        PatchChange = _shell.Review.Changes?.For(Champion.Id);
         if (_loaded) return;
         _loaded = true;
         await LoadPlacementsAsync();

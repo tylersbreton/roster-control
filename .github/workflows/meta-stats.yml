@@ -153,4 +153,6 @@ jobs:
       - name: Keep the schedule enabled
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/meta-stats.yml/enable"
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/meta-stats.yml/enable"
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/patch-changes.yml/enable"

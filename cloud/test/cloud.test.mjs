@@ -166,6 +166,44 @@ test("worker answers 503 when the database fails", async () => {
   assert.equal(r.status, 503);
 });
 
+test("patch changes are served per patch (or the newest), one row per champion, and re-runs replace them", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const get = async path => { const r = await handle(new Request("https://meta.example" + path), env); return { status: r.status, cache: r.headers.get("Cache-Control"), body: await r.json() }; };
+  assert.equal((await get("/v1/patch-changes?patch=16.24")).status, 404, "not worked out yet");
+  assert.equal((await get("/v1/patch-changes")).status, 404);
+
+  // What tools/patch-changes.cs writes.
+  const run = (patch, previous, version, at, champions) => db.exec([
+    `DELETE FROM patch_changes WHERE patch = '${patch}';`,
+    ...champions.map(c => `INSERT INTO patch_changes (patch, champion, body) VALUES ('${patch}', '${c.champion}', '${JSON.stringify(c).replaceAll("'", "''")}');`),
+    `INSERT OR REPLACE INTO patch_runs (patch, previous, version, written_at, champions) VALUES ('${patch}', '${previous}', '${version}', '${at}', ${champions.length});`,
+  ].join("\n"));
+  const kaisa = { champion: "Kaisa", overall: "nerf", lines: [{ slot: "Q", kind: "value", label: "Total damage", before: "40/55 (+20% AP)", after: "35/50 (+15% AP)", direction: "nerf" }] };
+  const leona = { champion: "Leona", overall: "nerf", lines: [{ slot: "", kind: "stat", label: "armor", from: [43], to: [38], direction: "nerf" }] };
+  run("16.23", "16.22", "16.23.1", "2026-12-03T10:00:00Z", []);
+  run("16.24", "16.23", "16.24.1", "2026-12-17T10:00:00Z", [leona, kaisa]);
+
+  const changes = await get("/v1/patch-changes?patch=16.24");
+  assert.equal(changes.status, 200);
+  assert.equal(changes.cache, "public, max-age=900");
+  assert.deepEqual({ ...changes.body, champions: changes.body.champions.map(c => c.champion) },
+    { format: 1, patch: "16.24", previous: "16.23", version: "16.24.1", writtenAt: "2026-12-17T10:00:00Z", champions: ["Kaisa", "Leona"] });
+  assert.deepEqual(changes.body.champions[0], kaisa, "each champion's JSON as written");
+  assert.deepEqual((await get("/v1/patch-changes?patch=16.23")).body.champions, [], "a patch with no changes is still worked out");
+  assert.equal((await get("/v1/patch-changes")).body.patch, "16.24", "no patch: the newest worked out");
+
+  // A mid-patch fix (16.24.2) is worked out again and replaces the rows.
+  run("16.24", "16.23", "16.24.2", "2026-12-18T10:00:00Z", [leona]);
+  const again = await get("/v1/patch-changes?patch=16.24");
+  assert.equal(again.body.version, "16.24.2");
+  assert.deepEqual(again.body.champions.map(c => c.champion), ["Leona"]);
+
+  assert.equal((await get("/v1/patch-changes?patch=16.24;drop")).status, 400);
+  assert.equal((await get("/v1/patch-changes?patch=latest")).status, 400);
+  assert.equal(requestKind("/v1/patch-changes"), "meta.patch-changes");
+});
+
 // The lane matchup guide (JSON): its full counter list, for the role in its summary.
 const guide = (position, opponents) => JSON.stringify({
   my_champion: "Ahri", data: {

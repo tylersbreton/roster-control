@@ -922,6 +922,102 @@ public class AppScreenTests
         Assert.That(UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Single(b => b.Name == "vs Assassins").GameVersion, Is.EqualTo("16.10.1"));
     }
 
+    /// <summary>
+    /// The fake Worker's patch changes (Ahri nerfed, Annie buffed, Zed adjusted) and OP.GG days split across this patch
+    /// and the last, with Ahri mid 3 points down; off again for the tests after.
+    /// </summary>
+    private static void ShowPatchChanges(bool on)
+    {
+        var fake = (FakePatchChanges)UiTestHost.Services.GetRequiredService<IPatchChangesService>();
+        var meta = (FakeMetaStats)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IMetaStatsService>();
+        var patch = MainWindowViewModel.PatchOf(Game.Version);
+        fake.Enabled = on;
+        meta.PatchSplit = on ? (FakePatchChanges.PreviousOf(patch), patch, 4, 0.03) : null;
+        UiTestHost.Services.GetRequiredService<PreferencesStore>().Set(MainWindowViewModel.ChampionsSeenKey, "");
+        if (!on) UiTestHost.Run(() => Vm.RefreshPatchReviewAsync(), 60);
+    }
+
+    [AvaloniaTest, Order(31)]
+    public void Patch_review_lists_champion_changes_yours_first()
+    {
+        var window = Window();
+        var patch = MainWindowViewModel.PatchOf(Game.Version);
+        ShowPatchChanges(true);
+        try
+        {
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+            UiTestHost.Run(() => Vm.RefreshPatchReviewAsync(), 60);
+            var review = Vm.Review;
+            Assert.That(review.Changes!.Patch, Is.EqualTo(patch));
+            Assert.That(review.YourChampions.Select(c => c.ChampionId), Is.EqualTo(new[] { "Ahri" }), "on a roster: first");
+            Assert.That(review.OtherChampions.Select(c => c.ChampionId), Is.EqualTo(new[] { "Annie", "Zed" }));
+
+            var ahri = review.YourChampions[0];
+            Assert.That((ahri.IsNerf, ahri.OverallText), Is.EqualTo((true, "Nerfed")));
+            Assert.That(ahri.Lines.Select(l => $"{l.SlotText} · {l.Label}: {l.ChangeText}"), Is.EqualTo(new[]
+            {
+                "Stats · Armor: 21 → 19",
+                "Q · Total damage: 40/65/90/115/140 (+45% AP) → 35/60/85/110/135 (+45% AP)",
+            }));
+            var annie = review.OtherChampions[0];
+            Assert.That((annie.IsBuff, annie.Lines.Single().Label, annie.Lines.Single().ChangeText), Is.EqualTo((true, "Cooldown", "8 → 8/7.5/7/6.5/6")));
+            var zed = review.OtherChampions[1];
+            Assert.That((zed.IsAdjusted, zed.Lines[1].ChangeText), Is.EqualTo((true, "new: 25% AD")));
+
+            // OP.GG: in the role you play it, last patch's final numbers against this patch so far; 3 points down is flagged.
+            Assert.That(ahri.Moves.Select(m => m.Position), Is.EqualTo(new[] { Position.Middle }));
+            Assert.That(ahri.Moves[0].IsDown, Is.True);
+            Assert.That(ahri.HasDrop, Is.True);
+            Assert.That(ahri.DropText, Does.StartWith("Win rate down ").And.EndWith($" points in {Position.Middle.DisplayName()} since last patch"));
+            Assert.That(annie.Moves.Select(m => m.Position), Is.EqualTo(new[] { Position.Middle }), "not yours: its main role");
+            Assert.That(annie.HasDrop, Is.False, "only yours are flagged");
+            Assert.That(review.MetaNote, Does.Contain("(4 days)"));
+
+            // The banner counts your changed champions until Patch review is opened.
+            Assert.That(review.ShowBanner, Is.True);
+            Assert.That(review.BannerText, Does.StartWith($"1 of your champions changed in patch {patch}"));
+            UiTestHost.Settle(5);
+            Capture("17b-patch-banner-champions");
+
+            Vm.OpenPatchReview();
+            UiTestHost.Settle(30);
+            var page = (PatchReviewViewModel)Vm.CurrentPage!;
+            ahri = review.YourChampions[0]; // worked out again when the page opened
+            Assert.That(review.ChampionsSeen, Is.True);
+            Assert.That(review.BannerText, Does.Not.Contain("of your champions"));
+            Assert.That(window.GetVisualDescendants().OfType<Border>().Count(b => b.Tag is "Ahri" or "Annie" or "Zed" && b.IsEffectivelyVisible), Is.EqualTo(3));
+            Assert.That(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "FindAlternatives" && b.IsEffectivelyVisible).DataContext, Is.SameAs(ahri));
+            Capture("17a-patch-review-champions");
+
+            // "Find alternatives": the Meta table for the role, best win rate first.
+            UiTestHost.Run(() => page.FindAlternativesCommand.ExecuteAsync(ahri));
+            UiTestHost.Settle(5);
+            Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Stats));
+            Assert.That((Vm.Stats!.SelectedRole, Vm.Stats.SortKey, Vm.Stats.Descending), Is.EqualTo((Position.Middle.DisplayName(), "winrate", true)));
+
+            // The champion page says what changed; its pill opens Patch review at it.
+            Vm.OpenChampion("Ahri", ChampionTab.Abilities);
+            UiTestHost.Settle(20);
+            var detail = (ChampionDetailViewModel)Vm.CurrentPage!;
+            Assert.That(detail.PatchChangeText, Is.EqualTo($"Nerfed in patch {patch}"));
+            Assert.That(detail.PatchChangeTip, Does.Contain("Q · Total damage: 40/65/90/115/140 (+45% AP) → 35/60/85/110/135 (+45% AP)"));
+            Assert.That(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "HeroPatchChange").IsEffectivelyVisible, Is.True);
+            Capture("17c-champion-patch-pill");
+            detail.OpenPatchChangesCommand.Execute(null);
+            UiTestHost.Settle(30);
+            Assert.That(((PatchReviewViewModel)Vm.CurrentPage!).Focus, Is.EqualTo("Ahri"));
+
+            Vm.OpenChampion("Garen", ChampionTab.Abilities);
+            UiTestHost.Settle(10);
+            Assert.That(((ChampionDetailViewModel)Vm.CurrentPage!).HasPatchChange, Is.False, "unchanged: no pill");
+        }
+        finally
+        {
+            ShowPatchChanges(false);
+        }
+        Assert.That((Vm.Review.Changes, Vm.Review.YourChampions.Count), Is.EqualTo(((PatchChanges?)null, 0)));
+    }
+
     [AvaloniaTest, Order(32)]
     public void Dragging_past_the_edge_scrolls_the_board()
     {
@@ -2984,7 +3080,12 @@ public class AppScreenTests
                 ((ChampionDetailViewModel)Vm.CurrentPage!).IsBuildsTab = true;
                 Vm.OpenCompare("Ahri", "Syndra");
             }),
-            ("patch-review", _ => Vm.OpenPatchReview()),
+            ("patch-review", _ =>
+            {
+                // With a patch's champion changes (yours first, a flagged drop) as well as the builds.
+                ShowPatchChanges(true);
+                Vm.OpenPatchReview();
+            }),
             ("items", _ =>
             {
                 UiTestHost.Run(() => Vm.NavigateAsync(Section.Items));
@@ -3132,6 +3233,7 @@ public class AppScreenTests
                 DeviceInfo.IsTouch = false;
                 DeviceInfo.IsPhone = false;
                 DeviceInfo.IsAndroid = false;
+                ShowPatchChanges(false);
             }
         }
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));

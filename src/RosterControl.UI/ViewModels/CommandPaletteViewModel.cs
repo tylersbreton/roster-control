@@ -201,7 +201,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
         });
         foreach (var roster in _main.Rosters?.Rosters.Where(r => !r.IsActive) ?? [])
             yield return new PaletteItem(L.F("Switch to {0}", roster.Name), L.F("Roster · {0}", roster.Detail), null, "layout-grid", () => _ = _main.SwitchRosterAsync(roster.Id));
-        yield return new PaletteItem(L.T("Patch review"), _main.Review.Count == 0 ? L.T("Page · builds affected by patch changes") : L.P("Page · {0} build to review", "Page · {0} builds to review", _main.Review.Count),
+        yield return new PaletteItem(L.T("Patch review"), _main.Review.Count == 0 ? L.T("Page · champion changes and builds affected by patches") : L.P("Page · {0} build to review", "Page · {0} builds to review", _main.Review.Count),
             null, "triangle-alert", () => _main.OpenPatchReview());
         yield return new PaletteItem(L.T("Compare champions"), L.T("Page · side by side"), null, "columns-2", () => _main.OpenCompare(
             (_main.CurrentPage as ChampionDetailViewModel)?.Champion.Id, null));

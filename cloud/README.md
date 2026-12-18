@@ -117,6 +117,19 @@ zeros). Each run fetches the last 7 days again, so days missed while the Mac was
 `appStore` in `GET /v1/downloads`. Tips and money are never stored or logged (the workflow log is public);
 `tools/mac-ios.sh sales` prints the tips bought per day.
 
+## Patch changes
+
+The app's Patch review lists the champions whose numbers changed in the newest patch. Working that out takes every
+champion's game files on both patches (about 340 downloads), so it's done once here instead of on every device:
+`.github/workflows/patch-changes.yml` runs `tools/patch-changes.cs` every three hours. It compares the patch Community
+Dragon's `latest` holds with the one before (base stats from Data Dragon; ability numbers, cooldowns and costs from
+Community Dragon's per-patch `.bin.json` files, read with the app's own `AbilityCalculations`), and writes one row per
+changed champion to `patch_changes` and one to `patch_runs` (with the Data Dragon version, so a mid-patch fix is worked
+out again). It does nothing while Data Dragon or Community Dragon hasn't caught up, or when the Worker already has the
+newest version. `GET /v1/patch-changes?patch=16.24` serves a patch (no `patch`: the newest worked out). Run it by hand
+with `dotnet run tools/patch-changes.cs -- --json changes.json` (no `--sql`: nothing is stored), or from the Actions tab
+with "force" to work a patch out again.
+
 ## Riot match history
 
 The app's Settings → *Riot account* (1.17) shows players their own record per champion. The app holds no Riot key: it

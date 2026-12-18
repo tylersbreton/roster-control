@@ -59,8 +59,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private Func<TopLevel?>? _topLevel;
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
-        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, ILeagueClient leagueClient, IErrorReportService errorReports, ILogger<MainWindowViewModel> logger)
+        PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, ILeagueClient leagueClient, IErrorReportService errorReports, ILogger<MainWindowViewModel> logger,
+        IPatchChangesService patchChanges)
     {
+        _patchChanges = patchChanges;
         _gameData = gameData;
         _errorReports = errorReports;
         _client = leagueClient;
@@ -350,6 +352,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             if (scan != _reviewScan) return; // a newer scan started meanwhile
             Review.Patch = _game.Version;
             Review.Entries = entries;
+            await RefreshPatchImpactAsync();
         }
         catch (Exception ex)
         {
@@ -365,7 +368,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         await _saves.FlushAsync();
         if (CurrentPage is not null && CurrentSection != Section.Review) _history.Push((CurrentSection, CurrentPage));
         CanGoBack = _history.Count > 0;
-        var page = new PatchReviewViewModel(this);
+        var page = new PatchReviewViewModel(this, TakePatchReviewFocus());
         CurrentSection = Section.Review;
         CurrentPage = page;
         PageTitle = page.Title;

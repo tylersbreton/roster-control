@@ -424,6 +424,10 @@ public static class IntegrationsServiceCollectionExtensions
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("meta"),
             sp.GetRequiredService<IAppPaths>(),
             sp.GetRequiredService<ILogger<MetaStatsClient>>()));
+        services.AddSingleton<IPatchChangesService>(sp => new PatchChangesClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("meta"),
+            sp.GetRequiredService<IAppPaths>(),
+            sp.GetRequiredService<ILogger<PatchChangesClient>>()));
         services.AddHttpClient("share", c => c.DefaultRequestHeaders.UserAgent.ParseAdd(ClientIdentity.UserAgent));
         services.AddSingleton<IShareCodeService>(sp => new ShareCodeClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
