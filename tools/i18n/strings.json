@@ -390,6 +390,12 @@
   ]
  },
  {
+  "key": "{0} – {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
   "key": "{0} — {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
@@ -417,6 +423,7 @@
  {
   "key": "{0} · {1}",
   "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
@@ -935,10 +942,13 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Matchups.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
@@ -973,6 +983,12 @@
   "key": "{0} gold",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
+  ]
+ },
+ {
+  "key": "{0} gold at 15",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
   ]
  },
  {
@@ -1014,6 +1030,7 @@
   "key": "{0} in {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
    "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
   ]
@@ -1130,6 +1147,12 @@
   "key": "{0} is weak against this champion{1}",
   "files": [
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} is your most played role: {1} in {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
   ]
  },
  {
@@ -1273,6 +1296,7 @@
  {
   "key": "{0} LP",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
@@ -1290,6 +1314,12 @@
   ]
  },
  {
+  "key": "{0} matters most: you win {1} when your team takes the first and {2} when theirs does.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
   "key": "{0} mid games",
   "plural": "{0} mid game",
   "files": [
@@ -1303,6 +1333,12 @@
   ]
  },
  {
+  "key": "{0} min · wins {1} · losses {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
+  ]
+ },
+ {
   "key": "{0} min ago",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Notifications.cs"
@@ -1310,6 +1346,13 @@
  },
  {
   "key": "{0} min: {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} minutes",
+  "plural": "{0} minute",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
@@ -1397,6 +1440,12 @@
   "plural": "{0} older game is still being updated with its runes' numbers.",
   "files": [
    "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} on the Rift, {1} ARAM",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
   ]
  },
  {
@@ -1551,6 +1600,12 @@
   "key": "{0} shows or hides this window from anywhere",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.QuickLook.cs"
+  ]
+ },
+ {
+  "key": "{0} shut you down: you had {1} kills without dying",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -1808,6 +1863,18 @@
   ]
  },
  {
+  "key": "{0}: {1} in {2}; your most played, {3}: {4}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
+  ]
+ },
+ {
+  "key": "{0}: {1} in {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
+  ]
+ },
+ {
   "key": "{0}: {1} of the likely lane opponents' picks",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -1817,6 +1884,12 @@
   "key": "{0}: {1} with it, {2} won",
   "files": [
    "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0}: {1}, from {2} before",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
   ]
  },
  {
@@ -1841,6 +1914,12 @@
   "key": "{0}: weak against {1}?",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs"
+  ]
+ },
+ {
+  "key": "{0}: your team took {1} of those taken.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
   ]
  },
  {
@@ -1889,7 +1968,8 @@
  {
   "key": "{0}m",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
   ]
  },
  {
@@ -2068,10 +2148,16 @@
   ]
  },
  {
+  "key": "a dragon",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "A fight: other kills within 15 seconds and close by; caught alone: none. Gold on hand is estimated from Riot's once-a-minute figures.",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -2084,13 +2170,19 @@
   "key": "A gank: your kills, assists or death on a lane before 14:00 (kills within 45 seconds are one gank), or a minute you were seen in a lane next to an enemy laner with nothing else happening there. Riot records places once a minute, so a short gank can be missed.",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
   "key": "a kill, an assist or a death in it",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "a minion or tower",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -2121,7 +2213,7 @@
  {
   "key": "A roam: the minutes you were seen away from mid before 14:00 (Riot records places once a minute, so a short roam can be missed). Early objectives: dragons, Void Grubs and Rift Heralds before 20:00.",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -2157,7 +2249,7 @@
  {
   "key": "A teamfight: two kills or more, each within 20 seconds of the last. Fights and item timing come from the games' timelines.",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -2236,6 +2328,12 @@
   ]
  },
  {
+  "key": "about: some changes span several games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
   "key": "Accent",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml",
@@ -2246,6 +2344,12 @@
   "key": "Accent border",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "ace",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -2320,7 +2424,7 @@
  {
   "key": "ADC",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -2680,7 +2784,8 @@
  {
   "key": "Ahead at 15",
   "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
   ]
  },
  {
@@ -2695,7 +2800,7 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/GamesView.axaml",
-   "src/RosterControl.UI/Views/InsightsView.axaml",
+   "src/RosterControl.UI/Views/InsightsShared.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
    "src/RosterControl.UI/Views/RoleFilterBar.axaml"
   ]
@@ -2845,6 +2950,12 @@
   ]
  },
  {
+  "key": "an inhibitor",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Animate changes",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -2972,8 +3083,8 @@
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs",
-   "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/ItemSetView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml",
    "src/RosterControl.UI/Views/YourRunesView.axaml"
   ]
  },
@@ -3041,6 +3152,12 @@
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs"
+  ]
+ },
+ {
+  "key": "At 15 minutes: {0} in your wins, {1} in your losses.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
   ]
  },
  {
@@ -3419,13 +3536,25 @@
  {
   "key": "Best and worst champions",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "BEST AND WORST MATCHUPS",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
   ]
  },
  {
   "key": "Best and worst matchups first",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "Best champion",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
   ]
  },
  {
@@ -3447,6 +3576,12 @@
   ]
  },
  {
+  "key": "best: {0} ({1})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
   "key": "Best: {0}, {1} in {2} games.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -3456,6 +3591,24 @@
   "key": "Best: {0}, {1} in {2} games. Holding you back: {3}, {4} in {5}.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Better",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
+  "key": "Better and to work on need {0} or more earlier games in the same roles.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
+  "key": "Better and to work on need {0} or more Summoner's Rift games in the week.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
   ]
  },
  {
@@ -3554,7 +3707,7 @@
  {
   "key": "Bottom lane champions you played with in three or more games: your win rate together, and the bottom lane's gold lead at 15.",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -3708,12 +3861,6 @@
   ]
  },
  {
-  "key": "By champion",
-  "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
-  ]
- },
- {
   "key": "By class",
   "files": [
    "src/RosterControl.UI/Views/LibraryView.axaml",
@@ -3728,12 +3875,6 @@
  },
  {
   "key": "By game of a sitting",
-  "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
-  ]
- },
- {
-  "key": "By role",
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
@@ -3974,7 +4115,8 @@
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/LibraryView.axaml",
-   "src/RosterControl.UI/Views/MatchupsView.axaml"
+   "src/RosterControl.UI/Views/MatchupsView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -4016,7 +4158,7 @@
  {
   "key": "Champions you played in two or more ARAM games, by win rate.",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -4460,6 +4602,12 @@
   "key": "Compare champions",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "COMPARE ROLES",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -4993,7 +5141,8 @@
   "key": "CS",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -5005,6 +5154,7 @@
  {
   "key": "CS a minute",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
@@ -5016,9 +5166,21 @@
   ]
  },
  {
+  "key": "CS at 10",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
   "key": "CS lead over {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "CS lead over your lane opponent",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
   ]
  },
  {
@@ -5145,9 +5307,16 @@
   ]
  },
  {
+  "key": "damage share",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
   "key": "Damage share",
   "files": [
-   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -5202,13 +5371,14 @@
  {
   "key": "deaths a game",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
  {
   "key": "Deaths a game, last 10 games",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -5220,7 +5390,7 @@
  {
   "key": "Deaths after 14:00, by how they came about",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -5571,8 +5741,15 @@
   ]
  },
  {
+  "key": "Dragon soul",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Dragons",
   "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
   ]
  },
@@ -5645,6 +5822,12 @@
   ]
  },
  {
+  "key": "Each role on its own: early game, leads, objectives, champions and the role's own figures",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "Each role rolls from every champion who usually plays it",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -5683,14 +5866,14 @@
  {
   "key": "Early deaths by cause",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
   "key": "EARLY GAME",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -5950,6 +6133,12 @@
   ]
  },
  {
+  "key": "Even fight {0}–{1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Every",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -6174,6 +6363,12 @@
   ]
  },
  {
+  "key": "Faded: fewer than three games.",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
   "key": "FALLING",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml"
@@ -6213,12 +6408,25 @@
  {
   "key": "Fetching your games' timelines…",
   "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
+  ]
+ },
+ {
+  "key": "Fight lost {0}–{1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
   "key": "Fight with your jungler · {0} kills",
   "plural": "Fight with your jungler · {0} kill",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Fight won {0}–{1}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
@@ -6290,6 +6498,12 @@
   ]
  },
  {
+  "key": "First blood for {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "First dragon",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -6299,6 +6513,12 @@
   "key": "First in a fight",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "First inhibitor · {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -6334,6 +6554,12 @@
   ]
  },
  {
+  "key": "First tower · {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "First tower in your lane",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
@@ -6349,6 +6575,30 @@
   "key": "First win against {0} in {1} days.",
   "files": [
    "src/RosterControl.Core/Rules/GameRecaps.cs"
+  ]
+ },
+ {
+  "key": "first: their team",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "first: their team, {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "first: your team",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "first: your team, {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -6438,12 +6688,24 @@
   ]
  },
  {
+  "key": "From {0} with an opponent in the lane and a timeline.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
+  ]
+ },
+ {
   "key": "From {0}, {1} of them with timelines.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "From {0}; where you were, from the {1} with timelines.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
   ]
  },
  {
@@ -6546,6 +6808,7 @@
  {
   "key": "Games",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/Views/MetaView.axaml"
   ]
  },
@@ -6582,7 +6845,7 @@
  {
   "key": "Ganks by lane",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -6652,8 +6915,15 @@
   "key": "Gold",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
+  "key": "gold a minute",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
   ]
  },
  {
@@ -6677,6 +6947,12 @@
   ]
  },
  {
+  "key": "Gold at 15",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
   "key": "GOLD EFF.",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
@@ -6697,13 +6973,19 @@
  {
   "key": "Gold lead at 15, last 10 games",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
   "key": "Gold lead over {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Gold lead over your lane opponent",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
   ]
  },
  {
@@ -6757,7 +7039,8 @@
  {
   "key": "Gold/min",
   "files": [
-   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+   "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -6850,6 +7133,12 @@
   ]
  },
  {
+  "key": "Hardest champion",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
   "key": "Hardest lane for you: {0} ({1}).",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -6858,7 +7147,7 @@
  {
   "key": "HARDEST LANES",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/InsightsShared.axaml"
   ]
  },
  {
@@ -7364,7 +7653,7 @@
   ]
  },
  {
-  "key": "Insights — patterns in your games: form, champions, when you play, matchups",
+  "key": "Insights — your week, form, champions, when you play",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
@@ -7573,7 +7862,7 @@
   "key": "JUNGLE",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -7608,6 +7897,12 @@
   ]
  },
  {
+  "key": "Jungle CS lead over the enemy jungler",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
+  ]
+ },
+ {
   "key": "Jungle gank",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -7634,10 +7929,12 @@
  {
   "key": "KDA",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -7656,6 +7953,12 @@
   "key": "Kept today ({0})",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
+  ]
+ },
+ {
+  "key": "KEY MOMENTS",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {
@@ -7691,6 +7994,7 @@
  {
   "key": "kill participation",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
   ]
  },
@@ -7734,13 +8038,13 @@
  {
   "key": "Lane duel kills before 14:00, by who got them",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
   "key": "Lane duel: kills between you and your lane opponent before 14:00, and who helped the one who got the kill. Solo kills are Riot's own count over the whole game.",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -7765,6 +8069,18 @@
   "key": "Lane opponent: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "LANE OPPONENTS",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Lane opponents, champions you beat or lose to, and players you play with",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -7886,6 +8202,12 @@
   "key": "Layout",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "LEAD CURVES",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -8215,7 +8537,8 @@
  {
   "key": "Losses",
   "files": [
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -8245,6 +8568,7 @@
  {
   "key": "LP",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
@@ -8551,14 +8875,26 @@
  {
   "key": "Matchups",
   "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs",
+   "src/RosterControl.UI/Views/InsightsView.axaml",
+   "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml"
   ]
  },
  {
   "key": "MATCHUPS",
   "files": [
-   "src/RosterControl.UI/Views/ChampionView.axaml"
+   "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Matchups — lane opponents, champions you beat or lose to, players you play with",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
@@ -8650,7 +8986,7 @@
  {
   "key": "MID",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -8697,6 +9033,12 @@
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "MORE INSIGHTS",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -9302,6 +9644,12 @@
   ]
  },
  {
+  "key": "No games in this role yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
+  ]
+ },
+ {
   "key": "No games match these filters.",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
@@ -9603,6 +9951,12 @@
   ]
  },
  {
+  "key": "None yet: an opponent shows here once you've faced them in two games whose timelines are on this device.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
   "key": "None.",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
@@ -9843,6 +10197,13 @@
   "key": "Numbers from the game files (patch {0}, via Community Dragon). Ratios like +50% AP add that share of the stat; \"by level\" values grow from champion level 1 to 18.",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "OBJECTIVES",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -10381,7 +10742,9 @@
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/InsightsView.axaml",
-   "src/RosterControl.UI/Views/RankView.axaml"
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml",
+   "src/RosterControl.UI/Views/RankView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -10419,6 +10782,7 @@
   "key": "Open this champion",
   "files": [
    "src/RosterControl.UI/Views/CompareView.axaml",
+   "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml"
   ]
  },
@@ -10437,7 +10801,8 @@
  {
   "key": "Open your matchup notes against this champion",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/InsightsShared.axaml",
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
   ]
  },
  {
@@ -10461,7 +10826,14 @@
  {
   "key": "Opponent",
   "files": [
-   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+   "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Opponents you faced in your lane in two games or more, most faced first. Click one for your matchup notes.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
   ]
  },
  {
@@ -10600,7 +10972,13 @@
   ]
  },
  {
-  "key": "Page · patterns in your games: form, champions, when you play, matchups",
+  "key": "Page · each role's games: early game, objectives, leads, champions, deaths",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Page · patterns in your games: your week, form, champions, when you play",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
   ]
@@ -10613,6 +10991,12 @@
  },
  {
   "key": "Page · side by side",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Page · the champions you face in lane and the players you play with",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
   ]
@@ -10931,6 +11315,8 @@
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
@@ -10940,7 +11326,7 @@
  {
   "key": "PLAYED WITH",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
   ]
  },
  {
@@ -11436,6 +11822,13 @@
   ]
  },
  {
+  "key": "Record",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
   "key": "RECORD",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
@@ -11801,7 +12194,7 @@
  {
   "key": "Riot doesn't say who queued with you, so this is everyone who was on your team in two or more of these games: friends and players you were matched with again alike.",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
   ]
  },
  {
@@ -11892,13 +12285,13 @@
  {
   "key": "Roams before 14:00, by how they went",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
   "key": "Roams count the minutes you were seen away from the bottom side before 14:00 (Riot records places once a minute, so a short roam can be missed).",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -11913,6 +12306,7 @@
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/RankView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
@@ -11946,13 +12340,18 @@
  {
   "key": "Roles",
   "files": [
-   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/Views/InsightsView.axaml",
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
-  "key": "ROLES AND MATCHUPS",
+  "key": "Roles — each role on its own: early game, leads, objectives, champions",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
@@ -12740,7 +13139,7 @@
  {
   "key": "Share of team damage, last 10 games",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -12949,7 +13348,7 @@
  {
   "key": "Show your games together in Match history",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
   ]
  },
  {
@@ -13004,6 +13403,12 @@
   "key": "Shows while you've won or lost a few in a row.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "Shutdown on {0}, who had {1} kills without dying",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -13604,6 +14009,18 @@
   ]
  },
  {
+  "key": "Summoner's Rift, against your last {0} games in the same roles. All queues count for games, LP and champions.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
+  "key": "Summoner's Rift: your stats were close to your last {0} games in the same roles.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
   "key": "Sun",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml",
@@ -13624,7 +14041,7 @@
   "key": "SUPPORT",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -13809,6 +14226,12 @@
   "key": "TEAM FROM",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "Team gold lead {0} in {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -14059,6 +14482,12 @@
   "key": "The first goal not reached yet",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "the first in {0} of games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
   ]
  },
  {
@@ -14318,6 +14747,12 @@
   ]
  },
  {
+  "key": "their team",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Their team",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -14333,6 +14768,12 @@
   "key": "their tower fell first ({0})",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "theirs did: {0} in {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
   ]
  },
  {
@@ -14369,6 +14810,12 @@
   "key": "There is already a {0} matchup vs {1}.",
   "files": [
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs"
+  ]
+ },
+ {
+  "key": "There: you got the kill or an assist, or were close by in the minute before or after (Riot records places once a minute).",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -14484,6 +14931,12 @@
   "key": "This share was made by a newer version of Roster Control{0}. Update to open it.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.ShareCodes.cs"
+  ]
+ },
+ {
+  "key": "This week so far",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
   ]
  },
  {
@@ -14607,6 +15060,18 @@
   ]
  },
  {
+  "key": "To work on",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
+  "key": "to work on: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
   "key": "Today",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
@@ -14657,7 +15122,7 @@
  {
   "key": "TOP",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -14954,6 +15419,12 @@
   ]
  },
  {
+  "key": "vision a minute",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
   "key": "Vision a minute",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
@@ -15087,6 +15558,24 @@
   ]
  },
  {
+  "key": "Week after",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Week before",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "WEEK IN REVIEW",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
   "key": "Week of {0} · {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -15178,7 +15667,13 @@
   "key": "WHERE YOU DIED",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml",
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Where you were least: {0}, there for {1} of your team's.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
   ]
  },
  {
@@ -15221,7 +15716,8 @@
    "src/RosterControl.UI/ViewModels/Shared.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
-   "src/RosterControl.UI/Views/MetaView.axaml"
+   "src/RosterControl.UI/Views/MetaView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -15257,13 +15753,19 @@
  {
   "key": "Win rate by your team's damage",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
   "key": "Win rate by your team's frontline",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Win rate when your team took the first",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -15288,13 +15790,20 @@
  {
   "key": "Wins",
   "files": [
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
   "key": "Wins and losses since you reset it, in the queues you pick.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "Wins and losses, minute by minute.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
   ]
  },
  {
@@ -15400,10 +15909,22 @@
   ]
  },
  {
+  "key": "XP",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
   "key": "XP at {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
+  "key": "XP lead over your lane opponent",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
   ]
  },
  {
@@ -15455,7 +15976,7 @@
  {
   "key": "YOU BEAT",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/InsightsShared.axaml"
   ]
  },
  {
@@ -15486,6 +16007,12 @@
   "key": "You died",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "You died; {0} later their team took {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -15531,6 +16058,24 @@
   ]
  },
  {
+  "key": "you were in on {0} and near {1} of your team's {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "you were in on {0} of your team's {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "you were in on it",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "You were in on it",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
@@ -15556,6 +16101,24 @@
   ]
  },
  {
+  "key": "you were there for {0} of your team's",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
+  "key": "you weren't at any of your team's",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "you weren't in it",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "You weren't there",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -15563,12 +16126,6 @@
  },
  {
   "key": "You win {0} from {1} and {2} from {3}.",
-  "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
-  ]
- },
- {
-  "key": "You win {0} in {1} and {2} in {3}.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
   ]
@@ -15697,7 +16254,7 @@
  {
   "key": "Your ADCs",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -15911,6 +16468,12 @@
   ]
  },
  {
+  "key": "Your penta kill",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "your pick",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
@@ -15944,6 +16507,12 @@
   "key": "Your place in your team's pick order (1 picks first)",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Your quadra kill",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
  {
@@ -16015,7 +16584,8 @@
  {
   "key": "YOUR STATS OVER TIME",
   "files": [
-   "src/RosterControl.UI/Views/InsightsView.axaml"
+   "src/RosterControl.UI/Views/InsightsView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -16043,6 +16613,12 @@
   ]
  },
  {
+  "key": "your team",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
   "key": "Your team",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -16064,6 +16640,12 @@
   "key": "Your team is all physical damage so far ({0} picks): a magic damage pick makes you harder to itemize against.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "your team took the first: {0} in {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
   ]
  },
  {
@@ -16116,6 +16698,12 @@
   ]
  },
  {
+  "key": "your team's share of {0} taken",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
   "key": "Your top games' timelines are on the way.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
@@ -16123,6 +16711,12 @@
  },
  {
   "key": "your tower fell first ({0})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your triple kill",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
@@ -16143,6 +16737,12 @@
   "key": "Your wards: {0} · team {1} · theirs {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your week: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
  },
  {

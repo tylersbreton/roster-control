@@ -16,8 +16,11 @@ public sealed record TrendPoint(double X, double Y, string Detail, bool Estimate
 /// <summary>A labelled stretch of the value axis (a rank tier on the LP chart), drawn as a faint line at its start.</summary>
 public sealed record TrendBand(double From, string Label);
 
-/// <summary>A moment on the x axis (a tower falling): a faint line with a small mark at the top, in the good or bad colour.</summary>
-public sealed record TrendMarker(double X, bool Good, bool Strong = false);
+/// <summary>
+/// A moment on the x axis (a tower falling, a key moment): a faint line with a small mark at the top, in the good or bad
+/// colour. With a <see cref="Detail"/>, pointing at the mark shows it (and <see cref="TrendChart.HighlightedMarker"/> says which).
+/// </summary>
+public sealed record TrendMarker(double X, bool Good, bool Strong = false, string? Detail = null);
 
 /// <summary>
 /// A line over a numeric axis: a game's gold lead minute by minute (<see cref="Baseline"/> 0, the area above it in the
@@ -28,6 +31,13 @@ public sealed class TrendChart : HoverChart
 {
     public static readonly StyledProperty<IReadOnlyList<TrendPoint>?> PointsProperty =
         AvaloniaProperty.Register<TrendChart, IReadOnlyList<TrendPoint>?>(nameof(Points));
+
+    /// <summary>
+    /// A second line to compare with (the losses beside the wins): with it, <see cref="Points"/> is drawn in the good
+    /// colour and this one in the bad colour, without the fill; hovering still reads <see cref="Points"/>' details.
+    /// </summary>
+    public static readonly StyledProperty<IReadOnlyList<TrendPoint>?> ComparePointsProperty =
+        AvaloniaProperty.Register<TrendChart, IReadOnlyList<TrendPoint>?>(nameof(ComparePoints));
 
     public static readonly StyledProperty<IReadOnlyList<TrendBand>?> BandsProperty =
         AvaloniaProperty.Register<TrendChart, IReadOnlyList<TrendBand>?>(nameof(Bands));
@@ -46,6 +56,13 @@ public sealed class TrendChart : HoverChart
     public static readonly StyledProperty<Func<double, string>?> YFormatProperty =
         AvaloniaProperty.Register<TrendChart, Func<double, string>?>(nameof(YFormat));
 
+    /// <summary>
+    /// The marker pointed at on the chart, or highlighted from outside it (a key moment's line in a list): -1 for none.
+    /// Two-way, so a list beside the chart can follow it.
+    /// </summary>
+    public static readonly StyledProperty<int> HighlightedMarkerProperty =
+        AvaloniaProperty.Register<TrendChart, int>(nameof(HighlightedMarker), -1, defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
+
     /// <summary>The smallest value range shown, so a flat line doesn't look like a cliff.</summary>
     public static readonly StyledProperty<double> MinSpanProperty =
         AvaloniaProperty.Register<TrendChart, double>(nameof(MinSpan), 1);
@@ -55,7 +72,7 @@ public sealed class TrendChart : HoverChart
 
     static TrendChart()
     {
-        AffectsRender<TrendChart>(PointsProperty, BandsProperty, MarkersProperty, BaselineProperty, XFormatProperty, YFormatProperty, MinSpanProperty);
+        AffectsRender<TrendChart>(PointsProperty, ComparePointsProperty, BandsProperty, MarkersProperty, HighlightedMarkerProperty, BaselineProperty, XFormatProperty, YFormatProperty, MinSpanProperty);
     }
 
     public TrendChart()
@@ -65,11 +82,16 @@ public sealed class TrendChart : HoverChart
 
     public IReadOnlyList<TrendPoint>? Points { get => GetValue(PointsProperty); set => SetValue(PointsProperty, value); }
     public IReadOnlyList<TrendBand>? Bands { get => GetValue(BandsProperty); set => SetValue(BandsProperty, value); }
+    public IReadOnlyList<TrendPoint>? ComparePoints { get => GetValue(ComparePointsProperty); set => SetValue(ComparePointsProperty, value); }
     public IReadOnlyList<TrendMarker>? Markers { get => GetValue(MarkersProperty); set => SetValue(MarkersProperty, value); }
     public double Baseline { get => GetValue(BaselineProperty); set => SetValue(BaselineProperty, value); }
     public Func<double, string>? XFormat { get => GetValue(XFormatProperty); set => SetValue(XFormatProperty, value); }
     public Func<double, string>? YFormat { get => GetValue(YFormatProperty); set => SetValue(YFormatProperty, value); }
     public double MinSpan { get => GetValue(MinSpanProperty); set => SetValue(MinSpanProperty, value); }
+    public int HighlightedMarker { get => GetValue(HighlightedMarkerProperty); set => SetValue(HighlightedMarkerProperty, value); }
+
+    /// <summary>Whether the pointer is on a marker (so <see cref="HighlightedMarker"/> came from the chart, and leaving clears it).</summary>
+    private bool _onMarker;
 
     /// <summary>The point under the pointer (-1 for none); exposed for tests.</summary>
     public int HoverIndex => _hover;
@@ -77,7 +99,9 @@ public sealed class TrendChart : HoverChart
     protected override Size MeasureOverride(Size availableSize) =>
         new(double.IsInfinity(availableSize.Width) ? 400 : availableSize.Width, double.IsInfinity(availableSize.Height) ? 160 : Math.Min(availableSize.Height, 160));
 
-    private List<TrendPoint> Clean() => (Points ?? []).Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).OrderBy(p => p.X).ToList();
+    private List<TrendPoint> Clean() => Clean(Points);
+    private static List<TrendPoint> Clean(IReadOnlyList<TrendPoint>? points) =>
+        (points ?? []).Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).OrderBy(p => p.X).ToList();
 
     private string FormatX(double v) => XFormat?.Invoke(v) ?? v.ToString("0", CultureInfo.CurrentCulture);
     private string FormatY(double v) => YFormat?.Invoke(v) ?? v.ToString("0", CultureInfo.CurrentCulture);
@@ -90,10 +114,11 @@ public sealed class TrendChart : HoverChart
 
     private (double Left, double MinX, double MaxX, double MinY, double MaxY, double Step) Layout(List<TrendPoint> points)
     {
-        var minX = points[0].X;
-        var maxX = points[^1].X;
-        var low = points.Min(p => p.Y);
-        var high = points.Max(p => p.Y);
+        var all = points.Concat(Clean(ComparePoints)).ToList();
+        var minX = all.Min(p => p.X);
+        var maxX = all.Max(p => p.X);
+        var low = all.Min(p => p.Y);
+        var high = all.Max(p => p.Y);
         if (double.IsFinite(Baseline)) { low = Math.Min(low, Baseline); high = Math.Max(high, Baseline); }
         if (high - low < MinSpan) { var mid = (low + high) / 2; low = mid - MinSpan / 2; high = mid + MinSpan / 2; }
         var (min, max, step) = LevelChart.NiceRange(low, high);
@@ -118,6 +143,24 @@ public sealed class TrendChart : HoverChart
         {
             var (left, minX, maxX, _, _, _) = Layout(points);
             var px = position.X;
+            // A marker with text: its mark at the top, or close to its line.
+            var markers = Markers ?? [];
+            var marker = -1;
+            var nearest = double.MaxValue;
+            for (var i = 0; i < markers.Count; i++)
+            {
+                if (markers[i].Detail is null || markers[i].X < minX || markers[i].X > maxX) continue;
+                var d = Math.Abs(X(markers[i].X, left, PlotWidth(left), minX, maxX) - px);
+                if (d < nearest && (d <= 4 || (d <= 9 && position.Y <= Top + 14))) { nearest = d; marker = i; }
+            }
+            if (marker >= 0)
+            {
+                _onMarker = true;
+                HighlightedMarker = marker;
+                if (_hover >= 0) { _hover = -1; InvalidateVisual(); }
+                return;
+            }
+            if (_onMarker) { _onMarker = false; HighlightedMarker = -1; }
             var best = double.MaxValue;
             for (var i = 0; i < points.Count; i++)
             {
@@ -132,6 +175,7 @@ public sealed class TrendChart : HoverChart
 
     protected override void ClearHover()
     {
+        if (_onMarker) { _onMarker = false; HighlightedMarker = -1; }
         if (_hover < 0) return;
         _hover = -1;
         InvalidateVisual();
@@ -204,13 +248,20 @@ public sealed class TrendChart : HoverChart
             if (maxX <= minX) break;
         }
 
-        // Markers: a faint line and a small triangle at the top (a bigger one for a strong marker: an inhibitor).
-        foreach (var m in (Markers ?? []).Where(m => m.X >= minX && m.X <= maxX))
+        // Markers: a faint line and a small triangle at the top (a bigger one for a strong marker: an inhibitor, Baron),
+        // the highlighted one solid and bigger.
+        var allMarkers = Markers ?? [];
+        var highlighted = HighlightedMarker;
+        for (var mi = 0; mi < allMarkers.Count; mi++)
         {
+            var m = allMarkers[mi];
+            if (m.X < minX || m.X > maxX) continue;
+            var lit = mi == highlighted;
             var c = Color.Parse(m.Good ? Palette.Good : Palette.Bad);
             var x = Px(m.X);
-            context.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(0x70, c.R, c.G, c.B)), 1, new DashStyle([2, 3], 0)), new Point(x, Top), new Point(x, Top + PlotHeight));
-            var size = m.Strong ? 6 : 4.5;
+            context.DrawLine(lit ? new Pen(new SolidColorBrush(c), 1.5) : new Pen(new SolidColorBrush(Color.FromArgb(0x70, c.R, c.G, c.B)), 1, new DashStyle([2, 3], 0)),
+                new Point(x, Top), new Point(x, Top + PlotHeight));
+            var size = (m.Strong ? 6 : 4.5) + (lit ? 2 : 0);
             var mark = new StreamGeometry();
             using (var g = mark.Open())
             {
@@ -222,9 +273,19 @@ public sealed class TrendChart : HoverChart
             context.DrawGeometry(new SolidColorBrush(c), null, mark);
         }
 
-        // Fill to the baseline (a lead in the good colour, a deficit in the bad one), then the line.
-        var line = Brush("Brush.Gold", "#C8AA6E");
-        if (double.IsFinite(Baseline) && points.Count > 1)
+        // Fill to the baseline (a lead in the good colour, a deficit in the bad one), then the line. Two lines to compare:
+        // no fill, the first in the good colour and the second in the bad one.
+        var compare = Clean(ComparePoints);
+        var line = compare.Count > 0 ? (IBrush)new SolidColorBrush(Color.Parse(Palette.Good)) : Brush("Brush.Gold", "#C8AA6E");
+        if (compare.Count > 1)
+        {
+            var bad = new Pen(new SolidColorBrush(Color.Parse(Palette.Bad)), 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+            for (var i = 1; i < compare.Count; i++)
+                context.DrawLine(bad, new Point(Px(compare[i - 1].X), Y(compare[i - 1].Y)), new Point(Px(compare[i].X), Y(compare[i].Y)));
+        }
+        if (compare.Count > 0 && double.IsFinite(Baseline))
+            context.DrawLine(new Pen(Brush("Brush.BorderStrong", "#5B5A56"), 1, new DashStyle([4, 4], 0)), new Point(left, Y(Baseline)), new Point(left + width, Y(Baseline)));
+        if (compare.Count == 0 && double.IsFinite(Baseline) && points.Count > 1)
         {
             var baseY = Y(Baseline);
             context.DrawLine(new Pen(Brush("Brush.BorderStrong", "#5B5A56"), 1, new DashStyle([4, 4], 0)), new Point(left, baseY), new Point(left + width, baseY));
@@ -269,7 +330,19 @@ public sealed class TrendChart : HoverChart
         foreach (var p in points.Where(p => p.Estimated))
             context.DrawEllipse(background, new Pen(line, 1.4), new Point(Px(p.X), Y(p.Y)), 3, 3);
 
-        if (_hover >= 0 && _hover < points.Count)
+        // The highlighted marker's text, at the top beside its line.
+        if (highlighted >= 0 && highlighted < allMarkers.Count && allMarkers[highlighted] is { Detail: { } detail } shown && shown.X >= minX && shown.X <= maxX)
+        {
+            var mx = Px(shown.X);
+            var text = Text(detail, 11.5, Brush("Brush.TextPrimary", "#F0E6D2"));
+            // Long text wraps on a narrow chart (a phone) rather than running off it.
+            text.MaxTextWidth = Math.Max(80, Math.Min(320, Bounds.Width - left - 24));
+            var box = new Rect(Math.Clamp(mx + 10, left, Math.Max(left, Bounds.Width - text.Width - 16)), Top + 8, text.Width + 12, text.Height + 8);
+            if (mx + 10 + box.Width > Bounds.Width) box = box.WithX(Math.Max(left, mx - 10 - box.Width));
+            context.DrawRectangle(Brush("Brush.SurfaceElevated", "#1E2328"), new Pen(Brush("Brush.Border", "#3C3C41"), 1), box, 6, 6);
+            context.DrawText(text, new Point(box.X + 6, box.Y + 4));
+        }
+        else if (_hover >= 0 && _hover < points.Count)
         {
             var p = points[_hover];
             var hx = Px(p.X);

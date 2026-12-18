@@ -282,6 +282,8 @@ public sealed partial class FilterOption : ObservableObject
     public string? IconKind { get; }
     public bool HasIconUrl => IconUrl is not null;
     public bool HasIconKind => IconKind is not null;
+    /// <summary>No icon: the label is shown.</summary>
+    public bool IsTextOnly => IconUrl is null && IconKind is null;
 
     [ObservableProperty]
     private bool _isSelected;

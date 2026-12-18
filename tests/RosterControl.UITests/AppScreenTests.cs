@@ -3692,9 +3692,9 @@ public class AppScreenTests
             Capture("84-games-adc");
             games.ChampionQuery = "";
 
-            // Insights: a card for each role, shown with its role filter.
-            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
-            var insights = Vm.Insights!;
+            // The Roles page: a card for each role, shown with the role picked.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.RoleInsights));
+            var insights = Vm.RoleInsights!;
             insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Top)));
             WaitFor(() => insights.HasTop);
             Assert.That((insights.ShowMid, insights.ShowAdc), Is.EqualTo((false, false)), "one role at a time with the filter on");
@@ -3736,7 +3736,6 @@ public class AppScreenTests
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
             Capture("87-insights-adc");
-            insights.SetRoleCommand.Execute(insights.RoleOptions[0]);
             window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
         }
         finally
@@ -4603,15 +4602,16 @@ public class AppScreenTests
         new GoalEditorViewModel(Vm, () => { }).SaveCommand.Execute(null);
         try
         {
-            // Insights: form, champions, when you play, matchups, and the goals.
+            // Insights: form, champions, when you play, and the goals; the roles and matchups have pages of their own.
             UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
             var insights = Vm.Insights!;
             var me = Vm.RiotAccount!.Puuid;
             Assert.That(insights.HasGames, Is.True);
             Assert.That(insights.Champions[0].Name, Is.EqualTo("Ahri"));
             Assert.That((insights.WeekdayBars.Count, insights.TimeBars.Count, insights.SessionBars.Count), Is.EqualTo((7, 6, 5)));
-            Assert.That(insights.Beats.Select(o => o.Name), Does.Contain("Syndra"), "3W 0L in lane against her");
             Assert.That(insights.Goals, Has.Count.EqualTo(1));
+            Assert.That(insights.ShowEarly, Is.False, "the early game is on the Roles page");
+            Assert.That(window.GetVisualDescendants().OfType<Border>().Any(b => b.Name is "InsightsEarly" or "InsightsMatchups" or "InsightsPlayedWith"), Is.False);
             // Any stat over time: CS a minute by default, for every champion or one, against the average.
             var trend = insights.Trend;
             Assert.That(trend.Stats.Select(x => x.Label), Is.EqualTo(new[] { "CS/min", "KDA", "Vision/min", "Damage share", "Kill participation", "Gold/min" }));
@@ -4644,44 +4644,87 @@ public class AppScreenTests
             trend.SelectStatCommand.Execute(trend.Stats[0]);
             trend.Champion = trend.ChampionChoices[0];
             window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
-            // One role: only games played there; the by-role chart gives way to the opponents.
+            // One role: only games played there.
             insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Top)));
-            Assert.That((insights.HasGames, insights.ShowRoleChart), Is.EqualTo((false, false)), "no Top games in the made-up month");
+            Assert.That(insights.HasGames, Is.False, "no Top games in the made-up month");
             insights.SetRoleCommand.Execute(insights.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
             Assert.That(insights.HasGames, Is.True);
             Assert.That(insights.Champions.Select(c => c.Name), Does.Contain("Ahri").And.Not.Contain("Lux"), "Lux was only played in ARAM");
             insights.SetQueueCommand.Execute(insights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
-            Assert.That((insights.ShowRoles, insights.ShowRoleFilter, insights.Role), Is.EqualTo((false, false, (Position?)null)), "no roles in ARAM");
+            Assert.That((insights.ShowRoleFilter, insights.Role), Is.EqualTo((false, (Position?)null)), "no roles in ARAM");
             insights.SetQueueCommand.Execute(insights.QueueOptions[0]);
             insights.SetRoleCommand.Execute(insights.RoleOptions[0]);
-            // Early game: the games' timelines, fetched in the background after a refresh, then averaged.
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("65-insights");
+            // The other two pages, from the overview's own buttons.
+            UiTestHost.Run(() => insights.OpenRolesCommand.ExecuteAsync(null));
+            Assert.That(Vm.CurrentSection, Is.EqualTo(Section.RoleInsights));
+
+            // Roles: opens on the role played most, each role beside the others, the role's own stat over time.
+            var roles = Vm.RoleInsights!;
+            Assert.That((roles.Role, roles.IsAramPicked), Is.EqualTo(((Position?)Position.Middle, false)), "most played");
+            Assert.That(roles.RoleOptions.Select(o => o.Label), Is.EqualTo(new[] { "Top", "Jungle", "Middle", "Bottom", "Support", "ARAM" }));
+            Assert.That(roles.QueueOptions.Select(q => q.Queue), Does.Not.Contain(InsightsQueue.Aram), "ARAM is a role chip here");
+            Assert.That(roles.RoleRows.Single(r => r.IsPicked).Name, Is.EqualTo("Middle"));
+            Assert.That(roles.RoleCompareText, Does.StartWith("Middle"));
+            Assert.That(roles.Trend.Stat, Is.EqualTo(TrendStat.CsPerMinute));
+            Assert.That(roles.Champions.Select(c => c.Name), Does.Contain("Ahri").And.Not.Contain("Lux"));
+            // ARAM is a chip of its own: no queues, no lanes; back to the Rift on a role chip.
+            roles.SetRoleCommand.Execute(roles.RoleOptions.Last());
+            Assert.That((roles.IsAramPicked, roles.ShowQueueChips, roles.HasRoleRows), Is.EqualTo((true, false, false)));
+            Assert.That(roles.Champions.Select(c => c.Name), Does.Contain("Lux"));
+            roles.SetRoleCommand.Execute(roles.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
+            Assert.That((roles.IsAramPicked, roles.Queue, roles.Role), Is.EqualTo((false, InsightsQueue.Rift, (Position?)Position.Middle)));
+            // Early game and the lead curves: the games' timelines, fetched in the background after a refresh, then averaged.
             MainWindowViewModel.FetchTimelinesInBackground = true;
             try
             {
                 UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
                 var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
-                WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0 && insights.HasEarly);
+                WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0 && roles.HasEarly);
             }
             finally
             {
                 MainWindowViewModel.FetchTimelinesInBackground = false;
             }
-            Assert.That(insights.EarlyCoverageText, Does.StartWith("From ").And.Not.Contain("on the way"));
-            Assert.That(insights.EarlyTiles.Select(t => t.Label), Is.EqualTo(new[] { "CS at 10", "XP at 10", "Gold at 15", "Ahead at 15", "Level 6 first", "Early deaths", "First blood" }));
-            Assert.That(insights.DeathBars, Has.Count.EqualTo(4));
-            Assert.That(insights.EarlyPoints, Is.Not.Empty);
-            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsEarly").BringIntoView();
+            Assert.That(roles.EarlyCoverageText, Does.StartWith("From ").And.Not.Contain("on the way"));
+            Assert.That(roles.EarlyTiles.Select(t => t.Label), Is.EqualTo(new[] { "CS at 10", "XP at 10", "Gold at 15", "Ahead at 15", "Level 6 first", "Early deaths", "First blood" }));
+            Assert.That(roles.DeathBars, Has.Count.EqualTo(4));
+            Assert.That(roles.EarlyPoints, Is.Not.Empty);
+            Assert.That(roles.HasLeadCurves, Is.True, roles.LeadText);
+            Assert.That(roles.LeadWinPoints.Concat(roles.LeadLossPoints), Is.Not.Empty);
+            Assert.That(roles.LeadCoverageText, Does.StartWith("From "));
+            Assert.That(roles.Champions.First(c => c.Name == "Ahri").LeadText, Does.EndWith("gold at 15"));
+            UiTestHost.Settle(10);
             Vm.Toasts.Clear();
+            Capture("88-roles");
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "RolesLeads" && b.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(10);
+            Capture("88b-roles-leads");
+            roles.SetLeadStatCommand.Execute(LeadStat.Cs);
+            Assert.That((roles.LeadByCs, roles.LeadTitle), Is.EqualTo((true, "CS lead over your lane opponent")));
+            roles.SetLeadStatCommand.Execute(LeadStat.Xp);
+            Assert.That(roles.LeadTitle, Is.EqualTo("XP lead over your lane opponent"));
+            roles.SetLeadStatCommand.Execute(LeadStat.Gold);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsEarly" && b.IsEffectivelyVisible).BringIntoView();
             UiTestHost.Settle(10);
             Capture("74-insights-early-game");
             window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+
+            // Matchups: lane opponents faced twice or more, the ones you beat and lose to, and who you played with.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.MatchupInsights));
+            var matchups = Vm.MatchupInsights!;
+            Assert.That(matchups.Beats.Select(o => o.Name), Does.Contain("Syndra"), "3W 0L in lane against her");
+            var syndra = matchups.LaneOpponents.First(o => o.Name == "Syndra");
+            Assert.That((syndra.GamesText, syndra.RecordText), Is.EqualTo(("3 games", "3W 0L")));
             // Played with: the teammate in every third game; clicking lists those games.
-            Assert.That(insights.Teammates[0].RiotId, Is.EqualTo("Teammate1#NA1"));
-            Assert.That(insights.TeammatesText, Does.StartWith("You've played most with Teammate1#NA1"));
+            Assert.That(matchups.Teammates[0].RiotId, Is.EqualTo("Teammate1#NA1"));
+            Assert.That(matchups.TeammatesText, Does.StartWith("You've played most with Teammate1#NA1"));
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
-            Capture("65-insights");
-            UiTestHost.Run(() => insights.Teammates[0].OpenCommand.ExecuteAsync(null));
+            Capture("89-matchups");
+            UiTestHost.Run(() => matchups.Teammates[0].OpenCommand.ExecuteAsync(null));
             Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
             Assert.That(Vm.Games!.HasWithPlayer, Is.True);
             Assert.That(Vm.Games.Games.All(g => g.Match.Players.Any(p => p.Puuid == "duo-friend")), Is.True);
@@ -4714,6 +4757,15 @@ public class AppScreenTests
                     deviceWindow.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsWhen").BringIntoView();
                     UiTestHost.Settle(4);
                     deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-insights-when.png"));
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.RoleInsights));
+                    UiTestHost.Settle(6);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-roles.png"));
+                    deviceWindow.GetVisualDescendants().OfType<Border>().First(b => b.Name == "RolesLeads" && b.IsEffectivelyVisible).BringIntoView();
+                    UiTestHost.Settle(4);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-roles-leads.png"));
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.MatchupInsights));
+                    UiTestHost.Settle(6);
+                    deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-matchups.png"));
                     UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
                     UiTestHost.Settle(6);
                     deviceWindow.CaptureRenderedFrame()?.Save(Path.Combine(devicesDir, $"{device.Name}-games-calendar.png"));
@@ -4730,7 +4782,7 @@ public class AppScreenTests
                         Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
                         // My history's pages are in the rail and the drawer, named, and in More on a phone.
                         if (Vm.ShowSidebar)
-                            Assert.That(new[] { "NavGames", "NavRank", "NavInsights" }.Select(n => deviceView.FindControl<RadioButton>(n)!.IsEffectivelyVisible), Is.All.True, device.Name);
+                            Assert.That(new[] { "NavGames", "NavRank", "NavInsights", "NavRoleInsights", "NavMatchupInsights" }.Select(n => deviceView.FindControl<RadioButton>(n)!.IsEffectivelyVisible), Is.All.True, device.Name);
                     }
                     else Vm.CloseNotificationsCommand.Execute(null);
                     Vm.ToggleMoreCommand.Execute(null);
@@ -4755,7 +4807,140 @@ public class AppScreenTests
     }
 
     /// <summary>
-    /// Support, jungle and ARAM games: their own figures in the game and a card in Insights; Match history looks for new
+    /// A game's key moments under its gold chart (pointing at one lights its mark, and the other way round) and its
+    /// objectives; Insights' Objectives card and Week in review; the Monday notification opening the week.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Key_moments_objectives_and_the_week_in_review()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        try
+        {
+            Riot.JungleGames = 4;
+            MainWindowViewModel.FetchTimelinesInBackground = true;
+            try
+            {
+                UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+                var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
+                WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0);
+            }
+            finally
+            {
+                MainWindowViewModel.FetchTimelinesInBackground = false;
+            }
+
+            // A jungle game: its turning points, in time order, each marked on the gold chart.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            Vm.Games!.ChampionQuery = "lee";
+            UiTestHost.Settle(4);
+            var game = Vm.Games.Games[0];
+            game.IsExpanded = true;
+            WaitFor(() => game.HasTimeline);
+            var timeline = game.Timeline!;
+            Assert.That(timeline.Moments.Items.Select(m => (m.TimeText, m.Text, m.YouText)), Is.EqualTo(new[]
+            {
+                ("5:00", "First blood for your team", "you were in on it"), ("5:30", "Void Grubs · their team", "you weren't in it"),
+                ("11:40", "First dragon · your team", "you were in on it"), ("15:00", "Rift Herald · your team", "you were in on it"),
+                ("23:20", "Baron Nashor · their team", "you weren't in it"),
+            }));
+            Assert.That(timeline.GoldMarkers.Select(m => (m.X, m.Good)), Is.EqualTo(timeline.Moments.Items.Select(m => (m.Moment.T / 60.0, m.Moment.Ours))));
+            Assert.That(timeline.GoldMarkers[4].Strong, Is.True, "Baron");
+            UiTestHost.Settle(6);
+            // The game's chart. A refresh still running in the background can rebuild the list (the game stays expanded):
+            // follow the game by its match.
+            TrendChart? found = null;
+            WaitFor(() => (found = window.GetVisualDescendants().OfType<TrendChart>()
+                .FirstOrDefault(c => c.Name == "GoldChart" && c.IsEffectivelyVisible && c.DataContext is GameRowViewModel g && g.Match.Id == game.Match.Id)) is not null);
+            Assert.That(found, Is.Not.Null, "the expanded game's gold chart");
+            var chart = found!;
+            game = (GameRowViewModel)chart.DataContext!;
+            timeline = game.Timeline!;
+            timeline.Moments.Items[2].Point();
+            Assert.That(chart.HighlightedMarker, Is.EqualTo(2), "the line lights its mark");
+            timeline.Moments.Items[2].Leave();
+            Assert.That(chart.HighlightedMarker, Is.EqualTo(-1));
+            chart.HighlightedMarker = 4;
+            Assert.That(timeline.Moments.Items.Select(m => m.IsHighlighted), Is.EqualTo(new[] { false, false, false, false, true }), "the mark lights its line");
+            // The objectives: each team's count, the first, and your part (no team figures in the made-up games: the timeline's).
+            Assert.That(timeline.Objectives.Select(o => (o.Label, o.ScoreText)), Is.EqualTo(new[]
+            {
+                ("Dragons", "1–0"), ("Void Grubs", "0–3"), ("Rift Herald", "1–0"), ("Baron Nashor", "0–1"),
+            }));
+            Assert.That(timeline.Objectives[0].DetailText, Is.EqualTo("first: your team, 11:40 · you were in on 1 of your team's 1"));
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "KeyMoments" && sp.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("83-games-key-moments");
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "GameObjectives" && sp.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("83b-games-objectives");
+            chart.HighlightedMarker = -1;
+            Vm.Games.ChampionQuery = "";
+
+            // The Roles page: objectives over the role's games (the jungle games take every kind; mid ones only dragons).
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.RoleInsights));
+            var roles = Vm.RoleInsights!;
+            WaitFor(() => roles.HasObjectives);
+            Assert.That(roles.ObjectiveTiles.Select(t => t.Label), Is.EqualTo(new[] { "Dragons" }), "the mid games");
+            roles.SetRoleCommand.Execute(roles.RoleOptions.First(o => Equals(o.Value, Position.Jungle)));
+            Assert.That(roles.ObjectiveTiles.Select(t => t.Label), Is.SupersetOf(new[] { "Dragons", "Void Grubs", "Rift Herald", "Baron Nashor" }));
+            Assert.That(roles.ObjectiveBars, Is.Not.Empty);
+            Assert.That(roles.ObjectivesCoverageText, Does.StartWith("From "));
+            UiTestHost.Settle(6);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsObjectives" && b.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("84-insights-objectives");
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+
+            // Insights: the week in review at the top.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+            var insights = Vm.Insights!;
+            Assert.That(insights.HasWeek, Is.True);
+            Assert.That(insights.WeekTiles[0].Label, Is.EqualTo("Games"));
+            Assert.That(insights.WeekText, Does.Contain(" in "));
+            var shown = insights.WeekLabel;
+            if (insights.CanOlderWeek)
+            {
+                insights.OlderWeekCommand.Execute(null);
+                Assert.That(insights.WeekLabel, Is.Not.EqualTo(shown));
+                insights.NewerWeekCommand.Execute(null);
+                Assert.That(insights.WeekLabel, Is.EqualTo(shown));
+            }
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            Capture("85-insights-week");
+
+            // Monday: the week before, in a notification that opens it. (A newly connected account's week isn't news.)
+            var prefs = UiTestHost.Services.GetRequiredService<PreferencesStore>();
+            Assert.That(Vm.Notifications.Any(n => n.Stored.Kind == NotificationKind.Weekly), Is.False);
+            var lastWeek = WeeklyReview.Monday(DateTime.Now).AddDays(-7);
+            var hadGames = WeeklyReview.For(Vm.RiotHistory, Vm.RiotAccount!.Puuid, lastWeek, Vm.LpByMatch()) is not null;
+            prefs.Set("riot.weeklyReviewed", new Dictionary<string, string> { [Vm.RiotAccount!.Puuid] = "2020-01-06" });
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            var weekly = Vm.Notifications.Where(n => n.Stored.Kind == NotificationKind.Weekly).ToList();
+            Assert.That(weekly, Has.Count.EqualTo(hadGames ? 1 : 0));
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            Assert.That(Vm.Notifications.Count(n => n.Stored.Kind == NotificationKind.Weekly), Is.EqualTo(weekly.Count), "once a week");
+            if (hadGames)
+            {
+                Assert.That(weekly[0].Title, Does.StartWith("Your week: "));
+                insights.OlderWeekCommand.Execute(null);
+                UiTestHost.Run(() => Vm.OpenNotificationCommand.ExecuteAsync(weekly[0]));
+                Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Insights));
+                Assert.That(insights.WeekLabel, Is.EqualTo(InsightsViewModel.WeekName(lastWeek)));
+            }
+        }
+        finally
+        {
+            RemoveTestAccount();
+        }
+    }
+
+    /// <summary>
+    /// Support, jungle and ARAM games: their own figures in the game and a card on the Roles page; Match history looks for new
     /// games when it's opened.
     /// </summary>
     [AvaloniaTest, Order(54)]
@@ -4810,8 +4995,8 @@ public class AppScreenTests
             UiTestHost.Settle(6);
             Capture("75-games-support-roams");
             Vm.Games.ChampionQuery = "";
-            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
-            var supportInsights = Vm.Insights!;
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.RoleInsights));
+            var supportInsights = Vm.RoleInsights!;
             supportInsights.SetRoleCommand.Execute(supportInsights.RoleOptions.First(o => Equals(o.Value, Position.Support)));
             WaitFor(() => supportInsights.HasSupport);
             Assert.That(supportInsights.SupportCoverageText, Is.EqualTo("From 4 support games, 4 of them with timelines."));
@@ -4874,8 +5059,8 @@ public class AppScreenTests
             UiTestHost.Settle(10);
             Capture("80-games-death-map");
             Vm.Games.ChampionQuery = "";
-            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
-            var jungleInsights = Vm.Insights!;
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.RoleInsights));
+            var jungleInsights = Vm.RoleInsights!;
             jungleInsights.SetRoleCommand.Execute(jungleInsights.RoleOptions.First(o => Equals(o.Value, Position.Jungle)));
             WaitFor(() => jungleInsights.HasJungle);
             Assert.That(jungleInsights.JungleCoverageText, Is.EqualTo("From 4 jungle games, 4 of them with timelines."));
@@ -4934,9 +5119,9 @@ public class AppScreenTests
             UiTestHost.Settle(6);
             Capture("77-games-aram-fights");
             Vm.Games.ChampionQuery = "";
-            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
-            var aramInsights = Vm.Insights!;
-            aramInsights.SetQueueCommand.Execute(aramInsights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.RoleInsights));
+            var aramInsights = Vm.RoleInsights!;
+            aramInsights.SetRoleCommand.Execute(aramInsights.RoleOptions.Last());
             WaitFor(() => aramInsights.HasAram);
             Assert.That(aramInsights.AramCoverageText, Is.EqualTo("From 5 ARAM games, 5 of them with timelines."));
             Assert.That(aramInsights.AramTiles.Select(t => t.Label), Is.EqualTo(new[]
@@ -4952,7 +5137,7 @@ public class AppScreenTests
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
             Capture("78-insights-aram");
-            aramInsights.SetQueueCommand.Execute(aramInsights.QueueOptions[0]);
+            aramInsights.SetRoleCommand.Execute(aramInsights.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
             window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
 
             // Match history looks for new games when it's opened (not again within two minutes), with a bar over the list

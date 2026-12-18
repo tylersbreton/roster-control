@@ -13,7 +13,7 @@ namespace RosterControl.UI.ViewModels;
 /// the background): average leads at 10 and 15, how often ahead at 15, the race to 6, early deaths by cause, first blood,
 /// the gold lead at 15 over time, and each champion's lane. Says how many games it's from, and how many are on the way.
 /// </summary>
-public sealed partial class InsightsViewModel
+public partial class InsightsViewModel
 {
     private bool _watchingLanes;
 
@@ -25,8 +25,6 @@ public sealed partial class InsightsViewModel
     [ObservableProperty] private IReadOnlyList<TrendPoint> _earlyPoints = [];
     [ObservableProperty] private IReadOnlyList<BarItem> _deathBars = [];
     [ObservableProperty] private string _deathText = "";
-    public ObservableCollection<InsightLaneChampionViewModel> LaneChampions { get; } = [];
-    public bool HasLaneChampions => LaneChampions.Count > 0;
     public Func<double, string> GoldFormat { get; } = v => Signed(v, "N0");
 
     private static string Signed(double value, string format) =>
@@ -42,7 +40,15 @@ public sealed partial class InsightsViewModel
 
     internal void RefreshEarly()
     {
+        // The overview has none of the timelines' cards; Matchups only the lane opponents.
+        if (IsOverview) return;
         if (Main is { } watched) WatchLanes(watched);
+        if (IsMatchupsPage)
+        {
+            RefreshLaneOpponents();
+            return;
+        }
+        RefreshRolePage();
         RefreshSupport();
         RefreshJungle();
         RefreshTop();
@@ -50,8 +56,7 @@ public sealed partial class InsightsViewModel
         RefreshAdc();
         RefreshAram();
         RefreshDeathMap();
-        LaneChampions.Clear();
-        OnPropertyChanged(nameof(HasLaneChampions));
+        RefreshObjectives();
         var main = Main;
         ShowEarly = Queue != InsightsQueue.Aram && HasGames;
         if (!ShowEarly || main is null || _shell.PlayerStats?.History is not { Account: { } account } history)
@@ -119,12 +124,6 @@ public sealed partial class InsightsViewModel
 
         EarlyText = double.IsNaN(trends.AheadAt15) ? L.T("Play a few more games for this to say something.")
             : L.F("You're ahead at 15 in {0} of games, by {1} gold on average.", Pct(trends.AheadAt15), Signed(trends.GoldLeadAt15, "N0"));
-
-        foreach (var c in trends.Champions.Take(8))
-            if (byKey.GetValueOrDefault(c.Champion) is { } info)
-                LaneChampions.Add(new InsightLaneChampionViewModel(info.Name, AssetUrls.ChampionSquare(game.Version, info.ImageFile), L.P("{0} game", "{0} games", c.Games),
-                    L.F("CS at {0}", 10), Signed(c.CsLeadAt10, "0.0"), L.F("Gold at {0}", 15), Signed(c.GoldLeadAt15, "N0"), Lead(c.GoldLeadAt15)));
-        OnPropertyChanged(nameof(HasLaneChampions));
     }
 }
 

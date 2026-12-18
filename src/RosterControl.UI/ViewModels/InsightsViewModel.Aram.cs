@@ -13,7 +13,7 @@ namespace RosterControl.UI.ViewModels;
 /// against everyone else's; your damage share and deaths over time; the win rate by your team's frontline and damage
 /// mix; and the champions you win most and least on. Says how many games it's from.
 /// </summary>
-public sealed partial class InsightsViewModel
+public partial class InsightsViewModel
 {
     [ObservableProperty] private bool _showAram;
     [ObservableProperty] private bool _hasAram;

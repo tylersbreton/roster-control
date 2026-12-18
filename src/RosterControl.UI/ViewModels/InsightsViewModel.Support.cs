@@ -14,7 +14,7 @@ namespace RosterControl.UI.ViewModels;
 /// the timelines on the device, the quest race, the bottom lane's gold at 15, roams, deaths caught out and dragon setup;
 /// and the ADCs played with. Says how many games it's from.
 /// </summary>
-public sealed partial class InsightsViewModel
+public partial class InsightsViewModel
 {
     [ObservableProperty] private bool _showSupport;
     [ObservableProperty] private bool _hasSupport;

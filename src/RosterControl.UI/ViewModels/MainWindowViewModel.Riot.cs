@@ -19,6 +19,9 @@ public sealed partial class MainWindowViewModel
     private const string RiotRegionKey = "riot.region";
     /// <summary>Per account (PUUID): the start of the newest game already summarised (epoch ms), so each game gets one summary.</summary>
     private const string SummarizedKey = "riot.summarizedThrough";
+    /// <summary>Each account's last week reviewed (its Monday, yyyy-MM-dd).</summary>
+    private const string WeeklyKey = "riot.weeklyReviewed";
+    internal const string WeekPrefix = "week:";
     /// <summary>The LP history (<see cref="RankSnapshot"/>s), kept on the device: Riot only gives the current rank.</summary>
     private const string RankHistoryKey = "riot.rankHistory";
     private IRiotService _riot = null!;
@@ -389,9 +392,30 @@ public sealed partial class MainWindowViewModel
                 Notify(NotificationKind.Rank, title, text);
             }
         }
+        CheckWeeklyReview(account, history);
         CheckHabits(account);
         GoalsChanged();
         return newGames;
+    }
+
+    /// <summary>
+    /// The first refresh on or after a Monday reviews the week before, once (skipped if it had no games, and for an
+    /// account just connected). Waits while games are still being fetched, so the week is whole.
+    /// </summary>
+    private void CheckWeeklyReview(RiotAccount account, RiotHistory history)
+    {
+        if (history.Error is not null || history.Pending > 0) return;
+        var reviewed = _preferences.Get(WeeklyKey, new Dictionary<string, string>());
+        DateOnly? last = reviewed.TryGetValue(account.Puuid, out var text) && DateOnly.TryParseExact(text, "yyyy-MM-dd", out var d) ? d : null;
+        if (WeeklyReview.Due(DateTimeOffset.Now, last) is not { } monday) return;
+        reviewed[account.Puuid] = monday.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        _preferences.Set(WeeklyKey, reviewed);
+        // A newly connected account's games are the starting point, not news (Insights still shows the week).
+        if (last is null) return;
+        if (WeeklyReview.For(history, account.Puuid, monday, LpByMatch()) is not { } review) return;
+        var names = _game?.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First().Name) ?? [];
+        Notify(NotificationKind.Weekly, L.F("Your week: {0}", InsightsViewModel.WeekName(monday)),
+            InsightsViewModel.Summary(review, k => names.GetValueOrDefault(k)), WeekPrefix + reviewed[account.Puuid]);
     }
 
     [RelayCommand]
@@ -408,6 +432,8 @@ public sealed partial class MainWindowViewModel
         _preferences.Set(RankHistoryKey, _preferences.Get(RankHistoryKey, new List<RankSnapshot>()).Where(s => s.Puuid != account.Puuid).ToList());
         var summarized = _preferences.Get(SummarizedKey, new Dictionary<string, long>());
         if (summarized.Remove(account.Puuid)) _preferences.Set(SummarizedKey, summarized);
+        var weekly = _preferences.Get(WeeklyKey, new Dictionary<string, string>());
+        if (weekly.Remove(account.Puuid)) _preferences.Set(WeeklyKey, weekly);
         ForgetGoals(account.Puuid);
         RiotAccount = null;
         RiotHistory = RiotHistory.Empty;

@@ -1,0 +1,128 @@
+<!-- What the three Insights pages (Insights, Roles, Matchups) share: the queue and role chips, tiles, champion and opponent rows. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:RosterControl.UI.ViewModels"
+                    xmlns:c="using:RosterControl.UI.Controls">
+  <!-- Queue chips, role chips (the Roles page's ARAM chip is text) and what the page counts -->
+  <DataTemplate x:Key="InsightsFilters" x:DataType="vm:InsightsViewModel">
+    <WrapPanel ItemSpacing="10" LineSpacing="8">
+      <ItemsControl ItemsSource="{Binding QueueOptions}" IsVisible="{Binding ShowQueueChips}" VerticalAlignment="Center" Name="InsightsQueues">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:InsightsQueueChoice">
+            <Button Classes="chip" Classes.selected="{Binding IsSelected}" Height="30" Content="{Binding Label}"
+                    Command="{Binding $parent[UserControl].((vm:InsightsViewModel)DataContext).SetQueueCommand}" CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding RoleOptions}" IsVisible="{Binding ShowRoleFilter}" VerticalAlignment="Center" Name="InsightsRoles">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FilterOption">
+            <Button Classes="chip" Classes.selected="{Binding IsSelected}" ToolTip.Tip="{Binding Label}" Height="30" MinWidth="40"
+                    Command="{Binding $parent[UserControl].((vm:InsightsViewModel)DataContext).SetRoleCommand}" CommandParameter="{Binding}">
+              <Panel>
+                <c:AssetImage Source="{Binding IconUrl}" Width="17" Height="17" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIconUrl}" />
+                <TextBlock c:Tr.Text="All" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding HasIconKind}" Foreground="{Binding $parent[Button].Foreground}" />
+                <TextBlock Text="{Binding Label}" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding IsTextOnly}" Foreground="{Binding $parent[Button].Foreground}" />
+              </Panel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="{Binding SummaryText}" Classes="caption num" VerticalAlignment="Center" IsVisible="{Binding HasGames}" />
+    </WrapPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="Tile" x:DataType="vm:InsightTileViewModel">
+    <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.Surface}" MinWidth="120" MaxWidth="220" ToolTip.Tip="{Binding Detail}">
+      <StackPanel Spacing="1">
+        <TextBlock Text="{Binding Label}" Classes="caption" />
+        <TextBlock Text="{Binding Value}" FontSize="18" FontWeight="Bold" Foreground="{Binding ValueBrush}" Classes="num" />
+        <TextBlock Text="{Binding Detail}" Classes="caption" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+  </DataTemplate>
+
+  <!-- A champion's line in a list with a shared size scope: name and games, then two labelled figures -->
+  <DataTemplate x:Key="LaneRow" x:DataType="vm:InsightLaneChampionViewModel">
+    <Grid Margin="2,3">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" SharedSizeGroup="LaneFirst" />
+        <ColumnDefinition Width="Auto" SharedSizeGroup="LaneSecond" />
+      </Grid.ColumnDefinitions>
+      <c:AssetImage Source="{Binding IconUrl}" Width="22" Height="22" CornerRadius="5" Zoom="1.1" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="8,0" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding GamesText}" Classes="caption" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="0,0,14,0" VerticalAlignment="Center">
+        <TextBlock Text="{Binding CsLabel}" Classes="caption" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding CsText}" Classes="num" />
+      </StackPanel>
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+        <TextBlock Text="{Binding GoldLabel}" Classes="caption" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding GoldText}" Foreground="{Binding GoldBrush}" FontWeight="SemiBold" Classes="num" />
+      </StackPanel>
+    </Grid>
+  </DataTemplate>
+
+  <!-- Champions: record, KDA, CS a minute (on the Roles page the gold lead at 15 too), a bar for how much each is played -->
+  <DataTemplate x:Key="ChampionRow" x:DataType="vm:InsightChampionViewModel">
+    <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,4" Command="{Binding OpenCommand}" Opacity="{Binding RowOpacity}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="InsightName" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="InsightRecord" />
+          <ColumnDefinition Width="*" MinWidth="40" />
+        </Grid.ColumnDefinitions>
+        <c:AssetImage Source="{Binding IconUrl}" Width="28" Height="28" CornerRadius="6" Zoom="1.1" />
+        <StackPanel Grid.Column="1" Margin="10,0,14,0" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding DetailText}" Classes="caption num" />
+          <TextBlock Text="{Binding LeadText}" Classes="caption num" Foreground="{Binding LeadBrush}" IsVisible="{Binding HasLead}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,14,0">
+          <TextBlock Text="{Binding RecordText}" Classes="num" />
+          <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="Bold" Classes="num" />
+        </StackPanel>
+        <ProgressBar Grid.Column="3" Value="{Binding Share}" Maximum="100" Height="6" MinWidth="40" VerticalAlignment="Center" Foreground="{Binding WinRateBrush}"
+                     Background="{DynamicResource Brush.SurfaceHover}" />
+      </Grid>
+    </Button>
+  </DataTemplate>
+
+  <DataTemplate x:Key="OpponentRow" x:DataType="vm:InsightOpponentViewModel">
+    <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="2,3" Command="{Binding OpenCommand}"
+            c:Tr.Tip="Open your matchup notes against this champion">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <c:AssetImage Source="{Binding IconUrl}" Width="22" Height="22" CornerRadius="5" Zoom="1.1" />
+        <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="{Binding RecordText}" Classes="caption num" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="SemiBold" Classes="num" />
+        </StackPanel>
+      </Grid>
+    </Button>
+  </DataTemplate>
+
+  <!-- Opponents you beat most and lose to most, side by side (stacked on narrow screens) -->
+  <DataTemplate x:Key="Opponents" x:DataType="vm:InsightsViewModel">
+    <StackPanel Spacing="6">
+      <TextBlock Text="{Binding OpponentsText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,6" />
+      <Grid ColumnDefinitions="*,16,*" c:Responsive.StackBelow="420">
+        <StackPanel Spacing="2">
+          <TextBlock c:Tr.Text="YOU BEAT" Classes="overline" />
+          <ItemsControl ItemsSource="{Binding Beats}" ItemTemplate="{StaticResource OpponentRow}" Name="InsightsBeats" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="2">
+          <TextBlock c:Tr.Text="HARDEST LANES" Classes="overline" />
+          <ItemsControl ItemsSource="{Binding Struggles}" ItemTemplate="{StaticResource OpponentRow}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </DataTemplate>
+</ResourceDictionary>

@@ -15,7 +15,7 @@ namespace RosterControl.UI.ViewModels;
 /// monsters and fights, your share of the team's damage. ADC: the bottom lane pair at 15, the first item against the enemy
 /// ADC's, gold on hand at trips to the shop, your share of the team's damage, and how deaths after 14:00 came about.
 /// </summary>
-public sealed partial class InsightsViewModel
+public partial class InsightsViewModel
 {
     [ObservableProperty] private bool _showTop;
     [ObservableProperty] private bool _hasTop;

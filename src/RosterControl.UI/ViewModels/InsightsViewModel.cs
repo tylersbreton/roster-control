@@ -9,6 +9,19 @@ using RosterControl.UI.Controls;
 
 namespace RosterControl.UI.ViewModels;
 
+/// <summary>
+/// Insights' pages (each its own entry in MY HISTORY): the overview (the week, form, stats over time, champions, when
+/// you play, goals); Roles (one role at a time, or ARAM: early game, objectives, the death map, the role's own card,
+/// lead curves, its champions, its matchups and a stat over time, and every role side by side); Matchups (lane
+/// opponents, opponents you beat or lose to, players you play with).
+/// </summary>
+public enum InsightsPage
+{
+    Overview,
+    Roles,
+    Matchups,
+}
+
 /// <summary>Which games Insights reads.</summary>
 public enum InsightsQueue
 {
@@ -25,30 +38,58 @@ public enum InsightsQueue
 /// lane opponents, the early game from the games' timelines, and the goals they set. A bucket with fewer than <see cref="Few"/> games is drawn faded and never
 /// quoted in a takeaway. Works over however many games are stored.
 /// </summary>
-public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPage
+public partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPage
 {
     /// <summary>Fewer games than this in a bucket and it says nothing.</summary>
     internal const int Few = 3;
 
-    private readonly IShell _shell;
+    /// <summary>The Roles page's ARAM chip (beside the five roles).</summary>
+    internal const string AramChoice = "ARAM";
 
-    public InsightsViewModel(IShell shell)
+    private readonly IShell _shell;
+    /// <summary>The Roles page: the Summoner's Rift queue to go back to from ARAM.</summary>
+    private InsightsQueue _riftQueue = InsightsQueue.Rift;
+
+    public InsightsViewModel(IShell shell, InsightsPage page = InsightsPage.Overview)
     {
         _shell = shell;
+        Page = page;
+        // The Roles page has ARAM as a role, not a queue.
         QueueOptions =
         [
             new InsightsQueueChoice(InsightsQueue.Rift, L.T("Summoner's Rift")), new InsightsQueueChoice(InsightsQueue.RankedSolo, L.T("Ranked Solo/Duo")),
             new InsightsQueueChoice(InsightsQueue.RankedFlex, L.T("Ranked Flex")), new InsightsQueueChoice(InsightsQueue.NormalDraft, L.T("Normal draft")),
-            new InsightsQueueChoice(InsightsQueue.Aram, L.T("ARAM")),
+            .. page == InsightsPage.Roles ? Array.Empty<InsightsQueueChoice>() : [new InsightsQueueChoice(InsightsQueue.Aram, L.T("ARAM"))],
         ];
         QueueOptions[0].IsSelected = true;
-        RoleOptions = new ObservableCollection<FilterOption>(
-            new[] { new FilterOption(L.T("All roles"), null, iconKind: "layout-grid") }
-                .Concat(PositionInfo.All.Select(p => new FilterOption(p.DisplayName(), p, AssetUrls.PositionIcon(p)))));
-        RoleOptions[0].IsSelected = true;
-        Trend = new StatTrendViewModel(shell, "insights.trend.stat",
+        RoleOptions = page == InsightsPage.Roles
+            ? new ObservableCollection<FilterOption>(PositionInfo.All.Select(p => new FilterOption(p.DisplayName(), p, AssetUrls.PositionIcon(p)))
+                .Append(new FilterOption("ARAM", AramChoice)))
+            : new ObservableCollection<FilterOption>(
+                new[] { new FilterOption(L.T("All roles"), null, iconKind: "layout-grid") }
+                    .Concat(PositionInfo.All.Select(p => new FilterOption(p.DisplayName(), p, AssetUrls.PositionIcon(p)))));
+        if (page == InsightsPage.Roles) _role = Position.Middle;
+        SyncRoleChips();
+        Trend = new StatTrendViewModel(shell, page == InsightsPage.Roles ? "insights.roles.trend.stat" : "insights.trend.stat",
             [TrendStat.CsPerMinute, TrendStat.Kda, TrendStat.VisionPerMinute, TrendStat.DamageShare, TrendStat.KillParticipation, TrendStat.GoldPerMinute]);
         Trend.ChampionChanged += UpdateTrend;
+    }
+
+    public InsightsPage Page { get; }
+    public bool IsOverview => Page == InsightsPage.Overview;
+    public bool IsRolesPage => Page == InsightsPage.Roles;
+    public bool IsMatchupsPage => Page == InsightsPage.Matchups;
+
+    /// <summary>The Roles page with ARAM picked.</summary>
+    public bool IsAramPicked => IsRolesPage && Queue == InsightsQueue.Aram;
+
+    /// <summary>The queue chips: not for ARAM on the Roles page (ARAM is one queue).</summary>
+    public bool ShowQueueChips => !IsAramPicked;
+
+    private void SyncRoleChips()
+    {
+        foreach (var o in RoleOptions)
+            o.IsSelected = o.Value is string ? IsAramPicked : !IsAramPicked && Equals(o.Value as Position?, Role);
     }
 
     /// <summary>Any stat over time: CS a minute, KDA, vision, damage share, kill participation or gold, for one champion or all.</summary>
@@ -68,25 +109,64 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
     public ObservableCollection<FilterOption> RoleOptions { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowRoleChart))]
     private Position? _role;
 
-    /// <summary>The role chips: roles don't apply to ARAM.</summary>
-    public bool ShowRoleFilter => Queue != InsightsQueue.Aram;
-
-    /// <summary>The by-role chart, when every role is shown (with one role picked it would be a single bar).</summary>
-    public bool ShowRoleChart => Role is null;
+    /// <summary>The role chips: roles don't apply to ARAM (the Roles page always has its own, ARAM among them).</summary>
+    public bool ShowRoleFilter => IsRolesPage || Queue != InsightsQueue.Aram;
 
     partial void OnRoleChanged(Position? value)
     {
-        foreach (var o in RoleOptions) o.IsSelected = Equals(o.Value as Position?, value);
+        SyncRoleChips();
+        if (IsRolesPage && value is { } role) Trend.Stat = RoleStat(role);
         Refresh();
     }
 
     [RelayCommand]
-    private void SetRole(FilterOption option) => Role = option.Value as Position?;
+    private void SetRole(FilterOption option)
+    {
+        if (option.Value is string)
+        {
+            if (IsAramPicked) return;
+            _riftQueue = Queue;
+            Queue = InsightsQueue.Aram;
+            return;
+        }
+        if (IsAramPicked)
+        {
+            // Back to the Rift: the queue first, without a refresh of its own; the role's refresh follows.
+            BackToRift();
+            if (Equals(Role, option.Value as Position?)) { SyncRoleChips(); Refresh(); return; }
+        }
+        Role = option.Value as Position?;
+    }
 
-    public string Title => L.T("Insights");
+    /// <summary>The Roles page from ARAM back to the Summoner's Rift queue it was on, without a refresh (the caller's follows).</summary>
+    private void BackToRift()
+    {
+#pragma warning disable MVVMTK0034 // Set without OnQueueChanged's refresh.
+        _queue = _riftQueue;
+#pragma warning restore MVVMTK0034
+        foreach (var q in QueueOptions) q.IsSelected = q.Queue == Queue;
+        OnPropertyChanged(nameof(Queue));
+        OnPropertyChanged(nameof(IsAramPicked));
+        OnPropertyChanged(nameof(ShowQueueChips));
+    }
+
+    /// <summary>The stat a role's trend opens on: what the role is judged by.</summary>
+    internal static TrendStat RoleStat(Position role) => role switch
+    {
+        Position.Support => TrendStat.VisionPerMinute,
+        Position.Jungle => TrendStat.KillParticipation,
+        Position.Bottom => TrendStat.DamageShare,
+        _ => TrendStat.CsPerMinute,
+    };
+
+    public string Title => Page switch
+    {
+        InsightsPage.Roles => L.T("Roles"),
+        InsightsPage.Matchups => L.T("Matchups"),
+        _ => L.T("Insights"),
+    };
     public MainWindowViewModel? Main => _shell as MainWindowViewModel;
     public IReadOnlyList<InsightsQueueChoice> QueueOptions { get; }
 
@@ -123,9 +203,7 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
     [ObservableProperty] private IReadOnlyList<BarItem> _sessionBars = [];
     [ObservableProperty] private string _sessionText = "";
 
-    // Roles and opponents
-    [ObservableProperty] private IReadOnlyList<BarItem> _roleBars = [];
-    [ObservableProperty] private string _roleText = "";
+    // Lane opponents
     [ObservableProperty] private bool _showRoles;
     public ObservableCollection<InsightOpponentViewModel> Beats { get; } = [];
     public ObservableCollection<InsightOpponentViewModel> Struggles { get; } = [];
@@ -147,9 +225,16 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
     {
         foreach (var q in QueueOptions) q.IsSelected = q.Queue == value;
         OnPropertyChanged(nameof(ShowRoleFilter));
-        // ARAM has no roles: a picked role goes (and refreshes the page), else refresh here.
-        if (value == InsightsQueue.Aram && Role is not null) Role = null;
-        else Refresh();
+        OnPropertyChanged(nameof(IsAramPicked));
+        OnPropertyChanged(nameof(ShowQueueChips));
+        // ARAM has no roles: a picked role goes (and refreshes the page), else refresh here. The Roles page keeps its
+        // role for when it goes back to the Rift.
+        if (value == InsightsQueue.Aram && Role is not null && !IsRolesPage) Role = null;
+        else
+        {
+            SyncRoleChips();
+            Refresh();
+        }
     }
 
     [RelayCommand]
@@ -161,10 +246,43 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
     [RelayCommand]
     private Task OpenGoals() => Main?.NavigateAsync(Section.Rank) ?? Task.CompletedTask;
 
+    [RelayCommand]
+    private Task OpenRoles() => Main?.NavigateAsync(Section.RoleInsights) ?? Task.CompletedTask;
+
+    [RelayCommand]
+    private Task OpenMatchups() => Main?.NavigateAsync(Section.MatchupInsights) ?? Task.CompletedTask;
+
     public Task OnNavigatedToAsync()
     {
+        if (IsRolesPage && MostPlayed() is { } most)
+        {
+            // Opens on the role played most, every time (ARAM when there are no Summoner's Rift games).
+            if (most is Position role)
+            {
+                if (IsAramPicked) BackToRift();
+                if (Role != role) { Role = role; return Task.CompletedTask; }
+                SyncRoleChips();
+            }
+            else if (!IsAramPicked)
+            {
+                _riftQueue = Queue;
+                Queue = InsightsQueue.Aram;
+                return Task.CompletedTask;
+            }
+        }
         Refresh();
         return Task.CompletedTask;
+    }
+
+    /// <summary>The Roles page: the role played most in the picked Summoner's Rift queue, else ARAM if any; null without games.</summary>
+    private object? MostPlayed()
+    {
+        if (_shell.PlayerStats?.History is not { Account: { } account } history) return null;
+        var queue = IsAramPicked ? _riftQueue : Queue;
+        var roles = history.Matches.Where(m => !m.Remake && InQueue(queue, m)).Select(m => m.Player(account.Puuid)?.Role).OfType<Position>()
+            .GroupBy(r => r).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Select(g => (Position?)g.Key).FirstOrDefault();
+        if (roles is { } role) return role;
+        return history.Matches.Any(m => !m.Remake && m.Queue == RiotQueues.Aram && m.Player(account.Puuid) is not null) ? AramChoice : null;
     }
 
     public void OnPlayerStatsChanged() => Refresh();
@@ -202,6 +320,7 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
         var main = Main;
         var stats = _shell.PlayerStats;
         HasAccount = stats?.History.Account is not null;
+        if (IsOverview) RefreshWeek();
         Champions.Clear();
         Beats.Clear();
         Struggles.Clear();
@@ -302,11 +421,8 @@ public sealed partial class InsightsViewModel : ObservableObject, IPage, IPlayer
             ? L.F("Your first two games of a sitting: {0}. From the fourth on: {1}.", Pct((double)early.Wins / early.Games), Pct((double)late.Wins / late.Games))
             : L.T("Play a few more games for this to say something.");
 
-        // Roles and lane opponents (Summoner's Rift).
+        // Lane opponents (Summoner's Rift).
         ShowRoles = Queue != InsightsQueue.Aram;
-        var roles = insights.Roles();
-        RoleBars = roles.Select(b => Bar(b, b.Key.DisplayName())).ToList();
-        RoleText = BestWorst(roles, r => r.DisplayName(), L.T("You win {0} in {1} and {2} in {3}."));
         var opponents = insights.Opponents().Where(o => o.Games >= 2).ToList();
         foreach (var o in opponents.Where(o => o.WinRate > 0.5).OrderByDescending(o => o.WinRate).ThenByDescending(o => o.Games).Take(5))
             if (byKey.GetValueOrDefault(o.Key) is { } info) Beats.Add(new InsightOpponentViewModel(_shell, info, AssetUrls.ChampionSquare(game.Version, info.ImageFile), o, MostPlayedAgainst(o.Key)));
@@ -342,8 +458,18 @@ public sealed partial class InsightsQueueChoice(InsightsQueue queue, string labe
 }
 
 /// <summary>A champion's line: record, KDA, CS a minute, a bar for games played; click opens the champion.</summary>
-public sealed partial class InsightChampionViewModel(IShell shell, ChampionInfo champion, string iconUrl, ChampionPerformance stats, double share, string hex)
+public sealed partial class InsightChampionViewModel(IShell shell, ChampionInfo champion, string iconUrl, ChampionPerformance stats, double share, string hex) : ObservableObject
 {
+    /// <summary>The Roles page: the gold lead at 15 in the role ("+320 gold at 15"); else empty.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLead))]
+    private string _leadText = "";
+
+    [ObservableProperty]
+    private IBrush _leadBrush = Palette.Hex(Palette.Muted);
+
+    public bool HasLead => LeadText.Length > 0;
+
     public ChampionInfo Champion { get; } = champion;
     public string Name => Champion.Name;
     public string IconUrl { get; } = iconUrl;

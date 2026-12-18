@@ -22,6 +22,8 @@ public enum NotificationKind
     Riot,
     /// <summary>A roster change the player's games point to (<see cref="Core.Rules.RosterSuggestions"/>), with Apply and Dismiss.</summary>
     Suggestion,
+    /// <summary>The week before, each Monday (<see cref="Core.Rules.WeeklyReview"/>); opens Insights on it. Its match id is "week:" and the Monday.</summary>
+    Weekly,
 }
 
 /// <summary>
@@ -170,6 +172,11 @@ public sealed partial class MainWindowViewModel
             case NotificationKind.Suggestion:
                 await NavigateAsync(Section.Rosters);
                 break;
+            case NotificationKind.Weekly:
+                await NavigateAsync(Section.Insights);
+                if (notification.Stored.MatchId is { } week && DateOnly.TryParseExact(week.Replace(WeekPrefix, ""), "yyyy-MM-dd", out var monday))
+                    Insights?.ShowWeekOf(monday);
+                break;
         }
     }
 }
@@ -210,6 +217,7 @@ public sealed partial class NotificationViewModel(StoredNotification stored) : O
         NotificationKind.Patch => "sparkles",
         NotificationKind.Update => "download",
         NotificationKind.Suggestion => "lightbulb",
+        NotificationKind.Weekly => "chart-line",
         _ => "triangle-alert",
     };
 

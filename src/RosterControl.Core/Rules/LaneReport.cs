@@ -68,6 +68,8 @@ public sealed class LaneReport
         }
         Snapshots = snapshots;
         CsLead = Valid(opponent) ? timeline.Frames.Select(f => (f.T, f.Cs(me) - f.Cs(opponent))).ToList() : [];
+        GoldLead = Valid(opponent) ? timeline.Frames.Select(f => (f.T, f.Gold(me) - f.Gold(opponent))).ToList() : [];
+        XpLead = Valid(opponent) ? timeline.Frames.Select(f => (f.T, f.Xp(me) - f.Xp(opponent))).ToList() : [];
 
         MyLevel6 = Level6(timeline, me);
         OpponentLevel6 = Valid(opponent) ? Level6(timeline, opponent) : null;
@@ -116,6 +118,8 @@ public sealed class LaneReport
         if (timeline.Events.Where(e => e.K == "building" && e.Building == "TOWER_BUILDING").MinBy(e => e.T) is { } tower)
             firsts.Add(new GameFirst(FirstKind.Tower, tower.T, tower.Team != myTeam, false));
         Firsts = firsts;
+        Epics = JungleReport.EpicTakes(match, timeline, me);
+        Moments = KeyMoments.For(match, timeline, me);
 
         // The bottom lane's own report: the support quest, the pair, vision, roams.
         Support = role is Position.Support or Position.Bottom ? new SupportReport(match, timeline, me, opponent) : null;
@@ -154,6 +158,9 @@ public sealed class LaneReport
 
     /// <summary>The CS lead over the lane opponent at each frame (seconds, lead); empty without an opponent.</summary>
     public IReadOnlyList<(int T, int Lead)> CsLead { get; }
+    /// <summary>The gold and XP leads over the lane opponent at each frame; empty without an opponent.</summary>
+    public IReadOnlyList<(int T, int Lead)> GoldLead { get; }
+    public IReadOnlyList<(int T, int Lead)> XpLead { get; }
 
     /// <summary>When the player reached level 6 (seconds), or null if they didn't.</summary>
     public int? MyLevel6 { get; }
@@ -167,6 +174,10 @@ public sealed class LaneReport
     public int EarlyAssists { get; }
     public IReadOnlyList<GameFirst> Firsts { get; }
     public GameFirst? First(FirstKind kind) => Firsts.FirstOrDefault(f => f.Kind == kind);
+    /// <summary>Every epic monster taken, and the player's part in it (any role: the Objectives card).</summary>
+    public IReadOnlyList<EpicTake> Epics { get; }
+    /// <summary>The game's turning points (<see cref="KeyMoments"/>).</summary>
+    public IReadOnlyList<KeyMoment> Moments { get; }
 
     /// <summary>The enemy in the player's role (the lane opponent), as a player number; -1 when there's none.</summary>
     public static int OpponentOf(RiotMatch match, int me)

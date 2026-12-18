@@ -458,6 +458,9 @@
     <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
     <DataTemplate DataType="vm:GamesViewModel"><v:GamesView /></DataTemplate>
     <DataTemplate DataType="vm:RankViewModel"><v:RankView /></DataTemplate>
+    <!-- The Insights pages' own view models come first: they're InsightsViewModels too -->
+    <DataTemplate DataType="vm:RoleInsightsViewModel"><v:RoleInsightsView /></DataTemplate>
+    <DataTemplate DataType="vm:MatchupInsightsViewModel"><v:MatchupInsightsView /></DataTemplate>
     <DataTemplate DataType="vm:InsightsViewModel"><v:InsightsView /></DataTemplate>
     <DataTemplate DataType="vm:OverlaysViewModel"><v:OverlaysView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
@@ -711,10 +714,24 @@
                   </StackPanel>
                 </RadioButton>
                 <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsInsightsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Insights}"
-                             c:Tr.Tip="Insights — patterns in your games: form, champions, when you play, matchups" Name="NavInsights">
+                             c:Tr.Tip="Insights — your week, form, champions, when you play" Name="NavInsights">
                   <StackPanel Classes="navitem">
                     <Border Classes="navicon"><c:LucideIcon Kind="chart-line" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                     <TextBlock c:Tr.Text="Insights" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRoleInsightsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.RoleInsights}"
+                             c:Tr.Tip="Roles — each role on its own: early game, leads, objectives, champions" Name="NavRoleInsights">
+                  <StackPanel Classes="navitem">
+                    <Border Classes="navicon"><c:LucideIcon Kind="layers" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
+                    <TextBlock c:Tr.Text="Roles" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsMatchupInsightsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.MatchupInsights}"
+                             c:Tr.Tip="Matchups — lane opponents, champions you beat or lose to, players you play with" Name="NavMatchupInsights">
+                  <StackPanel Classes="navitem">
+                    <Border Classes="navicon"><c:LucideIcon Kind="crosshair" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
+                    <TextBlock c:Tr.Text="Matchups" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                   </StackPanel>
                 </RadioButton>
                 <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsOverlaysSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Overlays}"
@@ -789,6 +806,12 @@
               </RadioButton>
               <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsInsightsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Insights}">
                 <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="chart-line" /><TextBlock c:Tr.Text="Insights" /></StackPanel>
+              </RadioButton>
+              <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsRoleInsightsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.RoleInsights}">
+                <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="layers" /><TextBlock c:Tr.Text="Roles" /></StackPanel>
+              </RadioButton>
+              <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsMatchupInsightsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.MatchupInsights}">
+                <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="crosshair" /><TextBlock c:Tr.Text="Matchups" /></StackPanel>
               </RadioButton>
             </StackPanel>
             <TextBlock c:Tr.Text="LIBRARY" Classes="overline muted" Margin="14,10,0,4" />

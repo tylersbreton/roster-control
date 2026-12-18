@@ -71,21 +71,7 @@ public sealed class JungleReport
         MyGanks = Ganks(match, timeline, me);
         TheirGanks = Valid(opponent) ? Ganks(match, timeline, opponent) : [];
 
-        // Epic monsters: the grubs taken together are one.
-        var epics = new List<EpicTake>();
-        foreach (var e in timeline.Events.Where(e => e.K == "monster").OrderBy(e => e.T))
-        {
-            var ours = e.Team == myTeam;
-            var you = e.P == me || e.Assists?.Contains(me) == true;
-            var near = you || Near(timeline, me, e);
-            if (e.Monster == "HORDE" && epics.Count > 0 && epics[^1] is { Monster: "HORDE" } last && last.Ours == ours && e.T - last.T <= 90)
-            {
-                epics[^1] = last with { You = last.You || you, Near = last.Near || near, Count = last.Count + 1 };
-                continue;
-            }
-            epics.Add(new EpicTake(e.Monster ?? "", e.T, ours, you, near));
-        }
-        Epics = epics;
+        Epics = EpicTakes(match, timeline, me);
 
         var mine = Valid(me) ? players[me].Stats : null;
         var theirs = Valid(opponent) ? players[opponent].Stats : null;
@@ -121,6 +107,26 @@ public sealed class JungleReport
     public int BuffsStolen { get; }
     public int EpicSteals { get; }
     public int EpicOnSpawn { get; }
+
+    /// <summary>The epic monsters taken in a game, and the player's part in each (the grubs taken together are one).</summary>
+    public static IReadOnlyList<EpicTake> EpicTakes(RiotMatch match, RiotTimeline timeline, int me)
+    {
+        var myTeam = me >= 0 && me < match.Players.Count ? match.Players[me].Team : 100;
+        var epics = new List<EpicTake>();
+        foreach (var e in timeline.Events.Where(e => e.K == "monster").OrderBy(e => e.T))
+        {
+            var ours = e.Team == myTeam;
+            var you = e.P == me || e.Assists?.Contains(me) == true;
+            var near = you || Near(timeline, me, e);
+            if (e.Monster == "HORDE" && epics.Count > 0 && epics[^1] is { Monster: "HORDE" } last && last.Ours == ours && e.T - last.T <= 90)
+            {
+                epics[^1] = last with { You = last.You || you, Near = last.Near || near, Count = last.Count + 1 };
+                continue;
+            }
+            epics.Add(new EpicTake(e.Monster ?? "", e.T, ours, you, near));
+        }
+        return epics;
+    }
 
     /// <summary>The lane at a place on the map, or null in the jungle, the river or a base.</summary>
     public static RiftLane? LaneAt(int x, int y)

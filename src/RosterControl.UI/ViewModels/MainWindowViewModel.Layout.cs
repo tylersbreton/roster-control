@@ -176,7 +176,7 @@ public sealed partial class MainWindowViewModel
     public bool ShowSidebarLabels => ShowSidebarHeadings || IsRail;
 
     /// <summary>The bottom tab bar's "More" is highlighted while one of its pages is open.</summary>
-    public bool IsMoreSection => CurrentSection is Section.Draft or Section.Games or Section.Rank or Section.Insights or Section.Overlays or Section.Counters or Section.Stats or Section.Random or Section.TierLists or Section.Settings;
+    public bool IsMoreSection => CurrentSection is Section.Draft or Section.Games or Section.Rank or Section.Insights or Section.RoleInsights or Section.MatchupInsights or Section.Overlays or Section.Counters or Section.Stats or Section.Random or Section.TierLists or Section.Settings;
 
     partial void OnLayoutChanged(ShellLayout value)
     {
@@ -193,6 +193,8 @@ public sealed partial class MainWindowViewModel
         Section.Games => L.T("Match history"),
         Section.Rank => L.T("Rank"),
         Section.Insights => L.T("Insights"),
+        Section.RoleInsights => L.T("Roles"),
+        Section.MatchupInsights => L.T("Matchups"),
         Section.Overlays => L.T("Stream overlays"),
         Section.Counters => L.T("Counter Picks"),
         Section.Stats => L.T("Stats"),

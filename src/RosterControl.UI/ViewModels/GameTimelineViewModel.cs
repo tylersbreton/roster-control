@@ -332,7 +332,11 @@ public sealed class GameTimelineViewModel
             var minute = f.T / 60.0;
             return new TrendPoint(minute, lead, L.F("{0} min: {1}", Math.Round(minute).ToString(L.Culture), Signed(lead)));
         }).ToList();
-        GoldMarkers = aram?.Buildings.Select(b => new TrendMarker(b.T / 60.0, b.Ours, b.Inhibitor)).ToList() ?? [];
+        // Key moments (the Rift), listed under the chart and marked on it; ARAM marks its towers instead.
+        Moments = new KeyMomentsViewModel(isAram ? [] : report.Moments.Select(m => new KeyMomentViewModel(m, NameOf)).ToList());
+        GoldMarkers = aram?.Buildings.Select(b => new TrendMarker(b.T / 60.0, b.Ours, b.Inhibitor)).ToList()
+            ?? Moments.Items.Select(m => m.Marker).ToList();
+        Objectives = isAram ? [] : Core.Rules.Objectives.ForGame(match, me, report.Epics).Select(o => new GameObjectiveViewModel(o)).ToList();
         if (aram is not null)
         {
             AramJobText = aram.Jobs.Count == 0 ? L.T("Your job: none in particular; a teammate led in each.")
@@ -436,8 +440,14 @@ public sealed class GameTimelineViewModel
     public string AramFightSummary { get; }
     public IReadOnlyList<TimelineFightViewModel> AramFights { get; }
     public bool HasAramFights => AramFights.Count > 0;
-    /// <summary>Towers and inhibitors falling, on the gold chart (in ARAM).</summary>
+    /// <summary>Towers and inhibitors falling (in ARAM), or the key moments (on the Rift), on the gold chart.</summary>
     public IReadOnlyList<TrendMarker> GoldMarkers { get; }
+    /// <summary>The game's turning points, under the gold chart.</summary>
+    public KeyMomentsViewModel Moments { get; }
+    public bool HasMoments => Moments.Items.Count > 0;
+    /// <summary>A line for each objective taken: dragons, grubs, Herald, Baron, Atakhan.</summary>
+    public IReadOnlyList<GameObjectiveViewModel> Objectives { get; }
+    public bool HasObjectives => Objectives.Count > 0;
     /// <summary>You played support: the CS figures give way to the support's.</summary>
     public bool IsSupport { get; }
     /// <summary>A support game whose timeline has positions and wards (version 3).</summary>
@@ -580,7 +590,7 @@ public sealed class GameTimelineViewModel
             Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted));
     }
 
-    private static string Signed(double value) =>
+    internal static string Signed(double value) =>
         (value > 0 ? "+" : value < 0 ? "−" : "") + Math.Abs(Math.Round(value)).ToString("N0", L.Culture);
 
     private static TimelineStatViewModel Stat(string label, int you, int? them, bool gold)
@@ -621,4 +631,144 @@ public sealed record TimelineSkillViewModel(int Level, string Letter, bool IsUlt
 public sealed record TimelineTripViewModel(string TimeText, IReadOnlyList<GameIconViewModel> Items, string GoldText = "")
 {
     public bool HasGold => GoldText.Length > 0;
+}
+
+/// <summary>A game's key moments and which one is pointed at (in the list or on the chart): -1 for none.</summary>
+public sealed partial class KeyMomentsViewModel : CommunityToolkit.Mvvm.ComponentModel.ObservableObject
+{
+    public KeyMomentsViewModel(IReadOnlyList<KeyMomentViewModel> items)
+    {
+        Items = items;
+        for (var i = 0; i < items.Count; i++) (items[i].Owner, items[i].Index) = (this, i);
+    }
+
+    public IReadOnlyList<KeyMomentViewModel> Items { get; }
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    private int _hovered = -1;
+
+    partial void OnHoveredChanged(int value)
+    {
+        for (var i = 0; i < Items.Count; i++) Items[i].IsHighlighted = i == value;
+    }
+}
+
+/// <summary>
+/// One key moment: "24:10 · Baron Nashor · your team · you were in on it", a dot in the good or bad colour, and its mark
+/// on the gold chart.
+/// </summary>
+public sealed partial class KeyMomentViewModel : CommunityToolkit.Mvvm.ComponentModel.ObservableObject
+{
+    public KeyMomentViewModel(KeyMoment moment, Func<int, string?> name)
+    {
+        Moment = moment;
+        string Who(int player) => name(player) ?? L.T("a minion or tower");
+        var clock = GameTimelineViewModel.Clock;
+        TimeText = moment.Until > moment.T && moment.Kind is MomentKind.Teamfight or MomentKind.GoldSwing
+            ? L.F("{0}–{1}", clock(moment.T), clock(moment.Until)) : clock(moment.T);
+        string Team(bool ours) => ours ? L.T("your team") : L.T("their team");
+        string Monster() => moment.Monster switch
+        {
+            "DRAGON" when moment.Sub == "ELDER_DRAGON" => L.T("Elder Dragon"),
+            "DRAGON" when moment.Count >= 4 => L.T("Dragon soul"),
+            "DRAGON" => L.T("First dragon"),
+            "HORDE" => L.T("Void Grubs"),
+            "INHIBITOR" => L.T("an inhibitor"),
+            { } m => GameTimelineViewModel.MonsterText(m),
+            _ => "",
+        };
+        Text = moment.Kind switch
+        {
+            MomentKind.FirstBlood => L.F("First blood for {0}", Team(moment.Ours)),
+            MomentKind.Multikill => moment.Count switch
+            {
+                3 => L.T("Your triple kill"),
+                4 => L.T("Your quadra kill"),
+                _ => L.T("Your penta kill"),
+            },
+            MomentKind.Shutdown => moment.Ours
+                ? L.F("Shutdown on {0}, who had {1} kills without dying", Who(moment.Player), moment.Count)
+                : L.F("{0} shut you down: you had {1} kills without dying", Who(moment.Player), moment.Count),
+            MomentKind.Teamfight => (moment.OurKills > moment.TheirKills ? L.F("Fight won {0}–{1}", moment.OurKills, moment.TheirKills)
+                : moment.OurKills < moment.TheirKills ? L.F("Fight lost {0}–{1}", moment.OurKills, moment.TheirKills)
+                : L.F("Even fight {0}–{1}", moment.OurKills, moment.TheirKills)) + (moment.Ace ? " · " + L.T("ace") : ""),
+            MomentKind.Objective => L.F("{0} · {1}", Monster(), Team(moment.Ours)),
+            MomentKind.FirstTower => L.F("First tower · {0}", Team(moment.Ours)),
+            MomentKind.Inhibitor => L.F("First inhibitor · {0}", Team(moment.Ours)),
+            MomentKind.GoldSwing => L.F("Team gold lead {0} in {1}", GameTimelineViewModel.Signed(moment.Gold),
+                L.P("{0} minute", "{0} minutes", (int)Math.Round((moment.Until - moment.T) / 60.0))),
+            MomentKind.DeathBeforeObjective => L.F("You died; {0} later their team took {1}", clock(moment.Until - moment.T),
+                moment.Monster == "DRAGON" && moment.Sub != "ELDER_DRAGON" ? L.T("a dragon") : Monster()),
+            _ => "",
+        };
+        YouText = moment.Kind switch
+        {
+            MomentKind.Teamfight or MomentKind.Objective or MomentKind.FirstBlood => moment.You ? L.T("you were in on it") : L.T("you weren't in it"),
+            _ => "",
+        };
+        var neutral = moment.Kind == MomentKind.Teamfight && moment.OurKills == moment.TheirKills;
+        Brush = Palette.Hex(neutral ? Palette.Muted : moment.Ours ? Palette.Good : Palette.Bad);
+        Marker = new TrendMarker(moment.T / 60.0, moment.Ours, moment.Strong, $"{TimeText} · {Text}" + (YouText.Length > 0 ? " · " + YouText : ""));
+    }
+
+    public KeyMoment Moment { get; }
+    public string TimeText { get; }
+    public string Text { get; }
+    public string YouText { get; }
+    public bool HasYou => YouText.Length > 0;
+    public IBrush Brush { get; }
+    public TrendMarker Marker { get; }
+    public double DotSize => Moment.Strong ? 10 : 7;
+
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    private bool _isHighlighted;
+
+    internal KeyMomentsViewModel? Owner { get; set; }
+    internal int Index { get; set; }
+
+    /// <summary>The pointer is on this line: its mark on the chart lights up.</summary>
+    public void Point()
+    {
+        if (Owner is not null) Owner.Hovered = Index;
+    }
+
+    public void Leave()
+    {
+        if (Owner is not null && Owner.Hovered == Index) Owner.Hovered = -1;
+    }
+}
+
+/// <summary>"Dragons · 3–1 · first: your team 6:12 · you in on 2, near 1".</summary>
+public sealed class GameObjectiveViewModel
+{
+    public GameObjectiveViewModel(GameObjective o)
+    {
+        Label = ObjectiveName(o.Kind);
+        ScoreText = L.F("{0}–{1}", o.Ours, o.Theirs);
+        var parts = new List<string>();
+        if (o.FirstOurs is { } firstOurs)
+            parts.Add(o.FirstT is { } t
+                ? (firstOurs ? L.F("first: your team, {0}", GameTimelineViewModel.Clock(t)) : L.F("first: their team, {0}", GameTimelineViewModel.Clock(t)))
+                : firstOurs ? L.T("first: your team") : L.T("first: their team"));
+        if (o.HasTimeline && o.Ours > 0)
+            parts.Add(o.YouIn + o.YouNear == 0 ? L.T("you weren't at any of your team's")
+                : o.YouNear == 0 ? L.F("you were in on {0} of your team's {1}", o.YouIn, o.Ours)
+                : L.F("you were in on {0} and near {1} of your team's {2}", o.YouIn, o.YouNear, o.Ours));
+        DetailText = string.Join(" · ", parts);
+        ScoreBrush = Palette.Hex(o.Ours > o.Theirs ? Palette.Good : o.Ours < o.Theirs ? Palette.Bad : Palette.Muted);
+    }
+
+    public string Label { get; }
+    public string ScoreText { get; }
+    public string DetailText { get; }
+    public IBrush ScoreBrush { get; }
+
+    internal static string ObjectiveName(ObjectiveKind kind) => kind.Monster switch
+    {
+        "DRAGON" => L.T("Dragons"),
+        "HORDE" => L.T("Void Grubs"),
+        "RIFTHERALD" => L.T("Rift Herald"),
+        "BARON_NASHOR" => L.T("Baron Nashor"),
+        _ => L.T("Atakhan"),
+    };
 }

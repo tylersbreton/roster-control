@@ -21,6 +21,20 @@ public partial class GamesView : UserControl
 
     private void OnDayClicked(object? sender, Controls.DayClickedEventArgs e) => _vm?.PickDay(e.Day);
 
+    /// <summary>A key moment's line pointed at (or tapped): its mark on the gold chart lights up.</summary>
+    private void OnMomentEntered(object? sender, Avalonia.Input.PointerEventArgs e)
+    {
+        if (sender is Control { DataContext: KeyMomentViewModel moment }) moment.Point();
+    }
+
+    private void OnMomentPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e) => OnMomentEntered(sender, e);
+
+    private void OnMomentExited(object? sender, Avalonia.Input.PointerEventArgs e)
+    {
+        // A finger's tap leaves the line lit until another is tapped (touch has no hover).
+        if (e.Pointer.Type == Avalonia.Input.PointerType.Mouse && sender is Control { DataContext: KeyMomentViewModel moment }) moment.Leave();
+    }
+
     /// <summary>
     /// Within a screen of the end, the list takes its next page of games. Adding them grows the extent, which comes back
     /// here, so a tall window keeps taking pages until it's filled.

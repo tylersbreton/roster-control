@@ -14,7 +14,7 @@ namespace RosterControl.UI.ViewModels;
 /// scuttles, buffs stolen and epic monsters taken on spawn. Says how many games it's from.
 /// Also the death map (<see cref="RefreshDeathMap"/>): where you died, or got takedowns, over the games shown.
 /// </summary>
-public sealed partial class InsightsViewModel
+public partial class InsightsViewModel
 {
     [ObservableProperty] private bool _showJungle;
     [ObservableProperty] private bool _hasJungle;
