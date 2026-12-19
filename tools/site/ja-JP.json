@@ -180,7 +180,7 @@
   "Meraki Analytics:": "Meraki Analytics：",
   "the roles each champion is played in.": "各チャンピオンがプレイされるロール。",
   "Roster Control's stats server, on Cloudflare:": "Roster Controlの統計サーバー（Cloudflare上）：",
-  "OP.GG's daily ranked win rates and matchups for the Meta tab, and the champion changes each patch brought (worked out from the game files) for Patch review.": "メタタブで使う、OP.GGの毎日のランク戦の勝率と対面データと、パッチの見直しで使う、各パッチでのチャンピオンの変更（ゲームファイルから算出）。",
+  "OP.GG's daily ranked win rates and matchups for the Meta tab, the champion changes each patch brought for Patch review, and what the test server (PBE) changes for the next patch for the Next patch page (both worked out from the game files).": "メタタブで使う、OP.GGの毎日のランク戦の勝率と対面データ、パッチの見直しで使う、各パッチでのチャンピオンの変更、そして「次のパッチ」ページで使う、次のパッチでテストサーバー（PBE）が変えること（どちらもゲームファイルから算出）。",
   "GitHub:": "GitHub：",
   "update checks and downloads, in the Windows app only.": "アップデートの確認とダウンロード（Windowsアプリのみ）。",
   "Send feedback": "フィードバックを送る",

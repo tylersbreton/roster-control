@@ -180,7 +180,7 @@
   "Meraki Analytics:": "Meraki Analytics：",
   "the roles each champion is played in.": "每个英雄所打的位置。",
   "Roster Control's stats server, on Cloudflare:": "Roster Control 的统计服务器（位于 Cloudflare）：",
-  "OP.GG's daily ranked win rates and matchups for the Meta tab, and the champion changes each patch brought (worked out from the game files) for Patch review.": "“版本”标签页使用的 OP.GG 每日排位胜率和对位数据，以及“版本检查”使用的每个版本的英雄改动（根据游戏文件算出）。",
+  "OP.GG's daily ranked win rates and matchups for the Meta tab, the champion changes each patch brought for Patch review, and what the test server (PBE) changes for the next patch for the Next patch page (both worked out from the game files).": "“版本”标签页使用的 OP.GG 每日排位胜率和对位数据，“版本检查”使用的每个版本的英雄改动，以及“下个版本”页面使用的测试服（PBE）在下个版本中的改动（两者都根据游戏文件算出）。",
   "GitHub:": "GitHub：",
   "update checks and downloads, in the Windows app only.": "检查和下载更新（仅限 Windows 应用）。",
   "Send feedback": "发送反馈",

@@ -180,7 +180,7 @@
   "Meraki Analytics:": "Meraki Analytics:",
   "the roles each champion is played in.": "los roles en los que se juega cada campeón.",
   "Roster Control's stats server, on Cloudflare:": "El servidor de estadísticas de Roster Control, en Cloudflare:",
-  "OP.GG's daily ranked win rates and matchups for the Meta tab, and the champion changes each patch brought (worked out from the game files) for Patch review.": "las tasas de victoria y los enfrentamientos diarios de clasificatorias de OP.GG para la pestaña Meta, y los cambios de campeones de cada parche (calculados a partir de los archivos del juego) para la revisión del parche.",
+  "OP.GG's daily ranked win rates and matchups for the Meta tab, the champion changes each patch brought for Patch review, and what the test server (PBE) changes for the next patch for the Next patch page (both worked out from the game files).": "las tasas de victoria y los enfrentamientos diarios de clasificatorias de OP.GG para la pestaña Meta, los cambios de campeones de cada parche para la revisión del parche, y lo que cambia el servidor de pruebas (PBE) en el próximo parche para la página Próximo parche (ambos calculados a partir de los archivos del juego).",
   "GitHub:": "GitHub:",
   "update checks and downloads, in the Windows app only.": "búsqueda y descarga de actualizaciones, solo en la app para Windows.",
   "Send feedback": "Enviar comentarios",

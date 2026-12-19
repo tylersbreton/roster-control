@@ -204,6 +204,51 @@ test("patch changes are served per patch (or the newest), one row per champion, 
   assert.equal(requestKind("/v1/patch-changes"), "meta.patch-changes");
 });
 
+test("the next-patch preview is served per language (English when one is missing), in parts, with an ETag", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const get = async (path, headers = {}) => {
+    const r = await handle(new Request("https://meta.example" + path, { headers }), env);
+    return { status: r.status, etag: r.headers.get("ETag"), locale: r.headers.get("X-Next-Patch-Locale"), cache: r.headers.get("Cache-Control"), text: r.status === 200 ? await r.text() : "" };
+  };
+  assert.equal((await get("/v1/next-patch")).status, 404, "nothing worked out yet");
+
+  // What tools/next-patch.cs writes: each language's document in parts, then the run.
+  const doc = { format: 1, patch: "17.1", live: "16.24", build: "17.1.1+x", liveBuild: "16.24.9+y", entries: [{ kind: "item", id: "3091", name: "Wit's End" }] };
+  const korean = { ...doc, entries: [{ kind: "item", id: "3091", name: "마법사의 최후" }] };
+  const write = (changedAt, documents) => db.exec([
+    "DELETE FROM next_patch_parts;",
+    ...Object.entries(documents).flatMap(([locale, d]) => {
+      const text = JSON.stringify(d).replaceAll("'", "''");
+      const half = Math.floor(text.length / 2);
+      return [text.slice(0, half), text.slice(half)].map((part, i) => `INSERT INTO next_patch_parts (locale, part, body) VALUES ('${locale}', ${i}, '${part}');`);
+    }),
+    `INSERT OR REPLACE INTO next_patch_run (id, patch, live, build, live_build, written_at, changed_at, entries) VALUES (1, '17.1', '16.24', '17.1.1+x', '16.24.9+y', '${changedAt}', '${changedAt}', 1);`,
+  ].join("\n"));
+  write("2026-12-18T10:00:00Z", { default: doc, ko_kr: korean });
+
+  const english = await get("/v1/next-patch");
+  assert.equal(english.status, 200);
+  assert.deepEqual(JSON.parse(english.text), doc, "the parts joined in order");
+  assert.equal(english.locale, "default");
+  assert.equal(english.cache, "public, max-age=900");
+  assert.ok(english.etag?.startsWith('"17.1.1+x|'));
+  assert.deepEqual(JSON.parse((await get("/v1/next-patch?lang=ko_kr")).text), korean);
+  const french = await get("/v1/next-patch?lang=fr_fr");
+  assert.equal(french.locale, "default", "a language not written yet: English, and the header says so");
+  assert.deepEqual(JSON.parse(french.text), doc);
+
+  // The app asks with its copy's ETag: an empty 304 until the content changes.
+  assert.equal((await get("/v1/next-patch", { "If-None-Match": english.etag })).status, 304);
+  write("2026-12-19T10:00:00Z", { default: doc });
+  const changed = await get("/v1/next-patch", { "If-None-Match": english.etag });
+  assert.equal(changed.status, 200);
+  assert.notEqual(changed.etag, english.etag);
+
+  assert.equal((await get("/v1/next-patch?lang=../x")).status, 400);
+  assert.equal(requestKind("/v1/next-patch"), "meta.next-patch");
+});
+
 // The lane matchup guide (JSON): its full counter list, for the role in its summary.
 const guide = (position, opponents) => JSON.stringify({
   my_champion: "Ahri", data: {

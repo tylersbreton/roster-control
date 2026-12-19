@@ -23,7 +23,7 @@ const GROUPS = [
 ];
 const groupOf = kind => GROUPS.find(g => g.test(kind));
 const KIND_LABELS = {
-  "meta.days": "Meta stats: days available", "meta.day": "Meta stats: a day's numbers", "meta.patch-changes": "Patch changes: champions changed in a patch", downloads: "Downloads chart data",
+  "meta.days": "Meta stats: days available", "meta.day": "Meta stats: a day's numbers", "meta.patch-changes": "Patch changes: champions changed in a patch", "meta.next-patch": "Next patch: the test server against live", downloads: "Downloads chart data",
   "share.create": "Share code made", "share.claim": "Share code opened", feedback: "Feedback sent", errors: "Error report sent",
   "riot.account": "Riot ID looked up", "riot.match-ids": "Riot: list of games", "riot.matches": "Riot: games", "riot.profile": "Riot: rank and mastery",
   "riot.timeline": "Riot: game timeline", index: "API index", admin: "Admin tools", preflight: "Browser preflight", other: "Unknown address",

@@ -2999,6 +2999,113 @@ public class AppScreenTests
         Assert.That(draft.ClientText, Is.Empty);
     }
 
+    private static FakeNextPatch NextPatch => (FakeNextPatch)UiTestHost.Services.GetRequiredService<INextPatchService>();
+
+    /// <summary>
+    /// The Next patch page: the test server's changes A–Z by kind, numbers with their history across test builds, text
+    /// with the changed words marked, your builds that use something changed, filters, and the navigation dot.
+    /// </summary>
+    [AvaloniaTest, Order(31)]
+    public void Next_patch_shows_the_test_servers_changes()
+    {
+        var window = Window();
+        var prefs = UiTestHost.Services.GetRequiredService<PreferencesStore>();
+        var changedAt = DateTimeOffset.UtcNow.AddHours(-2);
+        prefs.Set(MainWindowViewModel.NextPatchSeenKey, "");
+        NextPatch.Preview = FakeNextPatch.Sample(Game, changedAt);
+        try
+        {
+            // A new test build: the dot shows on the sidebar item until the page is opened.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+            UiTestHost.Run(async () => { await Vm.RefreshNextPatchAsync(); return true; });
+            Assert.That(Vm.HasUnseenNextPatch, Is.True);
+            var nav = window.GetVisualDescendants().OfType<RadioButton>().Single(r => r.Name == "NextPatchNav");
+            Assert.That(nav.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Ellipse>().Single().IsEffectivelyVisible, Is.True);
+            Capture("91a-next-patch-nav-dot");
+
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.NextPatch));
+            UiTestHost.Settle(30);
+            var page = (NextPatchViewModel)Vm.CurrentPage!;
+            Assert.That(Vm.HasUnseenNextPatch, Is.False, "opening the page clears the dot");
+            Assert.That(prefs.Get(MainWindowViewModel.NextPatchSeenKey, ""), Is.Not.Empty);
+            Assert.That(page.Heading, Is.EqualTo($"NEXT PATCH · {NextPatch.Preview.Patch}"));
+            Assert.That(page.Champions.Select(c => c.Name), Is.EqualTo(new[] { "Ahri", "Aurelia", "Garen" }));
+            Assert.That(page.Items.Select(i => i.StatusText), Is.EqualTo(new[] { "Adjusted", "New", "Removed" }));
+            Assert.That((page.Runes.Count, page.Spells.Count), Is.EqualTo((1, 1)));
+
+            var ahri = page.Champions[0];
+            Assert.That((ahri.IsNerf, ahri.StatusText, ahri.IsLatest), Is.EqualTo((true, "Nerfed", true)));
+            Assert.That(ahri.Lines.Select(l => $"{l.SlotText} · {l.Label}: {l.ChangeText}"), Is.EqualTo(new[]
+            {
+                "Stats · Health: 590 → 570",
+                "Q · Total damage: 40/65/90/115/140 (+45% AP) → 35/60/85/110/135 (+45% AP)",
+                "E · Cooldown: 12",
+            }));
+            Assert.That(ahri.Lines[0].HistoryText, Does.StartWith("Changed on ").And.EndWith(" · was 580"));
+            Assert.That(ahri.Lines[1].HistoryText, Does.StartWith("Added on "));
+            Assert.That((ahri.Lines[2].IsReverted, ahri.Lines[2].HistoryText), Is.EqualTo((true, $"Back to live on {NextPatchViewModel.Date(changedAt)} (the test server had 13)")));
+            Assert.That(page.Champions[1].StatusText, Is.EqualTo("New champion"));
+
+            var luden = page.Items[0];
+            Assert.That(luden.Lines.Select(l => $"{l.Label}: {l.ChangeText}"), Is.EqualTo(new[] { "Ability Power: 90 → 100", "Gold: 2,750 → 2,850" }));
+            Assert.That(luden.TextParts.Where(p => p.Kind == WordChange.Removed).Select(p => p.Text), Is.EqualTo(new[] { "100", "enemy" }));
+            Assert.That(luden.TextParts.Where(p => p.Kind == WordChange.Added).Select(p => p.Text), Is.EqualTo(new[] { "120", "two enemies" }));
+            Assert.That(page.Items[1].Lines.Select(l => $"{l.Label}: {l.ChangeText}"), Is.EqualTo(new[] { "Ability Power: 60", "Gold: 2,600" }));
+            Assert.That(page.Spells[0].Lines.Single().ChangeText, Is.EqualTo("300 → 280"));
+
+            // Both seeded Ahri builds use Luden's, Zhonya's (removed), Electrocute and Flash (other tests add builds too).
+            var ahriBuilds = page.Builds.Where(b => b.Build.ChampionId == "Ahri").ToList();
+            Assert.That(ahriBuilds.Select(b => b.BuildName), Is.SupersetOf(new[] { "Standard", "vs Assassins" }));
+            Assert.That(ahriBuilds[0].Changes.Select(c => c.Name), Is.SupersetOf(new[] { "Luden's Echo", "Zhonya's Hourglass" }));
+            Assert.That(ahriBuilds[0].Changes.Single(c => c.Name == "Zhonya's Hourglass").StatusText, Is.EqualTo("removed"));
+            Capture("91-next-patch");
+
+            // Filters: kinds, buffs or nerfs, the newest test build, search.
+            page.ShowItems = true;
+            Assert.That((page.Champions.Count, page.Items.Count, page.Runes.Count), Is.EqualTo((0, 3, 0)));
+            page.ShowItems = false;
+            page.OnlyBuffs = true;
+            Assert.That(page.Champions.Select(c => c.Name), Is.EqualTo(new[] { "Garen" }));
+            Assert.That(page.Spells, Has.Count.EqualTo(1));
+            page.OnlyNerfs = true;
+            Assert.That(page.OnlyBuffs, Is.False, "one or the other");
+            Assert.That(page.Champions.Select(c => c.Name), Is.EqualTo(new[] { "Ahri" }));
+            page.ClearFiltersCommand.Execute(null);
+            page.OnlyLatest = true;
+            Assert.That(page.Champions.Select(c => c.Name).Concat(page.Spells.Select(s => s.Id)), Is.EqualTo(new[] { "Ahri", "SummonerFlash" }));
+            page.ClearFiltersCommand.Execute(null);
+            page.Search = "gar";
+            Assert.That(page.Champions.Select(c => c.Name), Is.EqualTo(new[] { "Garen" }));
+            Assert.That(page.NothingMatches, Is.False);
+            page.Search = "zzz";
+            Assert.That(page.NothingMatches, Is.True);
+            page.ClearFiltersCommand.Execute(null);
+
+            // Seen: the same preview doesn't bring the dot back; a later change does.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+            UiTestHost.Run(async () => { await Vm.RefreshNextPatchAsync(); return true; });
+            Assert.That(Vm.HasUnseenNextPatch, Is.False);
+            NextPatch.Preview = NextPatch.Preview with { ChangedAt = changedAt.AddHours(1) };
+            UiTestHost.Run(async () => { await Vm.RefreshNextPatchAsync(); return true; });
+            Assert.That(Vm.HasUnseenNextPatch, Is.True);
+
+            // Phones: the More tab and its row carry the dot.
+            var phone = Window(402, 874);
+            UiTestHost.Settle(10);
+            var moreTab = phone.GetVisualDescendants().OfType<RadioButton>().Single(r => r.Name == "MoreTab");
+            Assert.That(moreTab.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Ellipse>().Single().IsEffectivelyVisible, Is.True);
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.NextPatch));
+            UiTestHost.Settle(30);
+            Capture("91b-next-patch-phone");
+        }
+        finally
+        {
+            NextPatch.Preview = null;
+            UiTestHost.Run(async () => { await Vm.RefreshNextPatchAsync(); return true; });
+            Window();
+        }
+    }
+
     // ── Phones, the iPhone Duo and iPads ────────────────────────────────────────────────────────────
 
     /// <summary>
@@ -3126,6 +3233,11 @@ public class AppScreenTests
                 // With a patch's champion changes (yours first, a flagged drop) as well as the builds.
                 ShowPatchChanges(true);
                 Vm.OpenPatchReview();
+            }),
+            ("next-patch", _ =>
+            {
+                NextPatch.Preview ??= FakeNextPatch.Sample(Game, DateTimeOffset.UtcNow.AddHours(-2));
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.NextPatch));
             }),
             ("items", _ =>
             {

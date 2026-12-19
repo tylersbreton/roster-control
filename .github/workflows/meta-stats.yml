@@ -156,3 +156,4 @@ jobs:
         run: |
           gh api -X PUT "repos/${{ github.repository }}/actions/workflows/meta-stats.yml/enable"
           gh api -X PUT "repos/${{ github.repository }}/actions/workflows/patch-changes.yml/enable"
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/next-patch.yml/enable"

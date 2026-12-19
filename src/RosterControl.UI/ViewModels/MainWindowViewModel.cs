@@ -39,8 +39,9 @@ public enum Section
     RoleInsights = 16,
     // 17 on main too, where 13–16 are kept free for the pages above.
     TierLists = 17,
-    /// <summary>Insights → Matchups. 18 is taken here: main's next new page should be 19.</summary>
+    /// <summary>Insights → Matchups. 18 is taken here: main's next new page should be 20.</summary>
     MatchupInsights = 18,
+    NextPatch = 19,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -68,9 +69,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
         PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, IHomeWidgets homeWidgets, ILeagueClient leagueClient, IRiotService riot, IErrorReportService errorReports, ILogger<MainWindowViewModel> logger,
-        IPatchChangesService patchChanges)
+        IPatchChangesService patchChanges, INextPatchService nextPatch)
     {
         _patchChanges = patchChanges;
+        _nextPatch = nextPatch;
         _gameData = gameData;
         _errorReports = errorReports;
         _client = leagueClient;
@@ -180,7 +182,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsRoleInsightsSection), nameof(IsMatchupInsightsSection), nameof(IsOverlaysSection), nameof(IsTierListsSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsRoleInsightsSection), nameof(IsMatchupInsightsSection), nameof(IsOverlaysSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -471,6 +473,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             StartPatchWatcher();
             StartUpdateChecks();
             DispatcherTimer.RunOnce(() => _ = RefreshPatchReviewAsync(), TimeSpan.FromSeconds(3));
+            StartNextPatchChecks();
         }
         catch (Exception ex)
         {
@@ -516,6 +519,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         MatchupInsights = new MatchupInsightsViewModel(this);
         Overlays = OverlaysSupported ? new OverlaysViewModel(this) : null;
         TierLists = new TierListsViewModel(this);
+        NextPatchPage = new NextPatchViewModel(this, _nextPatch, MarkNextPatchSeen);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
         CanGoBack = false;
@@ -587,6 +591,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.MatchupInsights => MatchupInsights,
             Section.Overlays => ShowOverlays ? Overlays : null,
             Section.TierLists => TierLists,
+            Section.NextPatch => NextPatchPage,
             Section.Settings => Settings,
             _ => CurrentPage,
         };

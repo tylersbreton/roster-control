@@ -9,6 +9,8 @@
 //                                            appStore: the iOS app's App Store units per day (install, redownload, update)
 //   GET /v1/patch-changes?patch=16.24      the champions whose numbers changed that patch (or the newest worked out),
 //                                            from the game files (tools/patch-changes.cs, the patch-changes workflow)
+//   GET /v1/next-patch?lang=ko_kr          the test server (PBE) against live: champions, items, runes and summoner
+//                                            spells (tools/next-patch.cs, the next-patch workflow); ETag + 304
 //   POST /v1/share, POST /v1/share/claim   share codes: encrypted rosters and backups for 30 minutes, single use
 //   POST /v1/feedback                      the app's feedback form: files a GitHub issue (feedback.js)
 //   POST /v1/riot/...                      a player's own Riot match history, rank and mastery (riot.js)
@@ -54,6 +56,24 @@ export async function patchChanges(db, patch) {
   if (!run) return null;
   const { results } = await db.prepare(`SELECT body FROM patch_changes WHERE patch = ?1 ORDER BY champion`).bind(run.patch).all();
   return { format: 1, ...run, champions: results.map(r => JSON.parse(r.body)) };
+}
+
+/** Community Dragon's language folders the next-patch preview is written in (the app's languages). */
+export const NEXT_PATCH_LOCALES = new Set(["default", "es_es", "es_mx", "pt_br", "fr_fr", "ko_kr", "zh_cn", "zh_tw", "ja_jp"]);
+
+/** The preview in `locale` (English when that language isn't written yet), or null when there's none. */
+export async function nextPatch(db, locale) {
+  const run = await db.prepare(`SELECT patch, build, live_build AS liveBuild, changed_at AS changedAt FROM next_patch_run WHERE id = 1`).first();
+  if (!run) return null;
+  const parts = async l => (await db.prepare(`SELECT body FROM next_patch_parts WHERE locale = ?1 ORDER BY part`).bind(l).all()).results;
+  let served = locale;
+  let rows = await parts(locale);
+  if (rows.length === 0 && locale !== "default") {
+    served = "default";
+    rows = await parts("default");
+  }
+  if (rows.length === 0) return null;
+  return { run, served, body: rows.map(r => r.body).join("") };
 }
 
 export async function day(db, tier, date) {
@@ -145,7 +165,7 @@ export async function handle(request, env) {
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/next-patch?lang={default|ko_kr|…}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   if (url.pathname === "/v1/patch-changes") {
@@ -154,6 +174,25 @@ export async function handle(request, env) {
     const body = await patchChanges(env.DB, patch);
     // Worked out every few hours at most: a short cache, so a new patch (or a re-run after a fix) shows up soon.
     return body ? json(body, 200, 900) : json({ error: "That patch isn't worked out yet." }, 404, 300);
+  }
+  if (url.pathname === "/v1/next-patch") {
+    const lang = url.searchParams.get("lang") ?? "default";
+    if (!NEXT_PATCH_LOCALES.has(lang)) return json({ error: "Unknown language." }, 400);
+    const preview = await nextPatch(env.DB, lang);
+    if (!preview) return json({ error: "There's no next patch to preview right now." }, 404, 300);
+    // The builds and when the content last changed say whether the app's copy is current: it asks with If-None-Match
+    // every few hours and gets an empty 304 until a new test build is worked out.
+    const etag = `"${[preview.run.build, preview.run.liveBuild, preview.run.changedAt, preview.served].join("|").replace(/[^\x21\x23-\x7e]/g, "")}"`;
+    const headers = {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "public, max-age=900",
+      "ETag": etag,
+      "X-Next-Patch-Locale": preview.served,
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "ETag, X-Next-Patch-Locale",
+    };
+    if (request.headers.get("If-None-Match") === etag) return new Response(null, { status: 304, headers });
+    return new Response(request.method === "HEAD" ? null : preview.body, { status: 200, headers });
   }
   const m = /^\/v1\/day\/(\d{4}-\d{2}-\d{2})$/.exec(url.pathname);
   if (m) {
