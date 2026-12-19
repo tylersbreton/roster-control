@@ -1577,6 +1577,12 @@
   ]
  },
  {
+  "key": "Added on {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
   "key": "Added the roster \"{0}\": {1}{2}{3}.",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
@@ -2014,6 +2020,24 @@
   ]
  },
  {
+  "key": "Back to live",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
+  "key": "Back to live on {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
+  "key": "Back to live on {0} (the test server had {1})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
   "key": "Back to your picks",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -2258,6 +2282,12 @@
   "key": "Buffed in patch {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
+  ]
+ },
+ {
+  "key": "Buffs",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
  {
@@ -2529,7 +2559,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
-   "src/RosterControl.UI/Views/MainView.axaml"
+   "src/RosterControl.UI/Views/MainView.axaml",
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
  {
@@ -2537,6 +2568,12 @@
   "files": [
    "src/RosterControl.UI/Views/LibraryView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml"
+  ]
+ },
+ {
+  "key": "CHAMPIONS · {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
   ]
  },
  {
@@ -2588,9 +2625,21 @@
   ]
  },
  {
+  "key": "Changed by the newest test build",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
+  ]
+ },
+ {
   "key": "Changed in patch {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs"
+  ]
+ },
+ {
+  "key": "Changed on {0} · was {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
   ]
  },
  {
@@ -2640,6 +2689,12 @@
   "key": "Check for a new patch now",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Check for a newer test build",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
  {
@@ -2725,6 +2780,7 @@
    "src/RosterControl.UI/Views/ItemSetView.axaml",
    "src/RosterControl.UI/Views/ItemsView.axaml",
    "src/RosterControl.UI/Views/LibraryView.axaml",
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/RunesView.axaml",
@@ -3009,6 +3065,7 @@
   "key": "Cooldown",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
@@ -3206,6 +3263,7 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
@@ -4533,6 +4591,7 @@
  {
   "key": "Gold",
   "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
@@ -5119,7 +5178,8 @@
    "src/RosterControl.Core/Rules/ItemSetExport.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
-   "src/RosterControl.UI/Views/MainView.axaml"
+   "src/RosterControl.UI/Views/MainView.axaml",
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
  {
@@ -5141,6 +5201,12 @@
   "key": "Items — gold efficiency and the builds that use each item",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "ITEMS · {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
   ]
  },
  {
@@ -5328,6 +5394,12 @@
   "key": "Latest backup: {0} ({1:g})",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "Latest test build",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
  {
@@ -5554,6 +5626,12 @@
   "key": "Loading stat shards…",
   "files": [
    "src/RosterControl.Integrations/GameDataService.cs"
+  ]
+ },
+ {
+  "key": "Loading the next patch…",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
  {
@@ -6154,6 +6232,12 @@
   ]
  },
  {
+  "key": "Nerfs",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
+  ]
+ },
+ {
   "key": "Never send",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -6162,6 +6246,7 @@
  {
   "key": "New",
   "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml"
   ]
  },
@@ -6182,6 +6267,12 @@
   "key": "New build (Ctrl+N)",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "New champion",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
   ]
  },
  {
@@ -6262,6 +6353,7 @@
  {
   "key": "new: {0}",
   "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
@@ -6276,6 +6368,33 @@
   "files": [
    "src/RosterControl.UI/Views/LibraryView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Next patch",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "NEXT PATCH",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
+  "key": "Next patch — what the test server changes before it goes live",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "NEXT PATCH · {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
   ]
  },
  {
@@ -6741,6 +6860,12 @@
   ]
  },
  {
+  "key": "Nothing matches these filters.",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
+  ]
+ },
+ {
   "key": "Nothing matches.",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -6919,6 +7044,12 @@
   "key": "only the developer sees it, to reply.",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
+  ]
+ },
+ {
+  "key": "Only what the newest test build changed",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
  {
@@ -7107,6 +7238,7 @@
  {
   "key": "Open build",
   "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
    "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
@@ -7369,6 +7501,12 @@
   ]
  },
  {
+  "key": "Page · what the test server (PBE) changes before the next patch goes live",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
   "key": "Pairs without a note of yours use OP.GG's Emerald+ win rate: {0} or more is good, {1} or less is weak",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
@@ -7379,6 +7517,7 @@
   "files": [
    "src/RosterControl.Core/Rules/BuildCalculator.cs",
    "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
@@ -7931,6 +8070,12 @@
   ]
  },
  {
+  "key": "Refresh",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
+  ]
+ },
+ {
   "key": "Refresh failed: ",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.cs"
@@ -8016,8 +8161,21 @@
   ]
  },
  {
+  "key": "removed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
+  "key": "Removed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
   "key": "removed (was {0})",
   "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
@@ -8464,7 +8622,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs",
-   "src/RosterControl.UI/Views/MainView.axaml"
+   "src/RosterControl.UI/Views/MainView.axaml",
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
  {
@@ -8484,6 +8643,7 @@
  {
   "key": "RUNES · {0}",
   "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml"
   ]
  },
@@ -8614,6 +8774,12 @@
   ]
  },
  {
+  "key": "Saved builds with an item, rune or summoner spell the next patch changes or removes.",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
+  ]
+ },
+ {
   "key": "Saved on patch {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs",
@@ -8713,7 +8879,8 @@
  {
   "key": "Search…",
   "files": [
-   "src/RosterControl.UI/Views/MatchupsView.axaml"
+   "src/RosterControl.UI/Views/MatchupsView.axaml",
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
  {
@@ -9343,6 +9510,7 @@
   "key": "Stats",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
@@ -9438,9 +9606,21 @@
   ]
  },
  {
+  "key": "Summoner spells",
+  "files": [
+   "src/RosterControl.UI/Views/NextPatchView.axaml"
+  ]
+ },
+ {
   "key": "SUMMONER SPELLS",
   "files": [
    "src/RosterControl.UI/Views/SpellsSkillsView.axaml"
+  ]
+ },
+ {
+  "key": "SUMMONER SPELLS · {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
   ]
  },
  {
@@ -9677,6 +9857,24 @@
   ]
  },
  {
+  "key": "Test build checked {0} · last changed {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
+  "key": "Text back to live on {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
+  "key": "Text changed on {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
   "key": "Thank you for supporting Roster Control!",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -9877,6 +10075,12 @@
   ]
  },
  {
+  "key": "The next patch preview isn't available in this build.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
   "key": "The number items are ranked by",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -10033,6 +10237,12 @@
   "key": "There is already a {0} matchup vs {1}.",
   "files": [
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs"
+  ]
+ },
+ {
+  "key": "There's no next patch to preview right now. The test server (PBE) gets the next patch a day or so after one goes live; this page fills in then.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
   ]
  },
  {
@@ -10505,6 +10715,12 @@
   ]
  },
  {
+  "key": "What the test server (PBE) has for patch {0}, compared with live {1}, from the game files. Riot can still change it before it goes live.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
   "key": "What to roll",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -10691,6 +10907,12 @@
   "key": "YOUR BEST PICKS FROM EVERY CHAMPION",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "YOUR BUILDS AFFECTED · {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
   ]
  },
  {

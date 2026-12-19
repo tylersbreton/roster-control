@@ -130,6 +130,21 @@ newest version. `GET /v1/patch-changes?patch=16.24` serves a patch (no `patch`: 
 with `dotnet run tools/patch-changes.cs -- --json changes.json` (no `--sql`: nothing is stored), or from the Actions tab
 with "force" to work a patch out again.
 
+## Next patch
+
+The app's *Next patch* page previews the test server (PBE) against live: champions (base stats, ability numbers,
+cooldowns, costs), items (stats, gold, text), runes and summoner spells (cooldown, text), in every app language.
+`.github/workflows/next-patch.yml` runs `tools/next-patch.cs` every three hours. Each run first reads both game builds'
+version from Community Dragon's `pbe/` and `latest/` (two tiny files) and stops when the Worker already has that pair.
+Otherwise it compares the game files (base stats from each champion's character record, since Data Dragon has no test
+server; numbers read with the app's own `AbilityCalculations`) and the `items`, `perks` and `summoner-spells` lists in
+each language. The game files are kept between runs with `actions/cache` and asked for with their ETag, so a new test
+build only downloads what changed. Each line keeps its history across test builds (when it last changed, what it was,
+lines that went back to live), carried over from the Worker's current preview. The SQL replaces `next_patch_parts` (each
+language's JSON in parts under D1's 100 KB statement limit) and `next_patch_run`. `GET /v1/next-patch?lang=ko_kr` joins
+the parts (English when that language isn't written yet; `X-Next-Patch-Locale` says which) with an `ETag`, and answers
+`If-None-Match` with an empty 304. Run it by hand with `dotnet run tools/next-patch.cs -- --json out --cache files`.
+
 ## Riot match history
 
 The app's Settings → *Riot account* (1.17) shows players their own record per champion. The app holds no Riot key: it

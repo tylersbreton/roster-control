@@ -298,6 +298,22 @@
       <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <!-- A test build changed something since the Next patch page was last opened -->
+    <Style Selector="Ellipse.newdot">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="Fill" Value="{DynamicResource Brush.Teal}" />
+      <Setter Property="Stroke" Value="{DynamicResource Brush.SurfaceDeep}" />
+      <Setter Property="StrokeThickness" Value="1.5" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="0,-3,-4,0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="StackPanel > Ellipse.newdot">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
 
     <!-- ── Android (Material Design) ── -->
     <!-- Top app bar: the page's title in Material's title size -->
@@ -448,6 +464,7 @@
     <DataTemplate DataType="vm:ChampionStatsViewModel"><v:ChampionStatsView /></DataTemplate>
     <DataTemplate DataType="vm:RandomPickViewModel"><v:RandomPickView /></DataTemplate>
     <DataTemplate DataType="vm:TierListsViewModel"><v:TierListsView /></DataTemplate>
+    <DataTemplate DataType="vm:NextPatchViewModel"><v:NextPatchView /></DataTemplate>
     <DataTemplate DataType="vm:CounterPicksViewModel"><v:CounterPicksView /></DataTemplate>
     <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
@@ -620,6 +637,7 @@
             </RadioButton.IsChecked>
             <StackPanel Orientation="Horizontal" Spacing="5">
               <TextBlock Text="{Binding MoreTabText}" />
+              <Ellipse Classes="newdot" IsVisible="{Binding HasUnseenNextPatch}" />
               <c:LucideIcon Kind="chevron-down" />
             </StackPanel>
           </RadioButton>
@@ -671,6 +689,12 @@
                   <TextBlock c:Tr.Text="Champion stats" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
+              <RadioButton Name="NextPatchNav" Classes="nav" GroupName="nav" IsChecked="{Binding IsNextPatchSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.NextPatch}" c:Tr.Tip="Next patch — what the test server changes before it goes live">
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><Panel><c:LucideIcon Kind="flask-conical" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /><Ellipse Classes="newdot" IsVisible="{Binding HasUnseenNextPatch}" /></Panel></Border>
+                  <TextBlock c:Tr.Text="Next patch" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}" c:Tr.Tip="Random pick — roll a champion from your groups or every champion">
                 <StackPanel Classes="navitem">
                   <Border Classes="navicon"><c:LucideIcon Kind="dices" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
@@ -719,6 +743,9 @@
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsStatsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Stats}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="table" /><TextBlock c:Tr.Text="Champion stats" /></StackPanel>
             </RadioButton>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsNextPatchSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.NextPatch}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="flask-conical" /><TextBlock c:Tr.Text="Next patch" /><Ellipse Classes="newdot" IsVisible="{Binding HasUnseenNextPatch}" /></StackPanel>
+            </RadioButton>
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="dices" /><TextBlock c:Tr.Text="Random pick" /></StackPanel>
             </RadioButton>
@@ -766,7 +793,7 @@
                 <Binding Path="IsMoreOpen" />
               </MultiBinding>
             </RadioButton.IsChecked>
-            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="ellipsis" /></Border><TextBlock c:Tr.Text="More" /></StackPanel>
+            <StackPanel Spacing="3"><Border Classes="navicon"><Panel><c:LucideIcon Kind="ellipsis" /><Ellipse Classes="newdot" IsVisible="{Binding HasUnseenNextPatch}" /></Panel></Border><TextBlock c:Tr.Text="More" /></StackPanel>
           </RadioButton>
         </UniformGrid>
         </Panel>

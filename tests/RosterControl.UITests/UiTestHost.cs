@@ -64,6 +64,7 @@ public static class UiTestHost
             services.AddDesktopPlatform();
             services.AddSingleton<IMetaStatsService>(new FakeMetaStats());
             services.AddSingleton<RosterControl.Core.GameData.IPatchChangesService>(new FakePatchChanges());
+            services.AddSingleton<RosterControl.Core.GameData.INextPatchService>(new FakeNextPatch());
             services.AddSingleton<IShareCodeService>(new FakeShareCodes());
             services.AddSingleton<IFeedbackService>(new FakeFeedback());
             services.AddSingleton<IErrorReportService>(new FakeErrorReports());

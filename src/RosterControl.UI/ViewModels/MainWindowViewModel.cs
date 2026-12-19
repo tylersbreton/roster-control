@@ -34,6 +34,8 @@ public enum Section
     // 13–16 are the history pages on riot-match-history (Games, Rank, Insights, Overlays): kept free so a saved page
     // means the same thing in both.
     TierLists = 17,
+    // 18 is Insights → Matchups on riot-match-history.
+    NextPatch = 19,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -60,9 +62,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
         PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, ILeagueClient leagueClient, IErrorReportService errorReports, ILogger<MainWindowViewModel> logger,
-        IPatchChangesService patchChanges)
+        IPatchChangesService patchChanges, INextPatchService nextPatch)
     {
         _patchChanges = patchChanges;
+        _nextPatch = nextPatch;
         _gameData = gameData;
         _errorReports = errorReports;
         _client = leagueClient;
@@ -165,7 +168,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsTierListsSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -427,6 +430,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             StartPatchWatcher();
             StartUpdateChecks();
             DispatcherTimer.RunOnce(() => _ = RefreshPatchReviewAsync(), TimeSpan.FromSeconds(3));
+            StartNextPatchChecks();
         }
         catch (Exception ex)
         {
@@ -466,6 +470,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Counters = new CounterPicksViewModel(this);
         Draft = new DraftViewModel(this);
         TierLists = new TierListsViewModel(this);
+        NextPatchPage = new NextPatchViewModel(this, _nextPatch, MarkNextPatchSeen);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
         CanGoBack = false;
@@ -529,6 +534,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Counters => Counters,
             Section.Draft => Draft,
             Section.TierLists => TierLists,
+            Section.NextPatch => NextPatchPage,
             Section.Settings => Settings,
             _ => CurrentPage,
         };
