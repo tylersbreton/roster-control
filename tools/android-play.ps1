@@ -1,7 +1,9 @@
 # Builds the Android app for Google Play: a release .aab signed with the upload key (Play re-signs it with the app
 # signing key it keeps), for the internal testing track. -Apk builds a signed .apk instead, to try the release build on
-# an emulator or a phone with adb before uploading.
-# Usage: .\tools\android-play.ps1 [-Apk]
+# an emulator or a phone with adb before uploading. -Upload then puts the .aab on Play's internal testing track and
+# rolls it out (tools/PlayUpload.cs, with the service account key in %USERPROFILE%\.rostercontrol\android\
+# play-service-account.json), so testers' phones update from Play.
+# Usage: .\tools\android-play.ps1 [-Apk | -Upload]
 # Output: artifacts\android\<versionCode>\ (the .aab or .apk)
 #
 # The upload key is %USERPROFILE%\.rostercontrol\android\upload.jks (alias "upload"), its password in upload.pass next
@@ -9,10 +11,11 @@
 # Console (Setup -> App signing), but keep a copy of all three somewhere safe.
 # Version code: minutes since 2025-01-01 UTC, so each build is higher than the last (Play refuses a code it has seen);
 # the version name is Directory.Build.props's version.
-param([switch]$Apk)
+param([switch]$Apk, [switch]$Upload)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+if ($Apk -and $Upload) { throw "-Upload sends the .aab to Play: leave out -Apk." }
 
 $keyDir = Join-Path $env:USERPROFILE ".rostercontrol\android"
 $keystore = Join-Path $keyDir "upload.jks"
@@ -38,3 +41,9 @@ $branch = (git rev-parse --abbrev-ref HEAD).Trim()
 $commit = (git rev-parse --short HEAD).Trim()
 Write-Host "Built $($file.FullName)"
 Write-Host "Version code $code, $branch @ $commit$(if (git status --porcelain --untracked-files=no) { ' + uncommitted changes' })"
+
+if ($Upload) {
+    $version = ([xml](Get-Content (Join-Path $root "Directory.Build.props"))).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+    dotnet run tools/PlayUpload.cs upload $file.FullName "$code ($version)"
+    if ($LASTEXITCODE -ne 0) { throw "Upload to Google Play failed" }
+}
