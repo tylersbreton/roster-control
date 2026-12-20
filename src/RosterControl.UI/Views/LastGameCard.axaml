@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
+             x:Class="RosterControl.UI.Views.LastGameCard"
+             x:DataType="vm:MainWindowViewModel">
+  <!-- The newest game in one line (on Rank and Insights): click it to open the game, or share it as a picture -->
+  <Border Classes="card" Padding="0" IsVisible="{Binding HasLastGame}" Name="LastGameBorder">
+    <Grid ColumnDefinitions="*,Auto">
+      <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="14,10" Command="{Binding OpenLastGameCommand}"
+              c:Tr.Tip="Open this game in Match history">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:AssetImage Source="{Binding LastGame.ChampionIconUrl, FallbackValue={x:Null}}" Width="38" Height="38" CornerRadius="6" Zoom="1.1" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+            <TextBlock c:Tr.Text="LAST GAME" Classes="overline" />
+            <TextBlock TextWrapping="Wrap">
+              <Run Text="{Binding LastGame.ResultText, FallbackValue=''}" Foreground="{Binding LastGame.ResultBrush, FallbackValue={x:Null}}" FontWeight="Bold" />
+              <Run Text=" · " />
+              <Run Text="{Binding LastGame.ChampionName, FallbackValue=''}" FontWeight="SemiBold" />
+              <Run Text=" · " />
+              <Run Text="{Binding LastGame.KdaText, FallbackValue=''}" />
+            </TextBlock>
+            <TextBlock Text="{Binding LastGame.DetailText, FallbackValue=''}" Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </Button>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="0,0,12,0" VerticalAlignment="Center">
+        <TextBlock Text="{Binding LastGame.LpText, FallbackValue=''}" Foreground="{Binding LastGame.LpBrush, FallbackValue={x:Null}}" FontWeight="Bold" Classes="num"
+                   VerticalAlignment="Center" IsVisible="{Binding LastGame.HasLp, FallbackValue=False}" />
+        <Button Classes="small" Command="{Binding ShareLastGameCommand}" Name="ShareLastGameButton" ToolTip.Tip="{x:Static v:LastGameCard.ShareText}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="share-2" Width="13" Height="13" />
+            <TextBlock c:Tr.Text="Share" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

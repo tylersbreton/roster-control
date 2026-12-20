@@ -195,6 +195,8 @@ public sealed partial class NotificationViewModel(StoredNotification stored) : O
     private SuggestionOutcome? _outcome = stored.Outcome;
 
     public bool IsSuggestion => Stored.Suggestion is not null;
+    /// <summary>A post-game summary can be shared as a picture of the game.</summary>
+    public bool CanShareGame => Stored.Kind == NotificationKind.PostGame && Stored.MatchId is not null;
     public bool CanAct => IsSuggestion && Outcome is null;
     public bool HasOutcome => Outcome is not null;
 

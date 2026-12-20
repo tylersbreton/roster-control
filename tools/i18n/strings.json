@@ -1432,6 +1432,12 @@
   ]
  },
  {
+  "key": "{0} of team",
+  "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs"
+  ]
+ },
+ {
   "key": "{0} of your champions beat it",
   "plural": "{0} of your champions beats it",
   "files": [
@@ -1973,6 +1979,12 @@
   "key": "{0}{1} pts since {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0}/min",
+  "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs"
   ]
  },
  {
@@ -3109,6 +3121,7 @@
  {
   "key": "ARAM",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
@@ -4219,7 +4232,8 @@
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -4300,7 +4314,7 @@
  {
   "key": "Changed by the newest test build",
   "files": [
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/PatchEntryCard.axaml"
   ]
  },
  {
@@ -5142,6 +5156,7 @@
  {
   "key": "Couldn't save the image: ",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml.cs",
    "src/RosterControl.UI/Views/TierListsView.axaml.cs"
@@ -5293,6 +5308,7 @@
  {
   "key": "CS",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
@@ -5443,6 +5459,7 @@
  {
   "key": "Damage",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
@@ -5567,7 +5584,9 @@
  {
   "key": "Defeat",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
@@ -6972,6 +6991,12 @@
   ]
  },
  {
+  "key": "Game card - {0}.png",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs"
+  ]
+ },
+ {
   "key": "Game data",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -7098,6 +7123,7 @@
  {
   "key": "Gold",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml",
@@ -7949,7 +7975,8 @@
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -7976,7 +8003,8 @@
  {
   "key": "ITEMS · {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -8014,6 +8042,12 @@
   "key": "Items with the same unique passive don't stack: only one {0} works.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -8386,6 +8420,12 @@
   ]
  },
  {
+  "key": "LAST GAME",
+  "files": [
+   "src/RosterControl.UI/Views/LastGameCard.axaml"
+  ]
+ },
+ {
   "key": "Last game, GG…",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -8413,7 +8453,8 @@
  {
   "key": "Latest test build",
   "files": [
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchEntryCard.axaml"
   ]
  },
  {
@@ -8530,6 +8571,7 @@
  {
   "key": "Level {0}",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs",
@@ -10008,6 +10050,12 @@
   ]
  },
  {
+  "key": "No item, rune or summoner spell changed in patch {0}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
   "key": "No item's listed stats add to {0}. Passives and actives aren't counted.",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
@@ -10288,6 +10336,7 @@
  {
   "key": "Normal draft",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
@@ -10977,6 +11026,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml",
@@ -11147,6 +11197,12 @@
   ]
  },
  {
+  "key": "Open this game in Match history",
+  "files": [
+   "src/RosterControl.UI/Views/LastGameCard.axaml"
+  ]
+ },
+ {
   "key": "Open your matchup notes against this champion",
   "files": [
    "src/RosterControl.UI/Views/InsightsShared.axaml",
@@ -11199,7 +11255,7 @@
  {
   "key": "Other",
   "files": [
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
@@ -11439,6 +11495,7 @@
  {
   "key": "patch {0}",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/Controls/RosterImage.cs",
    "src/RosterControl.UI/Controls/TierListImage.cs",
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
@@ -11718,6 +11775,7 @@
  {
   "key": "PNG image",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml.cs",
    "src/RosterControl.UI/Views/TierListsView.axaml.cs"
@@ -12064,6 +12122,7 @@
  {
   "key": "Ranked Flex",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
@@ -12088,6 +12147,7 @@
  {
   "key": "Ranked Solo/Duo",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
@@ -12275,7 +12335,9 @@
  {
   "key": "Remake",
   "files": [
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs"
   ]
  },
  {
@@ -13015,7 +13077,8 @@
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs",
    "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -13036,6 +13099,7 @@
   "key": "RUNES · {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml"
   ]
  },
@@ -13079,6 +13143,8 @@
  {
   "key": "Save as image…",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/Views/LastGameCard.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml.cs",
    "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
@@ -13090,8 +13156,15 @@
   ]
  },
  {
+  "key": "Save game image",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs"
+  ]
+ },
+ {
   "key": "Save image",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs"
   ]
  },
@@ -13159,6 +13232,7 @@
   "key": "Saved {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml.cs",
    "src/RosterControl.UI/Views/TierListsView.axaml.cs"
@@ -13484,6 +13558,9 @@
  {
   "key": "Share",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
+   "src/RosterControl.UI/Views/LastGameCard.axaml",
+   "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
   ]
  },
@@ -13496,6 +13573,8 @@
  {
   "key": "Share as image",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/Views/LastGameCard.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml.cs",
    "src/RosterControl.UI/Views/TierListsView.axaml.cs"
   ]
@@ -13552,6 +13631,12 @@
   ]
  },
  {
+  "key": "Share this game",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
   "key": "Share with a code",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
@@ -13566,6 +13651,7 @@
  {
   "key": "Shared {0}",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml.cs",
    "src/RosterControl.UI/Views/TierListsView.axaml.cs"
@@ -13668,6 +13754,12 @@
   "key": "Show items as tiles",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Show my Riot ID",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
@@ -14383,7 +14475,8 @@
  {
   "key": "Summoner spells",
   "files": [
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -14395,7 +14488,8 @@
  {
   "key": "SUMMONER SPELLS · {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -14800,6 +14894,12 @@
   ]
  },
  {
+  "key": "That game isn't in your match history any more.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs"
+  ]
+ },
+ {
   "key": "That isn't a Roster Control roster file.",
   "files": [
    "src/RosterControl.Core/Rules/RosterShareFile.cs"
@@ -14948,6 +15048,12 @@
   "plural": "The group's {0} champion placement will be removed. Builds, matchups and notes are kept.",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+  ]
+ },
+ {
+  "key": "The item, rune and summoner spell changes come a few hours after a patch.",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -15540,7 +15646,8 @@
  {
   "key": "Today {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs"
   ]
  },
  {
@@ -15853,7 +15960,9 @@
  {
   "key": "Victory",
   "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
@@ -16073,7 +16182,7 @@
   ]
  },
  {
-  "key": "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.",
+  "key": "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.",
   "files": [
    "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
@@ -16420,6 +16529,7 @@
   "key": "Yesterday {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Notifications.cs"
   ]
  },

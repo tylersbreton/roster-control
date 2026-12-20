@@ -4391,7 +4391,7 @@ public class AppScreenTests
             // Connecting also reads the saved games again two seconds later, which rebuilds the rows: let that happen
             // first, so the game opened below is the one shown.
             var connected = Vm.PlayerStats;
-            WaitFor(() => Vm.PlayerStats != connected && !Vm.IsRiotBusy, 200);
+            WaitFor(() => Vm.PlayerStats is { } stats && stats != connected && !Vm.IsRiotBusy, 400);
             // Games: every game, newest first, with a summary; filters; a row opens the scoreboard.
             Assert.That(window.GetVisualDescendants().OfType<RadioButton>().First(b => b.Name == "NavGames").IsVisible, Is.True, "in the sidebar once connected");
             UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
@@ -4403,6 +4403,7 @@ public class AppScreenTests
             art.FallbackSource = AssetUrls.ChampionSquare(Game.Version, Game.Champion("Ahri")!.ImageFile);
             for (var i = 0; i < 150 && !art.HasImage; i++) { UiTestHost.Settle(1); Thread.Sleep(40); }
             Assert.That(art.HasImage, Is.True, "fallback shown");
+            UiTestHost.Settle(2); // the rest of the page after the first few games
             Assert.That(games.Games, Has.Count.EqualTo(26));
             Assert.That(games.CountText, Is.EqualTo("26 games"));
             Assert.That(games.Games[0].Me.ChampionName, Is.EqualTo("Ahri"));
@@ -4689,6 +4690,122 @@ public class AppScreenTests
         }
         finally
         {
+            RemoveTestAccount();
+        }
+    }
+
+    /// <summary>
+    /// Sharing a game as a picture: from the Last game strip on Rank and Insights, an opened game in Match history and a
+    /// post-game summary; a preview with the Riot ID off until turned on (then remembered); the picture is 1200×630.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void A_game_can_be_shared_as_a_picture()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        try
+        {
+            Vm.Preferences.Set(MainWindowViewModel.GameCardRiotIdKey, false);
+            bool Shown(string name) => window.GetVisualDescendants().OfType<Control>().Any(c => c.Name == name && c.IsEffectivelyVisible);
+
+            // Rank: the newest game, with Share.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
+            UiTestHost.Settle(4);
+            var newest = Vm.RiotHistory.Matches.Where(m => m.Player(Vm.RiotAccount!.Puuid) is not null).MaxBy(m => m.Start)!;
+            Assert.That(Vm.LastGame?.MatchId, Is.EqualTo(newest.Id));
+            Assert.That(Shown("LastGameBorder"), Is.True, "the Last game strip on Rank");
+            Vm.ShareLastGameCommand.Execute(null);
+            var card = Vm.GameCard!;
+            Assert.That((card.Card.Match.Id, card.ShowRiotId), Is.EqualTo((newest.Id, false)), "the Riot ID is off unless turned on");
+            UiTestHost.Settle(4);
+            WaitForImages();
+            Assert.That(Shown("GameCardDialog"), Is.True);
+            IEnumerable<string?> PreviewTexts() => window.GetVisualDescendants().OfType<ContentControl>().Single(c => c.Name == "GameCardPreview")
+                .GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text);
+            Assert.That(PreviewTexts(), Does.Contain(GameCardImage.SiteText), "the small mark saying where it came from");
+            Assert.That(PreviewTexts().Any(t => t?.Contains(card.Card.Me.RiotId) == true), Is.False);
+            Capture("70-share-game");
+
+            // The Riot ID on: in the picture, and remembered for the next one.
+            card.ShowRiotId = true;
+            UiTestHost.Settle(2);
+            Assert.That(PreviewTexts().Any(t => t?.Contains(card.Card.Me.RiotId) == true), Is.True);
+            using (var image = UiTestHost.Run(() => Vm.RenderImage!(GameCardImage.Build(card.Card))))
+            {
+                Assert.That((image.PixelSize.Width, image.PixelSize.Height), Is.EqualTo((1200, 630)));
+                image.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "70b-game-card.png"));
+            }
+            card.CloseCommand.Execute(null);
+            Assert.That(Vm.GameCard, Is.Null);
+            Vm.ShareLastGameCommand.Execute(null);
+            Assert.That(Vm.GameCard!.ShowRiotId, Is.True, "remembered");
+            Vm.GameCard.ShowRiotId = false;
+            Vm.GameCard.CloseCommand.Execute(null);
+
+            // Insights has the strip too.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+            UiTestHost.Settle(4);
+            Assert.That(Shown("LastGameBorder"), Is.True, "the Last game strip on Insights");
+
+            // Match history: an opened game's Share button.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            UiTestHost.Settle(2);
+            var row = Vm.Games!.Games[1];
+            row.IsExpanded = true;
+            UiTestHost.Settle(4);
+            Assert.That(Shown("ShareGameButton"), Is.True);
+            row.ShareCommand.Execute(null);
+            Assert.That(Vm.GameCard?.Card.Match.Id, Is.EqualTo(row.Match.Id));
+            Vm.GameCard!.CloseCommand.Execute(null);
+
+            // A post-game summary: Share in the notification.
+            Vm.Notify(NotificationKind.PostGame, "Victory as Ahri", "a test summary", row.Match.Id, true, toast: false);
+            var recap = Vm.Notifications.First(n => n.Stored.MatchId == row.Match.Id && n.Stored.Kind == NotificationKind.PostGame);
+            Assert.That(recap.CanShareGame, Is.True);
+            Vm.ToggleNotificationsCommand.Execute(null);
+            UiTestHost.Settle(4);
+            Assert.That(Shown("ShareNotificationGame"), Is.True);
+            Vm.ShareNotificationGameCommand.Execute(recap);
+            Assert.That((Vm.GameCard?.Card.Match.Id, Vm.IsNotificationsOpen), Is.EqualTo((row.Match.Id, false)));
+            Vm.GameCard!.CloseCommand.Execute(null);
+
+            // A ranked game with its LP: the pill by the result.
+            var withLp = Vm.GameCardFor(newest.Id)! with { Lp = new GameLp(newest.Id, 21, false, true, newest.StartedAt) };
+            using (var image = UiTestHost.Run(() => Vm.RenderImage!(GameCardImage.Build(withLp))))
+                image.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "70c-game-card-lp.png"));
+
+            // On a phone: the preview fits the width, with Share in place of Save.
+            var phone = Devices.Single(d => d.Name == "iphone");
+            DeviceInfo.IsTouch = DeviceInfo.IsPhone = true;
+            var phoneWindow = new Window { Content = new MainView { DataContext = Vm }, Width = phone.Width, Height = phone.Height };
+            phoneWindow.Show();
+            try
+            {
+                UiTestHost.Settle(5);
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Rank));
+                Vm.ShareLastGameCommand.Execute(null);
+                Assert.That(Vm.GameCard!.SaveText, Is.EqualTo("Share"));
+                UiTestHost.Settle(4);
+                WaitForImages(12);
+                Vm.Toasts.Clear();
+                UiTestHost.Settle(2);
+                var dir = Path.Combine(UiTestHost.ScreenshotDirectory, "devices");
+                Directory.CreateDirectory(dir);
+                phoneWindow.CaptureRenderedFrame()?.Save(Path.Combine(dir, "iphone-share-game.png"));
+                Vm.GameCard.CloseCommand.Execute(null);
+            }
+            finally
+            {
+                CloseWindow(phoneWindow);
+                DeviceInfo.IsTouch = DeviceInfo.IsPhone = false;
+            }
+            Vm.ShareLastGameCommand.Execute(null);
+            using (var image = UiTestHost.Run(() => Vm.RenderImage!(GameCardImage.Build(Vm.GameCard!.Card))))
+                Assert.That(image.PixelSize.Width, Is.EqualTo(1200), "the desktop window renders again once the phone's has closed");
+        }
+        finally
+        {
+            Vm.GameCard = null;
             RemoveTestAccount();
         }
     }

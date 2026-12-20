@@ -438,14 +438,7 @@ public sealed partial class GameRowViewModel : ObservableObject
     public string ResultText => Remake ? L.T("Remake") : Win ? L.T("Victory") : L.T("Defeat");
     public IBrush ResultBrush => Palette.Hex(ResultHex);
 
-    public string QueueText => Match.Queue switch
-    {
-        RiotQueues.RankedSolo => L.T("Ranked Solo/Duo"),
-        RiotQueues.RankedFlex => L.T("Ranked Flex"),
-        RiotQueues.NormalDraft => L.T("Normal draft"),
-        RiotQueues.Aram => L.T("ARAM"),
-        _ => L.T("Other"),
-    };
+    public string QueueText => Controls.GameCardImage.QueueText(Match.Queue);
 
     /// <summary>The game's LP change, when known: exact, or estimated (several games in one change) with an asterisk.</summary>
     public GameLp? Lp { get; init; }
@@ -564,6 +557,12 @@ public sealed partial class GameRowViewModel : ObservableObject
     {
         if (Me.Champion is { } c) _owner.Shell.OpenChampion(c.Id, ChampionTab.Matchups);
     }
+
+    /// <summary>Opens the share-a-game preview for this game.</summary>
+    [RelayCommand]
+    private void Share() => _owner.Main?.ShareGame(Match.Id);
+
+    public static string ShareText => Services.DeviceInfo.IsTouch ? L.T("Share as image") : L.T("Save as image…");
 
     private static int RoleOrder(Position? role) => role is { } r ? (int)r : 9;
 }

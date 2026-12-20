@@ -96,6 +96,9 @@
         </StackPanel>
       </Border>
 
+      <!-- The newest game, with Share -->
+      <v:LastGameCard DataContext="{Binding Main}" IsVisible="{Binding $parent[UserControl].((vm:InsightsViewModel)DataContext).HasAccount}" />
+
       <!-- Queue and role, and what the page counts -->
       <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InsightsFilters}" IsVisible="{Binding HasAccount}" />
 

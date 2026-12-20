@@ -81,6 +81,7 @@ public sealed partial class MainWindowViewModel
     partial void OnPlayerStatsChanged(PlayerStatsIndex? value)
     {
         OnPropertyChanged(nameof(RiotGamesText));
+        OnLastGameMaybeChanged();
         Rosters?.OnPlayerStatsChanged();
         if (CurrentPage is IPlayerStatsPage page && !ReferenceEquals(page, Rosters)) page.OnPlayerStatsChanged();
     }

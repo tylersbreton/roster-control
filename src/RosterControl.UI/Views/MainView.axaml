@@ -887,6 +887,14 @@
                               <Button Classes="small" c:Tr.Content="Dismiss"
                                       Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).DismissSuggestionCommand}" CommandParameter="{Binding}" />
                             </StackPanel>
+                            <!-- A post-game summary: share the game as a picture -->
+                            <Button Classes="small" Margin="0,4,0,2" HorizontalAlignment="Left" IsVisible="{Binding CanShareGame}" Name="ShareNotificationGame"
+                                    Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).ShareNotificationGameCommand}" CommandParameter="{Binding}">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:LucideIcon Kind="share-2" Width="12" Height="12" />
+                                <TextBlock c:Tr.Text="Share" />
+                              </StackPanel>
+                            </Button>
                             <TextBlock Text="{Binding OutcomeText}" Classes="caption" FontWeight="SemiBold" IsVisible="{Binding HasOutcome}" />
                             <TextBlock Text="{Binding WhenText}" Classes="caption" />
                           </StackPanel>
@@ -1235,6 +1243,39 @@
       </Border>
     </Panel>
 
+    <!-- ── Share a game: the picture as it will look, the Riot ID choice, then Save (Share on touch) ── -->
+    <Panel IsVisible="{Binding GameCard, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource Brush.Overlay}" />
+      <Border Name="GameCardDialog" Classes="card dialog" MaxWidth="660" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="20,16,20,18"
+              BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+              DataContext="{Binding GameCard}" x:DataType="vm:GameCardViewModel">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <c:LucideIcon Kind="share-2" Width="18" Height="18" Foreground="{DynamicResource Brush.Gold}" Margin="0,0,10,0" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" c:Tr.Text="Share this game" Classes="heading" FontSize="16" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Classes="ghost icon" Width="30" Height="30" Margin="8,-4,-8,-4" Command="{Binding CloseCommand}" c:Tr.Name="Close" IsCancel="True">
+              <c:LucideIcon Kind="x" Width="15" Height="15" />
+            </Button>
+          </Grid>
+          <Border CornerRadius="8" ClipToBounds="True" HorizontalAlignment="Center">
+            <Viewbox Stretch="Uniform" StretchDirection="Both">
+              <ContentControl Name="GameCardPreview" Content="{Binding Card}" ContentTemplate="{x:Static c:GameCardImage.Template}" />
+            </Viewbox>
+          </Border>
+          <CheckBox c:Tr.Content="Show my Riot ID" IsChecked="{Binding ShowRiotId}" Name="GameCardRiotId" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button c:Tr.Content="Cancel" Command="{Binding CloseCommand}" />
+            <Button Classes="primary" Command="{Binding SaveCommand}" IsDefault="True" Name="GameCardSave">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="{Binding SaveIcon}" Width="14" Height="14" />
+                <TextBlock Text="{Binding SaveText}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Panel>
+
     <!-- ── Confirmation dialog ───────────────────────────────────────────────────────────── -->
     <Panel IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Border Background="{DynamicResource Brush.Overlay}" />
@@ -1344,5 +1385,8 @@
 
     <!-- ── Drag & drop ghost layer (topmost, not hit-testable) ───────────────────────────── -->
     <Canvas c:Dnd.IsLayer="True" />
+
+    <!-- Off-screen host where shared pictures (a game's card) are laid out and rendered -->
+    <Canvas Name="ExportHost" Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
   </Panel>
 </UserControl>

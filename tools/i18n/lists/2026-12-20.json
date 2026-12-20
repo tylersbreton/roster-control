@@ -1,0 +1,56 @@
+[
+ {
+  "key": "{0} of team",
+  "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs"
+  ]
+ },
+ {
+  "key": "{0}/min",
+  "files": [
+   "src/RosterControl.UI/Controls/GameCardImage.cs"
+  ]
+ },
+ {
+  "key": "Game card - {0}.png",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs"
+  ]
+ },
+ {
+  "key": "LAST GAME",
+  "files": [
+   "src/RosterControl.UI/Views/LastGameCard.axaml"
+  ]
+ },
+ {
+  "key": "Open this game in Match history",
+  "files": [
+   "src/RosterControl.UI/Views/LastGameCard.axaml"
+  ]
+ },
+ {
+  "key": "Save game image",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs"
+  ]
+ },
+ {
+  "key": "Share this game",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Show my Riot ID",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "That game isn't in your match history any more.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs"
+  ]
+ }
+]

@@ -60,6 +60,13 @@
     <DataTemplate x:Key="GameDetails" x:DataType="vm:GameRowViewModel">
       <Border Background="{DynamicResource Brush.SurfaceSunken}" Padding="12,10,12,12">
       <StackPanel Spacing="14">
+      <!-- Share the game as a picture -->
+      <Button Classes="small" HorizontalAlignment="Right" Margin="0,0,0,-6" Command="{Binding ShareCommand}" Name="ShareGameButton">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:LucideIcon Kind="share-2" Width="13" Height="13" />
+          <TextBlock Text="{x:Static vm:GameRowViewModel.ShareText}" />
+        </StackPanel>
+      </Button>
       <!-- The game's timeline, fetched only now that it's open: a loading mask, an error with Retry, or the lane,
            the gold lead, your skill order and your items -->
       <Panel IsVisible="{Binding ShowTimelineArea}">

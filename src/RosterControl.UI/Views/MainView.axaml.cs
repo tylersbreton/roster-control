@@ -147,6 +147,8 @@ public partial class MainView : UserControl
         base.OnDetachedFromVisualTree(e);
     }
 
+    private Func<Avalonia.Controls.Control, Task<Avalonia.Media.Imaging.RenderTargetBitmap>>? _renderImage;
+
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
@@ -156,6 +158,7 @@ public partial class MainView : UserControl
             old.PropertyChanged -= OnViewModelPropertyChanged;
             old.PagesReset -= OnPagesReset;
             old.Palette.PropertyChanged -= OnPalettePropertyChanged;
+            if (old.RenderImage == _renderImage) old.RenderImage = null;
         }
         _vm = DataContext as MainWindowViewModel;
         if (_vm is not { } vm) return;
@@ -164,6 +167,8 @@ public partial class MainView : UserControl
         vm.AttachTopLevel(() => TopLevel.GetTopLevel(this));
         vm.PagesReset += OnPagesReset;
         vm.Palette.PropertyChanged += OnPalettePropertyChanged;
+        _renderImage ??= control => Controls.RosterImage.RenderAsync(control, ExportHost, TimeSpan.FromSeconds(8));
+        vm.RenderImage = _renderImage;
         Pages.KeepAlways = vm.IsSectionPage;
     }
 
@@ -217,6 +222,9 @@ public partial class MainView : UserControl
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(MainWindowViewModel.UiScale) or nameof(MainWindowViewModel.PortraitSidebar)) UpdateLayoutMode();
+        // The picture is rendered in the view showing the preview (another view on the same model may have closed).
+        if (e.PropertyName is nameof(MainWindowViewModel.GameCard) && _vm is { GameCard: not null } vm && _renderImage is not null && TopLevel.GetTopLevel(this) is not null)
+            vm.RenderImage = _renderImage;
     }
 
     /// <summary>Phone, tablet or desktop layout from the width the app has (after the safe area and zoom).</summary>
