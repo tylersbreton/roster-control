@@ -9,6 +9,8 @@
 //                                            appStore: the iOS app's App Store units per day (install, redownload, update)
 //   GET /v1/patch-changes?patch=16.24      the champions whose numbers changed that patch (or the newest worked out),
 //                                            from the game files (tools/patch-changes.cs, the patch-changes workflow)
+//   GET /v1/patch-items?patch=16.24&lang=ko_kr  that patch's item, rune and summoner spell changes, in the next-patch
+//                                            format (tools/patch-changes.cs); English when the language isn't there
 //   GET /v1/next-patch?lang=ko_kr          the test server (PBE) against live: champions, items, runes and summoner
 //                                            spells (tools/next-patch.cs, the next-patch workflow); ETag + 304
 //   POST /v1/share, POST /v1/share/claim   share codes: encrypted rosters and backups for 30 minutes, single use
@@ -56,6 +58,14 @@ export async function patchChanges(db, patch) {
   if (!run) return null;
   const { results } = await db.prepare(`SELECT body FROM patch_changes WHERE patch = ?1 ORDER BY champion`).bind(run.patch).all();
   return { format: 1, ...run, champions: results.map(r => JSON.parse(r.body)) };
+}
+
+/** A patch's item, rune and summoner spell changes in `locale` (else English): the stored document, or null. */
+export async function patchItems(db, patch, locale) {
+  const parts = async l => (await db.prepare(`SELECT body FROM patch_item_parts WHERE patch = ?1 AND locale = ?2 ORDER BY part`).bind(patch, l).all()).results;
+  let rows = await parts(locale);
+  if (rows.length === 0 && locale !== "default") rows = await parts("default");
+  return rows.length === 0 ? null : rows.map(r => r.body).join("");
 }
 
 /** Community Dragon's language folders the next-patch preview is written in (the app's languages). */
@@ -168,7 +178,7 @@ export async function handle(request, env) {
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/next-patch?lang={default|ko_kr|…}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/patch-items?patch={16.24}&lang={default|ko_kr|…}", "/v1/next-patch?lang={default|ko_kr|…}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   if (url.pathname === "/v1/patch-changes") {
@@ -177,6 +187,16 @@ export async function handle(request, env) {
     const body = await patchChanges(env.DB, patch);
     // Worked out every few hours at most: a short cache, so a new patch (or a re-run after a fix) shows up soon.
     return body ? json(body, 200, 900) : json({ error: "That patch isn't worked out yet." }, 404, 300);
+  }
+  if (url.pathname === "/v1/patch-items") {
+    const patch = url.searchParams.get("patch") ?? "";
+    const lang = url.searchParams.get("lang") ?? "default";
+    if (!/^\d{1,3}\.\d{1,3}$/.test(patch)) return json({ error: "A patch looks like 16.24." }, 400);
+    if (!NEXT_PATCH_LOCALES.has(lang)) return json({ error: "Unknown language." }, 400);
+    const body = await patchItems(env.DB, patch, lang);
+    if (!body) return json({ error: "That patch isn't worked out yet." }, 404, 300);
+    return new Response(request.method === "HEAD" ? null : body, { status: 200, headers: {
+      "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=900", "Access-Control-Allow-Origin": "*" } });
   }
   if (url.pathname === "/v1/next-patch") {
     const lang = url.searchParams.get("lang") ?? "default";

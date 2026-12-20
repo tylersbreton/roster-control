@@ -993,6 +993,7 @@
  "Items that could replace {0}, ranked by {1} at level {2}. {3} one to see everything it changes.": "Предметы, которые могут заменить {0}, ранжированные по {1} на уровне {2}. {3} на один, чтобы увидеть всё, что он меняет.",
  "Items with {0} (pick several to combine; type a minimum after turning it on)": "Предметы с {0} (выберите несколько, чтобы объединить; после включения введите минимум)",
  "Items with the same unique passive don't stack: only one {0} works.": "Предметы с одинаковым уникальным пассивным эффектом не суммируются: работает только один {0}.",
+ "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.": "Предметы, руны и заклинания призывателя, изменённые с {0}, по файлам игры: числа до → после и текст с зачёркнутыми удалёнными и выделенными новыми словами.",
  "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.": "Его {0} и {1} будут удалены. Сборки, матчапы и заметки общие для всех составов и сохранятся.",
  "Its {0} champions go back to the pool.": {
   "one": "Его {0} чемпион вернётся в пул.",
@@ -1219,6 +1220,7 @@
  "No common counters left": "Общих контрпиков не осталось",
  "No cooldown": "Без перезарядки",
  "No cost": "Без затрат",
+ "No item, rune or summoner spell changed in patch {0}.": "В патче {0} не изменились ни предметы, ни руны, ни заклинания призывателя.",
  "No item's listed stats add to {0}. Passives and actives aren't counted.": "Указанные показатели ни одного предмета не увеличивают {0}. Пассивные и активные эффекты не учитываются.",
  "No items counted": "Предметы не учтены",
  "No items match these filters.": "Нет предметов, подходящих под эти фильтры.",
@@ -1797,6 +1799,7 @@
   "many": "{0} мест чемпионов в группе будут удалены. Сборки, матчапы и заметки сохранятся.",
   "other": "{0} мест чемпионов в группе будут удалены. Сборки, матчапы и заметки сохранятся."
  },
+ "The item, rune and summoner spell changes come a few hours after a patch.": "Изменения предметов, рун и заклинаний призывателя появляются через несколько часов после патча.",
  "The items' own stats, the same at every level.": "Собственные показатели предметов, одинаковые на каждом уровне.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Клиент League не назначил этому игроку роль, поэтому предложить ему нечего.",
  "The least {0} an item should have (empty for any)": "Минимальное значение {0} у предмета (пусто — любое)",
@@ -1911,6 +1914,7 @@
  "WEAK AGAINST": "СЛАБ ПРОТИВ",
  "Weak vs ": "Слаб против ",
  "What happened, and what did you expect? Steps to make it happen again help a lot.": "Что произошло и чего вы ожидали? Шаги для воспроизведения очень помогают.",
+ "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.": "Что последний патч изменил у чемпионов (сначала ваши), предметов, рун и заклинаний призывателя и какие сборки это затрагивает.",
  "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.": "Что последний патч изменил в числах каждого чемпиона (сначала ваши) и какие сборки это затрагивает.",
  "What the test server (PBE) has for patch {0}, compared with live {1}, from the game files. Riot can still change it before it goes live.": "Что есть на тестовом сервере (PBE) для патча {0} по сравнению с live {1}, по файлам игры. Riot ещё может изменить это до выхода на live.",
  "What to roll": "Что выбирать",

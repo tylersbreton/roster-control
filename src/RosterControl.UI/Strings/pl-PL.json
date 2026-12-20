@@ -993,6 +993,7 @@
  "Items that could replace {0}, ranked by {1} at level {2}. {3} one to see everything it changes.": "Przedmioty, które mogą zastąpić {0}, uszeregowane według: {1} na poziomie {2}. {3} jeden, aby zobaczyć wszystko, co zmienia.",
  "Items with {0} (pick several to combine; type a minimum after turning it on)": "Przedmioty z: {0} (wybierz kilka, aby połączyć; po włączeniu wpisz minimum)",
  "Items with the same unique passive don't stack: only one {0} works.": "Przedmioty z tym samym unikalnym efektem pasywnym się nie kumulują: działa tylko jeden {0}.",
+ "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.": "Przedmioty, runy i czary przywoływacza zmienione od {0}, według plików gry: wartości przed → po oraz tekst z usuniętymi słowami przekreślonymi i nowymi podświetlonymi.",
  "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.": "Jego {0} i {1} zostaną usunięte. Buildy, pojedynki i notatki są wspólne dla wszystkich składów i zostaną zachowane.",
  "Its {0} champions go back to the pool.": {
   "one": "Jej {0} bohater wraca do puli.",
@@ -1219,6 +1220,7 @@
  "No common counters left": "Nie zostały wspólne kontry",
  "No cooldown": "Brak czasu odnowienia",
  "No cost": "Bez kosztu",
+ "No item, rune or summoner spell changed in patch {0}.": "W patchu {0} nie zmienił się żaden przedmiot, runa ani czar przywoływacza.",
  "No item's listed stats add to {0}. Passives and actives aren't counted.": "Podane statystyki żadnego przedmiotu nie zwiększają: {0}. Efekty pasywne i aktywne nie są wliczane.",
  "No items counted": "Nie wliczono przedmiotów",
  "No items match these filters.": "Żaden przedmiot nie pasuje do tych filtrów.",
@@ -1797,6 +1799,7 @@
   "many": "{0} miejsc bohaterów w tej grupie zostanie usuniętych. Buildy, pojedynki i notatki zostaną zachowane.",
   "other": "{0} miejsc bohaterów w tej grupie zostanie usuniętych. Buildy, pojedynki i notatki zostaną zachowane."
  },
+ "The item, rune and summoner spell changes come a few hours after a patch.": "Zmiany przedmiotów, run i czarów przywoływacza pojawiają się kilka godzin po patchu.",
  "The items' own stats, the same at every level.": "Własne statystyki przedmiotów, takie same na każdym poziomie.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Klient League nie przypisał temu graczowi roli, więc nie ma nic do zaproponowania.",
  "The least {0} an item should have (empty for any)": "Minimum statystyki {0}, jakie powinien mieć przedmiot (puste = dowolnie)",
@@ -1911,6 +1914,7 @@
  "WEAK AGAINST": "SŁABY PRZECIW",
  "Weak vs ": "Słaby przeciw: ",
  "What happened, and what did you expect? Steps to make it happen again help a lot.": "Co się stało i czego się spodziewałeś? Kroki, aby to powtórzyć, bardzo pomagają.",
+ "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.": "Co najnowszy patch zmienił w bohaterach (twoi najpierw), przedmiotach, runach i czarach przywoływacza oraz których buildów to dotyczy.",
  "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.": "Co najnowszy patch zmienił w wartościach każdego bohatera (twoi najpierw) i których buildów to dotyczy.",
  "What the test server (PBE) has for patch {0}, compared with live {1}, from the game files. Riot can still change it before it goes live.": "Co serwer testowy (PBE) ma dla patcha {0} w porównaniu z live {1}, według plików gry. Riot może to jeszcze zmienić przed wydaniem.",
  "What to roll": "Co losować",

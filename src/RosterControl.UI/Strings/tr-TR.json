@@ -927,6 +927,7 @@
  "Items that could replace {0}, ranked by {1} at level {2}. {3} one to see everything it changes.": "{0} yerine geçebilecek eşyalar, {2}. seviyede {1} değerine göre sıralı. Değiştirdiği her şeyi görmek için birine {3}.",
  "Items with {0} (pick several to combine; type a minimum after turning it on)": "{0} olan eşyalar (birleştirmek için birkaç tane seç; açtıktan sonra bir en düşük değer yaz)",
  "Items with the same unique passive don't stack: only one {0} works.": "Aynı benzersiz pasife sahip eşyalar birikmez: yalnızca bir {0} çalışır.",
+ "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.": "{0} yamasından bu yana değişen eşyalar, rünler ve sihirdar büyüleri, oyun dosyalarına göre: önceki → sonraki sayılar ve çıkarılan kelimelerin üstü çizili, yenilerin vurgulu olduğu metin.",
  "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.": "{0} ve {1} kaldırılır. Dizilimler, eşleşmeler ve notlar tüm kadrolar arasında ortaktır ve korunur.",
  "Its {0} champions go back to the pool.": {
   "one": "{0} şampiyonu havuza geri döner.",
@@ -1145,6 +1146,7 @@
  "No common counters left": "Ortak karşı seçim kalmadı",
  "No cooldown": "Bekleme süresi yok",
  "No cost": "Bedelsiz",
+ "No item, rune or summoner spell changed in patch {0}.": "{0} yamasında hiçbir eşya, rün veya sihirdar büyüsü değişmedi.",
  "No item's listed stats add to {0}. Passives and actives aren't counted.": "Hiçbir eşyanın listelenen nitelikleri {0} değerine katkı yapmıyor. Pasifler ve aktifler sayılmaz.",
  "No items counted": "Sayılan eşya yok",
  "No items match these filters.": "Bu filtrelere uyan eşya yok.",
@@ -1713,6 +1715,7 @@
   "one": "Grubun {0} şampiyon yerleşimi kaldırılacak. Dizilimler, eşleşmeler ve notlar korunur.",
   "other": "Grubun {0} şampiyon yerleşimi kaldırılacak. Dizilimler, eşleşmeler ve notlar korunur."
  },
+ "The item, rune and summoner spell changes come a few hours after a patch.": "Eşya, rün ve sihirdar büyüsü değişiklikleri bir yamadan birkaç saat sonra gelir.",
  "The items' own stats, the same at every level.": "Eşyaların kendi nitelikleri, her seviyede aynı.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "League istemcisi bu oyuncuya bir rol vermedi, bu yüzden onun için önerilecek bir şey yok.",
  "The least {0} an item should have (empty for any)": "Bir eşyanın sahip olması gereken en düşük {0} (herhangi biri için boş bırak)",
@@ -1825,6 +1828,7 @@
  "WEAK AGAINST": "ZAYIF OLDUĞU",
  "Weak vs ": "Zayıf olduğu: ",
  "What happened, and what did you expect? Steps to make it happen again help a lot.": "Ne oldu ve ne bekliyordun? Tekrar oluşturma adımları çok yardımcı olur.",
+ "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.": "En yeni yamanın şampiyonlarda (önce seninkiler), eşyalarda, rünlerde ve sihirdar büyülerinde neyi değiştirdiği ve etkilediği dizilimler.",
  "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.": "En yeni yamanın her şampiyonun sayılarında neyi değiştirdiği, önce seninkiler, ve etkilediği dizilimler.",
  "What the test server (PBE) has for patch {0}, compared with live {1}, from the game files. Riot can still change it before it goes live.": "Test sunucusunda (PBE) {0} yaması için olanlar, canlıdaki {1} ile karşılaştırmalı, oyun dosyalarından. Riot canlıya geçmeden önce bunu hâlâ değiştirebilir.",
  "What to roll": "Ne çekilsin",

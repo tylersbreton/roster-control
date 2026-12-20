@@ -927,6 +927,7 @@
  "Items that could replace {0}, ranked by {1} at level {2}. {3} one to see everything it changes.": "Αντικείμενα που θα μπορούσαν να αντικαταστήσουν το {0}, κατά σειρά {1} στο επίπεδο {2}. {3} ένα για να δείτε όλα όσα αλλάζει.",
  "Items with {0} (pick several to combine; type a minimum after turning it on)": "Αντικείμενα με {0} (επιλέξτε πολλά για συνδυασμό· πληκτρολογήστε ελάχιστη τιμή αφού το ενεργοποιήσετε)",
  "Items with the same unique passive don't stack: only one {0} works.": "Τα αντικείμενα με την ίδια μοναδική παθητική δεν αθροίζονται: λειτουργεί μόνο ένα {0}.",
+ "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.": "Αντικείμενα, ρούνοι και ξόρκια επικαλεστή που άλλαξαν από το {0}, σύμφωνα με τα αρχεία του παιχνιδιού: αριθμοί πριν → μετά, και το κείμενο με τις λέξεις που αφαιρέθηκαν διαγραμμένες και τις νέες επισημασμένες.",
  "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.": "Τα {0} και {1} του αφαιρούνται. Τα build, οι αναμετρήσεις και οι σημειώσεις είναι κοινά σε όλα τα ρόστερ και διατηρούνται.",
  "Its {0} champions go back to the pool.": {
   "one": "Ο {0} ήρωάς της επιστρέφει στη γκάμα.",
@@ -1145,6 +1146,7 @@
  "No common counters left": "Δεν απέμειναν συνηθισμένα κόντερ",
  "No cooldown": "Χωρίς επαναφόρτιση",
  "No cost": "Χωρίς κόστος",
+ "No item, rune or summoner spell changed in patch {0}.": "Κανένα αντικείμενο, ρούνος ή ξόρκι επικαλεστή δεν άλλαξε στο patch {0}.",
  "No item's listed stats add to {0}. Passives and actives aren't counted.": "Τα αναγραφόμενα στατιστικά κανενός αντικειμένου δεν προσθέτουν στο {0}. Οι παθητικές και οι ενεργές δεν υπολογίζονται.",
  "No items counted": "Δεν υπολογίζονται αντικείμενα",
  "No items match these filters.": "Κανένα αντικείμενο δεν ταιριάζει με αυτά τα φίλτρα.",
@@ -1713,6 +1715,7 @@
   "one": "Η {0} θέση ήρωα της ομάδας θα αφαιρεθεί. Τα build, οι αναμετρήσεις και οι σημειώσεις διατηρούνται.",
   "other": "Οι {0} θέσεις ηρώων της ομάδας θα αφαιρεθούν. Τα build, οι αναμετρήσεις και οι σημειώσεις διατηρούνται."
  },
+ "The item, rune and summoner spell changes come a few hours after a patch.": "Οι αλλαγές αντικειμένων, ρούνων και ξορκιών επικαλεστή έρχονται λίγες ώρες μετά από ένα patch.",
  "The items' own stats, the same at every level.": "Τα στατιστικά των ίδιων των αντικειμένων, ίδια σε κάθε επίπεδο.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Το League client δεν έδωσε ρόλο σε αυτόν τον παίκτη, οπότε δεν υπάρχει τίποτα να του προταθεί.",
  "The least {0} an item should have (empty for any)": "Το ελάχιστο {0} που πρέπει να έχει ένα αντικείμενο (κενό για οποιοδήποτε)",
@@ -1825,6 +1828,7 @@
  "WEAK AGAINST": "ΑΔΥΝΑΜΟΣ ΑΠΕΝΑΝΤΙ",
  "Weak vs ": "Αδύναμος απέναντι σε ",
  "What happened, and what did you expect? Steps to make it happen again help a lot.": "Τι συνέβη και τι περιμένατε; Τα βήματα για να ξανασυμβεί βοηθούν πολύ.",
+ "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.": "Τι άλλαξε το νεότερο patch σε ήρωες (πρώτα οι δικοί σας), αντικείμενα, ρούνους και ξόρκια επικαλεστή, και τα build που επηρεάζει.",
  "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.": "Τι άλλαξε το νεότερο patch στους αριθμούς κάθε ήρωα, πρώτα οι δικοί σας, και τα build που επηρεάζει.",
  "What the test server (PBE) has for patch {0}, compared with live {1}, from the game files. Riot can still change it before it goes live.": "Τι έχει ο δοκιμαστικός server (PBE) για το patch {0}, σε σύγκριση με το live {1}, από τα αρχεία του παιχνιδιού. Η Riot μπορεί ακόμη να το αλλάξει πριν κυκλοφορήσει.",
  "What to roll": "Τι να κληρωθεί",

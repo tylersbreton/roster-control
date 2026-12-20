@@ -4,7 +4,8 @@ namespace RosterControl.UITests;
 
 /// <summary>
 /// The Worker's patch changes for the UI tests (no network): for whatever patch the app asks about, Ahri nerfed (a Q
-/// number and a base stat), Annie buffed (a cooldown) and Zed adjusted; nothing until <see cref="Enabled"/> is set.
+/// number and a base stat), Annie buffed (a cooldown) and Zed adjusted, plus two items (Iceborn Gauntlet buffed with its
+/// text changed, Abyssal Mask new), a rune and Flash; nothing until <see cref="Enabled"/> is set.
 /// </summary>
 public sealed class FakePatchChanges : IPatchChangesService
 {
@@ -41,6 +42,23 @@ public sealed class FakePatchChanges : IPatchChangesService
                 new PatchChangeLine("E", PatchChangeKinds.Value, "Total damage", "70/90/110/130/150 (+65% bonus AD)", "60/85/110/135/160 (+65% bonus AD)", null, null, ChangeDirection.Adjusted),
                 new PatchChangeLine("R", PatchChangeKinds.Value, "Shadow damage", null, "25% AD", null, null, ChangeDirection.Adjusted),
             ]),
-        ]));
+        ], Others(patch)));
+    }
+
+    private static NextPatch Others(string patch)
+    {
+        var at = DateTimeOffset.UtcNow;
+        return new NextPatch(patch, PreviousOf(patch), patch, PreviousOf(patch), at, at,
+        [
+            new NextEntry(NextKind.Item, "6662", "Iceborn Gauntlet", null, NextStatus.Changed, ChangeDirection.Buff,
+                [new NextLine(new PatchChangeLine("", NextLineKinds.ItemStat, "Ability Haste", "15", "20", [15], [20], ChangeDirection.Buff))],
+                new NextText("After using an Ability, your next Attack creates a frost field.", "After using an Ability, your next Attack creates a larger frost field.")),
+            new NextEntry(NextKind.Item, "8020", "Abyssal Mask", null, NextStatus.New, ChangeDirection.Adjusted, [],
+                new NextText(null, "Nearby enemy champions take more magic damage.")),
+            new NextEntry(NextKind.Rune, "8112", "Electrocute", null, NextStatus.Changed, ChangeDirection.Adjusted, [],
+                new NextText("Hitting a champion with 3 separate attacks deals bonus damage.", "Hitting a champion with 3 attacks or abilities deals bonus damage.")),
+            new NextEntry(NextKind.Spell, "SummonerFlash", "Flash", null, NextStatus.Changed, ChangeDirection.Buff,
+                [new NextLine(new PatchChangeLine("", PatchChangeKinds.Cooldown, "cooldown", null, null, [300], [285], ChangeDirection.Buff))]),
+        ]);
     }
 }

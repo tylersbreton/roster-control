@@ -927,6 +927,7 @@
  "Items that could replace {0}, ranked by {1} at level {2}. {3} one to see everything it changes.": "Tárgyak, amelyek leválthatják ezt: {0}, {1} szerint rangsorolva a(z) {2}. szinten. {3} egyre, hogy lásd, mit változtat.",
  "Items with {0} (pick several to combine; type a minimum after turning it on)": "Tárgyak ezzel: {0} (többet is választhatsz a kombináláshoz; bekapcsolás után adj meg minimumot)",
  "Items with the same unique passive don't stack: only one {0} works.": "Az azonos egyedi passzívú tárgyak nem halmozódnak: csak egy {0} működik.",
+ "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.": "A(z) {0} óta változott tárgyak, rúnák és idézői varázslatok a játékfájlok alapján: számok előtte → utána, és a szöveg áthúzott törölt és kiemelt új szavakkal.",
  "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.": "Törlődik: {0} és {1}. A buildek, párharcok és jegyzetek minden keretben közösek, így megmaradnak.",
  "Its {0} champions go back to the pool.": {
   "one": "A benne lévő {0} hős visszakerül a készletbe.",
@@ -1145,6 +1146,7 @@
  "No common counters left": "Nem maradt közös kontra",
  "No cooldown": "Nincs töltési idő",
  "No cost": "Nincs költsége",
+ "No item, rune or summoner spell changed in patch {0}.": "A(z) {0} patchben egyetlen tárgy, rúna vagy idézői varázslat sem változott.",
  "No item's listed stats add to {0}. Passives and actives aren't counted.": "Egyetlen tárgy listázott statjai sem növelik ezt: {0}. A passzívok és aktívak nem számítanak.",
  "No items counted": "Nincs beszámított tárgy",
  "No items match these filters.": "Egy tárgy sem felel meg ezeknek a szűrőknek.",
@@ -1713,6 +1715,7 @@
   "one": "A csoport {0} hőshelye eltávolításra kerül. A buildek, párharcok és jegyzetek megmaradnak.",
   "other": "A csoport {0} hőshelye eltávolításra kerül. A buildek, párharcok és jegyzetek megmaradnak."
  },
+ "The item, rune and summoner spell changes come a few hours after a patch.": "A tárgyak, rúnák és idézői varázslatok változásai néhány órával egy patch után érkeznek.",
  "The items' own stats, the same at every level.": "A tárgyak saját statjai, minden szinten ugyanazok.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "A League kliens nem adott szerepet ennek a játékosnak, így nincs mit javasolni neki.",
  "The least {0} an item should have (empty for any)": "A legkevesebb {0}, ami egy tárgyon legyen (üres: bármennyi)",
@@ -1825,6 +1828,7 @@
  "WEAK AGAINST": "GYENGE ELLENE",
  "Weak vs ": "Gyenge ellene: ",
  "What happened, and what did you expect? Steps to make it happen again help a lot.": "Mi történt, és mire számítottál? Sokat segítenek a lépések, amelyekkel újra előidézhető.",
+ "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.": "Mit változtatott a legújabb patch a hősökön (a tieid elöl), tárgyakon, rúnákon és idézői varázslatokon, és mely buildjeidet érinti.",
  "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.": "Mit változtatott a legújabb patch az egyes hősök számain, a tieid elöl, és mely buildjeidet érinti.",
  "What the test server (PBE) has for patch {0}, compared with live {1}, from the game files. Riot can still change it before it goes live.": "Mi van a tesztszerveren (PBE) a(z) {0} patchhez, összevetve az élő {1} patchcsel, a játékfájlok alapján. A Riot még módosíthatja, mielőtt élesbe kerül.",
  "What to roll": "Mit sorsoljon",

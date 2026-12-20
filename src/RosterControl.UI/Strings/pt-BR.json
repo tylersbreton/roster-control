@@ -930,6 +930,7 @@
  "Items with {0} (pick several to combine; type a minimum after turning it on)": "Itens com {0} (escolha vários para combinar; digite um mínimo depois de ativar)",
  "Items with {0} (pick several to combine)": "Itens com {0} (escolha vários para combinar)",
  "Items with the same unique passive don't stack: only one {0} works.": "Itens com a mesma passiva única não acumulam: só um {0} funciona.",
+ "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.": "Itens, runas e feitiços de invocador que mudaram desde o {0}, pelos arquivos do jogo: números antes → depois, e o texto com as palavras removidas riscadas e as novas destacadas.",
  "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.": "Os {0} e {1} dele são removidos. Builds, confrontos e notas são compartilhados por todos os elencos e são mantidos.",
  "Its {0} champions go back to the pool.": {
   "one": "Seu {0} campeão volta para a lista de campeões.",
@@ -1148,6 +1149,7 @@
  "No common counters left": "Nenhum counter comum restante",
  "No cooldown": "Sem recarga",
  "No cost": "Sem custo",
+ "No item, rune or summoner spell changed in patch {0}.": "Nenhum item, runa ou feitiço de invocador mudou no patch {0}.",
  "No item's listed stats add to {0}. Passives and actives aren't counted.": "Os atributos listados de nenhum item somam a {0}. Passivas e ativas não são contadas.",
  "No items counted": "Nenhum item contado",
  "No items match these filters.": "Nenhum item corresponde a estes filtros.",
@@ -1724,6 +1726,7 @@
   "one": "{0} posição de campeão do grupo será removida. Builds, confrontos e notas são mantidos.",
   "other": "{0} posições de campeões do grupo serão removidas. Builds, confrontos e notas são mantidos."
  },
+ "The item, rune and summoner spell changes come a few hours after a patch.": "As mudanças de itens, runas e feitiços de invocador chegam algumas horas após um patch.",
  "The items' own stats, the same at every level.": "Os atributos dos próprios itens, iguais em todos os níveis.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "O cliente do LoL não deu uma rota a este jogador, então não há nada para sugerir a ele.",
  "The least {0} an item should have (empty for any)": "O mínimo de {0} que um item deve ter (vazio para qualquer valor)",
@@ -1836,6 +1839,7 @@
  "WEAK AGAINST": "FRACO CONTRA",
  "Weak vs ": "Fraco contra ",
  "What happened, and what did you expect? Steps to make it happen again help a lot.": "O que aconteceu e o que você esperava? Passos para fazer acontecer de novo ajudam muito.",
+ "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.": "O que o patch mais recente mudou em campeões (os seus primeiro), itens, runas e feitiços de invocador, e as builds afetadas.",
  "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.": "O que o patch mais recente mudou nos números de cada campeão, os seus primeiro, e as builds afetadas.",
  "What the test server (PBE) has for patch {0}, compared with live {1}, from the game files. Riot can still change it before it goes live.": "O que o servidor de testes (PBE) tem para o patch {0}, comparado com o {1} do live, a partir dos arquivos do jogo. A Riot ainda pode mudar antes de chegar ao live.",
  "What to roll": "O que sortear",

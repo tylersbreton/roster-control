@@ -894,6 +894,7 @@
  "Items that could replace {0}, ranked by {1} at level {2}. {3} one to see everything it changes.": "Các trang bị có thể thay thế {0}, xếp theo {1} ở cấp {2}. {3} một trang bị để xem mọi thứ nó thay đổi.",
  "Items with {0} (pick several to combine; type a minimum after turning it on)": "Trang bị có {0} (chọn nhiều để kết hợp; nhập giá trị tối thiểu sau khi bật)",
  "Items with the same unique passive don't stack: only one {0} works.": "Trang bị có cùng nội tại duy nhất không cộng dồn: chỉ một {0} có tác dụng.",
+ "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.": "Trang bị, ngọc và phép bổ trợ thay đổi so với {0}, theo tệp trò chơi: số liệu trước → sau, và phần mô tả với từ bị bỏ được gạch ngang, từ mới được tô sáng.",
  "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.": "{0} và {1} của nó sẽ bị xóa. Build, cặp đối đầu và ghi chú được dùng chung cho mọi danh sách tướng và được giữ lại.",
  "Its {0} champions go back to the pool.": {
   "other": "{0} tướng của nó sẽ trở về kho tướng."
@@ -1108,6 +1109,7 @@
  "No common counters left": "Không còn tướng khắc chế phổ biến",
  "No cooldown": "Không hồi chiêu",
  "No cost": "Không tiêu hao",
+ "No item, rune or summoner spell changed in patch {0}.": "Không có trang bị, ngọc hay phép bổ trợ nào thay đổi ở phiên bản {0}.",
  "No item's listed stats add to {0}. Passives and actives aren't counted.": "Không có chỉ số được ghi của trang bị nào tăng {0}. Nội tại và kích hoạt không được tính.",
  "No items counted": "Không tính trang bị nào",
  "No items match these filters.": "Không có trang bị nào khớp với bộ lọc này.",
@@ -1671,6 +1673,7 @@
  "The group's {0} champion placements will be removed. Builds, matchups and notes are kept.": {
   "other": "{0} vị trí tướng của nhóm sẽ bị gỡ bỏ. Build, cặp đối đầu và ghi chú được giữ lại."
  },
+ "The item, rune and summoner spell changes come a few hours after a patch.": "Thay đổi trang bị, ngọc và phép bổ trợ có sau một phiên bản vài giờ.",
  "The items' own stats, the same at every level.": "Chỉ số riêng của trang bị, như nhau ở mọi cấp.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Client Liên Minh Huyền Thoại không gán vai trò cho người chơi này, nên không có gì để gợi ý cho họ.",
  "The least {0} an item should have (empty for any)": "Mức {0} tối thiểu mà trang bị phải có (để trống nếu không giới hạn)",
@@ -1782,6 +1785,7 @@
  "WEAK AGAINST": "YẾU KHI GẶP",
  "Weak vs ": "Yếu khi gặp ",
  "What happened, and what did you expect? Steps to make it happen again help a lot.": "Chuyện gì đã xảy ra, và bạn mong đợi điều gì? Các bước để tái hiện lỗi sẽ giúp ích rất nhiều.",
+ "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.": "Những gì phiên bản mới nhất thay đổi ở tướng (tướng của bạn trước), trang bị, ngọc và phép bổ trợ, cùng các build bị ảnh hưởng.",
  "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.": "Những gì phiên bản mới nhất thay đổi trong số liệu của từng tướng, tướng của bạn trước, cùng các build bị ảnh hưởng.",
  "What the test server (PBE) has for patch {0}, compared with live {1}, from the game files. Riot can still change it before it goes live.": "Những gì máy chủ thử nghiệm (PBE) có cho phiên bản {0}, so với bản chính thức {1}, lấy từ tệp game. Riot vẫn có thể thay đổi trước khi ra mắt.",
  "What to roll": "Quay gì",

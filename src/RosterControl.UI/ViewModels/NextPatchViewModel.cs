@@ -117,7 +117,7 @@ public sealed partial class NextPatchViewModel(IShell shell, INextPatchService s
             _preview = await service.GetAsync(force, CancellationToken.None);
             var game = shell.Game;
             // A–Z by the name shown (champion names come from the app's game data, in its language).
-            _all = _preview?.Entries.Select(e => new NextEntryRow(game, _preview, e))
+            _all = _preview?.Entries.Select(e => new NextEntryRow(game, _preview, e, OpenChampionCommand))
                 .OrderBy(r => r.Kind).ThenBy(r => r.Name, StringComparer.Create(L.Culture, ignoreCase: true)).ToList() ?? [];
             await ScanBuildsAsync();
             Apply();
@@ -216,14 +216,15 @@ public sealed class NextEntryRow
 {
     private readonly NextEntry _entry;
 
-    public NextEntryRow(GameDataSnapshot game, NextPatch preview, NextEntry entry)
+    public NextEntryRow(GameDataSnapshot game, NextPatch preview, NextEntry entry, System.Windows.Input.ICommand? open = null)
     {
         _entry = entry;
+        OpenCommand = open;
         var champion = entry.Kind == NextKind.Champion ? game.Champion(entry.Id) : null;
         Name = champion?.Name ?? entry.Name;
         IconUrl = champion is not null ? AssetUrls.ChampionSquare(game.Version, champion.ImageFile)
             : entry.Icon ?? (entry.Kind == NextKind.Item ? AssetUrls.Item(game.Version, entry.Id) : "");
-        CanOpen = champion is not null;
+        CanOpen = champion is not null && open is not null;
         SearchKey = ChampionInfo.Normalize(Name);
         Lines = entry.Lines.Select(l => new NextLineRow(l, champion)).ToList();
         IsReverted = NextPatchDiff.IsReverted(entry);
@@ -250,6 +251,9 @@ public sealed class NextEntryRow
 
     /// <summary>A champion the app knows (new ones aren't in the live game data yet).</summary>
     public bool CanOpen { get; }
+
+    /// <summary>Opens the champion (Next patch); null where the card has nothing to open.</summary>
+    public System.Windows.Input.ICommand? OpenCommand { get; }
 
     public string SearchKey { get; }
     public IReadOnlyList<NextLineRow> Lines { get; }

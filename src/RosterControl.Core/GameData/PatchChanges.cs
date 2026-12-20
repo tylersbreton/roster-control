@@ -34,8 +34,12 @@ public sealed record PatchChangeLine(
 /// <summary>A champion's changes in a patch, with an overall direction (Buff or Nerf only when every change agrees).</summary>
 public sealed record ChampionPatchChange(string Champion, ChangeDirection Overall, IReadOnlyList<PatchChangeLine> Lines);
 
-/// <summary>Every champion whose numbers changed between <paramref name="Previous"/> and <paramref name="Patch"/> ("16.24").</summary>
-public sealed record PatchChanges(string Patch, string Previous, DateTimeOffset WrittenAt, IReadOnlyList<ChampionPatchChange> Champions)
+/// <summary>
+/// Every champion whose numbers changed between <paramref name="Previous"/> and <paramref name="Patch"/> ("16.24"), and
+/// the items, runes and summoner spells that changed (<paramref name="Others"/>, in the app's language, compared like the
+/// next-patch preview; null when they aren't worked out or couldn't be fetched).
+/// </summary>
+public sealed record PatchChanges(string Patch, string Previous, DateTimeOffset WrittenAt, IReadOnlyList<ChampionPatchChange> Champions, NextPatch? Others = null)
 {
     public ChampionPatchChange? For(string championId) =>
         Champions.FirstOrDefault(c => string.Equals(c.Champion, championId, StringComparison.OrdinalIgnoreCase));

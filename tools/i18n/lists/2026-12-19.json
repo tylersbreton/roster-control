@@ -1,0 +1,26 @@
+[
+ {
+  "key": "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "No item, rune or summoner spell changed in patch {0}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "The item, rune and summoner spell changes come a few hours after a patch.",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
+  ]
+ },
+ {
+  "key": "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
+  ]
+ }
+]
