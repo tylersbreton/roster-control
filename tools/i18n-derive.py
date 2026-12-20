@@ -44,9 +44,10 @@ def derive(src, dst, fn):
     os.makedirs(os.path.join(I18N, dst), exist_ok=True)
     for path in sorted(glob.glob(os.path.join(I18N, src, '*.json'))):
         b = json.load(open(path, encoding='utf-8'))
-        if 'start' not in b: continue  # keyed additions are written per language
-        items = [fn(v) if isinstance(v, str) else {k: fn(x) for k, x in v.items()} for v in b['items']]
-        out = '{"start": %d, "items": [\n' % b['start'] + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in items) + '\n]}\n'
+        if 'items' not in b: continue  # keyed additions are written per language
+        items = [None if v is None else fn(v) if isinstance(v, str) else {k: fn(x) for k, x in v.items()} for v in b['items']]
+        head = '"list": %s' % json.dumps(b['list']) if 'list' in b else '"start": %d' % b['start']
+        out = '{' + head + ', "items": [\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in items) + '\n]}\n'
         open(os.path.join(I18N, dst, os.path.basename(path)), 'w', encoding='utf-8').write(out)
     print(dst, 'from', src)
 
