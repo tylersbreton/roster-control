@@ -42,7 +42,7 @@
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Spacing="14" MaxWidth="980" Margin="2,2,2,20">
       <StackPanel Classes="pageheader" Spacing="3">
-        <TextBlock c:Tr.Text="Matchup" Classes="heading" />
+        <TextBlock c:Tr.Text="Lane matchup" Classes="heading" />
         <TextBlock c:Tr.Text="Your lane opponent's abilities, cooldowns and base stats. Add your champion to compare the two." Classes="caption" TextWrapping="Wrap" />
       </StackPanel>
 

@@ -94,7 +94,7 @@ public interface IShell
     /// <summary>Opens the side-by-side comparison (either side may be empty and picked there).</summary>
     void OpenCompare(string? leftChampionId, string? rightChampionId);
 
-    /// <summary>Opens the Matchup page: your champion (optional) against a lane opponent.</summary>
+    /// <summary>Opens the Lane matchup page: your champion (optional) against a lane opponent.</summary>
     void OpenMatchup(string? mineId, string? theirsId);
 
     /// <summary>The always-on-top quick-look window's content.</summary>

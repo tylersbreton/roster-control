@@ -644,7 +644,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
 
     public void OpenMatchup(string? mineId, string? theirsId) => _ = OpenMatchupAsync(mineId, theirsId);
 
-    /// <summary>Opens the Matchup page on a pair (your champion may be null).</summary>
+    /// <summary>Opens the Lane matchup page on a pair (your champion may be null).</summary>
     public async Task OpenMatchupAsync(string? mineId, string? theirsId)
     {
         if (Matchup is null || _game is null) return;

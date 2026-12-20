@@ -8,7 +8,7 @@ using RosterControl.Core.Rules;
 namespace RosterControl.UI.ViewModels;
 
 /// <summary>
-/// A lane matchup at a glance, shown on the Matchup page and in the quick look's Enemy tab. With one champion: its
+/// A lane matchup at a glance, shown on the Lane matchup page and in the quick look's Enemy tab. With one champion: its
 /// abilities (cooldown at every rank, cost, range) and base stats at a level. With two (yours and theirs): the same side
 /// by side, the higher stat marked. Also each ultimate's ranks (6, 11 and 16) and your matchup notes.
 /// </summary>
