@@ -38,7 +38,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
 
     public string Title => Champion.Name;
     public ChampionInfo Champion { get; }
-    public string Name => Champion.Name.ToUpperInvariant();
+    public string Name => Champion.Name.ToUpperDisplay();
     public string ChampionTitle => Champion.Title;
     /// <summary>The champion's classes (Data Dragon gives them in English), in the app's language.</summary>
     public IReadOnlyList<string> Tags => Champion.Tags.Select(L.T).ToList();
@@ -598,7 +598,7 @@ public sealed partial class PlacementViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PriorityBrush), nameof(PrioritySoftBrush), nameof(PriorityLabel))]
     private ChampionPriority _priority;
 
-    public string PriorityLabel => Priority.Label().ToUpperInvariant();
+    public string PriorityLabel => Priority.Label().ToUpperDisplay();
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
     public IBrush PrioritySoftBrush => Palette.Soft(Palette.PriorityHex(Priority), 0x2A);
 

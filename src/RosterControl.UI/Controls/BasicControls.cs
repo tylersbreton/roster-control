@@ -161,7 +161,7 @@ public sealed class AssetImage : Control
                 context.FillRectangle(this.TryFindResource("Brush.Placeholder", ActualThemeVariant, out var ph) && ph is IBrush phBrush ? phBrush : PlaceholderBrush, rect);
                 if (!string.IsNullOrEmpty(FallbackText))
                 {
-                    var text = new FormattedText(FallbackText[..Math.Min(2, FallbackText.Length)].ToUpperInvariant(), System.Globalization.CultureInfo.InvariantCulture,
+                    var text = new FormattedText(FallbackText[..Math.Min(2, FallbackText.Length)].ToUpperDisplay(), System.Globalization.CultureInfo.InvariantCulture,
                         FlowDirection.LeftToRight, new Typeface("Inter", FontStyle.Normal, FontWeight.SemiBold), Math.Max(8, rect.Height * 0.34), PlaceholderText);
                     context.DrawText(text, new Point((rect.Width - text.Width) / 2, (rect.Height - text.Height) / 2));
                 }

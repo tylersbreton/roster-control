@@ -26,7 +26,7 @@ public sealed partial class RostersViewModel
     private string _renameText = "";
 
     public bool CanDeleteRoster => Rosters.Count > 1;
-    public string RosterHeading => RosterName.ToUpperInvariant();
+    public string RosterHeading => RosterName.ToUpperDisplay();
 
     partial void OnRosterNameChanged(string value) => OnPropertyChanged(nameof(RosterHeading));
 

@@ -1,0 +1,21 @@
+Roster Control to darmowa aplikacja towarzysząca dla graczy League of Legends, którzy chcą opanować swoją pulę bohaterów, zamiast zgadywać podczas wyboru bohaterów.
+
+ZBUDUJ SWÓJ SKŁAD
+• Podziel bohaterów na grupy, po jednej na rolę lub własne, i oznacz każdego jako Main, Zapasowy, Kieszonkowy lub W nauce z oceną od 1 do 5 gwiazdek.
+• Zapisuj buildy dla każdego bohatera: strony run, zestawy przedmiotów, czary przywoływacza i kolejność umiejętności. Roster Control informuje cię, gdy nowy patch coś w nich zmienia.
+• Prowadź notatki o pojedynkach i tagi oraz sprawdzaj umiejętności, przedmioty i runy dowolnego bohatera.
+
+WYBIERAJ LEPIEJ
+• Draft: wpisuj bany i wybory na bieżąco i sprawdzaj najlepszych bohaterów na swoją rolę, w ciemno lub przeciw rywalowi z linii.
+• Kontry: dodaj drużynę przeciwną i poznaj swoje najmocniejsze odpowiedzi według własnych notatek i codziennych statystyk rankingowych.
+• Meta: codzienne współczynniki zwycięstw i pojedynki na linii z OP.GG dla gier rankingowych Szmaragd+, na wykresie z ostatnich 30 dni.
+• Losowy wybór: nie możesz się zdecydować? Wylosuj bohatera albo całą drużynę z jednym bohaterem na każdą rolę.
+
+TWOJE, NA KAŻDYM URZĄDZENIU
+• Działa na iPhonie, iPadzie i Windows. Przenoś skład lub pełną kopię zapasową między urządzeniami za pomocą 8-znakowego kodu udostępniania, kodu QR lub pliku.
+• Wszystko jest przechowywane na twoim urządzeniu. Bez konta, bez reklam, bez śledzenia.
+• Po polsku, angielsku, hiszpańsku, portugalsku, francusku, niemiecku, włosku, czesku, węgiersku, rumuńsku, grecku, rosyjsku, turecku, koreańsku, chińsku, japońsku i wietnamsku.
+
+Roster Control korzysta wyłącznie z publicznych danych gry. Nigdy nie odczytuje ani nie zmienia gry ani jej klienta i nie wymaga logowania do Riot.
+
+Roster Control nie jest wspierany przez Riot Games i nie odzwierciedla poglądów ani opinii Riot Games ani nikogo oficjalnie zaangażowanego w produkcję lub zarządzanie własnościami Riot Games. Riot Games i wszystkie powiązane własności są znakami towarowymi lub zastrzeżonymi znakami towarowymi Riot Games, Inc.

@@ -1,0 +1,21 @@
+{
+ "entries": {
+  "Your Summoner's Rift games as {0}: {1}": "Deine Spiele auf der Kluft der Beschwörer als {0}: {1}",
+  "Your Summoner's Rift games in lane against them:": "Deine Spiele auf der Kluft der Beschwörer auf der Lane gegen ihn:",
+  "Your Summoner's Rift games on this champion: ranked and normal draft": "Deine Spiele auf der Kluft der Beschwörer mit diesem Champion: Ranglistenspiele und normaler Draft",
+  "your team": "dein Team",
+  "Your team": "Dein Team",
+  "your team took the first: {0} in {1}": "dein Team hat das erste geholt: {0} in {1}",
+  "Your team's early objectives": "Frühe Objectives deines Teams",
+  "Your team's gold lead": "Goldvorsprung deines Teams",
+  "your team's share of {0} · you there for {1} of yours": "Anteil deines Teams an {0} · du warst bei {1} der euren dabei",
+  "your team's share of {0} taken": "Anteil deines Teams an geholten {0}",
+  "Your top games' timelines are on the way.": "Die Zeitleisten deiner Oben-Spiele sind unterwegs.",
+  "your tower fell first ({0})": "dein Turm fiel zuerst ({0})",
+  "Your triple kill": "Dein Triple-Kill",
+  "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.": "Deine üblichen LP: +{0} pro Sieg, −{1} pro Niederlage (der Median der letzten {2} Änderungen, die die App Spiel für Spiel gesehen hat). Riot sagt nicht, welche Spiele per Autofill zugeteilt oder geschützt waren, daher raten die Schätzungen nicht.",
+  "Your wards: {0} · team {1} · theirs {2}": "Deine Augen: {0} · Team {1} · ihre {2}",
+  "Your week: {0}": "Deine Woche: {0}",
+  "Yours: {0}, {1} of your team's, {2} of the {3}.": "Deine: {0}, {1} deines Teams, {2} der {3}."
+ }
+}

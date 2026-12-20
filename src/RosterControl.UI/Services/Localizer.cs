@@ -10,8 +10,9 @@ namespace RosterControl.UI.Services;
 /// <summary>
 /// The app's translations. Every text is looked up by its US English wording (the code and the screens are written in
 /// it), in <c>Strings/&lt;code&gt;.json</c> embedded in this assembly: <c>{"English": "translation"}</c>, or for a
-/// plural <c>{"English other form": {"one": "…", "other": "…"}}</c>. Anything missing falls back to English, so a new
-/// text shows in English until it's translated (a unit test lists what's missing).
+/// plural <c>{"English other form": {"one": "…", "other": "…"}}</c>, plus "few" and "many" where the language has them.
+/// Anything missing falls back to English, so a new text shows in English until it's translated (a unit test lists
+/// what's missing).
 /// <para>
 /// Switching language updates every bound text at once (<see cref="Observe"/>, used by <see cref="Controls.Tr"/>); the
 /// shell rebuilds its pages for texts made in code. Dates and numbers follow the language too (the current culture).
@@ -70,26 +71,20 @@ public sealed class Localizer : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// The plural form for <paramref name="count"/>: the language's "one" form when its rules say so, else "other"
-    /// (Korean, Chinese and Japanese have no plural forms; French and Brazilian Portuguese use "one" for 0 and 1).
+    /// The plural form for <paramref name="count"/>: the form the language's rules pick (<see cref="PluralRules"/>:
+    /// "one", "few", "many"), else "other" (Korean, Chinese, Japanese and Vietnamese have only "other").
     /// </summary>
     public string Plural(string englishOne, string englishOther, long count)
     {
-        var one = IsOne(count);
         if (_strings.TryGetValue(englishOther, out var value))
         {
             if (value.ValueKind == JsonValueKind.String) return value.GetString() ?? englishOther;
-            if (value.ValueKind == JsonValueKind.Object && value.TryGetProperty(one ? "one" : "other", out var form) && form.GetString() is { } text) return text;
+            if (value.ValueKind == JsonValueKind.Object
+                && (value.TryGetProperty(PluralRules.Category(Language.Code, count), out var form) || value.TryGetProperty("other", out form))
+                && form.GetString() is { } text) return text;
         }
         return count == 1 ? englishOne : englishOther;
     }
-
-    private bool IsOne(long count) => Language.Code[..2] switch
-    {
-        "ko" or "zh" or "ja" => false,
-        "fr" or "pt" => count is 0 or 1,
-        _ => count == 1,
-    };
 
     /// <summary>The translation now and after every language change (for bindings).</summary>
     public IObservable<object?> Observe(string english) => new Projection(this, english);

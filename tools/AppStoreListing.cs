@@ -37,7 +37,9 @@ const string Copyright = "2026 tylersbreton";
 var locales = new (string Locale, string SiteDir)[]
 {
     ("en-US", ""), ("en-GB", ""), ("es-ES", "es-es/"), ("es-MX", "es/"), ("pt-BR", "pt-br/"),
-    ("fr-FR", "fr/"), ("ko", "ko/"), ("zh-Hans", "zh-cn/"), ("zh-Hant", "zh-tw/"), ("ja", "ja/"),
+    ("fr-FR", "fr/"), ("de-DE", "de/"), ("it", "it/"), ("pl", "pl/"), ("cs", "cs/"), ("hu", "hu/"), ("ro", "ro/"),
+    ("el", "el/"), ("ru", "ru/"), ("tr", "tr/"), ("ko", "ko/"), ("zh-Hans", "zh-cn/"), ("zh-Hant", "zh-tw/"), ("ja", "ja/"),
+    ("vi", "vi/"),
 };
 // Screenshot file prefix → App Store Connect display type (6.9" iPhone 1320×2868, 13" iPad 2752×2064).
 var displayTypes = new (string Prefix, string Type)[] { ("iphone-", "APP_IPHONE_67"), ("ipad-", "APP_IPAD_PRO_3GEN_129") };

@@ -268,6 +268,6 @@ public sealed record CompareBlock(string Name, IReadOnlyList<CompareIcon> Items)
 
 public sealed record ComparePlacement(string Group, IBrush Accent, int Proficiency, ChampionPriority Priority)
 {
-    public string PriorityLabel => Priority.Label().ToUpperInvariant();
+    public string PriorityLabel => Priority.Label().ToUpperDisplay();
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
 }

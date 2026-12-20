@@ -1,0 +1,248 @@
+{
+ "entries": {
+  "{0} – {1}": "{0} – {1}",
+  "{0} · {1} · {2}": "{0} · {1} · {2}",
+  "{0} · {1} · {2} · {3} KDA": "{0} · {1} · {2} · KDA {3}",
+  "{0} · {1} · {2}, {3} of the team's": "{0} · {1} · {2}, {3} z týmu",
+  "{0} · {1} · about {2}*": "{0} · {1} · asi {2}*",
+  "{0} · {1} · since {2}": "{0} · {1} · od {2}",
+  "{0} · {1} gold at 15 over the last {2} games": "{0} · {1} zlaťáků v 15. min za posledních {2} her",
+  "{0} · {1} LP": "{0} · {1} LP",
+  "{0} · {1} over the last {2} games": "{0} · {1} za posledních {2} her",
+  "{0} · {1} over the last {2} games · this game {3} ({4})": "{0} · {1} za posledních {2} her · tato hra {3} ({4})",
+  "{0} · checking for new games…": "{0} · hledám nové hry…",
+  "{0} · fetching games ({1} to go)…": "{0} · stahuji hry (zbývá {1})…",
+  "{0} · most: {1}": "{0} · nejvíc: {1}",
+  "{0} · updated {1}": "{0} · aktualizováno {1}",
+  "{0} ({1} physical, {2} magic)": "{0} ({1} fyzického, {2} magického)",
+  "{0} (you)": "{0} (ty)",
+  "{0} {1} games in the last {2} days, {3} won. Added as {4}.": "{0}: {1} her za posledních {2} dní, {3} vyhráno. Přidán jako {4}.",
+  "{0} {1} over my last {2} games{3}": "{0} {1} v mých posledních {2} hrách{3}",
+  "{0} {1}, {2} LP": "{0} {1}, {2} LP",
+  "{0} ×{1}": "{0} ×{1}",
+  "{0} a game": "{0} za hru",
+  "{0} a minute": "{0} za minutu",
+  "{0} ADC games": {
+   "one": "{0} hra za ADC",
+   "few": "{0} hry za ADC",
+   "other": "{0} her za ADC"
+  },
+  "{0} ARAM games": {
+   "one": "{0} hra v ARAM",
+   "few": "{0} hry v ARAM",
+   "other": "{0} her v ARAM"
+  },
+  "{0} assists": {
+   "one": "{0} asistence",
+   "few": "{0} asistence",
+   "other": "{0} asistencí"
+  },
+  "{0} before 14:00, {1} with a takedown and no death.": "{0} před 14:00, {1} se zabitím a bez smrti.",
+  "{0} before 14:00, {1} with a takedown or an objective.": "{0} před 14:00, {1} se zabitím nebo objektivem.",
+  "{0} CS": "{0} CS",
+  "{0} CS · {1}/min": "{0} CS · {1}/min",
+  "{0} CS ({1}/min)": "{0} CS ({1}/min)",
+  "{0} CS, {1} a minute": "{0} CS, {1} za minutu",
+  "{0} CS/min": "{0} CS/min",
+  "{0} damage to champions": "{0} poškození šampionům",
+  "{0} deaths": {
+   "one": "{0} smrt",
+   "few": "{0} smrti",
+   "other": "{0} smrtí"
+  },
+  "{0} deaths a game over the last {1} games": "{0} smrtí za hru za posledních {1} her",
+  "{0} dragons": {
+   "one": "{0} drak",
+   "few": "{0} draci",
+   "other": "{0} draků"
+  },
+  "{0} fights": {
+   "one": "{0} boj",
+   "few": "{0} boje",
+   "other": "{0} bojů"
+  },
+  "{0} first of your team in a fight · {1} caught alone": "{0}× první z týmu v boji · {1}× chycen sám",
+  "{0} frontline": {
+   "one": "{0} v první linii",
+   "few": "{0} v první linii",
+   "other": "{0} v první linii"
+  },
+  "{0} games": {
+   "one": "{0} hra",
+   "few": "{0} hry",
+   "other": "{0} her"
+  },
+  "{0} games today": {
+   "one": "{0} hra dnes",
+   "few": "{0} hry dnes",
+   "other": "{0} her dnes"
+  },
+  "{0} ganks": {
+   "one": "{0} gank",
+   "few": "{0} ganky",
+   "other": "{0} ganků"
+  },
+  "{0} ganks a game before 14:00, {1} with a takedown and no death; the enemy jungler: {2}.": "{0} ganků za hru před 14:00, {1} se zabitím a bez smrti; nepřátelský hráč džungle: {2}.",
+  "{0} gold": "{0} zlaťáků",
+  "{0} gold at 15": "{0} zlaťáků v 15. min",
+  "{0} gold/min": "{0} zlaťáků/min",
+  "{0} h ago": "před {0} h",
+  "{0} in ARAM.": "{0} v ARAM.",
+  "{0} is your most played role: {1} in {2}.": "{0} je tvá nejhranější role: {1} v {2}.",
+  "{0} jungle games": {
+   "one": "{0} hra v džungli",
+   "few": "{0} hry v džungli",
+   "other": "{0} her v džungli"
+  },
+  "{0} KDA": "KDA {0}",
+  "{0} KDA · {1} / {2} / {3}": "KDA {0} · {1} / {2} / {3}",
+  "{0} KDA · {1} CS/min": "KDA {0} · {1} CS/min",
+  "{0} kill participation": "{0} účast na zabitích",
+  "{0} killed you": "{0} tě zabil",
+  "{0} kills": {
+   "one": "{0} zabití",
+   "few": "{0} zabití",
+   "other": "{0} zabití"
+  },
+  "{0} kills and assists": {
+   "one": "{0} zabití nebo asistence",
+   "few": "{0} zabití a asistence",
+   "other": "{0} zabití a asistencí"
+  },
+  "{0} later": "o {0} později",
+  "{0} less": "o {0} méně",
+  "{0} loss streak": {
+   "one": "{0} prohra v řadě",
+   "few": "{0} prohry v řadě",
+   "other": "{0} proher v řadě"
+  },
+  "{0} losses in a row": {
+   "one": "{0} prohra v řadě",
+   "few": "{0} prohry v řadě",
+   "other": "{0} proher v řadě"
+  },
+  "{0} losses in a row; your goal is to stop after {1}.": "{0} proher v řadě; tvým cílem je skončit po {1}.",
+  "{0} losses in a row.": "{0} proher v řadě.",
+  "{0} LP": "{0} LP",
+  "{0} LP to go · about {1} games at your recent win rate": "Zbývá {0} LP · asi {1} her při tvé nedávné míře výher",
+  "{0} LP to go · not climbing at your recent win rate": "Zbývá {0} LP · při tvé nedávné míře výher nestoupáš",
+  "{0} matters most: you win {1} when your team takes the first and {2} when theirs does.": "{0} je nejdůležitější: vyhráváš {1}, když první získá tvůj tým, a {2}, když jejich.",
+  "{0} mid games": {
+   "one": "{0} hra na středu",
+   "few": "{0} hry na středu",
+   "other": "{0} her na středu"
+  },
+  "{0} min": "{0} min",
+  "{0} min · wins {1} · losses {2}": "{0} min · výhry {1} · prohry {2}",
+  "{0} min ago": "před {0} min",
+  "{0} min: {1}": "{0} min: {1}",
+  "{0} minutes": {
+   "one": "{0} minuta",
+   "few": "{0} minuty",
+   "other": "{0} minut"
+  },
+  "{0} more": "o {0} více",
+  "{0} more games are on the way.": {
+   "one": "Na cestě je ještě {0} hra.",
+   "few": "Na cestě jsou ještě {0} hry.",
+   "other": "Na cestě je ještě {0} her."
+  },
+  "{0} more games since {1}: {2}.": {
+   "one": "Od {1} ještě {0} hra: {2}.",
+   "few": "Od {1} ještě {0} hry: {2}.",
+   "other": "Od {1} ještě {0} her: {2}."
+  },
+  "{0} objectives": {
+   "one": "{0} objektiv",
+   "few": "{0} objektivy",
+   "other": "{0} objektivů"
+  },
+  "{0} of {1} early deaths": "{0} z {1} brzkých smrtí",
+  "{0} of your team's damage": "{0} poškození tvého týmu",
+  "{0} of your team's damage over the last {1} games": "{0} poškození tvého týmu za posledních {1} her",
+  "{0} older games are still being updated with their runes' numbers.": {
+   "one": "{0} starší hra se ještě aktualizuje o čísla run.",
+   "few": "{0} starší hry se ještě aktualizují o čísla run.",
+   "other": "{0} starších her se ještě aktualizuje o čísla run."
+  },
+  "{0} on the Rift, {1} ARAM": "{0} na Žlebu, {1} v ARAM",
+  "{0} plates lost": {
+   "one": "{0} ztracený plát",
+   "few": "{0} ztracené pláty",
+   "other": "{0} ztracených plátů"
+  },
+  "{0} pts": "{0} b.",
+  "{0} px": "{0} px",
+  "{0} roams": {
+   "one": "{0} roam",
+   "few": "{0} roamy",
+   "other": "{0} roamů"
+  },
+  "{0} roams a game before 14:00, {1} paying off; you were there for {2} of your team's early objectives.": "{0} roamů za hru před 14:00, {1} se vyplatilo; byl jsi u {2} raných objektivů tvého týmu.",
+  "{0} s": "{0} s",
+  "{0} s every {1} min": "{0} s každých {1} min",
+  "{0} s when it changes": "{0} s při změně",
+  "{0} shut you down: you had {1} kills without dying": "{0} tě zastavil: měl jsi {1} zabití bez smrti",
+  "{0} since {1}": "{0} od {1}",
+  "{0} slides": {
+   "one": "{0} snímek",
+   "few": "{0} snímky",
+   "other": "{0} snímků"
+  },
+  "{0} sooner": "o {0} dřív",
+  "{0} Summoner's Rift games": {
+   "one": "{0} hra na Vyvolávačově žlebu",
+   "few": "{0} hry na Vyvolávačově žlebu",
+   "other": "{0} her na Vyvolávačově žlebu"
+  },
+  "{0} support games": {
+   "one": "{0} hra za podporu",
+   "few": "{0} hry za podporu",
+   "other": "{0} her za podporu"
+  },
+  "{0} takedowns": {
+   "one": "{0} zabití",
+   "few": "{0} zabití",
+   "other": "{0} zabití"
+  },
+  "{0} taken · {1} lost": "{0} získáno · {1} ztraceno",
+  "{0} top games": {
+   "one": "{0} hra nahoře",
+   "few": "{0} hry nahoře",
+   "other": "{0} her nahoře"
+  },
+  "{0} transitions": {
+   "one": "{0} přechod",
+   "few": "{0} přechody",
+   "other": "{0} přechodů"
+  },
+  "{0} vision score": "{0} skóre vidění",
+  "{0} vision score a minute on average.": "{0} skóre vidění za minutu v průměru.",
+  "{0} vision/min": "{0} vidění/min",
+  "{0} win rate": "{0} míra výher",
+  "{0} win streak": {
+   "one": "{0} výhra v řadě",
+   "few": "{0} výhry v řadě",
+   "other": "{0} výher v řadě"
+  },
+  "{0} wins in a row": {
+   "one": "{0} výhra v řadě",
+   "few": "{0} výhry v řadě",
+   "other": "{0} výher v řadě"
+  },
+  "{0} wins in a row.": "{0} výher v řadě.",
+  "{0} with a takedown and no death": "{0} se zabitím a bez smrti",
+  "{0}–{1}": "{0}–{1}",
+  "{0}, {1} LP": "{0}, {1} LP",
+  "{0}, your {1} loss against {2}.": "{0}, tvá {1} prohra proti {2}.",
+  "{0}, your {1} win against {2}.": "{0}, tvá {1} výhra proti {2}.",
+  "{0}: {1} → {2}?": "{0}: {1} → {2}?",
+  "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}: {1} za minutu v této hře, tvůj průměr za {2} je {3} ({4})",
+  "{0}: {1} before 14:00 ({2}).": "{0}: {1} před 14:00 ({2}).",
+  "{0}: {1} in {2}; your most played, {3}: {4}.": "{0}: {1} v {2}; tvůj nejhranější, {3}: {4}.",
+  "{0}: {1} in {2}.": "{0}: {1} v {2}.",
+  "{0}: {1} with it, {2} won": "{0}: {1} s ní, {2} vyhráno",
+  "{0}: {1}, from {2} before": "{0}: {1}, předtím {2}",
+  "{0}: good against {1}?": "{0}: dobrý proti {1}?"
+ }
+}

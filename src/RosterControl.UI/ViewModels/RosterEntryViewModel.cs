@@ -111,7 +111,7 @@ public sealed partial class RosterEntryViewModel : ObservableObject
 
     public bool HasBuilds => BuildCount > 0;
     public bool HasMatchups => MatchupCount > 0;
-    public string PriorityLabel => Priority.Label().ToUpperInvariant();
+    public string PriorityLabel => Priority.Label().ToUpperDisplay();
     public string PriorityTooltip => $"{Priority}: {Priority.Description()}";
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
     public IBrush PrioritySoftBrush => Palette.Soft(Palette.PriorityHex(Priority), 0x2A);

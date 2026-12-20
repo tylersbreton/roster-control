@@ -1,0 +1,181 @@
+{
+ "entries": {
+  "{0} is already in {1}": "{0} zaten {1} içinde",
+  "{0} is already in this draft ({1}).": "{0} zaten bu draft'ta ({1}).",
+  "{0} is already used by another app. Choose a different shortcut.": "{0} başka bir uygulama tarafından kullanılıyor. Farklı bir kısayol seç.",
+  "{0} is good against {1}": "{0}, {1} karşısında iyi",
+  "{0} is good against {1}{2}": "{0}, {1}{2} karşısında iyi",
+  "{0} is good against this champion{1}": "{0} bu şampiyona karşı iyi{1}",
+  "{0} is having problems ({1}); try again later.": "{0} sorun yaşıyor ({1}); daha sonra tekrar dene.",
+  "{0} is in {1} twice": "{0}, {1} içinde iki kez var",
+  "{0} is limiting requests right now; it will be retried later.": "{0} şu anda istekleri sınırlıyor; daha sonra yeniden denenecek.",
+  "{0} is weak against {1}": "{0}, {1} karşısında zayıf",
+  "{0} is weak against {1}{2}": "{0}, {1}{2} karşısında zayıf",
+  "{0} is weak against this champion{1}": "{0} bu şampiyona karşı zayıf{1}",
+  "{0} isn't available at level {1} (the ability isn't learned yet).": "{0}, {1}. seviyede kullanılamaz (yetenek henüz öğrenilmedi).",
+  "{0} items": {
+   "one": "{0} eşya",
+   "other": "{0} eşya"
+  },
+  "{0} items are no longer in the game and left out.": {
+   "one": "{0} eşya artık oyunda değil ve dışarıda bırakıldı.",
+   "other": "{0} eşya artık oyunda değil ve dışarıda bırakıldı."
+  },
+  "{0} items changed": {
+   "one": "{0} eşya değişti",
+   "other": "{0} eşya değişti"
+  },
+  "{0} items counted · {1:N0} gold": {
+   "one": "{0} eşya sayıldı · {1:N0} altın",
+   "other": "{0} eşya sayıldı · {1:N0} altın"
+  },
+  "{0} items no longer in the game aren't counted.": {
+   "one": "Artık oyunda olmayan {0} eşya sayılmaz.",
+   "other": "Artık oyunda olmayan {0} eşya sayılmaz."
+  },
+  "{0} new groups": {
+   "one": "{0} yeni grup",
+   "other": "{0} yeni grup"
+  },
+  "{0} new placements": {
+   "one": "{0} yeni yerleşim",
+   "other": "{0} yeni yerleşim"
+  },
+  "{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).": "{1} maçlarının {0} kadarı OP.GG'nin istatistik yayınlamadığı rollerde (çok az maç).",
+  "{0} of {1}'s ranked games are played in {2}": "{1} dereceli maçlarının {0} kadarı {2} rolünde oynanıyor",
+  "{0} of your champions beat it": {
+   "one": "Şampiyonlarından {0} tanesi onu yeniyor",
+   "other": "Şampiyonlarından {0} tanesi onu yeniyor"
+  },
+  "{0} of your champions changed in patch {1}": {
+   "one": "Şampiyonlarından {0} tanesi {1} yamasında değişti",
+   "other": "Şampiyonlarından {0} tanesi {1} yamasında değişti"
+  },
+  "{0} opponents · {1} favourable · {2} unfavourable. {3} one to chart it.": "{0} rakip · {1} avantajlı · {2} dezavantajlı. Grafikte görmek için birine {3}.",
+  "{0} opponents OP.GG lists, so it's an estimate from fewer games.": "OP.GG'nin listelediği {0} rakibe karşı kaydı; bu yüzden daha az maça dayalı bir tahmin.",
+  "{0} overall": "Genel: {0}",
+  "{0} physical · {1} magic": "{0} fiziksel · {1} büyü",
+  "{0} placements": {
+   "one": "{0} yerleşim",
+   "other": "{0} yerleşim"
+  },
+  "{0} primary runes": {
+   "one": "{0} birincil rün",
+   "other": "{0} birincil rün"
+  },
+  "{0} removed from the game": "{0} oyundan kaldırıldı",
+  "{0} returned an error ({1}).": "{0} bir hata döndürdü ({1}).",
+  "{0} risky": "{0} riskli",
+  "{0} role groups": {
+   "one": "{0} rol grubu",
+   "other": "{0} rol grubu"
+  },
+  "{0} runes": {
+   "one": "{0} rün",
+   "other": "{0} rün"
+  },
+  "{0} runes were removed from the game": {
+   "one": "{0} rün oyundan kaldırıldı",
+   "other": "{0} rün oyundan kaldırıldı"
+  },
+  "{0} secondary runes": {
+   "one": "{0} ikincil rün",
+   "other": "{0} ikincil rün"
+  },
+  "{0} sent data that couldn't be read; try again later.": "{0} okunamayan veri gönderdi; daha sonra tekrar dene.",
+  "{0} share the {1} passive": "{0} aynı {1} pasifini paylaşıyor",
+  "{0} shows or hides this window from anywhere": "{0} bu pencereyi her yerden gösterir veya gizler",
+  "{0} stat shards": {
+   "one": "{0} nitelik parçacığı",
+   "other": "{0} nitelik parçacığı"
+  },
+  "{0} stat shards were changed": {
+   "one": "{0} nitelik parçacığı değiştirildi",
+   "other": "{0} nitelik parçacığı değiştirildi"
+  },
+  "{0} strong picks": {
+   "one": "{0} güçlü seçim",
+   "other": "{0} güçlü seçim"
+  },
+  "{0} tier list": "{0} kademe listesi",
+  "{0} tiers": {
+   "one": "{0} kademe",
+   "other": "{0} kademe"
+  },
+  "{0} to open": "Açmak için {0}",
+  "{0} to open · {1}": "Açmak için {0} · {1}",
+  "{0} vs {1}": "{0} - {1}",
+  "{0} vs {1} · matchup note": "{0} - {1} · eşleşme notu",
+  "{0} was already in {1}; removed from {2}": "{0} zaten {1} içindeydi; {2} içinden kaldırıldı",
+  "{0} was removed from the game": "{0} oyundan kaldırıldı",
+  "{0} wins {1} of {2:N0} {3} games ({4})": "{0}, {2:N0} {3} maçının {1} kadarını kazanıyor ({4})",
+  "{0} without matchup notes": "Eşleşme notu olmayan {0}",
+  "{0}: {1}": "{0}: {1}",
+  "{0}: {1} at level {2} → {3} at 18": "{0}: {2}. seviyede {1} → 18. seviyede {3}",
+  "{0}: {1} of the likely lane opponents' picks": "{0}: olası koridor rakiplerinin seçimlerinden {1}",
+  "{0}: finished at level {1}": "{0}: {1}. seviyede tamamlandı",
+  "{0}: open the champion page": "{0}: şampiyon sayfasını aç",
+  "{0}.{1}": "{0}.{1}",
+  "{0}.png": "{0}.png",
+  "{0}'s roster has no role groups, so they'll get any champion for the role they're dealt.": "{0} adlı oyuncunun kadrosunda rol grubu yok, bu yüzden denk geldiği rol için herhangi bir şampiyon alacak.",
+  "{0}{1} gold": "{0}{1} altın",
+  "{0}{1} pts since {2}": "{2} tarihinden beri {0}{1} puan",
+  "{0}s{1}{2}": "{0} sn{1}{2}",
+  "**bold**  ·  - bullet  ·  [ ] checkbox": "**kalın**  ·  - madde  ·  [ ] onay kutusu",
+  "• Click a champion to save rune pages, item sets and matchups. Hover a card and press 1–5 to rate it. Ctrl+K searches everything.": "• Rün sayfaları, eşya setleri ve eşleşmeler kaydetmek için bir şampiyona tıkla. Puanlamak için bir kartın üzerine gelip 1–5'e bas. Ctrl+K her şeyde arar.",
+  "• Drag cards between groups to move them (hold Ctrl to copy); drag a card back onto the pool to remove it.": "• Kartları taşımak için gruplar arasında sürükle (kopyalamak için Ctrl'yi basılı tut); kaldırmak için bir kartı havuza geri sürükle.",
+  "• Drag champions from the pool into a group — or right-click a champion and choose a group.": "• Şampiyonları havuzdan bir gruba sürükle — ya da bir şampiyona sağ tıklayıp bir grup seç.",
+  "• Open a champion to save rune pages, item sets and matchups. The search button at the top finds anything.": "• Rün sayfaları, eşya setleri ve eşleşmeler kaydetmek için bir şampiyonu aç. Üstteki arama düğmesi her şeyi bulur.",
+  "• Open Add champions and tap a champion to put it in a group.": "• Şampiyon ekle'yi aç ve bir gruba koymak için bir şampiyona dokun.",
+  "• Tap champions in your groups to select them, then move, rate or remove them — or hold one to drag it.": "• Seçmek için gruplarındaki şampiyonlara dokun, sonra taşı, puanla veya kaldır — ya da sürüklemek için birini basılı tut.",
+  "↑ ↓ to choose · Enter to open · Esc to close": "↑ ↓ seçmek için · Enter açmak için · Esc kapatmak için",
+  "+ only in the second build, − only in the first; the rest are in both.": "+ yalnızca ikinci dizilimde, − yalnızca birincide; geri kalanlar ikisinde de var.",
+  "+{0} over {1}": "{1} karşısında +{0}",
+  "+{0}% bonus": "+%{0} ek",
+  "1–5 · 0 · Delete": "1–5 · 0 · Delete",
+  "100% (default)": "%100 (varsayılan)",
+  "A champ select started in the League client. Track it here? Picks, bans and roles fill in as they happen, replacing the draft on this page.": "League istemcisinde bir şampiyon seçimi başladı. Burada takip edilsin mi? Seçimler, yasaklar ve roller oldukça dolar ve bu sayfadaki draft'ın yerini alır.",
+  "A code is 8 letters and numbers, like K7QM-4XPA (no 0, 1, I, L or O).": "Bir kod, K7QM-4XPA gibi 8 harf ve rakamdan oluşur (0, 1, I, L veya O yok).",
+  "A new version of Roster Control has been downloaded. Restart to install it — your data is kept.": "Roster Control'ün yeni bir sürümü indirildi. Yüklemek için yeniden başlat — verilerin korunur.",
+  "A small always-on-top window with one champion's build: runes, items, summoner spells and skill order. Open it from a champion page, a roster card's right-click menu, Ctrl+K, or the shortcut below from any app (e.g. during champ select).": "Bir şampiyonun dizilimini gösteren, her zaman üstte duran küçük bir pencere: rünler, eşyalar, sihirdar büyüleri ve yetenek sırası. Bir şampiyon sayfasından, bir kadro kartının sağ tık menüsünden, Ctrl+K ile veya herhangi bir uygulamadan aşağıdaki kısayolla aç (ör. şampiyon seçimi sırasında).",
+  "A–Z": "A–Z",
+  "ABILITIES": "YETENEKLER",
+  "Abilities couldn't be downloaded. Check your connection and open the champion again.": "Yetenekler indirilemedi. Bağlantını kontrol edip şampiyonu tekrar aç.",
+  "Ability haste": "Yetenek hızı",
+  "Ability Haste": "Yetenek Hızı",
+  "Ability power": "Yetenek gücü",
+  "Ability Power": "Yetenek Gücü",
+  "Accent": "Vurgu rengi",
+  "Action": "Eylem",
+  "Action · add a shared build from the clipboard": "Eylem · panodan paylaşılan bir dizilim ekle",
+  "Action · Ctrl+-": "Eylem · Ctrl+-",
+  "Action · Ctrl+=": "Eylem · Ctrl+=",
+  "Action · Ctrl+0": "Eylem · Ctrl+0",
+  "Action · game data": "Eylem · oyun verileri",
+  "Action · Settings": "Eylem · Ayarlar",
+  "Active": "Aktif",
+  "AD": "SG",
+  "AD / level": "SG / seviye",
+  "Adaptive Force": "Değişken Kuvvet",
+  "Add {0} to enemy team": "{0} şampiyonunu rakip takıma ekle",
+  "Add {0} to the draft": "{0} şampiyonunu draft'a ekle",
+  "Add a friend from a roster file they shared with you (.rcroster). It isn't imported into your rosters.": "Bir arkadaşını, seninle paylaştığı bir kadro dosyasından (.rcroster) ekle. Dosya kadrolarına aktarılmaz.",
+  "Add a friend's roster": "Arkadaşının kadrosunu ekle",
+  "Add a friend's roster file…": "Arkadaşının kadro dosyasını ekle…",
+  "Add a note (e.g. “bait E, all-in at 6”)…": "Not ekle (ör. “E'yi boşa harcat, 6'da all-in”)…",
+  "Add a roster (or a backup) someone shared with a code": "Birinin kodla paylaştığı bir kadroyu (veya yedeği) ekle",
+  "Add a roster someone shared with you (.rcroster file)": "Birinin seninle paylaştığı bir kadroyu ekle (.rcroster dosyası)",
+  "Add a row at the bottom": "En alta bir satır ekle",
+  "Add a shared roster": "Paylaşılan bir kadro ekle",
+  "Add a tag…": "Etiket ekle…",
+  "Add as a new roster": "Yeni kadro olarak ekle",
+  "Add block": "Blok ekle",
+  "Add champions": "Şampiyon ekle",
+  "Add enemy": "Rakip ekle",
+  "ADD ENEMY": "RAKİP EKLE",
+  "Add one in Roster Control": "Roster Control'de bir tane ekle",
+  "Add roster": "Kadroyu ekle",
+  "Add the enemy champions (click or drag them from the list, or tap Add enemy). Your roster is ranked using the Good against / Weak against matchups recorded on each champion's page — including ones you noted from the enemy's side — and, for matchups you haven't noted, OP.GG's Emerald+ win rates.": "Rakip şampiyonları ekle (listeden tıkla veya sürükle ya da Rakip ekle'ye dokun). Kadron, her şampiyonun sayfasında kaydedilen İyi olduğu / Zayıf olduğu eşleşmelere göre sıralanır — rakibin tarafından not ettiklerin de dahil — ve not etmediğin eşleşmeler için OP.GG'nin Zümrüt+ kazanma oranları kullanılır.",
+  "Add the enemy picks — your champions are ranked by the matchups you've recorded and, where you have none, OP.GG's win rates.": "Rakip seçimlerini ekle — şampiyonların kaydettiğin eşleşmelere göre ve hiç not olmayan yerlerde OP.GG'nin kazanma oranlarına göre sıralanır."
+ }
+}

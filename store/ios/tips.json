@@ -46,6 +46,46 @@
     "ja": {
      "name": "小さなチップ",
      "description": "開発を応援する感謝のチップ"
+    },
+    "de-DE": {
+     "name": "Kleines Trinkgeld",
+     "description": "Ein Dank, der die Entwicklung unterstützt"
+    },
+    "it": {
+     "name": "Mancia piccola",
+     "description": "Un grazie che sostiene lo sviluppo"
+    },
+    "pl": {
+     "name": "Mały napiwek",
+     "description": "Podziękowanie, które wspiera rozwój"
+    },
+    "cs": {
+     "name": "Malé spropitné",
+     "description": "Poděkování, které podpoří vývoj"
+    },
+    "hu": {
+     "name": "Kis borravaló",
+     "description": "Egy köszönet, amely támogatja a fejlesztést"
+    },
+    "ro": {
+     "name": "Bacșiș mic",
+     "description": "Un mulțumesc care susține dezvoltarea"
+    },
+    "el": {
+     "name": "Μικρό φιλοδώρημα",
+     "description": "Ένα ευχαριστώ που στηρίζει την ανάπτυξη"
+    },
+    "ru": {
+     "name": "Маленькие чаевые",
+     "description": "Благодарность в поддержку разработки"
+    },
+    "tr": {
+     "name": "Küçük bahşiş",
+     "description": "Geliştirmeyi destekleyen bir teşekkür"
+    },
+    "vi": {
+     "name": "Tiền tip nhỏ",
+     "description": "Lời cảm ơn giúp hỗ trợ phát triển"
     }
    }
   },
@@ -93,6 +133,46 @@
     "ja": {
      "name": "中くらいのチップ",
      "description": "開発を応援する感謝のチップ"
+    },
+    "de-DE": {
+     "name": "Mittleres Trinkgeld",
+     "description": "Ein Dank, der die Entwicklung unterstützt"
+    },
+    "it": {
+     "name": "Mancia media",
+     "description": "Un grazie che sostiene lo sviluppo"
+    },
+    "pl": {
+     "name": "Średni napiwek",
+     "description": "Podziękowanie, które wspiera rozwój"
+    },
+    "cs": {
+     "name": "Střední spropitné",
+     "description": "Poděkování, které podpoří vývoj"
+    },
+    "hu": {
+     "name": "Közepes borravaló",
+     "description": "Egy köszönet, amely támogatja a fejlesztést"
+    },
+    "ro": {
+     "name": "Bacșiș mediu",
+     "description": "Un mulțumesc care susține dezvoltarea"
+    },
+    "el": {
+     "name": "Μεσαίο φιλοδώρημα",
+     "description": "Ένα ευχαριστώ που στηρίζει την ανάπτυξη"
+    },
+    "ru": {
+     "name": "Средние чаевые",
+     "description": "Благодарность в поддержку разработки"
+    },
+    "tr": {
+     "name": "Orta bahşiş",
+     "description": "Geliştirmeyi destekleyen bir teşekkür"
+    },
+    "vi": {
+     "name": "Tiền tip vừa",
+     "description": "Lời cảm ơn giúp hỗ trợ phát triển"
     }
    }
   },
@@ -140,6 +220,46 @@
     "ja": {
      "name": "大きなチップ",
      "description": "開発を応援する感謝のチップ"
+    },
+    "de-DE": {
+     "name": "Großes Trinkgeld",
+     "description": "Ein Dank, der die Entwicklung unterstützt"
+    },
+    "it": {
+     "name": "Mancia grande",
+     "description": "Un grazie che sostiene lo sviluppo"
+    },
+    "pl": {
+     "name": "Duży napiwek",
+     "description": "Podziękowanie, które wspiera rozwój"
+    },
+    "cs": {
+     "name": "Velké spropitné",
+     "description": "Poděkování, které podpoří vývoj"
+    },
+    "hu": {
+     "name": "Nagy borravaló",
+     "description": "Egy köszönet, amely támogatja a fejlesztést"
+    },
+    "ro": {
+     "name": "Bacșiș mare",
+     "description": "Un mulțumesc care susține dezvoltarea"
+    },
+    "el": {
+     "name": "Μεγάλο φιλοδώρημα",
+     "description": "Ένα ευχαριστώ που στηρίζει την ανάπτυξη"
+    },
+    "ru": {
+     "name": "Большие чаевые",
+     "description": "Благодарность в поддержку разработки"
+    },
+    "tr": {
+     "name": "Büyük bahşiş",
+     "description": "Geliştirmeyi destekleyen bir teşekkür"
+    },
+    "vi": {
+     "name": "Tiền tip lớn",
+     "description": "Lời cảm ơn giúp hỗ trợ phát triển"
     }
    }
   }

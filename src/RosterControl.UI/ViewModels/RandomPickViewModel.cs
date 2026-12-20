@@ -455,7 +455,7 @@ public sealed partial class PickGroupOption(RosterGroup group, int count, bool i
 public sealed record PickPlacementView(string GroupName, string? RoleIconUrl, ChampionPriority Priority, int Proficiency)
 {
     public bool HasRoleIcon => RoleIconUrl is not null;
-    public string PriorityLabel => Priority.Label().ToUpperInvariant();
+    public string PriorityLabel => Priority.Label().ToUpperDisplay();
     public IBrush PriorityBrush => Palette.Hex(Palette.PriorityHex(Priority));
     public IBrush PrioritySoftBrush => Palette.Soft(Palette.PriorityHex(Priority), 0x2A);
 }

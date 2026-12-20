@@ -1,0 +1,21 @@
+{
+ "entries": {
+  "Your Summoner's Rift games as {0}: {1}": "{0} ile Sihirdar Vadisi maçların: {1}",
+  "Your Summoner's Rift games in lane against them:": "Onlara karşı koridordaki Sihirdar Vadisi maçların:",
+  "Your Summoner's Rift games on this champion: ranked and normal draft": "Bu şampiyonla Sihirdar Vadisi maçların: dereceli ve normal seçmeli",
+  "your team": "senin takımın",
+  "Your team": "Senin takımın",
+  "your team took the first: {0} in {1}": "ilkini takımın aldığında: {1} maçta {0}",
+  "Your team's early objectives": "Takımının erken hedefleri",
+  "Your team's gold lead": "Takımının altın farkı",
+  "your team's share of {0} · you there for {1} of yours": "{0} içinde takımının payı · seninkilerin {1} tanesinde oradaydın",
+  "your team's share of {0} taken": "alınan {0} içinde takımının payı",
+  "Your top games' timelines are on the way.": "Üst maçlarının zaman çizelgeleri yolda.",
+  "your tower fell first ({0})": "önce senin kulen yıkıldı ({0})",
+  "Your triple kill": "Triple kill'in",
+  "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.": "Olağan LP'n: galibiyet başına +{0}, yenilgi başına −{1} (uygulamanın maç maç gördüğü son {2} değişikliğin ortancası). Riot hangi maçların otomatik doldurulduğunu veya korunduğunu söylemez, bu yüzden tahminler bunu varsaymaz.",
+  "Your wards: {0} · team {1} · theirs {2}": "Totemlerin: {0} · takım {1} · onlarınki {2}",
+  "Your week: {0}": "Haftan: {0}",
+  "Yours: {0}, {1} of your team's, {2} of the {3}.": "Seninki: {0}, takımınkinin {1} kadarı, {3} içinde {2}."
+ }
+}

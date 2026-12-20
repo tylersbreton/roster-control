@@ -59,7 +59,10 @@ export async function patchChanges(db, patch) {
 }
 
 /** Community Dragon's language folders the next-patch preview is written in (the app's languages). */
-export const NEXT_PATCH_LOCALES = new Set(["default", "es_es", "es_mx", "pt_br", "fr_fr", "ko_kr", "zh_cn", "zh_tw", "ja_jp"]);
+export const NEXT_PATCH_LOCALES = new Set([
+  "default", "es_es", "es_mx", "pt_br", "fr_fr", "de_de", "it_it", "pl_pl", "cs_cz", "hu_hu", "ro_ro", "el_gr", "ru_ru", "tr_tr",
+  "ko_kr", "zh_cn", "zh_tw", "ja_jp", "vi_vn",
+]);
 
 /** The preview in `locale` (English when that language isn't written yet), or null when there's none. */
 export async function nextPatch(db, locale) {

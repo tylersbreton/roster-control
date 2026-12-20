@@ -807,7 +807,7 @@ public sealed class DraftOptionViewModel
     public string IconUrl { get; }
     public bool IsLockedIn { get; }
     public bool InPool => Option.InPool;
-    public string PriorityLabel => Option.Entry?.Priority.Label().ToUpperInvariant() ?? L.T("NOT IN YOUR POOL");
+    public string PriorityLabel => Option.Entry?.Priority.Label().ToUpperDisplay() ?? L.T("NOT IN YOUR POOL");
     public bool HasPriority { get; }
     public IBrush PriorityBrush => Option.Entry is { } e ? Palette.Hex(Palette.PriorityHex(e.Priority)) : Palette.Hex(Palette.Muted);
     public int Proficiency => Option.Entry?.Proficiency ?? 0;

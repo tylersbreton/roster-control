@@ -50,7 +50,7 @@ public sealed partial class RunesViewModel : ObservableObject, IPage
             {
                 var tile = new RuneTileViewModel(RuneTileViewModel.ShardKey(shard.Id, row), shard.Name, shard.IconUrl, false, StatShards, row) { Shard = shard, ShardRow = shardRow.Label };
                 _all.Add(tile);
-                _layout.Add((null, shardRow.Label.ToUpperInvariant(), tile));
+                _layout.Add((null, shardRow.Label.ToUpperDisplay(), tile));
             }
         }
         PathOptions = [AllPaths, .. game.RuneTrees.Select(t => t.Name), StatShards];
@@ -304,7 +304,7 @@ public sealed partial class RuneTileViewModel(string key, string name, string ic
     public string? ShardRow { get; init; }
 
     public string Description => Rune?.LongDesc ?? Shard?.ShortDesc ?? "";
-    public string KindText => Rune is null ? L.F("STAT SHARD · {0}", ShardRow?.ToUpperInvariant()) : IsKeystone ? L.F("{0} · KEYSTONE", PathName.ToUpperInvariant()) : L.F("{0} · SLOT {1}", PathName.ToUpperInvariant(), Row);
+    public string KindText => Rune is null ? L.F("STAT SHARD · {0}", ShardRow?.ToUpperDisplay()) : IsKeystone ? L.F("{0} · KEYSTONE", PathName.ToUpperDisplay()) : L.F("{0} · SLOT {1}", PathName.ToUpperDisplay(), Row);
     public string Tip => Rune is not null ? L.F("{0} — {1}", Name, Kind) : L.F("{0} ({1})", Name, ShardRow);
     private string Kind => IsKeystone ? L.T("keystone") : L.F("slot {0}", Row);
 

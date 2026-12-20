@@ -17,7 +17,8 @@ public sealed record AppLanguage(string Code, string NativeName, string DataDrag
 /// <summary>
 /// The languages Roster Control is translated into, and how a device's language picks one: the same language and
 /// region if there is one, else the closest variant (any Spanish outside Spain gets Latin American Spanish, any
-/// Portuguese gets Brazilian, Chinese by script: Hong Kong, Macau and Taiwan get Traditional), else US English.
+/// Portuguese gets Brazilian, German in Austria or Switzerland gets German, Chinese by script: Hong Kong, Macau and
+/// Taiwan get Traditional), else US English.
 /// </summary>
 public static class AppLanguages
 {
@@ -31,10 +32,20 @@ public static class AppLanguages
         new("es-MX", "Español (Latinoamérica)", "es_MX", "es_mx", "es"),
         new("pt-BR", "Português (Brasil)", "pt_BR", "pt_br", "pt-br"),
         new("fr-FR", "Français", "fr_FR", "fr_fr", "fr"),
+        new("de-DE", "Deutsch", "de_DE", "de_de", "de"),
+        new("it-IT", "Italiano", "it_IT", "it_it", "it"),
+        new("pl-PL", "Polski", "pl_PL", "pl_pl", "pl"),
+        new("cs-CZ", "Čeština", "cs_CZ", "cs_cz", "cs"),
+        new("hu-HU", "Magyar", "hu_HU", "hu_hu", "hu"),
+        new("ro-RO", "Română", "ro_RO", "ro_ro", "ro"),
+        new("el-GR", "Ελληνικά", "el_GR", "el_gr", "el"),
+        new("ru-RU", "Русский", "ru_RU", "ru_ru", "ru"),
+        new("tr-TR", "Türkçe", "tr_TR", "tr_tr", "tr"),
         new("ko-KR", "한국어", "ko_KR", "ko_kr", "ko"),
         new("zh-CN", "简体中文", "zh_CN", "zh_cn", "zh-cn"),
         new("zh-TW", "繁體中文", "zh_TW", "zh_tw", "zh-tw"),
         new("ja-JP", "日本語", "ja_JP", "ja_jp", "ja"),
+        new("vi-VN", "Tiếng Việt", "vi_VN", "vi_vn", "vi"),
     ];
 
     public static AppLanguage? Find(string? code) =>
@@ -58,6 +69,16 @@ public static class AppLanguages
             "es" => Region() == "ES" ? Find("es-ES")! : Find("es-MX")!,
             "pt" => Find("pt-BR")!,
             "fr" => Find("fr-FR")!,
+            "de" => Find("de-DE")!,
+            "it" => Find("it-IT")!,
+            "pl" => Find("pl-PL")!,
+            "cs" => Find("cs-CZ")!,
+            "hu" => Find("hu-HU")!,
+            "ro" => Find("ro-RO")!,
+            "el" => Find("el-GR")!,
+            "ru" => Find("ru-RU")!,
+            "tr" => Find("tr-TR")!,
+            "vi" => Find("vi-VN")!,
             "ko" => Find("ko-KR")!,
             "ja" => Find("ja-JP")!,
             "zh" => IsTraditionalChinese(name) ? Find("zh-TW")! : Find("zh-CN")!,

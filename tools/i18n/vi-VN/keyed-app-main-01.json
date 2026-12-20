@@ -1,0 +1,162 @@
+{
+ "entries": {
+  "{0} is already in {1}": "{0} đã có trong {1}",
+  "{0} is already in this draft ({1}).": "{0} đã có trong lượt cấm chọn này ({1}).",
+  "{0} is already used by another app. Choose a different shortcut.": "{0} đang được một ứng dụng khác dùng. Hãy chọn phím tắt khác.",
+  "{0} is good against {1}": "{0} mạnh khi gặp {1}",
+  "{0} is good against {1}{2}": "{0} mạnh khi gặp {1}{2}",
+  "{0} is good against this champion{1}": "{0} mạnh khi gặp tướng này{1}",
+  "{0} is having problems ({1}); try again later.": "{0} đang gặp sự cố ({1}); hãy thử lại sau.",
+  "{0} is in {1} twice": "{0} xuất hiện hai lần trong {1}",
+  "{0} is limiting requests right now; it will be retried later.": "{0} đang giới hạn yêu cầu; sẽ thử lại sau.",
+  "{0} is weak against {1}": "{0} yếu khi gặp {1}",
+  "{0} is weak against {1}{2}": "{0} yếu khi gặp {1}{2}",
+  "{0} is weak against this champion{1}": "{0} yếu khi gặp tướng này{1}",
+  "{0} isn't available at level {1} (the ability isn't learned yet).": "{0} chưa có ở cấp {1} (kỹ năng chưa được học).",
+  "{0} items": {
+   "other": "{0} trang bị"
+  },
+  "{0} items are no longer in the game and left out.": {
+   "other": "{0} trang bị không còn trong game nên được bỏ qua."
+  },
+  "{0} items changed": {
+   "other": "{0} trang bị đã thay đổi"
+  },
+  "{0} items counted · {1:N0} gold": {
+   "other": "đã tính {0} trang bị · {1:N0} vàng"
+  },
+  "{0} items no longer in the game aren't counted.": {
+   "other": "{0} trang bị không còn trong game không được tính."
+  },
+  "{0} new groups": {
+   "other": "{0} nhóm mới"
+  },
+  "{0} new placements": {
+   "other": "{0} vị trí mới"
+  },
+  "{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).": "{0} trong số các trận của {1} thuộc vai trò mà OP.GG không công bố số liệu (quá ít trận).",
+  "{0} of {1}'s ranked games are played in {2}": "{0} số trận xếp hạng của {1} được chơi ở {2}",
+  "{0} of your champions beat it": {
+   "other": "{0} tướng của bạn khắc chế được nó"
+  },
+  "{0} of your champions changed in patch {1}": {
+   "other": "{0} tướng của bạn đã thay đổi ở phiên bản {1}"
+  },
+  "{0} opponents · {1} favourable · {2} unfavourable. {3} one to chart it.": "{0} đối thủ · {1} thuận lợi · {2} bất lợi. {3} một đối thủ để vẽ biểu đồ.",
+  "{0} opponents OP.GG lists, so it's an estimate from fewer games.": "{0} đối thủ được OP.GG liệt kê, nên đây là ước tính từ ít trận hơn.",
+  "{0} overall": "{0} tổng thể",
+  "{0} physical · {1} magic": "{0} vật lý · {1} phép",
+  "{0} placements": {
+   "other": "{0} vị trí"
+  },
+  "{0} primary runes": {
+   "other": "{0} ngọc chính"
+  },
+  "{0} removed from the game": "{0} đã bị gỡ khỏi game",
+  "{0} returned an error ({1}).": "{0} trả về lỗi ({1}).",
+  "{0} risky": "{0} rủi ro",
+  "{0} role groups": {
+   "other": "{0} nhóm vai trò"
+  },
+  "{0} runes": {
+   "other": "{0} ngọc"
+  },
+  "{0} runes were removed from the game": {
+   "other": "{0} ngọc đã bị gỡ khỏi game"
+  },
+  "{0} secondary runes": {
+   "other": "{0} ngọc phụ"
+  },
+  "{0} sent data that couldn't be read; try again later.": "{0} gửi dữ liệu không đọc được; hãy thử lại sau.",
+  "{0} share the {1} passive": "{0} có chung nội tại {1}",
+  "{0} shows or hides this window from anywhere": "{0} hiện hoặc ẩn cửa sổ này từ bất cứ đâu",
+  "{0} stat shards": {
+   "other": "{0} mảnh chỉ số"
+  },
+  "{0} stat shards were changed": {
+   "other": "{0} mảnh chỉ số đã thay đổi"
+  },
+  "{0} strong picks": {
+   "other": "{0} lựa chọn mạnh"
+  },
+  "{0} tier list": "Tier list {0}",
+  "{0} tiers": {
+   "other": "{0} bậc"
+  },
+  "{0} to open": "{0} để mở",
+  "{0} to open · {1}": "{0} để mở · {1}",
+  "{0} vs {1}": "{0} gặp {1}",
+  "{0} vs {1} · matchup note": "{0} gặp {1} · ghi chú đối đầu",
+  "{0} was already in {1}; removed from {2}": "{0} đã có trong {1}; đã gỡ khỏi {2}",
+  "{0} was removed from the game": "{0} đã bị gỡ khỏi game",
+  "{0} wins {1} of {2:N0} {3} games ({4})": "{0} thắng {1} trong {2:N0} trận {3} ({4})",
+  "{0} without matchup notes": "{0} chưa có ghi chú đối đầu",
+  "{0}: {1}": "{0}: {1}",
+  "{0}: {1} at level {2} → {3} at 18": "{0}: {1} ở cấp {2} → {3} ở cấp 18",
+  "{0}: {1} of the likely lane opponents' picks": "{0}: {1} trong số lựa chọn có thể của đối thủ cùng đường",
+  "{0}: finished at level {1}": "{0}: hoàn tất ở cấp {1}",
+  "{0}: open the champion page": "{0}: mở trang tướng",
+  "{0}.{1}": "{0}.{1}",
+  "{0}.png": "{0}.png",
+  "{0}'s roster has no role groups, so they'll get any champion for the role they're dealt.": "Danh sách tướng của {0} không có nhóm vai trò, nên họ sẽ nhận bất kỳ tướng nào cho vai trò được chia.",
+  "{0}{1} gold": "{0}{1} vàng",
+  "{0}{1} pts since {2}": "{0}{1} điểm kể từ {2}",
+  "{0}s{1}{2}": "{0}s{1}{2}",
+  "**bold**  ·  - bullet  ·  [ ] checkbox": "**đậm**  ·  - gạch đầu dòng  ·  [ ] ô đánh dấu",
+  "• Click a champion to save rune pages, item sets and matchups. Hover a card and press 1–5 to rate it. Ctrl+K searches everything.": "• Nhấn vào một tướng để lưu bảng ngọc, bộ trang bị và cặp đối đầu. Di chuột lên một thẻ và nhấn 1–5 để chấm điểm. Ctrl+K tìm kiếm mọi thứ.",
+  "• Drag cards between groups to move them (hold Ctrl to copy); drag a card back onto the pool to remove it.": "• Kéo thẻ giữa các nhóm để di chuyển (giữ Ctrl để sao chép); kéo thẻ trở lại kho tướng để gỡ bỏ.",
+  "• Drag champions from the pool into a group — or right-click a champion and choose a group.": "• Kéo tướng từ kho tướng vào một nhóm — hoặc nhấn chuột phải vào tướng và chọn một nhóm.",
+  "• Open a champion to save rune pages, item sets and matchups. The search button at the top finds anything.": "• Mở một tướng để lưu bảng ngọc, bộ trang bị và cặp đối đầu. Nút tìm kiếm ở trên cùng tìm được mọi thứ.",
+  "• Open Add champions and tap a champion to put it in a group.": "• Mở Thêm tướng và chạm vào một tướng để đưa nó vào một nhóm.",
+  "• Tap champions in your groups to select them, then move, rate or remove them — or hold one to drag it.": "• Chạm vào tướng trong nhóm để chọn, rồi di chuyển, chấm điểm hoặc gỡ bỏ — hoặc giữ một tướng để kéo.",
+  "↑ ↓ to choose · Enter to open · Esc to close": "↑ ↓ để chọn · Enter để mở · Esc để đóng",
+  "+ only in the second build, − only in the first; the rest are in both.": "+ chỉ có trong build thứ hai, − chỉ có trong build thứ nhất; phần còn lại có trong cả hai.",
+  "+{0} over {1}": "+{0} so với {1}",
+  "+{0}% bonus": "+{0}% cộng thêm",
+  "1–5 · 0 · Delete": "1–5 · 0 · Delete",
+  "100% (default)": "100% (mặc định)",
+  "A champ select started in the League client. Track it here? Picks, bans and roles fill in as they happen, replacing the draft on this page.": "Giai đoạn chọn tướng đã bắt đầu trong client Liên Minh Huyền Thoại. Theo dõi ở đây? Lượt chọn, lượt cấm và vai trò sẽ được điền khi diễn ra, thay thế lượt cấm chọn trên trang này.",
+  "A code is 8 letters and numbers, like K7QM-4XPA (no 0, 1, I, L or O).": "Mã gồm 8 chữ cái và chữ số, như K7QM-4XPA (không có 0, 1, I, L hoặc O).",
+  "A new version of Roster Control has been downloaded. Restart to install it — your data is kept.": "Đã tải xong phiên bản mới của Roster Control. Khởi động lại để cài đặt — dữ liệu của bạn được giữ nguyên.",
+  "A small always-on-top window with one champion's build: runes, items, summoner spells and skill order. Open it from a champion page, a roster card's right-click menu, Ctrl+K, or the shortcut below from any app (e.g. during champ select).": "Một cửa sổ nhỏ luôn nằm trên cùng với build của một tướng: ngọc, trang bị, phép bổ trợ và thứ tự nâng kỹ năng. Mở nó từ trang tướng, menu chuột phải của thẻ trong danh sách tướng, Ctrl+K, hoặc phím tắt bên dưới từ bất kỳ ứng dụng nào (ví dụ khi đang chọn tướng).",
+  "A–Z": "A–Z",
+  "ABILITIES": "KỸ NĂNG",
+  "Abilities couldn't be downloaded. Check your connection and open the champion again.": "Không tải được kỹ năng. Hãy kiểm tra kết nối và mở lại tướng.",
+  "Ability haste": "Điểm hồi kỹ năng",
+  "Ability Haste": "Điểm Hồi Kỹ Năng",
+  "Ability power": "Sức mạnh phép thuật",
+  "Ability Power": "Sức Mạnh Phép Thuật",
+  "Accent": "Màu nhấn",
+  "Action": "Thao tác",
+  "Action · add a shared build from the clipboard": "Thao tác · thêm build được chia sẻ từ bộ nhớ tạm",
+  "Action · Ctrl+-": "Thao tác · Ctrl+-",
+  "Action · Ctrl+=": "Thao tác · Ctrl+=",
+  "Action · Ctrl+0": "Thao tác · Ctrl+0",
+  "Action · game data": "Thao tác · dữ liệu game",
+  "Action · Settings": "Thao tác · Cài đặt",
+  "Active": "Kích hoạt",
+  "AD": "AD",
+  "AD / level": "AD / cấp",
+  "Adaptive Force": "Sức Mạnh Thích Ứng",
+  "Add {0} to enemy team": "Thêm {0} vào đội địch",
+  "Add {0} to the draft": "Thêm {0} vào lượt cấm chọn",
+  "Add a friend from a roster file they shared with you (.rcroster). It isn't imported into your rosters.": "Thêm một người bạn từ tệp danh sách tướng họ đã chia sẻ (.rcroster). Tệp này không được nhập vào danh sách tướng của bạn.",
+  "Add a friend's roster": "Thêm danh sách tướng của bạn bè",
+  "Add a friend's roster file…": "Thêm tệp danh sách tướng của bạn bè…",
+  "Add a note (e.g. “bait E, all-in at 6”)…": "Thêm ghi chú (ví dụ “dụ E, all-in ở cấp 6”)…",
+  "Add a roster (or a backup) someone shared with a code": "Thêm danh sách tướng (hoặc bản sao lưu) ai đó chia sẻ bằng mã",
+  "Add a roster someone shared with you (.rcroster file)": "Thêm danh sách tướng ai đó chia sẻ với bạn (tệp .rcroster)",
+  "Add a row at the bottom": "Thêm một hàng ở dưới cùng",
+  "Add a shared roster": "Thêm danh sách tướng được chia sẻ",
+  "Add a tag…": "Thêm thẻ…",
+  "Add as a new roster": "Thêm làm danh sách tướng mới",
+  "Add block": "Thêm khối",
+  "Add champions": "Thêm tướng",
+  "Add enemy": "Thêm đối thủ",
+  "ADD ENEMY": "THÊM ĐỐI THỦ",
+  "Add one in Roster Control": "Thêm một build trong Roster Control",
+  "Add roster": "Thêm danh sách tướng",
+  "Add the enemy champions (click or drag them from the list, or tap Add enemy). Your roster is ranked using the Good against / Weak against matchups recorded on each champion's page — including ones you noted from the enemy's side — and, for matchups you haven't noted, OP.GG's Emerald+ win rates.": "Thêm các tướng đối thủ (nhấn hoặc kéo chúng từ danh sách, hoặc chạm Thêm đối thủ). Danh sách tướng của bạn được xếp hạng dựa trên các cặp đối đầu Mạnh khi gặp / Yếu khi gặp đã ghi trên trang của từng tướng — kể cả những cặp bạn ghi từ phía đối thủ — và, với cặp đối đầu bạn chưa ghi, tỉ lệ thắng Lục Bảo+ của OP.GG.",
+  "Add the enemy picks — your champions are ranked by the matchups you've recorded and, where you have none, OP.GG's win rates.": "Thêm lượt chọn của đối thủ — các tướng của bạn được xếp hạng theo các cặp đối đầu bạn đã ghi và, nếu chưa có, theo tỉ lệ thắng của OP.GG."
+ }
+}

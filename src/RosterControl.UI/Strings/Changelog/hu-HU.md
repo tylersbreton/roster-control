@@ -1,0 +1,56 @@
+# Újdonságok
+
+A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jelennek meg (CHANGELOG.md).
+
+## 1.16.0
+
+- **A Draft követi a League klienst (Windows)** — kapcsold be a *Beállítások → League kliens integráció* lehetőséget (amíg be nem kapcsolod, ki van kapcsolva; az alkalmazás egyszer rákérdez), és a Draft oldal magától kitöltődik a hősválasztásodból: választások, kitiltások, a csapatod szerepei, a csapattársaid által éppen nézett hősök (halványan), valamint a választási sorrend, a szerep- és hőscserék. Amikor hősválasztás indul, a Draft oldal megkérdezi, kövesse-e; más oldalakon egy értesítés kínálja fel a megnyitását. Kattints egy csapattársra, hogy lásd a szerepéhez legjobb választásokat az összes hős közül, és magadra, hogy visszatérj a hőskészletedhez. Csak az Idézők szurdoka draftok számítanak (rangsorolt, normál draft, Clash); az ARAM-hoz és más módokhoz nem nyúl. Csak olvas: a Roster Control soha nem kattint és nem módosít semmit a kliensben, és semmi sem hagyja el a gépedet.
+
+## 1.15.1
+
+- **Roster Control iPhone-on és iPaden** — az alkalmazás mostantól ingyenesen elérhető az App Store-ban (iOS 15 vagy újabb). A kereted átviteléhez küldd el megosztási kóddal (*Megosztás…* a keretmenüben), és olvasd be a QR-kódját az iPhone-od kamerájával, vagy küldd el az összes adatodat a *Beállítások → Biztonsági mentés → Küldés kóddal…* menüponttal. iPhone-on és iPaden mostantól elérhetők a borravalók a *Beállítások → A fejlesztés támogatása* részben.
+
+## 1.15.0
+
+- **Borravaló iPhone-on és iPaden** — a *Beállítások → A fejlesztés támogatása* mostantól kis, közepes vagy nagy borravalót kínál az App Store-on keresztül. A borravaló semmit sem old fel: minden ingyenes marad. Windowson továbbra is a GitHub Sponsorst nyitja meg.
+
+## 1.14.1
+
+- **Telefonok és tabletek** — a képernyő jobb szélén túlfutó szövegek mostantól tördelődnek (a Draft sebzésfigyelmeztetése, a Meta fül meccsei és változása, az OP.GG megjegyzés a Kontráknál és a támogatói sor a Beállításokban), a keretkártyák prioritása pedig rövidítve jelenik meg ahelyett, hogy a győzelmi arány alá futna. Egy kitiltás vagy ellenfél eltávolítása már nem takarja el a hőst egy nagy × gombbal, a Meta grafikon dátumai már nem fedik egymást kínaiul, japánul és koreaiul, és ha egy hőst a Meta fülén nyitsz meg, a fülsor odagörget.
+- **Nyelvek** — egy új keret szerepcsoportjai (Felső, Dzsungel és így tovább) az alkalmazás nyelvén kapnak nevet, és a Draft *várható* és *összesített* címkéi is le vannak fordítva.
+
+## 1.14.0
+
+- **Nyelvek** — a Roster Control mostantól beszél angolul (amerikai és brit), spanyolul (spanyolországi és latin-amerikai), brazíliai portugálul, franciául, koreaiul, egyszerűsített és hagyományos kínaiul, valamint japánul. Az eszközöd nyelvén indul (angolul, ha az nem ezek egyike); a *Beállítások → Megjelenítés → Nyelv* részben módosíthatod. A hősök, tárgyak, rúnák és képességek nevei és leírásai ugyanazon a nyelven jelennek meg a Riot saját fordításaiból, és az angol nevekre és becenevekre való keresés továbbra is működik.
+- **Visszajelzés küldése** — a Beállítások alján található *Visszajelzés küldése…* hibát jelent vagy ötletet javasol. Ebből egy issue lesz a projekt GitHub-oldalán, amelyet követhetsz, az alkalmazás verziójával és az eszközzel csatolva. Hozzáadhatod az alkalmazás friss naplóját (a neved és a mappáid eltávolítva) és egy e-mail-címet a válaszhoz, amely bizalmas marad, és soha nem jelenik meg a GitHubon.
+
+## 1.13.0
+
+- **Megosztás kóddal** — a keretmenü *Megosztás…* pontjában mostantól van **Kód kérése**: egy `K7QM-4XPA`-hoz hasonló kód (és egy QR-kód), amelyet egy barát, vagy te egy másik számítógépen, a keretmenü *Megosztási kód megadása…* pontjában adhat meg a keret hozzáadásához. Egy kód egyszer, 30 percig működik. A tartalma a számítógépeden titkosítva van, a kóddal mint kulccsal, így a szerver soha nem látja a kódot, sem semmit, amit el tudna olvasni. A fájlként való megosztás ugyanúgy működik, mint eddig.
+- **Vigyél át mindent egy másik eszközre** — a *Beállítások → Biztonsági mentés → Küldés kóddal…* ugyanígy küldi el az összes adatodat. A kód megadásakor a másik eszköz rákérdez, mielőtt felülírná az adatait, és előbb biztonsági mentést készít.
+
+## 1.12.2
+
+- **Hősök hozzáadása egy csoporthoz** — ha egy már a csoportban lévő hősre kattintasz, az kikerül belőle, így kijavíthatod a választóban az elkattintást. A csoportban már szereplő hősök ki vannak emelve.
+- A keretkártyák jobb gombos menüje pipát mutat a jelenlegi prioritás mellett.
+
+## 1.12.1
+
+- A Meta fül győzelmi aránya alatti változás századpontokat mutat, mint a grafikon: egy 0,03 pontos emelkedés már nem „Nincs változás”.
+
+## 1.12.0
+
+- **Keskeny ablakok** — az ablak mostantól akár 420 × 520 méretűre is kicsinyíthető, hogy elférjen a játék mellett vagy a képernyő egyik sarkában. Az oldalak átrendeződnek: 1100 pixeles szélesség alatt az oldalsáv ikonsorrá válik, 600 alatt pedig a fülek alulra kerülnek, az oszlopok egymás alá rendeződnek, és az oldalpanelek az ablak aljáról nyílnak.
+- **Nagyít a Meta fül grafikonja** — a győzelmi arányok általában tized pontokkal mozognak, ezért a grafikon mostantól a változás mértékéhez igazodik, és a mozgás látható. Egy nem mozdult győzelmi arány megtartja a szélesebb skálát az 50%-os vonallal.
+- **Változás a teljes grafikonon** — a győzelmi arány alatti változás mostantól a legkorábbi megjelenített naptól (legfeljebb 30 nap) számít, nem tegnaptól. „Nincs változás” látszik, ha nullára kerekedik, a csökkenések pedig pirosak (eddig zölddel jelentek meg).
+- A grafikon első dátuma már nem fedi az alsó százalékot.
+- A **Véletlen választás** az összes hős közül sorsol, ha egyik csoportodban sincs még hős, és visszavált, amint hozzáadsz néhányat.
+
+## 1.11.0
+
+- **Draft** — új oldal a hősválasztáshoz (Ctrl+9, vagy az oldalsáv). Válaszd ki az oldaladat, a helyedet a választási sorrendben és a szerepcsoportot, amellyel játszol, majd kattintással rögzítsd a kitiltásokat és választásokat, ahogy történnek: mindegyik a rangsorolt sorrend következő helyére kerül (kitiltások, majd B1, R1, R2, B2…), vagy húzd bármelyik helyre. Minden lépésnél rangsorolódnak az adott szerephez tartozó hőseid:
+  - **Vakon**, mielőtt a sávellenfeledet kiválasztják: a várható győzelmi arány szerint mindenki ellen, aki még játszhatja a sávodat, aszerint súlyozva, hogy az OP.GG milyen gyakran látja őket választva (a kitiltott és kiválasztott hősök kiesnek), levonással azok arányáért, akik kontrázzák. A valószínű kontrák minden választásnál fel vannak sorolva.
+  - **A sávellenfeled ellen**, miután kiválasztották: a párharc-jegyzeted dönt, egyébként az OP.GG egymás elleni győzelmi aránya. Az ellenfél választásai automatikusan megkapják a legvalószínűbb szerepüket; a beállításhoz kattints egy szerepikonra.
+  - A csillagaid és a prioritásod döntenek a szoros helyzetekben, a többi ellenfél elleni jegyzeteid kicsit számítanak, és legfeljebb 3 hőskészleteden kívüli hős is megjelenik, ha jobban teljesítene.
+  - A kitiltások alatt kitiltásokat javasol a hőskészletedhez, és figyelmeztet, ha a csapatod csak fizikai vagy csak mágikus sebzést okoz.
+  - Kattints egy javaslatra, hogy rögzítsd.

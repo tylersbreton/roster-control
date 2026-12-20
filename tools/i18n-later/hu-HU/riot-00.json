@@ -1,0 +1,217 @@
+{
+ "entries": {
+  "{0} – {1}": "{0} – {1}",
+  "{0} · {1} · {2}": "{0} · {1} · {2}",
+  "{0} · {1} · {2} · {3} KDA": "{0} · {1} · {2} · {3} KDA",
+  "{0} · {1} · {2}, {3} of the team's": "{0} · {1} · {2}, a csapat {3}-a",
+  "{0} · {1} · about {2}*": "{0} · {1} · kb. {2}*",
+  "{0} · {1} · since {2}": "{0} · {1} · {2} óta",
+  "{0} · {1} gold at 15 over the last {2} games": "{0} · {1} arany 15 percnél az utolsó {2} meccsen",
+  "{0} · {1} LP": "{0} · {1} LP",
+  "{0} · {1} over the last {2} games": "{0} · {1} az utolsó {2} meccsen",
+  "{0} · {1} over the last {2} games · this game {3} ({4})": "{0} · {1} az utolsó {2} meccsen · ezen a meccsen {3} ({4})",
+  "{0} · checking for new games…": "{0} · új meccsek keresése…",
+  "{0} · fetching games ({1} to go)…": "{0} · meccsek letöltése (még {1})…",
+  "{0} · most: {1}": "{0} · leggyakrabban: {1}",
+  "{0} · updated {1}": "{0} · frissítve: {1}",
+  "{0} ({1} physical, {2} magic)": "{0} ({1} fizikai, {2} mágikus)",
+  "{0} (you)": "{0} (te)",
+  "{0} {1} games in the last {2} days, {3} won. Added as {4}.": "{0}: {1} meccs az utolsó {2} napban, ebből {3} győzelem. Hozzáadva ide: {4}.",
+  "{0} {1} over my last {2} games{3}": "{0} {1} az utolsó {2} meccsemen{3}",
+  "{0} {1}, {2} LP": "{0} {1}, {2} LP",
+  "{0} ×{1}": "{0} ×{1}",
+  "{0} a game": "{0} meccsenként",
+  "{0} a minute": "{0} percenként",
+  "{0} ADC games": {
+   "one": "{0} ADC meccs",
+   "other": "{0} ADC meccs"
+  },
+  "{0} ARAM games": {
+   "one": "{0} ARAM meccs",
+   "other": "{0} ARAM meccs"
+  },
+  "{0} assists": {
+   "one": "{0} segítés",
+   "other": "{0} segítés"
+  },
+  "{0} before 14:00, {1} with a takedown and no death.": "{0} 14:00 előtt, ebből {1} kiiktatással és halál nélkül.",
+  "{0} before 14:00, {1} with a takedown or an objective.": "{0} 14:00 előtt, ebből {1} kiiktatással vagy célponttal.",
+  "{0} CS": "{0} CS",
+  "{0} CS · {1}/min": "{0} CS · {1}/perc",
+  "{0} CS ({1}/min)": "{0} CS ({1}/perc)",
+  "{0} CS, {1} a minute": "{0} CS, percenként {1}",
+  "{0} CS/min": "{0} CS/perc",
+  "{0} damage to champions": "{0} sebzés hősökre",
+  "{0} deaths": {
+   "one": "{0} halál",
+   "other": "{0} halál"
+  },
+  "{0} deaths a game over the last {1} games": "Meccsenként {0} halál az utolsó {1} meccsen",
+  "{0} dragons": {
+   "one": "{0} sárkány",
+   "other": "{0} sárkány"
+  },
+  "{0} fights": {
+   "one": "{0} csapatharc",
+   "other": "{0} csapatharc"
+  },
+  "{0} first of your team in a fight · {1} caught alone": "{0}× elsőként a csapatodból egy harcban · {1}× egyedül elkapva",
+  "{0} frontline": {
+   "one": "{0} az első vonalban",
+   "other": "{0} az első vonalban"
+  },
+  "{0} games": {
+   "one": "{0} meccs",
+   "other": "{0} meccs"
+  },
+  "{0} games today": {
+   "one": "{0} meccs ma",
+   "other": "{0} meccs ma"
+  },
+  "{0} ganks": {
+   "one": "{0} gank",
+   "other": "{0} gank"
+  },
+  "{0} ganks a game before 14:00, {1} with a takedown and no death; the enemy jungler: {2}.": "Meccsenként {0} gank 14:00 előtt, ebből {1} kiiktatással és halál nélkül; az ellenfél dzsungelezője: {2}.",
+  "{0} gold": "{0} arany",
+  "{0} gold at 15": "{0} arany 15 percnél",
+  "{0} gold/min": "{0} arany/perc",
+  "{0} h ago": "{0} órája",
+  "{0} in ARAM.": "{0} ARAM-ban.",
+  "{0} is your most played role: {1} in {2}.": "{0} a legtöbbet játszott szereped: {1} ({2}).",
+  "{0} jungle games": {
+   "one": "{0} dzsungelmeccs",
+   "other": "{0} dzsungelmeccs"
+  },
+  "{0} KDA": "{0} KDA",
+  "{0} KDA · {1} / {2} / {3}": "{0} KDA · {1} / {2} / {3}",
+  "{0} KDA · {1} CS/min": "{0} KDA · {1} CS/perc",
+  "{0} kill participation": "{0} ölésrészvétel",
+  "{0} killed you": "{0} megölt téged",
+  "{0} kills": {
+   "one": "{0} ölés",
+   "other": "{0} ölés"
+  },
+  "{0} kills and assists": {
+   "one": "{0} ölés vagy segítés",
+   "other": "{0} ölés és segítés"
+  },
+  "{0} later": "{0} később",
+  "{0} less": "{0} kevesebb",
+  "{0} loss streak": {
+   "one": "{0} vereség zsinórban",
+   "other": "{0} vereség zsinórban"
+  },
+  "{0} losses in a row": {
+   "one": "{0} vereség zsinórban",
+   "other": "{0} vereség zsinórban"
+  },
+  "{0} losses in a row; your goal is to stop after {1}.": "{0} vereség zsinórban; a célod, hogy {1} után abbahagyd.",
+  "{0} losses in a row.": "{0} vereség zsinórban.",
+  "{0} LP": "{0} LP",
+  "{0} LP to go · about {1} games at your recent win rate": "Még {0} LP · kb. {1} meccs a mostani győzelmi arányoddal",
+  "{0} LP to go · not climbing at your recent win rate": "Még {0} LP · a mostani győzelmi arányoddal nem mászol felfelé",
+  "{0} matters most: you win {1} when your team takes the first and {2} when theirs does.": "{0} számít a legtöbbet: {1} győzelmi arányod van, ha a csapatod szerzi meg az elsőt, és {2}, ha az övék.",
+  "{0} mid games": {
+   "one": "{0} közép meccs",
+   "other": "{0} közép meccs"
+  },
+  "{0} min": "{0} perc",
+  "{0} min · wins {1} · losses {2}": "{0} perc · győzelmek {1} · vereségek {2}",
+  "{0} min ago": "{0} perce",
+  "{0} min: {1}": "{0}. perc: {1}",
+  "{0} minutes": {
+   "one": "{0} perc",
+   "other": "{0} perc"
+  },
+  "{0} more": "{0} több",
+  "{0} more games are on the way.": {
+   "one": "Még {0} meccs úton van.",
+   "other": "Még {0} meccs úton van."
+  },
+  "{0} more games since {1}: {2}.": {
+   "one": "{0} újabb meccs {1} óta: {2}.",
+   "other": "{0} újabb meccs {1} óta: {2}."
+  },
+  "{0} objectives": {
+   "one": "{0} célpont",
+   "other": "{0} célpont"
+  },
+  "{0} of {1} early deaths": "{1} korai halálból {0}",
+  "{0} of your team's damage": "a csapatod sebzésének {0}-a",
+  "{0} of your team's damage over the last {1} games": "a csapatod sebzésének {0}-a az utolsó {1} meccsen",
+  "{0} older games are still being updated with their runes' numbers.": {
+   "one": "{0} régebbi meccs rúnaszámai még frissülnek.",
+   "other": "{0} régebbi meccs rúnaszámai még frissülnek."
+  },
+  "{0} on the Rift, {1} ARAM": "{0} a Szurdokon, {1} ARAM",
+  "{0} plates lost": {
+   "one": "{0} páncéllemez elvesztve",
+   "other": "{0} páncéllemez elvesztve"
+  },
+  "{0} pts": "{0} pont",
+  "{0} px": "{0} px",
+  "{0} roams": {
+   "one": "{0} roamolás",
+   "other": "{0} roamolás"
+  },
+  "{0} roams a game before 14:00, {1} paying off; you were there for {2} of your team's early objectives.": "Meccsenként {0} roamolás 14:00 előtt, ebből {1} kifizetődő; a csapatod korai célpontjai közül {2} esetében ott voltál.",
+  "{0} s": "{0} mp",
+  "{0} s every {1} min": "{0} mp {1} percenként",
+  "{0} s when it changes": "{0} mp, amikor változik",
+  "{0} shut you down: you had {1} kills without dying": "{0} megszakította a sorozatodat: {1} ölésed volt halál nélkül",
+  "{0} since {1}": "{0} {1} óta",
+  "{0} slides": {
+   "one": "{0} dia",
+   "other": "{0} dia"
+  },
+  "{0} sooner": "{0} korábban",
+  "{0} Summoner's Rift games": {
+   "one": "{0} Idézők szurdoka meccs",
+   "other": "{0} Idézők szurdoka meccs"
+  },
+  "{0} support games": {
+   "one": "{0} támogató meccs",
+   "other": "{0} támogató meccs"
+  },
+  "{0} takedowns": {
+   "one": "{0} kiiktatás",
+   "other": "{0} kiiktatás"
+  },
+  "{0} taken · {1} lost": "{0} megszerezve · {1} elvesztve",
+  "{0} top games": {
+   "one": "{0} felső meccs",
+   "other": "{0} felső meccs"
+  },
+  "{0} transitions": {
+   "one": "{0} átmenet",
+   "other": "{0} átmenet"
+  },
+  "{0} vision score": "{0} látótérpontszám",
+  "{0} vision score a minute on average.": "Átlagosan {0} látótérpontszám percenként.",
+  "{0} vision/min": "{0} látótér/perc",
+  "{0} win rate": "{0} győzelmi arány",
+  "{0} win streak": {
+   "one": "{0} győzelem zsinórban",
+   "other": "{0} győzelem zsinórban"
+  },
+  "{0} wins in a row": {
+   "one": "{0} győzelem zsinórban",
+   "other": "{0} győzelem zsinórban"
+  },
+  "{0} wins in a row.": "{0} győzelem zsinórban.",
+  "{0} with a takedown and no death": "{0} kiiktatással és halál nélkül",
+  "{0}–{1}": "{0}–{1}",
+  "{0}, {1} LP": "{0}, {1} LP",
+  "{0}, your {1} loss against {2}.": "{0}, a(z) {1} vereséged {2} ellen.",
+  "{0}, your {1} win against {2}.": "{0}, a(z) {1} győzelmed {2} ellen.",
+  "{0}: {1} → {2}?": "{0}: {1} → {2}?",
+  "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}: ezen a meccsen {1} percenként, az átlagod {2} hőssel {3} ({4})",
+  "{0}: {1} before 14:00 ({2}).": "{0}: {1} 14:00 előtt ({2}).",
+  "{0}: {1} in {2}; your most played, {3}: {4}.": "{0}: {1} ({2}); a legtöbbet játszott, {3}: {4}.",
+  "{0}: {1} in {2}.": "{0}: {1} ({2}).",
+  "{0}: {1} with it, {2} won": "{0}: {1} meccs vele, ebből {2} győzelem",
+  "{0}: {1}, from {2} before": "{0}: {1}, korábban {2}",
+  "{0}: good against {1}?": "{0}: jó {1} ellen?"
+ }
+}

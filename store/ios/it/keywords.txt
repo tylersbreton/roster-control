@@ -1,0 +1,1 @@
+counter,pick,counterpick,rune,build,matchup,meta,winrate,randomizer,casuale,moba,oggetti,tier,ruoli

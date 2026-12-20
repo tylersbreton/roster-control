@@ -1,0 +1,21 @@
+{
+ "entries": {
+  "Your Summoner's Rift games as {0}: {1}": "Le tue partite nella Landa degli evocatori con {0}: {1}",
+  "Your Summoner's Rift games in lane against them:": "Le tue partite nella Landa degli evocatori contro di loro in corsia:",
+  "Your Summoner's Rift games on this champion: ranked and normal draft": "Le tue partite nella Landa degli evocatori con questo campione: classificata e draft normale",
+  "your team": "la tua squadra",
+  "Your team": "La tua squadra",
+  "your team took the first: {0} in {1}": "la tua squadra ha preso il primo: {0} su {1}",
+  "Your team's early objectives": "Obiettivi iniziali della tua squadra",
+  "Your team's gold lead": "Vantaggio in oro della tua squadra",
+  "your team's share of {0} · you there for {1} of yours": "quota della tua squadra su {0} · eri presente in {1} dei vostri",
+  "your team's share of {0} taken": "quota della tua squadra su {0} presi",
+  "Your top games' timelines are on the way.": "Le cronologie delle tue partite da top stanno arrivando.",
+  "your tower fell first ({0})": "la tua torre è caduta per prima ({0})",
+  "Your triple kill": "Il tuo triplekill",
+  "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.": "I tuoi PL abituali: +{0} per vittoria, −{1} per sconfitta (il valore centrale delle ultime {2} variazioni che l'app ha visto partita per partita). Riot non dice quali partite erano con riempimento automatico o protette, quindi le stime non tirano a indovinare.",
+  "Your wards: {0} · team {1} · theirs {2}": "I tuoi lumi: {0} · squadra {1} · loro {2}",
+  "Your week: {0}": "La tua settimana: {0}",
+  "Yours: {0}, {1} of your team's, {2} of the {3}.": "I tuoi: {0}, {1} della tua squadra, {2} dei {3}."
+ }
+}

@@ -1,0 +1,1 @@
+counter,karşı seçim,rün,build,dizilim,eşleşme,meta,kazanma oranı,rastgele,randomizer,moba,eşya,tier
