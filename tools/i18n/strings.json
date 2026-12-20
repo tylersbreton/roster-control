@@ -960,6 +960,7 @@
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs",
@@ -1217,6 +1218,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
@@ -3207,6 +3209,18 @@
   "key": "AS",
   "files": [
    "src/RosterControl.Core/Rules/BuildTotals.cs"
+  ]
+ },
+ {
+  "key": "As {0}, every game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
+  ]
+ },
+ {
+  "key": "As {0}, in lane",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
   ]
  },
  {
@@ -5617,6 +5631,7 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
  },
@@ -6410,6 +6425,12 @@
   "key": "Every champion's base stats at a level, without items, and OP.GG's Emerald+ win, pick and ban rates (in the role you filter by, else the champion's main role). Sort by any column; the top tenth of each column is green. Select a champion to open its abilities.",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml"
+  ]
+ },
+ {
+  "key": "Every game against them",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
   ]
  },
  {
@@ -7799,7 +7820,8 @@
  {
   "key": "In lane",
   "files": [
-   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
   ]
  },
  {
@@ -10015,6 +10037,18 @@
   ]
  },
  {
+  "key": "No games against {0} in your match history yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
+  ]
+ },
+ {
+  "key": "No games as {0} against {1} yet. With your other champions: {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
+  ]
+ },
+ {
   "key": "No games for this yet.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
@@ -11233,7 +11267,8 @@
  {
   "key": "Open this game in Match history",
   "files": [
-   "src/RosterControl.UI/Views/LastGameCard.axaml"
+   "src/RosterControl.UI/Views/LastGameCard.axaml",
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
   ]
  },
  {
@@ -16034,6 +16069,7 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
   ]
@@ -17031,6 +17067,12 @@
   "key": "YOUR GAME",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "YOUR GAMES AGAINST {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
   ]
  },
  {

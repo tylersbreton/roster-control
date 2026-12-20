@@ -70,6 +70,16 @@ public sealed partial class MainWindowViewModel
         Games?.ShowMatch(last.MatchId);
     }
 
+    /// <summary>Opens a game in Match history; Back returns to the page it was opened from.</summary>
+    public async Task OpenGameAsync(string matchId)
+    {
+        if (Games is null || _game is null) return;
+        if (CurrentPage is not null && !ReferenceEquals(CurrentPage, Games)) _history.Push((CurrentSection, CurrentPage));
+        await NavigateAsync(Section.Games, pushHistory: true);
+        CanGoBack = _history.Count > 0;
+        Games.ShowMatch(matchId);
+    }
+
     /// <summary>Opens the preview for a game.</summary>
     [RelayCommand]
     public void ShareGame(string? matchId)

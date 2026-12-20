@@ -4872,6 +4872,67 @@ public class AppScreenTests
         }
     }
 
+    /// <summary>The Matchup page: your record against the opponent from your match history, and the latest games.</summary>
+    [AvaloniaTest, Order(54)]
+    public void Matchup_page_shows_your_games_against_them()
+    {
+        Window();
+        ConnectTestAccount();
+        try
+        {
+            var puuid = Vm.RiotAccount!.Puuid;
+            // The opponent you've laned against most, and the champion you played most into them.
+            var lanes = Vm.RiotHistory.Matches.Where(m => !m.Remake && m.Map == 11 && m.Player(puuid)?.Role is not null)
+                .Select(m => (Me: m.Player(puuid)!, Them: m.Players.FirstOrDefault(p => p.Team != m.Player(puuid)!.Team && p.Role == m.Player(puuid)!.Role)))
+                .Where(x => x.Them is not null).ToList();
+            Assume.That(lanes, Is.Not.Empty, "the test history has lane games");
+            var top = lanes.GroupBy(x => x.Them!.Champion).OrderByDescending(g => g.Count()).First();
+            var theirs = Game.Champions.First(c => c.Key == top.Key);
+            var mine = Game.Champions.First(c => c.Key == top.GroupBy(x => x.Me.Champion).OrderByDescending(g => g.Count()).First().Key);
+
+            UiTestHost.Run(() => Vm.OpenMatchupAsync(null, theirs.Id));
+            var overview = Vm.Matchup!.Overview;
+            WaitFor(() => overview.ShowHistory);
+            Assert.That(overview.HistoryTitle, Does.Contain(theirs.Name.ToUpperInvariant()));
+            Assert.That(overview.HistoryRows, Has.Count.EqualTo(2));
+            Assert.That(overview.HistoryRows[0].GamesText, Is.EqualTo(top.Count() == 1 ? "1 game" : $"{top.Count()} games"), "in lane");
+            Assert.That(overview.RecentGames, Is.Not.Empty);
+            Assert.That(overview.HasHistoryNote, Is.False);
+
+            UiTestHost.Run(() => Vm.OpenMatchupAsync(mine.Id, theirs.Id));
+            WaitFor(() => overview.IsComparing && overview.HistoryRows.Count == 2 && overview.HistoryRows[0].Label.StartsWith("As " + mine.Name));
+            Assert.That(overview.HistoryRows[0].HasGames, Is.True);
+            UiTestHost.Settle(5);
+            WaitForImages(12);
+            Vm.Toasts.Clear();
+            var history = _window!.GetVisualDescendants().OfType<Control>().First(c => c.Name == "MatchupHistory" && c.IsEffectivelyVisible);
+            var scroll = history.GetVisualAncestors().OfType<ScrollViewer>().First();
+            scroll.Offset = new Vector(0, Math.Max(0, history.TranslatePoint(default, (Visual)scroll.Content!)!.Value.Y - 200));
+            UiTestHost.Settle(3);
+            Capture("71c-matchup-your-games");
+
+            // A champion you never played into them: the note says so, with your other champions' record.
+            var never = Game.Champions.First(c => c.Id != theirs.Id && !lanes.Any(x => x.Me.Champion == c.Key)
+                && !Vm.RiotHistory.Matches.Any(m => m.Player(puuid)?.Champion == c.Key));
+            UiTestHost.Run(() => Vm.OpenMatchupAsync(never.Id, theirs.Id));
+            WaitFor(() => overview.HasHistoryNote);
+            Assert.That(overview.HistoryRows, Is.Empty);
+            Assert.That(overview.HistoryNote, Does.StartWith($"No games as {never.Name} against {theirs.Name} yet."));
+
+            // A recent game opens in Match history, and Back returns.
+            UiTestHost.Run(() => Vm.OpenMatchupAsync(null, theirs.Id));
+            WaitFor(() => overview.RecentGames.Count > 0 && !overview.IsComparing);
+            var first = overview.RecentGames[0];
+            first.OpenCommand.Execute(null);
+            WaitFor(() => Vm.CurrentSection == Section.Games);
+            Assert.That(Vm.CanGoBack, Is.True);
+        }
+        finally
+        {
+            RemoveTestAccount();
+        }
+    }
+
     /// <summary>
     /// Rank: the current rank, the LP history (estimated between checks), LP and games each day, and goals.
     /// </summary>

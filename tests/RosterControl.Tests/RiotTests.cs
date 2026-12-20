@@ -85,6 +85,37 @@ public class RiotTests
     }
 
     [Test]
+    public void Games_against_a_champion_count_lane_and_every_game_newest_first()
+    {
+        var offRole = Game(4, RiotQueues.RankedSolo, 103, 238, win: true) with
+        {
+            Players = [Player(Me, "TBiggs", 100, "MIDDLE", 103, true, 3, 3, 3), Player(Them, "Other", 200, "JUNGLE", 238, false, 1, 5, 2)],
+        };
+        var history = History(
+            Game(1, RiotQueues.RankedSolo, 103, 238, win: true),
+            Game(2, RiotQueues.NormalDraft, 157, 238, win: false),
+            Game(3, RiotQueues.Aram, 103, 238, win: false, position: null),
+            offRole,
+            Game(5, RiotQueues.RankedSolo, 103, 238, win: true, remake: true),
+            Game(6, RiotQueues.RankedSolo, 103, 86, win: true));
+
+        var any = VersusGames.Find(history, 238);
+        Assert.That((any.Lane.Games, any.Lane.Wins), Is.EqualTo((2, 1)), "lane: games 1 and 2 (same role on the Rift)");
+        Assert.That((any.All.Games, any.All.Wins), Is.EqualTo((4, 2)), "every game: also ARAM and the jungle Zed; not the remake or the Garen game");
+        Assert.That(any.Recent.Select(g => g.Match.Id), Is.EqualTo(new[] { "NA1_4", "NA1_3", "NA1_2", "NA1_1" }), "newest first");
+        Assert.That(any.Recent.Select(g => g.InLane), Is.EqualTo(new[] { false, false, true, true }));
+
+        var asAhri = VersusGames.Find(history, 238, mineKey: 103, recent: 1);
+        Assert.That((asAhri.Lane.Games, asAhri.All.Games), Is.EqualTo((1, 3)), "only the games on your champion");
+        Assert.That((asAhri.All.Kills, asAhri.All.Deaths, asAhri.All.Assists), Is.EqualTo((13, 7, 17)));
+        Assert.That(asAhri.All.Kda, Is.EqualTo(30.0 / 7));
+        Assert.That(asAhri.Recent, Has.Count.EqualTo(1));
+
+        Assert.That(VersusGames.Find(history, 157).All.Games, Is.Zero, "your own champion isn't an opponent");
+        Assert.That(VersusGames.Find(history with { Account = null }, 238).All.Games, Is.Zero, "no account, no games");
+    }
+
+    [Test]
     public void Lane_matchups_are_the_enemy_in_the_same_role_on_the_Rift()
     {
         var stats = new PlayerStatsIndex(History(

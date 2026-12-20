@@ -249,7 +249,11 @@ public class MetaStatsTests
         var client = Client();
         Assert.That((await client.GetHistoryAsync(false, CancellationToken.None)).Days.Single().Stats.First().Games, Is.EqualTo(1030));
 
-        File.WriteAllText(Path.Combine(client.CacheFolder, "2", "emerald_plus", "2026-11-30.json"), DayJson("2026-11-30", _updated["2026-11-30"], games: 7777));
+        var file = Path.Combine(client.CacheFolder, "2", "emerald_plus", "2026-11-30.json");
+        var before = File.GetLastWriteTimeUtc(file);
+        File.WriteAllText(file, DayJson("2026-11-30", _updated["2026-11-30"], games: 7777));
+        // Same length as before: a write in the same clock tick would look unchanged, and a real change comes later.
+        File.SetLastWriteTimeUtc(file, before.AddSeconds(2));
         _clock.Now = _clock.Now.AddHours(2);
         var history = await client.GetHistoryAsync(false, CancellationToken.None);
         Assert.That(DayRequests, Is.EqualTo(1), "same updatedAt: not downloaded again");

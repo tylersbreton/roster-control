@@ -1,0 +1,38 @@
+[
+ {
+  "key": "As {0}, every game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
+  ]
+ },
+ {
+  "key": "As {0}, in lane",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
+  ]
+ },
+ {
+  "key": "Every game against them",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
+  ]
+ },
+ {
+  "key": "No games against {0} in your match history yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
+  ]
+ },
+ {
+  "key": "No games as {0} against {1} yet. With your other champions: {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
+  ]
+ },
+ {
+  "key": "YOUR GAMES AGAINST {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
+  ]
+ }
+]

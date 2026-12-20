@@ -43,7 +43,11 @@ public sealed partial class MatchupViewModel : ObservableObject, IPage
             await ShowAsync();
         }
         else await Overview.RefreshNotesAsync();
+        OnShown();
     }
+
+    /// <summary>Each time the page is opened (riot-match-history: the games against the opponent may have changed).</summary>
+    partial void OnShown();
 
     /// <summary>Opens the page on a pair (either may be null to keep that side empty).</summary>
     public Task ShowAsync(string? mineId, string? theirsId)

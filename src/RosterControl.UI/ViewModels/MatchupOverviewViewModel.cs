@@ -155,7 +155,11 @@ public sealed partial class MatchupOverviewViewModel : ObservableObject
         UpdateStats();
         Spikes = new[] { _mine, _theirs }.Where(s => s is not null).Select(s => MatchupSpike.For(s!.Champion, s.Abilities, s.Numbers, Game.Version))
             .OfType<MatchupSpike>().ToList();
+        OnUpdated();
     }
+
+    /// <summary>After the champions or their data changed (riot-match-history: your games against them).</summary>
+    partial void OnUpdated();
 
     private void UpdateAbilities()
     {
