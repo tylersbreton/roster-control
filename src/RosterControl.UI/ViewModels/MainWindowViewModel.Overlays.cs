@@ -20,6 +20,7 @@ public sealed partial class MainWindowViewModel
 {
     private const string OverlaysKey = "overlays";
     private OverlayServer? _overlayServer;
+    private Avalonia.Threading.DispatcherTimer? _dashboardRefresh;
     private OverlaySettings? _overlaySettings;
 
     /// <summary>Games the League client said ended that Riot hasn't published yet (the counter counts them meanwhile).</summary>
@@ -76,6 +77,7 @@ public sealed partial class MainWindowViewModel
         OverlayTypes.Goal => L.T("Goal"),
         OverlayTypes.Streak => L.T("Streak"),
         OverlayTypes.Randomizer => L.T("Randomizer"),
+        OverlayTypes.Dashboard => L.T("Live dashboard"),
         _ => L.T("Carousel"),
     };
 
@@ -93,6 +95,18 @@ public sealed partial class MainWindowViewModel
     private void InitOverlays()
     {
         _client.GameFinished += (_, result) => OnClientGameFinished(result);
+        // New timelines: the dashboard's lane page (a short wait, as they come in one after another).
+        LaneReportsChanged += (_, _) =>
+        {
+            if (_overlayServer is not { IsRunning: true } || OverlaySettings.Items?.Any(i => i.IsDashboard) != true) return;
+            _dashboardRefresh ??= new Avalonia.Threading.DispatcherTimer(TimeSpan.FromSeconds(3), Avalonia.Threading.DispatcherPriority.Background, (_, _) =>
+            {
+                _dashboardRefresh?.Stop();
+                PublishOverlays();
+            });
+            _dashboardRefresh.Stop();
+            _dashboardRefresh.Start();
+        };
         // A game started or ended: the champion you're playing comes and goes on the overlays that show it.
         _client.InGameChanged += (_, _) =>
         {
@@ -108,6 +122,7 @@ public sealed partial class MainWindowViewModel
                 ApplyOverlayServer();
             }
             else if (e.PropertyName is nameof(RiotHistory)) PublishOverlays();
+            else if (e.PropertyName is nameof(CurrentLanguage)) PublishOverlays();
             else if (e.PropertyName is nameof(OverlayConnections) or nameof(OverlaysRunning) or nameof(OverlayError)) Overlays?.OnServerChanged();
         };
     }
@@ -175,7 +190,8 @@ public sealed partial class MainWindowViewModel
         PublishHomeWidgets();
         if (_overlayServer is not { IsRunning: true } server) return;
         var items = OverlaySettings.Items ?? [];
-        foreach (var item in items) server.Publish(item.Id, JsonSerializer.Serialize(OverlayState(item), OverlayJson));
+        foreach (var item in items)
+            server.Publish(item.Id, JsonSerializer.Serialize(OverlayState(item), OverlayJson), item.IsDashboard ? OverlayServer.Pages.Dashboard : OverlayServer.Pages.Overlay);
         server.Retain(items.Select(i => i.Id).ToList());
     }
 
@@ -189,6 +205,7 @@ public sealed partial class MainWindowViewModel
     /// <summary>What an overlay's page gets: its look, timing and figures (a carousel: each slide's).</summary>
     internal Dictionary<string, object?> OverlayState(OverlayItem item)
     {
+        if (item.IsDashboard) return DashboardState(item.Dashboard!);
         var showNow = _overlayShowNow.GetValueOrDefault(item.Id);
         if (item.IsCarousel)
             return new()

@@ -22,6 +22,7 @@ public sealed class OverlayServer : IDisposable
 
     private readonly ILogger _logger;
     private readonly ConcurrentDictionary<string, string> _states = new();
+    private readonly ConcurrentDictionary<string, string> _pages = new();
     private readonly ConcurrentDictionary<EventClient, byte> _clients = new();
     private readonly object _gate = new();
     private TcpListener? _listener;
@@ -79,9 +80,13 @@ public sealed class OverlayServer : IDisposable
 
     public void Dispose() => Stop();
 
-    /// <summary>An overlay's latest state (JSON), sent to its pages now and to each page that connects later.</summary>
-    public void Publish(string overlay, string json)
+    /// <summary>
+    /// An overlay's latest state (JSON), sent to its pages now and to each page that connects later. <paramref name="page"/>:
+    /// the page its link serves (<see cref="Pages"/>): the overlay page, or the live dashboard's.
+    /// </summary>
+    public void Publish(string overlay, string json, string page = Pages.Overlay)
     {
+        _pages[overlay] = page;
         if (_states.TryGetValue(overlay, out var current) && current == json) return;
         _states[overlay] = json;
         foreach (var client in _clients.Keys.Where(c => c.Overlay == overlay)) _ = client.SendAsync(json);
@@ -93,6 +98,7 @@ public sealed class OverlayServer : IDisposable
         foreach (var gone in _states.Keys.Where(k => !overlays.Contains(k)).ToList())
         {
             _states.TryRemove(gone, out _);
+            _pages.TryRemove(gone, out _);
             foreach (var client in _clients.Keys.Where(c => c.Overlay == gone))
                 _ = client.SendAsync("{\"removed\":true}").ContinueWith(_ => client.Close(), TaskScheduler.Default);
         }
@@ -171,8 +177,8 @@ public sealed class OverlayServer : IDisposable
             var route = Route(path, _key, _states.ContainsKey);
             switch (route)
             {
-                case { Kind: RouteKind.Page }:
-                    await WriteAsync(stream, 200, "text/html; charset=utf-8", Page(), method == "HEAD", ct).ConfigureAwait(false);
+                case { Kind: RouteKind.Page, Overlay: { } page }:
+                    await WriteAsync(stream, 200, "text/html; charset=utf-8", Page(_pages.GetValueOrDefault(page) ?? Pages.Overlay), method == "HEAD", ct).ConfigureAwait(false);
                     break;
                 case { Kind: RouteKind.Events, Overlay: { } overlay } when _clients.Count < MaxEventClients:
                     keep = true;
@@ -277,11 +283,22 @@ public sealed class OverlayServer : IDisposable
         if (!headOnly) await stream.WriteAsync(body, ct).ConfigureAwait(false);
     }
 
-    private static byte[]? _page;
+    private static readonly ConcurrentDictionary<string, byte[]> PageFiles = new();
     private static readonly ConcurrentDictionary<string, byte[]?> Emblems = new();
 
-    /// <summary>The overlay page (every overlay is the same page; it draws what its data says).</summary>
-    private static byte[] Page() => _page ??= Resource("overlay.html") ?? "<!doctype html><title>Overlay</title>"u8.ToArray();
+    /// <summary>The pages a link can serve.</summary>
+    public static class Pages
+    {
+        /// <summary>Every overlay is the same page: it draws what its data says.</summary>
+        public const string Overlay = "overlay";
+
+        /// <summary>The live dashboard: a full screen of charts for another screen.</summary>
+        public const string Dashboard = "dashboard";
+    }
+
+    /// <summary>A page's HTML (<see cref="Pages"/>).</summary>
+    internal static byte[] Page(string page) => PageFiles.GetOrAdd(page is Pages.Dashboard ? Pages.Dashboard : Pages.Overlay,
+        p => Resource(p + ".html") ?? "<!doctype html><title>Overlay</title>"u8.ToArray());
 
     /// <summary>A ranked emblem (Riot's, from its developer site, trimmed and scaled to 320 px): iron … challenger; null for an unknown tier.</summary>
     public static byte[]? Emblem(string tier) =>

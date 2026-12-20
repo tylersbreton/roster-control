@@ -6138,6 +6138,141 @@ public class AppScreenTests
         }
     }
 
+    /// <summary>
+    /// The live dashboard: a Stream overlays type of its own (no preview, look, timing or Show now), with the pages that take
+    /// turns, how long each stays and the queue and period it starts on. Its link serves the dashboard page, and its state
+    /// has every game (newest first) as compact rows, the ranks, the LP history, the goals and the page's words. With
+    /// ROSTER_DASHBOARD_SHOTS set, a headless Edge (or Chrome) takes each page at 16:9, iPad landscape and iPad portrait.
+    /// </summary>
+    [AvaloniaTest, Order(54)]
+    public void Live_dashboard_puts_your_games_on_another_screen()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        // Two more games and the promotion they brought (their LP), every game's timeline (the lane page), and a goal.
+        MainWindowViewModel.FetchTimelinesInBackground = true;
+        try
+        {
+            PlayTwoMoreGames();
+            var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
+            WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0);
+        }
+        finally
+        {
+            MainWindowViewModel.FetchTimelinesInBackground = false;
+        }
+        new GoalEditorViewModel(Vm, () => { }).SaveCommand.Execute(null);
+        // A rank check after each of the last 12 Solo/Duo games (back from today's rank), so each has its own LP.
+        var puuid = Vm.RiotAccount!.Puuid;
+        var solo = Vm.RiotHistory.Matches.Where(m => m.Queue == RiotQueues.RankedSolo && !m.Remake && m.Player(puuid) is not null)
+            .OrderByDescending(m => m.Start).Take(12).ToList();
+        var ladder = RankLadder.Value("GOLD", "I", 12);
+        int wins = 43, losses = 33;
+        var checks = new List<RankSnapshot>();
+        foreach (var m in solo)
+        {
+            var (tier, division, lp) = RankLadder.FromValue(ladder);
+            checks.Add(new RankSnapshot(puuid, "RANKED_SOLO_5x5", tier, division, lp, wins, losses, m.StartedAt.AddSeconds(m.Duration).AddMinutes(1)));
+            var won = m.Player(puuid)!.Win;
+            ladder -= won ? 22 : -19;
+            if (won) wins--; else losses--;
+        }
+        var (firstTier, firstDivision, firstLp) = RankLadder.FromValue(ladder);
+        checks.Add(new RankSnapshot(puuid, "RANKED_SOLO_5x5", firstTier, firstDivision, firstLp, wins, losses, solo[^1].StartedAt.AddMinutes(-5)));
+        UiTestHost.Services.GetRequiredService<PreferencesStore>().Set("riot.rankHistory", checks.OrderBy(c => c.At).ToList());
+        OverlaySettings Saved() => UiTestHost.Services.GetRequiredService<PreferencesStore>().Get<OverlaySettings?>("overlays", null)!;
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Overlays));
+        var overlays = Vm.Overlays!;
+        overlays.AddCommand.Execute(OverlayTypes.Dashboard);
+        var dash = overlays.Selected!;
+        try
+        {
+            var part = (DashboardPartViewModel)dash.Content!;
+            Assert.That((dash.Name, dash.IsDashboard, dash.Item.Timing.Mode), Is.EqualTo(("Live dashboard", true, OverlayTimingModes.Always)));
+            Assert.That(part.Pages.Select(p => p.Value), Is.EqualTo(DashboardPages.All));
+            Assert.That(part.Pages.All(p => p.IsSelected), Is.True);
+            UiTestHost.Settle(6);
+            bool Shown(string name) => window.GetVisualDescendants().OfType<Control>().Any(c => c.Name == name && c.IsEffectivelyVisible);
+            Assert.That((Shown("DashboardIntro"), Shown("DashboardPages"), Shown("DashboardSeconds")), Is.EqualTo((true, true, true)));
+            Assert.That((Shown("OverlayPreview"), Shown("TimingToggle"), Shown("LookToggle")), Is.EqualTo((false, false, false)), "a page of its own: no preview, timing or look");
+
+            // Its settings are saved at once.
+            part.Pages.First(p => p.Value == DashboardPages.Goals).IsSelected = false;
+            part.PageSeconds = 30;
+            part.Queue = part.Queues.First(q => q.Value == DashboardQueues.Solo);
+            part.Period = part.Periods.First(p => p.Value == DashboardPeriods.Month);
+            var saved = Saved().Items!.Single(i => i.Id == dash.Item.Id).Dashboard!;
+            Assert.That((saved.Pages.Contains(DashboardPages.Goals), saved.PageSeconds, saved.Queue, saved.Period), Is.EqualTo((false, 30, "solo", "30d")));
+            Assert.That(dash.Summary, Is.EqualTo("Live dashboard · 5 pages"));
+            part.Pages.First(p => p.Value == DashboardPages.Goals).IsSelected = true;
+            part.Queue = part.Queues[0];
+            part.Period = part.Periods.First(p => p.Value == DashboardPeriods.All);
+            Vm.Toasts.Clear();
+            Capture("72-live-dashboard-editor");
+
+            // What the page gets: every game newest first, short; the ranks; the LP history; the words.
+            var web = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+            using (var doc = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(Vm.OverlayState(dash.Item), web)))
+            {
+                var root = doc.RootElement;
+                Assert.That(root.GetProperty("kind").GetString(), Is.EqualTo("dashboard"));
+                Assert.That(root.GetProperty("settings").GetProperty("seconds").GetInt32(), Is.EqualTo(30));
+                var games = root.GetProperty("games").EnumerateArray().ToList();
+                Assert.That(games, Has.Count.EqualTo(Math.Min(MainWindowViewModel.DashboardGames, Vm.RiotHistory.Matches.Count(m => !m.Remake))));
+                Assert.That(games.Select(g => g.GetProperty("t").GetInt64()), Is.Ordered.Descending, "newest first");
+                Assert.That(games.Select(g => g.GetProperty("q").GetString()).Distinct(), Is.SubsetOf(DashboardQueues.Ids));
+                Assert.That(games.Any(g => g.GetProperty("lp").ValueKind == System.Text.Json.JsonValueKind.Number), Is.True, "ranked games carry their LP");
+                Assert.That(games.Any(g => g.GetProperty("g15").ValueKind == System.Text.Json.JsonValueKind.Number), Is.True, "lane leads from the timelines");
+                Assert.That(games.All(g => g.GetProperty("c").GetString()!.Length > 0), Is.True, "each game's champion");
+                Assert.That(root.GetProperty("ranks").EnumerateArray().Select(r => r.GetProperty("queue").GetString()), Does.Contain("solo"));
+                Assert.That(root.GetProperty("ladder").GetArrayLength(), Is.GreaterThan(20));
+                Assert.That(root.GetProperty("text").GetProperty("gold15").GetString(), Is.EqualTo("Gold lead at 15"));
+                Assert.That(root.GetProperty("player").GetString(), Is.Not.Empty);
+            }
+
+            // Served: the dashboard's own page at its link (the other overlays keep theirs).
+            var freePort = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            freePort.Start();
+            var port = ((System.Net.IPEndPoint)freePort.LocalEndpoint).Port;
+            freePort.Stop();
+            overlays.PortText = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            overlays.Enabled = true;
+            overlays.SaveServerCommand.Execute(null);
+            Assert.That(Vm.OverlaysRunning, Is.True);
+            using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) })
+            {
+                var page = Task.Run(() => http.GetStringAsync(dash.Url)).GetAwaiter().GetResult();
+                Assert.That(page, Does.Contain("<title>Roster Control dashboard</title>"));
+                Assert.That(page, Does.Contain("new EventSource("));
+            }
+            if (Environment.GetEnvironmentVariable("ROSTER_DASHBOARD_SHOTS") is { Length: > 0 }) DashboardShots(dash.Url);
+        }
+        finally
+        {
+            overlays.DeleteCommand.Execute(dash);
+            overlays.Enabled = false;
+            overlays.SaveServerCommand.Execute(null);
+            RemoveTestAccount();
+        }
+    }
+
+    /// <summary>Each dashboard page in a headless browser at 16:9 (1920×1080), iPad landscape (1180×820) and portrait (820×1180).</summary>
+    /// <summary>Screenshots of each page at 16:9 and on an iPad both ways (tools/dashboard-shots.mjs, with Edge or Chrome).</summary>
+    private static void DashboardShots(string url)
+    {
+        var root = UiTestHost.ScreenshotDirectory;
+        var repo = root;
+        while (repo is not null && !File.Exists(Path.Combine(repo, "tools", "dashboard-shots.mjs"))) repo = Path.GetDirectoryName(repo);
+        if (repo is null) return;
+        var start = new System.Diagnostics.ProcessStartInfo("node")
+        {
+            ArgumentList = { Path.Combine(repo, "tools", "dashboard-shots.mjs"), url, Path.Combine(root, "dashboard") },
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
+        };
+        using var process = System.Diagnostics.Process.Start(start)!;
+        if (!process.WaitForExit(180_000)) process.Kill(true);
+    }
+
     [AvaloniaTest, Order(60)]
     public void Share_codes_send_a_roster_or_backup_once()
     {

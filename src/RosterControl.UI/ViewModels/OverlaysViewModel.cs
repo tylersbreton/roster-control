@@ -409,6 +409,7 @@ public sealed partial class OverlaysViewModel : ObservableObject
         OverlayTypes.Goal => "target",
         OverlayTypes.Streak => "flame",
         OverlayTypes.Randomizer => "dices",
+        OverlayTypes.Dashboard => "layout-dashboard",
         _ => "layers",
     };
 
@@ -420,6 +421,7 @@ public sealed partial class OverlaysViewModel : ObservableObject
         OverlayTypes.Goal => L.T("How far along one of your goals is, with a bar."),
         OverlayTypes.Streak => L.T("Shows while you've won or lost a few in a row."),
         OverlayTypes.Randomizer => L.T("Your rolls from Random pick: a reel spins and lands on the pick."),
+        OverlayTypes.Dashboard => L.T("A full screen of charts about your recent games for another screen: a second monitor, a TV or a tablet's browser."),
         _ => L.T("Takes turns showing several of these, each with its own look."),
     };
 }
@@ -459,6 +461,7 @@ public sealed partial class OverlayItemViewModel : ObservableObject
     public string TypeName => MainWindowViewModel.OverlayTypeName(Item.Type);
     public string Icon => OverlaysViewModel.TypeIcon(Item.Type);
     public bool IsCarousel => Item.IsCarousel;
+    public bool IsDashboard => Item.IsDashboard;
     public string Url => _owner.Url(Item.Id);
 
     /// <summary>What it shows (null for a carousel: see <see cref="Slides"/>).</summary>

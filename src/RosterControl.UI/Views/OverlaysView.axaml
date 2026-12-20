@@ -533,7 +533,7 @@
     -->
     <DataTemplate x:Key="PartEditor" x:DataType="vm:OverlayPartViewModel">
       <StackPanel Spacing="14">
-        <Border Classes="stage" Name="OverlayPreview">
+        <Border Classes="stage" Name="OverlayPreview" IsVisible="{Binding !IsDashboard}">
           <Grid>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PreviewFrame}" Opacity="{Binding PreviewOpacity}" />
             <Border Classes="pill" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="8,2" Opacity="0.85"
@@ -692,6 +692,48 @@
               </StackPanel>
             </DataTemplate>
 
+            <DataTemplate DataType="vm:DashboardPartViewModel">
+              <StackPanel Spacing="12">
+                <Border Classes="stage" Padding="16,14" MinHeight="0" Name="DashboardIntro">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Border Classes="icontile" Margin="0,0,14,0" VerticalAlignment="Top"><c:LucideIcon Kind="layout-dashboard" /></Border>
+                    <StackPanel Grid.Column="1" Spacing="6">
+                      <TextBlock c:Tr.Text="Open the link on the screen you want it on" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Classes="caption" TextWrapping="Wrap"
+                                 c:Tr.Text="A second monitor: open it in a browser there and go full screen (F11). Another PC, a TV or a tablet: turn on access from other devices below, then open the link in its browser. The pages take turns; tap the title to pause, or a dot to pick one. Each screen keeps the queue and period picked on it." />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+                <StackPanel Spacing="4">
+                  <TextBlock c:Tr.Text="Pages" Classes="caption" />
+                  <ItemsControl ItemsSource="{Binding Pages}" Name="DashboardPages">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DashboardPageChoice">
+                        <ToggleButton Classes="chip" IsChecked="{Binding IsSelected}" Height="30" Content="{Binding Label}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock c:Tr.Text="None picked: every page shows." Classes="caption" Foreground="{DynamicResource Brush.WarningText}" IsVisible="{Binding NoPagePicked}" />
+                  <TextBlock c:Tr.Text="A page with nothing to show yet (no goals, no game timelines, no rank) is skipped." Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Spacing="1" MaxWidth="360" MinWidth="200" HorizontalAlignment="Left">
+                  <Grid ColumnDefinitions="*,Auto"><TextBlock c:Tr.Text="Each page on screen for" Classes="caption" /><TextBlock Grid.Column="1" Text="{Binding PageSecondsText}" Classes="caption num" /></Grid>
+                  <Slider Minimum="5" Maximum="120" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding PageSeconds}" Name="DashboardSeconds" />
+                </StackPanel>
+                <WrapPanel ItemSpacing="12" LineSpacing="8">
+                  <StackPanel Spacing="3">
+                    <TextBlock c:Tr.Text="Starts on the queue" Classes="caption" />
+                    <ComboBox ItemsSource="{Binding Queues}" SelectedItem="{Binding Queue}" MinWidth="170" Name="DashboardQueue" />
+                  </StackPanel>
+                  <StackPanel Spacing="3">
+                    <TextBlock c:Tr.Text="And the period" Classes="caption" />
+                    <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" MinWidth="130" Name="DashboardPeriod" />
+                  </StackPanel>
+                </WrapPanel>
+              </StackPanel>
+            </DataTemplate>
+
             <DataTemplate DataType="vm:RandomizerPartViewModel">
               <StackPanel Spacing="12">
                 <WrapPanel ItemSpacing="12" LineSpacing="8">
@@ -722,8 +764,8 @@
           </ContentControl.DataTemplates>
         </ContentControl>
 
-        <Border Classes="divider" />
-        <StackPanel Spacing="2">
+        <Border Classes="divider" IsVisible="{Binding !IsDashboard}" />
+        <StackPanel Spacing="2" IsVisible="{Binding !IsDashboard}">
           <ToggleButton Classes="disclosure" Name="LookToggle">
             <Grid ColumnDefinitions="Auto,*,Auto">
               <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="sliders-horizontal" /></Border>
@@ -761,7 +803,7 @@
             <TextBlock Text="{Binding TypeName}" Classes="caption" Margin="2,0,0,0" />
           </StackPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
-            <Button Command="{Binding ShowNowCommand}" c:Tr.Tip="Brings it up on the stream now; when it's always shown, plays its entrance again">
+            <Button Command="{Binding ShowNowCommand}" IsVisible="{Binding !IsDashboard}" c:Tr.Tip="Brings it up on the stream now; when it's always shown, plays its entrance again">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:LucideIcon Kind="eye" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
                 <TextBlock c:Tr.Text="Show now" />
@@ -864,8 +906,8 @@
           </StackPanel>
         </StackPanel>
 
-        <Border Classes="divider" />
-        <StackPanel Spacing="2">
+        <Border Classes="divider" IsVisible="{Binding !IsDashboard}" />
+        <StackPanel Spacing="2" IsVisible="{Binding !IsDashboard}">
           <ToggleButton Classes="disclosure" Name="TimingToggle">
             <Grid ColumnDefinitions="Auto,*,Auto">
               <Border Classes="icontile small" Margin="0,0,12,0"><c:LucideIcon Kind="clock" /></Border>

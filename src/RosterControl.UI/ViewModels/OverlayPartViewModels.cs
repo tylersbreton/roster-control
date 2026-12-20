@@ -32,11 +32,15 @@ public abstract partial class OverlayPartViewModel : ObservableObject
         OverlayTypes.Goal => new GoalPartViewModel(owner, content),
         OverlayTypes.Streak => new StreakPartViewModel(owner, content),
         OverlayTypes.Randomizer => new RandomizerPartViewModel(owner, content),
+        OverlayTypes.Dashboard => new DashboardPartViewModel(owner, content),
         _ => new RecordPartViewModel(owner, content),
     };
 
     public OverlayContent Content { get; }
     public string Type => Content.Type;
+
+    /// <summary>The live dashboard: a page of its own, so no preview and no look.</summary>
+    public bool IsDashboard => Content.Type == OverlayTypes.Dashboard;
     public string TypeName => MainWindowViewModel.OverlayTypeName(Content.Type);
     public string Icon => OverlaysViewModel.TypeIcon(Content.Type);
     public OverlayStyleViewModel Style { get; }
@@ -514,6 +518,110 @@ public sealed partial class RandomizerPartViewModel : OverlayPartViewModel
     public override string? Summary => Main.RollOverlayData(S) is { } r ? (r.Team ? L.T("Team") : r.Picks.FirstOrDefault()?.Name) : null;
 
     protected override void OnRefresh() => Style.NotifyPreview();
+}
+
+/// <summary>The live dashboard: which pages take turns and for how long, and the queue and period it starts on.</summary>
+public sealed partial class DashboardPartViewModel : OverlayPartViewModel
+{
+    public DashboardPartViewModel(OverlaysViewModel owner, OverlayContent content) : base(owner, content)
+    {
+        Loading = true;
+        Pages = DashboardPages.All.Select(p => new DashboardPageChoice(p, PageName(p), S.Pages.Contains(p), PagesChanged)).ToList();
+        Queues = DashboardQueues.Ids.Select(q => new Choice<string>(q, QueueName(q))).ToList();
+        Periods = DashboardPeriods.Ids.Select(p => new Choice<string>(p, PeriodName(p))).ToList();
+        _queue = Queues.FirstOrDefault(q => q.Value == S.Queue) ?? Queues[0];
+        _period = Periods.FirstOrDefault(p => p.Value == S.Period) ?? Periods[1];
+        _pageSeconds = S.PageSeconds;
+        Loading = false;
+    }
+
+    private DashboardOverlay S => Content.Dashboard!;
+
+    public IReadOnlyList<DashboardPageChoice> Pages { get; }
+    public IReadOnlyList<Choice<string>> Queues { get; }
+    public IReadOnlyList<Choice<string>> Periods { get; }
+
+    [ObservableProperty] private Choice<string> _queue;
+    [ObservableProperty] private Choice<string> _period;
+    [ObservableProperty] private double _pageSeconds;
+
+    public string PageSecondsText => L.F("{0} s", (int)PageSeconds);
+    public bool NoPagePicked => Pages.All(p => !p.IsSelected);
+
+    partial void OnQueueChanged(Choice<string> value)
+    {
+        if (value is null) return;
+        S.Queue = value.Value;
+        Changed();
+    }
+
+    partial void OnPeriodChanged(Choice<string> value)
+    {
+        if (value is null) return;
+        S.Period = value.Value;
+        Changed();
+    }
+
+    partial void OnPageSecondsChanged(double value)
+    {
+        OnPropertyChanged(nameof(PageSecondsText));
+        S.PageSeconds = Math.Clamp((int)Math.Round(value), DashboardOverlay.MinPageSeconds, DashboardOverlay.MaxPageSeconds);
+        Changed();
+    }
+
+    private void PagesChanged()
+    {
+        OnPropertyChanged(nameof(NoPagePicked));
+        var picked = Pages.Where(p => p.IsSelected).Select(p => p.Value).ToList();
+        // None ticked: every page (as Normalize does), but the boxes stay as ticked until one is.
+        S.Pages = picked.Count > 0 ? picked : [.. DashboardPages.All];
+        OnPropertyChanged(nameof(Summary));
+        Changed();
+    }
+
+    public override object? Preview => null;
+
+    public override string? Summary => L.P("{0} page", "{0} pages", S.Pages.Count);
+
+    internal static string PageName(string page) => page switch
+    {
+        DashboardPages.Session => L.T("Today"),
+        DashboardPages.Form => L.T("Form"),
+        DashboardPages.Champions => L.T("Champions"),
+        DashboardPages.Lane => L.T("Lane"),
+        DashboardPages.Rank => L.T("Rank"),
+        _ => L.T("Goals"),
+    };
+
+    internal static string QueueName(string queue) => queue switch
+    {
+        DashboardQueues.Solo => L.T("Ranked Solo/Duo"),
+        DashboardQueues.Flex => L.T("Ranked Flex"),
+        DashboardQueues.Normal => L.T("Normal draft"),
+        DashboardQueues.Aram => L.T("ARAM"),
+        DashboardQueues.Other => L.T("Other"),
+        _ => L.T("All queues"),
+    };
+
+    internal static string PeriodName(string period) => period switch
+    {
+        DashboardPeriods.Today => L.T("Today"),
+        DashboardPeriods.Month => L.T("30 days"),
+        DashboardPeriods.All => L.T("All games"),
+        _ => L.T("7 days"),
+    };
+}
+
+/// <summary>A dashboard page, ticked or not.</summary>
+public sealed partial class DashboardPageChoice(string value, string label, bool selected, Action changed) : ObservableObject
+{
+    public string Value { get; } = value;
+    public string Label { get; } = label;
+
+    [ObservableProperty]
+    private bool _isSelected = selected;
+
+    partial void OnIsSelectedChanged(bool value) => changed();
 }
 
 /// <summary>A queue an overlay counts (W/L counter, last game, streak), ticked or not.</summary>

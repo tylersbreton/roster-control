@@ -1,0 +1,261 @@
+[
+ {
+  "key": "{0} pages",
+  "plural": "{0} page",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "30 days",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "7 days",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "A full screen of charts about your recent games for another screen: a second monitor, a TV or a tablet's browser.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "A page with nothing to show yet (no goals, no game timelines, no rank) is skipped.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "A second monitor: open it in a browser there and go full screen (F11). Another PC, a TV or a tablet: turn on access from other devices below, then open the link in its browser. The pages take turns; tap the title to pause, or a dot to pick one. Each screen keeps the queue and period picked on it.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "All games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "All games: every game the app has.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "All queues",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "And the period",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "CS lead at 10",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Each page on screen for",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Faded: fewer than five games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Form",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "From the app's rank checks: games played while it wasn't running show up together.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Games each day",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Gold lead at 15",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Gold lead at 15 over your lane opponent, each game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Lane",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Lane opponents",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Last {0} games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Last played {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Live dashboard",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+  ]
+ },
+ {
+  "key": "Lost the connection to Roster Control. Trying again…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "LP each day",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "LP each game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "LP over time",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "No games in this queue and period.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "No games yet today: here's your last day of games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "No lane figures yet: they come from game timelines, which the app fetches in the background.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "No rank checks in this period yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "None picked: every page shows.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Open the link on the screen you want it on",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Pages",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Paused",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Share of games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Starts on the queue",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "This dashboard was removed in Roster Control.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Time played",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Updated {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Win rate by role",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Win rate over the last 10 games at each game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ }
+]

@@ -91,10 +91,11 @@ public static class OverlayServerDefaults
 /// <summary>What an overlay shows. A carousel takes turns showing slides of the others (not the randomizer).</summary>
 public static class OverlayTypes
 {
-    public const string Record = "record", Badge = "badge", LastGame = "lastgame", Goal = "goal", Streak = "streak", Randomizer = "randomizer", Carousel = "carousel";
+    public const string Record = "record", Badge = "badge", LastGame = "lastgame", Goal = "goal", Streak = "streak", Randomizer = "randomizer", Carousel = "carousel",
+        Dashboard = "dashboard";
 
     /// <summary>In the order "Add overlay" lists them.</summary>
-    public static readonly IReadOnlyList<string> All = [Record, Badge, LastGame, Goal, Streak, Randomizer, Carousel];
+    public static readonly IReadOnlyList<string> All = [Record, Badge, LastGame, Goal, Streak, Randomizer, Carousel, Dashboard];
 
     /// <summary>What a carousel's slides can be: the randomizer belongs in a scene of its own.</summary>
     public static readonly IReadOnlyList<string> Slides = [Record, Badge, LastGame, Goal, Streak];
@@ -129,6 +130,7 @@ public class OverlayContent
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public GoalOverlay? Goal { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public StreakOverlay? Streak { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RandomizerOverlay? Randomizer { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DashboardOverlay? Dashboard { get; set; }
 
     /// <summary>Values out of range or missing (an edited preferences file, an older version) put back in range.</summary>
     public virtual void Normalize()
@@ -142,6 +144,7 @@ public class OverlayContent
         Goal = Type == OverlayTypes.Goal ? (Goal ?? new GoalOverlay()).Normalized() : null;
         Streak = Type == OverlayTypes.Streak ? (Streak ?? new StreakOverlay()).Normalized() : null;
         Randomizer = Type == OverlayTypes.Randomizer ? (Randomizer ?? new RandomizerOverlay()).Normalized() : null;
+        Dashboard = Type == OverlayTypes.Dashboard ? (Dashboard ?? new DashboardOverlay()).Normalized() : null;
         if (!OverlayTypes.ShowsInGameChampion(Type)) Style.Champion = OverlayChampionModes.Off;
     }
 }
@@ -181,6 +184,10 @@ public sealed class OverlayItem : OverlayContent
 
     public bool IsCarousel => Type == OverlayTypes.Carousel;
 
+    /// <summary>The live dashboard: a full screen of its own, always on (no timing, no look).</summary>
+    [JsonIgnore]
+    public bool IsDashboard => Type == OverlayTypes.Dashboard;
+
     public static OverlayItem Create(string type, string name)
     {
         var item = new OverlayItem { Id = OverlayIds.New(), Name = name, Type = type, Style = OverlayStyle.ForType(type), Timing = OverlayTiming.ForType(type) };
@@ -205,6 +212,7 @@ public sealed class OverlayItem : OverlayContent
         if (Name.Length > MaxNameLength) Name = Name[..MaxNameLength];
         Timing ??= OverlayTiming.ForType(Type);
         Timing.Normalize();
+        if (IsDashboard) Timing.Mode = OverlayTimingModes.Always;
         SlideSeconds = Math.Clamp(SlideSeconds, MinSlideSeconds, MaxSlideSeconds);
         if (IsCarousel)
         {
@@ -405,6 +413,68 @@ public sealed class RandomizerOverlay
     }
 }
 
+/// <summary>
+/// A full-screen live dashboard for another screen (a second monitor, a TV, a tablet's browser): pages of charts about
+/// your recent games that take turns. The queue and period it starts on; each screen can pick its own, and remembers it.
+/// </summary>
+public sealed class DashboardOverlay
+{
+    /// <summary><see cref="DashboardPages"/> that take turns, in their own order.</summary>
+    public List<string> Pages { get; set; } = [.. DashboardPages.All];
+
+    /// <summary>How long each page stays, in seconds.</summary>
+    public int PageSeconds { get; set; } = 20;
+
+    /// <summary><see cref="DashboardQueues"/>: the games it counts to start with.</summary>
+    public string Queue { get; set; } = DashboardQueues.All;
+
+    /// <summary><see cref="DashboardPeriods"/>: how far back it looks to start with (the session page is always today's).</summary>
+    public string Period { get; set; } = DashboardPeriods.Week;
+
+    public const int MinPageSeconds = 5, MaxPageSeconds = 120;
+
+    public DashboardOverlay Normalized()
+    {
+        Pages = (Pages ?? []).Where(DashboardPages.All.Contains).Distinct().OrderBy(p => DashboardPages.All.ToList().IndexOf(p)).ToList();
+        if (Pages.Count == 0) Pages = [.. DashboardPages.All];
+        PageSeconds = Math.Clamp(PageSeconds, MinPageSeconds, MaxPageSeconds);
+        if (!DashboardQueues.Ids.Contains(Queue)) Queue = DashboardQueues.All;
+        if (!DashboardPeriods.Ids.Contains(Period)) Period = DashboardPeriods.Week;
+        return this;
+    }
+}
+
+/// <summary>The dashboard's pages, in the order they take turns.</summary>
+public static class DashboardPages
+{
+    public const string Session = "session", Form = "form", Champions = "champions", Lane = "lane", Rank = "rank", Goals = "goals";
+    public static readonly IReadOnlyList<string> All = [Session, Form, Champions, Lane, Rank, Goals];
+}
+
+/// <summary>The games the dashboard counts: every queue, or one (other: every queue not named).</summary>
+public static class DashboardQueues
+{
+    public const string All = "all", Solo = "solo", Flex = "flex", Normal = "normal", Aram = "aram", Other = "other";
+    public static readonly IReadOnlyList<string> Ids = [All, Solo, Flex, Normal, Aram, Other];
+
+    /// <summary>A game's queue on the dashboard.</summary>
+    public static string Of(int queue) => queue switch
+    {
+        RiotQueues.RankedSolo => Solo,
+        RiotQueues.RankedFlex => Flex,
+        RiotQueues.NormalDraft => Normal,
+        RiotQueues.Aram => Aram,
+        _ => Other,
+    };
+}
+
+/// <summary>How far back the dashboard looks: today, 7 or 30 days, or every game the app has.</summary>
+public static class DashboardPeriods
+{
+    public const string Today = "today", Week = "7d", Month = "30d", All = "all";
+    public static readonly IReadOnlyList<string> Ids = [Today, Week, Month, All];
+}
+
 /// <summary>How an overlay looks: a preset layout, then every part of it adjustable. Colors are #RRGGBB.</summary>
 public sealed class OverlayStyle
 {
@@ -517,6 +587,7 @@ public sealed class OverlayTiming
             OverlayTypes.LastGame => new OverlayTiming { Mode = OverlayTimingModes.Change, ShowSeconds = 25 },
             OverlayTypes.Randomizer => new OverlayTiming { Mode = OverlayTimingModes.Change, ShowSeconds = 15, Transitions = [OverlayTransitions.Pop] },
             OverlayTypes.Carousel => new OverlayTiming { Mode = OverlayTimingModes.Always, Transitions = [OverlayTransitions.SlideUp, OverlayTransitions.Fade] },
+            OverlayTypes.Dashboard => new OverlayTiming { Mode = OverlayTimingModes.Always },
             _ => new OverlayTiming { Mode = OverlayTimingModes.Always },
         };
         timing.Normalize();

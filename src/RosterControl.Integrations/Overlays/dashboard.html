@@ -1,0 +1,954 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#060A11">
+<title>Roster Control dashboard</title>
+<style>
+  :root {
+    --bg: #060A11; --panel: #0C131D; --panel2: #121C2A; --border: #22303F; --text: #ECE5D3; --text2: #A09B8C; --muted: #6C6A62;
+    --gold: #C8AA6E; --good: #4CD98A; --bad: #EE5A6F; --teal: #0AC8B9;
+    --s0: #338CED; --s1: #E76624; --s2: #00A888; --s3: #D28E05; --s4: #E24D8B;
+    --gap: 0.7rem; --radius: 0.7rem;
+    /* Scales with the screen: by width on wide screens, by height on squarer ones */
+    font-size: clamp(10px, min(1.25vw, 2.1vh), 30px);
+  }
+  html.tall { --gap: 0.6rem; font-size: clamp(10px, min(2.05vw, 1.45vh), 30px); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; line-height: 1.2; display: grid; grid-template-rows: auto 1fr auto;
+         height: 100vh; height: 100dvh; padding: calc(var(--gap) * 0.9) var(--gap) calc(var(--gap) * 0.6);
+         padding-left: max(var(--gap), env(safe-area-inset-left)); padding-right: max(var(--gap), env(safe-area-inset-right)); gap: var(--gap); }
+  .num { font-variant-numeric: tabular-nums; }
+  .good { color: var(--good); } .bad { color: var(--bad); } .muted { color: var(--muted); } .dim { color: var(--text2); }
+
+  /* Header: who, the page and its dots, the filters, the time */
+  header { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 1rem; min-height: 2.6rem; }
+  body.tall header, body.std header { grid-template-columns: auto 1fr auto; grid-template-areas: "who title meta" "filters filters filters"; row-gap: 0.5rem; }
+  body.tall .who, body.std .who { grid-area: who; } body.tall .titlebox, body.std .titlebox { grid-area: title; }
+  body.tall .filters, body.std .filters { grid-area: filters; } body.tall .meta, body.std .meta { grid-area: meta; }
+  .who { display: flex; align-items: center; gap: 0.6rem; min-width: 0; max-width: 22rem; overflow: hidden; }
+  .who img { height: 2.6rem; width: auto; flex-shrink: 0; }
+  .who .name { font-weight: 800; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who .rank { color: var(--gold); font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+  .titlebox { display: flex; align-items: center; gap: 0.9rem; min-width: 0; overflow: hidden; }
+  .pagetitle { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .pagetitle .sub { color: var(--text2); font-weight: 600; font-size: 0.75em; margin-left: 0.5em; }
+  body.wide .pagetitle .sub { display: none; } /* the chips beside it say the same */
+  .dots { display: flex; gap: 0.35rem; flex-shrink: 0; }
+  .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--border); cursor: pointer; border: 0; padding: 0; }
+  .dot.on { background: var(--gold); }
+  .paused { flex-shrink: 0; color: var(--gold); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .filters { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
+  body.tall .filters, body.std .filters { justify-content: flex-start; }
+  .chips { display: flex; gap: 0.25rem; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem; }
+  .chip { font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--text2); background: none; border: 0; border-radius: 999px; padding: 0.3rem 0.75rem; cursor: pointer; white-space: nowrap; }
+  .chip.on { background: var(--panel2); color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+  .meta { text-align: right; white-space: nowrap; }
+  .clock { font-size: 1.25rem; font-weight: 700; }
+  .updated { font-size: 0.7rem; color: var(--muted); display: flex; align-items: center; gap: 0.35rem; justify-content: flex-end; }
+  .conn { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--good); display: inline-block; }
+  .conn.off { background: var(--bad); }
+  .fs { font: inherit; font-size: 0.7rem; color: var(--text2); background: var(--panel); border: 1px solid var(--border); border-radius: 0.4rem; padding: 0.1rem 0.45rem; cursor: pointer; }
+
+  /* The page: a grid of panels that fills what's left */
+  main { min-height: 0; position: relative; }
+  .page { position: absolute; inset: 0; display: grid; gap: var(--gap); min-height: 0; animation: in 0.45s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 1rem; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+  .overline { color: var(--gold); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.45rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chart { flex: 1; min-height: 0; position: relative; }
+  .chart svg { position: absolute; inset: 0; display: block; overflow: visible; }
+  .message { color: var(--text2); font-size: 1rem; margin: auto; text-align: center; max-width: 30em; }
+  footer { font-size: 0.68rem; color: var(--muted); display: flex; gap: 1.2rem; min-height: 1em; overflow: hidden; white-space: nowrap; }
+  .progress { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--gold); opacity: 0.55; width: 0; }
+
+  /* Stat tiles */
+  .tiles { display: flex; gap: var(--gap); flex-wrap: wrap; align-content: flex-start; }
+  .tile { flex: 1 1 7rem; background: var(--panel2); border-radius: 0.55rem; padding: 0.55rem 0.8rem; min-width: 0; }
+  .tile .k { color: var(--text2); font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .v { font-size: 1.7rem; font-weight: 800; white-space: nowrap; }
+  .tile .s { color: var(--muted); font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero { display: flex; flex-direction: column; gap: var(--gap); justify-content: space-between; }
+  .bigrecord { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .bigrecord .w, .bigrecord .l { font-size: 4.2rem; font-weight: 900; line-height: 1; }
+  .bigrecord .sep { font-size: 3rem; color: var(--muted); font-weight: 700; }
+  .bigrecord .rate { font-size: 1.6rem; font-weight: 800; }
+  .lede { color: var(--text2); font-size: 0.9rem; }
+
+  /* Game cards (today): sized in em, their box grows them to fill the space */
+  .cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); grid-auto-rows: auto; gap: 0.55em; align-content: stretch; overflow: hidden; }
+  .card { background: var(--panel2); border-radius: 0.55em; padding: 0.55em 0.65em; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.15em 0.6em; align-items: center; align-content: center; max-height: 12em; border-left: 0.3em solid var(--bad); }
+  .card.win { border-left-color: var(--good); }
+  .card img, .card .noimg { grid-row: span 4; width: 3.4em; height: 3.4em; border-radius: 0.45em; object-fit: cover; align-self: center; }
+  .card .c { font-weight: 700; font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .kda { font-weight: 800; font-size: 1.05em; }
+  .card .x { color: var(--text2); font-size: 0.68em; overflow-wrap: anywhere; }
+
+  /* Last games: icons framed by the result, their LP below */
+  .pips { display: flex; gap: 0.35rem; align-items: stretch; }
+  .pip { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+  .pip img, .pip .noimg { width: 100%; max-width: 3.4rem; aspect-ratio: 1; border-radius: 0.4rem; object-fit: cover; border: 0.2rem solid var(--bad); background: var(--panel2); }
+  .pip.win img, .pip.win .noimg { border-color: var(--good); }
+  .pip .lpbar { width: 100%; max-width: 3.4rem; height: 2.4rem; position: relative; }
+  .pip .lpbar::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--border); }
+  .pip .lpbar div { position: absolute; left: 25%; right: 25%; border-radius: 0.2rem; }
+  .pip .lpbar div.est { opacity: 0.45; }
+  .pip .lpv { font-size: 0.62rem; color: var(--text2); white-space: nowrap; }
+
+  /* Rows: champions, lane opponents (in em: their box grows them to fill the space) */
+  .rows { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.35em; overflow: hidden; }
+  .row { display: grid; align-items: center; gap: 0.8em; background: var(--panel2); border-radius: 0.5em; padding: 0.35em 0.6em; flex: 0 0 auto; }
+  .champrow { grid-template-columns: 2.4em minmax(5em, 1.3fr) 3.2em minmax(4em, 1.6fr) 3.2em 3.4em 3.4em; }
+  .opprow { grid-template-columns: 2.2em minmax(4em, 1.2fr) minmax(4em, 1.4fr) 4.2em; }
+  body.tall .champrow { grid-template-columns: 2.4em minmax(5em, 1.3fr) 3.2em minmax(4em, 1.6fr) 3.2em 3.4em; }
+  body.tall .champrow .wide { display: none; }
+  .row img, .row .noimg { width: 100%; aspect-ratio: 1; border-radius: 0.4em; object-fit: cover; }
+  .row .nm { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .sub { color: var(--text2); font-size: 0.7em; white-space: nowrap; }
+  .row .big { font-weight: 800; font-size: 1.05em; text-align: right; }
+  .row .cell { text-align: right; white-space: nowrap; }
+  .row .cell .sub { display: block; }
+  .rowhead { display: grid; gap: 0.8em; padding: 0 0.6em; color: var(--muted); flex: 0 0 auto; }
+  .rowhead > span { text-align: right; white-space: nowrap; overflow: hidden; font-size: 0.66em; }
+
+  /* Bars made of boxes: win rate from 50%, a lead from 0 */
+  .meter { position: relative; height: 0.65em; background: var(--bg); border-radius: 0.35em; }
+  .meter .mid { position: absolute; left: 50%; top: -0.15em; bottom: -0.15em; width: 2px; background: var(--muted); }
+  .meter .fill { position: absolute; top: 0; bottom: 0; border-radius: 0.35em; }
+  .meter.faded .fill { opacity: 0.35; }
+
+  /* Segments: the role mix */
+  .seg { display: flex; gap: 2px; height: 1rem; border-radius: 0.4rem; overflow: hidden; }
+  .seg div { min-width: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin-top: 0.45rem; font-size: 0.75rem; color: var(--text2); }
+  .legend span::before { content: ""; display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 0.15rem; background: var(--c); margin-right: 0.35rem; vertical-align: -0.05rem; }
+  .rolebars { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.4rem; }
+  .rolebar { display: grid; grid-template-columns: 5.5rem 1fr 3rem; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+
+  /* Rank */
+  .rankhero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; text-align: center; flex: 1; min-height: 0; }
+  .rankhero img { max-height: 45%; max-width: 70%; object-fit: contain; min-height: 0; filter: drop-shadow(0 0.4rem 1rem rgba(0,0,0,.6)); }
+  .rankhero .r { font-size: 2rem; font-weight: 900; color: var(--gold); }
+  .rankhero .lpnow { font-size: 1.3rem; font-weight: 700; }
+
+  /* Goals */
+  .goals { flex: 1; display: grid; gap: 0.7em; min-height: 0; grid-auto-rows: auto; align-content: stretch; overflow: hidden; }
+  .goal { background: var(--panel2); border-radius: 0.6em; padding: 1em; display: flex; gap: 1em; align-items: center; justify-content: center; min-width: 0; }
+  .goal svg { width: 6em; height: 6em; flex-shrink: 0; }
+  .goal .t { font-weight: 800; font-size: 1.1em; }
+  .goal .p { color: var(--text2); font-size: 0.85em; margin-top: 0.3em; }
+
+  /* SVG marks */
+  svg text { fill: var(--muted); font-size: 0.62rem; font-family: inherit; }
+  svg text.val { fill: var(--text2); font-weight: 700; }
+  svg .axis { stroke: var(--border); stroke-width: 1; }
+  svg .grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; }
+  svg .base { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
+  svg .bar.win { fill: var(--good); } svg .bar.loss { fill: var(--bad); } svg .bar.gold { fill: var(--gold); } svg .bar.teal { fill: var(--teal); }
+  svg .line { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  svg .area { fill: var(--gold); opacity: 0.12; }
+  svg .mark.win { fill: var(--good); } svg .mark.loss { fill: var(--bad); } svg .mark.gold { fill: var(--gold); }
+  svg .mark { stroke: var(--panel); stroke-width: 2; }
+  #tip { position: fixed; pointer-events: none; background: var(--panel2); border: 1px solid var(--border); border-radius: 0.4rem; padding: 0.3rem 0.55rem; font-size: 0.75rem;
+         color: var(--text); white-space: nowrap; z-index: 10; display: none; box-shadow: 0 0.3rem 1rem rgba(0,0,0,.5); }
+  #banner { position: fixed; left: 50%; top: 0.6rem; transform: translateX(-50%); background: #2A121A; border: 1px solid #8C2F3E; color: #FFD5DA; padding: 0.4rem 0.9rem; border-radius: 0.5rem; font-size: 0.8rem; display: none; z-index: 11; }
+</style>
+</head>
+<body>
+<header>
+  <div class="who"><img id="emblem" alt="" hidden><div><div class="name" id="player"></div><div class="rank num" id="rank"></div></div></div>
+  <div class="titlebox"><div class="pagetitle" id="title"></div><div class="dots" id="dots"></div><span class="paused" id="paused" hidden></span></div>
+  <div class="filters"><div class="chips" id="queues"></div><div class="chips" id="periods"></div></div>
+  <div class="meta"><div class="clock num" id="clock"></div><div class="updated"><span class="conn" id="conn"></span><span id="updated"></span><button class="fs" id="fs" type="button">⛶</button></div></div>
+</header>
+<main id="main"></main>
+<footer id="notes"></footer>
+<div class="progress" id="progress"></div>
+<div id="tip"></div>
+<div id="banner"></div>
+<script>
+(() => {
+  "use strict";
+  const SVG = "http://www.w3.org/2000/svg";
+  const DAY = 864e5;
+  const $ = (id) => document.getElementById(id);
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function sv(tag, attrs, parent) { const e = document.createElementNS(SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function stext(parent, x, y, text, attrs) { const t = sv("text", Object.assign({ x, y }, attrs || {}), parent); t.textContent = text; return t; }
+  // Only pictures from Riot's CDN, or the app's own emblems
+  function safeImage(u) { return typeof u === "string" && (u.startsWith("https://") || /^emblem\/[a-z]+\.png$/.test(u)); }
+  function img(src, cls) { if (!safeImage(src)) return el("div", "noimg " + (cls || "")); const i = el("img", cls); i.src = src; i.alt = ""; i.loading = "eager"; i.referrerPolicy = "no-referrer"; return i; }
+  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+
+  // ── State ────────────────────────────────────────────────────────────────────────────────────
+  let data = null, T = {}, culture = "en-US";
+  // The page on screen's charts and fitted lists (drawn again at each new size), and the ones of the page being built
+  let pages = [], index = 0, paused = false, timer = null, drawers = [], building = [];
+  const storeKey = "rc-dashboard:" + location.pathname;
+  let pick = (() => { try { return JSON.parse(localStorage.getItem(storeKey)) || {}; } catch (e) { return {}; } })();
+  const queue = () => pick.queue || (data && data.settings && data.settings.queue) || "all";
+  const period = () => pick.period || (data && data.settings && data.settings.period) || "7d";
+  function save() { try { localStorage.setItem(storeKey, JSON.stringify(pick)); } catch (e) { /* private mode */ } }
+
+  // ── Numbers and words ────────────────────────────────────────────────────────────────────────
+  const t = (key) => (T && typeof T[key] === "string") ? T[key] : key;
+  const fmt = (s, ...a) => String(s).replace(/\{(\d)\}/g, (_, i) => a[+i] != null ? a[+i] : "");
+  let nf0, nf1, df, tf;
+  function formats() {
+    try { nf0 = new Intl.NumberFormat(culture, { maximumFractionDigits: 0 }); } catch (e) { nf0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }); }
+    try { nf1 = new Intl.NumberFormat(culture, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); } catch (e) { nf1 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+    try { df = new Intl.DateTimeFormat(culture, { month: "short", day: "numeric" }); } catch (e) { df = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }); }
+    try { tf = new Intl.DateTimeFormat(culture, { hour: "numeric", minute: "2-digit" }); } catch (e) { tf = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }); }
+  }
+  formats();
+  const pct = (r) => isFinite(r) ? Math.round(r * 100) + "%" : "–";
+  const signed = (v) => v == null || !isFinite(v) ? "–" : (v > 0 ? "+" : "") + nf0.format(v);
+  const rec = (w, l) => fmt(t("record"), nf0.format(w), nf0.format(l));
+  const rateClass = (r) => !isFinite(r) ? "" : r >= 0.5 ? "good" : "bad";
+  const minutes = (s) => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h > 0 ? h + ":" + String(m).padStart(2, "0") : m + "m"; };
+
+  // ── The games picked ─────────────────────────────────────────────────────────────────────────
+  function startOfDay(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function sinceOf(p) {
+    const now = Date.now();
+    return p === "today" ? startOfDay(now) : p === "7d" ? startOfDay(now) - 6 * DAY : p === "30d" ? startOfDay(now) - 29 * DAY : 0;
+  }
+  const inQueue = (g, q) => q === "all" || g.q === q;
+  const queued = () => (data.games || []).filter(g => inQueue(g, queue()));
+  const picked = () => { const s = sinceOf(period()); return queued().filter(g => g.t >= s); };
+  function summary(gs) {
+    let w = 0, k = 0, d = 0, a = 0, cs = 0, secs = 0, lp = 0, lpn = 0, est = false;
+    for (const g of gs) { if (g.w) w++; k += g.k; d += g.d; a += g.a; cs += g.cs; secs += g.m; if (g.lp != null) { lp += g.lp; lpn++; est = est || g.e; } }
+    return { n: gs.length, w, l: gs.length - w, rate: gs.length ? w / gs.length : NaN, kda: gs.length ? (k + a) / Math.max(1, d) : NaN,
+             csm: secs > 0 ? cs / (secs / 60) : NaN, lp: lpn ? lp : null, est, secs };
+  }
+  const rankQueue = () => queue() === "flex" ? "flex" : "solo";
+
+  // ── Tooltips (hover, or a tap on a tablet) ───────────────────────────────────────────────────
+  const tipBox = $("tip");
+  function tip(node, text) {
+    if (!text) return;
+    const show = (e) => { tipBox.textContent = text; tipBox.style.display = "block"; place(e); };
+    const place = (e) => {
+      const r = tipBox.getBoundingClientRect();
+      tipBox.style.left = Math.min(window.innerWidth - r.width - 6, Math.max(6, e.clientX - r.width / 2)) + "px";
+      tipBox.style.top = Math.max(6, e.clientY - r.height - 12) + "px";
+    };
+    node.addEventListener("pointerenter", show);
+    node.addEventListener("pointermove", place);
+    node.addEventListener("pointerleave", () => { tipBox.style.display = "none"; });
+    node.addEventListener("pointerdown", (e) => { show(e); e.stopPropagation(); });
+  }
+  document.addEventListener("pointerdown", () => { tipBox.style.display = "none"; });
+
+  // ── Charts: drawn at the size they're given, again when it changes ───────────────────────────
+  // Each chart and list is drawn again when its own box changes size (the page settling, fonts, a rotated tablet)
+  const sized = new WeakMap(), lastSize = new WeakMap();
+  const watcher = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => {
+    for (const e of entries) {
+      const w = Math.round(e.contentRect.width), h = Math.round(e.contentRect.height), was = lastSize.get(e.target);
+      if (was && was[0] === w && was[1] === h) continue;
+      lastSize.set(e.target, [w, h]);
+      const draw = sized.get(e.target);
+      if (draw) { try { draw(); } catch (err) { /* a chart that can't draw stays empty */ } }
+    }
+  }) : null;
+  function drawer(box, draw) { sized.set(box, draw); building.push(draw); }
+
+  function chart(fn, cls) {
+    const box = el("div", "chart " + (cls || ""));
+    drawer(box, () => {
+      box.replaceChildren();
+      const W = box.clientWidth, H = box.clientHeight;
+      if (W < 20 || H < 20) return;
+      const s = sv("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+      box.appendChild(s);
+      fn(s, W, H);
+    });
+    return box;
+  }
+
+  /** Bars from zero (up or down). items: {v, tone, label, tip, text, faded}. */
+  function bars(s, W, H, items, o) {
+    o = o || {};
+    const fs = rem(), padT = o.values ? fs * 1.05 : 2, padL = 2;
+    // Room under the bars for the labels, and for the values of bars that go down
+    const padB = (o.labels ? fs * 1.25 : 2) + (o.values && items.some(i => i.v < 0 && i.text != null) ? fs * 1.05 : 0);
+    let max = Math.max(0, ...items.map(i => i.v)), min = Math.min(0, ...items.map(i => i.v));
+    if (max === min) max = min + 1;
+    const h = H - padB - padT, y = (v) => padT + (max - v) / (max - min) * h;
+    const slot = (W - padL) / Math.max(items.length, 1), bw = Math.max(2, Math.min(slot * 0.72, fs * 3.2));
+    sv("line", { x1: 0, x2: W, y1: y(0), y2: y(0), class: "axis" }, s);
+    const every = Math.max(1, Math.ceil((fs * (o.labelEm || 3.2)) / slot));
+    items.forEach((it, i) => {
+      const x = padL + slot * i + (slot - bw) / 2, y0 = y(0), y1 = y(it.v);
+      const top = Math.min(y0, y1), hh = Math.max(it.v === 0 ? 0 : 1.5, Math.abs(y1 - y0));
+      const r = sv("rect", { x, y: top, width: bw, height: hh, rx: Math.min(3, bw / 3), class: "bar " + (it.tone || "gold") }, s);
+      if (it.faded) r.setAttribute("opacity", "0.4");
+      // A wider target than the bar itself
+      const hit = sv("rect", { x: padL + slot * i, y: padT, width: slot, height: h, fill: "transparent" }, s);
+      tip(hit, it.tip);
+      if (o.values && it.text != null && slot > fs * 1.6) stext(s, x + bw / 2, it.v >= 0 ? top - fs * 0.3 : top + hh + fs * 0.85, it.text, { class: "val", "text-anchor": "middle" });
+      if (o.labels && it.label && i % every === (items.length - 1) % every) stext(s, x + bw / 2, H - fs * 0.25, it.label, { "text-anchor": "middle" });
+    });
+  }
+
+  /** Wins (bottom) and losses (top) stacked, one bar a day. */
+  function stacked(s, W, H, days) {
+    const fs = rem(), padB = fs * 1.25, padT = fs * 1.05;
+    const max = Math.max(1, ...days.map(d => d.w + d.l));
+    const h = H - padB - padT, slot = W / Math.max(days.length, 1), bw = Math.max(2, Math.min(slot * 0.7, fs * 2.6));
+    const y = (v) => padT + h - v / max * h;
+    sv("line", { x1: 0, x2: W, y1: y(0), y2: y(0), class: "axis" }, s);
+    const every = Math.max(1, Math.ceil(fs * 3.4 / slot));
+    days.forEach((d, i) => {
+      const x = slot * i + (slot - bw) / 2;
+      if (d.w) sv("rect", { x, y: y(d.w), width: bw, height: y(0) - y(d.w), class: "bar win", rx: Math.min(2, bw / 3) }, s);
+      if (d.l) sv("rect", { x, y: y(d.w + d.l), width: bw, height: y(d.w) - y(d.w + d.l) - (d.w ? 2 : 0), class: "bar loss", rx: Math.min(2, bw / 3) }, s);
+      const hit = sv("rect", { x: slot * i, y: padT, width: slot, height: h, fill: "transparent" }, s);
+      tip(hit, df.format(d.at) + " · " + rec(d.w, d.l));
+      if (d.w + d.l > 0 && slot > fs * 1.3) stext(s, x + bw / 2, y(d.w + d.l) - fs * 0.3, nf0.format(d.w + d.l), { class: "val", "text-anchor": "middle" });
+      if (i % every === (days.length - 1) % every) stext(s, x + bw / 2, H - fs * 0.25, df.format(d.at), { "text-anchor": "middle" });
+    });
+  }
+
+  /** A line (with its points marked): pts {x, y, tone, tip}; o: yMin, yMax, bands [{v,label}], base, fmtY, xLabel(x), area. */
+  function line(s, W, H, pts, o) {
+    o = o || {};
+    const fs = rem(), padL = fs * (o.axisEm || 3), padR = fs * 0.7, padT = fs * 0.7, padB = fs * 1.35;
+    if (pts.length === 0) return;
+    let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x));
+    if (o.xMin != null) x0 = Math.min(x0, o.xMin);
+    if (o.xMax != null) x1 = Math.max(x1, o.xMax);
+    if (x1 === x0) { x0 -= 1; x1 += 1; }
+    let y0 = o.yMin != null ? o.yMin : Math.min(...pts.map(p => p.y)), y1 = o.yMax != null ? o.yMax : Math.max(...pts.map(p => p.y));
+    if (o.yMin == null || o.yMax == null) { const pad = Math.max((y1 - y0) * 0.12, o.minSpan || 1); if (o.yMin == null) y0 -= pad; if (o.yMax == null) y1 += pad; }
+    const X = (x) => padL + (x - x0) / (x1 - x0) * (W - padL - padR), Y = (y) => padT + (y1 - y) / (y1 - y0) * (H - padT - padB);
+    // The lines across: given bands (thinned so labels don't touch), or four even steps
+    let bands = (o.bands || []).filter(b => b.v >= y0 && b.v <= y1);
+    const gap = fs * 1.2; let lastY = -1e9; const shown = [];
+    for (const b of bands.sort((a, b) => b.v - a.v)) { const yy = Y(b.v); if (yy - lastY >= gap) { shown.push(b); lastY = yy; } }
+    for (const b of shown) { sv("line", { x1: padL, x2: W - padR, y1: Y(b.v), y2: Y(b.v), class: "grid" }, s); stext(s, padL - fs * 0.35, Y(b.v) + fs * 0.22, b.label, { "text-anchor": "end" }); }
+    if (o.base != null && o.base >= y0 && o.base <= y1) sv("line", { x1: padL, x2: W - padR, y1: Y(o.base), y2: Y(o.base), class: "base" }, s);
+    const d = pts.map((p, i) => (i ? (o.step ? `H${X(p.x).toFixed(1)}V${Y(p.y).toFixed(1)}` : `L${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`) : `M${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`)).join("");
+    if (o.area) sv("path", { d: d + `L${X(pts[pts.length - 1].x)},${Y(y0)}L${X(pts[0].x)},${Y(y0)}Z`, class: "area" }, s);
+    sv("path", { d, class: "line" }, s);
+    const r = Math.max(3, Math.min(fs * 0.3, (W - padL - padR) / pts.length / 2.5));
+    for (const p of pts) {
+      if (o.marks !== false) { const c = sv("circle", { cx: X(p.x), cy: Y(p.y), r, class: "mark " + (p.tone || "gold") }, s); tip(c, p.tip); }
+      const hit = sv("circle", { cx: X(p.x), cy: Y(p.y), r: Math.max(r * 2.5, fs * 0.8), fill: "transparent" }, s);
+      tip(hit, p.tip);
+    }
+    if (o.xLabel) {
+      const n = Math.max(2, Math.min(6, Math.floor((W - padL) / (fs * 5))));
+      for (let i = 0; i < n; i++) { const xv = x0 + (x1 - x0) * i / (n - 1); stext(s, X(xv), H - fs * 0.25, o.xLabel(xv), { "text-anchor": i === 0 ? "start" : i === n - 1 ? "end" : "middle" }); }
+    }
+  }
+
+  function ring(fraction, text, tone) {
+    const s = sv("svg", { viewBox: "0 0 100 100" });
+    sv("circle", { cx: 50, cy: 50, r: 42, fill: "none", stroke: "var(--bg)", "stroke-width": 11 }, s);
+    const c = 2 * Math.PI * 42, f = Math.max(0, Math.min(1, fraction || 0));
+    if (f > 0) sv("circle", { cx: 50, cy: 50, r: 42, fill: "none", stroke: tone === "good" ? "var(--good)" : tone === "bad" ? "var(--bad)" : "var(--gold)", "stroke-width": 11,
+      "stroke-linecap": "round", "stroke-dasharray": `${c * f} ${c}`, transform: "rotate(-90 50 50)" }, s);
+    const tx = sv("text", { x: 50, y: 50, "text-anchor": "middle", "dominant-baseline": "central", style: "fill: var(--text); font-size: 22px; font-weight: 800" }, s);
+    tx.textContent = text;
+    return s;
+  }
+
+  /** Parts of a whole: a ring of parts with its legend beside it (or below, when it's narrow). parts: {name, n, color}. */
+  function donut(s, W, H, parts) {
+    const fs = rem(), total = parts.reduce((n, p) => n + p.n, 0);
+    if (!total) return;
+    const side = W >= H * 1.35, lineH = fs * 1.55;
+    const D = side ? Math.min(H, W * 0.48) : Math.min(W, H - parts.length * lineH - fs * 0.5);
+    if (D < fs * 3) return;
+    const r = D / 2, cx = side ? r : W / 2, cy = side ? H / 2 : r, inner = r * 0.62;
+    let a = -Math.PI / 2;
+    const at = (ang, rad) => `${(cx + rad * Math.cos(ang)).toFixed(2)},${(cy + rad * Math.sin(ang)).toFixed(2)}`;
+    for (const p of parts) {
+      const sweep = p.n / total * Math.PI * 2, b = a + sweep, big = sweep > Math.PI ? 1 : 0;
+      const path = parts.length === 1
+        ? `M${at(0, r)}A${r},${r} 0 1 1 ${at(Math.PI, r)}A${r},${r} 0 1 1 ${at(0, r)}M${at(0, inner)}A${inner},${inner} 0 1 0 ${at(Math.PI, inner)}A${inner},${inner} 0 1 0 ${at(0, inner)}Z`
+        : `M${at(a, r)}A${r},${r} 0 ${big} 1 ${at(b, r)}L${at(b, inner)}A${inner},${inner} 0 ${big} 0 ${at(a, inner)}Z`;
+      const seg = sv("path", { d: path, fill: p.color, stroke: "var(--panel)", "stroke-width": 2, "fill-rule": "evenodd" }, s);
+      tip(seg, `${p.name} · ${nf0.format(p.n)} · ${pct(p.n / total)}`);
+      a = b;
+    }
+    const big = sv("text", { x: cx, y: cy - fs * 0.15, "text-anchor": "middle", style: `fill: var(--text); font-size: ${(inner * 0.55).toFixed(1)}px; font-weight: 800` }, s);
+    big.textContent = nf0.format(total);
+    stext(s, cx, cy + inner * 0.38, t("games"), { "text-anchor": "middle" });
+    // The legend: a swatch, the name and the share
+    const lx = side ? D + fs * 1.2 : fs * 0.2, top = side ? cy - parts.length * lineH / 2 + lineH * 0.5 : D + fs * 1.3, lw = side ? W - lx : W - fs * 0.4;
+    parts.forEach((p, i) => {
+      const y = top + i * lineH;
+      sv("rect", { x: lx, y: y - fs * 0.62, width: fs * 0.75, height: fs * 0.75, rx: 2, fill: p.color }, s);
+      const nm = stext(s, lx + fs * 1.15, y, p.name, { style: "fill: var(--text); font-size: " + (fs * 0.82).toFixed(1) + "px" });
+      const v = stext(s, lx + lw, y, `${nf0.format(p.n)} · ${pct(p.n / total)}`, { "text-anchor": "end", style: "fill: var(--text2); font-size: " + (fs * 0.78).toFixed(1) + "px" });
+      // A long name gives way to the numbers
+      const room = lw - fs * 1.15 - v.getComputedTextLength() - fs * 0.6;
+      if (nm.getComputedTextLength() > room && room > fs) { let txt = p.name; while (txt.length > 1 && nm.getComputedTextLength() > room) { txt = txt.slice(0, -1); nm.textContent = txt + "…"; } }
+    });
+  }
+
+  /** A win rate from 50% (faded under five games). */
+  function meter(rate, games) {
+    const m = el("div", "meter" + (games < 5 ? " faded" : ""));
+    m.appendChild(el("div", "mid"));
+    if (isFinite(rate)) {
+      const f = el("div", "fill");
+      const off = Math.max(-0.5, Math.min(0.5, rate - 0.5));
+      f.style.background = off >= 0 ? "var(--good)" : "var(--bad)";
+      f.style.left = (off >= 0 ? 50 : 50 + off * 100) + "%";
+      f.style.width = Math.max(0.8, Math.abs(off) * 100) + "%";
+      m.appendChild(f);
+    }
+    return m;
+  }
+
+  /** A lead from 0 (gold at 15), scaled to the biggest shown. */
+  function lead(value, range, games) {
+    const m = el("div", "meter" + (games < 5 ? " faded" : ""));
+    m.appendChild(el("div", "mid"));
+    if (isFinite(value) && range > 0) {
+      const f = el("div", "fill"), off = Math.max(-1, Math.min(1, value / range)) / 2;
+      f.style.background = off >= 0 ? "var(--good)" : "var(--bad)";
+      f.style.left = (off >= 0 ? 50 : 50 + off * 100) + "%";
+      f.style.width = Math.max(0.8, Math.abs(off) * 100) + "%";
+      m.appendChild(f);
+    }
+    return m;
+  }
+
+  function panel(title, area) {
+    const p = el("section", "panel");
+    if (area) p.style.gridArea = area;
+    if (title) p.appendChild(el("div", "overline", title));
+    return p;
+  }
+  function tileEl(k, v, cls, sub, tipText) {
+    const d = el("div", "tile");
+    d.appendChild(el("div", "k", k));
+    d.appendChild(el("div", "v num " + (cls || ""), v));
+    if (sub) d.appendChild(el("div", "s", sub));
+    if (tipText) tip(d, tipText);
+    return d;
+  }
+  function message(text) { return el("div", "message", text); }
+  /** Rows and cards (sized in em): grown up to max times to fill their box when there are few, and when there are many,
+      the ones that don't fit whole are dropped. */
+  function fit(container, max) {
+    container.classList.add("fitted");
+    drawer(container, () => {
+      const kids = [...container.children];
+      kids.forEach(k => { k.style.display = ""; });
+      const fits = (k) => { container.style.fontSize = k + "rem"; return container.scrollHeight <= container.clientHeight + 1 && container.scrollWidth <= container.clientWidth + 1; };
+      let lo = 1;
+      if (max > 1 && fits(1)) {
+        let hi = max;
+        if (fits(hi)) lo = hi;
+        else for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+      }
+      container.style.fontSize = lo + "rem";
+      const bottom = container.getBoundingClientRect().bottom + 1;
+      for (const k of kids) if (k.getBoundingClientRect().bottom > bottom) k.style.display = "none";
+    });
+    return container;
+  }
+
+  // ── Layouts: 16:9 and wider, iPad (4:3) and squarer, and portrait ────────────────────────────
+  const shape = () => { const r = window.innerWidth / Math.max(1, window.innerHeight); return r >= 1.55 ? "wide" : r >= 0.95 ? "std" : "tall"; };
+  function grid(areas) {
+    const g = el("div", "page"), a = areas[shape()];
+    g.style.gridTemplateAreas = a.areas.map(r => `"${r}"`).join(" ");
+    g.style.gridTemplateColumns = a.cols;
+    g.style.gridTemplateRows = a.rows;
+    return g;
+  }
+
+  // ── The pages ────────────────────────────────────────────────────────────────────────────────
+
+  /** Today (or the last day you played): the record, LP and each game. */
+  function sessionPage() {
+    const all = queued();
+    let day = startOfDay(Date.now()), gs = all.filter(g => g.t >= day), note = null;
+    if (gs.length === 0 && all.length > 0) { day = startOfDay(all[0].t); gs = all.filter(g => g.t >= day && g.t < day + DAY); note = t("noGamesToday"); }
+    const g = grid({
+      wide: { areas: ["hero hero line", "cards cards cards"], cols: "1fr 1fr 1.25fr", rows: "minmax(0, 1fr) minmax(0, 1.15fr)" },
+      std: { areas: ["hero line", "cards cards"], cols: "1fr 1fr", rows: "minmax(0, 1fr) minmax(0, 1.2fr)" },
+      tall: { areas: ["hero", "line", "cards"], cols: "1fr", rows: "auto minmax(0, 1fr) minmax(0, 1.4fr)" },
+    });
+    const sum = summary(gs);
+    const hero = panel(day === startOfDay(Date.now()) ? t("session") : fmt(t("lastPlayed"), df.format(day)), "hero");
+    hero.classList.add("hero");
+    if (gs.length === 0) { hero.appendChild(message(t("noGames"))); g.appendChild(hero); return { el: g, notes: [] }; }
+    if (note) hero.appendChild(el("div", "lede", note));
+    const big = el("div", "bigrecord num");
+    big.appendChild(el("span", "w good", nf0.format(sum.w)));
+    big.appendChild(el("span", "sep", "–"));
+    big.appendChild(el("span", "l bad", nf0.format(sum.l)));
+    big.appendChild(el("span", "rate " + rateClass(sum.rate), pct(sum.rate)));
+    hero.appendChild(big);
+    const tiles = el("div", "tiles");
+    if (sum.lp != null) tiles.appendChild(tileEl(t("lp"), signed(sum.lp) + (sum.est ? "*" : ""), sum.lp > 0 ? "good" : sum.lp < 0 ? "bad" : ""));
+    tiles.appendChild(tileEl(t("kda"), nf1.format(sum.kda)));
+    tiles.appendChild(tileEl(t("csMin"), isFinite(sum.csm) ? nf1.format(sum.csm) : "–"));
+    tiles.appendChild(tileEl(t("played"), minutes(sum.secs)));
+    hero.appendChild(tiles);
+    g.appendChild(hero);
+
+    const asc = gs.slice().reverse();
+    const ranked = asc.filter(x => x.lp != null);
+    const lp = panel(ranked.length ? t("lp") : t("kda"), "line");
+    if (ranked.length) {
+      let run = 0;
+      const pts = [{ x: 0, y: 0, tone: "gold", tip: "" }].concat(ranked.map((x, i) => { run += x.lp; return { x: i + 1, y: run, tone: x.w ? "win" : "loss", tip: `${x.c} · ${signed(x.lp)}${x.e ? "*" : ""} · ${signed(run)}` }; }));
+      lp.appendChild(chart((s, W, H) => line(s, W, H, pts, { base: 0, bands: ticks(pts.map(p => p.y), (v) => signed(v)), area: false, minSpan: 10 })));
+    } else {
+      lp.appendChild(chart((s, W, H) => bars(s, W, H, asc.map(x => ({ v: (x.k + x.a) / Math.max(1, x.d), tone: x.w ? "win" : "loss", text: nf1.format((x.k + x.a) / Math.max(1, x.d)),
+        tip: `${x.c} · ${x.k}/${x.d}/${x.a}` })), { values: true })));
+    }
+    g.appendChild(lp);
+
+    const cards = panel(t("games"), "cards");
+    const list = fit(el("div", "cards"), 2);
+    for (const x of gs) {
+      const c = el("div", "card" + (x.w ? " win" : ""));
+      c.appendChild(img(x.i));
+      c.appendChild(el("div", "c", x.c));
+      c.appendChild(el("div", "kda num", `${x.k} / ${x.d} / ${x.a}`));
+      const bits = [tf.format(new Date(x.t)), minutes(x.m)];
+      if (x.lp != null) bits.unshift(signed(x.lp) + (x.e ? "*" : "") + " " + t("lp"));
+      c.appendChild(el("div", "x num", bits.join(" · ")));
+      const more = [];
+      if (x.o) more.push(fmt(t("vs"), x.o));
+      if (x.g15 != null) more.push(fmt(t("goldAt15"), signed(x.g15)));
+      else if (x.m > 0) more.push(nf1.format(x.cs / (x.m / 60)) + " " + t("csMin"));
+      c.appendChild(el("div", "x num", more.join(" · ")));
+      list.appendChild(c);
+    }
+    cards.appendChild(list);
+    g.appendChild(cards);
+    return { el: g, notes: sum.est ? [t("lpNote")] : [] };
+  }
+
+  /** Round steps for a line's axis. */
+  function ticks(values, label) {
+    const lo = Math.min(0, ...values), hi = Math.max(0, ...values), span = Math.max(1, hi - lo);
+    const raw = span / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+    const out = [];
+    for (let v = Math.floor(lo / step) * step; v <= hi + step; v += step) out.push({ v, label: label(v) });
+    return out;
+  }
+
+  /** Form: the record, the last games, the win rate as it went, games each day. */
+  function formPage() {
+    const gs = picked();
+    if (gs.length === 0) return null;
+    const g = grid({
+      wide: { areas: ["tiles tiles tiles", "pips pips pips", "roll roll days"], cols: "1fr 1fr 1fr", rows: "auto auto minmax(0, 1fr)" },
+      std: { areas: ["tiles tiles", "pips pips", "roll days"], cols: "1fr 1fr", rows: "auto auto minmax(0, 1fr)" },
+      tall: { areas: ["tiles", "pips", "roll", "days"], cols: "1fr", rows: "auto auto minmax(0, 1fr) minmax(0, 1fr)" },
+    });
+    const sum = summary(gs);
+    const tp = panel(null, "tiles"), tiles = el("div", "tiles");
+    tiles.appendChild(tileEl(t("games"), nf0.format(sum.n), "", rec(sum.w, sum.l)));
+    tiles.appendChild(tileEl(t("winRate"), pct(sum.rate), rateClass(sum.rate)));
+    tiles.appendChild(tileEl(t("kda"), nf1.format(sum.kda)));
+    tiles.appendChild(tileEl(t("csMin"), isFinite(sum.csm) ? nf1.format(sum.csm) : "–"));
+    if (sum.lp != null) tiles.appendChild(tileEl(t("lp"), signed(sum.lp) + (sum.est ? "*" : ""), sum.lp > 0 ? "good" : sum.lp < 0 ? "bad" : ""));
+    tiles.appendChild(tileEl(t("played"), minutes(sum.secs)));
+    tp.appendChild(tiles);
+    g.appendChild(tp);
+
+    const last = gs.slice(0, shape() === "tall" ? 12 : 20).reverse();
+    const pp = panel(fmt(t("lastN"), last.length), "pips");
+    const row = el("div", "pips"), maxLp = Math.max(1, ...last.map(x => Math.abs(x.lp || 0)));
+    for (const x of last) {
+      const p = el("div", "pip" + (x.w ? " win" : ""));
+      p.appendChild(img(x.i));
+      const bar = el("div", "lpbar");
+      if (x.lp != null) {
+        const b = el("div", x.e ? "est" : "");
+        const h = Math.max(4, Math.abs(x.lp) / maxLp * 50);
+        b.style.background = x.lp >= 0 ? "var(--good)" : "var(--bad)";
+        b.style.height = h + "%";
+        if (x.lp >= 0) b.style.bottom = "50%"; else b.style.top = "50%";
+        bar.appendChild(b);
+      }
+      p.appendChild(bar);
+      tip(p, `${df.format(new Date(x.t))} · ${x.c} · ${x.k}/${x.d}/${x.a}` + (x.lp != null ? ` · ${signed(x.lp)}${x.e ? "*" : ""} ${t("lp")}` : ""));
+      row.appendChild(p);
+    }
+    pp.appendChild(row);
+    g.appendChild(pp);
+
+    const asc = gs.slice().reverse(), pts = [];
+    for (let i = 0; i < asc.length; i++) {
+      const win = asc.slice(Math.max(0, i - 9), i + 1);
+      if (win.length < Math.min(5, asc.length)) continue;
+      const r = win.filter(x => x.w).length / win.length;
+      pts.push({ x: i, y: r, tone: asc[i].w ? "win" : "loss", tip: `${df.format(new Date(asc[i].t))} · ${asc[i].c} · ${pct(r)}` });
+    }
+    const rp = panel(t("rolling"), "roll");
+    if (pts.length) rp.appendChild(chart((s, W, H) => line(s, W, H, pts, { yMin: 0, yMax: 1, base: 0.5, bands: [0, 0.25, 0.5, 0.75, 1].map(v => ({ v, label: pct(v) })), area: true })));
+    else rp.appendChild(message(t("noGames")));
+    g.appendChild(rp);
+
+    const dp = panel(t("perDay"), "days");
+    const n = period() === "30d" ? 30 : period() === "all" ? Math.min(60, Math.max(7, Math.ceil((Date.now() - asc[0].t) / DAY) + 1)) : 7;
+    const today = startOfDay(Date.now()), days = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const at = today - i * DAY, inDay = queued().filter(x => x.t >= at && x.t < at + DAY);
+      days.push({ at: new Date(at), w: inDay.filter(x => x.w).length, l: inDay.filter(x => !x.w).length });
+    }
+    dp.appendChild(chart((s, W, H) => stacked(s, W, H, days)));
+    g.appendChild(dp);
+    return { el: g, notes: (sum.est ? [t("lpNote")] : []).concat(period() === "all" ? [t("allNote")] : []) };
+  }
+
+  /** Champions: each one's games, win rate (from 50%), KDA and CS; the roles. */
+  function championsPage() {
+    const gs = picked();
+    if (gs.length === 0) return null;
+    const roleCount = new Set(gs.map(x => x.r).filter(r => r >= 0 && r < 5)).size;
+    const g = roleCount > 1 ? grid({
+      wide: { areas: ["list side", "list pool"], cols: "2.1fr 1fr", rows: "auto minmax(0, 1fr)" },
+      std: { areas: ["list side", "list pool"], cols: "1.6fr 1fr", rows: "auto minmax(0, 1fr)" },
+      tall: { areas: ["list list", "side pool"], cols: "1fr 1fr", rows: "minmax(0, 1.7fr) minmax(0, 1fr)" },
+    }) : grid({
+      wide: { areas: ["list pool"], cols: "2.1fr 1fr", rows: "minmax(0, 1fr)" },
+      std: { areas: ["list pool"], cols: "1.6fr 1fr", rows: "minmax(0, 1fr)" },
+      tall: { areas: ["list", "pool"], cols: "1fr", rows: "minmax(0, 1.7fr) minmax(0, 1fr)" },
+    });
+    const by = new Map();
+    for (const x of gs) { if (!by.has(x.c)) by.set(x.c, []); by.get(x.c).push(x); }
+    const champs = [...by.entries()].map(([name, list]) => ({ name, icon: list[0].i, ...summary(list) }))
+      .sort((a, b) => b.n - a.n || b.rate - a.rate);
+    const lp = panel(t("champions"), "list");
+    const head = el("div", "rowhead champrow");
+    ["", "", t("games"), t("winRate"), t("kda"), t("csMin"), t("lp")].forEach((h, i) => { const sp = el("span", i === 6 ? "wide" : "", h); head.appendChild(sp); });
+    const rows = fit(el("div", "rows"), 1.8);
+    rows.appendChild(head);
+    let anyLp = false, est = false;
+    for (const c of champs) {
+      const r = el("div", "row champrow");
+      r.appendChild(img(c.icon));
+      const nm = el("div"); nm.appendChild(el("div", "nm", c.name)); nm.appendChild(el("div", "sub num", rec(c.w, c.l))); r.appendChild(nm);
+      r.appendChild(el("div", "big num", nf0.format(c.n)));
+      const wr = el("div"); const wl = el("div", "sub num " + rateClass(c.rate), pct(c.rate)); wl.style.marginBottom = "0.2rem"; wr.appendChild(wl); wr.appendChild(meter(c.rate, c.n)); r.appendChild(wr);
+      r.appendChild(el("div", "cell num", nf1.format(c.kda)));
+      r.appendChild(el("div", "cell num", isFinite(c.csm) ? nf1.format(c.csm) : "–"));
+      const lpc = el("div", "cell num wide " + (c.lp > 0 ? "good" : c.lp < 0 ? "bad" : ""), c.lp != null ? signed(c.lp) + (c.est ? "*" : "") : "–");
+      r.appendChild(lpc);
+      anyLp = anyLp || c.lp != null; est = est || c.est;
+      rows.appendChild(r);
+    }
+    lp.appendChild(rows);
+    g.appendChild(lp);
+
+    const side = panel(t("roles"), "side");
+    const roles = ["top", "jungle", "middle", "bottom", "support"].map((key, i) => { const list = gs.filter(x => x.r === i); return { key, i, ...summary(list) }; }).filter(r => r.n > 0);
+    if (roles.length) {
+      const total = roles.reduce((s, r) => s + r.n, 0);
+      if (roles.length > 1) {
+        const seg = el("div", "seg"), legend = el("div", "legend");
+        for (const r of roles) {
+          const d = el("div"); d.style.flex = String(r.n); d.style.background = `var(--s${r.i})`; tip(d, `${t(r.key)} · ${nf0.format(r.n)} · ${pct(r.n / total)}`); seg.appendChild(d);
+          const l = el("span", "", `${t(r.key)} ${pct(r.n / total)}`); l.style.setProperty("--c", `var(--s${r.i})`); legend.appendChild(l);
+        }
+        side.appendChild(seg); side.appendChild(legend);
+      }
+      const rb = el("div", "rolebars");
+      rb.appendChild(el("div", "overline", t("byRole")));
+      for (const r of roles) {
+        const line_ = el("div", "rolebar");
+        line_.appendChild(el("span", "", t(r.key)));
+        line_.appendChild(meter(r.rate, r.n));
+        line_.appendChild(el("span", "num " + rateClass(r.rate), pct(r.rate)));
+        tip(line_, `${t(r.key)} · ${rec(r.w, r.l)}`);
+        rb.appendChild(line_);
+      }
+      side.appendChild(rb);
+    } else side.appendChild(message("–"));
+    if (roleCount > 1) g.appendChild(side);
+
+    // The pool: the five most played and the rest, as parts of the whole
+    const pool = panel(t("share"), "pool");
+    const parts = champs.slice(0, 5).map((c, i) => ({ name: c.name, n: c.n, color: `var(--s${i})` }));
+    const rest = champs.slice(5).reduce((n, c) => n + c.n, 0);
+    if (rest > 0) parts.push({ name: t("other"), n: rest, color: "var(--muted)" });
+    pool.appendChild(chart((s, W, H) => donut(s, W, H, parts)));
+    g.appendChild(pool);
+    return { el: g, notes: [t("fewGames")].concat(est ? [t("lpNote")] : []).concat(period() === "all" ? [t("allNote")] : []) };
+  }
+
+  /** Lane: leads at 10 and 15 over your lane opponent, each game, and the opponents you met most. */
+  function lanePage() {
+    const gs = picked(), withLane = gs.filter(x => x.g15 != null || x.c10 != null);
+    if (withLane.length === 0) return null;
+    const g = grid({
+      wide: { areas: ["tiles tiles", "bars opps"], cols: "1.5fr 1fr", rows: "auto minmax(0, 1fr)" },
+      std: { areas: ["tiles tiles", "bars opps"], cols: "1.2fr 1fr", rows: "auto minmax(0, 1fr)" },
+      tall: { areas: ["tiles", "bars", "opps"], cols: "1fr", rows: "auto minmax(0, 1fr) minmax(0, 1fr)" },
+    });
+    const avg = (xs) => xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : NaN;
+    const g15 = withLane.filter(x => x.g15 != null).map(x => x.g15), c10 = withLane.filter(x => x.c10 != null).map(x => x.c10);
+    const ds = gs.filter(x => x.ds != null).map(x => x.ds);
+    const tp = panel(null, "tiles"), tiles = el("div", "tiles");
+    const ag = avg(g15), ac = avg(c10);
+    tiles.appendChild(tileEl(t("gold15"), signed(Math.round(ag)), ag > 0 ? "good" : ag < 0 ? "bad" : "", fmt(t("lastN"), g15.length)));
+    tiles.appendChild(tileEl(t("cs10"), isFinite(ac) ? (ac > 0 ? "+" : "") + nf1.format(ac) : "–", ac > 0 ? "good" : ac < 0 ? "bad" : ""));
+    tiles.appendChild(tileEl(t("ahead15"), pct(g15.length ? g15.filter(v => v > 0).length / g15.length : NaN)));
+    tiles.appendChild(tileEl(t("dmgShare"), pct(avg(ds))));
+    tp.appendChild(tiles);
+    g.appendChild(tp);
+
+    const bp = panel(t("goldEach"), "bars");
+    const each = withLane.filter(x => x.g15 != null).slice(0, 40).reverse();
+    bp.appendChild(chart((s, W, H) => bars(s, W, H, each.map(x => ({ v: x.g15, tone: x.g15 >= 0 ? "win" : "loss", label: df.format(new Date(x.t)),
+      tip: `${df.format(new Date(x.t))} · ${x.c}${x.o ? " · " + fmt(t("vs"), x.o) : ""} · ${signed(x.g15)} · ${x.w ? "W" : "L"}` })), { labels: true, labelEm: 4 })));
+    g.appendChild(bp);
+
+    const op = panel(t("opponents"), "opps");
+    const by = new Map();
+    for (const x of withLane) if (x.o) { if (!by.has(x.o)) by.set(x.o, []); by.get(x.o).push(x); }
+    const opps = [...by.entries()].map(([name, list]) => ({ name, icon: list[0].oi, ...summary(list), lead: avg(list.filter(x => x.g15 != null).map(x => x.g15)) }))
+      .sort((a, b) => b.n - a.n || b.lead - a.lead);
+    const range = Math.max(500, ...opps.map(o => Math.abs(o.lead || 0)));
+    const rows = fit(el("div", "rows"), 1.7);
+    for (const o of opps) {
+      const r = el("div", "row opprow");
+      r.appendChild(img(o.icon));
+      const nm = el("div"); nm.appendChild(el("div", "nm", o.name)); nm.appendChild(el("div", "sub num", rec(o.w, o.l) + " · " + pct(o.rate))); r.appendChild(nm);
+      r.appendChild(lead(o.lead, range, o.n));
+      r.appendChild(el("div", "cell num " + (o.lead > 0 ? "good" : o.lead < 0 ? "bad" : ""), isFinite(o.lead) ? signed(Math.round(o.lead)) : "–"));
+      tip(r, `${o.name} · ${rec(o.w, o.l)} · ${t("gold15")} ${isFinite(o.lead) ? signed(Math.round(o.lead)) : "–"}`);
+      rows.appendChild(r);
+    }
+    op.appendChild(rows);
+    g.appendChild(op);
+    return { el: g, notes: [t("fewGames")] };
+  }
+
+  /** Rank: where you are, LP over time, LP each day. */
+  function rankPage() {
+    const q = rankQueue(), rank = (data.ranks || []).find(r => r.queue === q);
+    const s = sinceOf(period() === "today" ? "7d" : period());
+    const hist = ((data.lp || {})[q] || []);
+    const before = hist.filter(p => p.t < s).slice(-1);
+    const pts = before.concat(hist.filter(p => p.t >= s));
+    if (!rank && pts.length === 0) return null;
+    const g = grid({
+      wide: { areas: ["hero line", "day line"], cols: "1fr 2.3fr", rows: "minmax(0, 1.1fr) minmax(0, 1fr)" },
+      std: { areas: ["hero line", "day day"], cols: "1fr 1.7fr", rows: "minmax(0, 1.2fr) minmax(0, 1fr)" },
+      tall: { areas: ["hero", "line", "day"], cols: "1fr", rows: "minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr)" },
+    });
+    const hp = panel(t("q." + q), "hero"), hero = el("div", "rankhero");
+    if (rank) {
+      if (safeImage(rank.emblem)) hero.appendChild(img(rank.emblem));
+      hero.appendChild(el("div", "r", rank.rank));
+      hero.appendChild(el("div", "lpnow num", rank.lp));
+      const games = rank.wins + rank.losses;
+      hero.appendChild(el("div", "dim num", `${t("season")} · ${rec(rank.wins, rank.losses)} · ${pct(games ? rank.wins / games : NaN)}`));
+    } else hero.appendChild(el("div", "r", t("unranked")));
+    hp.appendChild(hero);
+    g.appendChild(hp);
+
+    const lpp = panel(t("lpOver"), "line");
+    if (pts.length >= 1) {
+      const now = Date.now(), series = pts.map(p => ({ x: p.t, y: p.v, tone: "gold", tip: `${df.format(new Date(p.t))} · ${p.text}` }));
+      if (series.length === 1) series.push({ x: now, y: series[0].y, tone: "gold", tip: series[0].tip });
+      lpp.appendChild(chart((sv_, W, H) => line(sv_, W, H, series, { step: true, bands: (data.ladder || []).map(b => ({ v: b.v, label: b.label })), axisEm: 5.5,
+        minSpan: 30, xMin: Math.max(s, series[0].x), xMax: now, xLabel: (x) => df.format(new Date(x)), area: true })));
+    } else lpp.appendChild(message(t("noLp")));
+    g.appendChild(lpp);
+
+    const dp = panel(period() === "today" ? t("lpGame") : t("lpDay"), "day");
+    const ranked = queued().filter(x => x.q === q && x.lp != null && x.t >= sinceOf(period()));
+    if (ranked.length === 0) dp.appendChild(message(t("noLp")));
+    else if (period() === "today") {
+      const asc = ranked.slice().reverse();
+      dp.appendChild(chart((sv_, W, H) => bars(sv_, W, H, asc.map(x => ({ v: x.lp, tone: x.lp >= 0 ? "win" : "loss", faded: x.e, text: signed(x.lp),
+        tip: `${x.c} · ${signed(x.lp)}${x.e ? "*" : ""}` })), { values: true })));
+    } else {
+      const n = period() === "30d" ? 30 : period() === "all" ? Math.min(60, Math.max(7, Math.ceil((Date.now() - ranked[ranked.length - 1].t) / DAY) + 1)) : 7;
+      const today = startOfDay(Date.now()), items = [];
+      for (let i = n - 1; i >= 0; i--) {
+        const at = today - i * DAY, inDay = ranked.filter(x => x.t >= at && x.t < at + DAY), v = inDay.reduce((acc, x) => acc + x.lp, 0), est = inDay.some(x => x.e);
+        items.push({ v, tone: v >= 0 ? "win" : "loss", faded: est, label: df.format(new Date(at)), text: inDay.length ? signed(v) : null,
+          tip: `${df.format(new Date(at))} · ${signed(v)}${est ? "*" : ""} · ${rec(inDay.filter(x => x.w).length, inDay.filter(x => !x.w).length)}` });
+      }
+      dp.appendChild(chart((sv_, W, H) => bars(sv_, W, H, items, { labels: true, values: true, labelEm: 3.6 })));
+    }
+    g.appendChild(dp);
+    return { el: g, notes: [t("lpChecks")].concat(ranked.some(x => x.e) ? [t("lpNote")] : []) };
+  }
+
+  /** Goals as rings. */
+  function goalsPage() {
+    const goals = data.goals || [];
+    if (goals.length === 0) return null;
+    const g = el("div", "page");
+    const p = panel(t("goals"));
+    const box = el("div", "goals");
+    const cols = shape() === "tall" ? Math.min(goals.length, goals.length > 4 ? 2 : 1) : Math.min(goals.length, shape() === "wide" ? 3 : 2);
+    box.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    for (const x of goals) {
+      const c = el("div", "goal");
+      c.appendChild(ring(x.fraction, x.percent, x.tone));
+      const text = el("div");
+      text.appendChild(el("div", "t", x.title));
+      text.appendChild(el("div", "p", x.progress));
+      c.appendChild(text);
+      box.appendChild(c);
+    }
+    p.appendChild(fit(box, 2.6));
+    p.style.height = "100%";
+    g.appendChild(p);
+    return { el: g, notes: [] };
+  }
+
+  const builders = { session: sessionPage, form: formPage, champions: championsPage, lane: lanePage, rank: rankPage, goals: goalsPage };
+
+  // ── Showing a page, and taking turns ─────────────────────────────────────────────────────────
+  function enabled() { return ((data.settings && data.settings.pages) || Object.keys(builders)).filter(p => builders[p]); }
+
+  function show(i, animate) {
+    if (!data) return;
+    const list = enabled();
+    if (list.length === 0) list.push("session");
+    // Pages with nothing to show are skipped (the session page always shows something)
+    let tries = 0, built = null, name = null;
+    while (tries < list.length) {
+      name = list[((i % list.length) + list.length) % list.length];
+      building = [];
+      built = builders[name]();
+      if (built) break;
+      i++; tries++;
+    }
+    if (!built) { name = "session"; building = []; built = sessionPage(); }
+    index = ((i % list.length) + list.length) % list.length;
+    pages = list;
+    drawers = building;
+    building = [];
+    const main = $("main");
+    if (!animate || paused) built.el.style.animation = "none";
+    main.replaceChildren(built.el);
+    if (watcher) { watcher.disconnect(); for (const b of built.el.querySelectorAll(".chart, .fitted")) { lastSize.delete(b); watcher.observe(b); } }
+    renderHeader(name);
+    const notes = $("notes"); notes.replaceChildren();
+    for (const n of built.notes || []) notes.appendChild(el("span", "", n));
+    redraw();
+    restartTimer();
+  }
+
+  function redraw() { for (const d of drawers) { try { d(); } catch (e) { /* a chart that can't draw stays empty */ } } }
+
+  function restartTimer() {
+    clearTimeout(timer);
+    const bar = $("progress");
+    bar.style.transition = "none"; bar.style.width = "0";
+    if (paused || pages.length < 2) return;
+    const secs = Math.max(5, (data.settings && data.settings.seconds) || 20);
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${secs}s linear`; bar.style.width = "100%"; }));
+    timer = setTimeout(() => show(index + 1, true), secs * 1000);
+  }
+
+  function renderHeader(name) {
+    $("player").textContent = data.player || "";
+    const rank = (data.ranks || []).find(r => r.queue === rankQueue());
+    const em = $("emblem");
+    if (rank && safeImage(rank.emblem)) { em.src = rank.emblem; em.hidden = false; } else em.hidden = true;
+    $("rank").textContent = rank ? `${rank.rank} · ${rank.lp}` : t("unranked");
+    const title = $("title"); title.replaceChildren();
+    title.appendChild(document.createTextNode(t(name)));
+    title.appendChild(el("span", "sub", name === "session" ? t("q." + queue()) : `${t("q." + queue())} · ${t("p." + period())}`));
+    const dots = $("dots"); dots.replaceChildren();
+    pages.forEach((p, i) => { const d = el("button", "dot" + (i === index ? " on" : "")); d.type = "button"; d.title = t(p); d.onclick = () => { show(i, true); }; dots.appendChild(d); });
+    const pz = $("paused"); pz.textContent = t("paused"); pz.hidden = !paused;
+    chips($("queues"), ["all", "solo", "flex", "normal", "aram", "other"].filter(q => q === "all" || (data.games || []).some(g => g.q === q) || q === queue()), queue(), "q.", (v) => { pick.queue = v; save(); show(index, false); });
+    chips($("periods"), ["today", "7d", "30d", "all"], period(), "p.", (v) => { pick.period = v; save(); show(index, false); });
+    const up = data.updated ? new Date(data.updated) : null;
+    $("updated").textContent = up && !isNaN(up) ? fmt(t("updated"), tf.format(up)) : "";
+  }
+
+  function chips(box, values, current, prefix, onPick) {
+    box.replaceChildren();
+    for (const v of values) {
+      const c = el("button", "chip" + (v === current ? " on" : ""), t(prefix + v));
+      c.type = "button";
+      c.onclick = () => onPick(v);
+      box.appendChild(c);
+    }
+  }
+
+  // Pause and turn pages by hand: the title (or space) pauses, the arrows turn
+  $("title").addEventListener("click", () => { paused = !paused; show(index, false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === " ") { paused = !paused; show(index, false); e.preventDefault(); }
+    else if (e.key === "ArrowRight") show(index + 1, true);
+    else if (e.key === "ArrowLeft") show(index - 1, true);
+  });
+  $("fs").addEventListener("click", () => {
+    const d = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen && document.exitFullscreen();
+    else if (d.requestFullscreen) d.requestFullscreen().catch(() => {});
+    else if (d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+  });
+
+  function tick() { $("clock").textContent = tf.format(new Date()); }
+  setInterval(tick, 10000); tick();
+
+  // A new size (a rotated tablet, a resized window): the layout may change, so build the page again
+  let lastShape = null, resizeTimer = null;
+  function resized() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (shape() === lastShape) return; // the charts and lists watch their own size
+      document.body.className = document.documentElement.className = lastShape = shape();
+      if (data && !data.message) show(index, false);
+    }, 120);
+  }
+  window.addEventListener("resize", resized);
+  // Some browsers change the view without a resize event (a kiosk window settling): watch the page too
+  if (typeof ResizeObserver === "function") new ResizeObserver(resized).observe(document.documentElement);
+  document.body.className = document.documentElement.className = lastShape = shape();
+
+  // A link can start on a page and hold it: …#page=form&pause (a TV that shows one page)
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  if (hash.has("pause")) paused = true;
+  function startIndex() {
+    const want = hash.get("page"), list = enabled();
+    return want && list.includes(want) ? list.indexOf(want) : 0;
+  }
+
+  // ── Data from the app ────────────────────────────────────────────────────────────────────────
+  const banner = $("banner");
+  function render(next) {
+    if (next.removed) { data = null; clearTimeout(timer); $("main").replaceChildren(message(t("removed"))); source.close(); return; }
+    const first = !data;
+    data = next; T = next.text || T;
+    if (next.culture && next.culture !== culture) { culture = next.culture; formats(); tick(); }
+    if (next.message) { $("main").replaceChildren(message(next.message)); return; }
+    // New figures: the same page again
+    show(first ? startIndex() : index, false);
+  }
+
+  const source = new EventSource(location.pathname.replace(/\/$/, "") + "/events");
+  source.onopen = () => { $("conn").classList.remove("off"); banner.style.display = "none"; };
+  source.onerror = () => { $("conn").classList.add("off"); banner.textContent = t("offline"); banner.style.display = "block"; };
+  source.onmessage = (e) => {
+    let next;
+    try { next = JSON.parse(e.data); } catch (err) { return; }
+    render(next);
+  };
+
+})();
+</script>
+</body>
+</html>

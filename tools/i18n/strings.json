@@ -1050,7 +1050,8 @@
  {
   "key": "{0} gold at 15",
   "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -1361,6 +1362,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
@@ -1541,6 +1543,13 @@
   "key": "{0} overall",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} pages",
+  "plural": "{0} page",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -2078,12 +2087,14 @@
   "key": "{0}W {1}L",
   "files": [
    "src/RosterControl.Core/Rules/GameRecaps.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/PlayerStatsViewModels.cs"
   ]
  },
  {
   "key": "* Estimated: the app's rank checks spanned several games.",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
@@ -2220,9 +2231,23 @@
   ]
  },
  {
+  "key": "30 days",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "5th+",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "7 days",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -2260,6 +2285,12 @@
   "key": "A fight: two kills or more, each within 20 seconds of the last. Frontline: tanks and fighters (Data Dragon's classes); damage by kind is to champions.",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "A full screen of charts about your recent games for another screen: a second monitor, a TV or a tablet's browser.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
   ]
  },
  {
@@ -2301,6 +2332,12 @@
   ]
  },
  {
+  "key": "A page with nothing to show yet (no goals, no game timelines, no rank) is skipped.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "A playing habit",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
@@ -2322,6 +2359,12 @@
   "key": "a season reset, left out",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
+  ]
+ },
+ {
+  "key": "A second monitor: open it in a browser there and go full screen (F11). Another PC, a TV or a tablet: turn on access from other devices below, then open the link in its browser. The pages take turns; tap the title to pause, or a dot to pick one. Each screen keeps the queue and period picked on it.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -2900,7 +2943,8 @@
  {
   "key": "Ahead at 15",
   "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -2947,6 +2991,19 @@
   ]
  },
  {
+  "key": "All games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "All games: every game the app has.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "All my groups",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
@@ -2962,6 +3019,13 @@
   "key": "All paths",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "All queues",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -3069,6 +3133,12 @@
   "key": "an inhibitor",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "And the period",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -3195,6 +3265,7 @@
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
@@ -4314,6 +4385,8 @@
   "key": "Champions",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/NextPatchView.axaml",
@@ -5439,6 +5512,12 @@
   ]
  },
  {
+  "key": "CS lead at 10",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "CS lead over {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -5465,6 +5544,7 @@
  {
   "key": "CS/min",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
   ]
@@ -5589,6 +5669,7 @@
  {
   "key": "Damage share",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
@@ -6093,6 +6174,12 @@
   "key": "each in its main role",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
+  ]
+ },
+ {
+  "key": "Each page on screen for",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -6680,6 +6767,12 @@
   ]
  },
  {
+  "key": "Faded: fewer than five games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "Faded: fewer than three games. Win-rate bars grow from 50% and fade under five games.",
   "files": [
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
@@ -6927,6 +7020,7 @@
  {
   "key": "Flex",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
@@ -6959,6 +7053,13 @@
   "key": "For which role?",
   "files": [
    "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
+  "key": "Form",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -7041,6 +7142,12 @@
   "key": "from death",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "From the app's rank checks: games played while it wasn't running show up together.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -7138,6 +7245,7 @@
   "key": "Games",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/Views/MetaView.axaml"
   ]
  },
@@ -7145,6 +7253,12 @@
   "key": "GAMES A WEEK",
   "files": [
    "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Games each day",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -7230,7 +7344,9 @@
  {
   "key": "Goals",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -7293,6 +7409,18 @@
   "key": "Gold efficiency %",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "Gold lead at 15",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Gold lead at 15 over your lane opponent, each game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -8323,6 +8451,7 @@
   "key": "KDA",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
@@ -8423,6 +8552,13 @@
   ]
  },
  {
+  "key": "Lane",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "Lane duel",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
@@ -8500,6 +8636,12 @@
   ]
  },
  {
+  "key": "Lane opponents",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "LANE OPPONENTS",
   "files": [
    "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
@@ -8552,6 +8694,12 @@
   "key": "Last {0} days. OP.GG's numbers cover the patch so far, so they change slowly.",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "Last {0} games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -8618,6 +8766,12 @@
   "key": "Last game, GG…",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Last played {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -8858,6 +9012,7 @@
  {
   "key": "Link a Riot account in Roster Control to show this overlay.",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
@@ -8877,6 +9032,12 @@
   "key": "Live",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "Live dashboard",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
  {
@@ -8987,6 +9148,7 @@
  {
   "key": "Losses",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
@@ -8995,6 +9157,12 @@
   "key": "Lost",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Lost the connection to Roster Control. Trying again…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -9019,6 +9187,7 @@
   "key": "LP",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/Views/RankView.axaml"
   ]
  },
@@ -9041,9 +9210,27 @@
   ]
  },
  {
+  "key": "LP each day",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "LP each game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "LP HISTORY",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "LP over time",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -10194,6 +10381,12 @@
   ]
  },
  {
+  "key": "No games in this queue and period.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "No games in this queue and role yet.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -10221,6 +10414,12 @@
   "key": "No games yet today",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs"
+  ]
+ },
+ {
+  "key": "No games yet today: here's your last day of games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -10291,6 +10490,12 @@
   ]
  },
  {
+  "key": "No lane figures yet: they come from game timelines, which the app fetches in the background.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "No lane opponent in these games.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
@@ -10349,6 +10554,12 @@
   "key": "No overlays yet. Add one: each gets its own link for OBS.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "No rank checks in this period yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -10520,6 +10731,12 @@
   ]
  },
  {
+  "key": "None picked: every page shows.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "None picked: it fades.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -10550,6 +10767,7 @@
    "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
@@ -11389,6 +11607,12 @@
   ]
  },
  {
+  "key": "Open the link on the screen you want it on",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Open this build",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml",
@@ -11475,7 +11699,9 @@
   "key": "Other",
   "files": [
    "src/RosterControl.UI/Controls/GameCardImage.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
@@ -11655,6 +11881,12 @@
   ]
  },
  {
+  "key": "Pages",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Paid off",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
@@ -11767,6 +11999,12 @@
   "key": "PATH",
   "files": [
    "src/RosterControl.UI/Views/RunesView.axaml"
+  ]
+ },
+ {
+  "key": "Paused",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -12292,7 +12530,9 @@
   "key": "Rank",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
@@ -13036,6 +13276,7 @@
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
    "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -13627,6 +13868,7 @@
  {
   "key": "Season",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
@@ -13833,6 +14075,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "Share of games",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -14367,6 +14615,7 @@
  {
   "key": "Solo/Duo",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
   ]
@@ -14527,6 +14776,12 @@
   "key": "Starting Items",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
+  ]
+ },
+ {
+  "key": "Starts on the queue",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -15718,6 +15973,12 @@
   ]
  },
  {
+  "key": "This dashboard was removed in Roster Control.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "This data was last used by a newer version of Roster Control. Update this copy (Settings → App updates) so nothing goes missing.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.cs"
@@ -15880,6 +16141,12 @@
   ]
  },
  {
+  "key": "Time played",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "TIMELINE",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
@@ -15930,8 +16197,10 @@
  {
   "key": "Today",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -16162,6 +16431,7 @@
  {
   "key": "Unranked",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
@@ -16203,6 +16473,12 @@
   "key": "updated {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "Updated {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -16365,7 +16641,8 @@
   "key": "vs {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs",
-   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -16598,6 +16875,7 @@
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
@@ -16643,6 +16921,12 @@
   ]
  },
  {
+  "key": "Win rate by role",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
   "key": "Win rate by your team's damage",
   "files": [
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
@@ -16658,6 +16942,12 @@
   "key": "Win rate down {0} points in {1} since last patch",
   "files": [
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
+  ]
+ },
+ {
+  "key": "Win rate over the last 10 games at each game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -16694,6 +16984,7 @@
  {
   "key": "Wins",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
