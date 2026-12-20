@@ -194,7 +194,7 @@ public sealed partial class MainWindowViewModel
         Section.Stats => L.T("Stats"),
         Section.Random => L.T("Random"),
         Section.TierLists => L.T("Tier lists"),
-        Section.Matchup => L.T("Matchup"),
+        Section.Matchup => L.T("Lane matchup"),
         Section.NextPatch => L.T("Next patch"),
         Section.Settings => L.T("Settings"),
         _ => L.T("More"),

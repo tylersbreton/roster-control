@@ -5,7 +5,7 @@ using RosterControl.Core.GameData;
 namespace RosterControl.UI.ViewModels;
 
 /// <summary>
-/// The Matchup page: pick your lane opponent, and optionally your own champion, for a quick overview of the matchup
+/// The Lane matchup page: pick your lane opponent, and optionally your own champion, for a quick overview of the matchup
 /// (abilities, cooldowns and base stats; side by side when both are picked). Remembers the last pair.
 /// </summary>
 public sealed partial class MatchupViewModel : ObservableObject, IPage
@@ -23,7 +23,7 @@ public sealed partial class MatchupViewModel : ObservableObject, IPage
         TheirsPicker = new MatchupPicker(shell, this, mine: false);
     }
 
-    public string Title => L.T("Matchup");
+    public string Title => L.T("Lane matchup");
 
     public MatchupOverviewViewModel Overview { get; }
 
@@ -76,7 +76,7 @@ public sealed partial class MatchupViewModel : ObservableObject, IPage
     private Task ShowAsync() => Overview.ShowAsync(MinePicker.Champion?.Id, TheirsPicker.Champion?.Id);
 }
 
-/// <summary>One side's champion search on the Matchup page.</summary>
+/// <summary>One side's champion search on the Lane matchup page.</summary>
 public sealed partial class MatchupPicker : ObservableObject
 {
     private const int MaxResults = 8;

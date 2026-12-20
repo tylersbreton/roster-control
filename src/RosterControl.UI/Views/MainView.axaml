@@ -714,10 +714,10 @@
                   <TextBlock c:Tr.Text="Counter Picks" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
-              <RadioButton Name="MatchupNav" Classes="nav" GroupName="nav" IsChecked="{Binding IsMatchupSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Matchup}" c:Tr.Tip="Matchup — your lane opponent's abilities, cooldowns and base stats">
+              <RadioButton Name="MatchupNav" Classes="nav" GroupName="nav" IsChecked="{Binding IsMatchupSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Matchup}" c:Tr.Tip="Lane matchup — your lane opponent's abilities, cooldowns and base stats">
                 <StackPanel Classes="navitem">
-                  <Border Classes="navicon"><c:LucideIcon Kind="crosshair" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
-                  <TextBlock c:Tr.Text="Matchup" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  <Border Classes="navicon"><c:LucideIcon Kind="target" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
+                  <TextBlock c:Tr.Text="Lane matchup" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}" c:Tr.Tip="Draft — champ select: your best pick at every step (Ctrl+9)">
@@ -748,7 +748,7 @@
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="swords" /><TextBlock c:Tr.Text="Counter Picks" /></StackPanel>
             </RadioButton>
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsMatchupSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Matchup}" Name="MatchupMoreRow">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="crosshair" /><TextBlock c:Tr.Text="Matchup" /></StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="target" /><TextBlock c:Tr.Text="Lane matchup" /></StackPanel>
             </RadioButton>
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsStatsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Stats}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="table" /><TextBlock c:Tr.Text="Champion stats" /></StackPanel>

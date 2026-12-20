@@ -5387,6 +5387,28 @@
   ]
  },
  {
+  "key": "Lane matchup",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs",
+   "src/RosterControl.UI/Views/MainView.axaml",
+   "src/RosterControl.UI/Views/MatchupView.axaml"
+  ]
+ },
+ {
+  "key": "Lane matchup — your lane opponent's abilities, cooldowns and base stats",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Lane matchup: abilities, cooldowns and base stats side by side",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupsView.axaml"
+  ]
+ },
+ {
   "key": "LANE MATCHUPS",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
@@ -5924,24 +5946,7 @@
  {
   "key": "Matchup",
   "files": [
-   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
-   "src/RosterControl.UI/ViewModels/CsvExports.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
-   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs",
-   "src/RosterControl.UI/Views/MainView.axaml",
-   "src/RosterControl.UI/Views/MatchupView.axaml"
-  ]
- },
- {
-  "key": "Matchup — your lane opponent's abilities, cooldowns and base stats",
-  "files": [
-   "src/RosterControl.UI/Views/MainView.axaml"
-  ]
- },
- {
-  "key": "Matchup overview: abilities, cooldowns and base stats side by side",
-  "files": [
-   "src/RosterControl.UI/Views/MatchupsView.axaml"
+   "src/RosterControl.UI/ViewModels/CsvExports.cs"
   ]
  },
  {

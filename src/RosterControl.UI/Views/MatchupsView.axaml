@@ -102,8 +102,8 @@
                           <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding FlipCommand}" ToolTip.Tip="{Binding FlipText}">
                             <c:LucideIcon Kind="arrow-up-down" Width="13" Height="13" />
                           </Button>
-                          <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding OverviewCommand}" c:Tr.Tip="Matchup overview: abilities, cooldowns and base stats side by side">
-                            <c:LucideIcon Kind="crosshair" Width="13" Height="13" />
+                          <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding OverviewCommand}" c:Tr.Tip="Lane matchup: abilities, cooldowns and base stats side by side">
+                            <c:LucideIcon Kind="target" Width="13" Height="13" />
                           </Button>
                           <Button Classes="ghost icon" Width="24" Height="24" Command="{Binding OpenCommand}" c:Tr.Tip="Open this champion">
                             <c:LucideIcon Kind="external-link" Width="13" Height="13" />
