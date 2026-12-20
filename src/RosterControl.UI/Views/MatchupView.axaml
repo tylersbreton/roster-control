@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
+             x:Class="RosterControl.UI.Views.MatchupView"
+             x:DataType="vm:MatchupViewModel">
+  <UserControl.Resources>
+    <!-- One side: the picked champion, or a search box with its results -->
+    <DataTemplate x:Key="Picker" x:DataType="vm:MatchupPicker">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding Overline}" Classes="overline" TextTrimming="CharacterEllipsis" />
+        <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding HasChampion}" MinHeight="40">
+          <Button Classes="plain" Padding="0" Command="{Binding OpenCommand}" c:Tr.Tip="Open the champion's page">
+            <c:AssetImage Source="{Binding PortraitUrl}" Width="40" Height="40" CornerRadius="7" Zoom="1.08" />
+          </Button>
+          <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="15" Margin="10,0,6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="2" Classes="ghost icon" Width="28" Height="28" Command="{Binding ClearCommand}" c:Tr.Tip="Clear" VerticalAlignment="Center">
+            <c:LucideIcon Kind="x" Width="14" Height="14" />
+          </Button>
+        </Grid>
+        <TextBox Classes="search" Text="{Binding Query, Delay=200}" PlaceholderText="{Binding Placeholder}" IsVisible="{Binding ShowSearch}"
+                 c:InputHelpers.EnterCommand="{Binding PickFirstCommand}" />
+        <ItemsControl ItemsSource="{Binding Results}" IsVisible="{Binding HasResults}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:QuickLookResult">
+              <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="6,4"
+                      Command="{Binding $parent[ContentControl].((vm:MatchupPicker)DataContext).PickCommand}" CommandParameter="{Binding}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <c:AssetImage Source="{Binding IconUrl}" Width="26" Height="26" CornerRadius="4" Zoom="1.08" />
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="14" MaxWidth="980" Margin="2,2,2,20">
+      <StackPanel Classes="pageheader" Spacing="3">
+        <TextBlock c:Tr.Text="Matchup" Classes="heading" />
+        <TextBlock c:Tr.Text="Your lane opponent's abilities, cooldowns and base stats. Add your champion to compare the two." Classes="caption" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Border Classes="card" Padding="14,12">
+        <Grid ColumnDefinitions="*,Auto,*">
+          <ContentControl Content="{Binding MinePicker}" ContentTemplate="{StaticResource Picker}" Name="MatchupMine" />
+          <Button Grid.Column="1" Classes="ghost icon" Width="32" Height="32" Margin="10,22,10,0" VerticalAlignment="Top"
+                  Command="{Binding SwapCommand}" IsEnabled="{Binding CanSwap}" c:Tr.Tip="Swap the two champions" Name="MatchupSwap">
+            <c:LucideIcon Kind="arrow-left-right" Width="15" Height="15" />
+          </Button>
+          <ContentControl Grid.Column="2" Content="{Binding TheirsPicker}" ContentTemplate="{StaticResource Picker}" Name="MatchupTheirs" />
+        </Grid>
+      </Border>
+
+      <TextBlock IsVisible="{Binding !Overview.HasAny}" Classes="caption" TextWrapping="Wrap" Margin="2,0"
+                 c:Tr.Text="Pick your lane opponent to see their abilities, cooldowns and base stats. Pick your champion too to see the two side by side." />
+      <v:MatchupOverviewView DataContext="{Binding Overview}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

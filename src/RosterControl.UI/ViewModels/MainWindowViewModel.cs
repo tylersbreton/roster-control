@@ -36,6 +36,8 @@ public enum Section
     TierLists = 17,
     // 18 is Insights → Matchups on riot-match-history.
     NextPatch = 19,
+    /// <summary>A lane matchup at a glance: abilities, cooldowns and base stats.</summary>
+    Matchup = 20,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -168,7 +170,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsMatchupSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -209,6 +211,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsCountersSection => CurrentSection == Section.Counters;
     public bool IsDraftSection => CurrentSection == Section.Draft;
     public bool IsTierListsSection => CurrentSection == Section.TierLists;
+    public bool IsMatchupSection => CurrentSection == Section.Matchup;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
     public string PatchText => _game is null ? "" : L.F("Patch data {0}", _game.Version);
 
@@ -267,6 +270,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public CounterPicksViewModel? Counters { get; private set; }
     public DraftViewModel? Draft { get; private set; }
     public TierListsViewModel? TierLists { get; private set; }
+    public MatchupViewModel? Matchup { get; private set; }
     public SettingsViewModel? Settings { get; private set; }
 
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
@@ -470,6 +474,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Counters = new CounterPicksViewModel(this);
         Draft = new DraftViewModel(this);
         TierLists = new TierListsViewModel(this);
+        Matchup = new MatchupViewModel(this);
         NextPatchPage = new NextPatchViewModel(this, _nextPatch, MarkNextPatchSeen);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
@@ -534,6 +539,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Counters => Counters,
             Section.Draft => Draft,
             Section.TierLists => TierLists,
+            Section.Matchup => Matchup,
             Section.NextPatch => NextPatchPage,
             Section.Settings => Settings,
             _ => CurrentPage,
@@ -550,6 +556,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         if (!IsTransient(section)) _preferences.Set("ui.section", section);
         if (page is IPage p) await p.OnNavigatedToAsync();
         if (section == Section.Draft) await OfferLeagueClientDraftAsync();
+    }
+
+    public void OpenMatchup(string? mineId, string? theirsId) => _ = OpenMatchupAsync(mineId, theirsId);
+
+    /// <summary>Opens the Matchup page on a pair (your champion may be null).</summary>
+    public async Task OpenMatchupAsync(string? mineId, string? theirsId)
+    {
+        if (Matchup is null || _game is null) return;
+        if (CurrentPage is not null && !ReferenceEquals(CurrentPage, Matchup)) _history.Push((CurrentSection, CurrentPage));
+        await Matchup.ShowAsync(mineId, theirsId);
+        await NavigateAsync(Section.Matchup, pushHistory: true);
+        CanGoBack = _history.Count > 0;
     }
 
     public async Task OpenTierListAsync(int listId)

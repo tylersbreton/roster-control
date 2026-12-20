@@ -1,0 +1,164 @@
+[
+ {
+  "key": "{0} ranks",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "+{0} per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Add or change notes on your champion's Matchups tab",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
+  "key": "Cooldown {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Cooldowns by rank, before ability haste. Tap an ability for its full text.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
+  "key": "Cost {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Edit notes",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
+  "key": "Matchup — your lane opponent's abilities, cooldowns and base stats",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Matchup overview: abilities, cooldowns and base stats side by side",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupsView.axaml"
+  ]
+ },
+ {
+  "key": "No matchup notes against {0} yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Open the champion's page",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupView.axaml"
+  ]
+ },
+ {
+  "key": "Page · your lane opponent's abilities, cooldowns and base stats, side by side with your champion",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Pick your lane opponent to see their abilities, cooldowns and base stats, next to your champion's when you've picked one above.",
+  "files": [
+   "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Pick your lane opponent to see their abilities, cooldowns and base stats. Pick your champion too to see the two side by side.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupView.axaml"
+  ]
+ },
+ {
+  "key": "Range {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Ranks at levels 1, 6, 11 and 16",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Ranks at levels 6, 11 and 16",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Resource",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Show or hide the ability's full text",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
+  "key": "Swap the two champions",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupView.axaml"
+  ]
+ },
+ {
+  "key": "The higher number is coloured: green when it's yours, red when it's theirs.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
+  "key": "Their champion…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs"
+  ]
+ },
+ {
+  "key": "ULTIMATE POWER SPIKES",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
+  "key": "YOUR CHAMPION",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your champion (optional)…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your lane opponent's abilities, cooldowns and base stats, side by side with yours",
+  "files": [
+   "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Your lane opponent's abilities, cooldowns and base stats. Add your champion to compare the two.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupView.axaml"
+  ]
+ }
+]

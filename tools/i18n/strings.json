@@ -391,12 +391,6 @@
   ]
  },
  {
-  "key": "{0}\nCooldown by rank: {1}",
-  "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
-  ]
- },
- {
   "key": "{0} — {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
@@ -945,6 +939,12 @@
   ]
  },
  {
+  "key": "{0} ranks",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} removed from the game",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
@@ -1057,6 +1057,7 @@
  {
   "key": "{0} vs {1}",
   "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
@@ -1218,6 +1219,12 @@
   ]
  },
  {
+  "key": "+{0} per level",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
   "key": "+{0}% bonus",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
@@ -1269,7 +1276,8 @@
  {
   "key": "ABILITIES",
   "files": [
-   "src/RosterControl.UI/Views/ChampionView.axaml"
+   "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
   ]
  },
  {
@@ -1492,6 +1500,12 @@
   ]
  },
  {
+  "key": "Add or change notes on your champion's Matchups tab",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
   "key": "Add roster",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -1672,8 +1686,8 @@
   "key": "All roles",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs",
    "src/RosterControl.UI/ViewModels/TierListsViewModel.cs",
    "src/RosterControl.UI/Views/MatchupsView.axaml"
@@ -1841,8 +1855,8 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -1916,6 +1930,7 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
@@ -1947,8 +1962,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
-   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -1957,6 +1972,7 @@
    "src/RosterControl.Core/Rules/BuildCalculator.cs",
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
@@ -2134,7 +2150,7 @@
  {
   "key": "BASE STATS AT LEVEL {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
   ]
  },
  {
@@ -2560,7 +2576,8 @@
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -2627,7 +2644,7 @@
  {
   "key": "Changed by the newest test build",
   "files": [
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/PatchEntryCard.axaml"
   ]
  },
  {
@@ -2780,6 +2797,7 @@
    "src/RosterControl.UI/Views/ItemSetView.axaml",
    "src/RosterControl.UI/Views/ItemsView.axaml",
    "src/RosterControl.UI/Views/LibraryView.axaml",
+   "src/RosterControl.UI/Views/MatchupView.axaml",
    "src/RosterControl.UI/Views/NextPatchView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
@@ -3070,21 +3088,27 @@
   ]
  },
  {
+  "key": "Cooldown {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
   "key": "Cooldown Reduction",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
   ]
  },
  {
-  "key": "COOLDOWNS",
-  "files": [
-   "src/RosterControl.UI/Views/QuickLookView.axaml"
-  ]
- },
- {
   "key": "cooldowns −{0}%",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Cooldowns by rank, before ability haste. Tap an ability for its full text.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
   ]
  },
  {
@@ -3277,6 +3301,12 @@
   "key": "cost {0:N0} → {1:N0}",
   "files": [
    "src/RosterControl.Core/Rules/ItemCatalog.cs"
+  ]
+ },
+ {
+  "key": "Cost {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
   ]
  },
  {
@@ -3924,12 +3954,6 @@
   ]
  },
  {
-  "key": "E",
-  "files": [
-   "src/RosterControl.UI/Views/QuickLookView.axaml"
-  ]
- },
- {
   "key": "each in its main role",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
@@ -3957,6 +3981,12 @@
   "key": "EARLIER PICKS",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "Edit notes",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
   ]
  },
  {
@@ -4660,8 +4690,8 @@
  {
   "key": "GOOD AGAINST",
   "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs",
    "src/RosterControl.UI/Views/CompareView.axaml"
   ]
  },
@@ -4794,8 +4824,8 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -5179,7 +5209,8 @@
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -5206,7 +5237,8 @@
  {
   "key": "ITEMS · {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -5238,6 +5270,12 @@
   "key": "Items with the same unique passive don't stack: only one {0} works.",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -5357,6 +5395,7 @@
  {
   "key": "LANE OPPONENT",
   "files": [
+   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs",
    "src/RosterControl.UI/Views/QuickLookView.axaml"
   ]
  },
@@ -5399,7 +5438,8 @@
  {
   "key": "Latest test build",
   "files": [
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchEntryCard.axaml"
   ]
  },
  {
@@ -5495,7 +5535,7 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.cs"
   ]
  },
@@ -5516,18 +5556,6 @@
   "key": "Level {0}: {1} — unusual for this level (check rank limits)",
   "files": [
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
-  ]
- },
- {
-  "key": "Level down",
-  "files": [
-   "src/RosterControl.UI/Views/QuickLookView.axaml"
-  ]
- },
- {
-  "key": "Level up",
-  "files": [
-   "src/RosterControl.UI/Views/QuickLookView.axaml"
   ]
  },
  {
@@ -5577,7 +5605,8 @@
  {
   "key": "Loading abilities…",
   "files": [
-   "src/RosterControl.UI/Views/ChampionView.axaml"
+   "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
   ]
  },
  {
@@ -5706,8 +5735,8 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
-   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -5772,6 +5801,7 @@
    "src/RosterControl.Core/Rules/ItemSetStats.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
@@ -5894,7 +5924,24 @@
  {
   "key": "Matchup",
   "files": [
-   "src/RosterControl.UI/ViewModels/CsvExports.cs"
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs",
+   "src/RosterControl.UI/Views/MainView.axaml",
+   "src/RosterControl.UI/Views/MatchupView.axaml"
+  ]
+ },
+ {
+  "key": "Matchup — your lane opponent's abilities, cooldowns and base stats",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Matchup overview: abilities, cooldowns and base stats side by side",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupsView.axaml"
   ]
  },
  {
@@ -5926,12 +5973,6 @@
   "key": "Max ",
   "files": [
    "src/RosterControl.UI/ViewModels/CompareViewModel.cs"
-  ]
- },
- {
-  "key": "Maxes first",
-  "files": [
-   "src/RosterControl.UI/Views/QuickLookView.axaml"
   ]
  },
  {
@@ -6087,8 +6128,8 @@
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
-   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs",
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
  },
  {
@@ -6553,15 +6594,15 @@
   ]
  },
  {
-  "key": "No cooldown",
-  "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
-  ]
- },
- {
   "key": "No cost",
   "files": [
    "src/RosterControl.Integrations/GameDataParser.cs"
+  ]
+ },
+ {
+  "key": "No item, rune or summoner spell changed in patch {0}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -6596,15 +6637,21 @@
   ]
  },
  {
+  "key": "No matchup notes against {0} yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
   "key": "No matchup notes for {0} against {1} yet.",
   "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
   ]
  },
  {
   "key": "No note.",
   "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
   ]
  },
  {
@@ -6696,6 +6743,7 @@
   "key": "None",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
   ]
@@ -6784,12 +6832,6 @@
   "key": "Not in your roster · OP.GG",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
-  ]
- },
- {
-  "key": "Not learned",
-  "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
  {
@@ -6969,7 +7011,8 @@
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/ChampionView.axaml",
-   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml",
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
   ]
  },
  {
@@ -6989,7 +7032,8 @@
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
    "src/RosterControl.UI/Views/ChampionView.axaml",
-   "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+   "src/RosterControl.UI/Views/ItemSetStatsView.axaml",
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
   ]
  },
  {
@@ -7324,6 +7368,12 @@
   ]
  },
  {
+  "key": "Open the champion's page",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupView.axaml"
+  ]
+ },
+ {
   "key": "Open the default build for this role in quick look",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -7502,6 +7552,12 @@
  },
  {
   "key": "Page · what the test server (PBE) changes before the next patch goes live",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Page · your lane opponent's abilities, cooldowns and base stats, side by side with your champion",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
   ]
@@ -7708,9 +7764,15 @@
   ]
  },
  {
-  "key": "Pick your lane opponent to see their cooldowns at a level, their ranges and stats next to yours, and your matchup notes against them.",
+  "key": "Pick your lane opponent to see their abilities, cooldowns and base stats, next to your champion's when you've picked one above.",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Pick your lane opponent to see their abilities, cooldowns and base stats. Pick your champion too to see the two side by side.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupView.axaml"
   ]
  },
  {
@@ -7861,12 +7923,6 @@
   ]
  },
  {
-  "key": "Q",
-  "files": [
-   "src/RosterControl.UI/Views/QuickLookView.axaml"
-  ]
- },
- {
   "key": "Quick look",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml",
@@ -7941,9 +7997,9 @@
   ]
  },
  {
-  "key": "Range {0} · your {1} {2}",
+  "key": "Range {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
   ]
  },
  {
@@ -7957,12 +8013,6 @@
   "key": "Rank {0} of {1} at level {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
-  ]
- },
- {
-  "key": "Rank {0}/{1}",
-  "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
  {
@@ -7996,9 +8046,15 @@
   ]
  },
  {
-  "key": "Ranks at level {0} with {1} (R at 6, 11 and 16). Cooldowns before ability haste.",
+  "key": "Ranks at levels 1, 6, 11 and 16",
   "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Ranks at levels 6, 11 and 16",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
   ]
  },
  {
@@ -8289,6 +8345,12 @@
   "key": "Reset zoom",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Resource",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
   ]
  },
  {
@@ -8623,7 +8685,8 @@
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -8644,6 +8707,7 @@
   "key": "RUNES · {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml"
   ]
  },
@@ -8651,12 +8715,6 @@
   "key": "Runes, items, summoner spells and skill order, at a glance during champ select.",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
-  ]
- },
- {
-  "key": "same",
-  "files": [
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs"
   ]
  },
  {
@@ -9161,6 +9219,12 @@
   ]
  },
  {
+  "key": "Show or hide the ability's full text",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
   "key": "Show or hide the champions that rose and fell most this patch",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml"
@@ -9608,7 +9672,8 @@
  {
   "key": "Summoner spells",
   "files": [
-   "src/RosterControl.UI/Views/NextPatchView.axaml"
+   "src/RosterControl.UI/Views/NextPatchView.axaml",
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
  },
  {
@@ -9620,7 +9685,8 @@
  {
   "key": "SUMMONER SPELLS · {0}",
   "files": [
-   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+   "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
+   "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
   ]
  },
  {
@@ -9688,6 +9754,12 @@
   "key": "Swap D and F",
   "files": [
    "src/RosterControl.UI/Views/SpellsSkillsView.axaml"
+  ]
+ },
+ {
+  "key": "Swap the two champions",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupView.axaml"
   ]
  },
  {
@@ -10033,6 +10105,18 @@
   ]
  },
  {
+  "key": "The higher number is coloured: green when it's yours, red when it's theirs.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
+  "key": "The item, rune and summoner spell changes come a few hours after a patch.",
+  "files": [
+   "src/RosterControl.UI/Views/PatchReviewView.axaml"
+  ]
+ },
+ {
   "key": "The items' own stats, the same at every level.",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
@@ -10219,6 +10303,12 @@
   "key": "Their {0} opponent isn't picked yet, and without OP.GG's numbers there's nothing to rank champions by.",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Their champion…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs"
   ]
  },
  {
@@ -10530,6 +10620,12 @@
   ]
  },
  {
+  "key": "ULTIMATE POWER SPIKES",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
   "key": "Undo",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs",
@@ -10670,12 +10766,6 @@
   ]
  },
  {
-  "key": "W",
-  "files": [
-   "src/RosterControl.UI/Views/QuickLookView.axaml"
-  ]
- },
- {
   "key": "Waiting for approval: the tip goes through once it's approved.",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -10691,8 +10781,8 @@
  {
   "key": "WEAK AGAINST",
   "files": [
+   "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/QuickLookViewModel.Enemy.cs",
    "src/RosterControl.UI/Views/CompareView.axaml"
   ]
  },
@@ -10709,7 +10799,7 @@
   ]
  },
  {
-  "key": "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.",
+  "key": "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.",
   "files": [
    "src/RosterControl.UI/Views/PatchReviewView.axaml"
   ]
@@ -10839,7 +10929,6 @@
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs",
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs",
-   "src/RosterControl.UI/Views/QuickLookView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
   ]
  },
@@ -10916,6 +11005,18 @@
   ]
  },
  {
+  "key": "YOUR CHAMPION",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your champion (optional)…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MatchupViewModel.cs"
+  ]
+ },
+ {
   "key": "Your champions",
   "files": [
    "src/RosterControl.UI/ViewModels/PoolCheckViewModel.cs"
@@ -10940,9 +11041,15 @@
   ]
  },
  {
-  "key": "Your lane opponent's cooldowns, ranges and stats, and your matchup notes",
+  "key": "Your lane opponent's abilities, cooldowns and base stats, side by side with yours",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Your lane opponent's abilities, cooldowns and base stats. Add your champion to compare the two.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupView.axaml"
   ]
  },
  {
@@ -10954,7 +11061,7 @@
  {
   "key": "YOUR MATCHUP NOTES",
   "files": [
-   "src/RosterControl.UI/Views/QuickLookView.axaml"
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
   ]
  },
  {
