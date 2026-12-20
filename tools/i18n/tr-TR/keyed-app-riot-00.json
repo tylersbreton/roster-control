@@ -1,0 +1,217 @@
+{
+ "entries": {
+  "{0} – {1}": "{0} – {1}",
+  "{0} · {1} · {2}": "{0} · {1} · {2}",
+  "{0} · {1} · {2} · {3} KDA": "{0} · {1} · {2} · {3} KDA",
+  "{0} · {1} · {2}, {3} of the team's": "{0} · {1} · {2}, takımınkinin {3} kadarı",
+  "{0} · {1} · about {2}*": "{0} · {1} · yaklaşık {2}*",
+  "{0} · {1} · since {2}": "{0} · {1} · {2} tarihinden beri",
+  "{0} · {1} gold at 15 over the last {2} games": "{0} · son {2} maçta 15. dakikada {1} altın",
+  "{0} · {1} LP": "{0} · {1} LP",
+  "{0} · {1} over the last {2} games": "{0} · son {2} maçta {1}",
+  "{0} · {1} over the last {2} games · this game {3} ({4})": "{0} · son {2} maçta {1} · bu maç {3} ({4})",
+  "{0} · checking for new games…": "{0} · yeni maçlar kontrol ediliyor…",
+  "{0} · fetching games ({1} to go)…": "{0} · maçlar alınıyor ({1} kaldı)…",
+  "{0} · most: {1}": "{0} · en çok: {1}",
+  "{0} · updated {1}": "{0} · {1} güncellendi",
+  "{0} ({1} physical, {2} magic)": "{0} ({1} fiziksel, {2} büyü)",
+  "{0} (you)": "{0} (sen)",
+  "{0} {1} games in the last {2} days, {3} won. Added as {4}.": "Son {2} günde {0} {1} maçı, {3} galibiyet. {4} olarak eklendi.",
+  "{0} {1} over my last {2} games{3}": "Son {2} maçımda {0} {1}{3}",
+  "{0} {1}, {2} LP": "{0} {1}, {2} LP",
+  "{0} ×{1}": "{0} ×{1}",
+  "{0} a game": "maç başına {0}",
+  "{0} a minute": "dakikada {0}",
+  "{0} ADC games": {
+   "one": "{0} ADC maçı",
+   "other": "{0} ADC maçı"
+  },
+  "{0} ARAM games": {
+   "one": "{0} ARAM maçı",
+   "other": "{0} ARAM maçı"
+  },
+  "{0} assists": {
+   "one": "{0} asist",
+   "other": "{0} asist"
+  },
+  "{0} before 14:00, {1} with a takedown and no death.": "14:00'ten önce {0}, {1} tanesi leş katkısıyla ve ölmeden.",
+  "{0} before 14:00, {1} with a takedown or an objective.": "14:00'ten önce {0}, {1} tanesi leş katkısıyla veya bir hedefle.",
+  "{0} CS": "{0} CS",
+  "{0} CS · {1}/min": "{0} CS · {1}/dk",
+  "{0} CS ({1}/min)": "{0} CS ({1}/dk)",
+  "{0} CS, {1} a minute": "{0} CS, dakikada {1}",
+  "{0} CS/min": "{0} CS/dk",
+  "{0} damage to champions": "Şampiyonlara {0} hasar",
+  "{0} deaths": {
+   "one": "{0} ölüm",
+   "other": "{0} ölüm"
+  },
+  "{0} deaths a game over the last {1} games": "Son {1} maçta maç başına {0} ölüm",
+  "{0} dragons": {
+   "one": "{0} ejder",
+   "other": "{0} ejder"
+  },
+  "{0} fights": {
+   "one": "{0} çatışma",
+   "other": "{0} çatışma"
+  },
+  "{0} first of your team in a fight · {1} caught alone": "Bir çatışmada takımından ilk giren {0} kez · {1} kez yalnız yakalandın",
+  "{0} frontline": {
+   "one": "{0} ön saf",
+   "other": "{0} ön saf"
+  },
+  "{0} games": {
+   "one": "{0} maç",
+   "other": "{0} maç"
+  },
+  "{0} games today": {
+   "one": "Bugün {0} maç",
+   "other": "Bugün {0} maç"
+  },
+  "{0} ganks": {
+   "one": "{0} gank",
+   "other": "{0} gank"
+  },
+  "{0} ganks a game before 14:00, {1} with a takedown and no death; the enemy jungler: {2}.": "14:00'ten önce maç başına {0} gank, {1} tanesi leş katkısıyla ve ölmeden; rakip ormancı: {2}.",
+  "{0} gold": "{0} altın",
+  "{0} gold at 15": "15. dakikada {0} altın",
+  "{0} gold/min": "{0} altın/dk",
+  "{0} h ago": "{0} sa önce",
+  "{0} in ARAM.": "ARAM'da {0}.",
+  "{0} is your most played role: {1} in {2}.": "En çok oynadığın rol {0}: {2} maçta {1}.",
+  "{0} jungle games": {
+   "one": "{0} orman maçı",
+   "other": "{0} orman maçı"
+  },
+  "{0} KDA": "{0} KDA",
+  "{0} KDA · {1} / {2} / {3}": "{0} KDA · {1} / {2} / {3}",
+  "{0} KDA · {1} CS/min": "{0} KDA · {1} CS/dk",
+  "{0} kill participation": "{0} leş katılımı",
+  "{0} killed you": "{0} seni öldürdü",
+  "{0} kills": {
+   "one": "{0} leş",
+   "other": "{0} leş"
+  },
+  "{0} kills and assists": {
+   "one": "{0} leş ve asist",
+   "other": "{0} leş ve asist"
+  },
+  "{0} later": "{0} sonra",
+  "{0} less": "{0} daha az",
+  "{0} loss streak": {
+   "one": "{0} yenilgi serisi",
+   "other": "{0} yenilgi serisi"
+  },
+  "{0} losses in a row": {
+   "one": "Üst üste {0} yenilgi",
+   "other": "Üst üste {0} yenilgi"
+  },
+  "{0} losses in a row; your goal is to stop after {1}.": "Üst üste {0} yenilgi; hedefin {1} yenilgiden sonra bırakmak.",
+  "{0} losses in a row.": "Üst üste {0} yenilgi.",
+  "{0} LP": "{0} LP",
+  "{0} LP to go · about {1} games at your recent win rate": "{0} LP kaldı · son kazanma oranınla yaklaşık {1} maç",
+  "{0} LP to go · not climbing at your recent win rate": "{0} LP kaldı · son kazanma oranınla yükselmiyorsun",
+  "{0} matters most: you win {1} when your team takes the first and {2} when theirs does.": "En önemlisi {0}: ilkini takımın aldığında %{1}, rakip takım aldığında %{2} kazanıyorsun.",
+  "{0} mid games": {
+   "one": "{0} orta maçı",
+   "other": "{0} orta maçı"
+  },
+  "{0} min": "{0} dk",
+  "{0} min · wins {1} · losses {2}": "{0} dk · galibiyet {1} · yenilgi {2}",
+  "{0} min ago": "{0} dk önce",
+  "{0} min: {1}": "{0}. dk: {1}",
+  "{0} minutes": {
+   "one": "{0} dakika",
+   "other": "{0} dakika"
+  },
+  "{0} more": "{0} daha fazla",
+  "{0} more games are on the way.": {
+   "one": "{0} maç daha yolda.",
+   "other": "{0} maç daha yolda."
+  },
+  "{0} more games since {1}: {2}.": {
+   "one": "{1} tarihinden beri {0} maç daha: {2}.",
+   "other": "{1} tarihinden beri {0} maç daha: {2}."
+  },
+  "{0} objectives": {
+   "one": "{0} hedef",
+   "other": "{0} hedef"
+  },
+  "{0} of {1} early deaths": "{1} erken ölümden {0} tanesi",
+  "{0} of your team's damage": "Takımının hasarının {0} kadarı",
+  "{0} of your team's damage over the last {1} games": "Son {1} maçta takımının hasarının {0} kadarı",
+  "{0} older games are still being updated with their runes' numbers.": {
+   "one": "{0} eski maç hâlâ rünlerinin sayılarıyla güncelleniyor.",
+   "other": "{0} eski maç hâlâ rünlerinin sayılarıyla güncelleniyor."
+  },
+  "{0} on the Rift, {1} ARAM": "Vadi'de {0}, ARAM'da {1}",
+  "{0} plates lost": {
+   "one": "{0} kaplama kaybedildi",
+   "other": "{0} kaplama kaybedildi"
+  },
+  "{0} pts": "{0} puan",
+  "{0} px": "{0} px",
+  "{0} roams": {
+   "one": "{0} roam",
+   "other": "{0} roam"
+  },
+  "{0} roams a game before 14:00, {1} paying off; you were there for {2} of your team's early objectives.": "14:00'ten önce maç başına {0} roam, {1} tanesi işe yaradı; takımının erken hedeflerinin {2} tanesinde oradaydın.",
+  "{0} s": "{0} sn",
+  "{0} s every {1} min": "Her {1} dakikada {0} sn",
+  "{0} s when it changes": "Değiştiğinde {0} sn",
+  "{0} shut you down: you had {1} kills without dying": "{0} serini bitirdi: ölmeden {1} leşin vardı",
+  "{0} since {1}": "{1} tarihinden beri {0}",
+  "{0} slides": {
+   "one": "{0} slayt",
+   "other": "{0} slayt"
+  },
+  "{0} sooner": "{0} önce",
+  "{0} Summoner's Rift games": {
+   "one": "{0} Sihirdar Vadisi maçı",
+   "other": "{0} Sihirdar Vadisi maçı"
+  },
+  "{0} support games": {
+   "one": "{0} destek maçı",
+   "other": "{0} destek maçı"
+  },
+  "{0} takedowns": {
+   "one": "{0} leş katkısı",
+   "other": "{0} leş katkısı"
+  },
+  "{0} taken · {1} lost": "{0} alındı · {1} kaybedildi",
+  "{0} top games": {
+   "one": "{0} üst maçı",
+   "other": "{0} üst maçı"
+  },
+  "{0} transitions": {
+   "one": "{0} geçiş",
+   "other": "{0} geçiş"
+  },
+  "{0} vision score": "{0} görüş skoru",
+  "{0} vision score a minute on average.": "Ortalama dakikada {0} görüş skoru.",
+  "{0} vision/min": "{0} görüş/dk",
+  "{0} win rate": "{0} kazanma oranı",
+  "{0} win streak": {
+   "one": "{0} galibiyet serisi",
+   "other": "{0} galibiyet serisi"
+  },
+  "{0} wins in a row": {
+   "one": "Üst üste {0} galibiyet",
+   "other": "Üst üste {0} galibiyet"
+  },
+  "{0} wins in a row.": "Üst üste {0} galibiyet.",
+  "{0} with a takedown and no death": "{0} tanesi leş katkısıyla ve ölmeden",
+  "{0}–{1}": "{0}–{1}",
+  "{0}, {1} LP": "{0}, {1} LP",
+  "{0}, your {1} loss against {2}.": "{0}, {2} karşısında {1} yenilgin.",
+  "{0}, your {1} win against {2}.": "{0}, {2} karşısında {1} galibiyetin.",
+  "{0}: {1} → {2}?": "{0}: {1} → {2}?",
+  "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}: bu maçta dakikada {1}, {2} ile ortalaman {3} ({4})",
+  "{0}: {1} before 14:00 ({2}).": "{0}: 14:00'ten önce {1} ({2}).",
+  "{0}: {1} in {2}; your most played, {3}: {4}.": "{0}: {2} maçta {1}; en çok oynadığın {3}: {4}.",
+  "{0}: {1} in {2}.": "{0}: {2} maçta {1}.",
+  "{0}: {1} with it, {2} won": "{0}: onunla {1} maç, {2} galibiyet",
+  "{0}: {1}, from {2} before": "{0}: {1}, önceden {2}",
+  "{0}: good against {1}?": "{0}: {1} karşısında iyi mi?"
+ }
+}

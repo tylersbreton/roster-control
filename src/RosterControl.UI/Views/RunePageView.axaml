@@ -27,10 +27,10 @@
   <Grid RowDefinitions="Auto,*">
     <!-- Status bar -->
     <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
-      <Border Classes="pill" Classes.complete="{Binding IsComplete}">
+      <Border Classes="pill" Classes.complete="{Binding IsComplete}" VerticalAlignment="Center">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:LucideIcon Kind="circle-check" Width="13" Height="13" Foreground="{DynamicResource Brush.Good}" IsVisible="{Binding IsComplete}" />
-          <TextBlock Text="{Binding ProgressText}" FontSize="11.5" Classes="secondary num" />
+          <TextBlock Text="{Binding ProgressText}" FontSize="11.5" Classes="secondary num" VerticalAlignment="Center" />
         </StackPanel>
       </Border>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="12,0" IsVisible="{Binding HasIssues}" VerticalAlignment="Center">

@@ -45,7 +45,7 @@ public sealed partial class AbilityCalculatorViewModel
     private CalculatorItem? _swapFrom;
 
     public bool IsSwapping => SwapFrom is not null;
-    public string ChoicesTitle => SwapFrom is { } s ? L.F("INSTEAD OF {0}", s.Name.ToUpperInvariant()) : L.T("BEST NEXT ITEM");
+    public string ChoicesTitle => SwapFrom is { } s ? L.F("INSTEAD OF {0}", s.Name.ToUpperDisplay()) : L.T("BEST NEXT ITEM");
 
     public string ChoicesHint => FocusMetric is not { } m ? ""
         : SwapFrom is { } s ? L.F("Items that could replace {0}, ranked by {1} at level {2}. {3} one to see everything it changes.", s.Name, m.Label, Level, Services.DeviceInfo.ClickCap)

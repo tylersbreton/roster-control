@@ -1,0 +1,21 @@
+Roster Control, şampiyon seçiminde tahmin yürütmek yerine bir şampiyon havuzunda ustalaşmak isteyen League of Legends oyuncuları için ücretsiz bir yardımcı uygulamadır.
+
+KADRONU KUR
+• Şampiyonlarını rol başına bir tane veya kendi belirlediğin gruplara ayır ve her birini 1–5 yıldız puanıyla Ana, İkincil, Cep veya Öğreniliyor olarak işaretle.
+• Her şampiyon için dizilimler kaydet: rün sayfaları, eşya setleri, sihirdar büyüleri ve yetenek sırası. Yeni bir yama bunlarda bir şeyi değiştirdiğinde Roster Control sana söyler.
+• Eşleşme notları ve etiketler tut; herhangi bir şampiyonun yeteneklerine, eşyalara ve rünlere göz at.
+
+DAHA İYİ SEÇ
+• Draft: yasakları ve seçimleri oldukça gir ve rolün için en iyi şampiyonlarını kör veya koridor rakibine karşı gör.
+• Karşı Seçimler: rakip takımı ekle ve kendi notlarından ve günlük dereceli istatistiklerden en güçlü cevaplarını al.
+• Meta: Zümrüt+ dereceli maçlar için OP.GG'den günlük kazanma oranları ve koridor eşleşmeleri, son 30 günün grafiğiyle.
+• Rastgele seçim: karar veremiyor musun? Bir şampiyon veya rol başına bir şampiyonla bütün bir takım çek.
+
+SENİN, HER CİHAZDA
+• iPhone, iPad ve Windows'ta çalışır. Bir kadroyu veya tam yedeği cihazlar arasında 8 karakterlik bir paylaşım kodu, QR kod veya dosyayla taşı.
+• Her şey cihazında saklanır. Hesap yok, reklam yok, izleme yok.
+• Türkçe, İngilizce, İspanyolca, Portekizce, Fransızca, Almanca, İtalyanca, Lehçe, Çekçe, Macarca, Rumence, Yunanca, Rusça, Korece, Çince, Japonca ve Vietnamca.
+
+Roster Control yalnızca herkese açık oyun verilerini kullanır. Oyunu veya istemcisini asla okumaz ya da değiştirmez ve Riot girişi gerektirmez.
+
+Roster Control, Riot Games tarafından onaylanmamıştır ve Riot Games'in ya da Riot Games mülklerinin üretimine veya yönetimine resmî olarak dahil olan herhangi birinin görüş veya düşüncelerini yansıtmaz. Riot Games ve ilişkili tüm mülkler, Riot Games, Inc.'in ticari markaları veya tescilli ticari markalarıdır.

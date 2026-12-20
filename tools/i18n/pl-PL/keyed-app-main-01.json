@@ -1,0 +1,219 @@
+{
+ "entries": {
+  "{0} is already in {1}": "{0} jest już w: {1}",
+  "{0} is already in this draft ({1}).": "{0} jest już w tym drafcie ({1}).",
+  "{0} is already used by another app. Choose a different shortcut.": "{0} jest już używany przez inną aplikację. Wybierz inny skrót.",
+  "{0} is good against {1}": "{0} jest dobry przeciw: {1}",
+  "{0} is good against {1}{2}": "{0} jest dobry przeciw: {1}{2}",
+  "{0} is good against this champion{1}": "{0} jest dobry przeciw temu bohaterowi{1}",
+  "{0} is having problems ({1}); try again later.": "{0} ma problemy ({1}); spróbuj ponownie później.",
+  "{0} is in {1} twice": "{0} występuje dwa razy w: {1}",
+  "{0} is limiting requests right now; it will be retried later.": "{0} ogranicza teraz liczbę zapytań; spróbujemy ponownie później.",
+  "{0} is weak against {1}": "{0} jest słaby przeciw: {1}",
+  "{0} is weak against {1}{2}": "{0} jest słaby przeciw: {1}{2}",
+  "{0} is weak against this champion{1}": "{0} jest słaby przeciw temu bohaterowi{1}",
+  "{0} isn't available at level {1} (the ability isn't learned yet).": "{0} nie jest dostępna na poziomie {1} (umiejętność nie jest jeszcze wyuczona).",
+  "{0} items": {
+   "one": "{0} przedmiot",
+   "few": "{0} przedmioty",
+   "many": "{0} przedmiotów",
+   "other": "{0} przedmiotów"
+  },
+  "{0} items are no longer in the game and left out.": {
+   "one": "{0} przedmiotu nie ma już w grze i został pominięty.",
+   "few": "{0} przedmiotów nie ma już w grze i zostały pominięte.",
+   "many": "{0} przedmiotów nie ma już w grze i zostały pominięte.",
+   "other": "{0} przedmiotów nie ma już w grze i zostały pominięte."
+  },
+  "{0} items changed": {
+   "one": "Zmieniono {0} przedmiot",
+   "few": "Zmieniono {0} przedmioty",
+   "many": "Zmieniono {0} przedmiotów",
+   "other": "Zmieniono {0} przedmiotów"
+  },
+  "{0} items counted · {1:N0} gold": {
+   "one": "Wliczono {0} przedmiot · {1:N0} złota",
+   "few": "Wliczono {0} przedmioty · {1:N0} złota",
+   "many": "Wliczono {0} przedmiotów · {1:N0} złota",
+   "other": "Wliczono {0} przedmiotów · {1:N0} złota"
+  },
+  "{0} items no longer in the game aren't counted.": {
+   "one": "{0} przedmiot, którego nie ma już w grze, nie jest wliczany.",
+   "few": "{0} przedmioty, których nie ma już w grze, nie są wliczane.",
+   "many": "{0} przedmiotów, których nie ma już w grze, nie jest wliczanych.",
+   "other": "{0} przedmiotów, których nie ma już w grze, nie jest wliczanych."
+  },
+  "{0} new groups": {
+   "one": "{0} nowa grupa",
+   "few": "{0} nowe grupy",
+   "many": "{0} nowych grup",
+   "other": "{0} nowych grup"
+  },
+  "{0} new placements": {
+   "one": "{0} nowe miejsce",
+   "few": "{0} nowe miejsca",
+   "many": "{0} nowych miejsc",
+   "other": "{0} nowych miejsc"
+  },
+  "{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).": "{0} gier bohatera {1} to role, dla których OP.GG nie publikuje statystyk (za mało gier).",
+  "{0} of {1}'s ranked games are played in {2}": "{0} gier rankingowych bohatera {1} rozgrywanych jest na pozycji {2}",
+  "{0} of your champions beat it": {
+   "one": "{0} z twoich bohaterów wygrywa z nim",
+   "few": "{0} z twoich bohaterów wygrywa z nim",
+   "many": "{0} z twoich bohaterów wygrywa z nim",
+   "other": "{0} z twoich bohaterów wygrywa z nim"
+  },
+  "{0} of your champions changed in patch {1}": {
+   "one": "{0} z twoich bohaterów zmienił się w patchu {1}",
+   "few": "{0} z twoich bohaterów zmieniło się w patchu {1}",
+   "many": "{0} z twoich bohaterów zmieniło się w patchu {1}",
+   "other": "{0} z twoich bohaterów zmieniło się w patchu {1}"
+  },
+  "{0} opponents · {1} favourable · {2} unfavourable. {3} one to chart it.": "Rywale: {0} · korzystne: {1} · niekorzystne: {2}. {3} jednego, aby pokazać go na wykresie.",
+  "{0} opponents OP.GG lists, so it's an estimate from fewer games.": "OP.GG podaje rywali: {0}, więc to szacunek z mniejszej liczby gier.",
+  "{0} overall": "{0} ogółem",
+  "{0} physical · {1} magic": "{0} fizyczne · {1} magiczne",
+  "{0} placements": {
+   "one": "{0} miejsce",
+   "few": "{0} miejsca",
+   "many": "{0} miejsc",
+   "other": "{0} miejsc"
+  },
+  "{0} primary runes": {
+   "one": "{0} runa główna",
+   "few": "{0} runy główne",
+   "many": "{0} run głównych",
+   "other": "{0} run głównych"
+  },
+  "{0} removed from the game": "{0} usunięto z gry",
+  "{0} returned an error ({1}).": "{0} zwrócił błąd ({1}).",
+  "{0} risky": "Ryzykowne: {0}",
+  "{0} role groups": {
+   "one": "{0} grupa ról",
+   "few": "{0} grupy ról",
+   "many": "{0} grup ról",
+   "other": "{0} grup ról"
+  },
+  "{0} runes": {
+   "one": "{0} runa",
+   "few": "{0} runy",
+   "many": "{0} run",
+   "other": "{0} run"
+  },
+  "{0} runes were removed from the game": {
+   "one": "{0} runę usunięto z gry",
+   "few": "{0} runy usunięto z gry",
+   "many": "{0} run usunięto z gry",
+   "other": "{0} run usunięto z gry"
+  },
+  "{0} secondary runes": {
+   "one": "{0} runa dodatkowa",
+   "few": "{0} runy dodatkowe",
+   "many": "{0} run dodatkowych",
+   "other": "{0} run dodatkowych"
+  },
+  "{0} sent data that couldn't be read; try again later.": "{0} przesłał dane, których nie da się odczytać; spróbuj ponownie później.",
+  "{0} share the {1} passive": "{0} mają wspólny efekt pasywny {1}",
+  "{0} shows or hides this window from anywhere": "{0} pokazuje lub ukrywa to okno z dowolnego miejsca",
+  "{0} stat shards": {
+   "one": "{0} odłamek statystyk",
+   "few": "{0} odłamki statystyk",
+   "many": "{0} odłamków statystyk",
+   "other": "{0} odłamków statystyk"
+  },
+  "{0} stat shards were changed": {
+   "one": "Zmieniono {0} odłamek statystyk",
+   "few": "Zmieniono {0} odłamki statystyk",
+   "many": "Zmieniono {0} odłamków statystyk",
+   "other": "Zmieniono {0} odłamków statystyk"
+  },
+  "{0} strong picks": {
+   "one": "{0} mocny wybór",
+   "few": "{0} mocne wybory",
+   "many": "{0} mocnych wyborów",
+   "other": "{0} mocnych wyborów"
+  },
+  "{0} tier list": "Tier lista: {0}",
+  "{0} tiers": {
+   "one": "{0} poziom",
+   "few": "{0} poziomy",
+   "many": "{0} poziomów",
+   "other": "{0} poziomów"
+  },
+  "{0} to open": "{0}, aby otworzyć",
+  "{0} to open · {1}": "{0}, aby otworzyć · {1}",
+  "{0} vs {1}": "{0} vs {1}",
+  "{0} vs {1} · matchup note": "{0} vs {1} · notatka o pojedynku",
+  "{0} was already in {1}; removed from {2}": "{0} był już w: {1}; usunięto z: {2}",
+  "{0} was removed from the game": "{0} usunięto z gry",
+  "{0} wins {1} of {2:N0} {3} games ({4})": "{0} wygrywa {1} z {2:N0} gier na pozycji {3} ({4})",
+  "{0} without matchup notes": "{0} bez notatek o pojedynkach",
+  "{0}: {1}": "{0}: {1}",
+  "{0}: {1} at level {2} → {3} at 18": "{0}: {1} na poziomie {2} → {3} na 18.",
+  "{0}: {1} of the likely lane opponents' picks": "{0}: {1} z prawdopodobnych wyborów rywali z linii",
+  "{0}: finished at level {1}": "{0}: ukończona na poziomie {1}",
+  "{0}: open the champion page": "{0}: otwórz stronę bohatera",
+  "{0}.{1}": "{0}.{1}",
+  "{0}.png": "{0}.png",
+  "{0}'s roster has no role groups, so they'll get any champion for the role they're dealt.": "Skład gracza {0} nie ma grup ról, więc dostanie dowolnego bohatera na wylosowaną rolę.",
+  "{0}{1} gold": "{0}{1} złota",
+  "{0}{1} pts since {2}": "{0}{1} pkt od {2}",
+  "{0}s{1}{2}": "{0} s{1}{2}",
+  "**bold**  ·  - bullet  ·  [ ] checkbox": "**pogrubienie**  ·  - punktor  ·  [ ] pole wyboru",
+  "• Click a champion to save rune pages, item sets and matchups. Hover a card and press 1–5 to rate it. Ctrl+K searches everything.": "• Kliknij bohatera, aby zapisać strony run, zestawy przedmiotów i pojedynki. Najedź na kartę i naciśnij 1–5, aby ją ocenić. Ctrl+K przeszukuje wszystko.",
+  "• Drag cards between groups to move them (hold Ctrl to copy); drag a card back onto the pool to remove it.": "• Przeciągaj karty między grupami, aby je przenieść (przytrzymaj Ctrl, aby skopiować); przeciągnij kartę z powrotem do puli, aby ją usunąć.",
+  "• Drag champions from the pool into a group — or right-click a champion and choose a group.": "• Przeciągnij bohaterów z puli do grupy — albo kliknij bohatera prawym przyciskiem i wybierz grupę.",
+  "• Open a champion to save rune pages, item sets and matchups. The search button at the top finds anything.": "• Otwórz bohatera, aby zapisać strony run, zestawy przedmiotów i pojedynki. Przycisk wyszukiwania u góry znajdzie wszystko.",
+  "• Open Add champions and tap a champion to put it in a group.": "• Otwórz Dodaj bohaterów i dotknij bohatera, aby dodać go do grupy.",
+  "• Tap champions in your groups to select them, then move, rate or remove them — or hold one to drag it.": "• Dotykaj bohaterów w grupach, aby ich zaznaczyć, a potem przenieś, oceń lub usuń — albo przytrzymaj jednego, aby go przeciągnąć.",
+  "↑ ↓ to choose · Enter to open · Esc to close": "↑ ↓ wybór · Enter otwiera · Esc zamyka",
+  "+ only in the second build, − only in the first; the rest are in both.": "+ tylko w drugim buildzie, − tylko w pierwszym; reszta jest w obu.",
+  "+{0} over {1}": "+{0} względem {1}",
+  "+{0}% bonus": "+{0}% dodatkowo",
+  "1–5 · 0 · Delete": "1–5 · 0 · Delete",
+  "100% (default)": "100% (domyślnie)",
+  "A champ select started in the League client. Track it here? Picks, bans and roles fill in as they happen, replacing the draft on this page.": "W kliencie League rozpoczął się wybór bohaterów. Śledzić go tutaj? Wybory, bany i role będą uzupełniane na bieżąco i zastąpią draft na tej stronie.",
+  "A code is 8 letters and numbers, like K7QM-4XPA (no 0, 1, I, L or O).": "Kod ma 8 liter i cyfr, np. K7QM-4XPA (bez 0, 1, I, L i O).",
+  "A new version of Roster Control has been downloaded. Restart to install it — your data is kept.": "Pobrano nową wersję Roster Control. Uruchom ponownie, aby ją zainstalować — twoje dane zostaną zachowane.",
+  "A small always-on-top window with one champion's build: runes, items, summoner spells and skill order. Open it from a champion page, a roster card's right-click menu, Ctrl+K, or the shortcut below from any app (e.g. during champ select).": "Małe okno zawsze na wierzchu z buildem jednego bohatera: runy, przedmioty, czary przywoływacza i kolejność umiejętności. Otwórz je ze strony bohatera, z menu prawego przycisku karty w składzie, przez Ctrl+K lub skrótem poniżej z dowolnej aplikacji (np. podczas wyboru bohaterów).",
+  "A–Z": "A–Z",
+  "ABILITIES": "UMIEJĘTNOŚCI",
+  "Abilities couldn't be downloaded. Check your connection and open the champion again.": "Nie udało się pobrać umiejętności. Sprawdź połączenie i otwórz bohatera ponownie.",
+  "Ability haste": "Przyspieszenie umiejętności",
+  "Ability Haste": "Przyspieszenie umiejętności",
+  "Ability power": "Moc umiejętności",
+  "Ability Power": "Moc umiejętności",
+  "Accent": "Akcent",
+  "Action": "Akcja",
+  "Action · add a shared build from the clipboard": "Akcja · dodaj udostępniony build ze schowka",
+  "Action · Ctrl+-": "Akcja · Ctrl+-",
+  "Action · Ctrl+=": "Akcja · Ctrl+=",
+  "Action · Ctrl+0": "Akcja · Ctrl+0",
+  "Action · game data": "Akcja · dane gry",
+  "Action · Settings": "Akcja · Ustawienia",
+  "Active": "Aktywne",
+  "AD": "AD",
+  "AD / level": "AD / poziom",
+  "Adaptive Force": "Siła adaptacyjna",
+  "Add {0} to enemy team": "Dodaj {0} do drużyny przeciwnej",
+  "Add {0} to the draft": "Dodaj {0} do draftu",
+  "Add a friend from a roster file they shared with you (.rcroster). It isn't imported into your rosters.": "Dodaj znajomego z pliku składu, który ci udostępnił (.rcroster). Nie zostanie zaimportowany do twoich składów.",
+  "Add a friend's roster": "Dodaj skład znajomego",
+  "Add a friend's roster file…": "Dodaj plik składu znajomego…",
+  "Add a note (e.g. “bait E, all-in at 6”)…": "Dodaj notatkę (np. „wymuś E, all-in na 6”)…",
+  "Add a roster (or a backup) someone shared with a code": "Dodaj skład (lub kopię zapasową) udostępniony kodem",
+  "Add a roster someone shared with you (.rcroster file)": "Dodaj skład, który ktoś ci udostępnił (plik .rcroster)",
+  "Add a row at the bottom": "Dodaj wiersz na dole",
+  "Add a shared roster": "Dodaj udostępniony skład",
+  "Add a tag…": "Dodaj tag…",
+  "Add as a new roster": "Dodaj jako nowy skład",
+  "Add block": "Dodaj blok",
+  "Add champions": "Dodaj bohaterów",
+  "Add enemy": "Dodaj rywala",
+  "ADD ENEMY": "DODAJ RYWALA",
+  "Add one in Roster Control": "Dodaj go w Roster Control",
+  "Add roster": "Dodaj skład",
+  "Add the enemy champions (click or drag them from the list, or tap Add enemy). Your roster is ranked using the Good against / Weak against matchups recorded on each champion's page — including ones you noted from the enemy's side — and, for matchups you haven't noted, OP.GG's Emerald+ win rates.": "Dodaj bohaterów przeciwnika (kliknij lub przeciągnij ich z listy albo dotknij Dodaj rywala). Twój skład jest uszeregowany według pojedynków Dobry przeciw / Słaby przeciw zapisanych na stronie każdego bohatera — także tych zanotowanych od strony przeciwnika — a dla pojedynków bez notatek według współczynnika zwycięstw OP.GG w Szmaragdzie+.",
+  "Add the enemy picks — your champions are ranked by the matchups you've recorded and, where you have none, OP.GG's win rates.": "Dodaj wybory przeciwnika — twoi bohaterowie są uszeregowani według zapisanych pojedynków, a gdzie ich brak, według współczynnika zwycięstw OP.GG."
+ }
+}

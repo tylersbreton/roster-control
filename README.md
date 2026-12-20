@@ -18,9 +18,10 @@ exception on Windows: *League client integration* lets the Draft page **read** y
 your PC (nothing leaves your PC). Also optional: add your **Riot ID** (no password or Riot login) to see your own games
 from Riot's API, fetched through the same server (see [Your games](#features) below).
 
-**In your language:** English (US and UK), Español (España and Latinoamérica), Português (Brasil), Français, 한국어,
-简体中文, 繁體中文 and 日本語. Champion, item, rune and ability text comes in the same language from Riot's own
-translations. The website is translated too.
+**In your language:** English (US and UK), Español (España and Latinoamérica), Português (Brasil), Français, Deutsch,
+Italiano, Polski, Čeština, Magyar, Română, Ελληνικά, Русский, Türkçe, 한국어, 简体中文, 繁體中文, 日本語 and Tiếng Việt.
+Champion, item, rune and ability text comes in the same language from Riot's own translations. The website is
+translated too.
 
 ## Download
 
@@ -364,7 +365,7 @@ rolls a random champion or team in your browser, filtered by role, class and the
   off by default, so the app starts on Rosters).
 - **What's new** after each update (from [CHANGELOG.md](CHANGELOG.md), translated in
   [src/RosterControl.UI/Strings/Changelog](src/RosterControl.UI/Strings/Changelog); also under *Settings → About*).
-- **Languages** — the app starts in your device's language when it's one of the ten above (else US English);
+- **Languages** — the app starts in your device's language when it's one of the twenty above (else US English);
   *Settings → Display → Language* changes it. Champion, item, rune and ability names and descriptions switch with it
   (Riot's Data Dragon and Community Dragon in that language), while searching by English names and nicknames keeps
   working. On iPhone and iPad, iOS's own *Settings → Roster Control → Language* works too.
@@ -502,8 +503,9 @@ Every release also updates this page:
      `PYTHONUTF8=1 python tools/i18n-derive.py` (Spain Spanish from Latin American, Traditional from Simplified
      Chinese) and `node tools/i18n-merge.mjs`.
    - **What's new**: the version's CHANGELOG section in each
-     [Strings/Changelog/<code>.md](src/RosterControl.UI/Strings/Changelog) (es-MX, pt-BR, fr-FR, ko-KR, zh-CN, ja-JP by
-     hand; the derive script writes es-ES and zh-TW), with the same bullets.
+     [Strings/Changelog/<code>.md](src/RosterControl.UI/Strings/Changelog) (every language by hand except es-ES and
+     zh-TW, which the derive script writes), with the same bullets. Russian, Polish, Czech and Romanian plurals need
+     their "few"/"many" forms too (`PluralRules.cs`; a unit test lists any that are missing).
    - **Website**: after editing an English page, `node tools/site-i18n.mjs --missing` lists the texts to add to
      `tools/site/<code>.json`; `node tools/site-i18n.mjs` then writes every language's copy (docs/ko/, docs/ja/…), the
      language switcher, hreflang links and sitemap.

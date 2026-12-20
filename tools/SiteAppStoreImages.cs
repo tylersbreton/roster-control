@@ -15,7 +15,9 @@ var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, FindRoot()));
 (string Site, string Store)[] languages =
 [
     ("en", "en-US"), ("es-ES", "es-ES"), ("es-MX", "es-MX"), ("pt-BR", "pt-BR"), ("fr-FR", "fr-FR"),
-    ("ko-KR", "ko"), ("zh-CN", "zh-Hans"), ("zh-TW", "zh-Hant"), ("ja-JP", "ja"),
+    ("de-DE", "de-DE"), ("it-IT", "it"), ("pl-PL", "pl"), ("cs-CZ", "cs"), ("hu-HU", "hu"), ("ro-RO", "ro"), ("el-GR", "el"),
+    ("ru-RU", "ru"), ("tr-TR", "tr"), ("ko-KR", "ko"), ("zh-CN", "zh-Hans"), ("zh-TW", "zh-Hant"), ("ja-JP", "ja"),
+    ("vi-VN", "vi"),
 ];
 // Screenshot → width on the site (the iPhone shots are 1320×2868, the iPad ones 2752×2064).
 (string Name, int Width)[] shots =

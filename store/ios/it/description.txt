@@ -1,0 +1,21 @@
+Roster Control è un'app gratuita per i giocatori di League of Legends che vogliono padroneggiare una pool di campioni invece di tirare a indovinare durante la selezione campioni.
+
+COSTRUISCI IL TUO ROSTER
+• Dividi i tuoi campioni in gruppi, uno per ruolo o come preferisci, e segna ognuno come Main, Secondario, Situazionale o In apprendimento con una valutazione da 1 a 5 stelle.
+• Salva build per ogni campione: pagine delle rune, set di oggetti, incantesimi dell'evocatore e ordine delle abilità. Roster Control ti avvisa quando una nuova patch cambia qualcosa al loro interno.
+• Tieni note sui matchup e tag, e consulta abilità, oggetti e rune di qualsiasi campione.
+
+SCEGLI MEGLIO
+• Draft: inserisci ban e scelte man mano che avvengono e scopri i tuoi campioni migliori per il tuo ruolo, alla cieca o contro il tuo avversario di corsia.
+• Counter pick: aggiungi la squadra nemica e ottieni le tue risposte più forti, dalle tue note e dalle statistiche giornaliere delle classificate.
+• Meta: percentuali di vittoria giornaliere e matchup di corsia da OP.GG per le partite classificate Smeraldo+, in un grafico degli ultimi 30 giorni.
+• Scelta casuale: non sai decidere? Estrai un campione, o un'intera squadra con un campione per ruolo.
+
+TUO, SU OGNI DISPOSITIVO
+• Funziona su iPhone, iPad e Windows. Sposta un roster o un backup completo tra dispositivi con un codice di condivisione di 8 caratteri, un codice QR o un file.
+• Tutto viene salvato sul tuo dispositivo. Nessun account, nessuna pubblicità, nessun tracciamento.
+• In italiano, inglese, spagnolo, portoghese, francese, tedesco, polacco, ceco, ungherese, rumeno, greco, russo, turco, coreano, cinese, giapponese e vietnamita.
+
+Roster Control usa solo dati di gioco pubblici. Non legge né modifica mai il gioco o il suo client, e non richiede alcun accesso Riot.
+
+Roster Control non è approvato da Riot Games e non riflette le opinioni di Riot Games o di chiunque sia ufficialmente coinvolto nella produzione o gestione delle proprietà di Riot Games. Riot Games e tutte le proprietà associate sono marchi o marchi registrati di Riot Games, Inc.

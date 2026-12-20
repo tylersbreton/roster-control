@@ -1,0 +1,21 @@
+Roster Control je bezplatná doprovodná aplikace pro hráče League of Legends, kteří chtějí ovládnout svůj repertoár šampionů, místo aby při výběru šampionů hádali.
+
+SESTAV SI SOUPISKU
+• Roztřiď své šampiony do skupin, jednu na každou roli nebo podle sebe, a každého označ jako Hlavní, Vedlejší, Záložní nebo Učím se s hodnocením 1–5 hvězdami.
+• Ukládej buildy pro každého šampiona: runové stránky, sady předmětů, vyvolávačova kouzla a pořadí schopností. Roster Control ti řekne, když v nich nový patch něco změní.
+• Piš si poznámky k soubojům a štítky a dohledej schopnosti, předměty a runy libovolného šampiona.
+
+VYBÍREJ LÉPE
+• Draft: zadávej zákazy a výběry, jak probíhají, a uvidíš své nejlepší šampiony pro svou roli, naslepo nebo proti soupeři v linii.
+• Kontry: přidej nepřátelský tým a získej své nejsilnější odpovědi ze svých vlastních poznámek a denních statistik hodnocených her.
+• Meta: denní míry výher a souboje v linii z OP.GG pro hodnocené hry Smaragd+, v grafu za posledních 30 dní.
+• Náhodný výběr: nemůžeš se rozhodnout? Vylosuj šampiona, nebo celý tým s jedním šampionem na každou roli.
+
+TVOJE, NA KAŽDÉM ZAŘÍZENÍ
+• Funguje na iPhonu, iPadu a ve Windows. Přesouvej soupisku nebo úplnou zálohu mezi zařízeními 8místným sdílecím kódem, QR kódem nebo souborem.
+• Vše se ukládá ve tvém zařízení. Žádný účet, žádné reklamy, žádné sledování.
+• V češtině, angličtině, španělštině, portugalštině, francouzštině, němčině, italštině, polštině, maďarštině, rumunštině, řečtině, ruštině, turečtině, korejštině, čínštině, japonštině a vietnamštině.
+
+Roster Control používá jen veřejná herní data. Nikdy nečte ani nemění hru ani jejího klienta a nepotřebuje přihlášení k Riotu.
+
+Roster Control není schválen společností Riot Games a neodráží názory ani stanoviska společnosti Riot Games ani nikoho, kdo se oficiálně podílí na tvorbě nebo správě duševního vlastnictví Riot Games. Riot Games a veškeré související duševní vlastnictví jsou ochranné známky nebo registrované ochranné známky společnosti Riot Games, Inc.

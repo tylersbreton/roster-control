@@ -6125,7 +6125,9 @@ public class AppScreenTests
     private static readonly (string Code, string Store)[] StoreLanguages =
     [
         ("en-US", "en-US"), ("en-GB", "en-GB"), ("es-ES", "es-ES"), ("es-MX", "es-MX"), ("pt-BR", "pt-BR"),
-        ("fr-FR", "fr-FR"), ("ko-KR", "ko"), ("zh-CN", "zh-Hans"), ("zh-TW", "zh-Hant"), ("ja-JP", "ja"),
+        ("fr-FR", "fr-FR"), ("de-DE", "de-DE"), ("it-IT", "it"), ("pl-PL", "pl"), ("cs-CZ", "cs"), ("hu-HU", "hu"),
+        ("ro-RO", "ro"), ("el-GR", "el"), ("ru-RU", "ru"), ("tr-TR", "tr"), ("ko-KR", "ko"), ("zh-CN", "zh-Hans"),
+        ("zh-TW", "zh-Hant"), ("ja-JP", "ja"), ("vi-VN", "vi"),
     ];
 
     /// <summary>

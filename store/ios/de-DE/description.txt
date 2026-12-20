@@ -1,0 +1,21 @@
+Roster Control ist eine kostenlose Begleit-App für League-of-Legends-Spieler, die einen Champion-Pool meistern wollen, statt in der Championauswahl zu raten.
+
+BAUE DEINEN KADER
+• Sortiere deine Champions in Gruppen, eine pro Rolle oder nach deinen eigenen Vorstellungen, und markiere jeden als Main, Sekundär, Pocket oder Lernen mit einer Bewertung von 1–5 Sternen.
+• Speichere Builds für jeden Champion: Runenseiten, Gegenstandssets, Beschwörerzauber und Fähigkeitenreihenfolge. Roster Control sagt dir, wenn ein neuer Patch etwas daran ändert.
+• Führe Matchup-Notizen und Tags und schlage die Fähigkeiten, Gegenstände und Runen jedes Champions nach.
+
+BESSER PICKEN
+• Draft: Trage Banns und Picks ein, sobald sie passieren, und sieh deine besten Champions für deine Rolle, blind oder gegen deinen Lane-Gegner.
+• Konterpicks: Füge das gegnerische Team hinzu und erhalte deine stärksten Antworten, aus deinen eigenen Notizen und täglichen Ranglistenstatistiken.
+• Meta: tägliche Siegraten und Lane-Matchups von OP.GG aus Ranglistenspielen ab Smaragd, als Diagramm über die letzten 30 Tage.
+• Zufallswahl: Du kannst dich nicht entscheiden? Lose einen Champion aus oder ein ganzes Team mit einem Champion pro Rolle.
+
+DEINS, AUF JEDEM GERÄT
+• Funktioniert auf iPhone, iPad und Windows. Übertrage einen Kader oder eine vollständige Sicherung zwischen Geräten mit einem 8-stelligen Freigabecode, einem QR-Code oder einer Datei.
+• Alles wird auf deinem Gerät gespeichert. Kein Konto, keine Werbung, kein Tracking.
+• Auf Deutsch, Englisch, Spanisch, Portugiesisch, Französisch, Italienisch, Polnisch, Tschechisch, Ungarisch, Rumänisch, Griechisch, Russisch, Türkisch, Koreanisch, Chinesisch, Japanisch und Vietnamesisch.
+
+Roster Control verwendet nur öffentliche Spieldaten. Es liest oder verändert nie das Spiel oder seinen Client und braucht keine Riot-Anmeldung.
+
+Roster Control wird nicht von Riot Games unterstützt und spiegelt nicht die Ansichten oder Meinungen von Riot Games oder von jemandem wider, der offiziell an der Produktion oder Verwaltung von Riot-Games-Eigentum beteiligt ist. Riot Games und alle zugehörigen Eigentumsrechte sind Marken oder eingetragene Marken von Riot Games, Inc.

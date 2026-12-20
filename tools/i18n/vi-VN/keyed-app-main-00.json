@@ -1,0 +1,148 @@
+{
+ "entries": {
+  "\n{0} (OP.GG)": "\n{0} (OP.GG)",
+  "\nClick for the Meta tab.": "\nNhấn để mở thẻ Meta.",
+  "\nOP.GG: {0} over {1:N0} games": "\nOP.GG: {0} qua {1:N0} trận",
+  "\nYour best answer: {0}\nClick to open {1}'s Meta tab.": "\nLựa chọn tốt nhất của bạn: {0}\nNhấn để mở thẻ Meta của {1}.",
+  " — {0} matchup": " — đối đầu {0}",
+  " — every one.": " — tất cả.",
+  " — from its matchup notes": " — theo ghi chú đối đầu của tướng đó",
+  " · click to see picks for this player": " · nhấn để xem lựa chọn cho người chơi này",
+  " · click to select, then click a champion": " · nhấn để chọn, rồi nhấn vào một tướng",
+  " · couldn't download that patch's items, so only removals are listed": " · không tải được trang bị của phiên bản đó, nên chỉ liệt kê những thứ bị gỡ bỏ",
+  " · OP.GG: {0} for you": " · OP.GG: {0} cho bạn",
+  " · patch {0}": " · phiên bản {0}",
+  " · shared on patch {0}": " · chia sẻ ở phiên bản {0}",
+  " · your note says you're weak against it": " · ghi chú của bạn nói bạn yếu khi đối đầu tướng này",
+  " · your note: good": " · ghi chú của bạn: tốt",
+  " · your note: weak": " · ghi chú của bạn: yếu",
+  " (active)": " (đang dùng)",
+  " (checked {0:t})": " (kiểm tra lúc {0:t})",
+  " (copy)": " (bản sao)",
+  " (from that champion's matchup notes)": " (theo ghi chú đối đầu của tướng đó)",
+  " (guessed from the enemy picks; set the roles on the enemy picks if that's wrong)": " (đoán từ lựa chọn của đối phương; hãy đặt vai trò cho lựa chọn của đối phương nếu đoán sai)",
+  " (no build: base stats)": " (không có build: chỉ số cơ bản)",
+  " (or press R).": " (hoặc nhấn R).",
+  " (patch {0}).": " (phiên bản {0}).",
+  " avg vs these": " trung bình trước nhóm này",
+  " in {0}": " ở {0}",
+  " Not counted: {0}.": " Không tính: {0}.",
+  " one to ban it": " một lần để cấm",
+  " per 1k gold": " mỗi 1k vàng",
+  " Roles marked estimate are worked out from their matchups.": " Vai trò ghi \"ước tính\" được suy ra từ các cặp đối đầu.",
+  " since this build was saved on patch {0}": " kể từ khi build này được lưu ở phiên bản {0}",
+  " with {0} builds": {
+   "other": " với {0} build"
+  },
+  " with {0} haste": " với {0} điểm hồi kỹ năng",
+  ", ": ", ",
+  ", patch {0}": ", phiên bản {0}",
+  "; {0} have no answer. Most picked first.": "; {0} chưa có lựa chọn đối phó. Chọn nhiều nhất xếp trước.",
+  ": {0}": ": {0}",
+  ": {0} missing": ": thiếu {0}",
+  ": hovering {0}": ": đang trỏ {0}",
+  ": OP.GG {0}": ": OP.GG {0}",
+  ". Hover the marked items for details.": ". Di chuột lên các trang bị được đánh dấu để xem chi tiết.",
+  ". OP.GG publishes no stats for this role, so this is worked out from its matchups.": ". OP.GG không công bố số liệu cho vai trò này, nên số liệu được suy ra từ các cặp đối đầu.",
+  ". Passives aren't valued either.": ". Nội tại cũng không được tính giá trị.",
+  "…": "…",
+  "…and {0} more": {
+   "other": "…và thêm {0}"
+  },
+  "· Restart to update": "· Khởi động lại để cập nhật",
+  "· Update": "· Cập nhật",
+  "\"{0}\" has no items yet.": "\"{0}\" chưa có trang bị nào.",
+  "\"{0}\" is a folder. Choose a file.": "\"{0}\" là một thư mục. Hãy chọn một tệp.",
+  "\"{0}\" is too large to open.": "\"{0}\" quá lớn để mở.",
+  "({0} already there)": "(đã có {0})",
+  "({0} identical builds skipped)": {
+   "other": "(bỏ qua {0} build giống hệt)"
+  },
+  "(passive)": "(nội tại)",
+  "(The log is empty.)": "(Nhật ký trống.)",
+  "{0:0}%": "{0:0}%",
+  "{0:0}s cooldown": "hồi chiêu {0:0} giây",
+  "{0:N0} games": {
+   "other": "{0:N0} trận"
+  },
+  "{0:N0} games against listed opponents": {
+   "other": "{0:N0} trận gặp các đối thủ trong danh sách"
+  },
+  "{0:N0} games against them": {
+   "other": "{0:N0} trận gặp họ"
+  },
+  "{0:N0} gold": "{0:N0} vàng",
+  "{0:N0} gold less": "ít hơn {0:N0} vàng",
+  "{0:N0} gold more": "nhiều hơn {0:N0} vàng",
+  "{0}\n{1}": "{0}\n{1}",
+  "{0}\nCooldown by rank: {1}": "{0}\nHồi chiêu theo cấp: {1}",
+  "{0} — {1}": "{0} — {1}",
+  "{0} — click to sort": "{0} — nhấn để sắp xếp",
+  "{0} — open the Abilities tab": "{0} — mở thẻ Kỹ năng",
+  "{0} · {1:N0} gold": "{0} · {1:N0} vàng",
+  "{0} · {1}": "{0} · {1}",
+  "{0} · {1} — Roster Control build: {2}": "{0} · {1} — build Roster Control: {2}",
+  "{0} · {1} build notes": "{0} · ghi chú build {1}",
+  "{0} · {1} gold": "{0} · {1} vàng",
+  "{0} · {1} gold · {2} gold efficient": "{0} · {1} vàng · hiệu quả vàng {2}",
+  "{0} · champion notes": "{0} · ghi chú tướng",
+  "{0} · click to change": "{0} · nhấn để đổi",
+  "{0} · Cooldown": "{0} · Hồi chiêu",
+  "{0} · estimate": "{0} · ước tính",
+  "{0} · KEYSTONE": "{0} · NGỌC CHỦ CHỐT",
+  "{0} · SLOT {1}": "{0} · Ô {1}",
+  "{0} ({1:N0} gold) — click to count it or not": "{0} ({1:N0} vàng) — nhấn để tính hoặc bỏ tính",
+  "{0} ({1}, {2})": "{0} ({1}, {2})",
+  "{0} ({1})": "{0} ({1})",
+  "{0} ({1}{2})": "{0} ({1}{2})",
+  "{0} (copy)": "{0} (bản sao)",
+  "{0} (guess) · click to set": "{0} (đoán) · nhấn để đặt",
+  "{0} (in your roster) — open the Abilities tab": "{0} (trong danh sách tướng của bạn) — mở thẻ Kỹ năng",
+  "{0} (passive)": "{0} (nội tại)",
+  "{0} (up to)": "{0} (tối đa)",
+  "{0} {1}": "{0} {1}",
+  "{0} {1} per 1k gold": "{0} {1} mỗi 1k vàng",
+  "{0} / 18 levels": "{0} / 18 cấp",
+  "{0} / 9 selected": "đã chọn {0} / 9",
+  "{0} → {1} at level {2}": "{0} → {1} ở cấp {2}",
+  "{0} across {1}": "{0} trong {1}",
+  "{0} against {1} · {2}": "{0} gặp {1} · {2}",
+  "{0} an item's passive grants, often for a while or under a condition (not part of its stats or gold value)": "{0} mà nội tại của trang bị mang lại, thường trong một thời gian hoặc khi có điều kiện (không thuộc chỉ số hay giá trị vàng của nó)",
+  "{0} and {1}": "{0} và {1}",
+  "{0} base + {1}": "{0} cơ bản + {1}",
+  "{0} builds": {
+   "other": "{0} build"
+  },
+  "{0} builds need a look": {
+   "other": "{0} build cần xem lại"
+  },
+  "{0} builds need a look after patch changes (now {1})": {
+   "other": "{0} build cần xem lại sau thay đổi của phiên bản (hiện là {1})"
+  },
+  "{0} champions": {
+   "other": "{0} tướng"
+  },
+  "{0} chance": "tỉ lệ {0}",
+  "{0} chance (weighted)": "tỉ lệ {0} (có trọng số)",
+  "{0} contains {1} groups, {2} roster placements, {3} builds and {4} matchups (exported {5:g}).\n\nYour current data will be replaced. A safety backup is saved first.": "{0} chứa {1} nhóm, {2} vị trí trong danh sách tướng, {3} build và {4} cặp đối đầu (xuất lúc {5:g}).\n\nDữ liệu hiện tại của bạn sẽ bị thay thế. Một bản sao lưu an toàn sẽ được lưu trước.",
+  "{0} didn't respond in time. Check your internet connection.": "{0} không phản hồi kịp. Hãy kiểm tra kết nối internet của bạn.",
+  "{0} doesn't have that file (404).": "{0} không có tệp đó (404).",
+  "{0} even or unknown": "{0} cân bằng hoặc chưa rõ",
+  "{0} from passives": "{0} từ nội tại",
+  "{0} Game data is downloaded once on first start, then cached.": "{0} Dữ liệu game được tải một lần ở lần khởi động đầu tiên, rồi được lưu đệm.",
+  "{0} groups": {
+   "other": "{0} nhóm"
+  },
+  "{0} has {1} items": "{0} có {1} trang bị",
+  "{0} ignored warnings · show": {
+   "other": "{0} cảnh báo đã bỏ qua · hiện"
+  },
+  "{0} in {1}": "{0} ở {1}",
+  "{0} in {1} · open the tier list": "{0} ở {1} · mở tier list",
+  "{0} in {1} ({2})": "{0} ở {1} ({2})",
+  "{0} in {1} beat {2} of the {3} champions OP.GG publishes {4} stats for": "{0} ở vị trí {1} vượt {2} trong số {3} tướng mà OP.GG công bố số liệu {4}",
+  "{0} in {1}: {2} on {3}, {4} now ({5})": "{0} ở {1}: {2} vào {3}, hiện là {4} ({5})",
+  "{0} in a {1} build": "{0} trong một build {1}",
+  "{0} in Emerald+ ranked games, by day.": "{0} trong các trận xếp hạng Lục Bảo+, theo ngày."
+ }
+}

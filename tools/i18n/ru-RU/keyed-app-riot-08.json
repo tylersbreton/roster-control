@@ -1,0 +1,21 @@
+{
+ "entries": {
+  "Your Summoner's Rift games as {0}: {1}": "Ваши игры в Ущелье призывателей за {0}: {1}",
+  "Your Summoner's Rift games in lane against them:": "Ваши игры в Ущелье призывателей против них на линии:",
+  "Your Summoner's Rift games on this champion: ranked and normal draft": "Ваши игры в Ущелье призывателей на этом чемпионе: рейтинговые и обычный драфт",
+  "your team": "ваша команда",
+  "Your team": "Ваша команда",
+  "your team took the first: {0} in {1}": "первой взяла ваша команда: {0} из {1}",
+  "Your team's early objectives": "Ранние цели вашей команды",
+  "Your team's gold lead": "Преимущество вашей команды в золоте",
+  "your team's share of {0} · you there for {1} of yours": "доля вашей команды в {0} · вы были на {1} из ваших",
+  "your team's share of {0} taken": "доля вашей команды во взятых {0}",
+  "Your top games' timelines are on the way.": "Хронологии ваших игр на топе загружаются.",
+  "your tower fell first ({0})": "ваша башня пала первой ({0})",
+  "Your triple kill": "Ваше тройное убийство",
+  "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.": "Ваши обычные ОЛ: +{0} за победу, −{1} за поражение (медиана последних {2} изменений, которые приложение видело по отдельным играм). Riot не сообщает, какие игры были с автозаполнением или защитой, поэтому оценки ничего не угадывают.",
+  "Your wards: {0} · team {1} · theirs {2}": "Ваши тотемы: {0} · команда {1} · их {2}",
+  "Your week: {0}": "Ваша неделя: {0}",
+  "Yours: {0}, {1} of your team's, {2} of the {3}.": "Ваше: {0}, {1} от командного, {2} из {3}."
+ }
+}

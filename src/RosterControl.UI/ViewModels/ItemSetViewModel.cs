@@ -387,7 +387,7 @@ public sealed class ShopItemViewModel
 
 public sealed class ShopSectionViewModel(string title, IReadOnlyList<ShopItemViewModel> items)
 {
-    public string Title { get; } = title.ToUpperInvariant();
+    public string Title { get; } = title.ToUpperDisplay();
     public IReadOnlyList<ShopItemViewModel> Items { get; } = items;
 }
 

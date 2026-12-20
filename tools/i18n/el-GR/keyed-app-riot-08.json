@@ -1,0 +1,21 @@
+{
+ "entries": {
+  "Your Summoner's Rift games as {0}: {1}": "Οι αγώνες σας στο Φαράγγι των Επικαλεστών ως {0}: {1}",
+  "Your Summoner's Rift games in lane against them:": "Οι αγώνες σας στο Φαράγγι των Επικαλεστών στη λωρίδα απέναντί τους:",
+  "Your Summoner's Rift games on this champion: ranked and normal draft": "Οι αγώνες σας στο Φαράγγι των Επικαλεστών με αυτόν τον ήρωα: κατάταξη και κανονικό draft",
+  "your team": "η ομάδα σας",
+  "Your team": "Η ομάδα σας",
+  "your team took the first: {0} in {1}": "η ομάδα σας πήρε τον πρώτο: {0} σε {1}",
+  "Your team's early objectives": "Οι πρώιμοι στόχοι της ομάδας σας",
+  "Your team's gold lead": "Το προβάδισμα χρυσού της ομάδας σας",
+  "your team's share of {0} · you there for {1} of yours": "το μερίδιο της ομάδας σας από {0} · εσείς εκεί σε {1} από τους δικούς σας",
+  "your team's share of {0} taken": "το μερίδιο της ομάδας σας από {0} που κερδήθηκαν",
+  "Your top games' timelines are on the way.": "Τα χρονολόγια των αγώνων σας στο πάνω έρχονται.",
+  "your tower fell first ({0})": "ο πύργος σας έπεσε πρώτος ({0})",
+  "Your triple kill": "Ο τριπλός σας φόνος",
+  "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.": "Τα συνήθη LP σας: +{0} ανά νίκη, −{1} ανά ήττα (η διάμεσος των τελευταίων {2} αλλαγών που είδε η εφαρμογή αγώνα προς αγώνα). Η Riot δεν λέει ποιοι αγώνες ήταν με αυτόματη θέση ή προστατευμένοι, οπότε οι εκτιμήσεις δεν μαντεύουν.",
+  "Your wards: {0} · team {1} · theirs {2}": "Τα μάτια σας: {0} · ομάδα {1} · δικά τους {2}",
+  "Your week: {0}": "Η εβδομάδα σας: {0}",
+  "Yours: {0}, {1} of your team's, {2} of the {3}.": "Δικά σας: {0}, {1} της ομάδας σας, {2} από τους {3}."
+ }
+}

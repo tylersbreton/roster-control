@@ -1,0 +1,248 @@
+{
+ "entries": {
+  "{0} – {1}": "{0} – {1}",
+  "{0} · {1} · {2}": "{0} · {1} · {2}",
+  "{0} · {1} · {2} · {3} KDA": "{0} · {1} · {2} · {3} KDA",
+  "{0} · {1} · {2}, {3} of the team's": "{0} · {1} · {2}, {3} din ale echipei",
+  "{0} · {1} · about {2}*": "{0} · {1} · aproximativ {2}*",
+  "{0} · {1} · since {2}": "{0} · {1} · din {2}",
+  "{0} · {1} gold at 15 over the last {2} games": "{0} · {1} aur la 15 în ultimele {2} meciuri",
+  "{0} · {1} LP": "{0} · {1} PL",
+  "{0} · {1} over the last {2} games": "{0} · {1} în ultimele {2} meciuri",
+  "{0} · {1} over the last {2} games · this game {3} ({4})": "{0} · {1} în ultimele {2} meciuri · acest meci {3} ({4})",
+  "{0} · checking for new games…": "{0} · se caută meciuri noi…",
+  "{0} · fetching games ({1} to go)…": "{0} · se preiau meciurile (mai sunt {1})…",
+  "{0} · most: {1}": "{0} · cele mai multe: {1}",
+  "{0} · updated {1}": "{0} · actualizat {1}",
+  "{0} ({1} physical, {2} magic)": "{0} ({1} fizice, {2} magice)",
+  "{0} (you)": "{0} (tu)",
+  "{0} {1} games in the last {2} days, {3} won. Added as {4}.": "{0} {1} meciuri în ultimele {2} zile, {3} câștigate. Adăugat ca {4}.",
+  "{0} {1} over my last {2} games{3}": "{0} {1} în ultimele mele {2} meciuri{3}",
+  "{0} {1}, {2} LP": "{0} {1}, {2} PL",
+  "{0} ×{1}": "{0} ×{1}",
+  "{0} a game": "{0} pe meci",
+  "{0} a minute": "{0} pe minut",
+  "{0} ADC games": {
+   "one": "{0} meci ca ADC",
+   "few": "{0} meciuri ca ADC",
+   "other": "{0} de meciuri ca ADC"
+  },
+  "{0} ARAM games": {
+   "one": "{0} meci ARAM",
+   "few": "{0} meciuri ARAM",
+   "other": "{0} de meciuri ARAM"
+  },
+  "{0} assists": {
+   "one": "{0} asistență",
+   "few": "{0} asistențe",
+   "other": "{0} de asistențe"
+  },
+  "{0} before 14:00, {1} with a takedown and no death.": "{0} înainte de 14:00, {1} cu o eliminare și fără moarte.",
+  "{0} before 14:00, {1} with a takedown or an objective.": "{0} înainte de 14:00, {1} cu o eliminare sau un obiectiv.",
+  "{0} CS": "{0} CS",
+  "{0} CS · {1}/min": "{0} CS · {1}/min",
+  "{0} CS ({1}/min)": "{0} CS ({1}/min)",
+  "{0} CS, {1} a minute": "{0} CS, {1} pe minut",
+  "{0} CS/min": "{0} CS/min",
+  "{0} damage to champions": "{0} daune aduse campionilor",
+  "{0} deaths": {
+   "one": "{0} moarte",
+   "few": "{0} morți",
+   "other": "{0} de morți"
+  },
+  "{0} deaths a game over the last {1} games": "{0} morți pe meci în ultimele {1} meciuri",
+  "{0} dragons": {
+   "one": "{0} dragon",
+   "few": "{0} dragoni",
+   "other": "{0} de dragoni"
+  },
+  "{0} fights": {
+   "one": "{0} luptă",
+   "few": "{0} lupte",
+   "other": "{0} de lupte"
+  },
+  "{0} first of your team in a fight · {1} caught alone": "{0} primul din echipă într-o luptă · {1} prins singur",
+  "{0} frontline": {
+   "one": "{0} în prima linie",
+   "few": "{0} în prima linie",
+   "other": "{0} în prima linie"
+  },
+  "{0} games": {
+   "one": "{0} meci",
+   "few": "{0} meciuri",
+   "other": "{0} de meciuri"
+  },
+  "{0} games today": {
+   "one": "{0} meci azi",
+   "few": "{0} meciuri azi",
+   "other": "{0} de meciuri azi"
+  },
+  "{0} ganks": {
+   "one": "{0} gank",
+   "few": "{0} gank-uri",
+   "other": "{0} de gank-uri"
+  },
+  "{0} ganks a game before 14:00, {1} with a takedown and no death; the enemy jungler: {2}.": "{0} gank-uri pe meci înainte de 14:00, {1} cu o eliminare și fără moarte; junglerul inamic: {2}.",
+  "{0} gold": "{0} aur",
+  "{0} gold at 15": "{0} aur la 15",
+  "{0} gold/min": "{0} aur/min",
+  "{0} h ago": "acum {0} h",
+  "{0} in ARAM.": "{0} în ARAM.",
+  "{0} is your most played role: {1} in {2}.": "{0} este rolul tău cel mai jucat: {1} din {2}.",
+  "{0} jungle games": {
+   "one": "{0} meci în junglă",
+   "few": "{0} meciuri în junglă",
+   "other": "{0} de meciuri în junglă"
+  },
+  "{0} KDA": "{0} KDA",
+  "{0} KDA · {1} / {2} / {3}": "{0} KDA · {1} / {2} / {3}",
+  "{0} KDA · {1} CS/min": "{0} KDA · {1} CS/min",
+  "{0} kill participation": "{0} participare la ucideri",
+  "{0} killed you": "{0} te-a ucis",
+  "{0} kills": {
+   "one": "{0} ucidere",
+   "few": "{0} ucideri",
+   "other": "{0} de ucideri"
+  },
+  "{0} kills and assists": {
+   "one": "{0} ucidere sau asistență",
+   "few": "{0} ucideri și asistențe",
+   "other": "{0} de ucideri și asistențe"
+  },
+  "{0} later": "{0} mai târziu",
+  "{0} less": "{0} mai puțin",
+  "{0} loss streak": {
+   "one": "{0} înfrângere la rând",
+   "few": "{0} înfrângeri la rând",
+   "other": "{0} de înfrângeri la rând"
+  },
+  "{0} losses in a row": {
+   "one": "{0} înfrângere la rând",
+   "few": "{0} înfrângeri la rând",
+   "other": "{0} de înfrângeri la rând"
+  },
+  "{0} losses in a row; your goal is to stop after {1}.": "{0} înfrângeri la rând; ținta ta e să te oprești după {1}.",
+  "{0} losses in a row.": "{0} înfrângeri la rând.",
+  "{0} LP": "{0} PL",
+  "{0} LP to go · about {1} games at your recent win rate": "Mai sunt {0} PL · aproximativ {1} meciuri la rata ta recentă de victorie",
+  "{0} LP to go · not climbing at your recent win rate": "Mai sunt {0} PL · la rata ta recentă de victorie nu urci",
+  "{0} matters most: you win {1} when your team takes the first and {2} when theirs does.": "{0} contează cel mai mult: câștigi {1} când echipa ta îl ia pe primul și {2} când îl ia echipa lor.",
+  "{0} mid games": {
+   "one": "{0} meci pe mijloc",
+   "few": "{0} meciuri pe mijloc",
+   "other": "{0} de meciuri pe mijloc"
+  },
+  "{0} min": "{0} min",
+  "{0} min · wins {1} · losses {2}": "{0} min · victorii {1} · înfrângeri {2}",
+  "{0} min ago": "acum {0} min",
+  "{0} min: {1}": "{0} min: {1}",
+  "{0} minutes": {
+   "one": "{0} minut",
+   "few": "{0} minute",
+   "other": "{0} de minute"
+  },
+  "{0} more": "{0} mai mult",
+  "{0} more games are on the way.": {
+   "one": "Mai vine {0} meci.",
+   "few": "Mai vin {0} meciuri.",
+   "other": "Mai vin {0} de meciuri."
+  },
+  "{0} more games since {1}: {2}.": {
+   "one": "Încă {0} meci din {1}: {2}.",
+   "few": "Încă {0} meciuri din {1}: {2}.",
+   "other": "Încă {0} de meciuri din {1}: {2}."
+  },
+  "{0} objectives": {
+   "one": "{0} obiectiv",
+   "few": "{0} obiective",
+   "other": "{0} de obiective"
+  },
+  "{0} of {1} early deaths": "{0} din {1} morți timpurii",
+  "{0} of your team's damage": "{0} din daunele echipei tale",
+  "{0} of your team's damage over the last {1} games": "{0} din daunele echipei tale în ultimele {1} meciuri",
+  "{0} older games are still being updated with their runes' numbers.": {
+   "one": "{0} meci mai vechi încă se actualizează cu cifrele runelor lui.",
+   "few": "{0} meciuri mai vechi încă se actualizează cu cifrele runelor lor.",
+   "other": "{0} de meciuri mai vechi încă se actualizează cu cifrele runelor lor."
+  },
+  "{0} on the Rift, {1} ARAM": "{0} pe Rift, {1} ARAM",
+  "{0} plates lost": {
+   "one": "{0} placă pierdută",
+   "few": "{0} plăci pierdute",
+   "other": "{0} de plăci pierdute"
+  },
+  "{0} pts": "{0} pct.",
+  "{0} px": "{0} px",
+  "{0} roams": {
+   "one": "{0} roam",
+   "few": "{0} roam-uri",
+   "other": "{0} de roam-uri"
+  },
+  "{0} roams a game before 14:00, {1} paying off; you were there for {2} of your team's early objectives.": "{0} roam-uri pe meci înainte de 14:00, {1} rentabile; ai fost prezent la {2} din obiectivele timpurii ale echipei tale.",
+  "{0} s": "{0} s",
+  "{0} s every {1} min": "{0} s la fiecare {1} min",
+  "{0} s when it changes": "{0} s când se schimbă",
+  "{0} shut you down: you had {1} kills without dying": "{0} ți-a oprit seria: aveai {1} ucideri fără să mori",
+  "{0} since {1}": "{0} din {1}",
+  "{0} slides": {
+   "one": "{0} diapozitiv",
+   "few": "{0} diapozitive",
+   "other": "{0} de diapozitive"
+  },
+  "{0} sooner": "{0} mai devreme",
+  "{0} Summoner's Rift games": {
+   "one": "{0} meci pe Riftul Invocatorului",
+   "few": "{0} meciuri pe Riftul Invocatorului",
+   "other": "{0} de meciuri pe Riftul Invocatorului"
+  },
+  "{0} support games": {
+   "one": "{0} meci ca suport",
+   "few": "{0} meciuri ca suport",
+   "other": "{0} de meciuri ca suport"
+  },
+  "{0} takedowns": {
+   "one": "{0} eliminare",
+   "few": "{0} eliminări",
+   "other": "{0} de eliminări"
+  },
+  "{0} taken · {1} lost": "{0} luate · {1} pierdute",
+  "{0} top games": {
+   "one": "{0} meci pe sus",
+   "few": "{0} meciuri pe sus",
+   "other": "{0} de meciuri pe sus"
+  },
+  "{0} transitions": {
+   "one": "{0} tranziție",
+   "few": "{0} tranziții",
+   "other": "{0} de tranziții"
+  },
+  "{0} vision score": "{0} scor de vizibilitate",
+  "{0} vision score a minute on average.": "{0} scor de vizibilitate pe minut în medie.",
+  "{0} vision/min": "{0} vizibilitate/min",
+  "{0} win rate": "{0} rată de victorie",
+  "{0} win streak": {
+   "one": "{0} victorie la rând",
+   "few": "{0} victorii la rând",
+   "other": "{0} de victorii la rând"
+  },
+  "{0} wins in a row": {
+   "one": "{0} victorie la rând",
+   "few": "{0} victorii la rând",
+   "other": "{0} de victorii la rând"
+  },
+  "{0} wins in a row.": "{0} victorii la rând.",
+  "{0} with a takedown and no death": "{0} cu o eliminare și fără moarte",
+  "{0}–{1}": "{0}–{1}",
+  "{0}, {1} LP": "{0}, {1} PL",
+  "{0}, your {1} loss against {2}.": "{0}, înfrângerea ta nr. {1} contra lui {2}.",
+  "{0}, your {1} win against {2}.": "{0}, victoria ta nr. {1} contra lui {2}.",
+  "{0}: {1} → {2}?": "{0}: {1} → {2}?",
+  "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}: {1} pe minut în acest meci, media ta cu {2} este {3} ({4})",
+  "{0}: {1} before 14:00 ({2}).": "{0}: {1} înainte de 14:00 ({2}).",
+  "{0}: {1} in {2}; your most played, {3}: {4}.": "{0}: {1} din {2}; cel mai jucat al tău, {3}: {4}.",
+  "{0}: {1} in {2}.": "{0}: {1} din {2}.",
+  "{0}: {1} with it, {2} won": "{0}: {1} cu ea, {2} câștigate",
+  "{0}: {1}, from {2} before": "{0}: {1}, de la {2} înainte",
+  "{0}: good against {1}?": "{0}: bun contra lui {1}?"
+ }
+}

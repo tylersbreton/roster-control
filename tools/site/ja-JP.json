@@ -227,7 +227,6 @@
   "Bring your roster across.": "ロスターをそのまま。",
   "Send it from the Windows app with a share code and scan its QR code with your iPhone's camera.": "Windows版から共有コードで送り、iPhoneのカメラでQRコードを読み取るだけ。",
   "In your language.": "あなたの言語で。",
-  "The same ten languages as the Windows app.": "Windows版と同じ10言語に対応。",
   "Get it on the App Store": "App Storeで入手",
   "iOS 15 or later · free · no Riot login": "iOS 15以降 · 無料 · Riotログイン不要",
   "Roster Control on the App Store": "App StoreのRoster Control",
@@ -312,7 +311,11 @@
   "Home screen widgets": "ホーム画面ウィジェット",
   "On iPhone, iPad and Android, with a Riot ID added, you can add widgets that show today's games and LP and your goals. The app writes what they show to a file on your device that only the app and its widgets can read. Nothing is sent to the developer or anywhere else, and removing the Riot account clears it.": "iPhone、iPad、Android では、Riot ID を追加すると、今日の試合と LP、目標を表示するウィジェットを追加できます。アプリはウィジェットに表示する内容を、アプリとそのウィジェットだけが読めるデバイス上のファイルに書き込みます。開発者やその他の場所には何も送信されず、Riot アカウントを削除するとこのファイルも消去されます。",
   "Last updated December 15, 2026. This policy covers the Windows app, the iPhone and iPad app, the Android app, and this website.": "最終更新日：2026年12月15日。このポリシーは、Windowsアプリ、iPhone・iPadアプリ、Androidアプリ、およびこのウェブサイトに適用されます。",
-  "In the Windows app you can turn on League client integration. It's off until you do. The app then reads the League client running on your PC, over a connection that stays on that PC, and you choose what it reads: what champ select shows you (champions, bans and your team's roles), the result of each game when it ends, and the champion and skin you play while you're in a game. With every item turned off, the app doesn't read the client at all. It never changes anything in the client, and sends none of it anywhere.": "Windowsアプリでは、LoLクライアント連携をオンにできます。オンにするまではオフです。オンにすると、アプリはPCで実行中のLoLクライアントを読み取ります。この接続はそのPCの中だけで行われ、読み取る内容はあなたが選べます：チャンピオン選択で表示される内容（チャンピオン、バン、味方のロール）、各対戦が終わったときの結果、対戦中にプレイしているチャンピオンとスキンです。すべての項目をオフにすると、アプリはクライアントを一切読み取りません。クライアントの何も変更せず、どこにも送信しません。"
+  "In the Windows app you can turn on League client integration. It's off until you do. The app then reads the League client running on your PC, over a connection that stays on that PC, and you choose what it reads: what champ select shows you (champions, bans and your team's roles), the result of each game when it ends, and the champion and skin you play while you're in a game. With every item turned off, the app doesn't read the client at all. It never changes anything in the client, and sends none of it anywhere.": "Windowsアプリでは、LoLクライアント連携をオンにできます。オンにするまではオフです。オンにすると、アプリはPCで実行中のLoLクライアントを読み取ります。この接続はそのPCの中だけで行われ、読み取る内容はあなたが選べます：チャンピオン選択で表示される内容（チャンピオン、バン、味方のロール）、各対戦が終わったときの結果、対戦中にプレイしているチャンピオンとスキンです。すべての項目をオフにすると、アプリはクライアントを一切読み取りません。クライアントの何も変更せず、どこにも送信しません。",
+  "Last updated December 8, 2026. This policy covers the Windows app, the iPhone and iPad app, and this website.": "最終更新日：2026年12月8日。このポリシーは、Windowsアプリ、iPhone・iPadアプリ、およびこのウェブサイトに適用されます。",
+  "In the Windows app you can turn on League client integration. It's off until you do. The app then reads your champ select from the League client running on your PC, over a connection that stays on that PC. It reads only what champ select shows you (champions, bans and your team's roles) and when a game ends, never changes anything in the client, and sends none of it anywhere.": "Windowsアプリでは、LoLクライアント連携をオンにできます。オンにするまではオフです。オンにすると、アプリはPCで実行中のLoLクライアントからチャンピオン選択を読み取ります。この接続はそのPCの中だけで行われます。読み取るのはチャンピオン選択で表示される内容（チャンピオン、バン、味方のロール）と試合が終わったタイミングだけで、クライアントの何も変更せず、どこにも送信しません。",
+  "Your rank and champion mastery are fetched when the app refreshes and aren't stored on the stats server. The app keeps your rank each time it checks, to chart your LP history, and keeps your notifications, both only on your device.": "ランクとチャンピオンマスタリーはアプリの更新時に取得され、統計サーバーには保存されません。アプリはLPの推移を表示するため、確認するたびにランクを保存し、通知も保管します。どちらも端末内だけに保存されます。",
+  "The same languages as the Windows app.": "Windows版と同じ言語に対応。"
  },
  "i18n": {
   "index.html": {

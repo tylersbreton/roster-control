@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="el-GR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Πολιτική απορρήτου | Roster Control</title>
+<meta name="description" content="Το Roster Control κρατά τα δεδομένα σας στη συσκευή σας: χωρίς λογαριασμούς, χωρίς διαφημίσεις και χωρίς παρακολούθηση. Τι λαμβάνει η εφαρμογή και τι στέλνουν οι αναζητήσεις Riot ID, η Αποστολή σχολίων και οι κωδικοί κοινοποίησης.">
+<link rel="canonical" href="https://tylersbreton.github.io/roster-control/el/privacy/">
+<!--hreflang-->
+<link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
+<link rel="alternate" hreflang="es-ES" href="https://tylersbreton.github.io/roster-control/es-es/privacy/">
+<link rel="alternate" hreflang="es" href="https://tylersbreton.github.io/roster-control/es/privacy/">
+<link rel="alternate" hreflang="pt-BR" href="https://tylersbreton.github.io/roster-control/pt-br/privacy/">
+<link rel="alternate" hreflang="fr" href="https://tylersbreton.github.io/roster-control/fr/privacy/">
+<link rel="alternate" hreflang="de" href="https://tylersbreton.github.io/roster-control/de/privacy/">
+<link rel="alternate" hreflang="it" href="https://tylersbreton.github.io/roster-control/it/privacy/">
+<link rel="alternate" hreflang="pl" href="https://tylersbreton.github.io/roster-control/pl/privacy/">
+<link rel="alternate" hreflang="cs" href="https://tylersbreton.github.io/roster-control/cs/privacy/">
+<link rel="alternate" hreflang="hu" href="https://tylersbreton.github.io/roster-control/hu/privacy/">
+<link rel="alternate" hreflang="ro" href="https://tylersbreton.github.io/roster-control/ro/privacy/">
+<link rel="alternate" hreflang="el" href="https://tylersbreton.github.io/roster-control/el/privacy/">
+<link rel="alternate" hreflang="ru" href="https://tylersbreton.github.io/roster-control/ru/privacy/">
+<link rel="alternate" hreflang="tr" href="https://tylersbreton.github.io/roster-control/tr/privacy/">
+<link rel="alternate" hreflang="ko" href="https://tylersbreton.github.io/roster-control/ko/privacy/">
+<link rel="alternate" hreflang="zh-CN" href="https://tylersbreton.github.io/roster-control/zh-cn/privacy/">
+<link rel="alternate" hreflang="zh-TW" href="https://tylersbreton.github.io/roster-control/zh-tw/privacy/">
+<link rel="alternate" hreflang="ja" href="https://tylersbreton.github.io/roster-control/ja/privacy/">
+<link rel="alternate" hreflang="vi" href="https://tylersbreton.github.io/roster-control/vi/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://tylersbreton.github.io/roster-control/privacy/">
+<!--/hreflang-->
+<meta name="theme-color" content="#0a1018">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Roster Control">
+<meta property="og:title" content="Πολιτική απορρήτου του Roster Control">
+<meta property="og:description" content="Χωρίς λογαριασμούς, χωρίς διαφημίσεις και χωρίς παρακολούθηση: τα ρόστερ σας μένουν στη συσκευή σας.">
+<meta property="og:url" content="https://tylersbreton.github.io/roster-control/el/privacy/">
+<style>
+  :root {
+    --bg: #0a1018;
+    --bg-2: #0e1622;
+    --surface: #111b28;
+    --border: #22303f;
+    --text: #e8e2d4;
+    --text-2: #a9b1bd;
+    --muted: #7c8794;
+    --gold: #c8aa6e;
+    --gold-light: #f0e6d2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--gold); }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10, 16, 24, 0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 20px; height: 58px; max-width: 1120px; }
+  .brand { font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); text-decoration: none; font-size: 14px; }
+  nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
+  nav a { color: var(--text-2); text-decoration: none; font-size: 14px; }
+  nav a:hover { color: var(--gold-light); }
+
+  .langs { position: relative; }
+  :lang(ja) .brand, :lang(ko) .brand, :lang(zh) .brand { letter-spacing: 0.04em; }
+  h1, h2 { word-break: auto-phrase; }
+  :lang(ko) h1, :lang(ko) h2, :lang(ko) .lead { word-break: keep-all; }
+  .langs summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-2); font-size: 14px; padding: 6px 4px; }
+  .langs summary::-webkit-details-marker { display: none; }
+  .langs summary:hover, .langs[open] summary { color: var(--gold-light); }
+  .langs summary svg { width: 16px; height: 16px; flex: none; }
+  .langs ul { position: absolute; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; min-width: 210px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+  .langs a { display: block; padding: 7px 12px; border-radius: 7px; color: var(--text-2); text-decoration: none; font-size: 14px; }
+  .langs a:hover { background: var(--bg-2); color: var(--gold-light); }
+  .langs a[aria-current] { color: var(--gold-light); font-weight: 600; }
+
+  main { padding: 56px 0 40px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 0 0 16px; color: var(--gold-light); }
+  .lead { font-size: 18px; color: var(--text-2); margin: 0 0 8px; }
+  .updated { color: var(--muted); font-size: 14px; margin: 0 0 40px; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 40px 0 10px; color: var(--gold-light); }
+  p, li { color: var(--text-2); }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin: 0 0 8px; }
+  strong { color: var(--text); }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+  footer p { margin: 0 0 10px; color: var(--muted); }
+
+  @media (max-width: 820px) {
+    nav { display: none; }
+    header.top .langs { margin-left: auto; }
+    main { padding-top: 36px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">Roster Control</a>
+    <nav aria-label="Ιστότοπος">
+      <a href="../">Διαχείριση ρόστερ</a>
+      <a href="../randomizer/">Τυχαία επιλογή</a>
+      <a href="https://github.com/tylersbreton/roster-control">GitHub</a>
+    </nav>
+    <!--langs--><details class="langs"><summary aria-label="Γλώσσα"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>Ελληνικά</span></summary><ul><li><a href="../../privacy/" hreflang="en" lang="en">English</a></li><li><a href="../../es-es/privacy/" hreflang="es-ES" lang="es-ES">Español (España)</a></li><li><a href="../../es/privacy/" hreflang="es" lang="es-MX">Español (Latinoamérica)</a></li><li><a href="../../pt-br/privacy/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../../fr/privacy/" hreflang="fr" lang="fr-FR">Français</a></li><li><a href="../../de/privacy/" hreflang="de" lang="de-DE">Deutsch</a></li><li><a href="../../it/privacy/" hreflang="it" lang="it-IT">Italiano</a></li><li><a href="../../pl/privacy/" hreflang="pl" lang="pl-PL">Polski</a></li><li><a href="../../cs/privacy/" hreflang="cs" lang="cs-CZ">Čeština</a></li><li><a href="../../hu/privacy/" hreflang="hu" lang="hu-HU">Magyar</a></li><li><a href="../../ro/privacy/" hreflang="ro" lang="ro-RO">Română</a></li><li><a href="../../el/privacy/" hreflang="el" lang="el-GR" aria-current="true">Ελληνικά</a></li><li><a href="../../ru/privacy/" hreflang="ru" lang="ru-RU">Русский</a></li><li><a href="../../tr/privacy/" hreflang="tr" lang="tr-TR">Türkçe</a></li><li><a href="../../ko/privacy/" hreflang="ko" lang="ko-KR">한국어</a></li><li><a href="../../zh-cn/privacy/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="../../zh-tw/privacy/" hreflang="zh-TW" lang="zh-TW">繁體中文</a></li><li><a href="../../ja/privacy/" hreflang="ja" lang="ja-JP">日本語</a></li><li><a href="../../vi/privacy/" hreflang="vi" lang="vi-VN">Tiếng Việt</a></li></ul></details><!--/langs-->
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>Πολιτική απορρήτου</h1>
+    <p class="lead">Το Roster Control κρατά τα δεδομένα σας στη συσκευή σας. Δεν έχει λογαριασμούς, διαφημίσεις ή παρακολούθηση.</p>
+    <p class="updated">Τελευταία ενημέρωση 18 Δεκεμβρίου 2026. Αυτή η πολιτική καλύπτει την εφαρμογή για Windows, την εφαρμογή για iPhone και iPad, την εφαρμογή για Android και αυτόν τον ιστότοπο.</p>
+
+    <h2>Τι μένει στη συσκευή σας</h2>
+    <p>Τα ρόστερ, οι βαθμολογίες, τα build, οι σημειώσεις, οι αναμετρήσεις και οι ρυθμίσεις σας αποθηκεύονται μόνο στη συσκευή σας, στον φάκελο της εφαρμογής. Τα αντίγραφα ασφαλείας είναι αρχεία που κρατάτε όπου επιλέγετε. Ο προγραμματιστής δεν λαμβάνει ποτέ τίποτα από αυτά. Το αντίγραφο ασφαλείας του ίδιου του τηλεφώνου σας (iCloud ή το αντίγραφο ασφαλείας του Android στον λογαριασμό σας Google) μπορεί να τα περιλαμβάνει, σύμφωνα με τους όρους της Apple ή της Google.</p>
+
+    <h2>Σύνδεση με το League client</h2>
+    <p>Στην εφαρμογή για Windows μπορείτε να ενεργοποιήσετε τη σύνδεση με το League client. Είναι απενεργοποιημένη μέχρι να το κάνετε. Τότε η εφαρμογή διαβάζει το League client που εκτελείται στον υπολογιστή σας, μέσω μιας σύνδεσης που μένει σε αυτόν τον υπολογιστή, και εσείς επιλέγετε τι διαβάζει: ό,τι σας δείχνει η επιλογή ηρώων (ήρωες, αποκλεισμούς και τους ρόλους της ομάδας σας), το αποτέλεσμα κάθε αγώνα όταν τελειώνει, και τον ήρωα και την εμφάνιση που παίζετε όσο είστε σε αγώνα. Με όλα απενεργοποιημένα, η εφαρμογή δεν διαβάζει καθόλου το client. Δεν αλλάζει ποτέ τίποτα στο client και δεν στέλνει τίποτα από αυτά πουθενά.</p>
+
+    <h2>Επικαλύψεις stream</h2>
+    <p>Στην εφαρμογή για Windows, με προστεθειμένο Riot ID, μπορείτε να ενεργοποιήσετε επικαλύψεις stream για το OBS. Είναι απενεργοποιημένες μέχρι να το κάνετε. Τότε η εφαρμογή σερβίρει τις επικαλύψεις που προσθέτετε (την κατάταξή σας, το πλήθος νικών/ηττών σας, τον τελευταίο σας αγώνα, έναν στόχο, το σερί σας, τις τυχαίες σας επιλογές, τα στατιστικά που επιλέγετε και, αν το επιλέξετε, τον ήρωα που παίζετε) ως ιστοσελίδες από τον υπολογιστή σας. Μόνο αυτός ο υπολογιστής μπορεί να τις ανοίξει, εκτός αν επιτρέψετε άλλον υπολογιστή στο δίκτυό σας (υπολογιστή streaming), και κάθε διεύθυνση έχει ένα τυχαίο τμήμα, οπότε μόνο όποιος έχει τον σύνδεσμο μπορεί. Τίποτα δεν στέλνεται στον προγραμματιστή ή οπουδήποτε αλλού.</p>
+
+    <h2>Widget αρχικής οθόνης</h2>
+    <p>Σε iPhone, iPad και Android, με προστεθειμένο Riot ID, μπορείτε να προσθέσετε widget που δείχνουν τους σημερινούς αγώνες και τα LP σας και τους στόχους σας. Η εφαρμογή γράφει όσα δείχνουν σε ένα αρχείο στη συσκευή σας που μπορούν να διαβάσουν μόνο η εφαρμογή και τα widget της. Τίποτα δεν στέλνεται στον προγραμματιστή ή οπουδήποτε αλλού, και η αφαίρεση του λογαριασμού Riot το καθαρίζει.</p>
+
+    <h2>Τι λαμβάνει η εφαρμογή</h2>
+    <p>Για να εμφανίζει δεδομένα του παιχνιδιού, η εφαρμογή λαμβάνει δημόσια αρχεία. Αυτά τα αιτήματα δεν περιέχουν τίποτα για εσάς, αλλά όπως κάθε αίτημα στο διαδίκτυο δείχνουν τη διεύθυνση IP σας στον server που απαντά:</p>
+    <ul>
+      <li><strong>Data Dragon της Riot Games:</strong> ήρωες, αντικείμενα, ρούνοι, ξόρκια επικαλεστή και οι εικόνες τους.</li>
+      <li><strong>Community Dragon:</strong> αριθμοί ικανοτήτων και ρούνων, και εικονογράφηση.</li>
+      <li><strong>Meraki Analytics:</strong> οι ρόλοι στους οποίους παίζεται κάθε ήρωας.</li>
+      <li><strong>Ο server στατιστικών του Roster Control, στο Cloudflare:</strong> τα καθημερινά ποσοστά νικών κατάταξης και οι αναμετρήσεις του OP.GG για την καρτέλα Meta, οι αλλαγές ηρώων κάθε patch για την Ανασκόπηση patch και όσα αλλάζει ο δοκιμαστικός διακομιστής (PBE) για το επόμενο patch για τη σελίδα Επόμενο patch (και τα δύο υπολογίζονται από τα αρχεία του παιχνιδιού).</li>
+      <li><strong>GitHub:</strong> έλεγχοι και λήψεις ενημερώσεων, μόνο στην εφαρμογή για Windows.</li>
+    </ul>
+
+    <h2>Riot ID και ιστορικό αγώνων</h2>
+    <p>Στις Ρυθμίσεις μπορείτε να προσθέσετε ένα Riot ID και μια περιοχή, ώστε η εφαρμογή να δείχνει τους αγώνες σας και να τους χρησιμοποιεί σε άλλες σελίδες. Δεν γίνεται καμία αναζήτηση μέχρι να προσθέσετε ένα.</p>
+    <ul>
+      <li>Το Riot ID και η περιοχή σας αποθηκεύονται στη συσκευή σας. Για να βρει τους αγώνες σας, η εφαρμογή τα στέλνει, και μετά τον αριθμό λογαριασμού που επιστρέφει η Riot για αυτά, στον server στατιστικών του Roster Control, που ρωτά το API της Riot Games. Η εφαρμογή δεν κρατά ποτέ το κλειδί API της Riot.</li>
+      <li>Ο server στατιστικών κρατά αντίγραφο κάθε αγώνα που λαμβάνει από τη Riot, ώστε κάθε αγώνας να λαμβάνεται μόνο μία φορά όσοι κι αν συμμετείχαν σε αυτόν, και ώστε οι αγώνες να μπορούν αργότερα να δώσουν συνολικά στατιστικά ηρώων. Ένας αποθηκευμένος αγώνας περιέχει ό,τι δείχνουν τα δεδομένα αγώνων της Riot για και τους δέκα παίκτες: τα Riot ID και τους αριθμούς λογαριασμού Riot τους, ήρωες, ρόλους, αποτελέσματα, φόνους, θανάτους, βοήθειες, αντικείμενα, ρούνους και άλλους αριθμούς από εκείνον τον αγώνα, τα ίδια που δείχνει ο πίνακας αποτελεσμάτων του. Η πλήρης απάντηση της Riot για κάθε αγώνα, και για κάθε χρονολόγιο, κρατείται επίσης, συμπιεσμένη, ώστε να μπορεί να εμφανιστεί περισσότερο από αυτήν αργότερα χωρίς να ρωτηθεί ξανά η Riot· εκτός από τον ίδιο τον αγώνα, περιλαμβάνει το εικονίδιο προφίλ και το επίπεδο επικαλεστή κάθε παίκτη.</li>
+      <li>Ο server στατιστικών δεν καταγράφει ποιος αναζήτησε οτιδήποτε ή ποιο Riot ID ζήτησε ποιους αγώνες. Τα Riot ID, οι αριθμοί λογαριασμού και οι αριθμοί αγώνων στέλνονται μέσα στα αιτήματα, όχι σε διευθύνσεις ιστού, οπότε δεν εμφανίζονται στα αρχεία καταγραφής αιτημάτων.</li>
+      <li>Η εφαρμογή λαμβάνει επίσης τα χρονολόγια των αγώνων σας, στο παρασκήνιο μετά την ανανέωση των αγώνων σας και όταν ανοίγετε έναν αγώνα, και ο server στατιστικών κρατά το καθένα: τον χρυσό, τα CS, το επίπεδο και τη θέση στον χάρτη κάθε παίκτη λεπτό προς λεπτό, τις αγορές αντικειμένων, τη σειρά ικανοτήτων, τους φόνους και πού συνέβησαν, τα μάτια που τοποθετήθηκαν και καταστράφηκαν, και τους στόχους. Δεν περιέχει Riot ID ή αριθμούς λογαριασμού.</li>
+      <li>Η κατάταξη και η μαεστρία ηρώων σας λαμβάνονται όταν η εφαρμογή κάνει ανανέωση και δεν αποθηκεύονται στον server στατιστικών. Η εφαρμογή κρατά την κατάταξή σας κάθε φορά που κάνει έλεγχο, για να δημιουργεί το γράφημα του ιστορικού LP σας, και κρατά τις ειδοποιήσεις σας, και τα δύο μόνο στη συσκευή σας. Τα αντίγραφα ασφαλείας που δημιουργείτε περιέχουν επίσης το ιστορικό LP, μαζί με τους στόχους και το Riot ID σας, ώστε μια άλλη συσκευή να μπορεί να το επαναφέρει.</li>
+      <li>Η εφαρμογή κρατά τους αγώνες που έχει λάβει στη συσκευή σας, ώστε να μη λαμβάνονται ξανά. Η αφαίρεση του λογαριασμού Riot στις Ρυθμίσεις διαγράφει το αποθηκευμένο Riot ID, αυτούς τους αγώνες και το ιστορικό LP από τη συσκευή σας.</li>
+    </ul>
+    <p>Αν συμμετείχατε σε έναν αποθηκευμένο αγώνα και θέλετε να αφαιρεθούν το Riot ID και ο αριθμός λογαριασμού σας από τον server στατιστικών, στείλτε σχόλια ζητώντας το και αφήστε μια διεύθυνση email. Μη βάλετε το Riot ID σας στα σχόλια, επειδή τα σχόλια είναι δημόσια: ο προγραμματιστής θα σας το ζητήσει με email. Το Riot ID και ο αριθμός λογαριασμού σας αντικαθίστανται τότε με «Αφαιρέθηκε από τον χρήστη» σε κάθε αποθηκευμένο αγώνα, και σε αγώνες που θα αποθηκευτούν αργότερα. Οι ίδιοι οι αγώνες μένουν, επειδή οι άλλοι παίκτες σε αυτούς δεν το ζήτησαν.</p>
+
+    <h2>Αποστολή σχολίων</h2>
+    <p>Η Αποστολή σχολίων στέλνει πληροφορίες για εσάς μόνο όταν πατήσετε Αποστολή:</p>
+    <ul>
+      <li>Ο τίτλος και η περιγραφή σας γίνονται δημόσιο issue στο GitHub, όπου μπορεί να τα διαβάσει οποιοσδήποτε.</li>
+      <li>Η έκδοση της εφαρμογής, το μοντέλο της συσκευής, το λειτουργικό σύστημα, η γλώσσα, η έκδοση των δεδομένων του παιχνιδιού και η διάταξη της οθόνης προστίθενται για να βοηθήσουν με τα σφάλματα. Η φόρμα τα δείχνει πριν από την αποστολή.</li>
+      <li>Το πρόσφατο αρχείο καταγραφής της εφαρμογής επισυνάπτεται μόνο αν επιλέξετε το πλαίσιο. Το όνομα χρήστη και τα ονόματα φακέλων σας αφαιρούνται πρώτα από αυτό.</li>
+      <li>Μια διεύθυνση email, μόνο αν αφήσετε μία. Δεν δημοσιεύεται ποτέ: αποθηκεύεται ιδιωτικά ώστε να μπορεί να απαντήσει ο προγραμματιστής και δεν χρησιμοποιείται για τίποτα άλλο.</li>
+    </ul>
+    <p>Για να διαγραφεί η διεύθυνση email σας, στείλτε σχόλια ζητώντας το, με τον αριθμό του issue σας.</p>
+
+    <h2>Κωδικοί κοινοποίησης</h2>
+    <p>Ένας κωδικός κοινοποίησης μεταφέρει ένα ρόστερ ή ένα αντίγραφο ασφαλείας σε άλλη συσκευή. Η εφαρμογή το κρυπτογραφεί στη συσκευή σας με ένα κλειδί που δημιουργείται από τον κωδικό, οπότε ο server κρατά μόνο δεδομένα που δεν μπορεί να διαβάσει, και ποτέ τον ίδιο τον κωδικό. Διαγράφεται όταν χρησιμοποιηθεί ο κωδικός και δεν μπορεί να χρησιμοποιηθεί μετά από 30 λεπτά, οπότε διαγράφεται επίσης.</p>
+
+    <h2>Φιλοδωρήματα</h2>
+    <p>Τα φιλοδωρήματα στην εφαρμογή για iPhone και iPad πληρώνονται μέσω της Apple, και στην εφαρμογή για Android μέσω Google Play. Την πληρωμή τη διαχειρίζεται η Apple ή η Google: ο προγραμματιστής δεν λαμβάνει ποτέ το όνομα, τη διεύθυνση email ή τα στοιχεία πληρωμής σας.</p>
+
+    <h2>Πλήθος αιτημάτων</h2>
+    <p>Ο server στατιστικών μετρά τα αιτήματα που απαντά, για να βλέπει πόσο και πού χρησιμοποιείται η εφαρμογή. Για κάθε αίτημα μετρά τι ζητήθηκε (για παράδειγμα τα στατιστικά της καρτέλας Meta, μια αναζήτηση Riot ή ένας κωδικός κοινοποίησης), τη χώρα και την πολιτεία ή περιφέρεια από την οποία ήρθε, που τις υπολογίζει το Cloudflare από τη διεύθυνση IP, την έκδοση της εφαρμογής και το είδος της συσκευής (Windows, iPhone, iPad ή Android), αν λειτούργησε και πόσο χρόνο χρειάστηκε. Η διεύθυνση IP, η πόλη και οτιδήποτε θα μπορούσε να ξεχωρίσει ένα άτομο από ένα άλλο δεν κρατούνται, και οι περιοχές με πολύ λίγα αιτήματα εμφανίζονται μόνο ως μέρος της χώρας τους. Τα πλήθη κρατούνται για 90 ημέρες. Η ίδια η εφαρμογή δεν στέλνει δεδομένα χρήσης: τίποτα σε αυτήν δεν καταγράφει τι κάνετε.</p>
+
+    <h2>Αναφορές σφαλμάτων</h2>
+    <p>Όταν κάτι πάει στραβά, η εφαρμογή μπορεί να στείλει μια αναφορά σφάλματος, αλλά μόνο αν συμφωνήσετε: ρωτά κάθε φορά, εκτός αν επιλέξετε Αποστολή πάντα ή Ποτέ αποστολή στις Ρυθμίσεις → Αναφορές σφαλμάτων. Μια αναφορά περιέχει τον τύπο και το μήνυμα του σφάλματος, τα σημεία του κώδικα της εφαρμογής από τα οποία πέρασε, πού στην εφαρμογή συνέβη, την έκδοση της εφαρμογής, το είδος της συσκευής και την έκδοση του λειτουργικού συστήματος. Τα ονόματα φακέλων, οι διευθύνσεις email και τα Riot ID αφαιρούνται στη συσκευή σας και ξανά στον server, και τίποτα σε μια αναφορά δεν δείχνει ποιος την έστειλε. Μια αναφορά κρατείται έως 180 ημέρες μετά την τελευταία αναφορά του ίδιου σφάλματος.</p>
+
+    <h2>Όρια κατά της κατάχρησης</h2>
+    <p>Για να αποτρέψει την κατάχρηση, ο server στατιστικών μετρά τους κωδικούς κοινοποίησης, τις αναφορές σχολίων, τις αναφορές σφαλμάτων και τις αναζητήσεις Riot από κάθε δίκτυο για έως μία ώρα. Αποθηκεύει ένα μονόδρομο hash της διεύθυνσης IP, όχι την ίδια τη διεύθυνση, και διαγράφει τα πλήθη μέσα σε λίγες ώρες.</p>
+
+    <h2>Παιδιά</h2>
+    <p>Το Roster Control δεν συλλέγει εν γνώσει του πληροφορίες από παιδιά. Οι μόνες πληροφορίες που μπορεί να συλλέξει για κάποιον είναι όσες επιλέγει να στείλει με την Αποστολή σχολίων ή μια αναφορά σφάλματος, και ένα Riot ID που προσθέτει στις Ρυθμίσεις.</p>
+
+    <h2>Αλλαγές</h2>
+    <p>Αν αλλάξει αυτή η πολιτική, η νέα έκδοση θα δημοσιευτεί σε αυτή τη σελίδα με νέα ημερομηνία. Κάθε προηγούμενη έκδοση βρίσκεται στο ιστορικό του έργου στο GitHub.</p>
+
+    <h2>Επικοινωνία</h2>
+    <p>Για ερωτήσεις σχετικά με το απόρρητο, χρησιμοποιήστε την Αποστολή σχολίων στο κάτω μέρος των Ρυθμίσεων της εφαρμογής ή ανοίξτε ένα issue στο GitHub.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="../">Roster Control</a> · <a href="https://github.com/tylersbreton/roster-control">Πηγαίος κώδικας στο GitHub</a> · <a href="https://github.com/tylersbreton/roster-control/issues">Άνοιγμα issue</a> · <a href="../terms/">Όροι</a></p>
+    <p>Το Roster Control δεν έχει εγκριθεί από τη Riot Games και δεν αντικατοπτρίζει τις απόψεις ή τις γνώμες της Riot Games ή οποιουδήποτε συμμετέχει επίσημα στην παραγωγή ή τη διαχείριση των ιδιοκτησιών της Riot Games. Η Riot Games και όλες οι σχετικές ιδιοκτησίες είναι εμπορικά σήματα ή σήματα κατατεθέντα της Riot Games, Inc.</p>
+  </div>
+</footer>
+</body>
+</html>

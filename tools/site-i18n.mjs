@@ -28,10 +28,20 @@ export const LANGUAGES = [
   { code: "es-MX", dir: "es", hreflang: "es", name: "Español (Latinoamérica)", locale: "es_MX" },
   { code: "pt-BR", dir: "pt-br", hreflang: "pt-BR", name: "Português (Brasil)", locale: "pt_BR" },
   { code: "fr-FR", dir: "fr", hreflang: "fr", name: "Français", locale: "fr_FR" },
+  { code: "de-DE", dir: "de", hreflang: "de", name: "Deutsch", locale: "de_DE" },
+  { code: "it-IT", dir: "it", hreflang: "it", name: "Italiano", locale: "it_IT" },
+  { code: "pl-PL", dir: "pl", hreflang: "pl", name: "Polski", locale: "pl_PL" },
+  { code: "cs-CZ", dir: "cs", hreflang: "cs", name: "Čeština", locale: "cs_CZ" },
+  { code: "hu-HU", dir: "hu", hreflang: "hu", name: "Magyar", locale: "hu_HU" },
+  { code: "ro-RO", dir: "ro", hreflang: "ro", name: "Română", locale: "ro_RO" },
+  { code: "el-GR", dir: "el", hreflang: "el", name: "Ελληνικά", locale: "el_GR" },
+  { code: "ru-RU", dir: "ru", hreflang: "ru", name: "Русский", locale: "ru_RU" },
+  { code: "tr-TR", dir: "tr", hreflang: "tr", name: "Türkçe", locale: "tr_TR" },
   { code: "ko-KR", dir: "ko", hreflang: "ko", name: "한국어", locale: "ko_KR" },
   { code: "zh-CN", dir: "zh-cn", hreflang: "zh-CN", name: "简体中文", locale: "zh_CN" },
   { code: "zh-TW", dir: "zh-tw", hreflang: "zh-TW", name: "繁體中文", locale: "zh_TW" },
   { code: "ja-JP", dir: "ja", hreflang: "ja", name: "日本語", locale: "ja_JP" },
+  { code: "vi-VN", dir: "vi", hreflang: "vi", name: "Tiếng Việt", locale: "vi_VN" },
 ];
 const htmlLang = l => (l.code === "en" ? "en" : l.code);
 

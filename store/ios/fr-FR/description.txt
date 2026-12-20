@@ -14,7 +14,7 @@ CHOISISSEZ MIEUX
 À VOUS, SUR TOUS VOS APPAREILS
 • Sur iPhone, iPad et Windows. Transférez un roster ou une sauvegarde complète d'un appareil à l'autre avec un code de 8 caractères, un QR code ou un fichier.
 • Tout est enregistré sur votre appareil. Pas de compte, pas de publicité, pas de pistage.
-• En français, anglais, espagnol, portugais, coréen, chinois et japonais.
+• En français, anglais, espagnol, portugais, allemand, italien, polonais, tchèque, hongrois, roumain, grec, russe, turc, coréen, chinois, japonais et vietnamien.
 
 Roster Control n'utilise que des données publiques du jeu. Il ne lit ni ne modifie jamais le jeu ou son client, et ne demande aucune connexion Riot.
 

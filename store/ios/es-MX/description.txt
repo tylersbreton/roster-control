@@ -14,7 +14,7 @@ ELIGE MEJOR
 TUYO, EN CADA DISPOSITIVO
 • Funciona en iPhone, iPad y Windows. Pasa un roster o una copia de seguridad completa entre dispositivos con un código de 8 caracteres, un código QR o un archivo.
 • Todo se guarda en tu dispositivo. Sin cuenta, sin anuncios, sin rastreo.
-• En español, inglés, portugués, francés, coreano, chino y japonés.
+• En español, inglés, portugués, francés, alemán, italiano, polaco, checo, húngaro, rumano, griego, ruso, turco, coreano, chino, japonés y vietnamita.
 
 Roster Control solo usa datos públicos del juego. Nunca lee ni modifica el juego ni su cliente, y no necesita iniciar sesión con Riot.
 

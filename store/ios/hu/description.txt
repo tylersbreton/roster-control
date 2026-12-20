@@ -1,0 +1,21 @@
+A Roster Control ingyenes kísérőalkalmazás azoknak a League of Legends játékosoknak, akik ki akarnak tanulni egy hőskészletet ahelyett, hogy hősválasztáskor találgatnának.
+
+ÉPÍTSD FEL A KERETEDET
+• Rendezd a hőseidet csoportokba, szerepenként egyet vagy saját szempont szerint, és jelöld mindegyiket Fő, Másodlagos, Alkalmi vagy Tanulás alatt besorolással, 1–5 csillagos értékeléssel.
+• Ments buildeket minden hőshöz: rúnalapokat, tárgykészleteket, idézői varázslatokat és képességsorrendet. A Roster Control szól, ha egy új patch valamit megváltoztat bennük.
+• Vezess párharc-jegyzeteket és címkéket, és nézd meg bármely hős képességeit, tárgyait és rúnáit.
+
+VÁLASSZ JOBBAN
+• Draft: rögzítsd a kitiltásokat és választásokat, ahogy történnek, és nézd meg a szerepedhez legjobb hőseidet, vakon vagy a sávellenfeled ellen.
+• Kontrák: add hozzá az ellenfél csapatát, és kapd meg a legerősebb válaszaidat a saját jegyzeteid és napi rangsorolt statok alapján.
+• Meta: napi győzelmi arányok és sávpárharcok az OP.GG-től Smaragd+ rangsorolt meccsekből, az utolsó 30 napra grafikonon.
+• Véletlen választás: nem tudsz dönteni? Sorsolj egy hőst, vagy egy egész csapatot szerepenként egy hőssel.
+
+A TIÉD, MINDEN ESZKÖZÖN
+• iPhone-on, iPaden és Windowson is működik. Vigyél át egy keretet vagy egy teljes biztonsági mentést eszközök között egy 8 karakteres megosztási kóddal, QR-kóddal vagy fájllal.
+• Minden az eszközödön tárolódik. Nincs fiók, nincsenek reklámok, nincs követés.
+• Magyarul, angolul, spanyolul, portugálul, franciául, németül, olaszul, lengyelül, csehül, románul, görögül, oroszul, törökül, koreaiul, kínaiul, japánul és vietnamiul.
+
+A Roster Control csak nyilvános játékadatokat használ. Soha nem olvassa és nem módosítja a játékot vagy a kliensét, és nem kell hozzá Riot-bejelentkezés.
+
+A Roster Controlt a Riot Games nem hagyta jóvá, és nem tükrözi a Riot Games vagy a Riot Games tulajdonainak előállításában vagy kezelésében hivatalosan részt vevő bármely személy nézeteit vagy véleményét. A Riot Games és minden kapcsolódó tulajdon a Riot Games, Inc. védjegye vagy bejegyzett védjegye.

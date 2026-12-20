@@ -1,0 +1,21 @@
+Roster Control là ứng dụng đồng hành miễn phí dành cho người chơi Liên Minh Huyền Thoại muốn làm chủ kho tướng của mình thay vì đoán mò khi chọn tướng.
+
+XÂY DỰNG DANH SÁCH TƯỚNG
+• Sắp xếp tướng vào các nhóm, mỗi vai trò một nhóm hoặc theo cách của bạn, và đánh dấu mỗi tướng là Chủ lực, Phụ, Tình huống hoặc Đang học, kèm điểm từ 1–5 sao.
+• Lưu build cho mọi tướng: bảng ngọc, bộ trang bị, phép bổ trợ và thứ tự nâng kỹ năng. Roster Control báo cho bạn khi phiên bản mới thay đổi điều gì đó trong chúng.
+• Ghi chú đối đầu và gắn thẻ, và tra cứu kỹ năng, trang bị và ngọc của bất kỳ tướng nào.
+
+CHỌN TƯỚNG TỐT HƠN
+• Cấm chọn: nhập các lượt cấm và chọn khi chúng diễn ra và xem những tướng tốt nhất của bạn cho vai trò của mình, khi chọn ẩn hoặc khi đã biết đối thủ cùng đường.
+• Khắc chế: thêm đội địch và nhận những lựa chọn đối phó mạnh nhất, từ ghi chú của chính bạn và số liệu xếp hạng hằng ngày.
+• Meta: tỉ lệ thắng và cặp đối đầu cùng đường hằng ngày từ OP.GG cho các trận xếp hạng Lục Bảo+, kèm biểu đồ 30 ngày qua.
+• Chọn ngẫu nhiên: phân vân? Quay một tướng, hoặc cả một đội với mỗi vai trò một tướng.
+
+CỦA BẠN, TRÊN MỌI THIẾT BỊ
+• Hoạt động trên iPhone, iPad và Windows. Chuyển danh sách tướng hoặc bản sao lưu đầy đủ giữa các thiết bị bằng mã chia sẻ 8 ký tự, mã QR hoặc tệp.
+• Mọi thứ được lưu trên thiết bị của bạn. Không tài khoản, không quảng cáo, không theo dõi.
+• Có tiếng Việt, tiếng Anh, tiếng Tây Ban Nha, tiếng Bồ Đào Nha, tiếng Pháp, tiếng Đức, tiếng Ý, tiếng Ba Lan, tiếng Séc, tiếng Hungary, tiếng Romania, tiếng Hy Lạp, tiếng Nga, tiếng Thổ Nhĩ Kỳ, tiếng Hàn, tiếng Trung và tiếng Nhật.
+
+Roster Control chỉ dùng dữ liệu game công khai. Ứng dụng không bao giờ đọc hay thay đổi game hoặc client của game, và không cần đăng nhập Riot.
+
+Roster Control không được Riot Games xác nhận và không phản ánh quan điểm hay ý kiến của Riot Games hoặc bất kỳ ai tham gia chính thức vào việc sản xuất hoặc quản lý các sản phẩm của Riot Games. Riot Games và mọi sản phẩm liên quan là thương hiệu hoặc thương hiệu đã đăng ký của Riot Games, Inc.

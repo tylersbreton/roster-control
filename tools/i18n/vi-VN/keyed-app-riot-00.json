@@ -1,0 +1,186 @@
+{
+ "entries": {
+  "{0} – {1}": "{0} – {1}",
+  "{0} · {1} · {2}": "{0} · {1} · {2}",
+  "{0} · {1} · {2} · {3} KDA": "{0} · {1} · {2} · {3} KDA",
+  "{0} · {1} · {2}, {3} of the team's": "{0} · {1} · {2}, {3} của đội",
+  "{0} · {1} · about {2}*": "{0} · {1} · khoảng {2}*",
+  "{0} · {1} · since {2}": "{0} · {1} · từ {2}",
+  "{0} · {1} gold at 15 over the last {2} games": "{0} · {1} vàng ở phút 15 trong {2} trận gần nhất",
+  "{0} · {1} LP": "{0} · {1} LP",
+  "{0} · {1} over the last {2} games": "{0} · {1} trong {2} trận gần nhất",
+  "{0} · {1} over the last {2} games · this game {3} ({4})": "{0} · {1} trong {2} trận gần nhất · trận này {3} ({4})",
+  "{0} · checking for new games…": "{0} · đang kiểm tra trận mới…",
+  "{0} · fetching games ({1} to go)…": "{0} · đang tải trận (còn {1})…",
+  "{0} · most: {1}": "{0} · nhiều nhất: {1}",
+  "{0} · updated {1}": "{0} · cập nhật {1}",
+  "{0} ({1} physical, {2} magic)": "{0} ({1} vật lý, {2} phép)",
+  "{0} (you)": "{0} (bạn)",
+  "{0} {1} games in the last {2} days, {3} won. Added as {4}.": "{0} {1} trận trong {2} ngày qua, thắng {3}. Đã thêm làm {4}.",
+  "{0} {1} over my last {2} games{3}": "{0} {1} trong {2} trận gần nhất của tôi{3}",
+  "{0} {1}, {2} LP": "{0} {1}, {2} LP",
+  "{0} ×{1}": "{0} ×{1}",
+  "{0} a game": "{0} mỗi trận",
+  "{0} a minute": "{0} mỗi phút",
+  "{0} ADC games": {
+   "other": "{0} trận Xạ Thủ"
+  },
+  "{0} ARAM games": {
+   "other": "{0} trận ARAM"
+  },
+  "{0} assists": {
+   "other": "{0} hỗ trợ"
+  },
+  "{0} before 14:00, {1} with a takedown and no death.": "{0} trước 14:00, {1} có hạ gục và không chết.",
+  "{0} before 14:00, {1} with a takedown or an objective.": "{0} trước 14:00, {1} có hạ gục hoặc mục tiêu lớn.",
+  "{0} CS": "{0} CS",
+  "{0} CS · {1}/min": "{0} CS · {1}/phút",
+  "{0} CS ({1}/min)": "{0} CS ({1}/phút)",
+  "{0} CS, {1} a minute": "{0} CS, {1} mỗi phút",
+  "{0} CS/min": "{0} CS/phút",
+  "{0} damage to champions": "{0} sát thương lên tướng",
+  "{0} deaths": {
+   "other": "{0} lần chết"
+  },
+  "{0} deaths a game over the last {1} games": "{0} lần chết mỗi trận trong {1} trận gần nhất",
+  "{0} dragons": {
+   "other": "{0} rồng"
+  },
+  "{0} fights": {
+   "other": "{0} giao tranh"
+  },
+  "{0} first of your team in a fight · {1} caught alone": "{0} lần lao vào giao tranh đầu tiên của đội · {1} lần bị bắt lẻ",
+  "{0} frontline": {
+   "other": "{0} lần đỡ đòn tuyến đầu"
+  },
+  "{0} games": {
+   "other": "{0} trận"
+  },
+  "{0} games today": {
+   "other": "{0} trận hôm nay"
+  },
+  "{0} ganks": {
+   "other": "{0} lần gank"
+  },
+  "{0} ganks a game before 14:00, {1} with a takedown and no death; the enemy jungler: {2}.": "{0} lần gank mỗi trận trước 14:00, {1} có hạ gục và không chết; người đi rừng đối phương: {2}.",
+  "{0} gold": "{0} vàng",
+  "{0} gold at 15": "{0} vàng ở phút 15",
+  "{0} gold/min": "{0} vàng/phút",
+  "{0} h ago": "{0} giờ trước",
+  "{0} in ARAM.": "{0} ở ARAM.",
+  "{0} is your most played role: {1} in {2}.": "{0} là vai trò bạn chơi nhiều nhất: {1} trong {2}.",
+  "{0} jungle games": {
+   "other": "{0} trận đi rừng"
+  },
+  "{0} KDA": "{0} KDA",
+  "{0} KDA · {1} / {2} / {3}": "{0} KDA · {1} / {2} / {3}",
+  "{0} KDA · {1} CS/min": "{0} KDA · {1} CS/phút",
+  "{0} kill participation": "{0} tham gia hạ gục",
+  "{0} killed you": "{0} đã hạ gục bạn",
+  "{0} kills": {
+   "other": "{0} hạ gục"
+  },
+  "{0} kills and assists": {
+   "other": "{0} hạ gục và hỗ trợ"
+  },
+  "{0} later": "muộn hơn {0}",
+  "{0} less": "ít hơn {0}",
+  "{0} loss streak": {
+   "other": "chuỗi {0} trận thua"
+  },
+  "{0} losses in a row": {
+   "other": "thua {0} trận liên tiếp"
+  },
+  "{0} losses in a row; your goal is to stop after {1}.": "Thua {0} trận liên tiếp; mục tiêu của bạn là dừng sau {1} trận.",
+  "{0} losses in a row.": "Thua {0} trận liên tiếp.",
+  "{0} LP": "{0} LP",
+  "{0} LP to go · about {1} games at your recent win rate": "Còn {0} LP · khoảng {1} trận với tỉ lệ thắng gần đây",
+  "{0} LP to go · not climbing at your recent win rate": "Còn {0} LP · không lên hạng với tỉ lệ thắng gần đây",
+  "{0} matters most: you win {1} when your team takes the first and {2} when theirs does.": "{0} quan trọng nhất: bạn thắng {1} khi đội bạn lấy được đầu tiên và {2} khi đội họ lấy được.",
+  "{0} mid games": {
+   "other": "{0} trận đường giữa"
+  },
+  "{0} min": "{0} phút",
+  "{0} min · wins {1} · losses {2}": "{0} phút · thắng {1} · thua {2}",
+  "{0} min ago": "{0} phút trước",
+  "{0} min: {1}": "Phút {0}: {1}",
+  "{0} minutes": {
+   "other": "{0} phút"
+  },
+  "{0} more": "nhiều hơn {0}",
+  "{0} more games are on the way.": {
+   "other": "Còn {0} trận nữa đang được tải."
+  },
+  "{0} more games since {1}: {2}.": {
+   "other": "Thêm {0} trận kể từ {1}: {2}."
+  },
+  "{0} objectives": {
+   "other": "{0} mục tiêu lớn"
+  },
+  "{0} of {1} early deaths": "{0} trong {1} lần chết sớm",
+  "{0} of your team's damage": "{0} sát thương của đội bạn",
+  "{0} of your team's damage over the last {1} games": "{0} sát thương của đội bạn trong {1} trận gần nhất",
+  "{0} older games are still being updated with their runes' numbers.": {
+   "other": "{0} trận cũ hơn vẫn đang được cập nhật số liệu ngọc."
+  },
+  "{0} on the Rift, {1} ARAM": "{0} ở Summoner's Rift, {1} ARAM",
+  "{0} plates lost": {
+   "other": "Mất {0} lớp giáp trụ"
+  },
+  "{0} pts": "{0} điểm",
+  "{0} px": "{0} px",
+  "{0} roams": {
+   "other": "{0} lần roam"
+  },
+  "{0} roams a game before 14:00, {1} paying off; you were there for {2} of your team's early objectives.": "{0} lần roam mỗi trận trước 14:00, {1} có hiệu quả; bạn có mặt ở {2} mục tiêu lớn đầu trận của đội.",
+  "{0} s": "{0} giây",
+  "{0} s every {1} min": "{0} giây mỗi {1} phút",
+  "{0} s when it changes": "{0} giây khi thay đổi",
+  "{0} shut you down: you had {1} kills without dying": "{0} đã chặn chuỗi của bạn: bạn có {1} hạ gục mà không chết",
+  "{0} since {1}": "{0} từ {1}",
+  "{0} slides": {
+   "other": "{0} trang trình chiếu"
+  },
+  "{0} sooner": "sớm hơn {0}",
+  "{0} Summoner's Rift games": {
+   "other": "{0} trận Summoner's Rift"
+  },
+  "{0} support games": {
+   "other": "{0} trận Hỗ Trợ"
+  },
+  "{0} takedowns": {
+   "other": "{0} lượt tham gia hạ gục"
+  },
+  "{0} taken · {1} lost": "Lấy {0} · mất {1}",
+  "{0} top games": {
+   "other": "{0} trận đường trên"
+  },
+  "{0} transitions": {
+   "other": "{0} lần chuyển cảnh"
+  },
+  "{0} vision score": "{0} điểm tầm nhìn",
+  "{0} vision score a minute on average.": "Trung bình {0} điểm tầm nhìn mỗi phút.",
+  "{0} vision/min": "{0} tầm nhìn/phút",
+  "{0} win rate": "{0} tỉ lệ thắng",
+  "{0} win streak": {
+   "other": "chuỗi {0} trận thắng"
+  },
+  "{0} wins in a row": {
+   "other": "thắng {0} trận liên tiếp"
+  },
+  "{0} wins in a row.": "Thắng {0} trận liên tiếp.",
+  "{0} with a takedown and no death": "{0} có hạ gục và không chết",
+  "{0}–{1}": "{0}–{1}",
+  "{0}, {1} LP": "{0}, {1} LP",
+  "{0}, your {1} loss against {2}.": "{0}, trận thua bằng {1} của bạn trước {2}.",
+  "{0}, your {1} win against {2}.": "{0}, trận thắng bằng {1} của bạn trước {2}.",
+  "{0}: {1} → {2}?": "{0}: {1} → {2}?",
+  "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}: {1} mỗi phút ở trận này, trung bình của bạn với {2} là {3} ({4})",
+  "{0}: {1} before 14:00 ({2}).": "{0}: {1} trước 14:00 ({2}).",
+  "{0}: {1} in {2}; your most played, {3}: {4}.": "{0}: {1} trong {2}; tướng bạn chơi nhiều nhất, {3}: {4}.",
+  "{0}: {1} in {2}.": "{0}: {1} trong {2}.",
+  "{0}: {1} with it, {2} won": "{0}: {1} trận dùng ngọc này, thắng {2}",
+  "{0}: {1}, from {2} before": "{0}: {1}, so với {2} trước đó",
+  "{0}: good against {1}?": "{0}: mạnh khi gặp {1}?"
+ }
+}

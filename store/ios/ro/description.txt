@@ -1,0 +1,21 @@
+Roster Control este o aplicație însoțitoare gratuită pentru jucătorii de League of Legends care vor să-și stăpânească repertoriul de campioni în loc să ghicească în selecția campionilor.
+
+CONSTRUIEȘTE-ȚI LOTUL
+• Împarte-ți campionii în grupuri, câte unul pe rol sau după cum vrei, și marchează-l pe fiecare ca Principal, Secundar, De rezervă sau În învățare, cu o notă de 1–5 stele.
+• Salvează build-uri pentru fiecare campion: pagini de rune, seturi de obiecte, vrăji de invocator și ordinea abilităților. Roster Control te anunță când un patch nou schimbă ceva în ele.
+• Păstrează notițe de confruntare și etichete și consultă abilitățile, obiectele și runele oricărui campion.
+
+ALEGE MAI BINE
+• Draft: introdu interdicțiile și alegerile pe măsură ce au loc și vezi cei mai buni campioni ai tăi pentru rolul tău, orb sau contra adversarului de culoar.
+• Contracarări: adaugă echipa inamică și primește cele mai bune răspunsuri, din notițele tale și din statisticile zilnice ale meciurilor clasate.
+• Meta: rate de victorie zilnice și confruntări pe culoar de pe OP.GG pentru meciurile clasate Smarald+, pe un grafic din ultimele 30 de zile.
+• Alegere aleatorie: nu te poți decide? Extrage un campion sau o echipă întreagă, cu câte un campion pe rol.
+
+AL TĂU, PE ORICE DISPOZITIV
+• Funcționează pe iPhone, iPad și Windows. Mută un lot sau o copie de rezervă completă între dispozitive cu un cod de partajare din 8 caractere, un cod QR sau un fișier.
+• Totul e stocat pe dispozitivul tău. Fără cont, fără reclame, fără urmărire.
+• În română, engleză, spaniolă, portugheză, franceză, germană, italiană, poloneză, cehă, maghiară, greacă, rusă, turcă, coreeană, chineză, japoneză și vietnameză.
+
+Roster Control folosește doar date publice despre joc. Nu citește și nu modifică niciodată jocul sau clientul lui și nu are nevoie de autentificare Riot.
+
+Roster Control nu este aprobat de Riot Games și nu reflectă punctele de vedere sau opiniile Riot Games ori ale oricărei persoane implicate oficial în producerea sau gestionarea proprietăților Riot Games. Riot Games și toate proprietățile asociate sunt mărci comerciale sau mărci comerciale înregistrate ale Riot Games, Inc.

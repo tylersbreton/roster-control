@@ -62,6 +62,8 @@ public static class L
         "ja" or "zh" => "M月d日",
         "ko" => "M월 d일",
         "pt" => "d 'de' MMM",
+        "de" or "cs" => "d. MMM",
+        "hu" => "MMM d.",
         _ => "d MMM",
     }, Culture);
 }

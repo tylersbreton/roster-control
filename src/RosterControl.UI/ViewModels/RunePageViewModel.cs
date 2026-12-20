@@ -44,12 +44,12 @@ public sealed partial class RunePageViewModel : ObservableObject
     public RuneTreeInfo? SubTree => _game.Tree(_page.SubStyleId);
     public bool HasPrimary => PrimaryTree is not null;
     public bool HasSecondary => SubTree is not null;
-    public string PrimaryName => PrimaryTree?.Name.ToUpperInvariant() ?? L.T("CHOOSE A PATH");
+    public string PrimaryName => PrimaryTree?.Name.ToUpperDisplay() ?? L.T("CHOOSE A PATH");
     public string PrimaryTagline => PrimaryTree?.Tagline ?? L.T("Select your primary path to begin.");
     public string? PrimaryIconUrl => PrimaryTree is { } t ? AssetUrls.Rune(t.IconPath) : null;
     public IBrush PrimaryAccent => Palette.Hex(PrimaryTree?.Color ?? Palette.Gold);
     public IBrush PrimaryAccentSoft => Palette.Soft(PrimaryTree?.Color ?? Palette.Gold, 0x40);
-    public string SecondaryName => SubTree?.Name.ToUpperInvariant() ?? "SECONDARY";
+    public string SecondaryName => SubTree?.Name.ToUpperDisplay() ?? "SECONDARY";
     public string SecondaryTagline => SubTree?.Tagline ?? (HasPrimary ? L.T("Pick a secondary path.") : "");
     public string? SecondaryIconUrl => SubTree is { } t ? AssetUrls.Rune(t.IconPath) : null;
     public IBrush SecondaryAccent => Palette.Hex(SubTree?.Color ?? Palette.Gold);
@@ -231,7 +231,7 @@ public sealed partial class ShardRowViewModel : ObservableObject
     public ShardRowViewModel(int row, StatShardRow data)
     {
         Row = row;
-        Label = data.Label.ToUpperInvariant();
+        Label = data.Label.ToUpperDisplay();
         Options = data.Options.Select(o => new ShardOptionViewModel(row, o)).ToList();
     }
 

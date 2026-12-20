@@ -1,0 +1,21 @@
+{
+ "entries": {
+  "Your Summoner's Rift games as {0}: {1}": "Tvé hry na Vyvolávačově žlebu za {0}: {1}",
+  "Your Summoner's Rift games in lane against them:": "Tvé hry na Vyvolávačově žlebu v linii proti nim:",
+  "Your Summoner's Rift games on this champion: ranked and normal draft": "Tvé hry na Vyvolávačově žlebu za tohoto šampiona: hodnocené a normální draft",
+  "your team": "tvůj tým",
+  "Your team": "Tvůj tým",
+  "your team took the first: {0} in {1}": "první získal tvůj tým: {0} v {1}",
+  "Your team's early objectives": "Rané objektivy tvého týmu",
+  "Your team's gold lead": "Náskok tvého týmu ve zlaťácích",
+  "your team's share of {0} · you there for {1} of yours": "podíl tvého týmu na {0} · byl jsi u {1} z vašich",
+  "your team's share of {0} taken": "podíl tvého týmu na získaných {0}",
+  "Your top games' timelines are on the way.": "Časové osy tvých her nahoře jsou na cestě.",
+  "your tower fell first ({0})": "tvoje věž padla první ({0})",
+  "Your triple kill": "Tvůj triplekill",
+  "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.": "Tvé obvyklé LP: +{0} za výhru, −{1} za prohru (medián posledních {2} změn, které aplikace viděla hru po hře). Riot neříká, které hry byly s autofillem nebo chráněné, takže odhady nehádají.",
+  "Your wards: {0} · team {1} · theirs {2}": "Tvé totemy: {0} · tým {1} · jejich {2}",
+  "Your week: {0}": "Tvůj týden: {0}",
+  "Yours: {0}, {1} of your team's, {2} of the {3}.": "Tvoje: {0}, {1} z tvého týmu, {2} z {3}."
+ }
+}

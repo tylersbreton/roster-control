@@ -1,0 +1,21 @@
+{
+ "entries": {
+  "Your Summoner's Rift games as {0}: {1}": "Các trận Summoner's Rift của bạn với {0}: {1}",
+  "Your Summoner's Rift games in lane against them:": "Các trận Summoner's Rift của bạn đối đầu cùng đường với họ:",
+  "Your Summoner's Rift games on this champion: ranked and normal draft": "Các trận Summoner's Rift của bạn với tướng này: xếp hạng và cấm chọn thường",
+  "your team": "đội bạn",
+  "Your team": "Đội bạn",
+  "your team took the first: {0} in {1}": "đội bạn lấy đầu tiên: {0} trong {1}",
+  "Your team's early objectives": "Mục tiêu lớn đầu trận của đội bạn",
+  "Your team's gold lead": "Lợi thế vàng của đội bạn",
+  "your team's share of {0} · you there for {1} of yours": "phần của đội bạn trong {0} · bạn có mặt ở {1} lần của đội",
+  "your team's share of {0} taken": "phần của đội bạn trong {0} đã lấy",
+  "Your top games' timelines are on the way.": "Dòng thời gian các trận đường trên của bạn đang được tải.",
+  "your tower fell first ({0})": "trụ của bạn bị phá trước ({0})",
+  "Your triple kill": "Triple kill của bạn",
+  "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.": "LP thường gặp của bạn: +{0} mỗi trận thắng, −{1} mỗi trận thua (trung vị của {2} thay đổi gần nhất mà ứng dụng thấy theo từng trận). Riot không cho biết trận nào bị tự động điền hoặc được bảo vệ, nên ước tính không phỏng đoán.",
+  "Your wards: {0} · team {1} · theirs {2}": "Mắt của bạn: {0} · đội {1} · đối phương {2}",
+  "Your week: {0}": "Tuần của bạn: {0}",
+  "Yours: {0}, {1} of your team's, {2} of the {3}.": "Của bạn: {0}, {1} của đội bạn, {2} trong {3}."
+ }
+}

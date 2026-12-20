@@ -1,0 +1,21 @@
+{
+ "entries": {
+  "Your Summoner's Rift games as {0}: {1}": "Idézők szurdoka meccseid ezzel: {0}: {1}",
+  "Your Summoner's Rift games in lane against them:": "Idézők szurdoka meccseid a sávban ellenük:",
+  "Your Summoner's Rift games on this champion: ranked and normal draft": "Az Idézők szurdoka meccseid ezzel a hőssel: rangsorolt és normál draft",
+  "your team": "a te csapatod",
+  "Your team": "A te csapatod",
+  "your team took the first: {0} in {1}": "amikor a csapatod szerezte az elsőt: {0} ({1})",
+  "Your team's early objectives": "A csapatod korai célpontjai",
+  "Your team's gold lead": "A csapatod aranyelőnye",
+  "your team's share of {0} · you there for {1} of yours": "a csapatod részesedése: {0} · a tieid közül {1} esetében ott voltál",
+  "your team's share of {0} taken": "a csapatod részesedése a megszerzett {0} közül",
+  "Your top games' timelines are on the way.": "A felső meccseid idővonalai úton vannak.",
+  "your tower fell first ({0})": "a te tornyod dőlt le először ({0})",
+  "Your triple kill": "A triplakilled",
+  "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.": "A szokásos LP-d: +{0} győzelmenként, −{1} vereségenként (az alkalmazás által meccsről meccsre látott utolsó {2} változás középértéke). A Riot nem mondja meg, mely meccseken volt autofill vagy védelem, ezért a becslések nem találgatnak.",
+  "Your wards: {0} · team {1} · theirs {2}": "Őrszemeid: {0} · csapat {1} · övéik {2}",
+  "Your week: {0}": "A heted: {0}",
+  "Yours: {0}, {1} of your team's, {2} of the {3}.": "Tiéd: {0}, a csapatod {1}-a, {2} a(z) {3} közül."
+ }
+}

@@ -1,0 +1,217 @@
+{
+ "entries": {
+  "{0} – {1}": "{0} – {1}",
+  "{0} · {1} · {2}": "{0} · {1} · {2}",
+  "{0} · {1} · {2} · {3} KDA": "{0} · {1} · {2} · {3} KDA",
+  "{0} · {1} · {2}, {3} of the team's": "{0} · {1} · {2}, {3} des Teams",
+  "{0} · {1} · about {2}*": "{0} · {1} · etwa {2}*",
+  "{0} · {1} · since {2}": "{0} · {1} · seit {2}",
+  "{0} · {1} gold at 15 over the last {2} games": "{0} · {1} Gold bei 15 in den letzten {2} Spielen",
+  "{0} · {1} LP": "{0} · {1} LP",
+  "{0} · {1} over the last {2} games": "{0} · {1} in den letzten {2} Spielen",
+  "{0} · {1} over the last {2} games · this game {3} ({4})": "{0} · {1} in den letzten {2} Spielen · dieses Spiel {3} ({4})",
+  "{0} · checking for new games…": "{0} · suche nach neuen Spielen…",
+  "{0} · fetching games ({1} to go)…": "{0} · Spiele werden geladen (noch {1})…",
+  "{0} · most: {1}": "{0} · meist: {1}",
+  "{0} · updated {1}": "{0} · aktualisiert {1}",
+  "{0} ({1} physical, {2} magic)": "{0} ({1} normal, {2} magisch)",
+  "{0} (you)": "{0} (du)",
+  "{0} {1} games in the last {2} days, {3} won. Added as {4}.": "{0} {1} Spiele in den letzten {2} Tagen, {3} gewonnen. Als {4} hinzugefügt.",
+  "{0} {1} over my last {2} games{3}": "{0} {1} in meinen letzten {2} Spielen{3}",
+  "{0} {1}, {2} LP": "{0} {1}, {2} LP",
+  "{0} ×{1}": "{0} ×{1}",
+  "{0} a game": "{0} pro Spiel",
+  "{0} a minute": "{0} pro Minute",
+  "{0} ADC games": {
+   "one": "{0} ADC-Spiel",
+   "other": "{0} ADC-Spiele"
+  },
+  "{0} ARAM games": {
+   "one": "{0} ARAM-Spiel",
+   "other": "{0} ARAM-Spiele"
+  },
+  "{0} assists": {
+   "one": "{0} Assist",
+   "other": "{0} Assists"
+  },
+  "{0} before 14:00, {1} with a takedown and no death.": "{0} vor 14:00, {1} mit Takedown und ohne Tod.",
+  "{0} before 14:00, {1} with a takedown or an objective.": "{0} vor 14:00, {1} mit Takedown oder Objective.",
+  "{0} CS": "{0} CS",
+  "{0} CS · {1}/min": "{0} CS · {1}/Min.",
+  "{0} CS ({1}/min)": "{0} CS ({1}/Min.)",
+  "{0} CS, {1} a minute": "{0} CS, {1} pro Minute",
+  "{0} CS/min": "{0} CS/Min.",
+  "{0} damage to champions": "{0} Schaden an Champions",
+  "{0} deaths": {
+   "one": "{0} Tod",
+   "other": "{0} Tode"
+  },
+  "{0} deaths a game over the last {1} games": "{0} Tode pro Spiel in den letzten {1} Spielen",
+  "{0} dragons": {
+   "one": "{0} Drache",
+   "other": "{0} Drachen"
+  },
+  "{0} fights": {
+   "one": "{0} Kampf",
+   "other": "{0} Kämpfe"
+  },
+  "{0} first of your team in a fight · {1} caught alone": "{0}-mal als Erster deines Teams im Kampf · {1}-mal allein erwischt",
+  "{0} frontline": {
+   "one": "{0}-mal Frontline",
+   "other": "{0}-mal Frontline"
+  },
+  "{0} games": {
+   "one": "{0} Spiel",
+   "other": "{0} Spiele"
+  },
+  "{0} games today": {
+   "one": "{0} Spiel heute",
+   "other": "{0} Spiele heute"
+  },
+  "{0} ganks": {
+   "one": "{0} Gank",
+   "other": "{0} Ganks"
+  },
+  "{0} ganks a game before 14:00, {1} with a takedown and no death; the enemy jungler: {2}.": "{0} Ganks pro Spiel vor 14:00, {1} mit Takedown und ohne Tod; der gegnerische Dschungler: {2}.",
+  "{0} gold": "{0} Gold",
+  "{0} gold at 15": "{0} Gold bei 15",
+  "{0} gold/min": "{0} Gold/Min.",
+  "{0} h ago": "vor {0} Std.",
+  "{0} in ARAM.": "{0} in ARAM.",
+  "{0} is your most played role: {1} in {2}.": "{0} ist deine meistgespielte Rolle: {1} von {2}.",
+  "{0} jungle games": {
+   "one": "{0} Dschungel-Spiel",
+   "other": "{0} Dschungel-Spiele"
+  },
+  "{0} KDA": "{0} KDA",
+  "{0} KDA · {1} / {2} / {3}": "{0} KDA · {1} / {2} / {3}",
+  "{0} KDA · {1} CS/min": "{0} KDA · {1} CS/Min.",
+  "{0} kill participation": "{0} Kill-Beteiligung",
+  "{0} killed you": "{0} hat dich getötet",
+  "{0} kills": {
+   "one": "{0} Kill",
+   "other": "{0} Kills"
+  },
+  "{0} kills and assists": {
+   "one": "{0} Kill oder Assist",
+   "other": "{0} Kills und Assists"
+  },
+  "{0} later": "{0} später",
+  "{0} less": "{0} weniger",
+  "{0} loss streak": {
+   "one": "{0} Niederlage in Folge",
+   "other": "{0} Niederlagen in Folge"
+  },
+  "{0} losses in a row": {
+   "one": "{0} Niederlage in Folge",
+   "other": "{0} Niederlagen in Folge"
+  },
+  "{0} losses in a row; your goal is to stop after {1}.": "{0} Niederlagen in Folge; dein Ziel ist, nach {1} aufzuhören.",
+  "{0} losses in a row.": "{0} Niederlagen in Folge.",
+  "{0} LP": "{0} LP",
+  "{0} LP to go · about {1} games at your recent win rate": "Noch {0} LP · etwa {1} Spiele bei deiner aktuellen Siegrate",
+  "{0} LP to go · not climbing at your recent win rate": "Noch {0} LP · bei deiner aktuellen Siegrate kein Aufstieg",
+  "{0} matters most: you win {1} when your team takes the first and {2} when theirs does.": "{0} ist am wichtigsten: Du gewinnst {1}, wenn dein Team das erste holt, und {2}, wenn ihres es holt.",
+  "{0} mid games": {
+   "one": "{0} Mitte-Spiel",
+   "other": "{0} Mitte-Spiele"
+  },
+  "{0} min": "{0} Min.",
+  "{0} min · wins {1} · losses {2}": "{0} Min. · Siege {1} · Niederlagen {2}",
+  "{0} min ago": "vor {0} Min.",
+  "{0} min: {1}": "{0} Min.: {1}",
+  "{0} minutes": {
+   "one": "{0} Minute",
+   "other": "{0} Minuten"
+  },
+  "{0} more": "{0} mehr",
+  "{0} more games are on the way.": {
+   "one": "{0} weiteres Spiel ist unterwegs.",
+   "other": "{0} weitere Spiele sind unterwegs."
+  },
+  "{0} more games since {1}: {2}.": {
+   "one": "{0} weiteres Spiel seit {1}: {2}.",
+   "other": "{0} weitere Spiele seit {1}: {2}."
+  },
+  "{0} objectives": {
+   "one": "{0} Objective",
+   "other": "{0} Objectives"
+  },
+  "{0} of {1} early deaths": "{0} von {1} frühen Toden",
+  "{0} of your team's damage": "{0} des Schadens deines Teams",
+  "{0} of your team's damage over the last {1} games": "{0} des Schadens deines Teams in den letzten {1} Spielen",
+  "{0} older games are still being updated with their runes' numbers.": {
+   "one": "{0} älteres Spiel wird noch mit den Zahlen seiner Runen aktualisiert.",
+   "other": "{0} ältere Spiele werden noch mit den Zahlen ihrer Runen aktualisiert."
+  },
+  "{0} on the Rift, {1} ARAM": "{0} auf der Kluft, {1} ARAM",
+  "{0} plates lost": {
+   "one": "{0} Turmplatte verloren",
+   "other": "{0} Turmplatten verloren"
+  },
+  "{0} pts": "{0} Pkt.",
+  "{0} px": "{0} px",
+  "{0} roams": {
+   "one": "{0} Roam",
+   "other": "{0} Roams"
+  },
+  "{0} roams a game before 14:00, {1} paying off; you were there for {2} of your team's early objectives.": "{0} Roams pro Spiel vor 14:00, {1} lohnend; du warst bei {2} der frühen Objectives deines Teams dabei.",
+  "{0} s": "{0} s",
+  "{0} s every {1} min": "{0} s alle {1} Min.",
+  "{0} s when it changes": "{0} s bei Änderung",
+  "{0} shut you down: you had {1} kills without dying": "{0} hat deine Serie beendet: Du hattest {1} Kills, ohne zu sterben",
+  "{0} since {1}": "{0} seit {1}",
+  "{0} slides": {
+   "one": "{0} Folie",
+   "other": "{0} Folien"
+  },
+  "{0} sooner": "{0} früher",
+  "{0} Summoner's Rift games": {
+   "one": "{0} Spiel auf der Kluft der Beschwörer",
+   "other": "{0} Spiele auf der Kluft der Beschwörer"
+  },
+  "{0} support games": {
+   "one": "{0} Unterstützer-Spiel",
+   "other": "{0} Unterstützer-Spiele"
+  },
+  "{0} takedowns": {
+   "one": "{0} Takedown",
+   "other": "{0} Takedowns"
+  },
+  "{0} taken · {1} lost": "{0} geholt · {1} verloren",
+  "{0} top games": {
+   "one": "{0} Oben-Spiel",
+   "other": "{0} Oben-Spiele"
+  },
+  "{0} transitions": {
+   "one": "{0} Übergang",
+   "other": "{0} Übergänge"
+  },
+  "{0} vision score": "{0} Sichtwert",
+  "{0} vision score a minute on average.": "Im Schnitt {0} Sichtwert pro Minute.",
+  "{0} vision/min": "{0} Sicht/Min.",
+  "{0} win rate": "{0} Siegrate",
+  "{0} win streak": {
+   "one": "{0} Sieg in Folge",
+   "other": "{0} Siege in Folge"
+  },
+  "{0} wins in a row": {
+   "one": "{0} Sieg in Folge",
+   "other": "{0} Siege in Folge"
+  },
+  "{0} wins in a row.": "{0} Siege in Folge.",
+  "{0} with a takedown and no death": "{0} mit Takedown und ohne Tod",
+  "{0}–{1}": "{0}–{1}",
+  "{0}, {1} LP": "{0}, {1} LP",
+  "{0}, your {1} loss against {2}.": "{0}, deine {1} Niederlage gegen {2}.",
+  "{0}, your {1} win against {2}.": "{0}, dein {1} Sieg gegen {2}.",
+  "{0}: {1} → {2}?": "{0}: {1} → {2}?",
+  "{0}: {1} a minute this game, your average on {2} is {3} ({4})": "{0}: {1} pro Minute in diesem Spiel, dein Schnitt mit {2} ist {3} ({4})",
+  "{0}: {1} before 14:00 ({2}).": "{0}: {1} vor 14:00 ({2}).",
+  "{0}: {1} in {2}; your most played, {3}: {4}.": "{0}: {1} in {2}; dein meistgespielter, {3}: {4}.",
+  "{0}: {1} in {2}.": "{0}: {1} in {2}.",
+  "{0}: {1} with it, {2} won": "{0}: {1} damit, {2} gewonnen",
+  "{0}: {1}, from {2} before": "{0}: {1}, vorher {2}",
+  "{0}: good against {1}?": "{0}: gut gegen {1}?"
+ }
+}

@@ -227,7 +227,6 @@
   "Bring your roster across.": "带上你的阵容。",
   "Send it from the Windows app with a share code and scan its QR code with your iPhone's camera.": "在 Windows 版中用分享码发送，再用 iPhone 的相机扫描它的二维码。",
   "In your language.": "使用你的语言。",
-  "The same ten languages as the Windows app.": "与 Windows 版相同的十种语言。",
   "Get it on the App Store": "前往 App Store 获取",
   "iOS 15 or later · free · no Riot login": "iOS 15 或更高版本 · 免费 · 无需登录 Riot",
   "Roster Control on the App Store": "App Store 上的 Roster Control",
@@ -312,7 +311,11 @@
   "Home screen widgets": "主屏幕小组件",
   "On iPhone, iPad and Android, with a Riot ID added, you can add widgets that show today's games and LP and your goals. The app writes what they show to a file on your device that only the app and its widgets can read. Nothing is sent to the developer or anywhere else, and removing the Riot account clears it.": "在 iPhone、iPad 和 Android 上添加 Riot ID 后，你可以添加显示今日对局、胜点和目标的小组件。应用会把小组件显示的内容写入你设备上的一个文件，只有应用及其小组件能读取。不会向开发者或任何其他地方发送任何内容，移除 Riot 账号也会清除它。",
   "Last updated December 15, 2026. This policy covers the Windows app, the iPhone and iPad app, the Android app, and this website.": "最后更新：2026年12月15日。本政策适用于 Windows 应用、iPhone 和 iPad 应用、Android 应用以及本网站。",
-  "In the Windows app you can turn on League client integration. It's off until you do. The app then reads the League client running on your PC, over a connection that stays on that PC, and you choose what it reads: what champ select shows you (champions, bans and your team's roles), the result of each game when it ends, and the champion and skin you play while you're in a game. With every item turned off, the app doesn't read the client at all. It never changes anything in the client, and sends none of it anywhere.": "在 Windows 应用中，你可以打开英雄联盟客户端联动。在你打开之前它一直关闭。打开后，应用会读取你电脑上运行的英雄联盟客户端，连接只在这台电脑内部进行，读取哪些内容由你选择：英雄选择向你显示的内容（英雄、禁用和己方位置）、每局对局结束时的结果，以及对局中你使用的英雄和皮肤。所有项目都关闭时，应用完全不会读取客户端。它从不更改客户端中的任何内容，也不会把任何内容发送到任何地方。"
+  "In the Windows app you can turn on League client integration. It's off until you do. The app then reads the League client running on your PC, over a connection that stays on that PC, and you choose what it reads: what champ select shows you (champions, bans and your team's roles), the result of each game when it ends, and the champion and skin you play while you're in a game. With every item turned off, the app doesn't read the client at all. It never changes anything in the client, and sends none of it anywhere.": "在 Windows 应用中，你可以打开英雄联盟客户端联动。在你打开之前它一直关闭。打开后，应用会读取你电脑上运行的英雄联盟客户端，连接只在这台电脑内部进行，读取哪些内容由你选择：英雄选择向你显示的内容（英雄、禁用和己方位置）、每局对局结束时的结果，以及对局中你使用的英雄和皮肤。所有项目都关闭时，应用完全不会读取客户端。它从不更改客户端中的任何内容，也不会把任何内容发送到任何地方。",
+  "Last updated December 8, 2026. This policy covers the Windows app, the iPhone and iPad app, and this website.": "最后更新：2026年12月8日。本政策适用于 Windows 应用、iPhone 和 iPad 应用以及本网站。",
+  "In the Windows app you can turn on League client integration. It's off until you do. The app then reads your champ select from the League client running on your PC, over a connection that stays on that PC. It reads only what champ select shows you (champions, bans and your team's roles) and when a game ends, never changes anything in the client, and sends none of it anywhere.": "在 Windows 应用中，你可以打开英雄联盟客户端联动。在你打开之前它一直关闭。打开后，应用会从你电脑上运行的英雄联盟客户端读取你的英雄选择，连接只在这台电脑内部进行。它只读取英雄选择向你显示的内容（英雄、禁用和己方位置）以及对局何时结束，从不更改客户端中的任何内容，也不会把任何内容发送到任何地方。",
+  "Your rank and champion mastery are fetched when the app refreshes and aren't stored on the stats server. The app keeps your rank each time it checks, to chart your LP history, and keeps your notifications, both only on your device.": "你的段位和英雄熟练度会在应用刷新时获取，不会保存在统计服务器上。应用每次检查时都会保存你的段位，用来绘制胜点记录，并保存你的通知，两者都只保存在你的设备上。",
+  "The same languages as the Windows app.": "与 Windows 版相同的语言。"
  },
  "i18n": {
   "index.html": {

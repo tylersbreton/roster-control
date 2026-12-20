@@ -1,0 +1,21 @@
+{
+ "entries": {
+  "Your Summoner's Rift games as {0}: {1}": "Meciurile tale pe Riftul Invocatorului cu {0}: {1}",
+  "Your Summoner's Rift games in lane against them:": "Meciurile tale pe Riftul Invocatorului contra lor pe culoar:",
+  "Your Summoner's Rift games on this champion: ranked and normal draft": "Meciurile tale pe Riftul Invocatorului cu acest campion: clasat și draft normal",
+  "your team": "echipa ta",
+  "Your team": "Echipa ta",
+  "your team took the first: {0} in {1}": "echipa ta a luat primul: {0} din {1}",
+  "Your team's early objectives": "Obiectivele timpurii ale echipei tale",
+  "Your team's gold lead": "Avantajul în aur al echipei tale",
+  "your team's share of {0} · you there for {1} of yours": "partea echipei tale din {0} · ai fost acolo la {1} dintre ale voastre",
+  "your team's share of {0} taken": "partea echipei tale din {0} luate",
+  "Your top games' timelines are on the way.": "Cronologiile meciurilor tale pe sus sunt pe drum.",
+  "your tower fell first ({0})": "turnul tău a căzut primul ({0})",
+  "Your triple kill": "Triple kill-ul tău",
+  "Your usual LP: +{0} a win, −{1} a loss (the middle of the last {2} changes the app saw game by game). Riot doesn't say which games were autofilled or protected, so the estimates don't guess.": "PL-urile tale obișnuite: +{0} pe victorie, −{1} pe înfrângere (mijlocul ultimelor {2} schimbări pe care aplicația le-a văzut meci cu meci). Riot nu spune care meciuri au fost cu completare automată sau protejate, deci estimările nu ghicesc.",
+  "Your wards: {0} · team {1} · theirs {2}": "Gărzile tale: {0} · echipa {1} · ale lor {2}",
+  "Your week: {0}": "Săptămâna ta: {0}",
+  "Yours: {0}, {1} of your team's, {2} of the {3}.": "Ale tale: {0}, {1} din ale echipei tale, {2} din cele {3}."
+ }
+}

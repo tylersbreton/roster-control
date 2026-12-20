@@ -321,7 +321,7 @@ public sealed class CounterResultViewModel
     public IBrush ScoreSoft => Palette.Soft(Candidate.Score > 0 ? Palette.Good : Candidate.Score < 0 ? Palette.Bad : Palette.Muted, 0x24);
     public int Proficiency => Candidate.Entry?.Proficiency ?? 0;
     public bool HasEntry => Candidate.Entry is not null;
-    public string PriorityLabel => Candidate.Entry?.Priority.Label().ToUpperInvariant() ?? L.T("NOT IN ROSTER");
+    public string PriorityLabel => Candidate.Entry?.Priority.Label().ToUpperDisplay() ?? L.T("NOT IN ROSTER");
     public IBrush PriorityBrush => Candidate.Entry is { } e ? Palette.Hex(Palette.PriorityHex(e.Priority)) : Palette.Hex(Palette.Muted);
     public string PlacementText => GroupName ?? (Candidate.Reasons.Count > 0 && Candidate.Reasons.All(r => r.FromMeta) ? L.T("Not in your roster · OP.GG") : L.T("Not in your roster"));
 

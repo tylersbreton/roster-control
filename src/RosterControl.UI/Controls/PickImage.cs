@@ -62,7 +62,7 @@ public static class PickImage
             art.Children.Add(new Border { Background = Fade(0, 0, 0, 1, ("#00060A11", 0.5), ("#F2060A11", 1)) });
             var role = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             role.Children.Add(new AssetImage { Source = seat.RoleIconUrl, Width = 15, Height = 15, CornerRadius = new CornerRadius(0), ShowPlaceholder = false, VerticalAlignment = VerticalAlignment.Center });
-            role.Children.Add(new TextBlock { Text = seat.RoleName.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.Bold, LetterSpacing = 1.2, Foreground = Brush("#F0E6D2"), VerticalAlignment = VerticalAlignment.Center });
+            role.Children.Add(new TextBlock { Text = seat.RoleName.ToUpperDisplay(), FontSize = 11, FontWeight = FontWeight.Bold, LetterSpacing = 1.2, Foreground = Brush("#F0E6D2"), VerticalAlignment = VerticalAlignment.Center });
             art.Children.Add(new Border { Background = Brush("#B3060A11"), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 4), Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Child = role });
 
             var text = new StackPanel { Spacing = 2, Margin = new Thickness(12, 0, 12, 12), VerticalAlignment = VerticalAlignment.Bottom };
