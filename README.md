@@ -498,8 +498,10 @@ Every release also updates this page:
    Keep the website ([docs/index.html](docs/index.html) and [docs/randomizer](docs/randomizer/index.html)) in step with
    new features.
 4. Translate (the tests fail until each part is done):
-   - **New app texts**: `node tools/i18n-extract.mjs` lists them in `tools/i18n/strings.json`; add their translations to
-     each language's `tools/i18n/<code>/` as `{"entries": {"English": "translation"}}`, then
+   - **New app texts**: `node tools/i18n-extract.mjs --todo` writes the texts any language is missing as a numbered
+     list, `tools/i18n/lists/<date>.json`; add each language's translations, in the same order, as
+     `tools/i18n/<code>/<date>.json`: `{"list": "<date>", "items": ["translation", …]}` (`null` to skip one;
+     plurals as `{"one": …, "other": …}`). Skip es-ES and zh-TW, which the derive script writes. Then
      `PYTHONUTF8=1 python tools/i18n-derive.py` (Spain Spanish from Latin American, Traditional from Simplified
      Chinese) and `node tools/i18n-merge.mjs`.
    - **What's new**: the version's CHANGELOG section in each

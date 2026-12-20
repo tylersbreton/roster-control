@@ -5,6 +5,9 @@
 //
 //   node tools/i18n-extract.mjs            write tools/i18n/strings.json and print a summary
 //   node tools/i18n-extract.mjs --missing  also list each language's missing keys
+//   node tools/i18n-extract.mjs --todo     also write the texts any language is missing as a numbered list,
+//                                          tools/i18n/lists/<date>.json, for batches {"list": "<date>", "items": [...]}
+//                                          (translations in order, without repeating the English; see i18n-merge.mjs)
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,11 +60,25 @@ writeFileSync(join(root, "tools/i18n/strings.json"), JSON.stringify(list, null, 
 const words = list.reduce((n, e) => n + e.key.split(/\s+/).length + (e.plural ? e.plural.split(/\s+/).length : 0), 0);
 console.log(`${list.length} texts (${list.filter(e => e.plural).length} plurals), about ${words} words → tools/i18n/strings.json`);
 
-if (process.argv.includes("--missing")) {
+if (process.argv.includes("--missing") || process.argv.includes("--todo")) {
   const dir = join(root, "src/RosterControl.UI/Strings");
+  const todo = new Set();
   for (const f of existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith(".json")) : []) {
     const t = JSON.parse(readFileSync(join(dir, f), "utf8"));
     const missing = list.filter(e => !(e.key in t));
-    console.log(`${f}: ${Object.keys(t).length} entries, ${missing.length} missing`);
+    if (f !== "en-US.json") missing.forEach(e => todo.add(e)); // en-US holds only a few overrides
+    if (process.argv.includes("--missing")) console.log(`${f}: ${Object.keys(t).length} entries, ${missing.length} missing`);
+  }
+  if (process.argv.includes("--todo")) {
+    if (todo.size === 0) console.log("Nothing to translate.");
+    else {
+      const lists = join(root, "tools/i18n/lists");
+      mkdirSync(lists, { recursive: true });
+      let name = new Date().toLocaleDateString("sv");
+      for (let n = 2; existsSync(join(lists, `${name}.json`)); n++) name = `${new Date().toLocaleDateString("sv")}-${n}`;
+      const items = list.filter(e => todo.has(e)).map(e => ({ key: e.key, ...(e.plural !== undefined ? { plural: e.plural } : {}), files: e.files }));
+      writeFileSync(join(lists, `${name}.json`), JSON.stringify(items, null, 1) + "\n");
+      console.log(`${items.length} texts to translate → tools/i18n/lists/${name}.json; batches: {"list": "${name}", "items": [...]}`);
+    }
   }
 }

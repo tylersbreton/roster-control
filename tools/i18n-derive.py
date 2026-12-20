@@ -46,7 +46,7 @@ def derive(src, dst, fn):
     os.makedirs(os.path.join(I18N, dst), exist_ok=True)
     for path in sorted(glob.glob(os.path.join(I18N, src, '*.json'))):
         b = json.load(open(path, encoding='utf-8'))
-        if 'start' not in b:
+        if 'items' not in b:
             # A keyed addition ({"entries": …}) is derived once; after that the sister file is kept, hand fixes and all.
             target = os.path.join(I18N, dst, os.path.basename(path))
             if 'entries' in b and not os.path.exists(target):
@@ -54,8 +54,10 @@ def derive(src, dst, fn):
                 with open(target, 'w', encoding='utf-8', newline='\n') as f:
                     f.write(json.dumps({'entries': entries}, ensure_ascii=False, indent=1) + '\n')
             continue
-        items = [fn(v) if isinstance(v, str) else {k: fn(x) for k, x in v.items()} for v in b['items']]
-        out = '{"start": %d, "items": [\n' % b['start'] + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in items) + '\n]}\n'
+        if 'list' in b and os.path.exists(os.path.join(I18N, dst, os.path.basename(path))): continue  # likewise for list batches
+        items = [None if v is None else fn(v) if isinstance(v, str) else {k: fn(x) for k, x in v.items()} for v in b['items']]
+        head = '"list": %s' % json.dumps(b['list']) if 'list' in b else '"start": %d' % b['start']
+        out = '{' + head + ', "items": [\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in items) + '\n]}\n'
         open(os.path.join(I18N, dst, os.path.basename(path)), 'w', encoding='utf-8').write(out)
     print(dst, 'from', src)
 
