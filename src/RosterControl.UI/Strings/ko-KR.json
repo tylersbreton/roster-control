@@ -2425,6 +2425,7 @@
  "The group is empty.": "그룹이 비어 있습니다.",
  "The group's {0} champion placements will be removed. Builds, matchups and notes are kept.": "그룹의 챔피언 배치 {0}개가 제거됩니다. 빌드, 상대 정보, 메모는 유지됩니다.",
  "The higher number is coloured: green when it's yours, red when it's theirs.": "더 높은 수치에 색이 표시됩니다. 내 쪽이 높으면 녹색, 상대 쪽이 높으면 빨간색입니다.",
+ "The higher number is coloured: green when it's yours, red when it's theirs. The bar grows from the middle towards whoever is ahead, further the bigger the lead.": "더 높은 수치에 색이 표시됩니다. 내 쪽이 높으면 녹색, 상대 쪽이 높으면 빨간색입니다. 막대는 가운데에서 앞선 쪽으로 늘어나며, 차이가 클수록 길어집니다.",
  "The item, rune and summoner spell changes come a few hours after a patch.": "아이템, 룬, 소환사 주문 변경 사항은 패치 몇 시간 후에 나옵니다.",
  "The items' own stats, the same at every level.": "아이템 자체 능력치예요(모든 레벨에서 같음).",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "롤 클라이언트가 이 플레이어에게 포지션을 주지 않아 추천할 것이 없습니다.",

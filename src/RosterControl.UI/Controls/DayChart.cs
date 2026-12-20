@@ -291,16 +291,21 @@ public sealed class DayChart : HoverChart
 
 /// <summary>
 /// A head-to-head win rate as a bar growing from 50% to the value: green when the champion wins the matchup, red when it
-/// loses. The full width is ±<see cref="Spread"/> around 50%.
+/// loses. The full width is ±<see cref="Spread"/> around 50%. Faded under <see cref="FewGames"/> games, when the rate
+/// says little yet.
 /// </summary>
 public sealed class WinRateBar : Control
 {
+    /// <summary>Fewer games than this and the rate is drawn faded.</summary>
+    public const int FewGames = 5;
+
     public static readonly StyledProperty<double> ValueProperty = AvaloniaProperty.Register<WinRateBar, double>(nameof(Value), 0.5);
     public static readonly StyledProperty<double> SpreadProperty = AvaloniaProperty.Register<WinRateBar, double>(nameof(Spread), 0.15);
+    public static readonly StyledProperty<int> GamesProperty = AvaloniaProperty.Register<WinRateBar, int>(nameof(Games), int.MaxValue);
 
     static WinRateBar()
     {
-        AffectsRender<WinRateBar>(ValueProperty, SpreadProperty);
+        AffectsRender<WinRateBar>(ValueProperty, SpreadProperty, GamesProperty);
     }
 
     public WinRateBar()
@@ -320,6 +325,16 @@ public sealed class WinRateBar : Control
         set => SetValue(SpreadProperty, value);
     }
 
+    /// <summary>How many games the rate is from (unset: enough).</summary>
+    public int Games
+    {
+        get => GetValue(GamesProperty);
+        set => SetValue(GamesProperty, value);
+    }
+
+    /// <summary>Whether the rate is from too few games to say much.</summary>
+    public bool IsFaded => Games < FewGames;
+
     protected override Size MeasureOverride(Size availableSize) => new(double.IsInfinity(availableSize.Width) ? 160 : availableSize.Width, 8);
 
     private IBrush Brush(string key, string fallback) =>
@@ -337,6 +352,7 @@ public sealed class WinRateBar : Control
         {
             var offset = Math.Clamp((Value - 0.5) / Spread, -1, 1) * (w / 2);
             var rect = offset >= 0 ? new Rect(mid, top, Math.Max(2, offset), h) : new Rect(mid + offset, top, -offset, h);
+            using var faded = context.PushOpacity(IsFaded ? 0.35 : 1);
             context.DrawRectangle(Brush(Value >= 0.5 ? "Brush.Good" : "Brush.Bad", Value >= 0.5 ? "#3FB68B" : "#E05555"), null, rect, 2, 2);
         }
         context.DrawLine(new Pen(Brush("Brush.TextMuted", "#7D7A70"), 1), new Point(mid, top - 2), new Point(mid, top + h + 2));

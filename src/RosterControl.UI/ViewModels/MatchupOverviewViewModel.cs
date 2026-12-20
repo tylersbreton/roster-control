@@ -327,8 +327,11 @@ public sealed partial class MatchupAbility(AbilityInfo info) : ObservableObject
 public sealed record MatchupAbilityPair(MatchupAbility? Mine, MatchupAbility? Theirs);
 
 /// <summary>A base stat at the chosen level: one champion's value, or both with the higher one marked.</summary>
-public sealed record MatchupStatRow(string Label, string MineText, string TheirsText, string GrowthText, bool MineAhead, bool TheirsAhead, string DifferenceText)
+/// <param name="MineValue">Your number for the mirrored bar (NaN: a text row, no bar).</param>
+public sealed record MatchupStatRow(string Label, string MineText, string TheirsText, string GrowthText, bool MineAhead, bool TheirsAhead, string DifferenceText,
+    double MineValue = double.NaN, double TheirsValue = double.NaN)
 {
+    public bool HasBar => double.IsFinite(MineValue) && double.IsFinite(TheirsValue);
     public string ValueText => MineText.Length > 0 ? MineText : TheirsText;
     public bool HasGrowth => GrowthText.Length > 0;
     public IBrush MineBrush => MineAhead ? Palette.Hex(Palette.Good) : Neutral;
@@ -350,7 +353,8 @@ public sealed record MatchupStatRow(string Label, string MineText, string Theirs
         var diff = a - b;
         var same = Math.Abs(diff) < (digits > 0 ? Math.Pow(10, -digits) / 2 : 0.5);
         var diffText = same ? "" : "+" + ChampionMath.Number(Math.Abs(diff), digits);
-        return new MatchupStatRow(label, Text(a), Text(b), "", !same && diff > 0, !same && diff < 0, diffText);
+        // Level when the numbers read the same, so the bar never picks a side the text doesn't.
+        return new MatchupStatRow(label, Text(a), Text(b), "", !same && diff > 0, !same && diff < 0, diffText, a, same ? a : b);
     }
 
     public static MatchupStatRow Texts(string label, string mine, string theirs) => new(label, mine, theirs, "", false, false, "");

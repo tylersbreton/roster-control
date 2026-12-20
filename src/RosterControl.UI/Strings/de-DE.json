@@ -2645,6 +2645,7 @@
   "other": "Die {0} Champion-Plätze der Gruppe werden entfernt. Builds, Matchups und Notizen bleiben erhalten."
  },
  "The higher number is coloured: green when it's yours, red when it's theirs.": "Der höhere Wert ist farbig: grün, wenn er bei dir liegt, rot, wenn beim Gegner.",
+ "The higher number is coloured: green when it's yours, red when it's theirs. The bar grows from the middle towards whoever is ahead, further the bigger the lead.": "Der höhere Wert ist farbig: grün, wenn er bei dir liegt, rot, wenn beim Gegner. Der Balken wächst von der Mitte zu dem, der vorn liegt – umso weiter, je größer der Vorsprung.",
  "The item, rune and summoner spell changes come a few hours after a patch.": "Die Änderungen an Gegenständen, Runen und Beschwörerzaubern kommen einige Stunden nach einem Patch.",
  "The items' own stats, the same at every level.": "Die eigenen Werte der Gegenstände, auf jeder Stufe gleich.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Der League-Client hat diesem Spieler keine Rolle gegeben, daher gibt es nichts vorzuschlagen.",

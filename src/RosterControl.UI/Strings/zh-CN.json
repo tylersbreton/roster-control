@@ -2425,6 +2425,7 @@
  "The group is empty.": "分组为空。",
  "The group's {0} champion placements will be removed. Builds, matchups and notes are kept.": "分组中的 {0} 个英雄位置将被移除。出装、对位和笔记会保留。",
  "The higher number is coloured: green when it's yours, red when it's theirs.": "数值较高的一方会着色:你的为绿色,对手的为红色。",
+ "The higher number is coloured: green when it's yours, red when it's theirs. The bar grows from the middle towards whoever is ahead, further the bigger the lead.": "数值较高的一方会着色:你的为绿色,对手的为红色。条形从中间向领先的一方延伸，差距越大越长。",
  "The item, rune and summoner spell changes come a few hours after a patch.": "装备、符文和召唤师技能的改动会在版本上线几小时后出现。",
  "The items' own stats, the same at every level.": "装备自身的属性，每个等级都相同。",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "英雄联盟客户端没有给这位玩家分配位置，因此没有可推荐的内容。",
