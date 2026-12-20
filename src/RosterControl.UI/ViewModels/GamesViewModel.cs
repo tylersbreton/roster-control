@@ -62,6 +62,12 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     /// <summary>How many games a page adds.</summary>
     internal int PageSize { get; set; } = 30;
 
+    /// <summary>
+    /// Games listed at once when the list is (re)built; the rest of the first page follows right after the next frame.
+    /// The page reaches the screen in about half the time, and a screen holds fewer than this anyway.
+    /// </summary>
+    internal const int FirstBatch = 8;
+
     public bool HasMore => Games.Count < _rows.Count;
 
     /// <summary>Lists the next page of games (the view calls this as the list nears its end).</summary>
@@ -319,7 +325,14 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
             .ToList();
         _rows = rows;
         SizerRows = Widest(rows);
-        ShowMore();
+        foreach (var row in rows.Take(Math.Min(FirstBatch, PageSize))) Games.Add(row);
+        if (rows.Count > Games.Count)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                // Still the same list (a filter change rebuilds it): fill the first page, unless scrolling already did.
+                if (!ReferenceEquals(_rows, rows)) return;
+                foreach (var row in rows.Skip(Games.Count).Take(PageSize - Games.Count)) Games.Add(row);
+            }, Avalonia.Threading.DispatcherPriority.Background);
         HasGames = Games.Count > 0;
         EmptyText = stats.History.Matches.Count == 0
             ? (stats.History.Pending > 0 ? L.T("Your games are being fetched…") : L.T("No games yet. Press Refresh in Settings → Riot account."))

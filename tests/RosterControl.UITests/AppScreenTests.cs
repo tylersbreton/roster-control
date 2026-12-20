@@ -4116,6 +4116,20 @@ public class AppScreenTests
         WaitFor(() => Vm.PlayerStats is not null && !Vm.IsRiotBusy);
     }
 
+    [AvaloniaTest]
+    public void A_refresh_with_the_same_games_rebuilds_nothing()
+    {
+        var account = new RiotAccount("na1", FakeRiot.Puuid, "TBiggs", "1414");
+        var riot = new FakeRiot { KeyOf = _ => 103 };
+        var history = UiTestHost.Run(() => riot.GetHistoryAsync(account, false, null, CancellationToken.None));
+        // The saved-game reader hands back the same game objects for unchanged files; the check time and errors don't count.
+        var again = history with { CheckedAt = DateTimeOffset.Now.AddMinutes(5), Pending = 0, Error = "Rate limited", Ranks = history.Ranks.ToList() };
+        Assert.That(MainWindowViewModel.SameGames(history, again), Is.True);
+        Assert.That(MainWindowViewModel.SameGames(history, history with { Matches = history.Matches.Skip(1).ToList() }), Is.False, "a game more or less");
+        Assert.That(MainWindowViewModel.SameGames(history, history with { Matches = history.Matches.Select(m => m with { }).ToList() }), Is.False, "a game file read again");
+        Assert.That(MainWindowViewModel.SameGames(history, history with { Ranks = [history.Ranks[0] with { Lp = history.Ranks[0].Lp + 1 }, .. history.Ranks.Skip(1)] }), Is.False, "LP moved");
+    }
+
     /// <summary>Two wins since the made-up month, and the promotion they brought (Gold II, 64 LP → Gold I, 12 LP), seen on a refresh.</summary>
     private void PlayTwoMoreGames()
     {
@@ -4488,16 +4502,22 @@ public class AppScreenTests
             Vm.MarkNotificationsRead();
             UiTestHost.Settle(1);
             Capture("62-games");
+            // A filter lists the first few games at once and the rest of the page right after the next frame.
             games.SetQueueCommand.Execute(games.QueueOptions.First(q => q.Queue == GamesQueue.Aram));
+            UiTestHost.Settle(2);
             Assert.That(games.Games, Has.Count.EqualTo(5));
             Assert.That(games.ShowRoles, Is.False, "no roles in ARAM");
             games.SetQueueCommand.Execute(games.QueueOptions[0]);
             games.ChampionQuery = "ahr";
+            Assert.That(games.Games, Has.Count.EqualTo(GamesViewModel.FirstBatch), "the first few at once");
+            UiTestHost.Settle(2);
             Assert.That(games.Games, Has.Count.EqualTo(14), "12 on the Rift and 2 in ARAM");
             games.SetRoleCommand.Execute(games.RoleOptions.First(o => Equals(o.Value, Position.Middle)));
+            UiTestHost.Settle(2);
             Assert.That(games.Games, Has.Count.EqualTo(12), "a role leaves ARAM out");
             Assert.That(games.RecordText, Is.EqualTo("8W 4L · 67%"));
             games.ClearFiltersCommand.Execute(null);
+            UiTestHost.Settle(2);
             Assert.That(games.Games, Has.Count.EqualTo(26));
 
             // A page of games at a time, more as the page nears its end; line 2's columns match the widest game's (the sizer's)

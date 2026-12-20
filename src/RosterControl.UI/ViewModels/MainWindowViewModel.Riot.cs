@@ -202,7 +202,7 @@ public sealed partial class MainWindowViewModel
         if (before is not null && before.Puuid != account?.Puuid)
         {
             RiotHistory = RiotHistory.Empty;
-            PlayerStats = null;
+            ClearPlayerStats();
             ClearLaneReports();
             try
             {
@@ -289,11 +289,11 @@ public sealed partial class MainWindowViewModel
         IsRiotBusy = true;
         try
         {
-            var progress = new Progress<RiotHistory>(h => { if (!cts.IsCancellationRequested) ShowRiotHistory(h); });
+            var progress = new Progress<RiotHistory>(h => { if (!cts.IsCancellationRequested) _ = ShowRiotHistoryAsync(h); });
             var history = await _riot.GetHistoryAsync(account, force, progress, cts.Token);
             if (!cts.IsCancellationRequested && RiotAccount == account)
             {
-                ShowRiotHistory(history);
+                await ShowRiotHistoryAsync(history);
                 var newGames = AfterRiotRefresh(account, history);
                 UpdateLaneReports(account, history);
                 // Roster suggestions: only when new games came in (they're what a suggestion is based on).
@@ -319,14 +319,52 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    private void ShowRiotHistory(RiotHistory history)
+    /// <summary>The history and game data the stats (or the stats being worked out) are for.</summary>
+    private (RiotHistory History, GameDataSnapshot Game)? _statsSource;
+    private int _statsBuild;
+    private Task _statsTask = Task.CompletedTask;
+
+    /// <summary>
+    /// Shows a refresh's history. The stats every page reads are worked out off the UI thread, and only when the games
+    /// changed: a refresh with nothing new rebuilds no page (and an opened game keeps its Damage/Runes choice).
+    /// </summary>
+    private async Task ShowRiotHistoryAsync(RiotHistory history)
     {
         if (_game is not { } game) return;
-        var byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First().Id);
         RiotHistory = history;
-        PlayerStats = history.Account is null ? null : new PlayerStatsIndex(history, key => byKey.GetValueOrDefault(key));
         OnPropertyChanged(nameof(RiotGamesText));
+        // Same games as the stats shown or being worked out: wait for those (what runs after a refresh reads them).
+        if (_statsSource is { } source && ReferenceEquals(source.Game, game) && SameGames(source.History, history))
+        {
+            await _statsTask;
+            return;
+        }
+        _statsSource = (history, game);
+        var build = ++_statsBuild;
+        await (_statsTask = BuildAsync());
+
+        async Task BuildAsync()
+        {
+            var stats = history.Account is null ? null : await Task.Run(() =>
+            {
+                var byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First().Id);
+                return new PlayerStatsIndex(history, key => byKey.GetValueOrDefault(key));
+            });
+            if (build == _statsBuild) PlayerStats = stats;
+        }
     }
+
+    private void ClearPlayerStats()
+    {
+        _statsSource = null;
+        _statsBuild++;
+        PlayerStats = null;
+    }
+
+    /// <summary>The same games (the saved-game reader hands back the same objects for unchanged files), ranks and mastery.</summary>
+    internal static bool SameGames(RiotHistory a, RiotHistory b) =>
+        a.Account == b.Account && a.Matches.Count == b.Matches.Count && a.Matches.Zip(b.Matches).All(p => ReferenceEquals(p.First, p.Second))
+        && a.Ranks.SequenceEqual(b.Ranks) && a.Mastery.SequenceEqual(b.Mastery);
 
     /// <summary>
     /// After a refresh: a summary for each new game (a roll-up for older ones), the rank recorded for the LP history
@@ -437,7 +475,7 @@ public sealed partial class MainWindowViewModel
         ForgetGoals(account.Puuid);
         RiotAccount = null;
         RiotHistory = RiotHistory.Empty;
-        PlayerStats = null;
+        ClearPlayerStats();
         ClearLaneReports();
         IsRiotBusy = false;
         try

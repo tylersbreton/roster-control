@@ -171,9 +171,9 @@
         <TextBox Grid.Row="1" Classes="search" Margin="12,0,12,8" c:Tr.Placeholder="Search…" Text="{Binding Picker.Search, Delay=250}" />
         <v:RoleFilterBar Grid.Row="2" DataContext="{Binding Picker}" Margin="12,0,12,8" />
         <ScrollViewer Grid.Row="3">
-          <ItemsControl Margin="8,0,6,8" ItemsSource="{Binding Picker.Tiles}">
-            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
+          <!-- Only the rows on screen are built, as on Rosters -->
+          <c:TileGrid Margin="8,0,6,8" ItemsSource="{Binding Picker.Tiles}">
+            <c:TileGrid.ItemTemplate>
               <DataTemplate x:DataType="vm:ChampionTileViewModel">
                 <Border Classes="tile" Width="62" Padding="4,5" Margin="1" ToolTip.Tip="{Binding Name}" c:Dnd.Payload="{Binding DragData}" c:Dnd.TapOpensMenu="True" Opacity="{Binding IsSelected, Converter={x:Static c:Converters.UsedOpacity}}"
                         c:ActionSheet.Title="{Binding Name}" c:ActionSheet.Subtitle="{Binding Champion.Title}" c:ActionSheet.Image="{Binding IconUrl}">
@@ -191,8 +191,8 @@
                   </StackPanel>
                 </Border>
               </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+            </c:TileGrid.ItemTemplate>
+          </c:TileGrid>
         </ScrollViewer>
         <StackPanel Grid.Row="3" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,24,12,0" IsVisible="{Binding Picker.IsEmpty}">
           <TextBlock c:Tr.Text="No champions match." Classes="secondary" HorizontalAlignment="Center" />
