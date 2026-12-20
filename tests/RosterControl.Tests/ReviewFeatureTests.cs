@@ -73,6 +73,51 @@ public class ReviewFeatureTests
     }
 
     [Test]
+    public void The_game_timeline_has_your_kills_deaths_objectives_items_and_ultimate_levels()
+    {
+        var events = new RiotTimelineEvent[]
+        {
+            new(100, "kill", P: 2, Victim: 7, Assists: []),
+            new(200, "kill", P: 0, Victim: 8, Assists: [2]),
+            new(300, "kill", P: 7, Victim: 2, Assists: []),
+            new(400, "kill", P: -1, Victim: 2),                                    // a tower
+            new(500, "monster", P: 1, Team: 100, Monster: "DRAGON", Sub: "FIRE_DRAGON", Assists: [2]),
+            new(600, "building", Team: 200, Building: "TOWER_BUILDING"),           // theirs fell
+            new(700, "buy", P: 2, Item: 3089),
+            new(710, "buy", P: 2, Item: 1001),                                      // not legendary
+            new(900, "buy", P: 2, Item: 3157), new(905, "undo", P: 2, Item: 3157), // taken back
+            new(1500, "monster", P: 7, Team: 200, Monster: "BARON_NASHOR"),
+            new(1600, "building", Team: 100, Building: "INHIBITOR_BUILDING"),       // ours fell
+        };
+        var list = GameEvents.For(Game(), Timeline(null, events), 2, id => id >= 3000);
+
+        Assert.That(list.Select(e => e.T), Is.Ordered);
+        Assert.That(list.Select(e => (e.T, e.Kind, e.Ours)), Is.EqualTo(new[]
+        {
+            (100, GameEventKind.Kill, true), (200, GameEventKind.Assist, true), (300, GameEventKind.Death, false), (400, GameEventKind.Death, false),
+            (500, GameEventKind.Monster, true), (600, GameEventKind.Tower, true), (600, GameEventKind.Level, true), (700, GameEventKind.Item, true),
+            (1200, GameEventKind.Level, true), (1500, GameEventKind.Monster, false), (1600, GameEventKind.Inhibitor, false), (1800, GameEventKind.Level, true),
+        }));
+        Assert.That(list.Where(e => e.Kind == GameEventKind.Death).Select(e => e.Player), Is.EqualTo(new[] { 7, -1 }), "killed by their mid, then a tower");
+        Assert.That(list.Single(e => e.T == 500).You, Is.True, "your assist on the dragon");
+        Assert.That(list.Where(e => e.Kind == GameEventKind.Level).Select(e => e.Level), Is.EqualTo(new[] { 6, 11, 16 }));
+        Assert.That(GameEvents.For(Game(), Timeline(null, events), 2, null).Any(e => e.Kind == GameEventKind.Item), Is.False, "no game data: no items");
+    }
+
+    [Test]
+    public void Breakdowns_split_damage_defence_and_cs_and_leave_out_empty_ones()
+    {
+        var me = Game().Players[2] with { Stats = new RiotPlayerStats(Physical: 100, Magic: 300, Mitigated: 500, LaneCs: 150, JungleCs: 10) };
+        var one = Breakdowns.Of([me]);
+        Assert.That(one.Select(b => b.Kind), Is.EqualTo(new[] { BreakdownKind.Damage, BreakdownKind.Defence, BreakdownKind.Cs }), "no healing or shields");
+        Assert.That(one[0].Parts, Is.EqualTo(new long[] { 100, 300, 0 }));
+        Assert.That(one[1].Parts, Is.EqualTo(new long[] { 15000, 500 }), "taken, then mitigated");
+        Assert.That(Breakdowns.Of([me, me, Game().Players[2]])[2].Parts, Is.EqualTo(new long[] { 300, 20 }), "summed; a game without the stats left out");
+        var onlyLane = me with { Stats = me.Stats! with { JungleCs = 0 } };
+        Assert.That(Breakdowns.Of([onlyLane]).Select(b => b.Kind), Does.Not.Contain(BreakdownKind.Cs), "all lane CS: no split to show");
+    }
+
+    [Test]
     public void Key_moments_find_the_biggest_gold_swings_and_say_nothing_for_aram()
     {
         // Blue's lead: even to 10, then +3,000 by 12 (a swing), flat, then −4,000 by 22.
@@ -149,6 +194,10 @@ public class ReviewFeatureTests
         Assert.That(review.Better!.Stat, Is.EqualTo(WeekStat.CsPerMinute));
         Assert.That(review.WorkOn!.Stat, Is.EqualTo(WeekStat.Deaths));
         Assert.That(review.Better.BeforeGames, Is.EqualTo(6));
+        // Each day's games, Monday to Sunday: seven days, adding up to the week.
+        Assert.That(review.ByDay, Has.Count.EqualTo(7));
+        Assert.That(review.ByDay.Sum(d => d.Count), Is.EqualTo(5));
+        Assert.That(review.ByDay.Sum(d => d.Count(w => w)), Is.EqualTo(3));
 
         Assert.That(WeeklyReview.Weeks(history, "me", zone).First(), Is.EqualTo(monday.AddDays(7)));
         Assert.That(WeeklyReview.For(history, "me", monday.AddDays(-14 * 7), lp, zone), Is.Null);

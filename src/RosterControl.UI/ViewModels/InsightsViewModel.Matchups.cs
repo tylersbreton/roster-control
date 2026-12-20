@@ -8,8 +8,9 @@ using RosterControl.Core.Rules;
 namespace RosterControl.UI.ViewModels;
 
 /// <summary>
-/// The Matchups page's lane duels: each lane opponent faced in two games or more, with your record, CS lead at 10,
-/// gold lead at 15 and how often you were ahead at 15 (the timelines on the device), most faced first.
+/// The Matchups page's lane duels: the 15 lane opponents faced most (two games or more), with your record, CS lead at
+/// 10, gold lead at 15 and how often you were ahead at 15 (the timelines on the device), as bars of the gold lead, best
+/// first, with a square for each game.
 /// </summary>
 public partial class InsightsViewModel
 {
@@ -28,6 +29,8 @@ public partial class InsightsViewModel
             var reports = main.LaneReports.Where(r => ids.Contains(r.Match.Id) && r.Opponent >= 0).ToList();
             var game = _shell.Game;
             var byKey = game.Champions.GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.First());
+            var rows = new List<Func<double, LaneOpponentViewModel>>();
+            var leads = new List<double>();
             foreach (var group in reports.GroupBy(r => r.Match.Players[r.Opponent].Champion).Where(g => g.Count() >= 2)
                          .OrderByDescending(g => g.Count()).ThenByDescending(g => g.Count(r => r.Match.Players[r.Me].Win)).Take(15))
             {
@@ -41,10 +44,27 @@ public partial class InsightsViewModel
                 var wins = list.Count(r => r.Match.Players[r.Me].Win);
                 // Your champion most played into them: clicking opens its matchups.
                 var yours = list.GroupBy(r => r.Match.Players[r.Me].Champion).OrderByDescending(g => g.Count()).Select(g => byKey.GetValueOrDefault(g.Key)?.Id).FirstOrDefault();
-                LaneOpponents.Add(new LaneOpponentViewModel(_shell, info, yours, AssetUrls.ChampionSquare(game.Version, info.ImageFile), list.Count,
-                    PlayerStatsFormat.Record(wins, list.Count - wins), (double)wins / list.Count, Signed(cs, "0.0"), Signed(gold, "N0"), Pct(ahead),
-                    Palette.Hex(double.IsNaN(gold) ? Palette.Muted : gold > 0 ? Palette.Good : gold < 0 ? Palette.Bad : Palette.Muted)));
+                // A square per game, oldest first, with its gold lead at 15 when known.
+                var pips = list.OrderBy(r => r.Match.Start).Select(r =>
+                {
+                    var won = r.Match.Players[r.Me].Win;
+                    var day = L.MonthDay(DateTimeOffset.FromUnixTimeMilliseconds(r.Match.Start).ToLocalTime().DateTime);
+                    var detail = r.At(15) is { OpponentGold: { } o } at
+                        ? L.F("{0} · {1} · {2} gold at 15", day, won ? L.T("Victory") : L.T("Defeat"), Signed(at.Gold - o, "N0"))
+                        : L.F("{0} · {1}", day, won ? L.T("Victory") : L.T("Defeat"));
+                    return new Controls.Pip(won, detail);
+                }).ToList();
+                var (csText, goldText, aheadText, record, rate) = (Signed(cs, "0.0"), Signed(gold, "N0"), Pct(ahead), PlayerStatsFormat.Record(wins, list.Count - wins), (double)wins / list.Count);
+                var icon = AssetUrls.ChampionSquare(game.Version, info.ImageFile);
+                var count = list.Count;
+                leads.Add(gold);
+                rows.Add(range => new LaneOpponentViewModel(_shell, info, yours, icon, count, record, rate, csText, goldText, aheadText,
+                    Palette.Hex(double.IsNaN(gold) ? Palette.Muted : gold > 0 ? Palette.Good : gold < 0 ? Palette.Bad : Palette.Muted), gold, range, pips));
             }
+            // One scale for every bar, so they compare; best lead first, unknown leads last.
+            var shared = Controls.DeltaBar.RangeOf(leads, 500);
+            foreach (var row in rows.Select(make => make(shared)).OrderByDescending(r => double.IsNaN(r.GoldLead) ? double.MinValue : r.GoldLead))
+                LaneOpponents.Add(row);
         }
         OnPropertyChanged(nameof(HasLaneOpponents));
     }
@@ -52,8 +72,14 @@ public partial class InsightsViewModel
 
 /// <summary>A lane opponent: games, record, CS lead at 10, gold lead at 15, ahead at 15; click opens your champion's matchups against them.</summary>
 public sealed partial class LaneOpponentViewModel(IShell shell, ChampionInfo opponent, string? yourChampion, string iconUrl, int games, string recordText,
-    double winRate, string csText, string goldText, string aheadText, IBrush goldBrush)
+    double winRate, string csText, string goldText, string aheadText, IBrush goldBrush, double goldLead = double.NaN, double goldRange = 1000,
+    IReadOnlyList<Controls.Pip>? pips = null)
 {
+    public double GoldLead { get; } = goldLead;
+    public double GoldRange { get; } = goldRange;
+    public int Games { get; } = games;
+    public IReadOnlyList<Controls.Pip> Pips { get; } = pips ?? [];
+    public string DetailText { get; } = L.F("CS at 10: {0} · Ahead at 15: {1}", csText, aheadText);
     public string Name => opponent.Name;
     public string IconUrl { get; } = iconUrl;
     public string GamesText { get; } = L.P("{0} game", "{0} games", games);

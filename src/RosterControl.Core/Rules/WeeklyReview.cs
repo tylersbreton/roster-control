@@ -45,8 +45,12 @@ public sealed record WeekReview(
     ChampionWeek? Worst,
     WeekStatChange? Better,
     WeekStatChange? WorkOn,
-    IReadOnlyList<WeekStatChange> Stats)
+    IReadOnlyList<WeekStatChange> Stats,
+    IReadOnlyList<IReadOnlyList<bool>>? Days = null)
 {
+    /// <summary>Monday to Sunday: each day's games in order, won or lost.</summary>
+    public IReadOnlyList<IReadOnlyList<bool>> ByDay => Days ?? [];
+
     public int Losses => Games - Wins;
     public double WinRate => Games == 0 ? double.NaN : (double)Wins / Games;
 }
@@ -133,7 +137,9 @@ public static class WeeklyReview
         }
         var better = stats.Where(s => s.Change >= MinChange).MaxBy(s => s.Change);
         var workOn = stats.Where(s => s.Change <= -MinChange).MinBy(s => s.Change);
-        return new WeekReview(monday, week.Count, wins, rift.Count, week.Count - rift.Count, lpQueue, lpTotal, estimated, best, worst, better, workOn, stats);
+        var days = Enumerable.Range(0, 7).Select(d => (IReadOnlyList<bool>)week.Where(g => (Local(g.Match, zone) - from).Days == d)
+            .OrderBy(g => g.Match.Start).Select(g => g.Me.Win).ToList()).ToList();
+        return new WeekReview(monday, week.Count, wins, rift.Count, week.Count - rift.Count, lpQueue, lpTotal, estimated, best, worst, better, workOn, stats, days);
     }
 
     /// <summary>A stat over games: pooled like <see cref="StatTrends"/>; deaths a game.</summary>

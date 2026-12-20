@@ -43,6 +43,12 @@ public partial class InsightsViewModel
     /// <summary>A support's CS says little: no CS chip.</summary>
     public bool ShowLeadCs => Role != Position.Support;
     public bool HasRoleRows => RoleRows.Count > 0;
+
+    /// <summary>Your games in the queue split by role, as one bar.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasRoleMix))] private IReadOnlyList<BarSegment> _roleMix = [];
+
+    /// <summary>Only worth a bar with two roles or more.</summary>
+    public bool HasRoleMix => RoleMix.Count > 1;
     public Func<double, string> MinuteFormat { get; } = m => L.F("{0}m", Math.Round(m).ToString(L.Culture));
 
     partial void OnLeadStatChanged(LeadStat value) => RefreshLeadCurves();
@@ -73,6 +79,7 @@ public partial class InsightsViewModel
         var games = history.Matches.Where(m => !m.Remake && InQueue(Queue, m)).Select(m => (Match: m, Me: m.Player(account.Puuid)))
             .Where(g => g.Me?.Role is not null).Select(g => (g.Match, g.Me!)).ToList();
         var rows = new List<RoleCompareRowViewModel>();
+        var mix = new List<BarSegment>();
         foreach (var position in PositionInfo.All)
         {
             var mine = games.Where(g => g.Item2.Role == position).ToList();
@@ -83,9 +90,12 @@ public partial class InsightsViewModel
                 StatTrends.Of(TrendStat.Kda, mine).ToString("0.0", L.Culture),
                 StatTrends.Of(TrendStat.GoldPerMinute, mine).ToString("N0", L.Culture),
                 StatTrends.Of(TrendStat.DamageShare, mine) is var share && double.IsFinite(share) ? share.ToString("P0", L.Culture) : "–",
-                position == Role, mine.Count < Few));
+                position == Role, mine.Count < Few, rate));
+            // Each role keeps its colour wherever it shows (its place in the role order).
+            mix.Add(new BarSegment(position.DisplayName(), mine.Count, PositionInfo.All.ToList().IndexOf(position), L.P("{0} game", "{0} games", mine.Count)));
         }
         RoleRows = rows;
+        RoleMix = mix;
         OnPropertyChanged(nameof(HasRoleRows));
         var solid = rows.Where(r => !r.Weak).ToList();
         var picked = rows.FirstOrDefault(r => r.IsPicked);
@@ -159,7 +169,7 @@ public partial class InsightsViewModel
 
 /// <summary>A role beside the others: games, record, win rate, KDA, gold a minute, damage share; the picked one marked.</summary>
 public sealed record RoleCompareRowViewModel(string Name, string IconUrl, int Games, string RecordText, string WinRateText, IBrush WinRateBrush,
-    string KdaText, string GoldText, string DamageText, bool IsPicked, bool Weak)
+    string KdaText, string GoldText, string DamageText, bool IsPicked, bool Weak, double WinRate = double.NaN)
 {
     public double RowOpacity => Weak ? 0.6 : 1;
 }

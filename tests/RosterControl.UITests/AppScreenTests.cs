@@ -4537,6 +4537,12 @@ public class AppScreenTests
             Assert.That(scoreChart.HoverIndex, Is.EqualTo(myRow), "your row");
             Capture("62c-games-scoreboard-bars");
             window.MouseMove(new Point(2, 2));
+            if (opened.HasBreakdowns)
+            {
+                window.GetVisualDescendants().OfType<StackPanel>().First(p => p.Name == "GameBreakdowns" && p.IsEffectivelyVisible).BringIntoView();
+                UiTestHost.Settle(8);
+                Capture("62d-games-in-parts");
+            }
 
             // Opening a game fetches its timeline (once): the lane at 10 and 15 minutes, the gold lead, skill order and items.
             WaitFor(() => games.Games[0].HasTimeline);
@@ -4548,6 +4554,13 @@ public class AppScreenTests
             }));
             Assert.That(timeline.Stats[0].Value, Is.EqualTo("73 vs 70"));
             Assert.That(timeline.Stats[0].Difference, Is.EqualTo("+3"));
+            // Each "you vs them" tile has a lead bar; level 6 sooner is ahead.
+            Assert.That((timeline.Stats[0].HasBar, timeline.Stats[0].Mine, timeline.Stats[0].Theirs), Is.EqualTo((true, 73.0, 70.0)));
+            var six = timeline.Stats.Single(t => t.Label == "Level 6");
+            Assert.That(six.LowerIsBetter, Is.True);
+            Assert.That(Math.Sign(LeadBar.Lead(six.Mine, six.Theirs, lowerIsBetter: true)), Is.EqualTo(six.Difference.EndsWith("sooner") ? 1 : six.Difference.EndsWith("later") ? -1 : 0));
+            // Your damage, damage taken, CS and healing, each split into its parts.
+            Assert.That(games.Games[0].Breakdowns.Select(b => b.Title), Is.SubsetOf(new[] { "Damage to champions", "Damage coming at you", "CS", "Healing and shields" }));
             Assert.That(timeline.ChartTitle, Is.EqualTo("Gold lead over Zed"));
             Assert.That(timeline.GoldPoints, Has.Count.EqualTo(26));
             Assert.That(string.Concat(timeline.Skills.Select(k => k.Letter)), Is.EqualTo("QWEQQRQWQWRWWEEREE"));
@@ -4577,6 +4590,12 @@ public class AppScreenTests
             Vm.Toasts.Clear(); // the README and website show this: no leftover notices, nothing unread
             Vm.MarkNotificationsRead();
             UiTestHost.Settle(1);
+            // The summary: the newest 20 as squares (LP under the ranked ones), and the queues.
+            Assert.That(games.RecentPips.Count, Is.InRange(1, GamesViewModel.RecentGames));
+            Assert.That(games.RecentLpBars, Has.Count.EqualTo(games.RecentPips.Count), "a bar slot under each square");
+            Assert.That(games.RecentPips.All(p => p.Detail.Length > 0), Is.True);
+            Assert.That(games.HasQueueMix, Is.True);
+            Assert.That(games.QueueMix.Select(q => q.Label), Does.Contain("ARAM"));
             Capture("62-games");
             // A filter lists the first few games at once and the rest of the page right after the next frame.
             games.SetQueueCommand.Execute(games.QueueOptions.First(q => q.Queue == GamesQueue.Aram));
@@ -5007,8 +5026,16 @@ public class AppScreenTests
             // Today's games (the fake's newest are minutes old, so near midnight they're yesterday's): over 1 is over the goal.
             var todays = Vm.RiotHistory.Matches.Count(m => !m.Remake && m.StartedAt.ToLocalTime().Date == DateTimeOffset.Now.Date);
             Assert.That(rank.Goals[2].ProgressText, Is.EqualTo(todays > 1 ? $"Over today ({todays} games)" : todays == 1 ? "Kept today (1 game)" : "Kept today (0 games)"));
+            // Each goal as a ring with its share done in the middle.
+            Assert.That(rank.Goals.All(g => g.Fraction is >= 0 and <= 1 && g.PercentText.EndsWith('%')), Is.True);
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
+            Assert.That(window.GetVisualDescendants().OfType<ProgressRing>().Count(r => r.Name == "GoalRing" && r.IsEffectivelyVisible), Is.EqualTo(3));
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "GoalsCard").BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("64c-rank-goals");
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+            UiTestHost.Settle(6);
             Capture("64-rank");
             window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "RankDays").BringIntoView();
             UiTestHost.Settle(10);
@@ -5119,6 +5146,7 @@ public class AppScreenTests
             var me = Vm.RiotAccount!.Puuid;
             Assert.That(insights.HasGames, Is.True);
             Assert.That(insights.Champions[0].Name, Is.EqualTo("Ahri"));
+            Assert.That(insights.Champions[0].Games, Is.GreaterThan(0));
             Assert.That((insights.WeekdayBars.Count, insights.TimeBars.Count, insights.SessionBars.Count), Is.EqualTo((7, 6, 5)));
             Assert.That(insights.Goals, Has.Count.EqualTo(1));
             Assert.That(insights.ShowEarly, Is.False, "the early game is on the Roles page");
@@ -5163,6 +5191,16 @@ public class AppScreenTests
             Assert.That(insights.Champions.Select(c => c.Name), Does.Contain("Ahri").And.Not.Contain("Lux"), "Lux was only played in ARAM");
             insights.SetQueueCommand.Execute(insights.QueueOptions.First(q => q.Queue == InsightsQueue.Aram));
             Assert.That((insights.ShowRoleFilter, insights.Role), Is.EqualTo((false, (Position?)null)), "no roles in ARAM");
+            // Your games in parts (the made-up ARAM games have Riot's damage by type).
+            Assert.That(insights.HasGameBreakdowns, Is.True);
+            Assert.That(insights.GameBreakdowns[0].Title, Is.EqualTo("Damage to champions"));
+            Assert.That(insights.GameBreakdowns[0].Segments.Select(p => p.Label), Is.EqualTo(new[] { "Physical", "Magic", "True" }));
+            UiTestHost.Settle(6);
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsBreakdowns" && b.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(8);
+            Capture("65c-insights-in-parts");
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
             insights.SetQueueCommand.Execute(insights.QueueOptions[0]);
             insights.SetRoleCommand.Execute(insights.RoleOptions[0]);
             Vm.Toasts.Clear();
@@ -5179,6 +5217,11 @@ public class AppScreenTests
             Assert.That(roles.QueueOptions.Select(q => q.Queue), Does.Not.Contain(InsightsQueue.Aram), "ARAM is a role chip here");
             Assert.That(roles.RoleRows.Single(r => r.IsPicked).Name, Is.EqualTo("Middle"));
             Assert.That(roles.RoleCompareText, Does.StartWith("Middle"));
+            // Each role's win rate as a meter, and the games split by role (a colour per role, always the same).
+            Assert.That(roles.RoleRows.All(r => r.WinRate is >= 0 and <= 1), Is.True);
+            Assert.That(roles.RoleMix.Select(m => m.Label), Is.EqualTo(roles.RoleRows.Select(r => r.Name)));
+            Assert.That(roles.RoleMix.Sum(m => m.Value), Is.EqualTo(roles.RoleRows.Sum(r => r.Games)));
+            Assert.That(roles.RoleMix.Single(m => m.Label == "Middle").Slot, Is.EqualTo(2), "Middle is the third role");
             Assert.That(roles.Trend.Stat, Is.EqualTo(TrendStat.CsPerMinute));
             Assert.That(roles.Champions.Select(c => c.Name), Does.Contain("Ahri").And.Not.Contain("Lux"));
             // ARAM is a chip of its own: no queues, no lanes; back to the Rift on a role chip.
@@ -5229,6 +5272,13 @@ public class AppScreenTests
             Assert.That(matchups.Beats.Select(o => o.Name), Does.Contain("Syndra"), "3W 0L in lane against her");
             var syndra = matchups.LaneOpponents.First(o => o.Name == "Syndra");
             Assert.That((syndra.GamesText, syndra.RecordText), Is.EqualTo(("3 games", "3W 0L")));
+            // As bars of the gold lead at 15 on one scale, best first, with a square per game.
+            var leads = matchups.LaneOpponents.Select(o => o.GoldLead).Where(double.IsFinite).ToList();
+            Assert.That(leads, Is.Ordered.Descending);
+            Assert.That(matchups.LaneOpponents.Select(o => o.GoldRange).Distinct().Count(), Is.EqualTo(1));
+            Assert.That(syndra.Pips.Count(p => p.Win == true), Is.EqualTo(3));
+            Assert.That(syndra.Pips[0].Detail, Does.Contain("Victory"));
+            Assert.That(matchups.Teammates[0].WinRate, Is.InRange(0, 1));
             // Played with: the teammate in every third game; clicking lists those games.
             Assert.That(matchups.Teammates[0].RiotId, Is.EqualTo("Teammate1#NA1"));
             Assert.That(matchups.TeammatesText, Does.StartWith("You've played most with Teammate1#NA1"));
@@ -5379,6 +5429,30 @@ public class AppScreenTests
                 ("Dragons", "1–0"), ("Void Grubs", "0–3"), ("Rift Herald", "1–0"), ("Baron Nashor", "0–1"),
             }));
             Assert.That(timeline.Objectives[0].DetailText, Is.EqualTo("first: your team, 11:40 · you were in on 1 of your team's 1"));
+            // The game on one time axis: a row each for kills, deaths, objectives, items and levels; a mark shows its line.
+            Assert.That(timeline.HasEventRows, Is.True);
+            Assert.That(timeline.EventRows.Select(r => r.Label), Is.EqualTo(new[] { "Kills", "Deaths", "Objectives", "Items", "Levels" }));
+            Assert.That(timeline.EventRows[2].Marks.Where(m => m.Shape == EventShape.Diamond).Select(m => m.Good).Distinct().Count(), Is.EqualTo(2), "monsters both teams took");
+            Assert.That(timeline.EventRows[2].Marks.Single(m => m.Big).Detail, Is.EqualTo("23:20 · Baron Nashor · their team"));
+            Assert.That(timeline.EventRows[4].Marks.Select(m => m.Detail), Has.Some.EndsWith("Level 6"));
+            var events = window.GetVisualDescendants().OfType<EventTimeline>().First(t => t.IsEffectivelyVisible && t.DataContext is GameRowViewModel g && g.Match.Id == game.Match.Id);
+            events.BringIntoView();
+            UiTestHost.Settle(4);
+            // The plot starts after the labels: find the mark by moving along its row.
+            for (var x = 0.0; x < events.Bounds.Width && events.HoverText.Length == 0; x += 2)
+                window.MouseMove(events.TranslatePoint(new Point(x, 2 * 24 + 12), window)!.Value);
+            Assert.That(events.HoverText, Does.Contain(" · "), "a mark's line");
+            Capture("83c-games-timeline");
+            window.MouseMove(new Point(2, 2));
+            // The key moments list is folded away: marked on the gold chart, listed on request.
+            var momentsList = window.GetVisualDescendants().OfType<ItemsControl>().First(c => c.Name == "MomentsList" && c.DataContext is GameRowViewModel g && g.Match.Id == game.Match.Id);
+            var listed = ((GameRowViewModel)momentsList.DataContext!).Timeline!.Moments;
+            Assert.That(momentsList.IsVisible, Is.False);
+            Assert.That(listed.ListButtonText, Is.EqualTo("Show as a list"));
+            listed.ToggleListCommand.Execute(null);
+            UiTestHost.WaitUntil(() => momentsList.IsVisible);
+            Assert.That(momentsList.IsVisible, Is.True, $"the list is shown (show {listed.ShowList}, same {ReferenceEquals(((GameRowViewModel)momentsList.DataContext!).Timeline!.Moments, listed)})");
+            Assert.That(listed.ListButtonText, Is.EqualTo("Hide the list"));
             window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "KeyMoments" && sp.IsEffectivelyVisible).BringIntoView();
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
@@ -5393,9 +5467,9 @@ public class AppScreenTests
             UiTestHost.Run(() => Vm.NavigateAsync(Section.RoleInsights));
             var roles = Vm.RoleInsights!;
             WaitFor(() => roles.HasObjectives);
-            Assert.That(roles.ObjectiveTiles.Select(t => t.Label), Is.EqualTo(new[] { "Dragons" }), "the mid games");
+            Assert.That(roles.ObjectiveRows.Select(t => t.Label), Is.EqualTo(new[] { "Dragons" }), "the mid games");
             roles.SetRoleCommand.Execute(roles.RoleOptions.First(o => Equals(o.Value, Position.Jungle)));
-            Assert.That(roles.ObjectiveTiles.Select(t => t.Label), Is.SupersetOf(new[] { "Dragons", "Void Grubs", "Rift Herald", "Baron Nashor" }));
+            Assert.That(roles.ObjectiveRows.Select(t => t.Label), Is.SupersetOf(new[] { "Dragons", "Void Grubs", "Rift Herald", "Baron Nashor" }));
             Assert.That(roles.ObjectiveBars, Is.Not.Empty);
             Assert.That(roles.ObjectivesCoverageText, Does.StartWith("From "));
             UiTestHost.Settle(6);
@@ -5410,6 +5484,10 @@ public class AppScreenTests
             var insights = Vm.Insights!;
             Assert.That(insights.HasWeek, Is.True);
             Assert.That(insights.WeekTiles[0].Label, Is.EqualTo("Games"));
+            // A column a day, a square a game.
+            Assert.That(insights.WeekDays, Has.Count.EqualTo(7));
+            Assert.That(insights.WeekDays.Sum(d => d.Pips.Count).ToString(), Is.EqualTo(insights.WeekTiles[0].Value));
+            Assert.That(insights.WeekChampions.All(c => !double.IsNaN(c.WinRate)), Is.True);
             Assert.That(insights.WeekText, Does.Contain(" in "));
             var shown = insights.WeekLabel;
             if (insights.CanOlderWeek)

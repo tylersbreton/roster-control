@@ -187,12 +187,14 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:GoalViewModel">
                 <StackPanel Spacing="4">
-                  <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Classes="ghost icon" Command="{Binding RemoveCommand}" c:Tr.Tip="Remove this goal"><c:LucideIcon Kind="x" Width="14" Height="14" /></Button>
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <c:ProgressRing Value="{Binding Fraction}" Text="{Binding PercentText}" Stroke="{Binding StateBrush}" Width="52" Height="52" Margin="0,0,12,0" Name="GoalRing" />
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding ProgressText}" Classes="caption" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="ghost icon" Command="{Binding RemoveCommand}" c:Tr.Tip="Remove this goal" VerticalAlignment="Top"><c:LucideIcon Kind="x" Width="14" Height="14" /></Button>
                   </Grid>
-                  <ProgressBar Value="{Binding Percent}" Maximum="100" Height="6" Foreground="{Binding StateBrush}" Background="{DynamicResource Brush.SurfaceHover}" />
-                  <TextBlock Text="{Binding ProgressText}" Classes="caption" TextWrapping="Wrap" />
                   <c:TrendChart Height="100" Points="{Binding Points}" Bands="{Binding Bands}" Baseline="{Binding Baseline}" XFormat="{Binding DateFormat}" YFormat="{Binding ValueFormat}"
                                 MinSpan="0.1" IsVisible="{Binding HasChart}" />
                 </StackPanel>

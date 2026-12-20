@@ -1,0 +1,242 @@
+[
+ {
+  "key": "(about)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · {1} · {2} gold at 15",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Matchups.cs"
+  ]
+ },
+ {
+  "key": "{0} · Assist on {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · Inhibitor · {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · Killed by {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · Level {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · Tower · {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · You killed {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "CS at 10: {0} · Ahead at 15: {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Matchups.cs"
+  ]
+ },
+ {
+  "key": "Damage coming at you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "Damage to champions",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "Faded: fewer than three games. Win-rate bars grow from 50% and fade under five games.",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Green went your way, red didn't. Dots: your kills (rings: assists) and finished items; crosses: deaths; diamonds: epic monsters; squares: towers and inhibitors; triangles: levels 6, 11 and 16.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Healing",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "Healing and shields",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "Hide the list",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Jungle monsters",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "Kills",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Lane minions",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "LAST {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Levels",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Marked on the gold chart: point at one for what happened.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Mitigated",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "No timelines",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
+  "key": "Objectives",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Opponents you faced in your lane in two games or more: your average gold lead at 15, best first, and a square for each game (filled: won). Click one for your matchup notes.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "QUEUES",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Riot's end-of-game totals, a game on average. The latest games sit above all of them, to show what's changed.",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Shields on allies",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "Show as a list",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Taken",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "The first in {0} of {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
+  "key": "There for {0} of {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
+  "key": "TIMELINE",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "Took the first",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "True",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
+  ]
+ },
+ {
+  "key": "YOUR GAME IN PARTS",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "YOUR GAMES IN PARTS",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Your team took {0} of {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
+  "key": "Your team's share",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ }
+]

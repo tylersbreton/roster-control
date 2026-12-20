@@ -16,7 +16,7 @@ public partial class InsightsViewModel
     [ObservableProperty] private bool _hasObjectives;
     [ObservableProperty] private string _objectivesText = "";
     [ObservableProperty] private string _objectivesCoverageText = "";
-    [ObservableProperty] private IReadOnlyList<InsightTileViewModel> _objectiveTiles = [];
+    [ObservableProperty] private IReadOnlyList<ObjectiveMeterViewModel> _objectiveRows = [];
     [ObservableProperty] private IReadOnlyList<BarItem> _objectiveBars = [];
 
     internal void RefreshObjectives()
@@ -45,18 +45,15 @@ public partial class InsightsViewModel
         if (!HasObjectives)
         {
             ObjectivesText = L.T("Play a few more games for this to say something.");
-            ObjectiveTiles = [];
+            ObjectiveRows = [];
             ObjectiveBars = [];
             return;
         }
 
-        ObjectiveTiles = trends.Select(t =>
-        {
-            var parts = new List<string> { L.F("your team's share of {0} taken", t.Taken) };
-            if (!double.IsNaN(t.FirstRate)) parts.Add(L.F("the first in {0} of games", Pct(t.FirstRate)));
-            if (!double.IsNaN(t.There)) parts.Add(L.F("you were there for {0} of your team's", Pct(t.There)));
-            return new InsightTileViewModel(GameObjectiveViewModel.ObjectiveName(t.Kind), Pct(t.Share), string.Join(" · ", parts), Palette.Hex(Hex(t.Share)));
-        }).ToList();
+        ObjectiveRows = trends.Select(t => new ObjectiveMeterViewModel(GameObjectiveViewModel.ObjectiveName(t.Kind), t.Share,
+            L.F("Your team took {0} of {1}", t.Ours, t.Taken), t.FirstRate,
+            double.IsNaN(t.FirstRate) ? "" : L.F("The first in {0} of {1}", t.FirstGames, L.P("{0} game", "{0} games", t.FirstGames + t.TheirFirstGames)),
+            t.There, double.IsNaN(t.There) ? L.T("No timelines") : L.F("There for {0} of {1}", t.YouIn + t.YouNear, t.OursTimed), t.Games)).ToList();
 
         // The win rate after your team took the first, against after theirs did.
         string Name(ObjectiveKind kind) => GameObjectiveViewModel.ObjectiveName(kind);
@@ -77,4 +74,16 @@ public partial class InsightsViewModel
             lines.Add(L.F("{0}: your team took {1} of those taken.", Name(most.Kind), Pct(most.Share)));
         ObjectivesText = string.Join(" ", lines);
     }
+}
+
+/// <summary>
+/// An objective's line: your team's share of those taken and how often it took the first (meters from 50%), and how
+/// many of your team's you were there for (a meter from 0).
+/// </summary>
+public sealed record ObjectiveMeterViewModel(string Label, double Share, string ShareTip, double First, string FirstTip, double There, string ThereTip, int Games)
+{
+    public string ShareText => PlayerStatsFormat.Percent(Share);
+    public string FirstText => double.IsNaN(First) ? "–" : PlayerStatsFormat.Percent(First);
+    public string ThereText => double.IsNaN(There) ? "–" : PlayerStatsFormat.Percent(There);
+    public double TherePercent => double.IsNaN(There) ? 0 : There * 100;
 }

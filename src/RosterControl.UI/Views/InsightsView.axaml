@@ -54,6 +54,19 @@
             </StackPanel>
           </Grid>
           <TextBlock Text="{Binding WeekText}" Classes="takeaway" Name="WeekText" />
+          <!-- The week at a glance: a column per day, a square per game (filled: won), oldest at the bottom -->
+          <ItemsControl ItemsSource="{Binding WeekDays}" Margin="0,4,0,6" MaxWidth="520" HorizontalAlignment="Left" Name="WeekDays">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:WeekDayViewModel">
+                <Grid RowDefinitions="*,Auto,Auto" Margin="2,0" MinWidth="30">
+                  <c:PipStrip Pips="{Binding Pips}" Vertical="True" Size="11" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+                  <TextBlock Grid.Row="1" Text="{Binding DayText}" Classes="caption" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                  <TextBlock Grid.Row="2" Text="{Binding RecordText}" Classes="caption num" FontSize="10.5" HorizontalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <WrapPanel ItemSpacing="8" LineSpacing="8">
             <ItemsControl ItemsSource="{Binding WeekTiles}" ItemTemplate="{StaticResource Tile}">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -71,6 +84,7 @@
                           <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding RecordText}" Classes="caption num" Foreground="{Binding RecordBrush}" />
+                            <c:WinRateBar Value="{Binding WinRate}" Games="{Binding Games}" Spread="0.5" Height="6" MinWidth="60" Margin="0,3,0,0" />
                           </StackPanel>
                         </StackPanel>
                       </StackPanel>
@@ -122,6 +136,37 @@
             <TextBlock c:Tr.Text="GAMES A WEEK" Classes="overline" Margin="0,10,0,0" />
             <TextBlock Text="{Binding WeeksText}" Classes="caption" TextWrapping="Wrap" />
             <c:BarChart Height="110" Bars="{Binding WeekBars}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Your damage, damage taken, CS and healing split into parts: the latest games beside all of them -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding HasGameBreakdowns}" Name="InsightsBreakdowns">
+          <StackPanel Spacing="6">
+            <TextBlock c:Tr.Text="YOUR GAMES IN PARTS" Classes="overline" />
+            <ItemsControl ItemsSource="{Binding GameBreakdowns}" Grid.IsSharedSizeScope="True">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BreakdownViewModel">
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding TotalText}" Classes="caption num" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Grid IsVisible="{Binding HasRecent}">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="PartsLabel" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding RecentLabel}" Classes="caption" Margin="0,0,10,0" VerticalAlignment="Top" />
+                      <c:SegmentedBar Grid.Column="1" Segments="{Binding RecentSegments}" ShowLegend="False" Margin="0,3,0,0" />
+                    </Grid>
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="PartsLabel" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding AllLabel}" Classes="caption" Margin="0,0,10,0" VerticalAlignment="Top" IsVisible="{Binding HasRecent}" />
+                      <c:SegmentedBar Grid.Column="1" Segments="{Binding Segments}" Margin="0,3,0,0" />
+                    </Grid>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock c:Tr.Text="Riot's end-of-game totals, a game on average. The latest games sit above all of them, to show what's changed." Classes="caption" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
 
@@ -179,11 +224,13 @@
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:GoalViewModel">
-                  <StackPanel Spacing="3">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <ProgressBar Value="{Binding Percent}" Maximum="100" Height="6" Foreground="{Binding StateBrush}" Background="{DynamicResource Brush.SurfaceHover}" />
-                    <TextBlock Text="{Binding ProgressText}" Classes="caption" TextWrapping="Wrap" />
-                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <c:ProgressRing Value="{Binding Fraction}" Text="{Binding PercentText}" Stroke="{Binding StateBrush}" Width="48" Height="48" Margin="0,0,12,0" />
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding ProgressText}" Classes="caption" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>

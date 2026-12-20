@@ -83,6 +83,14 @@ public sealed partial class GameRowViewModel
             TeamHex(team), p.IsYou, GroupStart: i == 0));
     }).ToList();
 
+    private IReadOnlyList<BreakdownViewModel>? _breakdowns;
+
+    /// <summary>Your damage, damage taken, CS and healing split into parts, once the game is opened.</summary>
+    public IReadOnlyList<BreakdownViewModel> Breakdowns =>
+        !IsExpanded || Remake ? [] : _breakdowns ??= BreakdownViewModel.From(Core.Rules.Breakdowns.Of([Me.Player]), 1);
+
+    public bool HasBreakdowns => Breakdowns.Count > 0;
+
     /// <summary>"Yours: 24,310 damage to champions, 31% of your team's, 2nd of the 10."</summary>
     public string ScoreText
     {

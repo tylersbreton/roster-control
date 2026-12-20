@@ -27,7 +27,7 @@
       <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
     </Style>
     <!-- Phones: the role table keeps record, win rate and KDA -->
-    <Style Selector="v|RoleInsightsView.narrow TextBlock.wide">
+    <Style Selector="v|RoleInsightsView.narrow TextBlock.wide, v|RoleInsightsView.narrow c|WinRateBar.wide">
       <Setter Property="IsVisible" Value="False" />
     </Style>
   </UserControl.Styles>
@@ -61,6 +61,7 @@
           <StackPanel Spacing="4">
             <TextBlock c:Tr.Text="COMPARE ROLES" Classes="overline" />
             <TextBlock Text="{Binding RoleCompareText}" Classes="takeaway" Name="RoleCompareText" />
+            <c:SegmentedBar Segments="{Binding RoleMix}" IsVisible="{Binding HasRoleMix}" Margin="0,4,0,6" Name="RoleMix" />
             <StackPanel Spacing="2" Grid.IsSharedSizeScope="True">
               <Border Classes="rolerow">
                 <Grid>
@@ -68,6 +69,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" SharedSizeGroup="RoleRecord" />
                     <ColumnDefinition Width="Auto" SharedSizeGroup="RoleWin" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="RoleMeter" />
                     <ColumnDefinition Width="Auto" SharedSizeGroup="RoleKda" />
                     <ColumnDefinition Width="Auto" SharedSizeGroup="RoleGold" />
                     <ColumnDefinition Width="Auto" SharedSizeGroup="RoleDamage" />
@@ -75,9 +77,9 @@
                   <TextBlock c:Tr.Text="Role" Classes="caption" />
                   <TextBlock Grid.Column="1" c:Tr.Text="Record" Classes="caption" Margin="12,0,0,0" />
                   <TextBlock Grid.Column="2" c:Tr.Text="Win rate" Classes="caption" Margin="12,0,0,0" />
-                  <TextBlock Grid.Column="3" c:Tr.Text="KDA" Classes="caption" Margin="12,0,0,0" />
-                  <TextBlock Grid.Column="4" c:Tr.Text="Gold/min" Classes="caption wide" Margin="12,0,0,0" />
-                  <TextBlock Grid.Column="5" c:Tr.Text="Damage share" Classes="caption wide" Margin="12,0,0,0" />
+                  <TextBlock Grid.Column="4" c:Tr.Text="KDA" Classes="caption" Margin="12,0,0,0" />
+                  <TextBlock Grid.Column="5" c:Tr.Text="Gold/min" Classes="caption wide" Margin="12,0,0,0" />
+                  <TextBlock Grid.Column="6" c:Tr.Text="Damage share" Classes="caption wide" Margin="12,0,0,0" />
                 </Grid>
               </Border>
               <ItemsControl ItemsSource="{Binding RoleRows}" Name="RoleRows">
@@ -89,26 +91,29 @@
                           <ColumnDefinition Width="*" />
                           <ColumnDefinition Width="Auto" SharedSizeGroup="RoleRecord" />
                           <ColumnDefinition Width="Auto" SharedSizeGroup="RoleWin" />
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="RoleMeter" />
                           <ColumnDefinition Width="Auto" SharedSizeGroup="RoleKda" />
                           <ColumnDefinition Width="Auto" SharedSizeGroup="RoleGold" />
                           <ColumnDefinition Width="Auto" SharedSizeGroup="RoleDamage" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                          <c:AssetImage Source="{Binding IconUrl}" Width="18" Height="18" CornerRadius="0" ShowPlaceholder="False" />
+                        <DockPanel VerticalAlignment="Center">
+                          <c:AssetImage Source="{Binding IconUrl}" Width="18" Height="18" CornerRadius="0" ShowPlaceholder="False" Margin="0,0,8,0" />
                           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
+                        </DockPanel>
                         <TextBlock Grid.Column="1" Text="{Binding RecordText}" Classes="num" Margin="12,0,0,0" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="2" Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="Bold" Classes="num" Margin="12,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="3" Text="{Binding KdaText}" Classes="num" Margin="12,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="4" Text="{Binding GoldText}" Classes="num wide" Margin="12,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="5" Text="{Binding DamageText}" Classes="num wide" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        <c:WinRateBar Grid.Column="3" Classes="wide" Value="{Binding WinRate}" Games="{Binding Games}" Spread="0.5" Height="8" MinWidth="48" MaxWidth="96"
+                                      Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="4" Text="{Binding KdaText}" Classes="num" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="5" Text="{Binding GoldText}" Classes="num wide" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="6" Text="{Binding DamageText}" Classes="num wide" Margin="12,0,0,0" VerticalAlignment="Center" />
                       </Grid>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
-            <TextBlock c:Tr.Text="Faded: fewer than three games." Classes="caption" TextWrapping="Wrap" />
+            <TextBlock c:Tr.Text="Faded: fewer than three games. Win-rate bars grow from 50% and fade under five games." Classes="caption" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
 
@@ -336,9 +341,49 @@
             <TextBlock Text="{Binding ObjectivesText}" Classes="takeaway" />
             <TextBlock Text="{Binding ObjectivesCoverageText}" Classes="caption" TextWrapping="Wrap" />
             <StackPanel Spacing="10" IsVisible="{Binding HasObjectives}" Margin="0,6,0,0">
-              <ItemsControl ItemsSource="{Binding ObjectiveTiles}" ItemTemplate="{StaticResource Tile}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              </ItemsControl>
+              <!-- A line per objective: your team's share and the first (from 50%), you there (from 0) -->
+              <StackPanel Spacing="4" Grid.IsSharedSizeScope="True" Name="ObjectiveMeters">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ObjName" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="1" c:Tr.Text="Your team's share" Classes="caption" TextWrapping="Wrap" Margin="12,0,0,0" />
+                  <TextBlock Grid.Column="2" c:Tr.Text="Took the first" Classes="caption" TextWrapping="Wrap" Margin="12,0,0,0" />
+                  <TextBlock Grid.Column="3" c:Tr.Text="You were there" Classes="caption" TextWrapping="Wrap" Margin="12,0,0,0" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding ObjectiveRows}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ObjectiveMeterViewModel">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="ObjName" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Spacing="2" Margin="12,0,0,0" ToolTip.Tip="{Binding ShareTip}" Background="Transparent">
+                          <TextBlock Text="{Binding ShareText}" Classes="num" FontSize="12.5" />
+                          <c:WinRateBar Value="{Binding Share}" Games="{Binding Games}" Spread="0.5" Height="6" MinWidth="36" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="2" Margin="12,0,0,0" ToolTip.Tip="{Binding FirstTip}" Background="Transparent">
+                          <TextBlock Text="{Binding FirstText}" Classes="num" FontSize="12.5" />
+                          <c:WinRateBar Value="{Binding First}" Games="{Binding Games}" Spread="0.5" Height="6" MinWidth="36" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Spacing="2" Margin="12,0,0,0" ToolTip.Tip="{Binding ThereTip}" Background="Transparent">
+                          <TextBlock Text="{Binding ThereText}" Classes="num" FontSize="12.5" />
+                          <ProgressBar Value="{Binding TherePercent}" Maximum="100" Height="6" MinWidth="36" Foreground="{DynamicResource Brush.Teal}"
+                                       Background="{DynamicResource Brush.SurfaceSunken}" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
               <StackPanel Spacing="2">
                 <TextBlock c:Tr.Text="Win rate when your team took the first" Classes="secondary" FontWeight="SemiBold" />
                 <c:BarChart Height="120" Bars="{Binding ObjectiveBars}" Name="ObjectiveChart" />

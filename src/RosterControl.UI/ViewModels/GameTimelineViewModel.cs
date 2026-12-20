@@ -72,7 +72,7 @@ public sealed class GameTimelineViewModel
             if (report.Level6Lead is { } lead)
                 stats.Add(new TimelineStatViewModel(L.T("Level 6"), L.F("{0} vs {1}", Clock(six), Clock(report.OpponentLevel6!.Value)),
                     lead == 0 ? L.T("together") : lead > 0 ? L.F("{0} sooner", Clock(lead)) : L.F("{0} later", Clock(-lead)),
-                    Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted)));
+                    Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted), six, report.OpponentLevel6!.Value, LowerIsBetter: true));
             else stats.Add(new TimelineStatViewModel(L.T("Level 6"), Clock(six), "", Palette.Hex(Palette.Muted)));
         }
         if (support is not null)
@@ -82,7 +82,7 @@ public sealed class GameTimelineViewModel
                 if (support.QuestLead is { } lead)
                     stats.Add(new TimelineStatViewModel(L.T("Support quest"), L.F("{0} vs {1}", Clock(done), Clock(support.OpponentQuest!.Done!.Value)),
                         lead == 0 ? L.T("together") : lead > 0 ? L.F("{0} sooner", Clock(lead)) : L.F("{0} later", Clock(-lead)),
-                        Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted)));
+                        Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted), done, support.OpponentQuest!.Done!.Value, LowerIsBetter: true));
                 else stats.Add(new TimelineStatViewModel(L.T("Support quest"), Clock(done), "", Palette.Hex(Palette.Muted)));
             }
             stats.Add(Stat(L.T("Vision score"), support.Vision, support.OpponentVision, gold: false));
@@ -112,7 +112,8 @@ public sealed class GameTimelineViewModel
         {
             if (duel.HasStats) stats.Add(Stat(L.T("Solo kills"), duel.SoloKills, duel.OpponentSoloKills, gold: false));
             if (duel.HasPlates) stats.Add(new TimelineStatViewModel(L.T("Turret plates"), L.F("{0} taken · {1} lost", duel.PlatesTaken, duel.PlatesLost),
-                Signed(duel.PlatesTaken - duel.PlatesLost), Palette.Hex(duel.PlatesTaken > duel.PlatesLost ? Palette.Good : duel.PlatesTaken < duel.PlatesLost ? Palette.Bad : Palette.Muted)));
+                Signed(duel.PlatesTaken - duel.PlatesLost), Palette.Hex(duel.PlatesTaken > duel.PlatesLost ? Palette.Good : duel.PlatesTaken < duel.PlatesLost ? Palette.Bad : Palette.Muted),
+                duel.PlatesTaken, duel.PlatesLost));
         }
         if (adc is { HasItems: true })
         {
@@ -125,7 +126,8 @@ public sealed class GameTimelineViewModel
             var points = theirs is null ? 0 : (int)Math.Round((damage.Share - theirs.Share) * 100);
             stats.Add(new TimelineStatViewModel(L.T("Share of team damage"),
                 theirs is null ? damage.Share.ToString("P0", L.Culture) : L.F("{0} vs {1}", damage.Share.ToString("P0", L.Culture), theirs.Share.ToString("P0", L.Culture)),
-                theirs is null ? "" : L.F("{0} pts", Signed(points)), Palette.Hex(points > 0 ? Palette.Good : points < 0 ? Palette.Bad : Palette.Muted)));
+                theirs is null ? "" : L.F("{0} pts", Signed(points)), Palette.Hex(points > 0 ? Palette.Good : points < 0 ? Palette.Bad : Palette.Muted),
+                damage.Share, theirs?.Share ?? double.NaN));
             if (!double.IsNaN(damage.PerThousandGold))
                 stats.Add(Stat(L.T("Damage per 1,000 gold"), (int)Math.Round(damage.PerThousandGold),
                     theirs is null || double.IsNaN(theirs.PerThousandGold) ? null : (int)Math.Round(theirs.PerThousandGold), gold: true));
@@ -136,7 +138,7 @@ public sealed class GameTimelineViewModel
                 var lead = theirDead is { } t ? t - dead : 0;
                 stats.Add(new TimelineStatViewModel(L.T("Time dead"), theirDead is { } td ? L.F("{0} vs {1}", Clock(dead), Clock(td)) : Clock(dead),
                     theirDead is null || lead == 0 ? "" : lead > 0 ? L.F("{0} less", Clock(lead)) : L.F("{0} more", Clock(-lead)),
-                    Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted)));
+                    Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted), dead, theirDead ?? double.NaN, LowerIsBetter: true));
             }
         }
         // ARAM: your part, the comps, the fights, the towers.
@@ -337,6 +339,8 @@ public sealed class GameTimelineViewModel
         GoldMarkers = aram?.Buildings.Select(b => new TrendMarker(b.T / 60.0, b.Ours, b.Inhibitor)).ToList()
             ?? Moments.Items.Select(m => m.Marker).ToList();
         Objectives = isAram ? [] : Core.Rules.Objectives.ForGame(match, me, report.Epics).Select(o => new GameObjectiveViewModel(o)).ToList();
+        EventRows = TimelineRows(game, match, GameEvents.For(match, timeline, me, MainWindowViewModel.IsLegendary(game)), NameOf);
+        Duration = Math.Max(60, match.Duration);
         if (aram is not null)
         {
             AramJobText = aram.Jobs.Count == 0 ? L.T("Your job: none in particular; a teammate led in each.")
@@ -443,6 +447,41 @@ public sealed class GameTimelineViewModel
     /// <summary>Towers and inhibitors falling (in ARAM), or the key moments (on the Rift), on the gold chart.</summary>
     public IReadOnlyList<TrendMarker> GoldMarkers { get; }
     /// <summary>The game's turning points, under the gold chart.</summary>
+    /// <summary>The game on one time axis: your kills, deaths, objectives, items and ultimate levels.</summary>
+    public IReadOnlyList<EventRow> EventRows { get; }
+    public bool HasEventRows => EventRows.Any(r => r.Marks.Count > 0);
+    public double Duration { get; }
+
+    private static IReadOnlyList<EventRow> TimelineRows(GameDataSnapshot game, RiotMatch match, IReadOnlyList<GameEvent> events, Func<int, string?> name)
+    {
+        string Who(int player) => name(player) ?? L.T("a minion or tower");
+        string Team(bool ours) => ours ? L.T("your team") : L.T("their team");
+        string With(GameEvent e, string text) => e.You ? text + " · " + L.T("you were in on it") : text;
+        EventMark Mark(GameEvent e) => e.Kind switch
+        {
+            GameEventKind.Kill => new EventMark(e.T, EventShape.Dot, true, L.F("{0} · You killed {1}", Clock(e.T), Who(e.Player))),
+            GameEventKind.Assist => new EventMark(e.T, EventShape.Ring, true, L.F("{0} · Assist on {1}", Clock(e.T), Who(e.Player))),
+            GameEventKind.Death => new EventMark(e.T, EventShape.Cross, false, L.F("{0} · Killed by {1}", Clock(e.T), Who(e.Player))),
+            GameEventKind.Monster => new EventMark(e.T, EventShape.Diamond, e.Ours,
+                With(e, L.F("{0} · {1} · {2}", Clock(e.T), MonsterText(e.Monster ?? ""), Team(e.Ours))), e.Monster is "BARON_NASHOR" or "ELDER_DRAGON" or "ATAKHAN"),
+            GameEventKind.Tower => new EventMark(e.T, EventShape.Square, e.Ours, With(e, L.F("{0} · Tower · {1}", Clock(e.T), Team(e.Ours)))),
+            GameEventKind.Inhibitor => new EventMark(e.T, EventShape.Square, e.Ours, With(e, L.F("{0} · Inhibitor · {1}", Clock(e.T), Team(e.Ours))), true),
+            GameEventKind.Item => new EventMark(e.T, EventShape.Dot, null,
+                L.F("{0} · {1}", Clock(e.T), game.Item(e.Item.ToString(CultureInfo.InvariantCulture))?.Name ?? L.T("Item"))),
+            _ => new EventMark(e.T, EventShape.Triangle, null, L.F("{0} · Level {1}", Clock(e.T), e.Level)),
+        };
+        EventRow Row(string label, int slot, params GameEventKind[] kinds) =>
+            new(label, events.Where(e => kinds.Contains(e.Kind)).Select(Mark).ToList(), slot);
+        return
+        [
+            Row(L.T("Kills"), 0, GameEventKind.Kill, GameEventKind.Assist),
+            Row(L.T("Deaths"), 0, GameEventKind.Death),
+            Row(L.T("Objectives"), 0, GameEventKind.Monster, GameEventKind.Tower, GameEventKind.Inhibitor),
+            Row(L.T("Items"), 0, GameEventKind.Item),
+            Row(L.T("Levels"), 2, GameEventKind.Level),
+        ];
+    }
+
     public KeyMomentsViewModel Moments { get; }
     public bool HasMoments => Moments.Items.Count > 0;
     /// <summary>A line for each objective taken: dragons, grubs, Herald, Baron, Atakhan.</summary>
@@ -567,7 +606,7 @@ public sealed class GameTimelineViewModel
             var lead = (int)Math.Round(avg - at);
             return new TimelineStatViewModel(label, L.F("{0} vs {1}", Clock(at), Clock((int)Math.Round(avg))),
                 lead == 0 ? L.T("together") : lead > 0 ? L.F("{0} sooner", Clock(lead)) : L.F("{0} later", Clock(-lead)),
-                Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted));
+                Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted), at, avg, LowerIsBetter: true);
         }
         if (Item(L.T("First legendary item"), aram.MyItems.First, aram.OthersItems.First) is { } first) yield return first;
         if (Item(L.T("Second legendary item"), aram.MyItems.Second, aram.OthersItems.Second) is { } second) yield return second;
@@ -587,7 +626,7 @@ public sealed class GameTimelineViewModel
         var lead = other - at;
         return new TimelineStatViewModel(label, L.F("{0} vs {1}", Clock(at), Clock(other)),
             lead == 0 ? L.T("together") : lead > 0 ? L.F("{0} sooner", Clock(lead)) : L.F("{0} later", Clock(-lead)),
-            Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted));
+            Palette.Hex(lead > 0 ? Palette.Good : lead < 0 ? Palette.Bad : Palette.Muted), at, other, LowerIsBetter: true);
     }
 
     internal static string Signed(double value) =>
@@ -599,7 +638,7 @@ public sealed class GameTimelineViewModel
         if (them is not { } t) return new TimelineStatViewModel(label, Number(you), "", Palette.Hex(Palette.Muted));
         var diff = you - t;
         return new TimelineStatViewModel(label, L.F("{0} vs {1}", Number(you), Number(t)), Signed(diff),
-            Palette.Hex(diff > 0 ? Palette.Good : diff < 0 ? Palette.Bad : Palette.Muted));
+            Palette.Hex(diff > 0 ? Palette.Good : diff < 0 ? Palette.Bad : Palette.Muted), you, t);
     }
 }
 
@@ -607,9 +646,13 @@ public sealed class GameTimelineViewModel
 public sealed record TimelineFightViewModel(string TimeText, string ScoreText, string ResultText, IBrush ResultBrush, string YouText);
 
 /// <summary>"CS at 10: 82 vs 71 (+11)".</summary>
-public sealed record TimelineStatViewModel(string Label, string Value, string Difference, IBrush DifferenceBrush)
+/// <param name="Mine">Your number for the lead bar (NaN: no bar).</param>
+/// <param name="LowerIsBetter">Times (sooner is ahead) and time dead.</param>
+public sealed record TimelineStatViewModel(string Label, string Value, string Difference, IBrush DifferenceBrush,
+    double Mine = double.NaN, double Theirs = double.NaN, bool LowerIsBetter = false)
 {
     public bool HasDifference => Difference.Length > 0;
+    public bool HasBar => double.IsFinite(Mine) && double.IsFinite(Theirs);
 }
 
 /// <summary>A death before 14 minutes: when, why ("Jungle gank"), and the enemies in on it.</summary>
@@ -646,6 +689,16 @@ public sealed partial class KeyMomentsViewModel : CommunityToolkit.Mvvm.Componen
 
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
     private int _hovered = -1;
+
+    /// <summary>The moments as a list too (folded away by default: the timeline above shows them).</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
+    [CommunityToolkit.Mvvm.ComponentModel.NotifyPropertyChangedFor(nameof(ListButtonText))]
+    private bool _showList;
+
+    public string ListButtonText => ShowList ? L.T("Hide the list") : L.T("Show as a list");
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ToggleList() => ShowList = !ShowList;
 
     partial void OnHoveredChanged(int value)
     {

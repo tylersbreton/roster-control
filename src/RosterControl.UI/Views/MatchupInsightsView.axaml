@@ -53,57 +53,37 @@
         <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowRoles}" Name="MatchupsLanes">
           <StackPanel Spacing="4">
             <TextBlock c:Tr.Text="LANE OPPONENTS" Classes="overline" />
-            <TextBlock c:Tr.Text="Opponents you faced in your lane in two games or more, most faced first. Click one for your matchup notes." Classes="caption" TextWrapping="Wrap" />
+            <TextBlock c:Tr.Text="Opponents you faced in your lane in two games or more: your average gold lead at 15, best first, and a square for each game (filled: won). Click one for your matchup notes." Classes="caption" TextWrapping="Wrap" />
             <TextBlock c:Tr.Text="None yet: an opponent shows here once you've faced them in two games whose timelines are on this device." Classes="secondary" TextWrapping="Wrap"
                        IsVisible="{Binding !HasLaneOpponents}" Margin="0,4,0,0" />
-            <StackPanel Spacing="0" Grid.IsSharedSizeScope="True" IsVisible="{Binding HasLaneOpponents}" Margin="0,4,0,0">
-              <Grid Margin="4,0,4,4">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="LaneRecord" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="LaneCs" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="LaneGold" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="LaneAhead" />
-                </Grid.ColumnDefinitions>
-                <TextBlock c:Tr.Text="Opponent" Classes="caption" />
-                <TextBlock Grid.Column="1" c:Tr.Text="Record" Classes="caption" Margin="12,0,0,0" />
-                <TextBlock Grid.Column="2" c:Tr.Text="CS at 10" Classes="caption wide" Margin="12,0,0,0" />
-                <TextBlock Grid.Column="3" c:Tr.Text="Gold at 15" Classes="caption" Margin="12,0,0,0" />
-                <TextBlock Grid.Column="4" c:Tr.Text="Ahead at 15" Classes="caption wide" Margin="12,0,0,0" />
-              </Grid>
-              <ItemsControl ItemsSource="{Binding LaneOpponents}" Name="LaneOpponents">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:LaneOpponentViewModel">
-                    <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,4" Command="{Binding OpenCommand}"
-                            c:Tr.Tip="Open your matchup notes against this champion">
-                      <Grid>
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="Auto" SharedSizeGroup="LaneRecord" />
-                          <ColumnDefinition Width="Auto" SharedSizeGroup="LaneCs" />
-                          <ColumnDefinition Width="Auto" SharedSizeGroup="LaneGold" />
-                          <ColumnDefinition Width="Auto" SharedSizeGroup="LaneAhead" />
-                        </Grid.ColumnDefinitions>
-                        <Grid ColumnDefinitions="Auto,*">
-                          <c:AssetImage Source="{Binding IconUrl}" Width="26" Height="26" CornerRadius="6" Zoom="1.1" />
-                          <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding GamesText}" Classes="caption" />
-                          </StackPanel>
-                        </Grid>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding RecordText}" Classes="num" />
-                          <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="Bold" Classes="num" />
-                        </StackPanel>
-                        <TextBlock Grid.Column="2" Text="{Binding CsText}" Classes="num wide" Margin="12,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="3" Text="{Binding GoldText}" Foreground="{Binding GoldBrush}" FontWeight="SemiBold" Classes="num" Margin="12,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="4" Text="{Binding AheadText}" Classes="num wide" Margin="12,0,0,0" VerticalAlignment="Center" />
-                      </Grid>
-                    </Button>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
+            <ItemsControl ItemsSource="{Binding LaneOpponents}" Grid.IsSharedSizeScope="True" IsVisible="{Binding HasLaneOpponents}" Margin="0,4,0,0" Name="LaneOpponents">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LaneOpponentViewModel">
+                  <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,5" Command="{Binding OpenCommand}"
+                          c:Tr.Tip="Open your matchup notes against this champion">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="3">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="LaneName" />
+                        <ColumnDefinition Width="*" MinWidth="60" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="LaneGold" />
+                      </Grid.ColumnDefinitions>
+                      <c:AssetImage Grid.RowSpan="2" Source="{Binding IconUrl}" Width="28" Height="28" CornerRadius="6" Zoom="1.1" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="8,0,12,0" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="8,0,12,0">
+                        <TextBlock Text="{Binding RecordText}" Classes="caption num" />
+                        <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="SemiBold" Classes="caption num" />
+                      </StackPanel>
+                      <c:DeltaBar Grid.Column="2" Value="{Binding GoldLead}" Range="{Binding GoldRange}" Games="{Binding Games}" Height="10" VerticalAlignment="Center" />
+                      <c:PipStrip Grid.Column="2" Grid.Row="1" Pips="{Binding Pips}" Size="9" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="3" Text="{Binding GoldText}" Foreground="{Binding GoldBrush}" FontWeight="SemiBold" Classes="num" Margin="12,0,0,0"
+                                 HorizontalAlignment="Right" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="3" Grid.Row="1" Text="{Binding DetailText}" Classes="caption num wide" Margin="12,0,0,0" HorizontalAlignment="Right" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
         </Border>
 
@@ -129,6 +109,7 @@
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="MateMeter" />
                         <ColumnDefinition Width="Auto" SharedSizeGroup="MateRecord" />
                       </Grid.ColumnDefinitions>
                       <StackPanel Spacing="2" VerticalAlignment="Center">
@@ -143,7 +124,9 @@
                           <TextBlock Text="{Binding LastText}" Classes="caption" VerticalAlignment="Center" />
                         </StackPanel>
                       </StackPanel>
-                      <TextBlock Grid.Column="1" Text="{Binding RecordText}" Foreground="{Binding WinRateBrush}" FontWeight="SemiBold" Classes="num"
+                      <c:WinRateBar Grid.Column="1" Value="{Binding WinRate}" Games="{Binding Games}" Spread="0.5" Height="8" MinWidth="40" MaxWidth="80" Margin="12,0,0,0"
+                                    VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding RecordText}" Foreground="{Binding WinRateBrush}" FontWeight="SemiBold" Classes="num"
                                  VerticalAlignment="Center" Margin="12,0,0,0" />
                     </Grid>
                   </Button>

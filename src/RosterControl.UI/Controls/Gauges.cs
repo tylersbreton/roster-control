@@ -93,7 +93,8 @@ public sealed class LeadBar : Control
     }
 
     protected override Size MeasureOverride(Size availableSize) =>
-        new(double.IsInfinity(availableSize.Width) ? 160 : availableSize.Width, double.IsNaN(Height) ? 6 : Height);
+        // Asks for little and stretches to what's around it (a tile, a row): it never widens a tile.
+        new(Math.Min(60, availableSize.Width), double.IsNaN(Height) ? 6 : Height);
 
     public override void Render(DrawingContext context)
     {
@@ -412,7 +413,8 @@ public sealed class DeltaBar : Control
         Math.Max(floor, values.Where(double.IsFinite).Select(Math.Abs).DefaultIfEmpty(0).Max());
 
     protected override Size MeasureOverride(Size availableSize) =>
-        new(double.IsInfinity(availableSize.Width) ? 120 : availableSize.Width, double.IsNaN(Height) ? 8 : Height);
+        // Asks for little and stretches to its column.
+        new(Math.Min(60, availableSize.Width), double.IsNaN(Height) ? 8 : Height);
 
     public override void Render(DrawingContext context)
     {
@@ -445,13 +447,16 @@ public sealed class PipStrip : HoverChart
     public static readonly StyledProperty<IReadOnlyList<Pip>?> PipsProperty = AvaloniaProperty.Register<PipStrip, IReadOnlyList<Pip>?>(nameof(Pips));
     public static readonly StyledProperty<double> SizeProperty = AvaloniaProperty.Register<PipStrip, double>(nameof(Size), 10);
 
+    /// <summary>A column, oldest at the bottom (a day's games), instead of a row.</summary>
+    public static readonly StyledProperty<bool> VerticalProperty = AvaloniaProperty.Register<PipStrip, bool>(nameof(Vertical));
+
     private const double Gap = 3;
     private int _hover = -1;
 
     static PipStrip()
     {
-        AffectsRender<PipStrip>(PipsProperty, SizeProperty);
-        AffectsMeasure<PipStrip>(PipsProperty, SizeProperty);
+        AffectsRender<PipStrip>(PipsProperty, SizeProperty, VerticalProperty);
+        AffectsMeasure<PipStrip>(PipsProperty, SizeProperty, VerticalProperty);
     }
 
     public PipStrip()
@@ -471,6 +476,14 @@ public sealed class PipStrip : HoverChart
         set => SetValue(SizeProperty, value);
     }
 
+    public bool Vertical
+    {
+        get => GetValue(VerticalProperty);
+        set => SetValue(VerticalProperty, value);
+    }
+
+    private double Length => Vertical ? Bounds.Height : Bounds.Width;
+
     /// <summary>The pip under the pointer or finger (−1 = none); exposed for tests.</summary>
     public int HoverIndex => _hover;
 
@@ -481,16 +494,18 @@ public sealed class PipStrip : HoverChart
 
     protected override Avalonia.Size MeasureOverride(Avalonia.Size availableSize)
     {
-        var want = Count * (Size + Gap) - Gap;
+        var want = Math.Max(0, Count * (Size + Gap) - Gap);
+        if (Vertical) return new Avalonia.Size(Count == 0 ? 0 : Size, double.IsInfinity(availableSize.Height) ? want : Math.Min(want, availableSize.Height));
         var width = double.IsInfinity(availableSize.Width) ? want : Math.Min(want, availableSize.Width);
-        return new Avalonia.Size(Math.Max(0, width), Count == 0 ? 0 : Size);
+        return new Avalonia.Size(width, Count == 0 ? 0 : Size);
     }
 
     protected override void HoverAt(Point position)
     {
-        var shown = Shown(Bounds.Width);
-        var i = (int)Math.Floor(position.X / (Size + Gap));
-        var hover = i >= 0 && i < shown && position.Y >= -4 && position.Y <= Size + 4 ? Count - shown + i : -1;
+        var shown = Shown(Length);
+        var (along, across) = Vertical ? (Bounds.Height - position.Y, position.X) : (position.X, position.Y);
+        var i = (int)Math.Floor(along / (Size + Gap));
+        var hover = i >= 0 && i < shown && across >= -4 && across <= Size + 4 ? Count - shown + i : -1;
         if (hover == _hover) return;
         _hover = hover;
         // A real tooltip: a box drawn here would sit under the rows below.
@@ -516,12 +531,12 @@ public sealed class PipStrip : HoverChart
         var good = ChartInk.Brush(this, "Brush.Good", "#3FB68B");
         var bad = ChartInk.Brush(this, "Brush.Bad", "#E05555");
         var grey = ChartInk.Brush(this, "Brush.BorderStrong", "#5B5A56");
-        var shown = Shown(Bounds.Width);
+        var shown = Shown(Length);
         var first = pips.Count - shown;
         for (var i = 0; i < shown; i++)
         {
             var pip = pips[first + i];
-            var r = new Rect(i * (Size + Gap), 0, Size, Size);
+            var r = Vertical ? new Rect(0, Bounds.Height - Size - i * (Size + Gap), Size, Size) : new Rect(i * (Size + Gap), 0, Size, Size);
             if (first + i == _hover) context.DrawRectangle(null, new Pen(ChartInk.Brush(this, "Brush.TextPrimary", "#F0E6D2"), 1.5), r.Inflate(2), 3, 3);
             switch (pip.Win)
             {
@@ -529,6 +544,106 @@ public sealed class PipStrip : HoverChart
                 case false: context.DrawRectangle(null, new Pen(bad, 2), r.Deflate(1), 2, 2); break;
                 default: context.DrawRectangle(grey, null, r.Deflate(Size / 4), 1, 1); break;
             }
+        }
+    }
+}
+
+/// <summary>One bar under a <see cref="PipStrip"/>'s square: a change (LP) or NaN for none, faded when it's an estimate.</summary>
+public sealed record PipBar(double Value, string Detail, bool Faded = false);
+
+/// <summary>
+/// Small bars that line up under a <see cref="PipStrip"/> of the same <see cref="Size"/> (one per game): up and green
+/// for a gain, down and red for a loss, from a zero line, all against the biggest. Hovering or tapping one shows its line.
+/// </summary>
+public sealed class PipBars : HoverChart
+{
+    public static readonly StyledProperty<IReadOnlyList<PipBar>?> BarsProperty = AvaloniaProperty.Register<PipBars, IReadOnlyList<PipBar>?>(nameof(Bars));
+    public static readonly StyledProperty<double> SizeProperty = AvaloniaProperty.Register<PipBars, double>(nameof(Size), 10);
+
+    private const double Gap = 3;
+    private int _hover = -1;
+
+    static PipBars()
+    {
+        AffectsRender<PipBars>(BarsProperty, SizeProperty);
+        AffectsMeasure<PipBars>(BarsProperty, SizeProperty);
+    }
+
+    public PipBars()
+    {
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+    }
+
+    public IReadOnlyList<PipBar>? Bars
+    {
+        get => GetValue(BarsProperty);
+        set => SetValue(BarsProperty, value);
+    }
+
+    public double Size
+    {
+        get => GetValue(SizeProperty);
+        set => SetValue(SizeProperty, value);
+    }
+
+    private int Count => Bars?.Count ?? 0;
+
+    /// <summary>As many as fit, the newest kept (as the strip above does).</summary>
+    private int Shown(double width) => Math.Min(Count, Math.Max(1, (int)((width + Gap) / (Size + Gap))));
+
+    protected override Avalonia.Size MeasureOverride(Avalonia.Size availableSize)
+    {
+        var want = Math.Max(0, Count * (Size + Gap) - Gap);
+        var width = double.IsInfinity(availableSize.Width) ? want : Math.Min(want, availableSize.Width);
+        return new Avalonia.Size(width, Count == 0 ? 0 : double.IsNaN(Height) ? 32 : Height);
+    }
+
+    protected override void HoverAt(Point position)
+    {
+        var shown = Shown(Bounds.Width);
+        var i = (int)Math.Floor(position.X / (Size + Gap));
+        var hover = i >= 0 && i < shown ? Count - shown + i : -1;
+        if (hover >= 0 && !double.IsFinite(Bars![hover].Value)) hover = -1;
+        if (hover == _hover) return;
+        _hover = hover;
+        var detail = hover >= 0 ? Bars![hover].Detail : "";
+        ToolTip.SetTip(this, detail.Length > 0 ? detail : null);
+        ToolTip.SetIsOpen(this, detail.Length > 0);
+        InvalidateVisual();
+    }
+
+    protected override void ClearHover()
+    {
+        if (_hover < 0) return;
+        _hover = -1;
+        ToolTip.SetIsOpen(this, false);
+        InvalidateVisual();
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+        if (Bars is not { Count: > 0 } bars) return;
+        context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        var values = bars.Select(b => b.Value).Where(double.IsFinite).ToList();
+        if (values.Count == 0) return;
+        var (max, min) = (Math.Max(0, values.Max()), Math.Min(0, values.Min()));
+        var span = Math.Max(1e-9, max - min);
+        var zero = Bounds.Height * max / span;
+        var shown = Shown(Bounds.Width);
+        var first = bars.Count - shown;
+        context.DrawLine(new Pen(ChartInk.Brush(this, "Brush.Border", "#3C3C41"), 1), new Point(0, zero), new Point(shown * (Size + Gap) - Gap, zero));
+        var good = ChartInk.Brush(this, "Brush.Good", "#3FB68B");
+        var bad = ChartInk.Brush(this, "Brush.Bad", "#E05555");
+        for (var i = 0; i < shown; i++)
+        {
+            var bar = bars[first + i];
+            if (!double.IsFinite(bar.Value) || bar.Value == 0) continue;
+            var h = Math.Max(2, Math.Abs(bar.Value) / span * Bounds.Height);
+            var x = i * (Size + Gap);
+            var rect = bar.Value > 0 ? new Rect(x, zero - h, Size, h) : new Rect(x, zero, Size, h);
+            using var faded = context.PushOpacity(bar.Faded ? 0.4 : first + i == _hover ? 1 : 0.85);
+            context.DrawRectangle(bar.Value > 0 ? good : bad, null, rect, 2, 2);
         }
     }
 }

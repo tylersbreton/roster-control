@@ -133,6 +133,9 @@ public sealed partial class GoalViewModel
     public string Title { get; }
     public string ProgressText { get; }
     public double Percent { get; }
+    /// <summary>For the ring: 0–1, and its middle ("70%").</summary>
+    public double Fraction => Percent / 100;
+    public string PercentText => Math.Round(Math.Clamp(Percent, 0, 100)).ToString(L.Culture) + "%";
     public IBrush StateBrush { get; }
     public bool Reached => Progress.Reached;
     public IReadOnlyList<TrendPoint> Points { get; }

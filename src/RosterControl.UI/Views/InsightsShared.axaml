@@ -69,7 +69,7 @@
     </Grid>
   </DataTemplate>
 
-  <!-- Champions: record, KDA, CS a minute (on the Roles page the gold lead at 15 too), a bar for how much each is played -->
+  <!-- Champions: record, KDA, CS a minute (on the Roles page the gold lead at 15 too), the win rate as a bar from 50% -->
   <DataTemplate x:Key="ChampionRow" x:DataType="vm:InsightChampionViewModel">
     <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,4" Command="{Binding OpenCommand}" Opacity="{Binding RowOpacity}">
       <Grid>
@@ -89,8 +89,7 @@
           <TextBlock Text="{Binding RecordText}" Classes="num" />
           <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="Bold" Classes="num" />
         </StackPanel>
-        <ProgressBar Grid.Column="3" Value="{Binding Share}" Maximum="100" Height="6" MinWidth="40" VerticalAlignment="Center" Foreground="{Binding WinRateBrush}"
-                     Background="{DynamicResource Brush.SurfaceHover}" />
+        <c:WinRateBar Grid.Column="3" Value="{Binding WinRate}" Games="{Binding Games}" Spread="0.5" Height="8" MinWidth="40" VerticalAlignment="Center" />
       </Grid>
     </Button>
   </DataTemplate>
@@ -98,10 +97,12 @@
   <DataTemplate x:Key="OpponentRow" x:DataType="vm:InsightOpponentViewModel">
     <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="2,3" Command="{Binding OpenCommand}"
             c:Tr.Tip="Open your matchup notes against this champion">
-      <Grid ColumnDefinitions="Auto,*,Auto">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
         <c:AssetImage Source="{Binding IconUrl}" Width="22" Height="22" CornerRadius="5" Zoom="1.1" />
         <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <c:WinRateBar Grid.Column="2" Value="{Binding WinRate}" Games="{Binding Games}" Spread="0.5" Height="8" MinWidth="36" MaxWidth="64" Margin="0,0,8,0"
+                      VerticalAlignment="Center" />
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
           <TextBlock Text="{Binding RecordText}" Classes="caption num" VerticalAlignment="Center" />
           <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="SemiBold" Classes="num" />
         </StackPanel>

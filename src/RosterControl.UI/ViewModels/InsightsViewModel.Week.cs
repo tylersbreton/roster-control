@@ -27,6 +27,7 @@ public partial class InsightsViewModel
     [ObservableProperty] private IReadOnlyList<InsightTileViewModel> _weekTiles = [];
     [ObservableProperty] private IReadOnlyList<WeekChampionViewModel> _weekChampions = [];
     [ObservableProperty] private IReadOnlyList<WeekStatViewModel> _weekStats = [];
+    [ObservableProperty] private IReadOnlyList<WeekDayViewModel> _weekDays = [];
     [ObservableProperty] private string _weekNote = "";
 
     public bool CanOlderWeek => WeekIndex >= 0 && WeekIndex < _weeks.Count - 1;
@@ -105,13 +106,16 @@ public partial class InsightsViewModel
                 MainWindowViewModel.QueueName(queue) + (review.LpEstimated ? " · " + L.T("about: some changes span several games") : ""),
                 Palette.Hex(lp > 0 ? Palette.Good : lp < 0 ? Palette.Bad : Palette.Muted)));
         WeekTiles = tiles;
+        WeekDays = review.ByDay.Select((results, d) => new WeekDayViewModel(monday.AddDays(d).ToString("ddd", L.Culture),
+            results.Select(w => new Controls.Pip(w, w ? L.T("Victory") : L.T("Defeat"))).ToList(),
+            results.Count == 0 ? "" : PlayerStatsFormat.Record(results.Count(w => w), results.Count(w => !w)))).ToList();
 
         var champions = new List<WeekChampionViewModel>();
         void Add(string label, ChampionWeek? c)
         {
             if (c is null || byKey.GetValueOrDefault(c.Champion) is not { } info) return;
             champions.Add(new WeekChampionViewModel(_shell, label, info, AssetUrls.ChampionSquare(game.Version, info.ImageFile),
-                PlayerStatsFormat.Record(c.Wins, c.Games - c.Wins) + " · " + Pct(c.WinRate), Palette.Hex(Hex(c.WinRate))));
+                PlayerStatsFormat.Record(c.Wins, c.Games - c.Wins) + " · " + Pct(c.WinRate), Palette.Hex(Hex(c.WinRate)), c.WinRate, c.Games));
         }
         Add(L.T("Best champion"), review.Best);
         Add(L.T("Hardest champion"), review.Worst);
@@ -172,8 +176,11 @@ public partial class InsightsViewModel
 }
 
 /// <summary>The week's best or hardest champion; click opens it.</summary>
-public sealed partial class WeekChampionViewModel(IShell shell, string label, ChampionInfo champion, string iconUrl, string recordText, IBrush brush)
+public sealed partial class WeekChampionViewModel(IShell shell, string label, ChampionInfo champion, string iconUrl, string recordText, IBrush brush,
+    double winRate = double.NaN, int games = int.MaxValue)
 {
+    public double WinRate { get; } = winRate;
+    public int Games { get; } = games;
     public string Label { get; } = label;
     public string Name => champion.Name;
     public string IconUrl { get; } = iconUrl;
@@ -186,3 +193,6 @@ public sealed partial class WeekChampionViewModel(IShell shell, string label, Ch
 
 /// <summary>"Better · CS a minute: 6.8, from 6.1 before".</summary>
 public sealed record WeekStatViewModel(string Label, string Text, IBrush Brush, string Icon);
+
+/// <summary>A day of the week in review: its short name, a square per game (oldest at the bottom) and its record.</summary>
+public sealed record WeekDayViewModel(string DayText, IReadOnlyList<Controls.Pip> Pips, string RecordText);

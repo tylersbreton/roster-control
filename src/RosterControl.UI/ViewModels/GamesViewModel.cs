@@ -112,6 +112,26 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     [ObservableProperty]
     private string _recordText = "";
 
+    /// <summary>How many of the newest games the summary's strip shows.</summary>
+    public const int RecentGames = 20;
+
+    [ObservableProperty] private IReadOnlyList<Controls.Pip> _recentPips = [];
+    [ObservableProperty] private string _recentText = "";
+
+    /// <summary>LP each of the newest ranked games brought (faded where a change spans several games).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRecentLp))]
+    private IReadOnlyList<Controls.PipBar> _recentLpBars = [];
+
+    /// <summary>Games by queue, when every queue is shown and there's more than one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasQueueMix))]
+    private IReadOnlyList<Controls.BarSegment> _queueMix = [];
+
+    public bool HasQueueMix => QueueMix.Count > 0;
+
+    public bool HasRecentLp => RecentLpBars.Any(b => double.IsFinite(b.Value));
+
     [ObservableProperty]
     private IBrush _recordBrush = Palette.Hex(Palette.Muted);
 
@@ -297,6 +317,7 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
         if (stats?.History.Account is not { } account)
         {
             HasGames = HasSummary = false;
+            QueueMix = [];
             CalendarDays = new Dictionary<DateOnly, CalendarDay>();
             EmptyText = L.T("Connect your Riot account in Settings to see your games here.");
             CountText = "";
@@ -342,11 +363,45 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
         // The summary: games that count (no remakes).
         var counted = shown.Where(s => !s.Match.Remake).ToList();
         HasSummary = counted.Count > 0;
+        QueueMix = [];
         if (!HasSummary) return;
         var wins = counted.Count(s => s.Me.Win);
         var rate = (double)wins / counted.Count;
         RecordText = L.F("{0} · {1}", PlayerStatsFormat.Record(wins, counted.Count - wins), PlayerStatsFormat.Percent(rate));
         RecordBrush = PlayerStatsFormat.Brush(rate);
+
+        // The newest 20: a square each (oldest first), and the LP each ranked one brought.
+        var recent = counted.OrderBy(s => s.Match.Start).TakeLast(RecentGames).ToList();
+        string Line(RiotMatch m, RiotPlayer me, ChampionInfo? c) =>
+            L.F("{0} · {1} · {2}", L.MonthDay(m.StartedAt.ToLocalTime().DateTime), c?.Name ?? "", me.Win ? L.T("Victory") : L.T("Defeat"));
+        RecentPips = recent.Select(s =>
+        {
+            var line = Line(s.Match, s.Me, s.Champion);
+            if (lp?.GetValueOrDefault(s.Match.Id) is { } change)
+                line += " · " + L.F("{0} LP", GameTimelineViewModel.Signed(change.Change)) + (change.Estimated ? " " + L.T("(about)") : "");
+            return new Controls.Pip(s.Me.Win, line);
+        }).ToList();
+        // Under each square, the LP it brought (ranked games the rank was checked around).
+        RecentLpBars = recent.Select(s => lp?.GetValueOrDefault(s.Match.Id) is { } change
+            ? new Controls.PipBar(change.Change, Line(s.Match, s.Me, s.Champion) + " · " + L.F("{0} LP", GameTimelineViewModel.Signed(change.Change))
+                + (change.Estimated ? " · " + L.T("about: some changes span several games") : ""), change.Estimated)
+            : new Controls.PipBar(double.NaN, "")).ToList();
+        RecentText = L.F("LAST {0}", recent.Count);
+
+        // All queues: where the games went, a colour per queue (always the same one).
+        int Slot(int queue) => queue switch
+        {
+            RiotQueues.RankedSolo => 0,
+            RiotQueues.RankedFlex => 1,
+            RiotQueues.NormalDraft => 2,
+            RiotQueues.Aram => 3,
+            _ => 4,
+        };
+        var queues = counted.GroupBy(s => Slot(s.Match.Queue)).OrderBy(g => g.Key).ToList();
+        QueueMix = Queue == GamesQueue.All && queues.Count > 1
+            ? queues.Select(g => new Controls.BarSegment(MainWindowViewModel.OverlayQueueName(g.First().Match.Queue), g.Count(), g.Key,
+                L.P("{0} game", "{0} games", g.Count()))).ToList()
+            : [];
         double Avg(Func<RiotPlayer, int> f) => counted.Average(s => f(s.Me));
         var kda = (double)counted.Sum(s => s.Me.Kills + s.Me.Assists) / Math.Max(1, counted.Sum(s => s.Me.Deaths));
         KdaText = L.F("{0} KDA · {1} / {2} / {3}", kda.ToString("0.0", L.Culture), Avg(p => p.Kills).ToString("0.0", L.Culture),
@@ -502,6 +557,8 @@ public sealed partial class GameRowViewModel : ObservableObject
         OnPropertyChanged(nameof(Teams));
         OnPropertyChanged(nameof(ScoreBars));
         OnPropertyChanged(nameof(ScoreText));
+        OnPropertyChanged(nameof(Breakdowns));
+        OnPropertyChanged(nameof(HasBreakdowns));
         // The timeline is a big extra request, so it's only fetched when a game is opened (and then kept).
         _ = LoadTimelineAsync();
     }

@@ -112,11 +112,20 @@
                         <TextBlock Text="{Binding Value}" FontWeight="SemiBold" Classes="num" />
                         <TextBlock Text="{Binding Difference}" Foreground="{Binding DifferenceBrush}" FontWeight="SemiBold" Classes="num" IsVisible="{Binding HasDifference}" />
                       </StackPanel>
+                      <c:LeadBar Mine="{Binding Mine}" Theirs="{Binding Theirs}" LowerIsBetter="{Binding LowerIsBetter}" IsVisible="{Binding HasBar}" Height="8" Margin="0,3,0,1"
+                                 Name="TileLead" />
                     </StackPanel>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <!-- The game on one time axis: your kills and deaths, objectives, items, ultimate levels -->
+            <StackPanel Spacing="4" IsVisible="{Binding Timeline.HasEventRows, FallbackValue=False}" Name="GameEventTimeline">
+              <TextBlock c:Tr.Text="TIMELINE" Classes="overline" Margin="0,4,0,0" />
+              <c:EventTimeline Rows="{Binding Timeline.EventRows, FallbackValue={x:Null}}" Duration="{Binding Timeline.Duration, FallbackValue=1800}" Name="EventTimeline" />
+              <TextBlock c:Tr.Text="Green went your way, red didn't. Dots: your kills (rings: assists) and finished items; crosses: deaths; diamonds: epic monsters; squares: towers and inhibitors; triangles: levels 6, 11 and 16."
+                         Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
             <TextBlock Text="{Binding Timeline.ChartTitle, FallbackValue=''}" Classes="overline" Margin="0,4,0,0" />
             <c:TrendChart Height="140" Points="{Binding Timeline.GoldPoints, FallbackValue={x:Null}}" Baseline="0" MinSpan="1000" Markers="{Binding Timeline.GoldMarkers, FallbackValue={x:Null}}"
                           XFormat="{Binding Timeline.MinuteFormat, FallbackValue={x:Null}}" YFormat="{Binding Timeline.GoldFormat, FallbackValue={x:Null}}"
@@ -124,8 +133,15 @@
 
             <!-- The game's turning points: each one marked on the chart above, and pointing at either lights up both -->
             <StackPanel Spacing="4" IsVisible="{Binding Timeline.HasMoments, FallbackValue=False}" Name="KeyMoments">
-              <TextBlock c:Tr.Text="KEY MOMENTS" Classes="overline" Margin="0,4,0,0" />
-              <ItemsControl ItemsSource="{Binding Timeline.Moments.Items, FallbackValue={x:Null}}">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock c:Tr.Text="KEY MOMENTS" Classes="overline" />
+                  <TextBlock c:Tr.Text="Marked on the gold chart: point at one for what happened." Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="small" Content="{Binding Timeline.Moments.ListButtonText, FallbackValue=''}" Command="{Binding Timeline.Moments.ToggleListCommand, FallbackValue={x:Null}}"
+                        VerticalAlignment="Center" Name="MomentsListToggle" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Timeline.Moments.Items, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.Moments.ShowList, FallbackValue=False}" Name="MomentsList">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:KeyMomentViewModel">
@@ -572,6 +588,24 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </StackPanel>
+      <!-- Your damage, damage taken, CS and healing, each split into its parts -->
+      <StackPanel Spacing="6" Margin="0,10,0,0" IsVisible="{Binding HasBreakdowns}" Name="GameBreakdowns">
+        <TextBlock c:Tr.Text="YOUR GAME IN PARTS" Classes="overline" />
+        <ItemsControl ItemsSource="{Binding Breakdowns}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:BreakdownViewModel">
+              <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding TotalText}" Classes="caption num" VerticalAlignment="Center" />
+                </StackPanel>
+                <c:SegmentedBar Segments="{Binding Segments}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
       </StackPanel>
       </Border>
     </DataTemplate>
@@ -676,6 +710,16 @@
               <TextBlock c:Tr.Text="AVERAGE" Classes="overline" />
               <TextBlock Text="{Binding KdaText}" FontSize="14" FontWeight="SemiBold" Classes="num" />
               <TextBlock Text="{Binding CsText}" Classes="caption num" />
+            </StackPanel>
+            <!-- The newest games as squares (filled: won), and the LP each ranked one brought -->
+            <StackPanel Spacing="4" IsVisible="{Binding HasSummary}" Name="GamesRecent">
+              <TextBlock Text="{Binding RecentText}" Classes="overline" />
+              <c:PipStrip Pips="{Binding RecentPips}" Size="11" HorizontalAlignment="Left" Name="RecentPips" />
+              <c:PipBars Bars="{Binding RecentLpBars}" Size="11" Height="30" IsVisible="{Binding HasRecentLp}" HorizontalAlignment="Left" Name="RecentLp" />
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding HasQueueMix}" Name="GamesQueueMix">
+              <TextBlock c:Tr.Text="QUEUES" Classes="overline" />
+              <c:SegmentedBar Segments="{Binding QueueMix}" MinWidth="200" />
             </StackPanel>
             <StackPanel Spacing="4" IsVisible="{Binding HasSummary}">
               <TextBlock c:Tr.Text="MOST PLAYED" Classes="overline" />

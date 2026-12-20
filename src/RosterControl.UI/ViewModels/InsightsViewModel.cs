@@ -315,6 +315,14 @@ public partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPa
         return string.Format(L.Culture, format, Pct(best.WinRate), name(best.Key), Pct(worst.WinRate), name(worst.Key));
     }
 
+    /// <summary>How many of the latest games the breakdowns set beside all of them.</summary>
+    public const int RecentGames = 10;
+
+    /// <summary>Your damage, damage taken, CS and healing over these games, split into parts.</summary>
+    [ObservableProperty] private IReadOnlyList<BreakdownViewModel> _gameBreakdowns = [];
+
+    public bool HasGameBreakdowns => GameBreakdowns.Count > 0;
+
     internal void Refresh()
     {
         var main = Main;
@@ -355,6 +363,8 @@ public partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPa
             RefreshEarly();
             return;
         }
+        GameBreakdowns = BreakdownViewModel.Over(games.Select(g => g.Me).ToList());
+        OnPropertyChanged(nameof(HasGameBreakdowns));
         SummaryText = L.F("{0} · {1} · since {2}", L.P("{0} game", "{0} games", games.Count),
             PlayerStatsFormat.Record(insights.Wins, games.Count - insights.Wins), L.MonthDay(games[0].Match.StartedAt.ToLocalTime().DateTime));
 
@@ -475,6 +485,8 @@ public sealed partial class InsightChampionViewModel(IShell shell, ChampionInfo 
     public string IconUrl { get; } = iconUrl;
     public string RecordText { get; } = PlayerStatsFormat.Record(stats.Wins, stats.Games - stats.Wins);
     public string WinRateText { get; } = PlayerStatsFormat.Percent(stats.WinRate);
+    public double WinRate { get; } = stats.WinRate;
+    public int Games { get; } = stats.Games;
     public IBrush WinRateBrush { get; } = Palette.Hex(hex);
     public string DetailText { get; } = L.F("{0} KDA · {1} CS/min", stats.Kda.ToString("0.0", L.Culture), stats.CsPerMinute.ToString("0.0", L.Culture));
     /// <summary>Games played as a share of the most-played champion's, for the bar (0–100).</summary>
@@ -493,6 +505,8 @@ public sealed partial class InsightOpponentViewModel(IShell shell, ChampionInfo 
     public string IconUrl { get; } = iconUrl;
     public string RecordText { get; } = PlayerStatsFormat.Record(record.Wins, record.Losses);
     public string WinRateText { get; } = PlayerStatsFormat.Percent(record.WinRate);
+    public double WinRate { get; } = record.WinRate;
+    public int Games { get; } = record.Games;
     public IBrush WinRateBrush { get; } = PlayerStatsFormat.Brush(record.WinRate);
 
     [RelayCommand]
@@ -505,6 +519,8 @@ public sealed partial class InsightTeammateViewModel(MainWindowViewModel main, T
     public string RiotId => teammate.RiotId;
     public string RecordText { get; } = PlayerStatsFormat.Record(teammate.Wins, teammate.Games - teammate.Wins) + " · " + PlayerStatsFormat.Percent(teammate.WinRate);
     public IBrush WinRateBrush { get; } = PlayerStatsFormat.Brush(teammate.WinRate);
+    public double WinRate { get; } = teammate.WinRate;
+    public int Games { get; } = teammate.Games;
     public string LastText { get; } = L.F("Last {0}", L.MonthDay(teammate.LastPlayed.ToLocalTime().DateTime));
     public IReadOnlyList<GameIconViewModel> Champions { get; } = champions;
 
