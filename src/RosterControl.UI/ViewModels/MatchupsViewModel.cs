@@ -323,6 +323,10 @@ public sealed partial class MatchupItemViewModel : ObservableObject
 
     [RelayCommand]
     private void Open() => _owner.Shell.OpenChampion(OpponentId, ChampionTab.Matchups);
+
+    /// <summary>The Matchup page: this champion's abilities and stats against the opponent's.</summary>
+    [RelayCommand]
+    private void Overview() => _owner.Shell.OpenMatchup(_owner.Champion.Id, OpponentId);
 }
 
 /// <summary>A matchup recorded on another champion that mentions this one.</summary>

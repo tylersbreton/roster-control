@@ -88,11 +88,11 @@ public sealed partial class QuickLookViewModel : ObservableObject
     // ── Champion and builds ────────────────────────────────────────────────────────────────────────
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasChampion), nameof(ChampionName), nameof(ChampionTitle), nameof(PortraitUrl), nameof(ShowIntro), nameof(ShowEnemyContent), nameof(ShowEnemyPicker), nameof(VersusText), nameof(NoMatchupNotesText))]
+    [NotifyPropertyChangedFor(nameof(HasChampion), nameof(ChampionName), nameof(ChampionTitle), nameof(PortraitUrl), nameof(ShowIntro), nameof(ShowEnemyContent), nameof(ShowEnemyPicker), nameof(VersusText))]
     private ChampionInfo? _champion;
 
     public bool HasChampion => Champion is not null;
-    public bool ShowIntro => Champion is null;
+    public bool ShowIntro => Champion is null && !ShowEnemyTab;
     public string ChampionName => Champion?.Name ?? "";
     public string ChampionTitle => Champion?.Title ?? "";
     public string? PortraitUrl => Champion is { } c ? AssetUrls.ChampionSquare(Game.Version, c.ImageFile) : null;

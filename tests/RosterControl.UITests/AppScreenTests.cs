@@ -2319,7 +2319,7 @@ public class AppScreenTests
     }
 
     [AvaloniaTest, Order(49)]
-    public void Quick_look_enemy_tab_shows_cooldowns_ranges_stats_and_notes()
+    public void Quick_look_enemy_tab_shows_the_matchup_overview()
     {
         var window = Window();
         Vm.OpenQuickLook("Ahri", Position.Middle);
@@ -2332,37 +2332,37 @@ public class AppScreenTests
         Assert.That(quick.EnemyResults.First().Name, Is.EqualTo("Fizz"));
         Assert.That(quick.EnemyResults.Select(r => r.Id), Does.Not.Contain("Ahri"), "not yourself");
         UiTestHost.Run(() => quick.PickFirstEnemyCommand.ExecuteAsync(null));
-        WaitFor(() => quick.EnemyAbilityRows.Count == 4);
+        var overview = quick.Matchup;
+        WaitFor(() => overview.AbilityPairs.Count == 5 && overview.AbilityPairs.All(p => p.Mine is not null && p.Theirs is not null));
         Assert.That(quick.EnemyName, Is.EqualTo("Fizz"));
         Assert.That(quick.ShowEnemyContent, Is.True);
+        Assert.That(overview.IsComparing, Is.True);
+        Assert.That(overview.VersusText, Is.EqualTo("Ahri vs Fizz"));
 
-        // Level 1 with Q maxed first: Q at rank 1, the rest not learned.
-        quick.SetMaxFirstCommand.Execute("Q");
-        quick.EnemyLevel = 1;
-        Assert.That(quick.EnemyAbilityRows.Single(r => r.Slot == 'Q').Rank, Is.EqualTo(1));
-        Assert.That(quick.EnemyAbilityRows.Single(r => r.Slot == 'W').CooldownText, Is.EqualTo("Not learned"));
-        quick.EnemyLevel = 6;
-        Assert.That(quick.EnemyAbilityRows.Single(r => r.Slot == 'R').Rank, Is.EqualTo(1), "R at 6");
-        quick.EnemyLevel = 18;
-        Assert.That(quick.EnemyAbilityRows.All(r => r.Rank == r.MaxRank), Is.True);
-        var q = quick.EnemyAbilityRows.Single(r => r.Slot == 'Q');
-        Assert.That(q.CooldownText, Is.EqualTo(ChampionMath.Number(ChampionMath.ParseSeries(q.AllRanksText)[^1], 1) + "s"));
-        quick.SetMaxFirstCommand.Execute("E");
-        quick.EnemyLevel = 5;
-        Assert.That(quick.EnemyAbilityRows.Single(r => r.Slot == 'E').Rank, Is.EqualTo(3), "E at 1, 4 and 5");
-        Assert.That(quick.MaxFirstText, Is.EqualTo("E › Q › W"));
+        // Abilities side by side: cooldowns at every rank.
+        var q = overview.AbilityPairs.Single(p => p.Mine!.Slot == 'Q');
+        Assert.That(q.Theirs!.CooldownText, Does.StartWith("Cooldown ").And.EndWith("s"));
+        Assert.That(q.Theirs.CooldownText, Does.Contain("/"), "a cooldown per rank");
 
-        // Stats next to yours, and your notes.
-        var range = quick.EnemyStats.Single(s => s.Label == "Attack range");
-        Assert.That(range.Theirs, Is.EqualTo(ChampionMath.Number(Game.Champion("Fizz")!.Stats!.AttackRange, 0)));
-        Assert.That(range.Yours, Is.EqualTo("550"));
-        Assert.That(range.Difference, Does.StartWith("−"));
-        Assert.That(quick.MatchupNotes.Single().NoteText, Does.Contain("Zhonya"));
-        Assert.That(quick.MatchupNotes.Single().KindText, Is.EqualTo("WEAK AGAINST"));
+        // Stats at a level: Ahri outranges Fizz.
+        overview.Level = 1;
+        var range = overview.Stats.Single(s => s.Label == "Attack range");
+        Assert.That(range.MineText, Is.EqualTo("550"));
+        Assert.That(range.TheirsText, Is.EqualTo(ChampionMath.Number(Game.Champion("Fizz")!.Stats!.AttackRange, 0)));
+        Assert.That(range.MineAhead, Is.True);
+        Assert.That(range.TheirsAhead, Is.False);
+        var health1 = overview.Stats.Single(s => s.Label == "Health").MineText;
+        overview.Level = 9;
+        Assert.That(overview.Stats.Single(s => s.Label == "Health").MineText, Is.Not.EqualTo(health1), "stats follow the level");
 
-        quick.SetMaxFirstCommand.Execute("Q");
-        quick.EnemyLevel = 9;
+        // Your notes, and the ultimates.
+        WaitFor(() => overview.HasNotes);
+        Assert.That(overview.Notes.Single().NoteText, Does.Contain("Zhonya"));
+        Assert.That(overview.Notes.Single().KindText, Is.EqualTo("WEAK AGAINST"));
+        WaitFor(() => overview.Spikes.Count == 2);
+        Assert.That(overview.Spikes[0].RanksText, Is.EqualTo("Ranks at levels 6, 11 and 16"));
         UiTestHost.Settle(5);
+        WaitForImages(12);
         CaptureWindow(window.QuickLookWindow!, "49-quick-look-enemy");
 
         // The opponent is remembered per champion.
@@ -2376,6 +2376,67 @@ public class AppScreenTests
         Assert.That(quick.HasEnemy, Is.False);
         quick.ShowBuildCommand.Execute(null);
         window.QuickLookWindow!.Hide();
+    }
+
+    [AvaloniaTest, Order(49)]
+    public void Matchup_page_shows_one_champion_or_two_side_by_side()
+    {
+        Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Matchup));
+        var page = Vm.Matchup!;
+        Assert.That(Vm.CurrentPage, Is.SameAs(page));
+        UiTestHost.Run(() => page.ShowAsync(null, null));
+        Assert.That(page.Overview.HasAny, Is.False);
+
+        // Their champion alone: abilities, stats with growth, and your notes against them from any champion.
+        page.TheirsPicker.Query = "fiz";
+        Assert.That(page.TheirsPicker.Results.First().Name, Is.EqualTo("Fizz"));
+        UiTestHost.Run(() => page.TheirsPicker.PickFirstCommand.ExecuteAsync(null));
+        var overview = page.Overview;
+        WaitFor(() => overview.SingleAbilities.Count == 5);
+        Assert.That(overview.IsSingle, Is.True);
+        Assert.That(overview.SingleAbilities[0].IsPassive, Is.True);
+        var health = overview.Stats.Single(s => s.Label == "Health");
+        Assert.That(health.HasGrowth, Is.True);
+        Assert.That(health.GrowthText, Does.StartWith("+").And.EndWith("per level"));
+        WaitFor(() => overview.HasNotes);
+        Assert.That(overview.Notes.Single().RoleText, Does.StartWith("Ahri · "), "names your champion");
+        overview.SingleAbilities[1].ToggleCommand.Execute(null);
+        Assert.That(overview.SingleAbilities[1].IsExpanded, Is.True);
+        overview.Level = 6;
+        UiTestHost.Settle(5);
+        WaitForImages(12);
+        Capture("71-matchup-single");
+
+        // Add your champion: side by side; swap; clear; and the pair is remembered.
+        page.MinePicker.Query = "ahri";
+        UiTestHost.Run(() => page.MinePicker.PickFirstCommand.ExecuteAsync(null));
+        WaitFor(() => overview.AbilityPairs.Count == 5 && overview.AbilityPairs.All(p => p.Mine is not null && p.Theirs is not null));
+        Assert.That(overview.IsComparing, Is.True);
+        Assert.That(overview.CanEditNotes, Is.True);
+        Assert.That(overview.Notes.Single().RoleText, Does.Not.Contain("Ahri"), "your champion is implied");
+        Assert.That(overview.Stats.Single(s => s.Label == "Attack range").MineAhead, Is.True);
+        UiTestHost.Settle(5);
+        WaitForImages(12);
+        Capture("71b-matchup-compare");
+
+        UiTestHost.Run(() => page.SwapCommand.ExecuteAsync(null));
+        Assert.That(overview.Mine?.Id, Is.EqualTo("Fizz"));
+        Assert.That(overview.Theirs?.Id, Is.EqualTo("Ahri"));
+        Assert.That(Vm.Preferences.Get("matchup.mine", ""), Is.EqualTo("Fizz"));
+        UiTestHost.Run(() => page.SwapCommand.ExecuteAsync(null));
+        UiTestHost.Run(() => page.MinePicker.ClearCommand.ExecuteAsync(null));
+        Assert.That(overview.IsSingle, Is.True);
+        Assert.That(overview.Theirs?.Id, Is.EqualTo("Fizz"));
+
+        // From a champion's matchup: Ahri against Fizz.
+        Vm.OpenChampion("Ahri", ChampionTab.Matchups);
+        var champion = (ChampionDetailViewModel)Vm.CurrentPage!;
+        WaitFor(() => champion.Matchups.Weak.Items.Any(m => m.OpponentId == "Fizz"));
+        champion.Matchups.Weak.Items.First(m => m.OpponentId == "Fizz").OverviewCommand.Execute(null);
+        WaitFor(() => Vm.CurrentSection == Section.Matchup && page.Overview.IsComparing);
+        Assert.That(page.MinePicker.Champion?.Id, Is.EqualTo("Ahri"));
+        Assert.That(Vm.CanGoBack, Is.True);
     }
 
     [AvaloniaTest, Order(50)]
@@ -3304,6 +3365,7 @@ public class AppScreenTests
             ("random-options", w => Check(w, "OptionsSheet")),
             ("counters", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Counters))),
             ("counters-picker", w => Check(w, "PickerSheet")),
+            ("matchup", _ => UiTestHost.Run(() => Vm.OpenMatchupAsync("Ahri", "Zed"))),
             ("draft", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft))),
             ("draft-picker", w => Check(w, "PickerSheet")),
             ("tier-lists", _ =>

@@ -42,6 +42,8 @@ public enum Section
     /// <summary>Insights → Matchups. 18 is taken here: main's next new page should be 20.</summary>
     MatchupInsights = 18,
     NextPatch = 19,
+    /// <summary>A lane matchup at a glance: abilities, cooldowns and base stats.</summary>
+    Matchup = 20,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -182,7 +184,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsRoleInsightsSection), nameof(IsMatchupInsightsSection), nameof(IsOverlaysSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsRoleInsightsSection), nameof(IsMatchupInsightsSection), nameof(IsOverlaysSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsMatchupSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -229,6 +231,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsMatchupInsightsSection => CurrentSection == Section.MatchupInsights;
     public bool IsOverlaysSection => CurrentSection == Section.Overlays;
     public bool IsTierListsSection => CurrentSection == Section.TierLists;
+    public bool IsMatchupSection => CurrentSection == Section.Matchup;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
     public string PatchText => _game is null ? "" : L.F("Patch data {0}", _game.Version);
 
@@ -300,6 +303,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public MatchupInsightsViewModel? MatchupInsights { get; private set; }
     public OverlaysViewModel? Overlays { get; private set; }
     public TierListsViewModel? TierLists { get; private set; }
+    public MatchupViewModel? Matchup { get; private set; }
     public SettingsViewModel? Settings { get; private set; }
 
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
@@ -519,6 +523,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         MatchupInsights = new MatchupInsightsViewModel(this);
         Overlays = OverlaysSupported ? new OverlaysViewModel(this) : null;
         TierLists = new TierListsViewModel(this);
+        Matchup = new MatchupViewModel(this);
         NextPatchPage = new NextPatchViewModel(this, _nextPatch, MarkNextPatchSeen);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
@@ -591,6 +596,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.MatchupInsights => MatchupInsights,
             Section.Overlays => ShowOverlays ? Overlays : null,
             Section.TierLists => TierLists,
+            Section.Matchup => Matchup,
             Section.NextPatch => NextPatchPage,
             Section.Settings => Settings,
             _ => CurrentPage,
@@ -634,6 +640,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
                         section, drawn, saved, shown - saved, loaded - shown, frame - loaded, drawn - frame, laidOut - frame);
             });
         });
+    }
+
+    public void OpenMatchup(string? mineId, string? theirsId) => _ = OpenMatchupAsync(mineId, theirsId);
+
+    /// <summary>Opens the Matchup page on a pair (your champion may be null).</summary>
+    public async Task OpenMatchupAsync(string? mineId, string? theirsId)
+    {
+        if (Matchup is null || _game is null) return;
+        if (CurrentPage is not null && !ReferenceEquals(CurrentPage, Matchup)) _history.Push((CurrentSection, CurrentPage));
+        await Matchup.ShowAsync(mineId, theirsId);
+        await NavigateAsync(Section.Matchup, pushHistory: true);
+        CanGoBack = _history.Count > 0;
     }
 
     public async Task OpenTierListAsync(int listId)

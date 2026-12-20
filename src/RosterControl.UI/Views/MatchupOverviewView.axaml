@@ -1,0 +1,186 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.MatchupOverviewView"
+             x:DataType="vm:MatchupOverviewViewModel">
+  <!-- A lane matchup at a glance: the Matchup page and the quick look's Enemy tab. -->
+  <UserControl.Resources>
+    <DataTemplate x:Key="AbilityCard" x:DataType="vm:MatchupAbility">
+      <Button Classes="plain" Command="{Binding ToggleCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
+              VerticalAlignment="Stretch" VerticalContentAlignment="Stretch" c:Tr.Tip="Show or hide the ability's full text">
+        <Border Classes="elevated" CornerRadius="8" Padding="8,7">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="Auto,*">
+              <Panel Width="30" Height="30" VerticalAlignment="Top">
+                <c:AssetImage Source="{Binding IconUrl}" Width="30" Height="30" CornerRadius="4" FallbackText="{Binding Key}" Ring="{Binding Accent}" RingThickness="1" />
+                <Border CornerRadius="3" Background="{DynamicResource Brush.Scrim}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-3,0,0,-3" Padding="3,0">
+                  <TextBlock Text="{Binding Key}" FontSize="10" FontWeight="Bold" Foreground="{Binding Accent}" />
+                </Border>
+              </Panel>
+              <StackPanel Grid.Column="1" Margin="9,0,0,0" Spacing="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CooldownText}" IsVisible="{Binding HasCooldown}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Brush.GoldLight}" Classes="num" />
+                <TextBlock Text="{Binding CostText}" IsVisible="{Binding HasCost}" Classes="caption" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding RangeText}" IsVisible="{Binding HasRange}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+            <TextBlock c:RiotText.Markup="{Binding Description}" IsVisible="{Binding IsExpanded}" TextWrapping="Wrap" Classes="secondary" FontSize="12" />
+          </StackPanel>
+        </Border>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <StackPanel Spacing="18" IsVisible="{Binding HasAny}">
+
+    <!-- ── Abilities ─────────────────────────────────────────────────────────────── -->
+    <StackPanel Spacing="6" Name="MatchupAbilities">
+      <TextBlock c:Tr.Text="ABILITIES" Classes="overline" />
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsComparing}">
+        <TextBlock Text="{Binding MineName}" Classes="caption" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Good}" />
+        <TextBlock Grid.Column="1" Text="{Binding TheirsName}" Classes="caption" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Bad}" />
+      </Grid>
+      <ItemsControl ItemsSource="{Binding AbilityPairs}" IsVisible="{Binding IsComparing}" Name="MatchupAbilityPairs">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MatchupAbilityPair">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+              <ContentControl Content="{Binding Mine}" ContentTemplate="{StaticResource AbilityCard}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+              <ContentControl Grid.Column="1" Content="{Binding Theirs}" ContentTemplate="{StaticResource AbilityCard}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding SingleAbilities}" IsVisible="{Binding IsSingle}" ItemTemplate="{StaticResource AbilityCard}" Name="MatchupSingleAbilities">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <TextBlock c:Tr.Text="Loading abilities…" Classes="caption" IsVisible="{Binding IsLoadingAbilities}" />
+      <TextBlock c:Tr.Text="Cooldowns by rank, before ability haste. Tap an ability for its full text." Classes="caption" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <!-- ── Base stats ────────────────────────────────────────────────────────────── -->
+    <StackPanel Spacing="8" Name="MatchupStats">
+      <TextBlock Text="{Binding StatsTitle}" Classes="overline" />
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <TextBlock Text="{Binding LevelText}" FontWeight="SemiBold" Classes="num" VerticalAlignment="Center" MinWidth="64" Name="MatchupLevel" />
+        <Button Grid.Column="1" Classes="ghost icon" Command="{Binding LevelDownCommand}" c:Tr.Tip="One level down" VerticalAlignment="Center">
+          <c:LucideIcon Kind="minus" Width="14" Height="14" />
+        </Button>
+        <Slider Grid.Column="2" Minimum="1" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="3"
+                Value="{Binding Level}" Margin="8,0" VerticalAlignment="Center" Name="MatchupLevelSlider" />
+        <Button Grid.Column="3" Classes="ghost icon" Command="{Binding LevelUpCommand}" c:Tr.Tip="One level up" VerticalAlignment="Center">
+          <c:LucideIcon Kind="plus" Width="14" Height="14" />
+        </Button>
+      </Grid>
+
+      <!-- Two champions: yours | stat | theirs, the higher one coloured -->
+      <StackPanel Spacing="2" IsVisible="{Binding IsComparing}">
+        <Grid ColumnDefinitions="*,Auto,*" Margin="0,0,0,2">
+          <TextBlock Text="{Binding MineName}" Classes="caption" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Good}" />
+          <TextBlock Grid.Column="2" Text="{Binding TheirsName}" Classes="caption" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextAlignment="Right"
+                     Foreground="{DynamicResource Brush.Bad}" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Stats}" Name="MatchupStatPairs">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MatchupStatRow">
+              <Border Classes="elevated" CornerRadius="6" Padding="10,5">
+                <Grid ColumnDefinitions="*,Auto,*">
+                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding MineText}" Foreground="{Binding MineBrush}" FontWeight="{Binding MineWeight}" Classes="num" />
+                    <TextBlock Text="{Binding MineDifference}" Foreground="{Binding MineBrush}" FontSize="11" Classes="num" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Label}" Classes="secondary" FontSize="12" Margin="8,0" VerticalAlignment="Center" TextAlignment="Center" />
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding TheirsDifference}" Foreground="{Binding TheirsBrush}" FontSize="11" Classes="num" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding TheirsText}" Foreground="{Binding TheirsBrush}" FontWeight="{Binding TheirsWeight}" Classes="num" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock c:Tr.Text="The higher number is coloured: green when it's yours, red when it's theirs." Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0" />
+      </StackPanel>
+
+      <!-- One champion: stat, value and growth -->
+      <ItemsControl ItemsSource="{Binding Stats}" IsVisible="{Binding IsSingle}" Name="MatchupSingleStats">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MatchupStatRow">
+            <Border Classes="elevated" CornerRadius="6" Padding="10,5">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Label}" Classes="secondary" FontSize="12.5" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding GrowthText}" IsVisible="{Binding HasGrowth}" Classes="caption num" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding ValueText}" FontWeight="SemiBold" Classes="num" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <!-- ── Ultimates ─────────────────────────────────────────────────────────────── -->
+    <StackPanel Spacing="6" IsVisible="{Binding HasSpikes}" Name="MatchupSpikes">
+      <TextBlock c:Tr.Text="ULTIMATE POWER SPIKES" Classes="overline" />
+      <ItemsControl ItemsSource="{Binding Spikes}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MatchupSpike">
+            <Border Classes="elevated" CornerRadius="8" Padding="8,7">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:AssetImage Source="{Binding IconUrl}" Width="30" Height="30" CornerRadius="4" VerticalAlignment="Top" FallbackText="R" />
+                <StackPanel Grid.Column="1" Margin="9,0,0,0" Spacing="1">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding RanksText}" Classes="caption" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding Lines}" Margin="0,3,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" Classes="num" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <!-- ── Your notes ────────────────────────────────────────────────────────────── -->
+    <StackPanel Spacing="6" IsVisible="{Binding ShowNotes}" Name="MatchupNotes">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock c:Tr.Text="YOUR MATCHUP NOTES" Classes="overline" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="ghost" Padding="8,3" Command="{Binding EditNotesCommand}" IsVisible="{Binding CanEditNotes}" Name="MatchupEditNotes"
+                c:Tr.Tip="Add or change notes on your champion's Matchups tab">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:LucideIcon Kind="square-pen" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" />
+            <TextBlock c:Tr.Text="Edit notes" FontSize="12" Foreground="{Binding $parent[Button].Foreground}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <ItemsControl ItemsSource="{Binding Notes}" IsVisible="{Binding HasNotes}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MatchupNoteRow">
+            <Border Background="{Binding AccentSoft}" BorderBrush="{Binding Accent}" BorderThickness="1,0,0,0" CornerRadius="6" Padding="10,7">
+              <StackPanel Spacing="3">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding KindText}" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="{Binding Accent}" />
+                  <TextBlock Text="{Binding RoleText}" Classes="caption" />
+                </StackPanel>
+                <TextBlock Text="{Binding NoteText}" TextWrapping="Wrap" FontSize="12.5" Classes.secondary="{Binding !HasNote}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="{Binding NoNotesText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasNotes}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

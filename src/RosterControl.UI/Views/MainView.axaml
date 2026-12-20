@@ -471,6 +471,7 @@
     <DataTemplate DataType="vm:RandomPickViewModel"><v:RandomPickView /></DataTemplate>
     <DataTemplate DataType="vm:TierListsViewModel"><v:TierListsView /></DataTemplate>
     <DataTemplate DataType="vm:NextPatchViewModel"><v:NextPatchView /></DataTemplate>
+    <DataTemplate DataType="vm:MatchupViewModel"><v:MatchupView /></DataTemplate>
     <DataTemplate DataType="vm:CounterPicksViewModel"><v:CounterPicksView /></DataTemplate>
     <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
     <DataTemplate DataType="vm:GamesViewModel"><v:GamesView /></DataTemplate>
@@ -695,6 +696,12 @@
                   <TextBlock c:Tr.Text="Counter Picks" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
+              <RadioButton Name="MatchupNav" Classes="nav" GroupName="nav" IsChecked="{Binding IsMatchupSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Matchup}" c:Tr.Tip="Matchup — your lane opponent's abilities, cooldowns and base stats">
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="crosshair" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
+                  <TextBlock c:Tr.Text="Matchup" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
               <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}" c:Tr.Tip="Draft — champ select: your best pick at every step (Ctrl+9)">
                 <StackPanel Classes="navitem">
                   <Border Classes="navicon"><c:LucideIcon Kind="list-ordered" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
@@ -810,6 +817,9 @@
             <TextBlock c:Tr.Text="PREPARE" Classes="overline muted" Margin="14,6,0,4" />
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="swords" /><TextBlock c:Tr.Text="Counter Picks" /></StackPanel>
+            </RadioButton>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsMatchupSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Matchup}" Name="MatchupMoreRow">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="crosshair" /><TextBlock c:Tr.Text="Matchup" /></StackPanel>
             </RadioButton>
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="list-ordered" /><TextBlock c:Tr.Text="Draft" /></StackPanel>

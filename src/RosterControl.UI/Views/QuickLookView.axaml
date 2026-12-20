@@ -56,7 +56,7 @@
           <TextBlock Text="{Binding ShortcutHint}" Classes="caption" TextAlignment="Center" TextWrapping="Wrap" />
         </StackPanel>
 
-        <!-- Champion and build switcher -->
+        <!-- Champion -->
         <StackPanel Spacing="10" IsVisible="{Binding HasChampion}">
           <Grid ColumnDefinitions="Auto,*">
             <c:AssetImage Source="{Binding PortraitUrl}" Width="46" Height="46" CornerRadius="7" Zoom="1.08" Ring="{DynamicResource Brush.GoldDark}" RingThickness="1" />
@@ -65,20 +65,22 @@
               <TextBlock Text="{Binding ChampionTitle}" Classes="caption" />
             </StackPanel>
           </Grid>
-          <Border Classes="elevated" Padding="2" CornerRadius="7" HorizontalAlignment="Left">
-            <StackPanel Orientation="Horizontal">
-              <RadioButton Classes="segment" GroupName="quickLookTab" IsChecked="{Binding ShowBuildTab, Mode=OneWay}" Command="{Binding ShowBuildCommand}"
-                           c:Tr.Content="Build" Name="QuickLookBuildTab" c:Tr.Tip="Your runes, items, summoner spells and skill order" />
-              <RadioButton Classes="segment" GroupName="quickLookTab" IsChecked="{Binding ShowEnemyTab, Mode=OneWay}" Command="{Binding ShowEnemyCommand}"
-                           Name="QuickLookEnemyTab" c:Tr.Tip="Your lane opponent's cooldowns, ranges and stats, and your matchup notes">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <c:LucideIcon Kind="swords" Width="13" Height="13" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                  <TextBlock c:Tr.Text="Enemy" Foreground="{Binding $parent[RadioButton].Foreground}" />
-                </StackPanel>
-              </RadioButton>
-            </StackPanel>
-          </Border>
         </StackPanel>
+
+        <!-- Build | Enemy (the Enemy tab works without a champion) -->
+        <Border Classes="elevated" Padding="2" CornerRadius="7" HorizontalAlignment="Left" Name="QuickLookTabs">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Classes="segment" GroupName="quickLookTab" IsChecked="{Binding ShowBuildTab, Mode=OneWay}" Command="{Binding ShowBuildCommand}"
+                         c:Tr.Content="Build" Name="QuickLookBuildTab" c:Tr.Tip="Your runes, items, summoner spells and skill order" />
+            <RadioButton Classes="segment" GroupName="quickLookTab" IsChecked="{Binding ShowEnemyTab, Mode=OneWay}" Command="{Binding ShowEnemyCommand}"
+                         Name="QuickLookEnemyTab" c:Tr.Tip="Your lane opponent's abilities, cooldowns and base stats, side by side with yours">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:LucideIcon Kind="swords" Width="13" Height="13" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                <TextBlock c:Tr.Text="Enemy" Foreground="{Binding $parent[RadioButton].Foreground}" />
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+        </Border>
 
         <!-- Build tab -->
         <StackPanel Spacing="14" IsVisible="{Binding ShowBuildTab}">
@@ -268,107 +270,11 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasEnemy}"
-                       c:Tr.Text="Pick your lane opponent to see their cooldowns at a level, their ranges and stats next to yours, and your matchup notes against them." />
+                       c:Tr.Text="Pick your lane opponent to see their abilities, cooldowns and base stats, next to your champion's when you've picked one above." />
           </StackPanel>
 
-          <StackPanel Spacing="14" IsVisible="{Binding ShowEnemyContent}">
-            <!-- Level and max order -->
-            <WrapPanel ItemSpacing="12" LineSpacing="8">
-              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                <Button Classes="ghost icon" Width="26" Height="26" Command="{Binding LevelDownCommand}" c:Tr.Tip="Level down">
-                  <c:LucideIcon Kind="minus" Width="13" Height="13" />
-                </Button>
-                <TextBlock Text="{Binding LevelText}" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="58" TextAlignment="Center" Name="EnemyLevel" />
-                <Button Classes="ghost icon" Width="26" Height="26" Command="{Binding LevelUpCommand}" c:Tr.Tip="Level up">
-                  <c:LucideIcon Kind="plus" Width="13" Height="13" />
-                </Button>
-              </StackPanel>
-              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock c:Tr.Text="Maxes first" Classes="caption" VerticalAlignment="Center" />
-                <Border Classes="elevated" Padding="2" CornerRadius="7">
-                  <StackPanel Orientation="Horizontal">
-                    <RadioButton Classes="segment" GroupName="maxFirst" c:Tr.Content="Q" IsChecked="{Binding IsMaxQ, Mode=OneWay}" Command="{Binding SetMaxFirstCommand}" CommandParameter="Q" Name="EnemyMaxQ" />
-                    <RadioButton Classes="segment" GroupName="maxFirst" c:Tr.Content="W" IsChecked="{Binding IsMaxW, Mode=OneWay}" Command="{Binding SetMaxFirstCommand}" CommandParameter="W" Name="EnemyMaxW" />
-                    <RadioButton Classes="segment" GroupName="maxFirst" c:Tr.Content="E" IsChecked="{Binding IsMaxE, Mode=OneWay}" Command="{Binding SetMaxFirstCommand}" CommandParameter="E" Name="EnemyMaxE" />
-                  </StackPanel>
-                </Border>
-              </StackPanel>
-            </WrapPanel>
-
-            <!-- Cooldowns and ranges -->
-            <StackPanel Spacing="6">
-              <TextBlock c:Tr.Text="COOLDOWNS" Classes="overline" />
-              <ItemsControl ItemsSource="{Binding EnemyAbilityRows}" Name="EnemyAbilities">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:EnemyAbilityRow">
-                    <Border Classes="elevated" CornerRadius="8" Padding="8,6" ToolTip.Tip="{Binding Tip}">
-                      <Grid ColumnDefinitions="Auto,*,Auto">
-                        <Panel Width="30" Height="30" VerticalAlignment="Center">
-                          <c:AssetImage Source="{Binding IconUrl}" Width="30" Height="30" CornerRadius="4" FallbackText="{Binding Key}" Ring="{Binding Accent}" RingThickness="1" />
-                          <Border CornerRadius="3" Background="{DynamicResource Brush.Scrim}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-3,0,0,-3" Padding="3,0">
-                            <TextBlock Text="{Binding Key}" FontSize="10" FontWeight="Bold" Foreground="{Binding Accent}" />
-                          </Border>
-                        </Panel>
-                        <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Spacing="1">
-                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Text="{Binding RankText}" Classes="caption" />
-                          <TextBlock Text="{Binding RangeLine}" Classes="caption" IsVisible="{Binding HasRangeLine}" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                        <TextBlock Grid.Column="2" Text="{Binding CooldownText}" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource Brush.GoldLight}" Classes="num" />
-                      </Grid>
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <TextBlock Text="{Binding RanksText}" Classes="caption" TextWrapping="Wrap" />
-            </StackPanel>
-
-            <!-- Base stats -->
-            <StackPanel Spacing="6">
-              <TextBlock Text="{Binding StatsTitle}" Classes="overline" />
-              <Grid ColumnDefinitions="*,70,70,64" Margin="0,0,4,0">
-                <TextBlock Grid.Column="1" Text="{Binding EnemyName}" Classes="caption" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="2" c:Tr.Text="You" Classes="caption" TextAlignment="Right" />
-              </Grid>
-              <ItemsControl ItemsSource="{Binding EnemyStats}" Name="EnemyStats">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:EnemyStatRow">
-                    <Grid ColumnDefinitions="*,70,70,64" Margin="0,0,4,0">
-                      <TextBlock Text="{Binding Label}" Classes="secondary" FontSize="12.5" />
-                      <TextBlock Grid.Column="1" Text="{Binding Theirs}" TextAlignment="Right" FontWeight="SemiBold" Classes="num" />
-                      <TextBlock Grid.Column="2" Text="{Binding Yours}" TextAlignment="Right" Classes="num secondary" />
-                      <TextBlock Grid.Column="3" Text="{Binding Difference}" TextAlignment="Right" Foreground="{Binding DifferenceBrush}" FontSize="12" Classes="num" />
-                    </Grid>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-
-            <!-- Your notes -->
-            <StackPanel Spacing="6">
-              <TextBlock c:Tr.Text="YOUR MATCHUP NOTES" Classes="overline" />
-              <ItemsControl ItemsSource="{Binding MatchupNotes}" IsVisible="{Binding HasMatchupNotes}" Name="EnemyNotes">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:QuickLookMatchupNote">
-                    <Border Background="{Binding AccentSoft}" BorderBrush="{Binding Accent}" BorderThickness="1,0,0,0" CornerRadius="6" Padding="10,7">
-                      <StackPanel Spacing="3">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                          <TextBlock Text="{Binding KindText}" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="{Binding Accent}" />
-                          <TextBlock Text="{Binding RoleText}" Classes="caption" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding NoteText}" TextWrapping="Wrap" FontSize="12.5" Classes.secondary="{Binding !HasNote}" />
-                      </StackPanel>
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <TextBlock Text="{Binding NoMatchupNotesText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasMatchupNotes}" />
-            </StackPanel>
-          </StackPanel>
+          <v:MatchupOverviewView DataContext="{Binding Matchup}" IsVisible="{Binding $parent[v:QuickLookView].((vm:QuickLookViewModel)DataContext).ShowEnemyContent}"
+                                 Name="EnemyOverview" />
         </StackPanel>
       </StackPanel>
     </ScrollViewer>
