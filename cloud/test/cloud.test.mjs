@@ -204,6 +204,29 @@ test("patch changes are served per patch (or the newest), one row per champion, 
   assert.equal(requestKind("/v1/patch-changes"), "meta.patch-changes");
 });
 
+test("a patch's item, rune and spell changes are served per patch and language (English when one is missing), in parts", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const get = async path => { const r = await handle(new Request("https://meta.example" + path), env); return { status: r.status, cache: r.headers.get("Cache-Control"), text: await r.text() }; };
+  assert.equal((await get("/v1/patch-items?patch=16.24")).status, 404, "not worked out yet");
+  // What tools/patch-changes.cs writes: each language's document in parts.
+  db.exec([
+    `INSERT INTO patch_item_parts (patch, locale, part, body) VALUES ('16.24', 'default', 0, '{"format":1,"patch":"16.24",');`,
+    `INSERT INTO patch_item_parts (patch, locale, part, body) VALUES ('16.24', 'default', 1, '"live":"16.23","entries":[]}');`,
+    `INSERT INTO patch_item_parts (patch, locale, part, body) VALUES ('16.24', 'ko_kr', 0, '{"patch":"16.24","entries":[{"name":"자객의 발톱"}]}');`,
+  ].join("\n"));
+  const english = await get("/v1/patch-items?patch=16.24");
+  assert.equal(english.status, 200);
+  assert.equal(english.cache, "public, max-age=900");
+  assert.deepEqual(JSON.parse(english.text), { format: 1, patch: "16.24", live: "16.23", entries: [] }, "the parts joined in order");
+  assert.equal(JSON.parse((await get("/v1/patch-items?patch=16.24&lang=ko_kr")).text).entries[0].name, "자객의 발톱");
+  assert.equal(JSON.parse((await get("/v1/patch-items?patch=16.24&lang=ja_jp")).text).live, "16.23", "English when the language isn't there");
+  assert.equal((await get("/v1/patch-items?patch=16.23")).status, 404);
+  assert.equal((await get("/v1/patch-items?patch=16.24&lang=xx")).status, 400);
+  assert.equal((await get("/v1/patch-items?patch=latest")).status, 400);
+  assert.equal(requestKind("/v1/patch-items"), "meta.patch-items");
+});
+
 test("the next-patch preview is served per language (English when one is missing), in parts, with an ETag", async () => {
   const db = database();
   const env = { DB: d1(db) };

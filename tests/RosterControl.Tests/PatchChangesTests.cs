@@ -292,6 +292,31 @@ public class PatchChangesTests
     }
 
     [Test]
+    public async Task Item_rune_and_spell_changes_come_in_the_app_language_and_are_kept_on_disk()
+    {
+        var clock = new Clock(DateTimeOffset.UtcNow);
+        _http.Json(Url, PatchChangesJson.Serialize(Sample()));
+        var others = new NextPatch("16.24", "16.23", "16.24", "16.23", clock.GetUtcNow(), clock.GetUtcNow(),
+            [new NextEntry(NextKind.Item, "6662", "Gantelet de glace éternelle", null, NextStatus.Changed, ChangeDirection.Buff, [])]);
+        _http.Json(Worker + "v1/patch-items?patch=16.24&lang=fr_fr", NextPatchJson.Serialize(others));
+
+        var client = Client(clock);
+        client.Locale = () => "fr_fr";
+        var changes = await client.GetAsync("16.24", false, CancellationToken.None);
+        Assert.That(changes!.Others!.Entries.Single().Name, Is.EqualTo("Gantelet de glace éternelle"));
+        Assert.That(changes.Champions, Has.Count.EqualTo(2));
+        Assert.That(File.Exists(Path.Combine(_paths.CacheDirectory, "patch-changes", "16.24.fr_fr.items.json")));
+
+        _http.Offline = true;
+        var again = Client(clock);
+        again.Locale = () => "fr_fr";
+        Assert.That((await again.GetAsync("16.24", false, CancellationToken.None))!.Others!.Entries, Has.Count.EqualTo(1), "read back from disk");
+        again.Locale = () => "ko_kr";
+        var korean = await again.GetAsync("16.24", false, CancellationToken.None);
+        Assert.That((korean!.Champions.Count, korean.Others), Is.EqualTo((2, (NextPatch?)null)), "another language isn't saved: champions only");
+    }
+
+    [Test]
     public async Task A_patch_the_server_does_not_have_is_asked_again_after_half_an_hour()
     {
         var clock = new Clock(DateTimeOffset.UtcNow);

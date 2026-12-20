@@ -993,6 +993,25 @@ public class AppScreenTests
             Assert.That(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "FindAlternatives" && b.IsEffectivelyVisible).DataContext, Is.SameAs(ahri));
             Capture("17a-patch-review-champions");
 
+            // Items, runes and summoner spells: A–Z, the same cards as Next patch; the chips pick what's listed.
+            Assert.That(review.Items.Select(r => r.Name), Is.EqualTo(new[] { "Abyssal Mask", "Iceborn Gauntlet" }));
+            Assert.That((review.Runes.Single().Name, review.Spells.Single().Name), Is.EqualTo(("Electrocute", "Flash")));
+            var iceborn = review.Items[1];
+            Assert.That((iceborn.IsBuff, iceborn.Lines.Single().ChangeText), Is.EqualTo((true, "15 → 20")));
+            Assert.That(iceborn.TextParts.Where(p => p.Kind == WordChange.Added).Select(p => p.Text.Trim()), Is.EqualTo(new[] { "larger" }));
+            Assert.That(iceborn.CanOpen, Is.False, "items have nothing to open");
+            Assert.That(review.OthersCaption, Does.Contain($"since {FakePatchChanges.PreviousOf(patch)}"));
+            bool Shown(string name) => window.GetVisualDescendants().OfType<Control>().Any(c => c.Name == name && c.IsEffectivelyVisible);
+            Assert.That(Shown("ItemChanges") && Shown("RuneChanges") && Shown("SpellChanges") && Shown("ChampionChanges"), Is.True, "nothing picked: everything");
+            page.ShowItems = true;
+            UiTestHost.Settle(5);
+            Assert.That((Shown("ItemChanges"), Shown("RuneChanges"), Shown("ChampionChanges")), Is.EqualTo((true, false, false)));
+            window.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "ReviewScroll").Offset = default;
+            UiTestHost.Settle(5);
+            Capture("17d-patch-review-items");
+            page.ShowItems = false;
+            UiTestHost.Settle(5);
+
             // "Find alternatives": the Meta table for the role, best win rate first.
             UiTestHost.Run(() => page.FindAlternativesCommand.ExecuteAsync(ahri));
             UiTestHost.Settle(5);

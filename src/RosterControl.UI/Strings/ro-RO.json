@@ -1541,6 +1541,7 @@
  "Items that could replace {0}, ranked by {1} at level {2}. {3} one to see everything it changes.": "Obiecte care ar putea înlocui {0}, clasate după {1} la nivelul {2}. {3} pe unul pentru a vedea tot ce schimbă.",
  "Items with {0} (pick several to combine; type a minimum after turning it on)": "Obiecte cu {0} (alege mai multe pentru a le combina; introdu un minim după ce îl activezi)",
  "Items with the same unique passive don't stack: only one {0} works.": "Obiectele cu aceeași pasivă unică nu se cumulează: funcționează doar un {0}.",
+ "Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.": "Obiecte, rune și vrăji de invocator schimbate față de {0}, din fișierele jocului: cifre înainte → după, și textul cu cuvintele scoase tăiate și cele noi evidențiate.",
  "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.": "{0} și {1} ale sale sunt eliminate. Build-urile, confruntările și notițele sunt comune tuturor loturilor și se păstrează.",
  "Its {0} champions go back to the pool.": {
   "one": "{0} campion al său se întoarce în repertoriu.",
@@ -1870,6 +1871,7 @@
  "No ganks before 14:00.": "Niciun gank înainte de 14:00.",
  "No ganks in these games.": "Niciun gank în aceste meciuri.",
  "No goals yet. Set one on the Rank page: a rank to reach, a stat, a win rate or a playing habit.": "Încă nicio țintă. Setează una pe pagina Rang: un rang de atins, o statistică, o rată de victorie sau un obicei de joc.",
+ "No item, rune or summoner spell changed in patch {0}.": "Niciun obiect, nicio rună sau vrajă de invocator nu s-a schimbat în patch-ul {0}.",
  "No item's listed stats add to {0}. Passives and actives aren't counted.": "Statisticile indicate ale niciunui obiect nu adaugă la {0}. Pasivele și activele nu sunt luate în calcul.",
  "No items counted": "Niciun obiect luat în calcul",
  "No items match these filters.": "Niciun obiect nu corespunde acestor filtre.",
@@ -2686,6 +2688,7 @@
   "few": "Cele {0} plasări de campioni din grup vor fi eliminate. Build-urile, confruntările și notițele se păstrează.",
   "other": "Cele {0} de plasări de campioni din grup vor fi eliminate. Build-urile, confruntările și notițele se păstrează."
  },
+ "The item, rune and summoner spell changes come a few hours after a patch.": "Schimbările la obiecte, rune și vrăji de invocator apar la câteva ore după un patch.",
  "The items' own stats, the same at every level.": "Statisticile proprii ale obiectelor, aceleași la fiecare nivel.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Clientul League nu i-a dat un rol acestui jucător, deci nu e nimic de sugerat pentru el.",
  "The least {0} an item should have (empty for any)": "Cel mai mic {0} pe care trebuie să-l aibă un obiect (gol pentru oricât)",
@@ -2878,6 +2881,7 @@
  },
  "What each rune did itself, as on the post-game Runes tab (hover a rune for all its numbers). Yours are marked against your average a minute on {0}.": "Ce a făcut fiecare rună prin ea însăși, ca în fila Rune de după meci (treci cu mouse-ul peste o rună pentru toate cifrele ei). Ale tale sunt marcate față de media ta pe minut cu {0}.",
  "What happened, and what did you expect? Steps to make it happen again help a lot.": "Ce s-a întâmplat și ce te așteptai să se întâmple? Pașii pentru a reproduce problema ajută mult.",
+ "What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects.": "Ce a schimbat cel mai nou patch la campioni (ai tăi întâi), obiecte, rune și vrăji de invocator, și build-urile pe care le afectează.",
  "What the newest patch changed in each champion's numbers, yours first, and the builds it affects.": "Ce a schimbat cel mai nou patch în cifrele fiecărui campion, ai tăi întâi, și build-urile pe care le afectează.",
  "What the test server (PBE) has for patch {0}, compared with live {1}, from the game files. Riot can still change it before it goes live.": "Ce are serverul de test (PBE) pentru patch-ul {0}, comparat cu live {1}, din fișierele jocului. Riot îl mai poate schimba înainte să ajungă pe live.",
  "What to roll": "Ce să extragi",

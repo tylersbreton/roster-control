@@ -31,7 +31,7 @@ public sealed partial class PatchReviewState(Action open) : ObservableObject
     /// <summary>The newest patch's champion changes; null until the Worker has them (a few hours after a patch).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasChanges), nameof(ChangesHeading), nameof(ChangesCaption), nameof(ShowBanner), nameof(BannerText),
-        nameof(ShowNoChampionChanges), nameof(NoChampionChangesText))]
+        nameof(ShowNoChampionChanges), nameof(NoChampionChangesText), nameof(OthersCaption), nameof(ShowNoOthers), nameof(NoOthersText), nameof(ShowOthersPending))]
     private PatchChanges? _changes;
 
     [ObservableProperty]
@@ -41,6 +41,35 @@ public sealed partial class PatchReviewState(Action open) : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasOtherChampions), nameof(ShowNoChampionChanges))]
     private IReadOnlyList<ChampionImpact> _otherChampions = [];
+
+    // ── Items, runes and summoner spells (A–Z, the same cards as Next patch) ──
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasItems), nameof(ItemsHeading), nameof(ShowNoOthers))]
+    private IReadOnlyList<NextEntryRow> _items = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRunes), nameof(RunesHeading), nameof(ShowNoOthers))]
+    private IReadOnlyList<NextEntryRow> _runes = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSpells), nameof(SpellsHeading), nameof(ShowNoOthers))]
+    private IReadOnlyList<NextEntryRow> _spells = [];
+
+    public bool HasItems => Items.Count > 0;
+    public bool HasRunes => Runes.Count > 0;
+    public bool HasSpells => Spells.Count > 0;
+    public string ItemsHeading => L.F("ITEMS · {0}", Items.Count);
+    public string RunesHeading => L.F("RUNES · {0}", Runes.Count);
+    public string SpellsHeading => L.F("SUMMONER SPELLS · {0}", Spells.Count);
+
+    public string OthersCaption => Changes is { Others: not null } c
+        ? L.F("Items, runes and summoner spells changed since {0}, from the game files: numbers before → after, and the text with removed words struck and new ones highlighted.", c.Previous)
+        : "";
+    public bool ShowNoOthers => Changes?.Others is not null && Items.Count + Runes.Count + Spells.Count == 0;
+    public string NoOthersText => L.F("No item, rune or summoner spell changed in patch {0}.", Changes?.Patch ?? "");
+    /// <summary>Champion changes are in, the rest not yet (or couldn't be fetched).</summary>
+    public bool ShowOthersPending => Changes is not null && Changes.Others is null;
 
     /// <summary>What the OP.GG numbers compare (or when they will), under the champion changes.</summary>
     [ObservableProperty]
@@ -145,6 +174,30 @@ public sealed partial class PatchReviewViewModel(IShell shell, string? focus = n
 
     /// <summary>The champion the view scrolls to once the changes are shown.</summary>
     public string? Focus { get; } = focus;
+
+    // Chips at the top pick what's listed; none picked lists everything.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowChampionSection), nameof(ShowItemSection), nameof(ShowRuneSection), nameof(ShowSpellSection), nameof(ShowOthersSection))]
+    private bool _showChampions;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowChampionSection), nameof(ShowItemSection), nameof(ShowRuneSection), nameof(ShowSpellSection), nameof(ShowOthersSection))]
+    private bool _showItems;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowChampionSection), nameof(ShowItemSection), nameof(ShowRuneSection), nameof(ShowSpellSection), nameof(ShowOthersSection))]
+    private bool _showRunes;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowChampionSection), nameof(ShowItemSection), nameof(ShowRuneSection), nameof(ShowSpellSection), nameof(ShowOthersSection))]
+    private bool _showSpells;
+
+    private bool NoneChosen => !ShowChampions && !ShowItems && !ShowRunes && !ShowSpells;
+    public bool ShowChampionSection => NoneChosen || ShowChampions;
+    public bool ShowItemSection => NoneChosen || ShowItems;
+    public bool ShowRuneSection => NoneChosen || ShowRunes;
+    public bool ShowSpellSection => NoneChosen || ShowSpells;
+    public bool ShowOthersSection => ShowItemSection || ShowRuneSection || ShowSpellSection;
 
     [ObservableProperty]
     private bool _isScanning;

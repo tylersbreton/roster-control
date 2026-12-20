@@ -67,11 +67,9 @@ public sealed class NextPatchBuilder(ConditionalFiles files, Action<string>? log
         var spellIds = await SpellIdsAsync(ct).ConfigureAwait(false);
 
         // English first: stat names are only known in English, so the numbers come from it.
-        var english = await ListsAsync("default", spellIds, ct).ConfigureAwait(false);
+        var english = await ListsAsync(Live, Test, "default", spellIds, ct).ConfigureAwait(false);
         var entries = new List<NextEntry>(champions);
-        entries.AddRange(Join(english.LiveItems, english.TestItems).Select(p => NextPatchDiff.Item(p.Live, p.Test)).OfType<NextEntry>());
-        entries.AddRange(Join(english.LiveRunes, english.TestRunes).Select(p => NextPatchDiff.Text(NextKind.Rune, p.Live, p.Test)).OfType<NextEntry>());
-        entries.AddRange(Join(english.LiveSpells, english.TestSpells).Select(p => NextPatchDiff.Text(NextKind.Spell, p.Live, p.Test)).OfType<NextEntry>());
+        entries.AddRange(Compare(english));
         log?.Invoke($"{builds.Patch} ({builds.Build}) against {builds.Live}: {entries.Count(e => e.Kind == NextKind.Champion)} champions, "
             + $"{entries.Count(e => e.Kind == NextKind.Item)} items, {entries.Count(e => e.Kind == NextKind.Rune)} runes, {entries.Count(e => e.Kind == NextKind.Spell)} summoner spells.");
 
@@ -81,23 +79,56 @@ public sealed class NextPatchBuilder(ConditionalFiles files, Action<string>? log
             var localized = entries;
             if (locale != "default")
             {
-                var lists = await ListsAsync(locale, spellIds, ct).ConfigureAwait(false);
+                var lists = await ListsAsync(Live, Test, locale, spellIds, ct).ConfigureAwait(false);
                 var newNames = await NewChampionNamesAsync(locale, ct).ConfigureAwait(false);
-                localized = entries.Select(e => e.Kind switch
-                {
-                    NextKind.Item => NextPatchDiff.Localize(e, lists.LiveItems.GetValueOrDefault(e.Id)?.Name, lists.LiveItems.GetValueOrDefault(e.Id)?.Description,
-                        lists.TestItems.GetValueOrDefault(e.Id)?.Name, lists.TestItems.GetValueOrDefault(e.Id)?.Description, dropStats: true),
-                    NextKind.Rune => Localize(e, lists.LiveRunes, lists.TestRunes),
-                    NextKind.Spell => Localize(e, lists.LiveSpells, lists.TestSpells),
-                    _ when e.Status == NextStatus.New && newNames.TryGetValue(e.Id, out var name) => e with { Name = name },
-                    _ => e,
-                }).ToList();
+                localized = Localized(entries, lists, newNames);
             }
             var preview = new NextPatch(builds.Patch, builds.Live, builds.Build, builds.LiveBuild, now, now, NextPatchDiff.Sorted(localized));
             result[locale] = NextPatchDiff.Merge(preview, previous.GetValueOrDefault(locale), now);
         }
         return result;
     }
+
+    /// <summary>
+    /// The items, runes and summoner spells that changed from one live patch to the next (Community Dragon's patch folders,
+    /// "16.23" → "16.24"), in every language of <see cref="Locales"/>: Patch review's list beside its champion changes.
+    /// Same comparison as the preview; <see cref="NextPatch.Live"/> is <paramref name="from"/>.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, NextPatch>> ComparePatchesAsync(string from, string to, DateTimeOffset now, CancellationToken ct)
+    {
+        var spellIds = await SpellIdsAsync(ct).ConfigureAwait(false);
+        var entries = Compare(await ListsAsync(from, to, "default", spellIds, ct).ConfigureAwait(false));
+        log?.Invoke($"{to} against {from}: {entries.Count(e => e.Kind == NextKind.Item)} items, {entries.Count(e => e.Kind == NextKind.Rune)} runes, "
+            + $"{entries.Count(e => e.Kind == NextKind.Spell)} summoner spells.");
+        var result = new Dictionary<string, NextPatch>();
+        foreach (var locale in Locales)
+        {
+            var localized = locale == "default" ? entries : Localized(entries, await ListsAsync(from, to, locale, spellIds, ct).ConfigureAwait(false), null);
+            result[locale] = new NextPatch(to, from, to, from, now, now, NextPatchDiff.Sorted(localized));
+        }
+        return result;
+    }
+
+    /// <summary>Changed, new and removed items, runes and spells, worked out from the English lists (stat names are English).</summary>
+    private static List<NextEntry> Compare(Lists lists)
+    {
+        var entries = new List<NextEntry>();
+        entries.AddRange(Join(lists.LiveItems, lists.TestItems).Select(p => NextPatchDiff.Item(p.Live, p.Test)).OfType<NextEntry>());
+        entries.AddRange(Join(lists.LiveRunes, lists.TestRunes).Select(p => NextPatchDiff.Text(NextKind.Rune, p.Live, p.Test)).OfType<NextEntry>());
+        entries.AddRange(Join(lists.LiveSpells, lists.TestSpells).Select(p => NextPatchDiff.Text(NextKind.Spell, p.Live, p.Test)).OfType<NextEntry>());
+        return entries;
+    }
+
+    /// <summary>The English entries with another language's names and texts.</summary>
+    private static List<NextEntry> Localized(List<NextEntry> entries, Lists lists, IReadOnlyDictionary<string, string>? newNames) => entries.Select(e => e.Kind switch
+    {
+        NextKind.Item => NextPatchDiff.Localize(e, lists.LiveItems.GetValueOrDefault(e.Id)?.Name, lists.LiveItems.GetValueOrDefault(e.Id)?.Description,
+            lists.TestItems.GetValueOrDefault(e.Id)?.Name, lists.TestItems.GetValueOrDefault(e.Id)?.Description, dropStats: true),
+        NextKind.Rune => Localize(e, lists.LiveRunes, lists.TestRunes),
+        NextKind.Spell => Localize(e, lists.LiveSpells, lists.TestSpells),
+        _ when e.Status == NextStatus.New && newNames?.TryGetValue(e.Id, out var name) == true => e with { Name = name },
+        _ => e,
+    }).ToList();
 
     private static NextEntry Localize(NextEntry e, IReadOnlyDictionary<string, TextFacts> live, IReadOnlyDictionary<string, TextFacts> test) =>
         NextPatchDiff.Localize(e, live.GetValueOrDefault(e.Id)?.Name, live.GetValueOrDefault(e.Id)?.Text, test.GetValueOrDefault(e.Id)?.Name,
@@ -259,12 +290,13 @@ public sealed class NextPatchBuilder(ConditionalFiles files, Action<string>? log
         IReadOnlyDictionary<string, TextFacts> LiveRunes, IReadOnlyDictionary<string, TextFacts> TestRunes,
         IReadOnlyDictionary<string, TextFacts> LiveSpells, IReadOnlyDictionary<string, TextFacts> TestSpells);
 
-    private async Task<Lists> ListsAsync(string locale, IReadOnlyDictionary<string, string> spellIds, CancellationToken ct)
+    /// <summary>The lists of two Community Dragon branches: <paramref name="live"/> before, <paramref name="test"/> after.</summary>
+    private async Task<Lists> ListsAsync(string live, string test, string locale, IReadOnlyDictionary<string, string> spellIds, CancellationToken ct)
     {
-        var (liveItems, testItems) = Shown(await ItemsAsync(Live, locale, ct).ConfigureAwait(false), await ItemsAsync(Test, locale, ct).ConfigureAwait(false));
+        var (liveItems, testItems) = Shown(await ItemsAsync(live, locale, ct).ConfigureAwait(false), await ItemsAsync(test, locale, ct).ConfigureAwait(false));
         return new Lists(liveItems, testItems,
-            await RunesAsync(Live, locale, ct).ConfigureAwait(false), await RunesAsync(Test, locale, ct).ConfigureAwait(false),
-            await SpellsAsync(Live, locale, spellIds, ct).ConfigureAwait(false), await SpellsAsync(Test, locale, spellIds, ct).ConfigureAwait(false));
+            await RunesAsync(live, locale, ct).ConfigureAwait(false), await RunesAsync(test, locale, ct).ConfigureAwait(false),
+            await SpellsAsync(live, locale, spellIds, ct).ConfigureAwait(false), await SpellsAsync(test, locale, spellIds, ct).ConfigureAwait(false));
     }
 
     private async Task<JsonDocument> ListAsync(string branch, string locale, string name, CancellationToken ct) =>

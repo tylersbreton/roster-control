@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
+             xmlns:v="using:RosterControl.UI.Views"
              x:Class="RosterControl.UI.Views.PatchReviewView"
              x:DataType="vm:PatchReviewViewModel"
              c:Responsive.NarrowBelow="720">
@@ -120,6 +121,10 @@
         </Grid>
       </Border>
     </DataTemplate>
+    <!-- An item, rune or summoner spell: the same card as Next patch -->
+    <DataTemplate x:Key="EntryCard" x:DataType="vm:NextEntryRow">
+      <v:PatchEntryCard />
+    </DataTemplate>
   </UserControl.Resources>
 
   <Grid RowDefinitions="Auto,*">
@@ -127,14 +132,21 @@
       <StackPanel Spacing="3">
         <TextBlock c:Tr.Text="PATCH REVIEW" Classes="heading" />
         <TextBlock Classes="caption" TextWrapping="Wrap"
-                   c:Tr.Text="What the newest patch changed in each champion's numbers, yours first, and the builds it affects." />
+                   c:Tr.Text="What the newest patch changed in champions (yours first), items, runes and summoner spells, and the builds it affects." />
       </StackPanel>
+      <!-- What's listed: none picked lists everything -->
+      <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" ItemSpacing="8" LineSpacing="8" Margin="0,10,0,0" Name="ReviewChips">
+        <ToggleButton Classes="chip" Height="32" Padding="12,0" VerticalContentAlignment="Center" IsChecked="{Binding ShowChampions}"><TextBlock c:Tr.Text="Champions" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" /></ToggleButton>
+        <ToggleButton Classes="chip" Height="32" Padding="12,0" VerticalContentAlignment="Center" IsChecked="{Binding ShowItems}"><TextBlock c:Tr.Text="Items" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" /></ToggleButton>
+        <ToggleButton Classes="chip" Height="32" Padding="12,0" VerticalContentAlignment="Center" IsChecked="{Binding ShowRunes}"><TextBlock c:Tr.Text="Runes" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" /></ToggleButton>
+        <ToggleButton Classes="chip" Height="32" Padding="12,0" VerticalContentAlignment="Center" IsChecked="{Binding ShowSpells}"><TextBlock c:Tr.Text="Summoner spells" FontSize="13" Foreground="{Binding $parent[ToggleButton].Foreground}" /></ToggleButton>
+      </WrapPanel>
     </Grid>
 
     <ScrollViewer Grid.Row="1" Name="ReviewScroll">
       <StackPanel Spacing="22" MaxWidth="980" HorizontalAlignment="Left" Margin="0,0,0,16">
         <!-- Champion changes -->
-        <StackPanel Spacing="8" Name="ChampionChanges">
+        <StackPanel Spacing="8" Name="ChampionChanges" IsVisible="{Binding ShowChampionSection}">
           <StackPanel Spacing="3">
             <TextBlock Text="{Binding State.ChangesHeading}" Classes="overline" />
             <TextBlock Text="{Binding State.ChangesCaption}" Classes="caption" TextWrapping="Wrap" />
@@ -149,6 +161,37 @@
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           </ItemsControl>
           <TextBlock Text="{Binding State.NoChampionChangesText}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding State.ShowNoChampionChanges}" />
+        </StackPanel>
+
+        <!-- Items, runes and summoner spells, A–Z -->
+        <StackPanel Spacing="14" Name="OtherChanges" IsVisible="{Binding ShowOthersSection}">
+          <TextBlock Text="{Binding State.OthersCaption}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding State.OthersCaption, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Text="{Binding State.NoOthersText}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding State.ShowNoOthers}" />
+          <TextBlock c:Tr.Text="The item, rune and summoner spell changes come a few hours after a patch." Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding State.ShowOthersPending}" />
+          <StackPanel Spacing="8" IsVisible="{Binding ShowItemSection}">
+            <StackPanel Spacing="8" IsVisible="{Binding State.HasItems}">
+              <TextBlock Text="{Binding State.ItemsHeading}" Classes="overline" />
+              <ItemsControl Name="ItemChanges" ItemsSource="{Binding State.Items}" ItemTemplate="{StaticResource EntryCard}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="8" IsVisible="{Binding ShowRuneSection}">
+            <StackPanel Spacing="8" IsVisible="{Binding State.HasRunes}">
+              <TextBlock Text="{Binding State.RunesHeading}" Classes="overline" />
+              <ItemsControl Name="RuneChanges" ItemsSource="{Binding State.Runes}" ItemTemplate="{StaticResource EntryCard}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="8" IsVisible="{Binding ShowSpellSection}">
+            <StackPanel Spacing="8" IsVisible="{Binding State.HasSpells}">
+              <TextBlock Text="{Binding State.SpellsHeading}" Classes="overline" />
+              <ItemsControl Name="SpellChanges" ItemsSource="{Binding State.Spells}" ItemTemplate="{StaticResource EntryCard}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
         </StackPanel>
 
         <!-- Builds saved on an older patch -->

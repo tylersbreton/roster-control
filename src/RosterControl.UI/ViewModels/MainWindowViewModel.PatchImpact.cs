@@ -54,6 +54,12 @@ public sealed partial class MainWindowViewModel
             impacts.Add(new ChampionImpact(game, champion, change, yours, moves));
         }
 
+        // Items, runes and spells A–Z by their name in the app's language.
+        List<NextEntryRow> Rows(NextKind kind) => changes?.Others is not { } others ? []
+            : others.Of(kind).Select(e => new NextEntryRow(game, others, e)).OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        Review.Items = Rows(NextKind.Item);
+        Review.Runes = Rows(NextKind.Rune);
+        Review.Spells = Rows(NextKind.Spell);
         Review.Changes = changes;
         Review.YourChampions = impacts.Where(i => i.IsYours).OrderByDescending(i => i.HasDrop).ThenBy(i => i.ChampionName, StringComparer.CurrentCultureIgnoreCase).ToList();
         Review.OtherChampions = impacts.Where(i => !i.IsYours).OrderBy(i => i.ChampionName, StringComparer.CurrentCultureIgnoreCase).ToList();
