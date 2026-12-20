@@ -1739,6 +1739,7 @@
   "other": "Grubun {0} şampiyon yerleşimi kaldırılacak. Dizilimler, eşleşmeler ve notlar korunur."
  },
  "The higher number is coloured: green when it's yours, red when it's theirs.": "Yüksek olan sayı renklendirilir: senin ise yeşil, rakibin ise kırmızı.",
+ "The higher number is coloured: green when it's yours, red when it's theirs. The bar grows from the middle towards whoever is ahead, further the bigger the lead.": "Yüksek olan sayı renklendirilir: senin ise yeşil, rakibin ise kırmızı. Çubuk ortadan önde olan tarafa doğru uzar; fark büyüdükçe daha da uzar.",
  "The item, rune and summoner spell changes come a few hours after a patch.": "Eşya, rün ve sihirdar büyüsü değişiklikleri bir yamadan birkaç saat sonra gelir.",
  "The items' own stats, the same at every level.": "Eşyaların kendi nitelikleri, her seviyede aynı.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "League istemcisi bu oyuncuya bir rol vermedi, bu yüzden onun için önerilecek bir şey yok.",

@@ -87,22 +87,25 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:MatchupStatRow">
               <Border Classes="elevated" CornerRadius="6" Padding="10,5">
-                <Grid ColumnDefinitions="*,Auto,*">
-                  <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding MineText}" Foreground="{Binding MineBrush}" FontWeight="{Binding MineWeight}" Classes="num" />
-                    <TextBlock Text="{Binding MineDifference}" Foreground="{Binding MineBrush}" FontSize="11" Classes="num" VerticalAlignment="Center" />
-                  </StackPanel>
-                  <TextBlock Grid.Column="1" Text="{Binding Label}" Classes="secondary" FontSize="12" Margin="8,0" VerticalAlignment="Center" TextAlignment="Center" />
-                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding TheirsDifference}" Foreground="{Binding TheirsBrush}" FontSize="11" Classes="num" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding TheirsText}" Foreground="{Binding TheirsBrush}" FontWeight="{Binding TheirsWeight}" Classes="num" />
-                  </StackPanel>
-                </Grid>
+                <StackPanel Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto,*">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding MineText}" Foreground="{Binding MineBrush}" FontWeight="{Binding MineWeight}" Classes="num" />
+                      <TextBlock Text="{Binding MineDifference}" Foreground="{Binding MineBrush}" FontSize="11" Classes="num" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Label}" Classes="secondary" FontSize="12" Margin="8,0" VerticalAlignment="Center" TextAlignment="Center" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding TheirsDifference}" Foreground="{Binding TheirsBrush}" FontSize="11" Classes="num" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding TheirsText}" Foreground="{Binding TheirsBrush}" FontWeight="{Binding TheirsWeight}" Classes="num" />
+                    </StackPanel>
+                  </Grid>
+                  <c:LeadBar Mine="{Binding MineValue}" Theirs="{Binding TheirsValue}" IsVisible="{Binding HasBar}" Height="10" />
+                </StackPanel>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock c:Tr.Text="The higher number is coloured: green when it's yours, red when it's theirs." Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0" />
+        <TextBlock c:Tr.Text="The higher number is coloured: green when it's yours, red when it's theirs. The bar grows from the middle towards whoever is ahead, further the bigger the lead." Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0" />
       </StackPanel>
 
       <!-- One champion: stat, value and growth -->

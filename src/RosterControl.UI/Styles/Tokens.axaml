@@ -55,6 +55,12 @@
       <SolidColorBrush x:Key="Brush.Placeholder" Color="#152031" />
       <SolidColorBrush x:Key="Brush.PrimaryButtonHover" Color="#262C33" />
       <SolidColorBrush x:Key="Brush.Glow" Color="#1A0AC8B9" />
+      <!-- Chart series, in this order (checked for colour blindness as neighbours): blue, orange, aqua, yellow, magenta -->
+      <SolidColorBrush x:Key="Brush.Series1" Color="#338CED" />
+      <SolidColorBrush x:Key="Brush.Series2" Color="#E76624" />
+      <SolidColorBrush x:Key="Brush.Series3" Color="#00A888" />
+      <SolidColorBrush x:Key="Brush.Series4" Color="#D28E05" />
+      <SolidColorBrush x:Key="Brush.Series5" Color="#E24D8B" />
 
       <LinearGradientBrush x:Key="Brush.PrimaryButton" StartPoint="0%,0%" EndPoint="0%,100%">
         <GradientStop Color="#1E2328" Offset="0" />
@@ -149,6 +155,11 @@
       <SolidColorBrush x:Key="Brush.Placeholder" Color="#E2DCCF" />
       <SolidColorBrush x:Key="Brush.PrimaryButtonHover" Color="#FFFFFF" />
       <SolidColorBrush x:Key="Brush.Glow" Color="#140A857C" />
+      <SolidColorBrush x:Key="Brush.Series1" Color="#257DE0" />
+      <SolidColorBrush x:Key="Brush.Series2" Color="#F47230" />
+      <SolidColorBrush x:Key="Brush.Series3" Color="#00B894" />
+      <SolidColorBrush x:Key="Brush.Series4" Color="#F2A600" />
+      <SolidColorBrush x:Key="Brush.Series5" Color="#EE7FAC" />
 
       <LinearGradientBrush x:Key="Brush.PrimaryButton" StartPoint="0%,0%" EndPoint="0%,100%">
         <GradientStop Color="#FFFFFF" Offset="0" />

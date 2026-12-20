@@ -1823,6 +1823,7 @@
   "other": "{0} мест чемпионов в группе будут удалены. Сборки, матчапы и заметки сохранятся."
  },
  "The higher number is coloured: green when it's yours, red when it's theirs.": "Большее число выделяется цветом: зелёным, если оно ваше, красным, если соперника.",
+ "The higher number is coloured: green when it's yours, red when it's theirs. The bar grows from the middle towards whoever is ahead, further the bigger the lead.": "Большее число выделяется цветом: зелёным, если оно ваше, красным, если соперника. Полоса растёт от центра в сторону того, кто впереди, — тем дальше, чем больше перевес.",
  "The item, rune and summoner spell changes come a few hours after a patch.": "Изменения предметов, рун и заклинаний призывателя появляются через несколько часов после патча.",
  "The items' own stats, the same at every level.": "Собственные показатели предметов, одинаковые на каждом уровне.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Клиент League не назначил этому игроку роль, поэтому предложить ему нечего.",

@@ -2377,7 +2377,7 @@ public class AppScreenTests
     [AvaloniaTest, Order(49)]
     public void Matchup_page_shows_one_champion_or_two_side_by_side()
     {
-        Window();
+        var window = Window();
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Matchup));
         var page = Vm.Matchup!;
         Assert.That(Vm.CurrentPage, Is.SameAs(page));
@@ -2411,8 +2411,21 @@ public class AppScreenTests
         Assert.That(overview.IsComparing, Is.True);
         Assert.That(overview.CanEditNotes, Is.True);
         Assert.That(overview.Notes.Single().RoleText, Does.Not.Contain("Ahri"), "your champion is implied");
-        Assert.That(overview.Stats.Single(s => s.Label == "Attack range").MineAhead, Is.True);
+        var range = overview.Stats.Single(s => s.Label == "Attack range");
+        Assert.That(range.MineAhead, Is.True);
+        // Each number as a lead bar towards whoever is ahead; text rows (different resources) have none.
+        Assert.That(range.HasBar, Is.True);
+        Assert.That(LeadBar.Lead(range.MineValue, range.TheirsValue), Is.EqualTo(1), "a big lead fills your half");
+        Assert.That(LeadBar.Lead(90, 100), Is.EqualTo(-0.4).Within(1e-9), "10% behind, of 25%");
+        Assert.That(LeadBar.Lead(3, 5, lowerIsBetter: true), Is.GreaterThan(0), "fewer deaths is ahead");
+        Assert.That(LeadBar.Lead(5, 5), Is.EqualTo(0));
+        Assert.That(SegmentedBar.Shares([new BarSegment("a", 3, 0), new BarSegment("b", 1, 1)]), Is.EqualTo(new[] { 0.75, 0.25 }));
+        Assert.That(new WinRateBar { Games = 4 }.IsFaded, Is.True);
+        Assert.That(new WinRateBar { Games = 5 }.IsFaded, Is.False);
+        Assert.That(DeltaBar.RangeOf([120, -480, double.NaN], 500), Is.EqualTo(500), "at least the floor");
+        Assert.That(DeltaBar.RangeOf([120, -880], 500), Is.EqualTo(880));
         UiTestHost.Settle(5);
+        Assert.That(window.GetVisualDescendants().OfType<LeadBar>().Count(b => b.IsEffectivelyVisible), Is.EqualTo(overview.Stats.Count(s => s.HasBar)));
         WaitForImages(12);
         Capture("71b-matchup-compare");
 

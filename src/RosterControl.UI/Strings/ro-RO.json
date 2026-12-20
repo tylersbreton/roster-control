@@ -1781,6 +1781,7 @@
   "other": "Cele {0} de plasări de campioni din grup vor fi eliminate. Build-urile, confruntările și notițele se păstrează."
  },
  "The higher number is coloured: green when it's yours, red when it's theirs.": "Numărul mai mare este colorat: verde când e al tău, roșu când e al lor.",
+ "The higher number is coloured: green when it's yours, red when it's theirs. The bar grows from the middle towards whoever is ahead, further the bigger the lead.": "Numărul mai mare este colorat: verde când e al tău, roșu când e al lor. Bara crește de la mijloc spre cel aflat în avantaj, cu atât mai mult cu cât avantajul e mai mare.",
  "The item, rune and summoner spell changes come a few hours after a patch.": "Schimbările la obiecte, rune și vrăji de invocator apar la câteva ore după un patch.",
  "The items' own stats, the same at every level.": "Statisticile proprii ale obiectelor, aceleași la fiecare nivel.",
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Clientul League nu i-a dat un rol acestui jucător, deci nu e nimic de sugerat pentru el.",

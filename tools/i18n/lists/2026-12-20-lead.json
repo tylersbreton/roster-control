@@ -1,0 +1,8 @@
+[
+ {
+  "key": "The higher number is coloured: green when it's yours, red when it's theirs. The bar grows from the middle towards whoever is ahead, further the bigger the lead.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ }
+]
