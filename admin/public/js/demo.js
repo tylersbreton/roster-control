@@ -10,7 +10,7 @@ const COUNTRIES = [["US", 40], ["CA", 9], ["BR", 7], ["DE", 6], ["GB", 6], ["FR"
 const REGIONS = { US: ["California", "Texas", "New York", "Florida", "Illinois", "Washington", "Ohio"], CA: ["Ontario", "Quebec", "British Columbia", "Alberta"], BR: ["São Paulo", "Rio de Janeiro", "Minas Gerais"], DE: ["Bavaria", "Berlin", "Hesse"] };
 const KINDS = [["meta.day", 30], ["meta.days", 22], ["riot.profile", 14], ["riot.match-ids", 12], ["riot.matches", 10], ["riot.timeline", 8], ["riot.account", 2], ["share.create", 2], ["share.claim", 2], ["downloads", 3], ["feedback", 0.5], ["errors", 0.6], ["other", 1.5], ["preflight", 0.5]];
 // Platform and version shares (the made-up apps), nudged per country below.
-const CLIENTS = [["windows", "1.17.0", 46], ["windows", "1.16.1", 10], ["ios", "1.17.0", 20], ["ios", "1.16.0", 5], ["android", "1.17.0", 7], ["app", "1.16 or older", 8], ["browser", "", 4]];
+const CLIENTS = [["windows", "1.17.0", 46], ["windows", "1.16.1", 10], ["ios", "1.17.0", 20], ["ios", "1.16.0", 5], ["android", "1.17.0", 7], ["app", "1.16 or older", 8], ["android-test", "1.17.0", 2], ["browser", "", 4]];
 const RANGE = { "1h": [12, 300_000], "24h": [24, 3_600_000], "7d": [56, 3 * 3_600_000], "30d": [30, 86_400_000], "90d": [90, 86_400_000] };
 
 export function all(range) {

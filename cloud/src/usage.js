@@ -4,8 +4,9 @@
 //   blob1 kind       what was asked: "meta.day", "riot.matches", "share.create"… (kindOf)
 //   blob2 country    two-letter country code from Cloudflare (request.cf.country), "XX" when unknown
 //   blob3 region     state/province name from Cloudflare (request.cf.region), "" when unknown
-//   blob4 platform   the app's platform from its User-Agent: windows, ios, android, macos, linux; "app" for apps before
-//                    1.17 (they don't say), "browser" or "other" for anything else
+//   blob4 platform   the app's platform from its User-Agent: windows, ios, android, macos, linux, or android-test (Google
+//                    Play's pre-launch test devices); "app" for apps before 1.17 (they don't say), "browser" or "other"
+//                    for anything else
 //   blob5 version    the app's version from its User-Agent ("1.17.0"), "1.16 or older", or ""
 //   blob6 status     the HTTP status answered ("200", "429"…)
 //   blob7 cache      "hit" when Cloudflare's edge cache answered, else "miss"
@@ -32,7 +33,7 @@ export function kindOf(pathname) {
   return "other";
 }
 
-const PLATFORMS = { windows: "windows", ios: "ios", ipados: "ios", iphone: "ios", ipad: "ios", android: "android", macos: "macos", "mac os": "macos", linux: "linux" };
+const PLATFORMS = { windows: "windows", ios: "ios", ipados: "ios", iphone: "ios", ipad: "ios", android: "android", "android test lab": "android-test", macos: "macos", "mac os": "macos", linux: "linux" };
 
 /**
  * The app's platform and version from its User-Agent: "RosterControl/1.17.0 (Windows; 10.0.26100)" from 1.17 on;
