@@ -1,16 +1,23 @@
 // World choropleth (Equal Earth projection) of requests by country, with pulses where requests came from in the last
 // five minutes. Country shapes: Natural Earth 1:110m via world-atlas, ids turned into ISO alpha-2 (data/world.json).
+// Clicking the United States drills into a map of its states: us-atlas 3.0.1 states-albers-10m (ISC, from the US
+// Census Bureau's cartographic boundaries), already projected (Albers USA, Alaska and Hawaii inset) to 975 × 610, ids
+// the state names Cloudflare gives as request.cf.region (data/us-states.json, the outline of the nation left out).
 
 import { svg, h, tip, fmt } from "./charts.js";
 
-let world;
+let world, us;
 export async function loadWorld() {
-  world ??= fetch("/data/world.json").then(r => r.json()).then(decode);
+  world ??= fetch("/data/world.json").then(r => r.json()).then(t => decode(t, "countries", g => g.id, true));
   return world;
 }
+export async function loadUS() {
+  us ??= fetch("/data/us-states.json").then(r => r.json()).then(t => decode(t, "states", g => g.properties?.name, false));
+  return us;
+}
 
-/** TopoJSON → [{id, rings: [[[lon, lat], …], …]}]. */
-function decode(topo) {
+/** TopoJSON → [{id, rings: [[[x, y], …], …]}]; spherical: longitude/latitude that may cross the 180° meridian. */
+function decode(topo, object, idOf, spherical) {
   const { scale = [1, 1], translate = [0, 0] } = topo.transform ?? {};
   const arcs = topo.arcs.map(arc => {
     let x = 0, y = 0;
@@ -23,11 +30,11 @@ function decode(topo) {
     });
     // A ring across the 180° meridian (Fiji, eastern Russia): move its western half east, then keep it on the map's
     // edge, so it doesn't draw a line across the whole world.
-    if (!points.some((p, j) => j > 0 && Math.abs(p[0] - points[j - 1][0]) > 180)) return points;
+    if (!spherical || !points.some((p, j) => j > 0 && Math.abs(p[0] - points[j - 1][0]) > 180)) return points;
     return points.map(([lon, lat]) => [Math.min(180, lon < 0 ? lon + 360 : lon), lat]);
   };
-  return topo.objects.countries.geometries.filter(g => g.id).map(g => ({
-    id: g.id,
+  return topo.objects[object].geometries.filter(idOf).map(g => ({
+    id: idOf(g),
     rings: g.type === "Polygon" ? g.arcs.map(ring) : g.arcs.flatMap(poly => poly.map(ring)),
   }));
 }
@@ -40,6 +47,21 @@ function equalEarth(lon, lat) {
   return [(l * Math.cos(t)) / (M * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2))), t * (A1 + A2 * t2 + t6 * (A3 + A4 * t2))];
 }
 const EXTENT_X = equalEarth(180, 0)[0], EXTENT_Y = equalEarth(0, 90)[1];
+
+/** Per shape: its features, the projection for a width, and what the map is called. */
+const SHAPES = {
+  world: {
+    load: loadWorld, what: "country", place: "World map",
+    frame(width) {
+      const height = Math.round(width * (EXTENT_Y / EXTENT_X) * 0.94), s = (width / 2 - 4) / EXTENT_X;
+      return { height, project: ([lon, lat]) => { const [x, y] = equalEarth(lon, lat); return [width / 2 + x * s, height / 2 + 14 - y * s]; } };
+    },
+  },
+  us: {
+    load: loadUS, what: "state", place: "Map of the United States",
+    frame(width) { const s = width / 975; return { height: Math.round(610 * s), project: ([x, y]) => [x * s, y * s] }; },
+  },
+};
 
 const names = new Intl.DisplayNames(["en"], { type: "region" });
 export const countryName = code => {
@@ -61,28 +83,31 @@ const views = new WeakMap();
 const hash = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 /**
- * counts: Map(country → n); recent: Map(country → n in the last five minutes); selected: country or null.
- * onSelect(country) when a country is clicked. Draws the map once per container and width, then updates it in place:
- * country colors fade to their new step, pulses appear, grow, flash when more requests come in, and fade away.
+ * counts: Map(place → n); recent: Map(place → n in the last five minutes); selected: place or null.
+ * onSelect(place) when a place is clicked. shape: "world" (places are countries) or "us" (places are state names).
+ * nameOf(place) names it in the tooltip; zeroNote, when given, is the tooltip for a place without a count.
+ * Draws the map once per container, shape and width, then updates it in place: colors fade to their new step,
+ * pulses appear, grow, flash when more requests come in, and fade away. A new shape (drilling in or out) zooms in.
  */
 export async function drawMap(container, options) {
-  const features = await loadWorld();
+  const shape = options.shape ?? "world";
+  const features = await SHAPES[shape].load();
   const width = Math.max(300, container.clientWidth || 800);
   let view = views.get(container);
-  if (!view || view.width !== width || !container.contains(view.root)) {
-    view = build(container, features, width);
+  if (!view || view.width !== width || view.shape !== shape || !container.contains(view.root)) {
+    const drill = view && view.shape !== shape;
+    view = build(container, features, width, shape);
+    if (drill) view.root.classList.add("drill");
     views.set(container, view);
   }
-  update(view, { label: "requests", ...options });
+  update(view, { label: "requests", nameOf: countryName, ...options });
 }
 
-function build(container, features, width) {
+function build(container, features, width, shape) {
   container.replaceChildren();
-  const height = Math.round(width * (EXTENT_Y / EXTENT_X) * 0.94);
-  const s = (width / 2 - 4) / EXTENT_X;
-  const project = ([lon, lat]) => { const [x, y] = equalEarth(lon, lat); return [width / 2 + x * s, height / 2 + 14 - y * s]; };
-  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "World map of requests by country" }, container);
-  const view = { width, root, paths: new Map(), centroids: new Map(), pulses: new Map(), options: null };
+  const { height, project } = SHAPES[shape].frame(width);
+  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img" }, container);
+  const view = { width, shape, root, paths: new Map(), centroids: new Map(), pulses: new Map(), options: null };
   const shapes = svg("g", {}, root);
   for (const f of features) {
     let best = null, bestArea = 0;
@@ -103,7 +128,8 @@ function build(container, features, width) {
     const select = () => { const o = view.options; o.onSelect?.(f.id === o.selected ? null : f.id); };
     path.addEventListener("pointermove", e => {
       const o = view.options, n = o.counts.get(f.id) ?? 0, now = o.recent.get(f.id);
-      tip.show(e, countryName(f.id), [{ value: fmt.int(n), label: o.label }, ...(now ? [{ value: fmt.int(now), label: "in the last 5 min" }] : [])]);
+      tip.show(e, o.nameOf(f.id), [!n && o.zeroNote ? { value: "", label: o.zeroNote } : { value: fmt.int(n), label: o.label },
+        ...(now ? [{ value: fmt.int(now), label: "in the last 5 min" }] : [])]);
     });
     path.addEventListener("pointerleave", () => tip.hide());
     path.addEventListener("click", select);
@@ -117,7 +143,8 @@ function build(container, features, width) {
 function update(view, options) {
   view.options = options;
   const { counts, recent, selected, label } = options;
-  view.root.setAttribute("aria-label", `World map of ${label} by country`);
+  const { what, place } = SHAPES[view.shape];
+  view.root.setAttribute("aria-label", `${place}: ${label} by ${what}`);
   const thresholds = bins(Math.max(0, ...counts.values()));
   const fillOf = n => {
     if (!n) return "var(--no-data)";

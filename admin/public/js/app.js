@@ -45,7 +45,7 @@ const state = {
   range: localStorage.getItem("admin.range") ?? "7d",
   auto: localStorage.getItem("admin.auto") !== "0",
   all: null, live: null, github: null,
-  mapGroup: "all", country: null, tables: new Set(), expandedError: null,
+  mapGroup: "all", country: null, usState: null, tables: new Set(), expandedError: null,
 };
 
 // ---- Theme ----
@@ -310,23 +310,30 @@ function renderMap() {
   const recent = recentByCountry();
   const ranked = [...counts].map(([country, n]) => ({ country, n })).sort((a, b) => b.n - a.n);
   const total = sum(ranked);
-  document.getElementById("map-sub").textContent = `${fmt.int(total)} requests from ${ranked.filter(r => r.country !== "XX").length} countries in ${RANGE_LABEL[u.data.range]}. Click a country for its states or provinces.`;
+  const usRegions = u.data.regions.filter(r => r.country === "US");
+  const named = usRegions.filter(r => r.region);
+  document.getElementById("map-sub").textContent = state.country === "US"
+    ? `${fmt.int(sum(usRegions))} requests from the United States, ${named.length} states on their own, in ${RANGE_LABEL[u.data.range]}. `
+      + `States count all requests${state.mapGroup === "all" ? "" : " (the request type above picks countries only)"}; ones with fewer than 5 are in Other.`
+    : `${fmt.int(total)} requests from ${ranked.filter(r => r.country !== "XX").length} countries in ${RANGE_LABEL[u.data.range]}. Click a country for its states or provinces; the United States opens a map of its states.`;
   const places = () => {
     const c = state.country;
-    const regions = c ? u.data.regions.filter(r => r.country === c) : [];
+    const regions = c ? u.data.regions.filter(r => r.country === c).sort((a, b) => !a.region - !b.region || b.n - a.n) : [];
+    const pick = c === "US" ? { onRow: r => { if (r.region) { state.usState = r.region === state.usState ? null : r.region; renderMap(); } }, selected: r => r.region && r.region === state.usState } : {};
     return h("div", { class: "places" },
-      h("h4", {}, c ? `${countryName(c)}: states and provinces` : "Top countries"),
+      h("h4", {}, c ? `${countryName(c)}: ${c === "US" ? "states" : "states and provinces"}` : "Top countries"),
       c
-        ? [table([{ label: "Region", value: r => r.region || "Other (fewer than 5 requests each, or unknown)" }, { label: "Requests", num: true, value: r => fmt.int(r.n) }], regions),
-           h("button", { class: "btn", style: "margin-top:8px", onclick: () => { state.country = null; renderMap(); } }, "All countries")]
+        ? [table([{ label: c === "US" ? "State" : "Region", value: r => r.region || "Other (fewer than 5 requests each, or unknown)" }, { label: "Requests", num: true, value: r => fmt.int(r.n) }], regions, pick),
+           h("button", { class: "btn", style: "margin-top:8px", onclick: () => toWorld() }, c === "US" ? "Back to the world map" : "All countries")]
         : table([{ label: "Country", value: r => countryName(r.country) }, { label: "Requests", num: true, value: r => fmt.int(r.n) }, { label: "Share", num: true, value: r => fmt.pct(r.n / total, 1) }],
           ranked, { onRow: r => { state.country = r.country; renderMap(); } }));
   };
   if (!state.tables.has("map")) {
     // The map stays on the page between refreshes and updates in place (see drawMap).
     const el = body("map");
-    mapView ??= { map: h("div", { class: "map" }), places: h("div") };
-    mapView.wrap ??= h("div", { class: "map-wrap" }, mapView.map, mapView.places);
+    mapView ??= { map: h("div", { class: "map" }), places: h("div"), back: h("button", { class: "btn map-back", onclick: () => toWorld() }, "← World") };
+    mapView.wrap ??= h("div", { class: "map-wrap" }, h("div", { class: "map-side" }, mapView.back, mapView.map), mapView.places);
+    mapView.back.hidden = state.country !== "US";
     if (el.firstChild !== mapView.wrap || el.childNodes.length !== 1) el.replaceChildren(mapView.wrap);
     keepScroll(mapView.places, () => mapView.places.replaceChildren(places(), u.held ? heldNote(u) : ""));
     return drawLiveMap();
@@ -336,13 +343,21 @@ function renderMap() {
 }
 
 let mapView = null;
+const toWorld = () => { state.country = null; state.usState = null; renderMap(); };
 const recentByCountry = () => new Map((state.live?.live?.ok ? state.live.live.data.recent : []).map(r => [r.country, r.n]));
 
 /** The map with the latest five minutes' pulses (every live refresh); in table mode, the table again. */
 function drawLiveMap() {
   if (!state.mapCounts) return;
   if (state.tables.has("map")) return renderMap();
-  drawMap(mapView.map, { counts: state.mapCounts, recent: recentByCountry(), selected: state.country, onSelect: c => { state.country = c; renderMap(); } });
+  if (state.country === "US") {
+    // The states: every request, whichever type is picked (the counts by region aren't split by type).
+    const regions = partOf("usage").data.regions.filter(r => r.country === "US" && r.region);
+    return drawMap(mapView.map, { shape: "us", counts: new Map(regions.map(r => [r.region, r.n])), recent: new Map(), selected: state.usState,
+      nameOf: name => name, zeroNote: "fewer than 5 requests (in Other), or none",
+      onSelect: name => { state.usState = name; renderMap(); } });
+  }
+  drawMap(mapView.map, { counts: state.mapCounts, recent: recentByCountry(), selected: state.country, onSelect: c => { state.country = c; state.usState = null; renderMap(); } });
 }
 
 function renderRequests() {
