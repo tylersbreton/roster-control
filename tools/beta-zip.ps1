@@ -2,6 +2,8 @@
 # Usage: .\tools\beta-zip.ps1 [-Source <beta folder>] [-Destination <folder for the zip>]
 # - Leaves out the beta's data folder (your database, backups, cache and logs); stops if a database, log or backup turns
 #   up anywhere else, and checks the finished zip again.
+# - Deletes earlier beta zips it made in the same folder ("Roster Control Beta <date> <commit>.zip") once the new one is
+#   written, so only the latest is there to share.
 # - The zip holds one "Roster Control Beta" folder with a BUILD-INFO.txt for testers (what it is, how to run and update it).
 # - Testers' copies keep their own data next to their RosterControl.exe and never update themselves. A newer zip copied
 #   over an older copy can't touch its data (the zip has no data folder); BUILD-INFO.txt walks testers through it.
@@ -83,6 +85,14 @@ try {
 } finally { $check.Dispose() }
 if ($bad) { Remove-Item $temp -Force; throw "The zip held personal files ($($bad.FullName -join ', ')); it was deleted." }
 Move-Item $temp $zipPath -Force
+
+# Earlier beta zips this script made in the same folder go once the new one is in place, so only the latest is shared.
+$older = Get-ChildItem $Destination -Filter "Roster Control Beta *.zip" -File |
+    Where-Object { $_.Name -match '^Roster Control Beta \d{4}-\d{2}-\d{2}( [0-9a-f]+)?\.zip$' -and $_.FullName -ne $zipPath }
+foreach ($old in $older) {
+    Remove-Item $old.FullName -Force
+    Write-Host "Deleted the earlier beta zip: $($old.Name)"
+}
 
 $mb = [math]::Round((Get-Item $zipPath).Length / 1MB)
 Write-Host "Beta zip: $zipPath ($count files, $mb MB, no data folder)"
