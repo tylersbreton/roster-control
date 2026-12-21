@@ -17,6 +17,7 @@ name: App Store downloads
 on:
   schedule:
     - cron: "17 14 * * *" # 09:17 EST / 10:17 EDT
+    - cron: "17 21 * * *" # 16:17 EST / 17:17 EDT: catches a day Apple publishes late
   workflow_dispatch:
 
 permissions:
