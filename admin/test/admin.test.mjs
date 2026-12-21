@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { verify, tokenOf, resetKeyCache } from "../lib/access.mjs";
-import { foldRegions, usage, live, storage, errors, cloudflare, part, rangeOf, MIN_REGION_REQUESTS } from "../lib/data.mjs";
+import { foldRegions, placeRows, usage, live, storage, errors, cloudflare, part, rangeOf, MIN_REGION_REQUESTS } from "../lib/data.mjs";
 import { onRequest as middleware } from "../functions/_middleware.js";
 import { Budget, LIMITS, allowance, cached, meteredDb, forgetAnswers } from "../lib/budget.mjs";
 
@@ -96,6 +96,19 @@ test("small regions fold into their country's 'Other', so a region can't point a
   ]);
 });
 
+test("the map's rows keep platform and version, and a region under the minimum is its country's 'Other' in all of them", () => {
+  const row = (region, platform, n, kind = "meta.day") => ({ country: "US", region, kind, platform, version: "1.17.0", n });
+  const rows = placeRows([
+    row("Texas", "windows", 3), row("Texas", "ios", 2, "riot.matches"), // 5 in all: on its own
+    row("Vermont", "windows", MIN_REGION_REQUESTS - 2), row("Wyoming", "windows", 1), row("", "windows", 1),
+  ]);
+  assert.deepEqual(rows, [
+    { country: "US", region: "", kind: "meta.day", platform: "windows", version: "1.17.0", n: MIN_REGION_REQUESTS - 2 + 1 + 1 },
+    { country: "US", region: "Texas", kind: "meta.day", platform: "windows", version: "1.17.0", n: 3 },
+    { country: "US", region: "Texas", kind: "riot.matches", platform: "ios", version: "1.17.0", n: 2 },
+  ]);
+});
+
 test("usage asks Analytics Engine for the range and turns its rows into numbers", async () => {
   const sqls = [];
   const fetcher = async (url, init) => {
@@ -104,34 +117,42 @@ test("usage asks Analytics Engine for the range and turns its rows into numbers"
     sqls.push(init.body);
     const sql = init.body;
     const data = sql.includes("AS t,") ? [{ t: "2026-12-11 10:00:00", kind: "meta.day", n: "12" }]
-      : sql.includes("blob3") ? [{ country: "CA", region: "Quebec", n: "9" }, { country: "CA", region: "Yukon", n: "1" }]
+      : sql.includes("blob3") ? [{ country: "CA", region: "Quebec", kind: "meta.day", platform: "windows", version: "1.17.0", n: "9" },
+        { country: "CA", region: "Yukon", kind: "meta.day", platform: "ios", version: "1.17.0", n: "1" }]
       : sql.includes("blob4") ? [{ platform: "windows", version: "1.17.0", n: 30 }]
       : sql.includes("blob6") ? [{ kind: "meta.day", status: "200", cache: "hit", n: "5", ms: "20" }]
-      : [{ country: "CA", kind: "meta.day", n: "10" }];
+      : [];
     return new Response(JSON.stringify({ data }));
   };
   const u = await usage({ CF_ACCOUNT_ID: "acc", CF_ANALYTICS_TOKEN: "tok" }, "30d", fetcher);
-  assert.equal(sqls.length, 5);
+  assert.equal(sqls.length, 4, "countries, regions and their platforms come from one query");
   assert.ok(sqls.every(s => s.includes("FROM roster_control_usage WHERE timestamp > NOW() - INTERVAL '30' DAY") && s.endsWith("FORMAT JSON")));
   assert.ok(sqls[0].includes("INTERVAL '1' DAY"), "daily buckets for 30 days");
   assert.deepEqual(u.series, [{ t: "2026-12-11T10:00:00Z", kind: "meta.day", n: 12 }]);
+  assert.deepEqual(u.countries, [{ country: "CA", kind: "meta.day", n: 10 }]);
   assert.deepEqual(u.regions, [{ country: "CA", region: "Quebec", n: 9 }, { country: "CA", region: "", n: 1 }]);
+  assert.deepEqual(u.places, [
+    { country: "CA", region: "Quebec", kind: "meta.day", platform: "windows", version: "1.17.0", n: 9 },
+    { country: "CA", region: "", kind: "meta.day", platform: "ios", version: "1.17.0", n: 1 },
+  ]);
   assert.deepEqual(u.kinds, [{ kind: "meta.day", status: "200", cache: "hit", n: 5, ms: 20 }]);
   assert.equal(rangeOf("drop table"), "7d", "only known ranges reach the SQL");
 
-  // One query for the live part: minutes from all countries, and only the last five minutes count toward the pulses.
+  // One query for the live part: minutes from all countries, and only the last five minutes count toward the pulses
+  // (by country, kind, platform and version, for the map's filters and pulse colors).
   const liveSqls = [];
   const l = await live({ CF_ACCOUNT_ID: "acc", CF_ANALYTICS_TOKEN: "tok" }, async (_, init) => {
     liveSqls.push(init.body);
     return new Response(JSON.stringify({ data: [
-      { t: "2026-12-11 10:01:00", country: "US", n: "3" }, { t: "2026-12-11 10:01:00", country: "CA", n: "1" },
-      { t: "2026-12-11 10:40:00", country: "US", n: "2" }, { t: "2026-12-11 10:44:00", country: "DE", n: "4" },
+      { t: "2026-12-11 10:01:00", country: "US", kind: "meta.day", platform: "windows", version: "1.17.0", n: "3" }, { t: "2026-12-11 10:01:00", country: "CA", kind: "meta.day", platform: "ios", version: "1.17.0", n: "1" },
+      { t: "2026-12-11 10:40:00", country: "US", kind: "meta.day", platform: "app", version: "1.16 or older", n: "2" }, { t: "2026-12-11 10:44:00", country: "DE", kind: "riot.matches", platform: "windows", version: "1.17.0", n: "4" },
+      { t: "2026-12-11 10:44:00", country: "DE", kind: "riot.matches", platform: "windows", version: "1.17.0", n: "1" },
     ] }));
   }, Date.parse("2026-12-11T10:44:30Z"));
   assert.equal(liveSqls.length, 1);
   assert.deepEqual(l, {
-    minutes: [{ t: "2026-12-11T10:01:00Z", n: 4 }, { t: "2026-12-11T10:40:00Z", n: 2 }, { t: "2026-12-11T10:44:00Z", n: 4 }],
-    recent: [{ country: "DE", n: 4 }, { country: "US", n: 2 }],
+    minutes: [{ t: "2026-12-11T10:01:00Z", n: 4 }, { t: "2026-12-11T10:40:00Z", n: 2 }, { t: "2026-12-11T10:44:00Z", n: 5 }],
+    recent: [{ country: "DE", kind: "riot.matches", platform: "windows", version: "1.17.0", n: 5 }, { country: "US", kind: "meta.day", platform: "app", version: "1.16 or older", n: 2 }],
   });
 });
 

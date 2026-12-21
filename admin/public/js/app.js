@@ -6,7 +6,7 @@
 // also notices a new version of the dashboard (reloads when the tab is in the background, or offers a button) and an
 // ended Access session (offers to sign in again), so it never needs a manual reload.
 
-import { h, fmt, timeChart, columns, bars, sparkline, table, countUp } from "./charts.js";
+import { h, fmt, timeChart, columns, bars, sparkline, table, countUp, legend } from "./charts.js";
 import { drawMap, countryName } from "./map.js";
 import { computeDownloads } from "./downloads-model.js";
 
@@ -45,7 +45,7 @@ const state = {
   range: localStorage.getItem("admin.range") ?? "7d",
   auto: localStorage.getItem("admin.auto") !== "0",
   all: null, live: null, github: null,
-  mapGroup: "all", country: null, usState: null, tables: new Set(), expandedError: null,
+  mapGroup: "all", mapPlatform: "all", mapVersion: "all", country: null, usState: null, tables: new Set(), expandedError: null,
 };
 
 // ---- Theme ----
@@ -294,39 +294,114 @@ function renderTiles() {
   el.replaceChildren(...tiles);
 }
 
+// The map's platforms: what the apps say in their User-Agent (from 1.17), in fixed colors. Apps before 1.17 don't say.
+const PLATFORM_GROUPS = [
+  { key: "windows", label: "Windows", color: "--s1" },
+  { key: "ios", label: "iPhone and iPad", color: "--s2" },
+  { key: "android", label: "Android", color: "--s3" },
+  { key: "macos", label: "Mac", color: "--s4" },
+  { key: "app", label: "Older app (1.16 and earlier)", color: "--s5" },
+  { key: "browser", label: "Web browser", color: "--s6" },
+  { key: "other", label: "Other", color: "--ink-3" },
+];
+const platformOf = p => PLATFORM_GROUPS.find(g => g.key === p) ?? PLATFORM_GROUPS.at(-1);
+/** "1.17.0" before "1.16.1" before "1.16 or older"; "" (no app) last. */
+const versionOrder = (a, b) => (!a - !b) || (/older/.test(a) - /older/.test(b)) || b.localeCompare(a, "en", { numeric: true });
+
+/** The map's rows for the request type, platform and version picked. */
+const mapMatch = r => (state.mapGroup === "all" || groupOf(r.kind ?? "other").key === state.mapGroup)
+  && (state.mapPlatform === "all" || platformOf(r.platform).key === state.mapPlatform)
+  && (state.mapVersion === "all" || r.version === state.mapVersion);
+
+/** place → {n, by: Map(platform group → n)} from rows, keyed by keyOf(row). */
+function tallyPlaces(rows, keyOf) {
+  const out = new Map();
+  for (const r of rows) {
+    const k = keyOf(r);
+    const t = out.get(k) ?? { n: 0, by: new Map() };
+    const g = platformOf(r.platform).key;
+    t.n += r.n;
+    t.by.set(g, (t.by.get(g) ?? 0) + r.n);
+    out.set(k, t);
+  }
+  return out;
+}
+const mergeInto = (a, b) => { a.n += b.n; for (const [k, v] of b.by) a.by.set(k, (a.by.get(k) ?? 0) + v); return a; };
+
+/** A country's regions after filtering: those under the minimum join "Other" again, so a shown region has 5 or more. */
+function regionsOf(country) {
+  const u = partOf("usage");
+  const byRegion = tallyPlaces(u.data.places.filter(r => r.country === country && mapMatch(r)), r => r.region);
+  const other = { n: 0, by: new Map() };
+  const rows = [];
+  for (const [region, t] of byRegion) {
+    if (region && t.n >= MIN_REGION) rows.push({ region, ...t });
+    else mergeInto(other, t);
+  }
+  rows.sort((a, b) => b.n - a.n);
+  if (other.n) rows.push({ region: "", ...other });
+  return rows;
+}
+const MIN_REGION = 5;
+
+/** The platforms of a place as shares: tooltip rows, and a thin split bar for the tables. */
+const platformRows = t => PLATFORM_GROUPS.filter(g => t?.by.get(g.key)).map(g => ({ color: `var(${g.color})`, value: fmt.pct(t.by.get(g.key) / t.n, 0), label: g.label }));
+const splitBar = t => {
+  const parts = PLATFORM_GROUPS.filter(g => t.by.get(g.key));
+  const title = parts.map(g => `${g.label} ${fmt.pct(t.by.get(g.key) / t.n, 0)}`).join(" · ");
+  return h("div", { class: "split", title, "aria-label": title }, parts.map(g => h("span", { style: `flex:${t.by.get(g.key)};background:var(${g.color})` })));
+};
+const splitText = t => PLATFORM_GROUPS.filter(g => t.by.get(g.key)).map(g => `${g.label} ${fmt.pct(t.by.get(g.key) / t.n, 0)}`).join(", ");
+
+function mapSelect(id, onChange) {
+  const select = document.getElementById(id);
+  if (!select.dataset.ready) { select.dataset.ready = "1"; select.addEventListener("change", () => onChange(select.value)); }
+  return select;
+}
+const setOptions = (select, options, value) => {
+  const sig = JSON.stringify(options);
+  if (select.dataset.sig !== sig) { select.dataset.sig = sig; select.replaceChildren(...options.map(([v, label]) => h("option", { value: v }, label))); }
+  select.value = value;
+};
+
 function renderMap() {
   const u = partOf("usage");
-  const select = document.getElementById("map-kind");
-  if (!select.options.length) {
-    select.append(h("option", { value: "all" }, "All requests"), ...GROUPS.map(g => h("option", { value: g.key }, g.label)));
-    select.addEventListener("change", () => { state.mapGroup = select.value; renderMap(); });
-  }
-  select.value = state.mapGroup;
+  setOptions(mapSelect("map-kind", v => { state.mapGroup = v; renderMap(); }), [["all", "All requests"], ...GROUPS.map(g => [g.key, g.label])], state.mapGroup);
   if (!u.ok) { state.mapCounts = null; return fill("map", u); }
-  const rows = u.data.countries.filter(c => state.mapGroup === "all" || groupOf(c.kind).key === state.mapGroup);
-  const counts = new Map();
-  for (const r of rows) counts.set(r.country, (counts.get(r.country) ?? 0) + r.n);
-  state.mapCounts = counts;
+  // Versions seen in the range for the platform picked (and the one picked, so it doesn't vanish when there's none).
+  const places = u.data.places ?? [];
+  const versions = [...new Set(places.filter(r => r.version && (state.mapPlatform === "all" || platformOf(r.platform).key === state.mapPlatform)).map(r => r.version))].sort(versionOrder);
+  if (state.mapVersion !== "all" && !versions.includes(state.mapVersion)) versions.unshift(state.mapVersion);
+  setOptions(mapSelect("map-platform", v => { state.mapPlatform = v; state.mapVersion = "all"; renderMap(); }), [["all", "All platforms"], ...PLATFORM_GROUPS.map(g => [g.key, g.label])], state.mapPlatform);
+  setOptions(mapSelect("map-version", v => { state.mapVersion = v; renderMap(); }), [["all", "All versions"], ...versions.map(v => [v, v])], state.mapVersion);
+
+  const byCountry = tallyPlaces(places.filter(mapMatch), r => r.country);
+  state.mapCounts = new Map([...byCountry].map(([c, t]) => [c, t.n]));
+  state.mapPlatforms = byCountry;
   const recent = recentByCountry();
-  const ranked = [...counts].map(([country, n]) => ({ country, n })).sort((a, b) => b.n - a.n);
+  const ranked = [...byCountry].map(([country, t]) => ({ country, ...t })).sort((a, b) => b.n - a.n);
   const total = sum(ranked);
-  const usRegions = u.data.regions.filter(r => r.country === "US");
-  const named = usRegions.filter(r => r.region);
+  const picked = [state.mapPlatform !== "all" ? platformOf(state.mapPlatform).label : "", state.mapVersion !== "all" ? state.mapVersion : ""].filter(Boolean).join(" ");
+  const from = picked ? ` (${picked})` : "";
+  const usRegions = state.country === "US" ? regionsOf("US") : [];
   document.getElementById("map-sub").textContent = state.country === "US"
-    ? `${fmt.int(sum(usRegions))} requests from the United States, ${named.length} states on their own, in ${RANGE_LABEL[u.data.range]}. `
-      + `States count all requests${state.mapGroup === "all" ? "" : " (the request type above picks countries only)"}; ones with fewer than 5 are in Other.`
-    : `${fmt.int(total)} requests from ${ranked.filter(r => r.country !== "XX").length} countries in ${RANGE_LABEL[u.data.range]}. Click a country for its states or provinces; the United States opens a map of its states.`;
-  const places = () => {
+    ? `${fmt.int(sum(usRegions))} requests${from} from the United States, ${usRegions.filter(r => r.region).length} states on their own, in ${RANGE_LABEL[u.data.range]}. States with fewer than 5 are in Other.`
+    : `${fmt.int(total)} requests${from} from ${ranked.filter(r => r.country !== "XX").length} countries in ${RANGE_LABEL[u.data.range]}. Click a country for its states or provinces; the United States opens a map of its states.`;
+  const platformCol = { label: "Platforms", value: r => splitBar(r) };
+  const side = () => {
     const c = state.country;
-    const regions = c ? u.data.regions.filter(r => r.country === c).sort((a, b) => !a.region - !b.region || b.n - a.n) : [];
+    const regions = c ? (c === "US" ? usRegions : regionsOf(c)) : [];
     const pick = c === "US" ? { onRow: r => { if (r.region) { state.usState = r.region === state.usState ? null : r.region; renderMap(); } }, selected: r => r.region && r.region === state.usState } : {};
+    const shown = new Set([...(c ? regions : ranked)].flatMap(r => [...r.by.keys()]));
     return h("div", { class: "places" },
       h("h4", {}, c ? `${countryName(c)}: ${c === "US" ? "states" : "states and provinces"}` : "Top countries"),
+      legend(PLATFORM_GROUPS.filter(g => shown.has(g.key)).map(g => ({ label: g.label, color: g.color }))),
       c
-        ? [table([{ label: c === "US" ? "State" : "Region", value: r => r.region || "Other (fewer than 5 requests each, or unknown)" }, { label: "Requests", num: true, value: r => fmt.int(r.n) }], regions, pick),
+        ? [table([{ label: c === "US" ? "State" : "Region", value: r => r.region || "Other (fewer than 5 requests each, or unknown)" }, platformCol, { label: "Requests", num: true, value: r => fmt.int(r.n) }], regions, pick),
            h("button", { class: "btn", style: "margin-top:8px", onclick: () => toWorld() }, c === "US" ? "Back to the world map" : "All countries")]
-        : table([{ label: "Country", value: r => countryName(r.country) }, { label: "Requests", num: true, value: r => fmt.int(r.n) }, { label: "Share", num: true, value: r => fmt.pct(r.n / total, 1) }],
-          ranked, { onRow: r => { state.country = r.country; renderMap(); } }));
+        : table([{ label: "Country", value: r => countryName(r.country) }, platformCol, { label: "Requests", num: true, value: r => fmt.int(r.n) }, { label: "Share", num: true, value: r => fmt.pct(r.n / total, 1) }],
+          ranked, { onRow: r => { state.country = r.country; state.usState = null; renderMap(); } }),
+      shown.has("app") ? h("p", { class: "note" }, "Apps before 1.17 don't say which platform they're on: they're Older app.") : null);
   };
   if (!state.tables.has("map")) {
     // The map stays on the page between refreshes and updates in place (see drawMap).
@@ -335,29 +410,40 @@ function renderMap() {
     mapView.wrap ??= h("div", { class: "map-wrap" }, h("div", { class: "map-side" }, mapView.back, mapView.map), mapView.places);
     mapView.back.hidden = state.country !== "US";
     if (el.firstChild !== mapView.wrap || el.childNodes.length !== 1) el.replaceChildren(mapView.wrap);
-    keepScroll(mapView.places, () => mapView.places.replaceChildren(places(), u.held ? heldNote(u) : ""));
+    keepScroll(mapView.places, () => mapView.places.replaceChildren(side(), u.held ? heldNote(u) : ""));
     return drawLiveMap();
   }
-  fill("map", u, null, () => table([{ label: "Country", value: r => countryName(r.country) }, { label: "Code", value: r => r.country }, { label: "Requests", num: true, value: r => fmt.int(r.n) },
-    { label: "Last 5 min", num: true, value: r => fmt.int(recent.get(r.country) ?? 0) }], ranked));
+  fill("map", u, null, () => state.country
+    ? table([{ label: "Region", value: r => r.region || "Other" }, { label: "Platforms", value: r => splitText(r) }, { label: "Requests", num: true, value: r => fmt.int(r.n) }], regionsOf(state.country))
+    : table([{ label: "Country", value: r => countryName(r.country) }, { label: "Code", value: r => r.country }, { label: "Platforms", value: r => splitText(r) },
+      { label: "Requests", num: true, value: r => fmt.int(r.n) }, { label: "Last 5 min", num: true, value: r => fmt.int(recent.get(r.country)?.n ?? 0) }], ranked));
 }
 
 let mapView = null;
 const toWorld = () => { state.country = null; state.usState = null; renderMap(); };
-const recentByCountry = () => new Map((state.live?.live?.ok ? state.live.live.data.recent : []).map(r => [r.country, r.n]));
+/** The last five minutes by country, for the filters picked: country → {n, by: Map(platform → n)}. */
+const recentByCountry = () => tallyPlaces((state.live?.live?.ok ? state.live.live.data.recent : []).filter(mapMatch), r => r.country);
 
 /** The map with the latest five minutes' pulses (every live refresh); in table mode, the table again. */
 function drawLiveMap() {
   if (!state.mapCounts) return;
   if (state.tables.has("map")) return renderMap();
+  const tipRows = t => (t ? platformRows(t) : []);
   if (state.country === "US") {
-    // The states: every request, whichever type is picked (the counts by region aren't split by type).
-    const regions = partOf("usage").data.regions.filter(r => r.country === "US" && r.region);
+    // The states (no pulses: the live numbers have no regions).
+    const regions = regionsOf("US").filter(r => r.region);
+    const byState = new Map(regions.map(r => [r.region, r]));
     return drawMap(mapView.map, { shape: "us", counts: new Map(regions.map(r => [r.region, r.n])), recent: new Map(), selected: state.usState,
-      nameOf: name => name, zeroNote: "fewer than 5 requests (in Other), or none",
+      nameOf: name => name, zeroNote: "fewer than 5 requests (in Other), or none", details: name => tipRows(byState.get(name)),
       onSelect: name => { state.usState = name; renderMap(); } });
   }
-  drawMap(mapView.map, { counts: state.mapCounts, recent: recentByCountry(), selected: state.country, onSelect: c => { state.country = c; state.usState = null; renderMap(); } });
+  const recent = recentByCountry();
+  // Each pulse in the color of the platform with the most requests there in the last five minutes.
+  const top = t => [...t.by].sort((a, b) => b[1] - a[1])[0]?.[0];
+  drawMap(mapView.map, { counts: state.mapCounts, recent: new Map([...recent].map(([c, t]) => [c, t.n])), selected: state.country,
+    details: c => tipRows(state.mapPlatforms.get(c)), pulseColor: c => { const t = recent.get(c); return t ? `var(${platformOf(top(t)).color})` : null; },
+    pulseNote: "colored by the platform with the most",
+    onSelect: c => { state.country = c; state.usState = null; renderMap(); } });
 }
 
 function renderRequests() {
@@ -382,8 +468,8 @@ function renderLive() {
     const values = minutes.map(t => byMinute.get(t) ?? 0);
     fill("lasthour", l, el => {
       columns(el, { x: minutes.map(t => new Date(t)), series: [{ label: "Requests", color: "--s1", values }], height: 180, xFormat: fmt.time, key: "lasthour", live: true });
-      const hour = h("b"), five = h("b");
-      el.append(h("div", { class: "sub" }, hour, " in the last hour · ", five, ` in the last 5 minutes from ${l.data.recent.length} ${l.data.recent.length === 1 ? "country" : "countries"}`));
+      const hour = h("b"), five = h("b"), countries = new Set(l.data.recent.map(r => r.country)).size;
+      el.append(h("div", { class: "sub" }, hour, " in the last hour · ", five, ` in the last 5 minutes from ${countries} ${countries === 1 ? "country" : "countries"}`));
       countUp(hour, "lasthour:hour", sum(values, v => v));
       countUp(five, "lasthour:five", sum(l.data.recent));
     }, () => table([{ label: "Minute", value: r => fmt.time(r.t) }, { label: "Requests", num: true, value: r => fmt.int(r.n) }], minutes.map((t, i) => ({ t, n: values[i] })).reverse()));

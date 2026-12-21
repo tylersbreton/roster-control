@@ -9,6 +9,8 @@ const pick = (list, weights) => { let r = rand() * weights.reduce((a, b) => a + 
 const COUNTRIES = [["US", 40], ["CA", 9], ["BR", 7], ["DE", 6], ["GB", 6], ["FR", 5], ["KR", 5], ["MX", 4], ["ES", 4], ["PL", 3], ["JP", 3], ["AU", 3], ["PH", 2], ["VN", 2], ["TR", 2], ["SE", 1], ["NL", 1], ["AR", 1], ["CL", 1], ["TW", 1]];
 const REGIONS = { US: ["California", "Texas", "New York", "Florida", "Illinois", "Washington", "Ohio"], CA: ["Ontario", "Quebec", "British Columbia", "Alberta"], BR: ["São Paulo", "Rio de Janeiro", "Minas Gerais"], DE: ["Bavaria", "Berlin", "Hesse"] };
 const KINDS = [["meta.day", 30], ["meta.days", 22], ["riot.profile", 14], ["riot.match-ids", 12], ["riot.matches", 10], ["riot.timeline", 8], ["riot.account", 2], ["share.create", 2], ["share.claim", 2], ["downloads", 3], ["feedback", 0.5], ["errors", 0.6], ["other", 1.5], ["preflight", 0.5]];
+// Platform and version shares (the made-up apps), nudged per country below.
+const CLIENTS = [["windows", "1.17.0", 46], ["windows", "1.16.1", 10], ["ios", "1.17.0", 20], ["ios", "1.16.0", 5], ["android", "1.17.0", 7], ["app", "1.16 or older", 8], ["browser", "", 4]];
 const RANGE = { "1h": [12, 300_000], "24h": [24, 3_600_000], "7d": [56, 3 * 3_600_000], "30d": [30, 86_400_000], "90d": [90, 86_400_000] };
 
 export function all(range) {
@@ -27,16 +29,29 @@ export function all(range) {
     for (const [kind, w] of KINDS) series.push({ t, kind, n: Math.round(w * 4 * scale * (step >= 86_400_000 ? 1 : daily) * growth * filled * (0.8 + 0.4 * rand())) });
   }
   const total = series.reduce((n, s) => n + s.n, 0);
-  const countries = [];
+  // The map's rows (country × region × kind × platform × version), and the totals the Worker side adds up from them.
+  const places = [];
   const weight = COUNTRIES.reduce((n, c) => n + c[1], 0);
-  for (const [country, w] of COUNTRIES) for (const [kind, kw] of KINDS) countries.push({ country, kind, n: Math.round((total * (w / weight) * kw) / 116 * (0.7 + 0.6 * rand())) });
-  const regions = [];
-  for (const [country, list] of Object.entries(REGIONS)) {
-    const n = countries.filter(c => c.country === country).reduce((a, c) => a + c.n, 0);
-    let left = n;
-    list.forEach((region, i) => { const share = Math.round(left * (i === list.length - 1 ? 0.7 : 0.38)); left -= share; regions.push({ country, region, n: share }); });
-    regions.push({ country, region: "", n: left });
+  for (const [country, w] of COUNTRIES) {
+    const list = REGIONS[country] ?? [];
+    const shares = [];
+    let left = 1;
+    list.forEach((region, i) => { const s = left * (i === list.length - 1 ? 0.7 : 0.38); left -= s; shares.push([region, s]); });
+    shares.push(["", left]);
+    const tilt = CLIENTS.map(([platform, , cw]) => cw * (platform === "ios" && ["US", "KR", "JP"].includes(country) ? 1.8 : platform === "android" && ["BR", "MX", "PH", "VN"].includes(country) ? 3 : 0.6 + 0.8 * rand()));
+    const tiltSum = tilt.reduce((a, b) => a + b, 0);
+    for (const [kind, kw] of KINDS) {
+      const n = (total * (w / weight) * kw) / 116 * (0.7 + 0.6 * rand());
+      for (const [region, rs] of shares) CLIENTS.forEach(([platform, version], i) => {
+        const v = Math.round(n * rs * (tilt[i] / tiltSum));
+        if (v > 0) places.push({ country, region, kind, platform, version, n: v });
+      });
+    }
   }
+  const add = (rows, keyOf, make) => { const m = new Map(); for (const r of rows) { const k = keyOf(r); const o = m.get(k) ?? make(r); o.n += r.n; m.set(k, o); } return [...m.values()]; };
+  const countries = add(places, r => r.country + "|" + r.kind, r => ({ country: r.country, kind: r.kind, n: 0 }));
+  const regionTotals = add(places, r => r.country + "|" + r.region, r => ({ country: r.country, region: r.region, n: 0 }));
+  const regions = add(regionTotals.map(r => (r.n < 5 ? { ...r, region: "" } : r)), r => r.country + "|" + r.region, r => ({ country: r.country, region: r.region, n: 0 }));
   const clients = [["windows", "1.17.0", 0.48], ["windows", "1.16 or older", 0.1], ["ios", "1.17.0", 0.22], ["ios", "1.16.0", 0.05], ["app", "1.16 or older", 0.08], ["browser", "", 0.05], ["other", "", 0.02]]
     .map(([platform, version, w]) => ({ platform, version: version === "1.16 or older" && platform === "windows" ? "1.16.1" : version, n: Math.round(total * w) }));
   const kinds = KINDS.flatMap(([kind, w]) => {
@@ -73,7 +88,7 @@ export function all(range) {
   ];
   return {
     at: new Date().toISOString(), range, admin: "demo@example.com",
-    usage: { ok: true, data: { range, series, countries, regions, clients, kinds } },
+    usage: { ok: true, data: { range, series, countries, regions, places, clients, kinds } },
     cloudflare: { ok: true, data: {
       since: hours[0], clamped: range === "90d",
       workers: hours.flatMap((t, i) => [{ t, status: "success", requests: Math.round(40 + 30 * Math.sin(i / 4) + rand() * 20), errors: 0 }, ...(i % 37 === 5 ? [{ t, status: "scriptThrewException", requests: 2, errors: 2 }] : [])]),
@@ -114,8 +129,9 @@ export function live() {
     at: new Date().toISOString(),
     live: { ok: true, data: {
       minutes: Array.from({ length: 60 }, (_, i) => ({ t: new Date(end - (59 - i) * 60_000).toISOString(), n: Math.round(3 + 4 * Math.abs(Math.sin(i / 7)) + Math.random() * 5) })),
-      recent: [["US", 21], ["BR", 6], ["DE", 4], ["KR", 3], ["CA", 2], ["GB", 3], ["JP", 2], ["AU", 1], ["MX", 2], ["PL", 1]]
-        .filter(([, n]) => Math.random() < 0.4 + n / 25).map(([country, n]) => ({ country, n: Math.max(1, Math.round(n * (0.6 + Math.random() * 0.8))) })),
+      recent: [["US", 21, "windows"], ["US", 9, "ios"], ["BR", 6, "android"], ["DE", 4, "windows"], ["KR", 3, "ios"], ["CA", 2, "windows"], ["GB", 3, "app"], ["JP", 2, "ios"], ["AU", 1, "windows"], ["MX", 2, "android"], ["PL", 1, "windows"]]
+        .filter(([, n]) => Math.random() < 0.4 + n / 25)
+        .map(([country, n, platform]) => ({ country, kind: Math.random() < 0.6 ? "meta.day" : "riot.matches", platform, version: platform === "app" ? "1.16 or older" : "1.17.0", n: Math.max(1, Math.round(n * (0.6 + Math.random() * 0.8))) })),
     } },
   };
 }
