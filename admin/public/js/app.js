@@ -28,7 +28,7 @@ const KIND_LABELS = {
   "riot.account": "Riot ID looked up", "riot.match-ids": "Riot: list of games", "riot.matches": "Riot: games", "riot.profile": "Riot: rank and mastery",
   "riot.timeline": "Riot: game timeline", index: "API index", admin: "Admin tools", preflight: "Browser preflight", other: "Unknown address",
 };
-const PLATFORM_LABELS = { windows: "Windows", ios: "iPhone and iPad", android: "Android", macos: "Mac", linux: "Linux", app: "App (1.16 or older)", browser: "Web browser", other: "Other" };
+const PLATFORM_LABELS = { windows: "Windows", ios: "iPhone and iPad", android: "Android", "android-test": "Android (Google test devices)", androidtestlab: "Android (Google test devices)", macos: "Mac", linux: "Linux", app: "App (1.16 or older)", browser: "Web browser", other: "Other" };
 const QUEUES = { 420: "Ranked solo/duo", 440: "Ranked flex", 400: "Normal draft", 430: "Normal blind", 450: "ARAM", 490: "Quickplay", 1700: "Arena" };
 const EVERY = { live: 10_000, all: 60_000, github: 300_000, version: 300_000 };
 // Nobody has touched the page for half an hour (left open on another screen): refresh less often, to go easy on
@@ -295,14 +295,15 @@ function renderTiles() {
 }
 
 // The map's platforms: what the apps say in their User-Agent (from 1.17), in fixed colors. Apps before 1.17 don't say.
+// Six series colors at most: web browsers join everything else that isn't the app, in gray.
 const PLATFORM_GROUPS = [
   { key: "windows", label: "Windows", color: "--s1" },
   { key: "ios", label: "iPhone and iPad", color: "--s2" },
   { key: "android", label: "Android", color: "--s3" },
   { key: "macos", label: "Mac", color: "--s4" },
   { key: "app", label: "Older app (1.16 and earlier)", color: "--s5" },
-  { key: "browser", label: "Web browser", color: "--s6" },
-  { key: "other", label: "Other", color: "--ink-3" },
+  { key: "android-test", label: "Google test devices (Android)", color: "--s6" },
+  { key: "other", label: "Web browser or other", color: "--ink-3" },
 ];
 const platformOf = p => PLATFORM_GROUPS.find(g => g.key === p) ?? PLATFORM_GROUPS.at(-1);
 /** "1.17.0" before "1.16.1" before "1.16 or older"; "" (no app) last. */
@@ -401,7 +402,8 @@ function renderMap() {
            h("button", { class: "btn", style: "margin-top:8px", onclick: () => toWorld() }, c === "US" ? "Back to the world map" : "All countries")]
         : table([{ label: "Country", value: r => countryName(r.country) }, platformCol, { label: "Requests", num: true, value: r => fmt.int(r.n) }, { label: "Share", num: true, value: r => fmt.pct(r.n / total, 1) }],
           ranked, { onRow: r => { state.country = r.country; state.usState = null; renderMap(); } }),
-      shown.has("app") ? h("p", { class: "note" }, "Apps before 1.17 don't say which platform they're on: they're Older app.") : null);
+      shown.has("app") ? h("p", { class: "note" }, "Apps before 1.17 don't say which platform they're on: they're Older app.") : null,
+      shown.has("android-test") ? h("p", { class: "note" }, "Google test devices: Google Play's pre-launch report trying each Android test build, not people.") : null);
   };
   if (!state.tables.has("map")) {
     // The map stays on the page between refreshes and updates in place (see drawMap).

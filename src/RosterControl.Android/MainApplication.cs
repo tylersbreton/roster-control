@@ -5,6 +5,7 @@ using Avalonia.Android;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using RosterControl.Core.Abstractions;
+using RosterControl.Integrations;
 using RosterControl.UI;
 using RosterControl.UI.Services;
 using Serilog;
@@ -36,6 +37,17 @@ public sealed class MainApplication : AvaloniaAndroidApplication<App>
     private static void StartServices(global::Android.Content.Context context)
     {
         if (_host is not null) return;
+        // Google Play's pre-launch report runs each test build on its Firebase Test Lab devices, which set this system
+        // setting: their requests are counted as "Android Test Lab" so the admin dashboard keeps them apart from people.
+        try
+        {
+            if (global::Android.Provider.Settings.System.GetString(context.ContentResolver, "firebase.test.lab") == "true")
+                ClientIdentity.Platform = "Android Test Lab";
+        }
+        catch (Exception)
+        {
+            // Not readable here: an ordinary Android device.
+        }
         // The app's own storage: private to it and kept by Android's backup. Backups go in its folder on shared storage
         // (Android/data/…/files/Backups), which a computer sees over USB; the share sheet copies them anywhere else.
         var root = Path.Combine(context.FilesDir!.AbsolutePath, AppPaths.ApplicationFolderName);

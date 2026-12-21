@@ -10,7 +10,10 @@ public static class ClientIdentity
     /// <summary>The app's version (shared by every assembly through Directory.Build.props).</summary>
     public static string Version { get; } = typeof(ClientIdentity).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
-    /// <summary>"Windows", "iPhone", "iPad", "Android", "macOS" or "Linux"; the iOS app tells phones from iPads (AppHost).</summary>
+    /// <summary>
+    /// "Windows", "iPhone", "iPad", "Android", "macOS" or "Linux"; the iOS app tells phones from iPads (AppHost), and the
+    /// Android app says "Android Test Lab" on Google's test devices (MainApplication).
+    /// </summary>
     public static string Platform { get; set; } =
         OperatingSystem.IsWindows() ? "Windows"
         : OperatingSystem.IsIOS() ? "iPhone"
