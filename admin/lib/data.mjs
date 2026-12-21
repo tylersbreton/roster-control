@@ -1,7 +1,8 @@
 // The admin dashboard's data, gathered on the server (the Pages Functions in functions/api) at the time it's asked for:
 //
 //   usage       what the apps asked the Worker for: Analytics Engine (cloud/src/usage.js), over the chosen range
-//   live        the last hour by minute and the last five minutes by country (for the map's pulses), one query
+//   live        the last hour by minute and the last five minutes by country, kind, platform and version
+//               (the map's pulses, filtered like the map), one query
 //   cloudflare  the Worker's requests and errors and the database's size, from Cloudflare's GraphQL analytics
 //   storage     what the database holds: games, timelines, share codes, feedback emails (counts only), stats days
 //   errors      the apps' error reports and the Worker's own errors (cloud/src/errors.js)
@@ -57,43 +58,77 @@ export function foldRegions(rows) {
   return [...out.values()].sort((a, b) => b.n - a.n);
 }
 
+/**
+ * The map's rows: requests by country, region, kind, platform and version. A region whose requests in the range add up
+ * to fewer than MIN_REGION_REQUESTS is "" (its country's "Other") in every row, as in foldRegions; the page folds again
+ * after it filters, so a region it shows on its own always has at least that many of the requests it shows.
+ */
+export function placeRows(rows) {
+  const totals = new Map();
+  for (const r of rows) if (r.region) totals.set(`${r.country}\u0000${r.region}`, (totals.get(`${r.country}\u0000${r.region}`) ?? 0) + r.n);
+  const out = new Map();
+  for (const r of rows) {
+    const region = r.region && totals.get(`${r.country}\u0000${r.region}`) >= MIN_REGION_REQUESTS ? r.region : "";
+    const key = [r.country, region, r.kind, r.platform, r.version].join("\u0000");
+    const row = out.get(key) ?? { country: r.country, region, kind: r.kind, platform: r.platform, version: r.version, n: 0 };
+    row.n += r.n;
+    out.set(key, row);
+  }
+  return [...out.values()].sort((a, b) => b.n - a.n);
+}
+
+/** Sums rows by the fields named. */
+const tally = (rows, fields) => {
+  const out = new Map();
+  for (const r of rows) {
+    const key = fields.map(f => r[f]).join("\u0000");
+    const row = out.get(key) ?? { ...Object.fromEntries(fields.map(f => [f, r[f]])), n: 0 };
+    row.n += r.n;
+    out.set(key, row);
+  }
+  return [...out.values()];
+};
+
 export async function usage(env, range, fetcher = fetch) {
   const r = rangeOf(range);
   const where = `FROM ${DATASET} WHERE ${since(r)}`;
   const q = sql => analytics(env, sql + " FORMAT JSON", fetcher);
-  const [series, countries, regions, clients, kinds] = await Promise.all([
+  // Countries, regions and their platforms come from one query (places), to keep within Analytics Engine's limits.
+  const [series, places, clients, kinds] = await Promise.all([
     q(`SELECT toStartOfInterval(timestamp, INTERVAL ${RANGES[r].bucket}) AS t, blob1 AS kind, SUM(_sample_interval) AS n ${where} GROUP BY t, kind ORDER BY t`),
-    q(`SELECT blob2 AS country, blob1 AS kind, SUM(_sample_interval) AS n ${where} GROUP BY country, kind`),
-    q(`SELECT blob2 AS country, blob3 AS region, SUM(_sample_interval) AS n ${where} GROUP BY country, region`),
+    q(`SELECT blob2 AS country, blob3 AS region, blob1 AS kind, blob4 AS platform, blob5 AS version, SUM(_sample_interval) AS n ${where} GROUP BY country, region, kind, platform, version`),
     q(`SELECT blob4 AS platform, blob5 AS version, SUM(_sample_interval) AS n ${where} GROUP BY platform, version`),
     q(`SELECT blob1 AS kind, blob6 AS status, blob7 AS cache, SUM(_sample_interval) AS n, SUM(_sample_interval * double2) AS ms ${where} GROUP BY kind, status, cache`),
   ]);
+  const raw = places.map(x => ({ country: x.country, region: x.region ?? "", kind: x.kind, platform: x.platform ?? "", version: x.version ?? "", n: num(x.n) }));
   return {
     range: r,
     series: series.map(x => ({ t: iso(x.t), kind: x.kind, n: num(x.n) })),
-    countries: countries.map(x => ({ country: x.country, kind: x.kind, n: num(x.n) })),
-    regions: foldRegions(regions.map(x => ({ country: x.country, region: x.region, n: num(x.n) }))),
+    countries: tally(raw, ["country", "kind"]),
+    regions: foldRegions(tally(raw, ["country", "region"])),
+    places: placeRows(raw),
     clients: clients.map(x => ({ platform: x.platform, version: x.version, n: num(x.n) })),
     kinds: kinds.map(x => ({ kind: x.kind, status: x.status, cache: x.cache, n: num(x.n), ms: num(x.ms) })),
   };
 }
 
 /**
- * The last hour by minute, and the last five minutes by country (the current minute and the four before it). One query
- * for both: the page asks for this every 10 seconds, and every query counts toward Analytics Engine's limits.
+ * The last hour by minute, and the last five minutes by country, request kind, platform and version (the current
+ * minute and the four before it). One query for both: the page asks for this every 10 seconds, and every query counts toward Analytics
+ * Engine's limits.
  */
 export async function live(env, fetcher = fetch, now = Date.now()) {
-  const rows = await analytics(env, `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS t, blob2 AS country, SUM(_sample_interval) AS n FROM ${DATASET} WHERE timestamp > NOW() - INTERVAL '1' HOUR GROUP BY t, country ORDER BY t FORMAT JSON`, fetcher);
-  const minutes = new Map(), recent = new Map();
+  const rows = await analytics(env, `SELECT toStartOfInterval(timestamp, INTERVAL '1' MINUTE) AS t, blob2 AS country, blob1 AS kind, blob4 AS platform, blob5 AS version, SUM(_sample_interval) AS n FROM ${DATASET} WHERE timestamp > NOW() - INTERVAL '1' HOUR GROUP BY t, country, kind, platform, version ORDER BY t FORMAT JSON`, fetcher);
+  const minutes = new Map(), recent = [];
   const from = Math.floor(now / 60_000) * 60_000 - 4 * 60_000;
   for (const r of rows) {
     const t = iso(r.t), n = num(r.n);
     minutes.set(t, (minutes.get(t) ?? 0) + n);
-    if (Date.parse(t) >= from) recent.set(r.country, (recent.get(r.country) ?? 0) + n);
+    if (Date.parse(t) >= from) recent.push({ country: r.country, kind: r.kind ?? "", platform: r.platform ?? "", version: r.version ?? "", n });
   }
   return {
     minutes: [...minutes].map(([t, n]) => ({ t, n })),
-    recent: [...recent].map(([country, n]) => ({ country, n })).sort((a, b) => b.n - a.n),
+    recent: tally(recent, ["country", "kind", "platform", "version"]).sort((a, b) => b.n - a.n),
   };
 }
 

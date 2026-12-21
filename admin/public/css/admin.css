@@ -99,6 +99,7 @@ h2.section { grid-column: span 12; margin: 18px 0 -4px; font-size: 12px; letter-
 .card .sub { color: var(--ink-2); font-size: 12px; margin-top: 2px; }
 .card header .tools { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 .card .tools .btn { padding: 3px 9px; font-size: 12px; }
+#map header .tools { flex-wrap: wrap; flex-shrink: 1; justify-content: flex-end; }
 .card .tools select { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 6px; padding: 3px 6px; font-size: 12px; }
 /* Refreshing: a light sweeps along the card's top edge (the numbers stay put until the new ones arrive). */
 .card { overflow: hidden; }
@@ -188,6 +189,10 @@ pre.stack { white-space: pre-wrap; word-break: break-word; background: var(--sur
 @media (max-width: 1100px) { .map-wrap { grid-template-columns: 1fr; } }
 .map svg { width: 100%; height: auto; display: block; }
 .map-side { position: relative; min-width: 0; }
+.split { display: flex; gap: 2px; height: 8px; min-width: 48px; border-radius: 4px; overflow: hidden; }
+.split span { min-width: 2px; }
+.places .legend { margin: 0 0 6px; }
+.places .note { font-size: 11px; color: var(--ink-2); margin: 8px 0 0; }
 .map-back { position: absolute; top: 0; left: 0; z-index: 1; }
 .map-back[hidden] { display: none; }
 .map svg.drill { animation: drill 0.45s ease-out; transform-origin: 50% 50%; }
@@ -199,9 +204,9 @@ pre.stack { white-space: pre-wrap; word-break: break-word; background: var(--sur
 .map .pulses { pointer-events: none; }
 .map .pulse-group { transition: opacity 0.6s; animation: appear 0.5s ease-out; }
 .map .pulse-group.leaving { opacity: 0; }
-.map .pulse { fill: var(--s2); stroke: var(--surface); stroke-width: 1.5; transition: r 0.6s; }
-.map .pulse-ring { fill: none; stroke: var(--s2); stroke-width: 1.5; animation: pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-.map .burst { fill: color-mix(in srgb, var(--s2) 35%, transparent); stroke: var(--s2); stroke-width: 1; animation: burst 1.4s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+.map .pulse { fill: var(--pulse, var(--s2)); stroke: var(--surface); stroke-width: 1.5; transition: r 0.6s; }
+.map .pulse-ring { fill: none; stroke: var(--pulse, var(--s2)); stroke-width: 1.5; animation: pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.map .burst { fill: color-mix(in srgb, var(--pulse, var(--s2)) 35%, transparent); stroke: var(--pulse, var(--s2)); stroke-width: 1; animation: burst 1.4s ease-out forwards; transform-box: fill-box; transform-origin: center; }
 @keyframes pulse { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
 @keyframes burst { from { transform: scale(0.5); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
 @keyframes appear { from { opacity: 0; } }

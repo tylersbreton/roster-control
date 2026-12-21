@@ -85,7 +85,9 @@ const hash = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 /**
  * counts: Map(place → n); recent: Map(place → n in the last five minutes); selected: place or null.
  * onSelect(place) when a place is clicked. shape: "world" (places are countries) or "us" (places are state names).
- * nameOf(place) names it in the tooltip; zeroNote, when given, is the tooltip for a place without a count.
+ * nameOf(place) names it in the tooltip; zeroNote, when given, is the tooltip for a place without a count; details(place)
+ * adds tooltip rows ({value, label, color}). pulseColor(place) colors its pulse (default the second series color), and
+ * pulseNote says what the colors mean in the scale.
  * Draws the map once per container, shape and width, then updates it in place: colors fade to their new step,
  * pulses appear, grow, flash when more requests come in, and fade away. A new shape (drilling in or out) zooms in.
  */
@@ -122,14 +124,14 @@ function build(container, features, width, shape) {
       return "M" + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L") + "Z";
     }).join("");
     if (best) view.centroids.set(f.id, best);
-    const path = svg("path", { class: "country", d, fill: "var(--no-data)" }, shapes);
+    const path = svg("path", { class: "country", d, fill: "var(--no-data)", "data-id": f.id }, shapes);
     view.paths.set(f.id, path);
     // The handlers read the latest options, so they stay right as the map updates.
     const select = () => { const o = view.options; o.onSelect?.(f.id === o.selected ? null : f.id); };
     path.addEventListener("pointermove", e => {
       const o = view.options, n = o.counts.get(f.id) ?? 0, now = o.recent.get(f.id);
       tip.show(e, o.nameOf(f.id), [!n && o.zeroNote ? { value: "", label: o.zeroNote } : { value: fmt.int(n), label: o.label },
-        ...(now ? [{ value: fmt.int(now), label: "in the last 5 min" }] : [])]);
+        ...(n ? o.details?.(f.id) ?? [] : []), ...(now ? [{ value: fmt.int(now), label: "in the last 5 min" }] : [])]);
     });
     path.addEventListener("pointerleave", () => tip.hide());
     path.addEventListener("click", select);
@@ -142,7 +144,7 @@ function build(container, features, width, shape) {
 
 function update(view, options) {
   view.options = options;
-  const { counts, recent, selected, label } = options;
+  const { counts, recent, selected, label, pulseColor, pulseNote } = options;
   const { what, place } = SHAPES[view.shape];
   view.root.setAttribute("aria-label", `${place}: ${label} by ${what}`);
   const thresholds = bins(Math.max(0, ...counts.values()));
@@ -171,6 +173,8 @@ function update(view, options) {
       view.pulses.set(code, p);
     }
     p.g.classList.remove("leaving");
+    const c2 = pulseColor?.(code);
+    if (c2) p.g.style.setProperty("--pulse", c2); else p.g.style.removeProperty("--pulse");
     p.ring.setAttribute("r", r.toFixed(1));
     p.dot.setAttribute("r", Math.max(3, r * 0.55).toFixed(1));
     // More requests since the last look (or a country that just lit up): a one-off ripple.
@@ -192,5 +196,5 @@ function update(view, options) {
     h("span", { class: "sw", style: "background:var(--no-data)" }), h("span", { class: "lbl" }, "0"),
     thresholds.map((t, i) => h("span", { class: "sw", style: `background:var(--seq-${shade(i, thresholds.length)})` })),
     h("span", { class: "lbl" }, `up to ${fmt.compact(thresholds.at(-1))}`),
-    recent.size ? h("span", { class: "lbl" }, "· pulsing: active in the last 5 minutes, bigger for more") : null].flat().filter(Boolean));
+    recent.size ? h("span", { class: "lbl" }, `· pulsing: active in the last 5 minutes, bigger for more${pulseNote ? `, ${pulseNote}` : ""}`) : null].flat().filter(Boolean));
 }
