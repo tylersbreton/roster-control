@@ -1,0 +1,42 @@
+{
+ "list": "2026-12-20-dashboard-pages",
+ "items": [
+  {
+   "one": "{0} objectif",
+   "other": "{0} objectifs"
+  },
+  "Un deuxième moniteur : ouvre-le là-bas dans un navigateur et passe en plein écran (F11). Un autre PC, une télé ou une tablette : active ci-dessous l'accès depuis d'autres appareils, puis ouvre le lien dans son navigateur. Tout se règle ici, et l'écran suit chaque changement.",
+  "Ajouter une page",
+  "Autoriser les changements sur l'écran",
+  "Champions listés : jusqu'à {0}",
+  "Copier un lien qui n'affiche que cette page",
+  "Dupliquer la page",
+  "Parties, taux de victoire, KDA, CS et PL de chaque champion, avec tes rôles et ta part de parties.",
+  "Tous les rôles",
+  "Pour un écran qui ne doit afficher que cette page : il s'ouvre dessus et y reste",
+  "Cartes de parties : jusqu'à {0}",
+  "Parties dans le graphique : jusqu'à {0}",
+  "Parties dans la bande : {0}",
+  "Avance en or et en CS sur ton adversaire de lane, et les adversaires que tu as le plus croisés.",
+  "Sa propre durée à l'écran",
+  "Lien copié : il s'ouvre sur cette page et y reste.",
+  "Pas encore de partie aujourd'hui : afficher ton dernier jour de jeu",
+  "Pas encore d'objectifs : fixe-les sur la page Rang.",
+  "Pas encore de pages : ajoutes-en une.",
+  "Aucun choisi : tous les objectifs s'affichent.",
+  "À l'écran pendant",
+  "PAGES",
+  "Période",
+  "Les écrans en portrait en affichent jusqu'à 12.",
+  "Retirer la page",
+  "Rôles (si tu as joué plus d'un rôle)",
+  "Y affiche des boutons de file et de période. Ce qui y est choisi dure jusqu'à ce qu'un réglage change ici. Désactivé, l'écran se contente d'afficher ; changer de page et mettre en pause fonctionnent toujours.",
+  "Le bilan, les dernières parties, l'évolution du taux de victoire et les parties par jour.",
+  "Elles défilent à tour de rôle, chacune avec ses propres réglages ; ajoute un type plusieurs fois pour l'afficher de deux façons. Une page sans rien à afficher pour l'instant (pas d'objectifs, de chronologies de parties ni de rang) est ignorée.",
+  "Ce tableau de bord n'a aucune page : ajoutes-en dans Roster Control.",
+  "Titre (facultatif)",
+  "Le bilan du jour, les PL et chaque partie (ou ton dernier jour de jeu).",
+  "Tes objectifs en anneaux.",
+  "Ton rang, tes PL au fil du temps et par jour, en Solo/duo ou Flexible."
+ ]
+}

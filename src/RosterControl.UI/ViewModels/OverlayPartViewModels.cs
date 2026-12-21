@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RosterControl.Core.Model;
 using RosterControl.Core.GameData;
 using RosterControl.Core.Localization;
 using RosterControl.Core.Rules;
@@ -520,68 +521,160 @@ public sealed partial class RandomizerPartViewModel : OverlayPartViewModel
     protected override void OnRefresh() => Style.NotifyPreview();
 }
 
-/// <summary>The live dashboard: which pages take turns and for how long, and the queue and period it starts on.</summary>
+/// <summary>
+/// The live dashboard: its pages (added, ordered and set up one by one, as a carousel's slides), how long each stays,
+/// and whether the screen may change a page's queue and period.
+/// </summary>
 public sealed partial class DashboardPartViewModel : OverlayPartViewModel
 {
     public DashboardPartViewModel(OverlaysViewModel owner, OverlayContent content) : base(owner, content)
     {
         Loading = true;
-        Pages = DashboardPages.All.Select(p => new DashboardPageChoice(p, PageName(p), S.Pages.Contains(p), PagesChanged)).ToList();
-        Queues = DashboardQueues.Ids.Select(q => new Choice<string>(q, QueueName(q))).ToList();
-        Periods = DashboardPeriods.Ids.Select(p => new Choice<string>(p, PeriodName(p))).ToList();
-        _queue = Queues.FirstOrDefault(q => q.Value == S.Queue) ?? Queues[0];
-        _period = Periods.FirstOrDefault(p => p.Value == S.Period) ?? Periods[1];
+        PageChoices = DashboardPages.All.Select(k => new DashboardPageKindChoice(k)).ToList();
         _pageSeconds = S.PageSeconds;
+        _allowChanges = S.AllowChanges;
+        foreach (var page in S.Items ?? []) Pages.Add(new DashboardPageViewModel(this, page));
+        Positions();
+        _selectedPage = Pages.FirstOrDefault();
+        if (_selectedPage is not null) _selectedPage.IsSelected = true;
         Loading = false;
     }
 
     private DashboardOverlay S => Content.Dashboard!;
+    internal MainWindowViewModel App => Main;
+    internal int DefaultSeconds => S.PageSeconds;
 
-    public IReadOnlyList<DashboardPageChoice> Pages { get; }
-    public IReadOnlyList<Choice<string>> Queues { get; }
-    public IReadOnlyList<Choice<string>> Periods { get; }
+    public ObservableCollection<DashboardPageViewModel> Pages { get; } = [];
+    public IReadOnlyList<DashboardPageKindChoice> PageChoices { get; }
 
-    [ObservableProperty] private Choice<string> _queue;
-    [ObservableProperty] private Choice<string> _period;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPageSelected))]
+    private DashboardPageViewModel? _selectedPage;
+
     [ObservableProperty] private double _pageSeconds;
+    [ObservableProperty] private bool _allowChanges;
 
+    public bool HasPageSelected => SelectedPage is not null;
+    public bool NoPages => Pages.Count == 0;
+    public bool CanAddPage => Pages.Count < DashboardOverlay.MaxPages;
     public string PageSecondsText => L.F("{0} s", (int)PageSeconds);
-    public bool NoPagePicked => Pages.All(p => !p.IsSelected);
 
-    partial void OnQueueChanged(Choice<string> value)
+    partial void OnSelectedPageChanged(DashboardPageViewModel? oldValue, DashboardPageViewModel? newValue)
     {
-        if (value is null) return;
-        S.Queue = value.Value;
-        Changed();
-    }
-
-    partial void OnPeriodChanged(Choice<string> value)
-    {
-        if (value is null) return;
-        S.Period = value.Value;
-        Changed();
+        if (oldValue is not null) oldValue.IsSelected = false;
+        if (newValue is not null) newValue.IsSelected = true;
     }
 
     partial void OnPageSecondsChanged(double value)
     {
         OnPropertyChanged(nameof(PageSecondsText));
         S.PageSeconds = Math.Clamp((int)Math.Round(value), DashboardOverlay.MinPageSeconds, DashboardOverlay.MaxPageSeconds);
+        foreach (var page in Pages) page.DefaultSecondsChanged();
         Changed();
+    }
+
+    partial void OnAllowChangesChanged(bool value)
+    {
+        S.AllowChanges = value;
+        Changed();
+    }
+
+    [RelayCommand]
+    private void AddPage(string kind)
+    {
+        if (!CanAddPage || !DashboardPages.All.Contains(kind)) return;
+        var page = DashboardPage.Create(kind);
+        S.Items!.Add(page);
+        var vm = new DashboardPageViewModel(this, page);
+        Pages.Add(vm);
+        SelectedPage = vm;
+        PagesChanged();
+    }
+
+    [RelayCommand]
+    private void SelectPage(DashboardPageViewModel page) => SelectedPage = page;
+
+    [RelayCommand]
+    private void RemovePage(DashboardPageViewModel page)
+    {
+        var index = Pages.IndexOf(page);
+        if (index < 0) return;
+        S.Items!.Remove(page.Page);
+        Pages.Remove(page);
+        if (SelectedPage == page) SelectedPage = Pages.Count == 0 ? null : Pages[Math.Clamp(index, 0, Pages.Count - 1)];
+        PagesChanged();
+    }
+
+    [RelayCommand]
+    private void DuplicatePage(DashboardPageViewModel page)
+    {
+        if (!CanAddPage) return;
+        var copy = page.Page.Copy();
+        var index = Pages.IndexOf(page) + 1;
+        S.Items!.Insert(index, copy);
+        var vm = new DashboardPageViewModel(this, copy);
+        Pages.Insert(index, vm);
+        SelectedPage = vm;
+        PagesChanged();
+    }
+
+    [RelayCommand]
+    private void MovePageUp(DashboardPageViewModel page) => MovePage(page, -1);
+
+    [RelayCommand]
+    private void MovePageDown(DashboardPageViewModel page) => MovePage(page, 1);
+
+    private void MovePage(DashboardPageViewModel page, int by)
+    {
+        var from = Pages.IndexOf(page);
+        var to = from + by;
+        if (from < 0 || to < 0 || to >= Pages.Count) return;
+        Pages.Move(from, to);
+        var model = S.Items![from];
+        S.Items.RemoveAt(from);
+        S.Items.Insert(to, model);
+        PagesChanged();
+    }
+
+    /// <summary>A link that opens the dashboard on this page and holds it there (a TV that shows one page).</summary>
+    [RelayCommand]
+    private async Task CopyPageLinkAsync(DashboardPageViewModel page)
+    {
+        if (Content is not OverlayItem item) return;
+        var url = Owner.Url(item.Id) + "#page=" + page.Page.Id + "&pause";
+        if (await Main.CopyTextAsync(url)) Main.ShowToast(L.T("Link copied: it opens on this page and stays on it."), ToastKind.Success);
     }
 
     private void PagesChanged()
     {
-        OnPropertyChanged(nameof(NoPagePicked));
-        var picked = Pages.Where(p => p.IsSelected).Select(p => p.Value).ToList();
-        // None ticked: every page (as Normalize does), but the boxes stay as ticked until one is.
-        S.Pages = picked.Count > 0 ? picked : [.. DashboardPages.All];
-        OnPropertyChanged(nameof(Summary));
+        Positions();
+        OnPropertyChanged(nameof(NoPages));
+        OnPropertyChanged(nameof(CanAddPage));
+        RefreshSummary();
+        Changed();
+    }
+
+    private void Positions()
+    {
+        for (var i = 0; i < Pages.Count; i++) Pages[i].SetPosition(i, Pages.Count);
+    }
+
+    /// <summary>A page's settings changed: saved (and sent to the screen).</summary>
+    internal void PageChanged()
+    {
+        if (Loading) return;
         Changed();
     }
 
     public override object? Preview => null;
 
-    public override string? Summary => L.P("{0} page", "{0} pages", S.Pages.Count);
+    public override string? Summary => L.P("{0} page", "{0} pages", Pages.Count);
+
+    /// <summary>The goals may have changed (the Goals pages list them).</summary>
+    protected override void OnRefresh()
+    {
+        foreach (var page in Pages) page.LoadGoals();
+    }
 
     internal static string PageName(string page) => page switch
     {
@@ -591,6 +684,26 @@ public sealed partial class DashboardPartViewModel : OverlayPartViewModel
         DashboardPages.Lane => L.T("Lane"),
         DashboardPages.Rank => L.T("Rank"),
         _ => L.T("Goals"),
+    };
+
+    internal static string PageIcon(string page) => page switch
+    {
+        DashboardPages.Session => "clock",
+        DashboardPages.Form => "chart-line",
+        DashboardPages.Champions => "users",
+        DashboardPages.Lane => "swords",
+        DashboardPages.Rank => "trending-up",
+        _ => "target",
+    };
+
+    internal static string PageDescription(string page) => page switch
+    {
+        DashboardPages.Session => L.T("Today's record, LP and each game (or the last day you played)."),
+        DashboardPages.Form => L.T("The record, the last games, the win rate as it went and games each day."),
+        DashboardPages.Champions => L.T("Each champion's games, win rate, KDA, CS and LP, with your roles and share of games."),
+        DashboardPages.Lane => L.T("Gold and CS leads over your lane opponent, and the opponents you met most."),
+        DashboardPages.Rank => L.T("Your rank, LP over time and LP each day, for Solo/Duo or Flex."),
+        _ => L.T("Your goals as rings."),
     };
 
     internal static string QueueName(string queue) => queue switch
@@ -610,10 +723,233 @@ public sealed partial class DashboardPartViewModel : OverlayPartViewModel
         DashboardPeriods.All => L.T("All games"),
         _ => L.T("7 days"),
     };
+
+    internal static string RoleName(string role) => DashboardRoles.Ids.ToList().IndexOf(role) is var i and > 0
+        ? PositionInfo.All[i - 1].DisplayName() : L.T("Every role");
 }
 
-/// <summary>A dashboard page, ticked or not.</summary>
-public sealed partial class DashboardPageChoice(string value, string label, bool selected, Action changed) : ObservableObject
+/// <summary>A kind of page to add to a dashboard.</summary>
+public sealed class DashboardPageKindChoice(string kind)
+{
+    public string Kind { get; } = kind;
+    public string Name { get; } = DashboardPartViewModel.PageName(kind);
+    public string Description { get; } = DashboardPartViewModel.PageDescription(kind);
+    public string Icon { get; } = DashboardPartViewModel.PageIcon(kind);
+}
+
+/// <summary>One of a dashboard's pages: its title, the games it counts, its time on screen and its kind's own options.</summary>
+public sealed partial class DashboardPageViewModel : ObservableObject
+{
+    private readonly DashboardPartViewModel _owner;
+    private readonly bool _loading;
+
+    public DashboardPageViewModel(DashboardPartViewModel owner, DashboardPage page)
+    {
+        _owner = owner;
+        Page = page;
+        _loading = true;
+        _title = page.Title;
+        Queues = (page.Kind == DashboardPages.Rank ? [DashboardQueues.Solo, DashboardQueues.Flex] : DashboardQueues.Ids)
+            .Select(q => new Choice<string>(q, DashboardPartViewModel.QueueName(q))).ToList();
+        Periods = DashboardPeriods.Ids.Select(p => new Choice<string>(p, DashboardPartViewModel.PeriodName(p))).ToList();
+        Roles = DashboardRoles.Ids.Select(r => new Choice<string>(r, DashboardPartViewModel.RoleName(r))).ToList();
+        _queue = Queues.FirstOrDefault(q => q.Value == page.Queue) ?? Queues[0];
+        _period = Periods.FirstOrDefault(p => p.Value == page.Period) ?? Periods[1];
+        _role = Roles.FirstOrDefault(r => r.Value == page.Role) ?? Roles[0];
+        _ownTime = page.Seconds is not null;
+        _seconds = page.Seconds ?? owner.DefaultSeconds;
+        _games = page.Games;
+        _champions = page.Champions;
+        _showRoles = page.ShowRoles;
+        _showShare = page.ShowShare;
+        _lastDay = page.LastDay;
+        (GamesMin, GamesMax, _) = DashboardPage.GamesRange(page.Kind);
+        _loading = false;
+        LoadGoals();
+    }
+
+    public DashboardPage Page { get; }
+    public string Kind => Page.Kind;
+    public string KindName => DashboardPartViewModel.PageName(Page.Kind);
+    public string Icon => DashboardPartViewModel.PageIcon(Page.Kind);
+
+    public bool HasQueue => Page.HasQueue;
+    public bool HasPeriod => Page.HasPeriod;
+    public bool IsSession => Kind == DashboardPages.Session;
+    public bool IsForm => Kind == DashboardPages.Form;
+    public bool IsChampions => Kind == DashboardPages.Champions;
+    public bool IsLane => Kind == DashboardPages.Lane;
+    public bool IsGoals => Kind == DashboardPages.Goals;
+    public bool HasGames => GamesMax > 0;
+
+    public IReadOnlyList<Choice<string>> Queues { get; }
+    public IReadOnlyList<Choice<string>> Periods { get; }
+    public IReadOnlyList<Choice<string>> Roles { get; }
+    public ObservableCollection<DashboardChoice> Goals { get; } = [];
+
+    [ObservableProperty] private bool _isSelected;
+    [ObservableProperty] private string _title;
+    [ObservableProperty] private Choice<string> _queue;
+    [ObservableProperty] private Choice<string> _period;
+    [ObservableProperty] private Choice<string> _role;
+    [ObservableProperty] private bool _ownTime;
+    [ObservableProperty] private double _seconds;
+    [ObservableProperty] private double _games;
+    [ObservableProperty] private double _champions;
+    [ObservableProperty] private bool _showRoles;
+    [ObservableProperty] private bool _showShare;
+    [ObservableProperty] private bool _lastDay;
+
+    public int GamesMin { get; }
+    public int GamesMax { get; }
+
+    public string SecondsText => L.F("{0} s", (int)Seconds);
+
+    public string GamesText => Kind switch
+    {
+        DashboardPages.Session => L.F("Game cards: up to {0}", (int)Games),
+        DashboardPages.Form => L.F("Games in the strip: {0}", (int)Games),
+        _ => L.F("Games in the chart: up to {0}", (int)Games),
+    };
+
+    public string ChampionsText => L.F("Champions listed: up to {0}", (int)Champions);
+
+    public bool NoGoals => Goals.Count == 0;
+    public bool NoGoalPicked => Goals.Count > 0 && Goals.All(g => !g.IsSelected);
+
+    // ── In the list ────────────────────────────────────────────────────────────────────────────────
+
+    public int Index { get; private set; }
+    private int _count;
+    public string Number => (Index + 1).ToString(L.Culture);
+    public bool CanMoveUp => Index > 0;
+    public bool CanMoveDown => Index < _count - 1;
+
+    internal void SetPosition(int index, int count)
+    {
+        Index = index;
+        _count = count;
+        OnPropertyChanged(nameof(Number));
+        OnPropertyChanged(nameof(CanMoveUp));
+        OnPropertyChanged(nameof(CanMoveDown));
+    }
+
+    /// <summary>Its line in the list: "Flex with friends · Ranked Flex · 30 days".</summary>
+    public string Summary
+    {
+        get
+        {
+            var parts = new List<string> { Page.Title.Length > 0 ? Page.Title : KindName };
+            if (HasQueue) parts.Add(DashboardPartViewModel.QueueName(Page.Queue));
+            if (HasPeriod) parts.Add(DashboardPartViewModel.PeriodName(Page.Period));
+            if (IsLane && Page.Role.Length > 0) parts.Add(DashboardPartViewModel.RoleName(Page.Role));
+            if (IsGoals && Page.Goals.Count > 0) parts.Add(L.P("{0} goal", "{0} goals", Goals.Count(g => g.IsSelected)));
+            return string.Join(" · ", parts);
+        }
+    }
+
+    // ── Changes ────────────────────────────────────────────────────────────────────────────────────
+
+    private void Changed()
+    {
+        if (_loading) return;
+        OnPropertyChanged(nameof(Summary));
+        _owner.PageChanged();
+    }
+
+    partial void OnTitleChanged(string value)
+    {
+        var title = value.Trim();
+        Page.Title = title.Length > DashboardPage.MaxTitleLength ? title[..DashboardPage.MaxTitleLength] : title;
+        Changed();
+    }
+
+    partial void OnQueueChanged(Choice<string> value)
+    {
+        if (value is null) return;
+        Page.Queue = value.Value;
+        Changed();
+    }
+
+    partial void OnPeriodChanged(Choice<string> value)
+    {
+        if (value is null) return;
+        Page.Period = value.Value;
+        Changed();
+    }
+
+    partial void OnRoleChanged(Choice<string> value)
+    {
+        if (value is null) return;
+        Page.Role = value.Value;
+        Changed();
+    }
+
+    partial void OnOwnTimeChanged(bool value)
+    {
+        Page.Seconds = value ? (int)Math.Round(Seconds) : null;
+        Changed();
+    }
+
+    partial void OnSecondsChanged(double value)
+    {
+        OnPropertyChanged(nameof(SecondsText));
+        if (!OwnTime) return;
+        Page.Seconds = Math.Clamp((int)Math.Round(value), DashboardOverlay.MinPageSeconds, DashboardOverlay.MaxPageSeconds);
+        Changed();
+    }
+
+    /// <summary>The dashboard's time changed: a page without its own follows it (shown when it's switched on).</summary>
+    internal void DefaultSecondsChanged()
+    {
+        if (!OwnTime) Seconds = _owner.DefaultSeconds;
+    }
+
+    partial void OnGamesChanged(double value)
+    {
+        OnPropertyChanged(nameof(GamesText));
+        if (GamesMax == 0) return;
+        Page.Games = Math.Clamp((int)Math.Round(value), GamesMin, GamesMax);
+        Changed();
+    }
+
+    partial void OnChampionsChanged(double value)
+    {
+        OnPropertyChanged(nameof(ChampionsText));
+        Page.Champions = Math.Clamp((int)Math.Round(value), DashboardPage.MinChampions, DashboardPage.MaxChampions);
+        Changed();
+    }
+
+    partial void OnShowRolesChanged(bool value) { Page.ShowRoles = value; Changed(); }
+    partial void OnShowShareChanged(bool value) { Page.ShowShare = value; Changed(); }
+    partial void OnLastDayChanged(bool value) { Page.LastDay = value; Changed(); }
+
+    /// <summary>A Goals page: every goal, ticked when it's one of the page's (none ticked: all show).</summary>
+    internal void LoadGoals()
+    {
+        if (!IsGoals) return;
+        var goals = _owner.App.GoalViewModels();
+        if (!Goals.Select(g => (g.Value, g.Label)).SequenceEqual(goals.Select(g => (g.Goal.Id, g.Title))))
+        {
+            Goals.Clear();
+            foreach (var g in goals) Goals.Add(new DashboardChoice(g.Goal.Id, g.Title, Page.Goals.Contains(g.Goal.Id), GoalsChanged));
+        }
+        OnPropertyChanged(nameof(NoGoals));
+        OnPropertyChanged(nameof(NoGoalPicked));
+        OnPropertyChanged(nameof(Summary));
+    }
+
+    private void GoalsChanged()
+    {
+        // Goals removed since stay out of the list; the ones ticked here are the page's
+        Page.Goals = Goals.Where(g => g.IsSelected).Select(g => g.Value).ToList();
+        OnPropertyChanged(nameof(NoGoalPicked));
+        Changed();
+    }
+}
+
+/// <summary>A choice that's ticked or not (a Goals page's goals).</summary>
+public sealed partial class DashboardChoice(string value, string label, bool selected, Action changed) : ObservableObject
 {
     public string Value { get; } = value;
     public string Label { get; } = label;

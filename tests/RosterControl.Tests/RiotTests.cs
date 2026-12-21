@@ -897,6 +897,46 @@ public class RiotTests
     }
 
     [Test]
+    public void Dashboard_pages_each_keep_their_own_settings_and_older_dashboards_carry_over()
+    {
+        // A new dashboard: one page of each kind, Rank on Solo/Duo, each with its own id and its kind's games setting.
+        var fresh = OverlayItem.Create(OverlayTypes.Dashboard, "Dashboard").Dashboard!;
+        Assert.That(fresh.Items!.Select(p => p.Kind), Is.EqualTo(DashboardPages.All));
+        Assert.That(fresh.Items.Select(p => p.Id).Distinct().Count(), Is.EqualTo(6));
+        Assert.That(fresh.Items.Single(p => p.Kind == "rank").Queue, Is.EqualTo("solo"));
+        Assert.That(fresh.Items.Select(p => p.Games), Is.EqualTo(new[] { 10, 20, 0, 40, 0, 0 }));
+
+        // Saved before pages had their own settings (December 2026 test builds): the kinds ticked, one queue and period.
+        const string old = """{"Type":"dashboard","Dashboard":{"Pages":["form","rank","goals","hologram"],"PageSeconds":30,"Queue":"flex","Period":"30d"}}""";
+        var item = JsonSerializer.Deserialize<OverlayItem>(old)!;
+        item.Normalize();
+        var dash = item.Dashboard!;
+        Assert.That(dash.Items!.Select(p => (p.Kind, p.Queue, p.Period)),
+            Is.EqualTo(new[] { ("form", "flex", "30d"), ("rank", "flex", "30d"), ("goals", "flex", "30d") }));
+        Assert.That((dash.PageSeconds, dash.AllowChanges, dash.Pages, dash.Queue, dash.Period), Is.EqualTo((30, false, (List<string>?)null, (string?)null, (string?)null)));
+        var reread = JsonSerializer.Deserialize<OverlayItem>(JsonSerializer.Serialize(item))!;
+        reread.Normalize();
+        Assert.That(reread.Dashboard!.Items!.Select(p => p.Id), Is.EqualTo(dash.Items.Select(p => p.Id)), "kept once carried over");
+
+        // Out of range or copied: put right. A copy's id is its own; an empty list stays empty (every page removed).
+        var page = new DashboardPage { Id = dash.Items[0].Id, Kind = "rank", Queue = "aram", Period = "1y", Seconds = 900, Games = 3, Champions = 99, Role = "carry",
+            Title = new string('t', 60), Goals = ["a", "a", ""] };
+        dash.Items.Add(page);
+        dash.Normalized();
+        Assert.That((page.Queue, page.Period, page.Seconds, page.Games, page.Champions, page.Role, page.Title.Length, page.Goals.Count),
+            Is.EqualTo(("solo", "7d", (int?)DashboardOverlay.MaxPageSeconds, 0, DashboardPage.MaxChampions, "", DashboardPage.MaxTitleLength, 1)));
+        Assert.That(page.Id, Is.Not.EqualTo(dash.Items[0].Id));
+        var form = DashboardPage.Create("form");
+        form.Games = 2;
+        form.Normalize();
+        Assert.That(form.Games, Is.EqualTo(5));
+        var copy = form.Copy();
+        Assert.That((copy.Id == form.Id, copy.Kind, copy.Games), Is.EqualTo((false, "form", 5)));
+        var none = new DashboardOverlay { Items = [] }.Normalized();
+        Assert.That(none.Items, Is.Empty);
+    }
+
+    [Test]
     public void Streaks_and_the_last_game_come_from_riots_games_and_the_clients_newest()
     {
         // Games 1-6 an hour apart: W, L, W (Flex), W, W, then an ARAM loss.

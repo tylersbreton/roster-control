@@ -1,0 +1,42 @@
+{
+ "list": "2026-12-20-dashboard-pages",
+ "items": [
+  {
+   "one": "{0} cél",
+   "other": "{0} cél"
+  },
+  "Második monitor: nyisd meg ott egy böngészőben, és kapcsolj teljes képernyőre (F11). Másik gép, TV vagy tablet: kapcsold be lent a más eszközökről való hozzáférést, majd nyisd meg a linket a böngészőjében. Itt minden beállítható, a képernyő követ minden változtatást.",
+  "Oldal hozzáadása",
+  "Módosítások engedélyezése a képernyőn",
+  "Listázott hősök: legfeljebb {0}",
+  "Csak ezt az oldalt mutató link másolása",
+  "Oldal duplikálása",
+  "Minden hős meccsei, győzelmi aránya, KDA-ja, CS-e és LP-je, a szerepeiddel és a meccsek arányával.",
+  "Minden szerep",
+  "Olyan képernyőhöz, amelyen csak ez az oldal látszik: ezen nyílik meg, és ott is marad",
+  "Meccskártyák: legfeljebb {0}",
+  "Meccsek a diagramon: legfeljebb {0}",
+  "Meccsek a sávban: {0}",
+  "Arany- és CS-előny a sávbeli ellenféllel szemben, és a leggyakoribb ellenfeleid.",
+  "Saját megjelenítési idő",
+  "Link másolva: ezen az oldalon nyílik meg, és ott is marad.",
+  "Ma még nincs meccs: az utolsó játéknap mutatása",
+  "Még nincsenek célok: állítsd be őket a Rang oldalon.",
+  "Még nincsenek oldalak: adj hozzá egyet.",
+  "Nincs kiválasztva: minden cél megjelenik.",
+  "Képernyőn ennyi ideig",
+  "OLDALAK",
+  "Időszak",
+  "Álló képernyőn legfeljebb 12 látszik.",
+  "Oldal eltávolítása",
+  "Szerepek (ha többet is játszottál)",
+  "Várólista- és időszakgombokat jelenít meg rajta. Ami ott ki van választva, az megmarad, amíg itt át nem állítasz valamit. Kikapcsolva a képernyő csak mutat; az oldalak váltása és a szüneteltetés továbbra is működik.",
+  "Az eredmények, az utolsó meccsek, a győzelmi arány alakulása és a napi meccsek.",
+  "Sorban váltják egymást, mindegyiknek saját beállításai vannak; adj hozzá egy fajtát többször, hogy két módon mutasd. Az az oldal, amelyen még nincs mit mutatni (nincs cél, meccsidővonal vagy rang), kimarad.",
+  "Ennek az irányítópultnak nincsenek oldalai: adj hozzá néhányat a Roster Controlban.",
+  "Cím (nem kötelező)",
+  "A mai eredmények, LP és minden meccs (vagy az utolsó játéknap).",
+  "A céljaid gyűrűkként.",
+  "A rangod, az LP az idő függvényében és a napi LP, Egyéni/Páros vagy Flex esetén."
+ ]
+}

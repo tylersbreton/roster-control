@@ -1,0 +1,42 @@
+{
+ "list": "2026-12-20-dashboard-pages",
+ "items": [
+  {
+   "one": "{0} meta",
+   "other": "{0} metas"
+  },
+  "Segundo monitor: abra no navegador dele e entre em tela cheia (F11). Outro PC, TV ou tablet: ative abaixo o acesso por outros dispositivos e abra o link no navegador. Tudo é configurado aqui, e a tela acompanha cada mudança.",
+  "Adicionar página",
+  "Permitir alterações na tela",
+  "Campeões listados: até {0}",
+  "Copiar um link que mostra só esta página",
+  "Duplicar a página",
+  "Partidas, taxa de vitória, KDA, CS e PDL de cada campeão, com suas rotas e a proporção de partidas.",
+  "Todas as rotas",
+  "Para uma tela que deve mostrar só esta página: ela abre nela e fica lá",
+  "Cartões de partida: até {0}",
+  "Partidas no gráfico: até {0}",
+  "Partidas na faixa: {0}",
+  "Vantagem de ouro e CS sobre seu oponente de rota e os oponentes que você mais enfrentou.",
+  "Tempo próprio na tela",
+  "Link copiado: ele abre nesta página e fica nela.",
+  "Nenhuma partida hoje ainda: mostrar o último dia em que você jogou",
+  "Nenhuma meta ainda: defina-as na página Elo.",
+  "Nenhuma página ainda: adicione uma.",
+  "Nenhuma escolhida: todas as metas aparecem.",
+  "Na tela por",
+  "PÁGINAS",
+  "Período",
+  "Telas em retrato mostram até 12.",
+  "Remover a página",
+  "Rotas (quando você jogou mais de uma)",
+  "Mostra botões de fila e período nela. O que for escolhido ali vale até uma configuração daqui mudar. Desligado, a tela só exibe; passar de página e pausar continuam funcionando.",
+  "O histórico, as últimas partidas, a taxa de vitória ao longo do tempo e as partidas por dia.",
+  "Elas se revezam, cada uma com suas configurações; adicione um tipo mais de uma vez para mostrá-lo de duas formas. Uma página sem nada para mostrar ainda (sem metas, linhas do tempo das partidas ou elo) é ignorada.",
+  "Este painel não tem páginas: adicione algumas no Roster Control.",
+  "Título (opcional)",
+  "O histórico de hoje, PDL e cada partida (ou do último dia em que você jogou).",
+  "Suas metas em anéis.",
+  "Seu elo, PDL ao longo do tempo e PDL por dia, para Solo/Duo ou Flex."
+ ]
+}

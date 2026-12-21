@@ -4488,7 +4488,8 @@ public class AppScreenTests
             Assert.That(games.Games[0].Me.Spells.Select(sp => sp.Name), Is.EqualTo(new[] { "Flash", "Ignite" }));
             Assert.That(games.Games[0].Me.Keystone!.Name, Is.EqualTo("Electrocute"));
             Assert.That(games.TopChampions[0].Name, Is.EqualTo("Ahri"));
-            games.Games[0].ToggleCommand.Execute(null);
+            // Opened (an earlier test in the same run may have left it open: the page is kept)
+            if (!games.Games[0].IsExpanded) games.Games[0].ToggleCommand.Execute(null);
             Assert.That(games.Games[0].Teams.Select(t => t.Players.Count), Is.EqualTo(new[] { 5, 5 }));
             Assert.That(games.Games[0].Teams[0].IsYours, Is.True, "your team first");
             Assert.That(games.Games[0].Teams[0].Players.Single(p => p.IsYou).RiotId, Is.EqualTo("TBiggs#1414"));
@@ -6189,26 +6190,57 @@ public class AppScreenTests
         {
             var part = (DashboardPartViewModel)dash.Content!;
             Assert.That((dash.Name, dash.IsDashboard, dash.Item.Timing.Mode), Is.EqualTo(("Live dashboard", true, OverlayTimingModes.Always)));
-            Assert.That(part.Pages.Select(p => p.Value), Is.EqualTo(DashboardPages.All));
-            Assert.That(part.Pages.All(p => p.IsSelected), Is.True);
+            Assert.That(part.Pages.Select(p => p.Kind), Is.EqualTo(DashboardPages.All), "one of each to start");
+            Assert.That(part.SelectedPage, Is.SameAs(part.Pages[0]));
             UiTestHost.Settle(6);
             bool Shown(string name) => window.GetVisualDescendants().OfType<Control>().Any(c => c.Name == name && c.IsEffectivelyVisible);
-            Assert.That((Shown("DashboardIntro"), Shown("DashboardPages"), Shown("DashboardSeconds")), Is.EqualTo((true, true, true)));
+            Assert.That((Shown("DashboardIntro"), Shown("DashboardPages"), Shown("DashboardSeconds"), Shown("DashboardAllowChanges"), Shown("DashboardPageTitle")),
+                Is.EqualTo((true, true, true, true, true)));
             Assert.That((Shown("OverlayPreview"), Shown("TimingToggle"), Shown("LookToggle")), Is.EqualTo((false, false, false)), "a page of its own: no preview, timing or look");
 
-            // Its settings are saved at once.
-            part.Pages.First(p => p.Value == DashboardPages.Goals).IsSelected = false;
+            // Each page has its own settings, saved at once: Rank twice (Solo/Duo, and Flex with its own title and time), Lane for one role.
+            part.RemovePageCommand.Execute(part.Pages.Single(p => p.IsGoals));
             part.PageSeconds = 30;
-            part.Queue = part.Queues.First(q => q.Value == DashboardQueues.Solo);
-            part.Period = part.Periods.First(p => p.Value == DashboardPeriods.Month);
+            var rank = part.Pages.Single(p => p.Kind == DashboardPages.Rank);
+            Assert.That(rank.Queues.Select(q => q.Value), Is.EqualTo(new[] { DashboardQueues.Solo, DashboardQueues.Flex }), "Rank: a ranked queue");
+            part.DuplicatePageCommand.Execute(rank);
+            var flex = part.SelectedPage!;
+            Assert.That(flex, Is.Not.SameAs(rank));
+            flex.Queue = flex.Queues.Single(q => q.Value == DashboardQueues.Flex);
+            flex.Period = flex.Periods.Single(p => p.Value == DashboardPeriods.Month);
+            flex.Title = "Flex with friends";
+            flex.OwnTime = true;
+            flex.Seconds = 45;
+            part.MovePageUpCommand.Execute(flex);
+            var lane = part.Pages.Single(p => p.IsLane);
+            lane.Role = lane.Roles.Single(r => r.Value == "middle");
+            var champions = part.Pages.Single(p => p.IsChampions);
+            champions.Champions = 6;
+            champions.ShowRoles = false;
+            part.AllowChanges = true;
             var saved = Saved().Items!.Single(i => i.Id == dash.Item.Id).Dashboard!;
-            Assert.That((saved.Pages.Contains(DashboardPages.Goals), saved.PageSeconds, saved.Queue, saved.Period), Is.EqualTo((false, 30, "solo", "30d")));
-            Assert.That(dash.Summary, Is.EqualTo("Live dashboard · 5 pages"));
-            part.Pages.First(p => p.Value == DashboardPages.Goals).IsSelected = true;
-            part.Queue = part.Queues[0];
-            part.Period = part.Periods.First(p => p.Value == DashboardPeriods.All);
+            Assert.That(saved.Items!.Select(i => i.Kind), Is.EqualTo(new[] { "session", "form", "champions", "lane", "rank", "rank" }));
+            var savedFlex = saved.Items![4];
+            Assert.That((savedFlex.Queue, savedFlex.Period, savedFlex.Title, savedFlex.Seconds), Is.EqualTo(("flex", "30d", "Flex with friends", (int?)45)));
+            Assert.That((saved.Items[5].Queue, saved.Items[5].Seconds), Is.EqualTo(("solo", (int?)null)));
+            Assert.That(saved.Items.Select(i => i.Id).Distinct().Count(), Is.EqualTo(6), "each page its own id");
+            Assert.That((saved.PageSeconds, saved.AllowChanges, saved.Items[3].Role, saved.Items[2].Champions, saved.Items[2].ShowRoles), Is.EqualTo((30, true, "middle", 6, false)));
+            Assert.That(dash.Summary, Is.EqualTo("Live dashboard · 6 pages"));
+            Assert.That(flex.Summary, Is.EqualTo("Flex with friends · Ranked Flex · 30 days"));
+
+            // A Goals page that shows the goal picked.
+            part.AddPageCommand.Execute(DashboardPages.Goals);
+            var goals = part.SelectedPage!;
+            Assert.That((goals.IsGoals, goals.Goals.Count, goals.NoGoalPicked), Is.EqualTo((true, 1, true)));
+            goals.Goals[0].IsSelected = true;
+            Assert.That(Saved().Items!.Single(i => i.Id == dash.Item.Id).Dashboard!.Items![6].Goals, Is.EqualTo(new[] { goals.Goals[0].Value }));
+            part.SelectedPage = flex;
             Vm.Toasts.Clear();
             Capture("72-live-dashboard-editor");
+            UiTestHost.Settle(4);
+            Named<Control>(window, "DashboardCopyPageLink").BringIntoView();
+            UiTestHost.Settle(4);
+            Capture("72-live-dashboard-page");
 
             // What the page gets: every game newest first, short; the ranks; the LP history; the words.
             var web = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
@@ -6216,7 +6248,13 @@ public class AppScreenTests
             {
                 var root = doc.RootElement;
                 Assert.That(root.GetProperty("kind").GetString(), Is.EqualTo("dashboard"));
-                Assert.That(root.GetProperty("settings").GetProperty("seconds").GetInt32(), Is.EqualTo(30));
+                var settings = root.GetProperty("settings");
+                Assert.That((settings.GetProperty("seconds").GetInt32(), settings.GetProperty("allowChanges").GetBoolean()), Is.EqualTo((30, true)));
+                var pages = settings.GetProperty("pages").EnumerateArray().ToList();
+                Assert.That(pages.Select(p => p.GetProperty("kind").GetString()), Is.EqualTo(new[] { "session", "form", "champions", "lane", "rank", "rank", "goals" }));
+                Assert.That((pages[4].GetProperty("queue").GetString(), pages[4].GetProperty("title").GetString(), pages[4].GetProperty("seconds").GetInt32()),
+                    Is.EqualTo(("flex", "Flex with friends", 45)));
+                Assert.That(root.GetProperty("goals")[0].GetProperty("id").GetString(), Is.EqualTo(pages[6].GetProperty("goals")[0].GetString()));
                 var games = root.GetProperty("games").EnumerateArray().ToList();
                 Assert.That(games, Has.Count.EqualTo(Math.Min(MainWindowViewModel.DashboardGames, Vm.RiotHistory.Matches.Count(m => !m.Remake))));
                 Assert.That(games.Select(g => g.GetProperty("t").GetInt64()), Is.Ordered.Descending, "newest first");
@@ -6245,11 +6283,17 @@ public class AppScreenTests
                 Assert.That(page, Does.Contain("<title>Roster Control dashboard</title>"));
                 Assert.That(page, Does.Contain("new EventSource("));
             }
+            // The default: the screen only shows (no queue and period buttons on it).
+            part.AllowChanges = false;
             if (Environment.GetEnvironmentVariable("ROSTER_DASHBOARD_SHOTS") is { Length: > 0 }) DashboardShots(dash.Url);
         }
         finally
         {
-            overlays.DeleteCommand.Execute(dash);
+            var removing = overlays.DeleteCommand.ExecuteAsync(dash);
+            WaitFor(() => Vm.Dialog is not null);
+            Vm.Dialog!.ConfirmCommand.Execute(null);
+            UiTestHost.Run(() => removing);
+            Assert.That(overlays.Items, Does.Not.Contain(dash), "the dashboard is removed");
             overlays.Enabled = false;
             overlays.SaveServerCommand.Execute(null);
             RemoveTestAccount();

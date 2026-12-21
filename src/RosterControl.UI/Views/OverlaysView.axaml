@@ -700,37 +700,166 @@
                     <StackPanel Grid.Column="1" Spacing="6">
                       <TextBlock c:Tr.Text="Open the link on the screen you want it on" FontWeight="SemiBold" TextWrapping="Wrap" />
                       <TextBlock Classes="caption" TextWrapping="Wrap"
-                                 c:Tr.Text="A second monitor: open it in a browser there and go full screen (F11). Another PC, a TV or a tablet: turn on access from other devices below, then open the link in its browser. The pages take turns; tap the title to pause, or a dot to pick one. Each screen keeps the queue and period picked on it." />
+                                 c:Tr.Text="A second monitor: open it in a browser there and go full screen (F11). Another PC, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change." />
                     </StackPanel>
                   </Grid>
                 </Border>
-                <StackPanel Spacing="4">
-                  <TextBlock c:Tr.Text="Pages" Classes="caption" />
-                  <ItemsControl ItemsSource="{Binding Pages}" Name="DashboardPages">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:DashboardPageChoice">
-                        <ToggleButton Classes="chip" IsChecked="{Binding IsSelected}" Height="30" Content="{Binding Label}" />
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                  <TextBlock c:Tr.Text="None picked: every page shows." Classes="caption" Foreground="{DynamicResource Brush.WarningText}" IsVisible="{Binding NoPagePicked}" />
-                  <TextBlock c:Tr.Text="A page with nothing to show yet (no goals, no game timelines, no rank) is skipped." Classes="caption" TextWrapping="Wrap" />
-                </StackPanel>
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="1" VerticalAlignment="Center">
+                    <TextBlock c:Tr.Text="PAGES" Classes="overline" />
+                    <TextBlock c:Tr.Text="They take turns, each with its own settings; add a kind more than once to show it two ways. A page with nothing to show yet (no goals, no game timelines, no rank) is skipped." Classes="caption" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center" Margin="12,0,0,0" Name="AddDashboardPage" IsEnabled="{Binding CanAddPage}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:LucideIcon Kind="plus" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+                      <TextBlock c:Tr.Text="Add page" />
+                    </StackPanel>
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedRight">
+                        <ItemsControl ItemsSource="{Binding PageChoices}" MaxWidth="340">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DashboardPageKindChoice">
+                              <Button Classes="typechoice" Click="OnDashboardPageChoiceClick">
+                                <Grid ColumnDefinitions="Auto,*">
+                                  <Border Classes="icontile small" Margin="0,0,10,0" VerticalAlignment="Top"><c:LucideIcon Kind="{Binding Icon}" /></Border>
+                                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" />
+                                    <TextBlock Text="{Binding Description}" Classes="caption" TextWrapping="Wrap" />
+                                  </StackPanel>
+                                </Grid>
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Pages}" Name="DashboardPages">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DashboardPageViewModel">
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,1">
+                        <Button Classes="overlayrow" Classes.selected="{Binding IsSelected}" Padding="8,6"
+                                Command="{Binding $parent[ItemsControl].((vm:DashboardPartViewModel)DataContext).SelectPageCommand}" CommandParameter="{Binding}">
+                          <Grid ColumnDefinitions="Auto,Auto,*">
+                            <Border Classes="stepnum" Margin="0,0,10,0" VerticalAlignment="Center"><TextBlock Text="{Binding Number}" /></Border>
+                            <Border Grid.Column="1" Classes="icontile small" Margin="0,0,10,0"><c:LucideIcon Kind="{Binding Icon}" /></Border>
+                            <TextBlock Grid.Column="2" Text="{Binding Summary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          </Grid>
+                        </Button>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="6,0,0,0" VerticalAlignment="Center">
+                          <Button Classes="ghost icon" c:Tr.Tip="Earlier" IsEnabled="{Binding CanMoveUp}"
+                                  Command="{Binding $parent[ItemsControl].((vm:DashboardPartViewModel)DataContext).MovePageUpCommand}" CommandParameter="{Binding}">
+                            <c:LucideIcon Kind="chevron-up" />
+                          </Button>
+                          <Button Classes="ghost icon" c:Tr.Tip="Later" IsEnabled="{Binding CanMoveDown}"
+                                  Command="{Binding $parent[ItemsControl].((vm:DashboardPartViewModel)DataContext).MovePageDownCommand}" CommandParameter="{Binding}">
+                            <c:LucideIcon Kind="chevron-down" />
+                          </Button>
+                          <Button Classes="ghost icon" c:Tr.Tip="Duplicate the page"
+                                  Command="{Binding $parent[ItemsControl].((vm:DashboardPartViewModel)DataContext).DuplicatePageCommand}" CommandParameter="{Binding}">
+                            <c:LucideIcon Kind="copy" />
+                          </Button>
+                          <Button Classes="ghost icon" c:Tr.Tip="Remove the page"
+                                  Command="{Binding $parent[ItemsControl].((vm:DashboardPartViewModel)DataContext).RemovePageCommand}" CommandParameter="{Binding}">
+                            <c:LucideIcon Kind="trash-2" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock c:Tr.Text="No pages yet: add one." Classes="caption" Foreground="{DynamicResource Brush.WarningText}" IsVisible="{Binding NoPages}" />
                 <StackPanel Spacing="1" MaxWidth="360" MinWidth="200" HorizontalAlignment="Left">
                   <Grid ColumnDefinitions="*,Auto"><TextBlock c:Tr.Text="Each page on screen for" Classes="caption" /><TextBlock Grid.Column="1" Text="{Binding PageSecondsText}" Classes="caption num" /></Grid>
                   <Slider Minimum="5" Maximum="120" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding PageSeconds}" Name="DashboardSeconds" />
                 </StackPanel>
-                <WrapPanel ItemSpacing="12" LineSpacing="8">
-                  <StackPanel Spacing="3">
-                    <TextBlock c:Tr.Text="Starts on the queue" Classes="caption" />
-                    <ComboBox ItemsSource="{Binding Queues}" SelectedItem="{Binding Queue}" MinWidth="170" Name="DashboardQueue" />
+                <StackPanel Spacing="2">
+                  <CheckBox IsChecked="{Binding AllowChanges}" c:Tr.Content="Allow changes on the screen" Name="DashboardAllowChanges" />
+                  <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0"
+                             c:Tr.Text="Shows queue and period buttons on it. What's picked there lasts until a setting here changes. Off, the screen only shows; turning pages and pausing still work." />
+                </StackPanel>
+
+                <!-- The page that's open -->
+                <Border Classes="divider" IsVisible="{Binding HasPageSelected}" />
+                <ContentControl Content="{Binding SelectedPage}" IsVisible="{Binding HasPageSelected}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:DashboardPageViewModel">
+                      <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <Border Classes="stepnum" Margin="0,0,8,0" VerticalAlignment="Center"><TextBlock Text="{Binding Number}" /></Border>
+                          <TextBlock Grid.Column="1" Text="{Binding KindName}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </Grid>
+                        <WrapPanel ItemSpacing="12" LineSpacing="8">
+                          <StackPanel Spacing="3">
+                            <TextBlock c:Tr.Text="Title (optional)" Classes="caption" />
+                            <TextBox Text="{Binding Title}" MinWidth="200" MaxLength="40" PlaceholderText="{Binding KindName}" Name="DashboardPageTitle" />
+                          </StackPanel>
+                          <StackPanel Spacing="3" IsVisible="{Binding HasQueue}">
+                            <TextBlock c:Tr.Text="Queue" Classes="caption" />
+                            <ComboBox ItemsSource="{Binding Queues}" SelectedItem="{Binding Queue}" MinWidth="170" Name="DashboardQueue" />
+                          </StackPanel>
+                          <StackPanel Spacing="3" IsVisible="{Binding HasPeriod}">
+                            <TextBlock c:Tr.Text="Period" Classes="caption" />
+                            <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" MinWidth="130" Name="DashboardPeriod" />
+                          </StackPanel>
+                          <StackPanel Spacing="3" IsVisible="{Binding IsLane}">
+                            <TextBlock c:Tr.Text="Role" Classes="caption" />
+                            <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding Role}" MinWidth="140" Name="DashboardRole" />
+                          </StackPanel>
+                        </WrapPanel>
+
+                        <StackPanel Spacing="1" MaxWidth="360" MinWidth="200" HorizontalAlignment="Left" IsVisible="{Binding HasGames}">
+                          <TextBlock Text="{Binding GamesText}" Classes="caption num" />
+                          <Slider Minimum="{Binding GamesMin}" Maximum="{Binding GamesMax}" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Games}" Name="DashboardGames" />
+                          <TextBlock c:Tr.Text="Portrait screens show up to 12." Classes="caption" IsVisible="{Binding IsForm}" />
+                        </StackPanel>
+                        <CheckBox IsChecked="{Binding LastDay}" IsVisible="{Binding IsSession}" c:Tr.Content="No games yet today: show the last day you played" />
+
+                        <StackPanel Spacing="8" IsVisible="{Binding IsChampions}">
+                          <StackPanel Spacing="1" MaxWidth="360" MinWidth="200" HorizontalAlignment="Left">
+                            <TextBlock Text="{Binding ChampionsText}" Classes="caption num" />
+                            <Slider Minimum="3" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Champions}" Name="DashboardChampions" />
+                          </StackPanel>
+                          <WrapPanel ItemSpacing="16" LineSpacing="6">
+                            <CheckBox IsChecked="{Binding ShowRoles}" c:Tr.Content="Roles (when you played more than one)" Name="DashboardShowRoles" />
+                            <CheckBox IsChecked="{Binding ShowShare}" c:Tr.Content="Share of games" />
+                          </WrapPanel>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4" IsVisible="{Binding IsGoals}">
+                          <TextBlock c:Tr.Text="Goals" Classes="caption" />
+                          <ItemsControl ItemsSource="{Binding Goals}" Name="DashboardGoals">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:DashboardChoice">
+                                <ToggleButton Classes="chip" IsChecked="{Binding IsSelected}" Height="30" Content="{Binding Label}" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock c:Tr.Text="None picked: every goal shows." Classes="caption" IsVisible="{Binding NoGoalPicked}" />
+                          <TextBlock c:Tr.Text="No goals yet: set them on the Rank page." Classes="caption" IsVisible="{Binding NoGoals}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="1">
+                          <CheckBox IsChecked="{Binding OwnTime}" c:Tr.Content="Its own time on screen" Name="DashboardOwnTime" />
+                          <StackPanel Spacing="1" MaxWidth="360" MinWidth="200" HorizontalAlignment="Left" Margin="28,0,0,0" IsVisible="{Binding OwnTime}">
+                            <Grid ColumnDefinitions="*,Auto"><TextBlock c:Tr.Text="On screen for" Classes="caption" /><TextBlock Grid.Column="1" Text="{Binding SecondsText}" Classes="caption num" /></Grid>
+                            <Slider Minimum="5" Maximum="120" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding Seconds}" Name="DashboardPageSeconds" />
+                          </StackPanel>
+                        </StackPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+                <Button IsVisible="{Binding HasPageSelected}" Command="{Binding CopyPageLinkCommand}" CommandParameter="{Binding SelectedPage}" Name="DashboardCopyPageLink"
+                        c:Tr.Tip="For a screen that should only show this page: it opens on it and stays there">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="copy" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
+                    <TextBlock c:Tr.Text="Copy a link that shows only this page" />
                   </StackPanel>
-                  <StackPanel Spacing="3">
-                    <TextBlock c:Tr.Text="And the period" Classes="caption" />
-                    <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" MinWidth="130" Name="DashboardPeriod" />
-                  </StackPanel>
-                </WrapPanel>
+                </Button>
               </StackPanel>
             </DataTemplate>
 

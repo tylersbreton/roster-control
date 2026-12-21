@@ -37,7 +37,9 @@
   .titlebox { display: flex; align-items: center; gap: 0.9rem; min-width: 0; overflow: hidden; }
   .pagetitle { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .pagetitle .sub { color: var(--text2); font-weight: 600; font-size: 0.75em; margin-left: 0.5em; }
-  body.wide .pagetitle .sub { display: none; } /* the chips beside it say the same */
+  body.wide:not([data-filters="off"]) .pagetitle .sub { display: none; } /* the chips beside it say the same */
+  body[data-filters="off"] .filters { display: none; }
+  body.tall[data-filters="off"] header, body.std[data-filters="off"] header { grid-template-areas: "who title meta"; }
   .dots { display: flex; gap: 0.35rem; flex-shrink: 0; }
   .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--border); cursor: pointer; border: 0; padding: 0; }
   .dot.on { background: var(--gold); }
@@ -45,6 +47,7 @@
   .filters { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
   body.tall .filters, body.std .filters { justify-content: flex-start; }
   .chips { display: flex; gap: 0.25rem; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem; }
+  .chips[hidden] { display: none; }
   .chip { font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--text2); background: none; border: 0; border-radius: 999px; padding: 0.3rem 0.75rem; cursor: pointer; white-space: nowrap; }
   .chip.on { background: var(--panel2); color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
   .meta { text-align: right; white-space: nowrap; }
@@ -188,10 +191,17 @@
   let data = null, T = {}, culture = "en-US";
   // The page on screen's charts and fitted lists (drawn again at each new size), and the ones of the page being built
   let pages = [], index = 0, paused = false, timer = null, drawers = [], building = [];
+  // The page on screen's settings (set in the app): its kind, title, queue, period and own options
+  let cur = null;
+  // With changes allowed on the screen: each page's queue and period picked here, until the app's settings change
   const storeKey = "rc-dashboard:" + location.pathname;
   let pick = (() => { try { return JSON.parse(localStorage.getItem(storeKey)) || {}; } catch (e) { return {}; } })();
-  const queue = () => pick.queue || (data && data.settings && data.settings.queue) || "all";
-  const period = () => pick.period || (data && data.settings && data.settings.period) || "7d";
+  const allow = () => !!(data && data.settings && data.settings.allowChanges);
+  const own = () => (allow() && cur && pick.p && pick.p[cur.id]) || {};
+  const queue = () => !cur || cur.kind === "goals" ? "all" : own().queue || cur.queue || "all";
+  const period = () => !cur || cur.kind === "session" ? "today" : own().period || cur.period || "7d";
+  const titleOf = (p) => (p.title && p.title.trim()) || t(p.kind);
+  const ROLES = ["top", "jungle", "middle", "bottom", "support"];
   function save() { try { localStorage.setItem(storeKey, JSON.stringify(pick)); } catch (e) { /* private mode */ } }
 
   // ── Numbers and words ────────────────────────────────────────────────────────────────────────
@@ -476,7 +486,7 @@
   function sessionPage() {
     const all = queued();
     let day = startOfDay(Date.now()), gs = all.filter(g => g.t >= day), note = null;
-    if (gs.length === 0 && all.length > 0) { day = startOfDay(all[0].t); gs = all.filter(g => g.t >= day && g.t < day + DAY); note = t("noGamesToday"); }
+    if (gs.length === 0 && all.length > 0 && cur.lastDay !== false) { day = startOfDay(all[0].t); gs = all.filter(g => g.t >= day && g.t < day + DAY); note = t("noGamesToday"); }
     const g = grid({
       wide: { areas: ["hero hero line", "cards cards cards"], cols: "1fr 1fr 1.25fr", rows: "minmax(0, 1fr) minmax(0, 1.15fr)" },
       std: { areas: ["hero line", "cards cards"], cols: "1fr 1fr", rows: "minmax(0, 1fr) minmax(0, 1.2fr)" },
@@ -516,7 +526,7 @@
 
     const cards = panel(t("games"), "cards");
     const list = fit(el("div", "cards"), 2);
-    for (const x of gs) {
+    for (const x of gs.slice(0, cur.games || 10)) {
       const c = el("div", "card" + (x.w ? " win" : ""));
       c.appendChild(img(x.i));
       c.appendChild(el("div", "c", x.c));
@@ -565,7 +575,7 @@
     tp.appendChild(tiles);
     g.appendChild(tp);
 
-    const last = gs.slice(0, shape() === "tall" ? 12 : 20).reverse();
+    const strip = cur.games || 20, last = gs.slice(0, shape() === "tall" ? Math.min(12, strip) : strip).reverse();
     const pp = panel(fmt(t("lastN"), last.length), "pips");
     const row = el("div", "pips"), maxLp = Math.max(1, ...last.map(x => Math.abs(x.lp || 0)));
     for (const x of last) {
@@ -616,14 +626,19 @@
     const gs = picked();
     if (gs.length === 0) return null;
     const roleCount = new Set(gs.map(x => x.r).filter(r => r >= 0 && r < 5)).size;
-    const g = roleCount > 1 ? grid({
+    const showSide = cur.showRoles !== false && roleCount > 1, showPool = cur.showShare !== false, one = showSide ? "side" : "pool";
+    const g = showSide && showPool ? grid({
       wide: { areas: ["list side", "list pool"], cols: "2.1fr 1fr", rows: "auto minmax(0, 1fr)" },
       std: { areas: ["list side", "list pool"], cols: "1.6fr 1fr", rows: "auto minmax(0, 1fr)" },
       tall: { areas: ["list list", "side pool"], cols: "1fr 1fr", rows: "minmax(0, 1.7fr) minmax(0, 1fr)" },
+    }) : showSide || showPool ? grid({
+      wide: { areas: [`list ${one}`], cols: "2.1fr 1fr", rows: "minmax(0, 1fr)" },
+      std: { areas: [`list ${one}`], cols: "1.6fr 1fr", rows: "minmax(0, 1fr)" },
+      tall: { areas: ["list", one], cols: "1fr", rows: "minmax(0, 1.7fr) minmax(0, 1fr)" },
     }) : grid({
-      wide: { areas: ["list pool"], cols: "2.1fr 1fr", rows: "minmax(0, 1fr)" },
-      std: { areas: ["list pool"], cols: "1.6fr 1fr", rows: "minmax(0, 1fr)" },
-      tall: { areas: ["list", "pool"], cols: "1fr", rows: "minmax(0, 1.7fr) minmax(0, 1fr)" },
+      wide: { areas: ["list"], cols: "1fr", rows: "minmax(0, 1fr)" },
+      std: { areas: ["list"], cols: "1fr", rows: "minmax(0, 1fr)" },
+      tall: { areas: ["list"], cols: "1fr", rows: "minmax(0, 1fr)" },
     });
     const by = new Map();
     for (const x of gs) { if (!by.has(x.c)) by.set(x.c, []); by.get(x.c).push(x); }
@@ -635,7 +650,7 @@
     const rows = fit(el("div", "rows"), 1.8);
     rows.appendChild(head);
     let anyLp = false, est = false;
-    for (const c of champs) {
+    for (const c of champs.slice(0, cur.champions || 10)) {
       const r = el("div", "row champrow");
       r.appendChild(img(c.icon));
       const nm = el("div"); nm.appendChild(el("div", "nm", c.name)); nm.appendChild(el("div", "sub num", rec(c.w, c.l))); r.appendChild(nm);
@@ -675,7 +690,7 @@
       }
       side.appendChild(rb);
     } else side.appendChild(message("–"));
-    if (roleCount > 1) g.appendChild(side);
+    if (showSide) g.appendChild(side);
 
     // The pool: the five most played and the rest, as parts of the whole
     const pool = panel(t("share"), "pool");
@@ -683,13 +698,13 @@
     const rest = champs.slice(5).reduce((n, c) => n + c.n, 0);
     if (rest > 0) parts.push({ name: t("other"), n: rest, color: "var(--muted)" });
     pool.appendChild(chart((s, W, H) => donut(s, W, H, parts)));
-    g.appendChild(pool);
+    if (showPool) g.appendChild(pool);
     return { el: g, notes: [t("fewGames")].concat(est ? [t("lpNote")] : []).concat(period() === "all" ? [t("allNote")] : []) };
   }
 
   /** Lane: leads at 10 and 15 over your lane opponent, each game, and the opponents you met most. */
   function lanePage() {
-    const gs = picked(), withLane = gs.filter(x => x.g15 != null || x.c10 != null);
+    const role = ROLES.indexOf(cur.role || ""), gs = picked().filter(x => role < 0 || x.r === role), withLane = gs.filter(x => x.g15 != null || x.c10 != null);
     if (withLane.length === 0) return null;
     const g = grid({
       wide: { areas: ["tiles tiles", "bars opps"], cols: "1.5fr 1fr", rows: "auto minmax(0, 1fr)" },
@@ -709,7 +724,7 @@
     g.appendChild(tp);
 
     const bp = panel(t("goldEach"), "bars");
-    const each = withLane.filter(x => x.g15 != null).slice(0, 40).reverse();
+    const each = withLane.filter(x => x.g15 != null).slice(0, cur.games || 40).reverse();
     bp.appendChild(chart((s, W, H) => bars(s, W, H, each.map(x => ({ v: x.g15, tone: x.g15 >= 0 ? "win" : "loss", label: df.format(new Date(x.t)),
       tip: `${df.format(new Date(x.t))} · ${x.c}${x.o ? " · " + fmt(t("vs"), x.o) : ""} · ${signed(x.g15)} · ${x.w ? "W" : "L"}` })), { labels: true, labelEm: 4 })));
     g.appendChild(bp);
@@ -791,7 +806,7 @@
 
   /** Goals as rings. */
   function goalsPage() {
-    const goals = data.goals || [];
+    const only = cur.goals || [], goals = (data.goals || []).filter(x => only.length === 0 || only.includes(x.id));
     if (goals.length === 0) return null;
     const g = el("div", "page");
     const p = panel(t("goals"));
@@ -816,22 +831,32 @@
   const builders = { session: sessionPage, form: formPage, champions: championsPage, lane: lanePage, rank: rankPage, goals: goalsPage };
 
   // ── Showing a page, and taking turns ─────────────────────────────────────────────────────────
-  function enabled() { return ((data.settings && data.settings.pages) || Object.keys(builders)).filter(p => builders[p]); }
+  function enabled() {
+    const list = data.settings && Array.isArray(data.settings.pages) ? data.settings.pages : Object.keys(builders).map(kind => ({ id: kind, kind }));
+    return list.filter(p => p && builders[p.kind]);
+  }
 
   function show(i, animate) {
     if (!data) return;
     const list = enabled();
-    if (list.length === 0) list.push("session");
-    // Pages with nothing to show are skipped (the session page always shows something)
-    let tries = 0, built = null, name = null;
+    if (list.length === 0) {
+      cur = null; pages = []; clearTimeout(timer);
+      $("main").replaceChildren(message(t("noPages"))); $("notes").replaceChildren(); $("dots").replaceChildren(); $("title").replaceChildren();
+      return;
+    }
+    // Pages with nothing to show are skipped (a Today page always shows something)
+    let tries = 0, built = null;
     while (tries < list.length) {
-      name = list[((i % list.length) + list.length) % list.length];
+      cur = list[((i % list.length) + list.length) % list.length];
       building = [];
-      built = builders[name]();
+      built = builders[cur.kind]();
       if (built) break;
       i++; tries++;
     }
-    if (!built) { name = "session"; building = []; built = sessionPage(); }
+    if (!built) {
+      cur = list.find(p => p.kind === "session") || { id: "", kind: "session", queue: "all", lastDay: true };
+      building = []; built = sessionPage();
+    }
     index = ((i % list.length) + list.length) % list.length;
     pages = list;
     drawers = building;
@@ -840,7 +865,7 @@
     if (!animate || paused) built.el.style.animation = "none";
     main.replaceChildren(built.el);
     if (watcher) { watcher.disconnect(); for (const b of built.el.querySelectorAll(".chart, .fitted")) { lastSize.delete(b); watcher.observe(b); } }
-    renderHeader(name);
+    renderHeader();
     const notes = $("notes"); notes.replaceChildren();
     for (const n of built.notes || []) notes.appendChild(el("span", "", n));
     redraw();
@@ -854,31 +879,41 @@
     const bar = $("progress");
     bar.style.transition = "none"; bar.style.width = "0";
     if (paused || pages.length < 2) return;
-    const secs = Math.max(5, (data.settings && data.settings.seconds) || 20);
+    const secs = Math.max(5, (cur && cur.seconds) || (data.settings && data.settings.seconds) || 20);
     requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${secs}s linear`; bar.style.width = "100%"; }));
     timer = setTimeout(() => show(index + 1, true), secs * 1000);
   }
 
-  function renderHeader(name) {
+  function renderHeader() {
     $("player").textContent = data.player || "";
     const rank = (data.ranks || []).find(r => r.queue === rankQueue());
     const em = $("emblem");
     if (rank && safeImage(rank.emblem)) { em.src = rank.emblem; em.hidden = false; } else em.hidden = true;
     $("rank").textContent = rank ? `${rank.rank} · ${rank.lp}` : t("unranked");
     const title = $("title"); title.replaceChildren();
-    title.appendChild(document.createTextNode(t(name)));
-    title.appendChild(el("span", "sub", name === "session" ? t("q." + queue()) : `${t("q." + queue())} · ${t("p." + period())}`));
+    title.appendChild(document.createTextNode(titleOf(cur)));
+    const sub = [];
+    if (cur.kind !== "goals") sub.push(t("q." + queue()));
+    if (cur.kind !== "goals" && cur.kind !== "session") sub.push(t("p." + period()));
+    if (cur.kind === "lane" && cur.role) sub.push(t(cur.role));
+    if (sub.length) title.appendChild(el("span", "sub", sub.join(" · ")));
     const dots = $("dots"); dots.replaceChildren();
-    pages.forEach((p, i) => { const d = el("button", "dot" + (i === index ? " on" : "")); d.type = "button"; d.title = t(p); d.onclick = () => { show(i, true); }; dots.appendChild(d); });
+    pages.forEach((p, i) => { const d = el("button", "dot" + (i === index ? " on" : "")); d.type = "button"; d.title = titleOf(p); d.onclick = () => { show(i, true); }; dots.appendChild(d); });
     const pz = $("paused"); pz.textContent = t("paused"); pz.hidden = !paused;
-    chips($("queues"), ["all", "solo", "flex", "normal", "aram", "other"].filter(q => q === "all" || (data.games || []).some(g => g.q === q) || q === queue()), queue(), "q.", (v) => { pick.queue = v; save(); show(index, false); });
-    chips($("periods"), ["today", "7d", "30d", "all"], period(), "p.", (v) => { pick.period = v; save(); show(index, false); });
+    // The queue and period buttons, only when the app allows changes on the screen (and the page has them)
+    document.body.dataset.filters = allow() ? "on" : "off";
+    const choose = (key, v) => { pick.p = pick.p || {}; pick.p[cur.id] = Object.assign({}, pick.p[cur.id], { [key]: v }); save(); show(index, false); };
+    const queues = cur.kind === "rank" ? ["solo", "flex"] : cur.kind === "goals" ? []
+      : ["all", "solo", "flex", "normal", "aram", "other"].filter(q => q === "all" || (data.games || []).some(g => g.q === q) || q === queue());
+    chips($("queues"), allow() ? queues : [], queue(), "q.", (v) => choose("queue", v));
+    chips($("periods"), allow() && cur.kind !== "session" && cur.kind !== "goals" ? ["today", "7d", "30d", "all"] : [], period(), "p.", (v) => choose("period", v));
     const up = data.updated ? new Date(data.updated) : null;
     $("updated").textContent = up && !isNaN(up) ? fmt(t("updated"), tf.format(up)) : "";
   }
 
   function chips(box, values, current, prefix, onPick) {
     box.replaceChildren();
+    box.hidden = values.length === 0;
     for (const v of values) {
       const c = el("button", "chip" + (v === current ? " on" : ""), t(prefix + v));
       c.type = "button";
@@ -924,7 +959,8 @@
   if (hash.has("pause")) paused = true;
   function startIndex() {
     const want = hash.get("page"), list = enabled();
-    return want && list.includes(want) ? list.indexOf(want) : 0;
+    const at = want ? list.findIndex(p => p.id === want) : -1;
+    return at >= 0 ? at : want ? Math.max(0, list.findIndex(p => p.kind === want)) : 0;
   }
 
   // ── Data from the app ────────────────────────────────────────────────────────────────────────
@@ -933,6 +969,8 @@
     if (next.removed) { data = null; clearTimeout(timer); $("main").replaceChildren(message(t("removed"))); source.close(); return; }
     const first = !data;
     data = next; T = next.text || T;
+    const sig = JSON.stringify(next.settings || null);
+    if (pick.sig !== sig) { pick = { sig, p: {} }; save(); }
     if (next.culture && next.culture !== culture) { culture = next.culture; formats(); tick(); }
     if (next.message) { $("main").replaceChildren(message(next.message)); return; }
     // New figures: the same page again

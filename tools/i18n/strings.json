@@ -1042,6 +1042,13 @@
   ]
  },
  {
+  "key": "{0} goals",
+  "plural": "{0} goal",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "{0} gold",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
@@ -2332,12 +2339,6 @@
   ]
  },
  {
-  "key": "A page with nothing to show yet (no goals, no game timelines, no rank) is skipped.",
-  "files": [
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
-  ]
- },
- {
   "key": "A playing habit",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
@@ -2362,7 +2363,7 @@
   ]
  },
  {
-  "key": "A second monitor: open it in a browser there and go full screen (F11). Another PC, a TV or a tablet: turn on access from other devices below, then open the link in its browser. The pages take turns; tap the title to pause, or a dot to pick one. Each screen keeps the queue and period picked on it.",
+  "key": "A second monitor: open it in a browser there and go full screen (F11). Another PC, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -2708,6 +2709,12 @@
   "key": "Add or change notes on your champion's Matchups tab",
   "files": [
    "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
+  "key": "Add page",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -3061,6 +3068,12 @@
   ]
  },
  {
+  "key": "Allow changes on the screen",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Allow OBS on another PC on my network (a streaming PC)",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -3133,12 +3146,6 @@
   "key": "an inhibitor",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
-  ]
- },
- {
-  "key": "And the period",
-  "files": [
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -4421,6 +4428,12 @@
   ]
  },
  {
+  "key": "Champions listed: up to {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "Champions that aren't in any group of the current roster",
   "files": [
    "src/RosterControl.UI/Views/LibraryView.axaml"
@@ -5067,6 +5080,12 @@
   "key": "Copy a build code (it starts with RC1:) first, then paste it here.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dialogs.cs"
+  ]
+ },
+ {
+  "key": "Copy a link that shows only this page",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -6159,9 +6178,21 @@
   ]
  },
  {
+  "key": "Duplicate the page",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Duplicate the slide",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Each champion's games, win rate, KDA, CS and LP, with your roles and share of games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -6609,6 +6640,12 @@
   ]
  },
  {
+  "key": "Every role",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "Every roster's groups and champions (priority, stars, date added) as a CSV file for Excel or Google Sheets",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -7050,6 +7087,12 @@
   ]
  },
  {
+  "key": "For a screen that should only show this page: it opens on it and stays there",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "For which role?",
   "files": [
    "src/RosterControl.UI/Views/TierListsView.axaml"
@@ -7224,6 +7267,12 @@
   ]
  },
  {
+  "key": "Game cards: up to {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "Game data",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -7259,6 +7308,18 @@
   "key": "Games each day",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Games in the chart: up to {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Games in the strip: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -7346,7 +7407,8 @@
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
-   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -7371,6 +7433,12 @@
   "key": "gold a minute",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
+  "key": "Gold and CS leads over your lane opponent, and the opponents you met most.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -8358,6 +8426,12 @@
   ]
  },
  {
+  "key": "Its own time on screen",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Jade",
   "files": [
    "src/RosterControl.UI/Services/AppTheme.cs",
@@ -9014,6 +9088,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
+  ]
+ },
+ {
+  "key": "Link copied: it opens on this page and stays on it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -10423,6 +10503,12 @@
   ]
  },
  {
+  "key": "No games yet today: show the last day you played",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "No games yet. Press Refresh in Settings → Riot account.",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
@@ -10438,6 +10524,12 @@
   "key": "No ganks in these games.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
+  ]
+ },
+ {
+  "key": "No goals yet: set them on the Rank page.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -10552,6 +10644,12 @@
  },
  {
   "key": "No overlays yet. Add one: each gets its own link for OBS.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "No pages yet: add one.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -10731,7 +10829,7 @@
   ]
  },
  {
-  "key": "None picked: every page shows.",
+  "key": "None picked: every goal shows.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -11139,6 +11237,12 @@
  },
  {
   "key": "On screen and transitions",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "On screen for",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -11881,7 +11985,7 @@
   ]
  },
  {
-  "key": "Pages",
+  "key": "PAGES",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -12017,6 +12121,12 @@
   "key": "Percent stats (kill participation, damage share) are typed as percents.",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "Period",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -12306,6 +12416,12 @@
   "key": "Portable: data is stored in the data folder of this copy of the app, so each copy has its own rosters. Updates never touch it.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "Portrait screens show up to 12.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -12889,6 +13005,12 @@
   ]
  },
  {
+  "key": "Remove the page",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "Remove the slide",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -13238,6 +13360,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RankView.axaml",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
@@ -13286,6 +13409,12 @@
   "key": "Roles — each role on its own: early game, leads, objectives, champions",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Roles (when you played more than one)",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -14080,7 +14209,8 @@
  {
   "key": "Share of games",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -14369,6 +14499,12 @@
  },
  {
   "key": "Shows each roll on the Random pick page as it happens. It's best in a scene of its own (or on the stream while you roll).",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Shows queue and period buttons on it. What's picked there lasts until a setting here changes. Off, the screen only shows; turning pages and pausing still work.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -14776,12 +14912,6 @@
   "key": "Starting Items",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
-  ]
- },
- {
-  "key": "Starts on the queue",
-  "files": [
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
  {
@@ -15712,6 +15842,12 @@
   ]
  },
  {
+  "key": "The record, the last games, the win rate as it went and games each day.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "The rest are on the way.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
@@ -15924,6 +16060,12 @@
   ]
  },
  {
+  "key": "They take turns, each with its own settings; add a kind more than once to show it two ways. A page with nothing to show yet (no goals, no game timelines, no rank) is skipped.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "they took {0} a game on yours",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
@@ -15970,6 +16112,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs",
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "This dashboard has no pages: add some in Roster Control.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
  {
@@ -16177,6 +16325,12 @@
   ]
  },
  {
+  "key": "Title (optional)",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
   "key": "To have an overlay pop up now and then, or only when it changes, instead of staying on screen, set it under On screen and transitions. Keep the source visible in OBS: the overlay hides and shows itself.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -16214,6 +16368,12 @@
   "key": "Today, This stream…",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Today's record, LP and each game (or the last day you played).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {
@@ -17610,6 +17770,12 @@
   ]
  },
  {
+  "key": "Your goals as rings.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
   "key": "Your job: {0}.",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
@@ -17757,6 +17923,12 @@
   "key": "Your rank with its emblem, your name and season stats.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your rank, LP over time and LP each day, for Solo/Duo or Flex.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
  },
  {

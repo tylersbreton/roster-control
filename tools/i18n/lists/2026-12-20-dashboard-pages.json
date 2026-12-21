@@ -1,0 +1,207 @@
+[
+ {
+  "key": "{0} goals",
+  "plural": "{0} goal",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "A second monitor: open it in a browser there and go full screen (F11). Another PC, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Add page",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Allow changes on the screen",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Champions listed: up to {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Copy a link that shows only this page",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Duplicate the page",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Each champion's games, win rate, KDA, CS and LP, with your roles and share of games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Every role",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "For a screen that should only show this page: it opens on it and stays there",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Game cards: up to {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Games in the chart: up to {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Games in the strip: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Gold and CS leads over your lane opponent, and the opponents you met most.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Its own time on screen",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Link copied: it opens on this page and stays on it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "No games yet today: show the last day you played",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "No goals yet: set them on the Rank page.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "No pages yet: add one.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "None picked: every goal shows.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "On screen for",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "PAGES",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Period",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Portrait screens show up to 12.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Remove the page",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Roles (when you played more than one)",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Shows queue and period buttons on it. What's picked there lasts until a setting here changes. Off, the screen only shows; turning pages and pausing still work.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "The record, the last games, the win rate as it went and games each day.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "They take turns, each with its own settings; add a kind more than once to show it two ways. A page with nothing to show yet (no goals, no game timelines, no rank) is skipped.",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "This dashboard has no pages: add some in Roster Control.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Title (optional)",
+  "files": [
+   "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Today's record, LP and each game (or the last day you played).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Your goals as rings.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Your rank, LP over time and LP each day, for Solo/Duo or Flex.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ }
+]

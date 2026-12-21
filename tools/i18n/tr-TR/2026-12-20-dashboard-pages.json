@@ -1,0 +1,42 @@
+{
+ "list": "2026-12-20-dashboard-pages",
+ "items": [
+  {
+   "one": "{0} hedef",
+   "other": "{0} hedef"
+  },
+  "İkinci monitör: orada bir tarayıcıda aç ve tam ekrana geç (F11). Başka bir bilgisayar, TV veya tablet: aşağıdan diğer cihazlardan erişimi aç, sonra bağlantıyı tarayıcısında aç. Her şey burada ayarlanır, ekran her değişikliği takip eder.",
+  "Sayfa ekle",
+  "Ekranda değişikliğe izin ver",
+  "Listelenen şampiyonlar: en fazla {0}",
+  "Yalnızca bu sayfayı gösteren bir bağlantıyı kopyala",
+  "Sayfayı çoğalt",
+  "Her şampiyonun oyunları, galibiyet oranı, KDA, CS ve LP'si; rollerin ve oyun payınla birlikte.",
+  "Her rol",
+  "Yalnızca bu sayfayı gösterecek bir ekran için: bu sayfada açılır ve orada kalır",
+  "Oyun kartları: en fazla {0}",
+  "Grafikteki oyunlar: en fazla {0}",
+  "Şeritteki oyunlar: {0}",
+  "Koridor rakibine karşı altın ve CS farkı ve en çok karşılaştığın rakipler.",
+  "Kendi ekranda kalma süresi",
+  "Bağlantı kopyalandı: bu sayfada açılır ve orada kalır.",
+  "Bugün henüz oyun yok: oynadığın son günü göster",
+  "Henüz hedef yok: bunları Kademe sayfasında belirle.",
+  "Henüz sayfa yok: bir tane ekle.",
+  "Hiçbiri seçilmedi: tüm hedefler gösterilir.",
+  "Ekranda kalsın:",
+  "SAYFALAR",
+  "Dönem",
+  "Dikey ekranlar en fazla 12 tane gösterir.",
+  "Sayfayı kaldır",
+  "Roller (birden fazla oynadığında)",
+  "Üzerinde sıra ve dönem düğmeleri gösterir. Orada seçilen, buradaki bir ayar değişene kadar geçerli kalır. Kapalıysa ekran yalnızca gösterir; sayfa çevirme ve duraklatma yine çalışır.",
+  "Skor, son oyunlar, zaman içinde galibiyet oranı ve günlük oyunlar.",
+  "Sırayla gösterilirler, her birinin kendi ayarları vardır; bir türü iki farklı şekilde göstermek için birden fazla kez ekle. Henüz gösterecek bir şeyi olmayan sayfa (hedef, oyun zaman çizelgesi veya kademe yok) atlanır.",
+  "Bu panonun sayfası yok: Roster Control'de ekle.",
+  "Başlık (isteğe bağlı)",
+  "Bugünkü skor, LP ve her oyun (ya da oynadığın son gün).",
+  "Hedeflerin halkalar olarak.",
+  "Kademen, zaman içinde LP ve günlük LP; Tek/Çift veya Esnek için."
+ ]
+}

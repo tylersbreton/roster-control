@@ -56,6 +56,13 @@ public partial class OverlaysView : UserControl
         CloseMenus(e);
     }
 
+    private void OnDashboardPageChoiceClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: DashboardPageKindChoice choice } && DataContext is OverlaysViewModel { Selected.Content: DashboardPartViewModel part })
+            part.AddPageCommand.Execute(choice.Kind);
+        CloseMenus(e);
+    }
+
     private void CloseMenus(RoutedEventArgs e)
     {
         e.Handled = true;

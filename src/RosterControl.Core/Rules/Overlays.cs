@@ -415,40 +415,154 @@ public sealed class RandomizerOverlay
 
 /// <summary>
 /// A full-screen live dashboard for another screen (a second monitor, a TV, a tablet's browser): pages of charts about
-/// your recent games that take turns. The queue and period it starts on; each screen can pick its own, and remembers it.
+/// your recent games that take turns, each set up here (nobody may be at that screen to change it).
 /// </summary>
 public sealed class DashboardOverlay
 {
-    /// <summary><see cref="DashboardPages"/> that take turns, in their own order.</summary>
-    public List<string> Pages { get; set; } = [.. DashboardPages.All];
+    /// <summary>The pages, in the order they take turns; a kind can be in it more than once (Rank for Solo/Duo and for Flex).</summary>
+    public List<DashboardPage>? Items { get; set; }
 
-    /// <summary>How long each page stays, in seconds.</summary>
+    /// <summary>How long a page stays, in seconds, unless it has its own time.</summary>
     public int PageSeconds { get; set; } = 20;
 
-    /// <summary><see cref="DashboardQueues"/>: the games it counts to start with.</summary>
-    public string Queue { get; set; } = DashboardQueues.All;
+    /// <summary>The screen shows queue and period buttons; a pick there lasts until the settings here change.</summary>
+    public bool AllowChanges { get; set; }
 
-    /// <summary><see cref="DashboardPeriods"/>: how far back it looks to start with (the session page is always today's).</summary>
-    public string Period { get; set; } = DashboardPeriods.Week;
+    // Before pages had their own settings (test builds of December 2026): the kinds ticked, and one queue and period for all.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? Pages { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Queue { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Period { get; set; }
 
-    public const int MinPageSeconds = 5, MaxPageSeconds = 120;
+    public const int MinPageSeconds = 5, MaxPageSeconds = 120, MaxPages = 24;
+
+    /// <summary>A new dashboard's pages: one of each.</summary>
+    public static List<DashboardPage> DefaultPages() => DashboardPages.All.Select(DashboardPage.Create).ToList();
 
     public DashboardOverlay Normalized()
     {
-        Pages = (Pages ?? []).Where(DashboardPages.All.Contains).Distinct().OrderBy(p => DashboardPages.All.ToList().IndexOf(p)).ToList();
-        if (Pages.Count == 0) Pages = [.. DashboardPages.All];
+        if (Items is null)
+        {
+            var kinds = (Pages ?? []).Where(DashboardPages.All.Contains).Distinct().ToList();
+            Items = (kinds.Count > 0 ? kinds : [.. DashboardPages.All]).Select(kind =>
+            {
+                var page = DashboardPage.Create(kind);
+                if (Queue is { } queue) page.Queue = queue;
+                if (Period is { } period) page.Period = period;
+                return page;
+            }).ToList();
+        }
+        Pages = null;
+        Queue = null;
+        Period = null;
+        Items = Items.Where(p => p is not null).Take(MaxPages).ToList();
+        foreach (var page in Items) page.Normalize();
+        // Ids are each page's own (its link, the screen's picks): a copied page gets a new one
+        var seen = new HashSet<string>();
+        foreach (var page in Items) while (!seen.Add(page.Id)) page.Id = OverlayIds.New();
         PageSeconds = Math.Clamp(PageSeconds, MinPageSeconds, MaxPageSeconds);
-        if (!DashboardQueues.Ids.Contains(Queue)) Queue = DashboardQueues.All;
-        if (!DashboardPeriods.Ids.Contains(Period)) Period = DashboardPeriods.Week;
         return this;
     }
 }
 
-/// <summary>The dashboard's pages, in the order they take turns.</summary>
+/// <summary>One page of a dashboard: what it shows (<see cref="Kind"/>), the games it counts, and its own options.</summary>
+public sealed class DashboardPage
+{
+    /// <summary>Its own id (a link that holds the screen on it: #page={id}).</summary>
+    public string Id { get; set; } = "";
+
+    /// <summary><see cref="DashboardPages"/>.</summary>
+    public string Kind { get; set; } = DashboardPages.Session;
+
+    /// <summary>Its title on the screen; blank for the kind's name.</summary>
+    public string Title { get; set; } = "";
+
+    /// <summary><see cref="DashboardQueues"/> (Rank: Solo/Duo or Flex).</summary>
+    public string Queue { get; set; } = DashboardQueues.All;
+
+    /// <summary><see cref="DashboardPeriods"/> (Today and Goals have none).</summary>
+    public string Period { get; set; } = DashboardPeriods.Week;
+
+    /// <summary>Its own time on screen in seconds; null for the dashboard's.</summary>
+    public int? Seconds { get; set; }
+
+    /// <summary>Today: the most game cards. Form: the games in the strip. Lane: the games in the chart.</summary>
+    public int Games { get; set; }
+
+    /// <summary>Champions: the most listed.</summary>
+    public int Champions { get; set; } = 10;
+
+    /// <summary>Champions: the roles panel (when you played more than one).</summary>
+    public bool ShowRoles { get; set; } = true;
+
+    /// <summary>Champions: the share of games ring.</summary>
+    public bool ShowShare { get; set; } = true;
+
+    /// <summary>Today: with no games yet today, the last day you played instead.</summary>
+    public bool LastDay { get; set; } = true;
+
+    /// <summary>Lane: <see cref="DashboardRoles"/>; blank for every role.</summary>
+    public string Role { get; set; } = "";
+
+    /// <summary>Goals: the goals' ids; empty for all of them.</summary>
+    public List<string> Goals { get; set; } = [];
+
+    public const int MaxTitleLength = 40, MinChampions = 3, MaxChampions = 20;
+
+    /// <summary>The games setting's range and default for a kind (0 when it has none).</summary>
+    public static (int Min, int Max, int Default) GamesRange(string kind) => kind switch
+    {
+        DashboardPages.Session => (2, 20, 10),
+        DashboardPages.Form => (5, 30, 20),
+        DashboardPages.Lane => (10, 60, 40),
+        _ => (0, 0, 0),
+    };
+
+    public bool HasPeriod => Kind is not (DashboardPages.Session or DashboardPages.Goals);
+    public bool HasQueue => Kind != DashboardPages.Goals;
+
+    public static DashboardPage Create(string kind)
+    {
+        var page = new DashboardPage { Id = OverlayIds.New(), Kind = kind, Games = GamesRange(kind).Default };
+        if (kind == DashboardPages.Rank) page.Queue = DashboardQueues.Solo;
+        page.Normalize();
+        return page;
+    }
+
+    public DashboardPage Copy() => new()
+    {
+        Id = OverlayIds.New(), Kind = Kind, Title = Title, Queue = Queue, Period = Period, Seconds = Seconds, Games = Games, Champions = Champions,
+        ShowRoles = ShowRoles, ShowShare = ShowShare, LastDay = LastDay, Role = Role, Goals = [.. Goals],
+    };
+
+    public void Normalize()
+    {
+        if (!OverlayIds.IsValid(Id)) Id = OverlayIds.New();
+        if (!DashboardPages.All.Contains(Kind)) Kind = DashboardPages.Session;
+        Title = (Title ?? "").Trim();
+        if (Title.Length > MaxTitleLength) Title = Title[..MaxTitleLength];
+        if (!DashboardQueues.Ids.Contains(Queue)) Queue = DashboardQueues.All;
+        if (Kind == DashboardPages.Rank && Queue != DashboardQueues.Flex) Queue = DashboardQueues.Solo;
+        if (!DashboardPeriods.Ids.Contains(Period)) Period = DashboardPeriods.Week;
+        if (Seconds is { } s) Seconds = Math.Clamp(s, DashboardOverlay.MinPageSeconds, DashboardOverlay.MaxPageSeconds);
+        var (min, max, def) = GamesRange(Kind);
+        Games = max == 0 ? 0 : Games == 0 ? def : Math.Clamp(Games, min, max);
+        Champions = Math.Clamp(Champions == 0 ? 10 : Champions, MinChampions, MaxChampions);
+        if (!DashboardRoles.Ids.Contains(Role ?? "")) Role = "";
+        Goals = (Goals ?? []).Where(g => !string.IsNullOrEmpty(g)).Distinct().ToList();
+    }
+}
+
+/// <summary>The dashboard's kinds of page.</summary>
 public static class DashboardPages
 {
     public const string Session = "session", Form = "form", Champions = "champions", Lane = "lane", Rank = "rank", Goals = "goals";
     public static readonly IReadOnlyList<string> All = [Session, Form, Champions, Lane, Rank, Goals];
+}
+
+/// <summary>The roles a Lane page can keep to (the page's names for them, in the role order); blank for all.</summary>
+public static class DashboardRoles
+{
+    public static readonly IReadOnlyList<string> Ids = ["", "top", "jungle", "middle", "bottom", "support"];
 }
 
 /// <summary>The games the dashboard counts: every queue, or one (other: every queue not named).</summary>

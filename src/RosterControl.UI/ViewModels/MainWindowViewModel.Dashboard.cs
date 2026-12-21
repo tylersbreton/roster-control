@@ -9,7 +9,7 @@ namespace RosterControl.UI.ViewModels;
 /// <summary>
 /// The live dashboard (a Stream overlays type): a full-screen page for another screen, with pages of charts that take
 /// turns. The app sends it every game it has (newest first, up to <see cref="DashboardGames"/>) as compact rows, the
-/// ranks, the LP history and the goals; the page adds them up for the queue and period picked on it.
+/// ranks, the LP history and the goals; the page adds them up for each page's queue and period.
 /// </summary>
 public sealed partial class MainWindowViewModel
 {
@@ -24,7 +24,7 @@ public sealed partial class MainWindowViewModel
         var state = new Dictionary<string, object?>
         {
             ["kind"] = OverlayTypes.Dashboard,
-            ["settings"] = new DashboardSettingsData(settings.Pages, settings.PageSeconds, settings.Queue, settings.Period),
+            ["settings"] = new DashboardSettingsData(settings.Items ?? [], settings.PageSeconds, settings.AllowChanges),
             ["culture"] = L.Culture.Name,
             ["text"] = DashboardText(),
         };
@@ -39,7 +39,7 @@ public sealed partial class MainWindowViewModel
         state["games"] = facts.Games;
         state["lp"] = facts.Lp;
         state["ladder"] = facts.Ladder;
-        state["goals"] = GoalViewModels().Select(g => new DashboardGoalData(g.Title, g.ProgressText, Math.Clamp(g.Fraction, 0, 1), g.PercentText,
+        state["goals"] = GoalViewModels().Select(g => new DashboardGoalData(g.Goal.Id, g.Title, g.ProgressText, Math.Clamp(g.Fraction, 0, 1), g.PercentText,
             g.Reached ? "good" : g.Goal.Kind == GoalKind.Habit ? "bad" : "gold")).ToList();
         state["updated"] = RiotHistory.CheckedAt;
         return state;
@@ -180,6 +180,7 @@ public sealed partial class MainWindowViewModel
         ["updated"] = L.T("Updated {0}"),
         ["offline"] = L.T("Lost the connection to Roster Control. Trying again…"),
         ["removed"] = L.T("This dashboard was removed in Roster Control."),
+        ["noPages"] = L.T("This dashboard has no pages: add some in Roster Control."),
         ["top"] = PositionInfo.All[0].DisplayName(),
         ["jungle"] = PositionInfo.All[1].DisplayName(),
         ["middle"] = PositionInfo.All[2].DisplayName(),
@@ -191,7 +192,7 @@ public sealed partial class MainWindowViewModel
         IReadOnlyDictionary<string, List<DashboardLpPoint>> Lp, IReadOnlyList<DashboardStep> Ladder);
 }
 
-public sealed record DashboardSettingsData(IReadOnlyList<string> Pages, int Seconds, string Queue, string Period);
+public sealed record DashboardSettingsData(IReadOnlyList<DashboardPage> Pages, int Seconds, bool AllowChanges);
 
 /// <summary>
 /// One game, kept short (the page gets hundreds): id, end time (ms), queue (<see cref="DashboardQueues"/>), win, champion
@@ -207,4 +208,4 @@ public sealed record DashboardLpPoint(long T, int V, string Text);
 
 public sealed record DashboardStep(int V, string Label);
 
-public sealed record DashboardGoalData(string Title, string Progress, double Fraction, string Percent, string Tone);
+public sealed record DashboardGoalData(string Id, string Title, string Progress, double Fraction, string Percent, string Tone);

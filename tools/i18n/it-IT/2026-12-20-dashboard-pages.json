@@ -1,0 +1,42 @@
+{
+ "list": "2026-12-20-dashboard-pages",
+ "items": [
+  {
+   "one": "{0} traguardo",
+   "other": "{0} traguardi"
+  },
+  "Un secondo monitor: aprila lì in un browser e passa a schermo intero (F11). Un altro PC, una TV o un tablet: attiva qui sotto l'accesso da altri dispositivi, poi apri il link nel suo browser. Tutto si imposta qui e lo schermo segue ogni modifica.",
+  "Aggiungi pagina",
+  "Consenti modifiche sullo schermo",
+  "Campioni elencati: fino a {0}",
+  "Copia un link che mostra solo questa pagina",
+  "Duplica la pagina",
+  "Partite, % vittorie, KDA, CS e PL di ogni campione, con i tuoi ruoli e la quota di partite.",
+  "Ogni ruolo",
+  "Per uno schermo che deve mostrare solo questa pagina: si apre su di essa e ci resta",
+  "Schede partita: fino a {0}",
+  "Partite nel grafico: fino a {0}",
+  "Partite nella striscia: {0}",
+  "Vantaggio di oro e CS sul tuo avversario di corsia e gli avversari incontrati più spesso.",
+  "Tempo sullo schermo personalizzato",
+  "Link copiato: si apre su questa pagina e ci resta.",
+  "Ancora nessuna partita oggi: mostra l'ultimo giorno in cui hai giocato",
+  "Ancora nessun traguardo: impostali nella pagina Grado.",
+  "Ancora nessuna pagina: aggiungine una.",
+  "Nessuno scelto: vengono mostrati tutti i traguardi.",
+  "Sullo schermo per",
+  "PAGINE",
+  "Periodo",
+  "Gli schermi in verticale ne mostrano fino a 12.",
+  "Rimuovi la pagina",
+  "Ruoli (se hai giocato più di un ruolo)",
+  "Mostra lì i pulsanti di coda e periodo. Ciò che viene scelto lì dura finché non cambia un'impostazione qui. Se disattivato, lo schermo si limita a mostrare; cambiare pagina e mettere in pausa funzionano comunque.",
+  "Il record, le ultime partite, la % vittorie nel tempo e le partite al giorno.",
+  "Si alternano, ognuna con le sue impostazioni; aggiungi un tipo più volte per mostrarlo in due modi. Una pagina senza ancora nulla da mostrare (nessun traguardo, cronologia delle partite o grado) viene saltata.",
+  "Questa dashboard non ha pagine: aggiungine in Roster Control.",
+  "Titolo (facoltativo)",
+  "Il record di oggi, i PL e ogni partita (o dell'ultimo giorno in cui hai giocato).",
+  "I tuoi traguardi come anelli.",
+  "Il tuo grado, i PL nel tempo e al giorno, per Singolo/Coppia o Flex."
+ ]
+}

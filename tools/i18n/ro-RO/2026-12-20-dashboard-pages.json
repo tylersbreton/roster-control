@@ -1,0 +1,43 @@
+{
+ "list": "2026-12-20-dashboard-pages",
+ "items": [
+  {
+   "one": "{0} țintă",
+   "few": "{0} ținte",
+   "other": "{0} de ținte"
+  },
+  "Un al doilea monitor: deschide-l acolo într-un browser și treci pe ecran complet (F11). Alt PC, televizor sau tabletă: activează mai jos accesul de pe alte dispozitive, apoi deschide linkul în browserul lor. Totul se setează aici, iar ecranul urmărește fiecare schimbare.",
+  "Adaugă pagină",
+  "Permite modificări pe ecran",
+  "Campioni afișați: până la {0}",
+  "Copiază un link care arată doar această pagină",
+  "Duplică pagina",
+  "Jocurile, rata de victorii, KDA, CS și LP ale fiecărui campion, cu rolurile tale și ponderea jocurilor.",
+  "Orice rol",
+  "Pentru un ecran care trebuie să arate doar această pagină: se deschide pe ea și rămâne acolo",
+  "Carduri de joc: până la {0}",
+  "Jocuri în grafic: până la {0}",
+  "Jocuri în bandă: {0}",
+  "Avantajul de aur și de CS față de adversarul de culoar și adversarii întâlniți cel mai des.",
+  "Timp propriu pe ecran",
+  "Link copiat: se deschide pe această pagină și rămâne acolo.",
+  "Încă niciun joc azi: arată ultima zi în care ai jucat",
+  "Încă nu există ținte: setează-le pe pagina Rang.",
+  "Încă nu există pagini: adaugă una.",
+  "Niciuna aleasă: se afișează toate țintele.",
+  "Pe ecran timp de",
+  "PAGINI",
+  "Perioadă",
+  "Ecranele pe verticală arată până la 12.",
+  "Elimină pagina",
+  "Roluri (când ai jucat mai mult de unul)",
+  "Arată pe ea butoane pentru coadă și perioadă. Ce se alege acolo rămâne până când se schimbă o setare de aici. Dezactivat, ecranul doar arată; schimbarea paginilor și pauza funcționează.",
+  "Bilanțul, ultimele jocuri, rata de victorii în timp și jocurile pe zi.",
+  "Se schimbă pe rând, fiecare cu setările ei; adaugă un tip de mai multe ori ca să-l arăți în două feluri. O pagină fără nimic de arătat încă (fără ținte, cronologii ale jocurilor sau rang) este omisă.",
+  "Acest panou nu are pagini: adaugă câteva în Roster Control.",
+  "Titlu (opțional)",
+  "Bilanțul de azi, LP și fiecare joc (sau ultima zi în care ai jucat).",
+  "Țintele tale sub formă de inele.",
+  "Rangul tău, LP în timp și LP pe zi, pentru Solo/Duo sau Flex."
+ ]
+}

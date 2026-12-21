@@ -1,0 +1,42 @@
+{
+ "list": "2026-12-20-dashboard-pages",
+ "items": [
+  {
+   "one": "{0} Ziel",
+   "other": "{0} Ziele"
+  },
+  "Zweiter Monitor: Öffne ihn dort in einem Browser und wechsle in den Vollbildmodus (F11). Anderer PC, Fernseher oder Tablet: Aktiviere unten den Zugriff von anderen Geräten und öffne den Link dann in dessen Browser. Alles wird hier eingestellt, und der Bildschirm folgt jeder Änderung.",
+  "Seite hinzufügen",
+  "Änderungen am Bildschirm erlauben",
+  "Aufgelistete Champions: bis zu {0}",
+  "Einen Link kopieren, der nur diese Seite zeigt",
+  "Seite duplizieren",
+  "Spiele, Siegrate, KDA, CS und LP jedes Champions, mit deinen Rollen und Spielanteil.",
+  "Jede Rolle",
+  "Für einen Bildschirm, der nur diese Seite zeigen soll: Er öffnet sich darauf und bleibt dort",
+  "Spielkarten: bis zu {0}",
+  "Spiele im Diagramm: bis zu {0}",
+  "Spiele im Streifen: {0}",
+  "Gold- und CS-Vorsprung gegenüber deinem Lane-Gegner und die Gegner, auf die du am häufigsten getroffen bist.",
+  "Eigene Anzeigedauer",
+  "Link kopiert: Er öffnet sich auf dieser Seite und bleibt dort.",
+  "Heute noch keine Spiele: den letzten Spieltag zeigen",
+  "Noch keine Ziele: Lege sie auf der Seite Rang fest.",
+  "Noch keine Seiten: Füge eine hinzu.",
+  "Keine ausgewählt: Alle Ziele werden angezeigt.",
+  "Angezeigt für",
+  "SEITEN",
+  "Zeitraum",
+  "Hochkant-Bildschirme zeigen bis zu 12.",
+  "Seite entfernen",
+  "Rollen (wenn du mehr als eine gespielt hast)",
+  "Zeigt dort Schaltflächen für Warteschlange und Zeitraum. Die Auswahl dort gilt, bis hier eine Einstellung geändert wird. Aus: Der Bildschirm zeigt nur an; Blättern und Pausieren funktionieren weiterhin.",
+  "Die Bilanz, die letzten Spiele, die Siegrate im Verlauf und die Spiele pro Tag.",
+  "Sie wechseln sich ab, jede mit eigenen Einstellungen; füge eine Art mehrmals hinzu, um sie auf zwei Arten zu zeigen. Eine Seite, auf der es noch nichts zu zeigen gibt (keine Ziele, keine Spielverläufe, kein Rang), wird übersprungen.",
+  "Dieses Dashboard hat keine Seiten: Füge in Roster Control welche hinzu.",
+  "Titel (optional)",
+  "Die heutige Bilanz, LP und jedes Spiel (oder vom letzten Spieltag).",
+  "Deine Ziele als Ringe.",
+  "Dein Rang, LP im Zeitverlauf und LP pro Tag, für Solo/Duo oder Flex."
+ ]
+}
