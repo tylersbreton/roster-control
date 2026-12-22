@@ -241,6 +241,7 @@
   "Changes": "Změny",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "Pokud se tyto zásady změní, nová verze bude zveřejněna na této stránce s novým datem. Všechny dřívější verze jsou v historii projektu na GitHubu.",
   "Contact": "Kontakt",
+  "So your devices can be listed in Settings, each one adds its name, its kind (such as iPhone or Windows PC), when it joined and last synced, and a public key to the synced data, encrypted with everything else. When you remove a device, your other devices move to a new secret: the old copy on the server is replaced by a small locked note that only they can use, and it's deleted once no device has read it for 180 days.": "Aby šla tvá zařízení vypsat v Nastavení, každé k synchronizovaným datům přidá svůj název, druh (například iPhone nebo PC s Windows), kdy se připojilo a kdy se naposledy synchronizovalo, a veřejný klíč, vše šifrované spolu se zbytkem. Když zařízení odebereš, ostatní zařízení přejdou na nové tajemství: stará kopie na serveru se nahradí malou zamčenou zprávou, kterou mohou použít jen ony, a smaže se, jakmile ji žádné zařízení 180 dní nepřečte.",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "S dotazy k ochraně soukromí použij Odeslat zpětnou vazbu dole v Nastavení aplikace, nebo otevři issue na GitHubu.",
   "Open an issue": "Otevřít issue",
   "Terms of Service | Roster Control": "Podmínky služby | Roster Control",

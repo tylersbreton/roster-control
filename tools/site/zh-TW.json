@@ -199,6 +199,7 @@
   "Changes": "變更",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "如果本政策有變更，新版本會連同新日期釋出在本頁面上。所有舊版本都儲存在 GitHub 上的專案歷史中。",
   "Contact": "聯絡方式",
+  "So your devices can be listed in Settings, each one adds its name, its kind (such as iPhone or Windows PC), when it joined and last synced, and a public key to the synced data, encrypted with everything else. When you remove a device, your other devices move to a new secret: the old copy on the server is replaced by a small locked note that only they can use, and it's deleted once no device has read it for 180 days.": "為了能在設定中列出你的裝置，每臺裝置會把自己的名稱、型別（例如 iPhone 或 Windows 電腦）、加入時間和上次同步時間，以及一個公鑰新增到同步資料中，並與其他內容一起加密。移除一臺裝置時，你的其他裝置會改用新的金鑰：伺服器上的舊副本會被替換為一條只有它們能使用的小型加密便條，並在 180 天內沒有任何裝置讀取後刪除。",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "如有隱私方面的問題，請使用應用“設定”底部的“傳送意見回饋”，或在 GitHub 上提交 issue。",
   "Open an issue": "提交 issue",
   "Tips": "贊助",

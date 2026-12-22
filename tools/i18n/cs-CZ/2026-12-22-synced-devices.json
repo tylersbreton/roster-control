@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-synced-devices",
+ "items": [
+  "Do synchronizace se připojilo zařízení {0}.",
+  "Telefon s Androidem",
+  "Tablet s Androidem",
+  "Nepodařilo se ho odebrat: ",
+  "iPad",
+  "iPhone",
+  "Příště, až se pokusí synchronizovat, přestane to dělat a ponechá si data, která má. Ostatní zařízení samy přejdou na nový klíč, takže nic synchronizovaného od teď nepřečte. Chceš-li ho později přidat zpět, použij Přidat zařízení.",
+  "Naposledy synchronizováno {0}",
+  "Linuxový PC",
+  "Mac",
+  "Odebrat {0}?",
+  "Odebrat ze synchronizace: přestane se synchronizovat a ponechá si svá data",
+  "{0} odebráno ze synchronizace.",
+  "Uložit",
+  "Synchronizováno dnes",
+  "Toto zařízení",
+  "Toto zařízení bylo odebráno ze synchronizace na jiném zařízení. Ponechává si svá data.",
+  "PC s Windows"
+ ]
+}

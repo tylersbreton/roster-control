@@ -95,7 +95,8 @@ public interface ISyncServer
     Task<SyncDownload?> GetAsync(string spaceId, string token, long knownVersion, CancellationToken cancellationToken = default);
 
     /// <summary>Replaces the copy if it's still <paramref name="expectedVersion"/> (0 = there's none yet); returns the new version. A newer copy throws with <see cref="SyncFailure.Conflict"/>.</summary>
-    Task<long> PutAsync(string spaceId, string token, long expectedVersion, string data, CancellationToken cancellationToken = default);
+    /// <param name="lockAfter">The space's last put: later puts and deletes are refused (a device was removed and the others moved).</param>
+    Task<long> PutAsync(string spaceId, string token, long expectedVersion, string data, CancellationToken cancellationToken = default, bool lockAfter = false);
 
     /// <summary>Deletes the copy (every device stops syncing). Already gone counts as done.</summary>
     Task DeleteAsync(string spaceId, string token, CancellationToken cancellationToken = default);

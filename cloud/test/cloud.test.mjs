@@ -1234,6 +1234,19 @@ test("a sync copy is replaced only over the version a device merged with, and on
   assert.equal((await handle(new Request("https://worker.test/v1/sync/get"), env)).status, 404, "POST only");
 });
 
+test("a moved sync is locked: its note stays readable, and nobody can change or delete it", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  await sync(env, "put", { version: 0, data: syncData(1) });
+  assert.deepEqual(await sync(env, "put", { version: 1, data: syncData(2), lock: true }), { status: 200, body: { version: 2 } });
+  assert.deepEqual(await sync(env, "get", { version: 0 }), { status: 200, body: { version: 2, data: syncData(2) } }, "the note is read like a copy");
+  assert.deepEqual(await sync(env, "put", { version: 2, data: syncData(3) }), { status: 423, body: { error: "This sync moved.", version: 2 } });
+  assert.equal((await sync(env, "delete", {})).status, 423);
+  assert.equal(db.prepare("SELECT data FROM sync_spaces").get().data, syncData(2));
+  await sync(env, "put", { version: 0, data: syncData(1), id: "a".repeat(32), lock: "yes" });
+  assert.equal(db.prepare("SELECT locked FROM sync_spaces WHERE id = ?").get("a".repeat(32)).locked, 0, "a new space isn't locked");
+});
+
 test("sync spaces nobody synced for 180 days are deleted, and reads keep a space alive", async () => {
   const db = database();
   const env = { DB: d1(db) };

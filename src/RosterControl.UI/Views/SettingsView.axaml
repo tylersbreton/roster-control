@@ -213,6 +213,47 @@
               <c:LucideIcon Kind="triangle-alert" Width="13" Height="13" Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding Shell.HasSyncProblem}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding Shell.SyncStatus}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" Name="SyncStatus" />
             </StackPanel>
+            <!-- The devices that sync: rename any, remove another (MainWindowViewModel.SyncDevices). -->
+            <ItemsControl ItemsSource="{Binding Shell.SyncDevices}" Name="SyncDevices">
+              <ItemsControl.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="Shell.IsSyncOn" />
+                  <Binding Path="Shell.HasSyncDevices" />
+                </MultiBinding>
+              </ItemsControl.IsVisible>
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SyncDeviceRowViewModel">
+                  <Border Classes="tile" Padding="10,6" MinHeight="44">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <c:LucideIcon Kind="{Binding Icon}" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Teal}" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1" IsVisible="{Binding !IsEditing}">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" />
+                      </StackPanel>
+                      <TextBox Grid.Column="1" Text="{Binding EditName}" IsVisible="{Binding IsEditing}" MaxLength="40" VerticalAlignment="Center" Name="DeviceName">
+                        <TextBox.KeyBindings>
+                          <KeyBinding Gesture="Enter" Command="{Binding SaveRenameCommand}" />
+                          <KeyBinding Gesture="Escape" Command="{Binding CancelRenameCommand}" />
+                        </TextBox.KeyBindings>
+                      </TextBox>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <Button Classes="plain" Command="{Binding StartRenameCommand}" IsVisible="{Binding !IsEditing}" c:Tr.Tip="Rename">
+                          <c:LucideIcon Kind="pencil" Width="13" Height="13" />
+                        </Button>
+                        <Button Classes="plain" Command="{Binding SaveRenameCommand}" IsVisible="{Binding IsEditing}" c:Tr.Tip="Save">
+                          <c:LucideIcon Kind="check" Width="14" Height="14" Foreground="{DynamicResource Brush.Good}" />
+                        </Button>
+                        <Button Classes="plain" Command="{Binding RemoveCommand}" IsVisible="{Binding IsOther}" IsEnabled="{Binding !$parent[UserControl].((vm:SettingsViewModel)DataContext).Shell.IsSyncBusy}"
+                                c:Tr.Tip="Remove from sync: it stops syncing and keeps its data">
+                          <c:LucideIcon Kind="x" Width="13" Height="13" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding Shell.IsSyncOff}">
               <Button Classes="primary small" Command="{Binding Shell.TurnOnSyncCommand}" IsEnabled="{Binding !Shell.IsSyncBusy}" Name="TurnOnSync"
                       c:Tr.Tip="Start syncing from this device, then add your other devices with a code">

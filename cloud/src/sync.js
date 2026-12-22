@@ -1,8 +1,11 @@
 // Sync between a person's devices: one encrypted copy of their data per "space", replaced whole.
 //
 //   POST /v1/sync/get     {id, token, version}        → 200 {"version", "data"} ({"version"} alone when it's still `version`), 404 none
-//   POST /v1/sync/put     {id, token, version, data}  → 200 {"version"}; 409 {"version"} when the copy isn't `version` anymore
+//   POST /v1/sync/put     {id, token, version, data, lock?}  → 200 {"version"}; 409 {"version"} when the copy isn't `version` anymore
 //   POST /v1/sync/delete  {id, token}                 → 200 {} (every device stops syncing)
+//
+// `lock: true` makes that put the space's last: a device removed another one, moved the rest to a new space, and left a
+// note here that only they can use. Later puts and deletes get 423, so the removed device can't undo the move.
 //
 // The devices share a secret that never comes here: the id and the token are hashes of it, and the data is encrypted
 // with keys made from it on the device (src/RosterControl.Core/Sync/SyncSpace.cs), so this server can't read what it
@@ -55,7 +58,7 @@ async function body(request) {
 
 /** The space, if the token is its token: {row} or {error}; {row: null} when there's no such space. */
 async function space(env, value) {
-  const row = await env.DB.prepare(`SELECT id, token_hash, version, data, seen_at FROM sync_spaces WHERE id = ?1`).bind(value.id).first();
+  const row = await env.DB.prepare(`SELECT id, token_hash, version, data, seen_at, locked FROM sync_spaces WHERE id = ?1`).bind(value.id).first();
   if (!row) return { row: null };
   if (!same(row.token_hash, await sha256(value.token))) return { error: reply({ error: "This device can't open that sync." }, 401) };
   return { row };
@@ -91,9 +94,10 @@ export async function put(request, env, now = Date.now()) {
     if (!made.meta?.changes) return reply({ error: "Another device synced first.", version: 1 }, 409);
     return reply({ version: 1 });
   }
+  if (row.locked) return reply({ error: "This sync moved.", version: row.version }, 423);
   // Only over the copy the device merged with: otherwise it would drop another device's changes.
-  const updated = await env.DB.prepare(`UPDATE sync_spaces SET version = version + 1, data = ?3, size = ?4, updated_at = ?5, seen_at = ?5
-    WHERE id = ?1 AND version = ?2`).bind(value.id, expected, value.data, value.data.length, now).run();
+  const updated = await env.DB.prepare(`UPDATE sync_spaces SET version = version + 1, data = ?3, size = ?4, updated_at = ?5, seen_at = ?5, locked = ?6
+    WHERE id = ?1 AND version = ?2 AND locked = 0`).bind(value.id, expected, value.data, value.data.length, now, value.lock === true ? 1 : 0).run();
   if (!updated.meta?.changes) return reply({ error: "Another device synced first.", version: row.version }, 409);
   return reply({ version: expected + 1 });
 }
@@ -104,6 +108,7 @@ export async function remove(request, env, now = Date.now()) {
   if (!(await allow(env.DB, "sync.put", await ipHash(request), now, LIMITS["sync.put"]))) return reply({ error: "Too many syncs from here. Try again later." }, 429);
   const { row, error: denied } = await space(env, value);
   if (denied) return denied;
+  if (row?.locked) return reply({ error: "This sync moved." }, 423);
   if (row) await env.DB.prepare(`DELETE FROM sync_spaces WHERE id = ?1`).bind(value.id).run();
   return reply({});
 }

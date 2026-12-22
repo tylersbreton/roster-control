@@ -881,6 +881,12 @@
   ]
  },
  {
+  "key": "{0} joined sync.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "{0} minutes ago",
   "plural": "{0} minute ago",
   "files": [
@@ -1800,6 +1806,18 @@
   "key": "An item block's name is too long or has a link.",
   "files": [
    "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Android phone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Android tablet",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -3551,6 +3569,12 @@
   "key": "Couldn't read the file: ",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs"
+  ]
+ },
+ {
+  "key": "Couldn't remove it: ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -5363,6 +5387,24 @@
   ]
  },
  {
+  "key": "iPad",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "iPhone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "It stops syncing the next time it tries, and keeps the data it has. Your other devices switch to a new key by themselves, so it can't read anything synced from now on. To add it back later, use Add a device.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "Item",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
@@ -5699,6 +5741,12 @@
   ]
  },
  {
+  "key": "Last synced {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "Later",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -5872,6 +5920,12 @@
   ]
  },
  {
+  "key": "Linux PC",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "Listed stats only: passives and actives aren't counted.",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -5973,6 +6027,12 @@
   "key": "Lowest first",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Mac",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -8578,6 +8638,7 @@
  {
   "key": "Remove",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs",
    "src/RosterControl.UI/Views/CounterPicksView.axaml",
    "src/RosterControl.UI/Views/DraftView.axaml",
    "src/RosterControl.UI/Views/ItemSetView.axaml",
@@ -8596,6 +8657,12 @@
   "key": "Remove {0} from the roster",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs"
+  ]
+ },
+ {
+  "key": "Remove {0}?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -8622,6 +8689,12 @@
   "key": "Remove from item set",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
+  ]
+ },
+ {
+  "key": "Remove from sync: it stops syncing and keeps its data",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -8677,6 +8750,12 @@
   ]
  },
  {
+  "key": "Removed {0} from sync.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "Removed item",
   "files": [
    "src/RosterControl.UI/ViewModels/QuickLookViewModel.cs",
@@ -8699,6 +8778,7 @@
   "key": "Rename",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/SettingsView.axaml",
    "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
@@ -9175,6 +9255,12 @@
   "key": "Same cost",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
+  ]
+ },
+ {
+  "key": "Save",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -10411,6 +10497,12 @@
   ]
  },
  {
+  "key": "Synced today",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "Syncing…",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
@@ -11087,6 +11179,12 @@
   ]
  },
  {
+  "key": "This device",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "This device already syncs with other devices. It stops syncing with them and joins the new ones instead.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
@@ -11112,6 +11210,12 @@
  },
  {
   "key": "This device keeps its data, but changes no longer go to or come from your other devices. They go on syncing with each other.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device was removed from sync on another device. It keeps its data.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
@@ -11722,6 +11826,12 @@
   "key": "Window",
   "files": [
    "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Windows PC",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {

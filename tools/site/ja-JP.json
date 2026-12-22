@@ -199,6 +199,7 @@
   "Changes": "変更について",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "このポリシーを変更した場合は、新しい日付とともにこのページに掲載します。過去のすべての版は、GitHubのプロジェクト履歴で確認できます。",
   "Contact": "お問い合わせ",
+  "So your devices can be listed in Settings, each one adds its name, its kind (such as iPhone or Windows PC), when it joined and last synced, and a public key to the synced data, encrypted with everything else. When you remove a device, your other devices move to a new secret: the old copy on the server is replaced by a small locked note that only they can use, and it's deleted once no device has read it for 180 days.": "設定に端末を一覧表示できるように、各端末は名前、種類（iPhone や Windows PC など）、参加日時、最終同期日時、公開鍵を同期データに追加し、ほかのデータと一緒に暗号化されます。端末を削除すると、ほかの端末は新しい秘密鍵に切り替わります。サーバー上の古いコピーは、ほかの端末だけが使える小さなロック付きメモに置き換えられ、どの端末も180日間読み取らなければ削除されます。",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "プライバシーに関するご質問は、アプリの「設定」の一番下にある「フィードバックを送る」から、またはGitHubでissueを作成してお寄せください。",
   "Open an issue": "issueを作成",
   "Tips": "チップ",
