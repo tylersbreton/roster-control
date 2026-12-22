@@ -276,10 +276,12 @@ function renderTiles() {
     tiles.push(tile({ label: "Riot lookups", value: riot, format: fmt.compact, detail: "games, timelines, ranks, Riot IDs", key: range }));
     tiles.push(tile({ label: "Share codes made", value: shares, detail: RANGE_LABEL[range], key: range }));
   } else tiles.push(tile({ label: "Requests", value: "–", detail: `Couldn't load: ${u.error}` }));
-  const win = windowsModel();
-  if (win) {
-    const last = win.series.at(-1);
-    tiles.push(tile({ label: "Windows installs", value: last?.installs ?? 0, detail: `all time · ${fmt.int(last?.copies ?? 0)} copies updating`, spark: sparkline(win.series.map(x => x.installs), { key: "spark:windows" }) }));
+  const desktop = desktopModel();
+  if (desktop) {
+    const last = desktop.days.at(-1);
+    tiles.push(tile({ label: "Windows installs", value: last?.win.installs ?? 0, detail: `all time · ${fmt.int(last?.win.copies ?? 0)} copies updating`, spark: sparkline(desktop.days.map(x => x.win.installs), { key: "spark:windows" }) }));
+    tiles.push(tile({ label: "Mac installs", value: last?.mac.installs ?? 0, detail: desktop.mac.series.length ? `all time · ${fmt.int(last?.mac.copies ?? 0)} copies updating` : "no Mac release yet",
+      spark: sparkline(desktop.days.map(x => x.mac.installs), { colorVar: "--s3", key: "spark:mac" }) }));
   }
   if (d.ok) {
     const days = d.data.appStore?.days ?? [];
@@ -518,28 +520,48 @@ function renderClients() {
   }, () => table([{ label: "Version", value: r => r.k }, { label: "Requests", num: true, value: r => fmt.int(r.n) }], versions));
 }
 
-function windowsModel() {
+/**
+ * Windows and the Mac side by side: each platform's model, and one row per day for both. The numbers are all-time
+ * totals, so a day one platform has no snapshot for keeps its last total (zero before its first release).
+ */
+function desktopModel() {
   const d = partOf("downloads");
   if (!d.ok && !state.github?.releases) return null;
-  const github = state.github?.releases ?? null;
-  return computeDownloads(d.ok ? d.data.releaseDays ?? [] : [], github, new Date());
+  const github = state.github?.releases ?? null, recorded = d.ok ? d.data.releaseDays ?? [] : [], now = new Date();
+  const win = computeDownloads(recorded, github, now, "win"), mac = computeDownloads(recorded, github, now, "mac");
+  const zero = { installs: 0, copies: 0 };
+  const at = (series, day) => series.findLast(s => s.day <= day) ?? zero;
+  const days = [...new Set([...win.series, ...mac.series].map(s => s.day))].sort().map(day => ({ day, win: at(win.series, day), mac: at(mac.series, day) }));
+  // One row per release: Mac files from 1.17.0 on, so older releases have no Mac numbers.
+  const byTag = new Map();
+  for (const [key, model] of [["win", win], ["mac", mac]])
+    for (const r of model.releases) byTag.set(r.tag, { tag: r.tag, ...byTag.get(r.tag), [key]: r });
+  const releases = [...byTag.values()].sort((a, b) => b.tag.localeCompare(a.tag, "en", { numeric: true }));
+  return { win, mac, days, releases };
 }
 
-function renderWindows() {
-  const model = windowsModel();
+function renderDesktop() {
+  const model = desktopModel();
   const asof = document.getElementById("windows-asof");
   asof.textContent = state.github?.releases ? "live" : "recorded";
   asof.className = state.github?.releases ? "asof live" : "asof";
   if (!model) return fill("windows", partOf("downloads"));
-  const x = model.series.map(s => new Date(s.day + "T12:00:00Z"));
+  const x = model.days.map(s => new Date(s.day + "T12:00:00Z"));
+  const n = (r, key, part) => (r[key] ? fmt.int(r[key][part]) : "–");
   fill("windows", { ok: true }, el => {
     timeChart(el, { x, stacked: false, total: false, key: "windows", series: [
-      { label: "New installs (zip downloads)", color: "--s1", values: model.series.map(s => s.installs) },
-      { label: "Installed copies updating", color: "--s2", values: model.series.map(s => s.copies) },
+      { label: "Windows: new installs (zip downloads)", color: "--s1", values: model.days.map(s => s.win.installs) },
+      { label: "Windows: installed copies updating", color: "--s2", values: model.days.map(s => s.win.copies) },
+      { label: "Mac: new installs (zip downloads)", color: "--s3", values: model.days.map(s => s.mac.installs) },
+      { label: "Mac: installed copies updating", color: "--s4", values: model.days.map(s => s.mac.copies) },
     ] });
-    el.append(table([{ label: "Release", value: r => r.tag }, { label: "Installs", num: true, value: r => fmt.int(r.installs) }, { label: "Copies updating", num: true, value: r => fmt.int(r.copies) }], model.releases.slice(0, 8)));
-    el.append(h("div", { class: "sub" }, "A crawler's and the release job's own downloads are taken off; the owner's own downloads are still in. Each day is that night's snapshot; today is live from GitHub."));
-  }, () => table([{ label: "Day", value: r => r.day }, { label: "New installs", num: true, value: r => fmt.int(r.installs) }, { label: "Copies updating", num: true, value: r => fmt.int(r.copies) }], [...model.series].reverse()));
+    el.append(table([{ label: "Release", value: r => r.tag },
+      { label: "Windows installs", num: true, value: r => n(r, "win", "installs") }, { label: "Windows updating", num: true, value: r => n(r, "win", "copies") },
+      { label: "Mac installs", num: true, value: r => n(r, "mac", "installs") }, { label: "Mac updating", num: true, value: r => n(r, "mac", "copies") }], model.releases.slice(0, 8)));
+    el.append(h("div", { class: "sub" }, "A crawler's and the release job's own downloads are taken off; the owner's own downloads are still in. Each day is that night's snapshot; today is live from GitHub. Mac files start with 1.17.0."));
+  }, () => table([{ label: "Day", value: r => r.day },
+    { label: "Windows installs", num: true, value: r => fmt.int(r.win.installs) }, { label: "Windows updating", num: true, value: r => fmt.int(r.win.copies) },
+    { label: "Mac installs", num: true, value: r => fmt.int(r.mac.installs) }, { label: "Mac updating", num: true, value: r => fmt.int(r.mac.copies) }], [...model.days].reverse()));
 }
 
 function renderAppStore() {
@@ -741,7 +763,7 @@ function render() {
   document.querySelectorAll("#ranges button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.range === state.range)));
   document.getElementById("who").textContent = state.all?.admin ? `Signed in as ${state.all.admin}` : "";
   if (DEMO) document.getElementById("demo").replaceChildren(h("div", { class: "demo-banner" }, "Demo data: made-up numbers to preview the layout (remove ?demo from the address for the real ones)."));
-  for (const f of [renderTiles, renderMap, renderRequests, renderActions, renderClients, renderWindows, renderAppStore, renderStored, renderCloudflare, renderAppErrors, renderWorkerErrors, renderRuns, renderBugs, renderHealth]) {
+  for (const f of [renderTiles, renderMap, renderRequests, renderActions, renderClients, renderDesktop, renderAppStore, renderStored, renderCloudflare, renderAppErrors, renderWorkerErrors, renderRuns, renderBugs, renderHealth]) {
     try { f(); } catch (e) { console.error(f.name, e); }
   }
   renderLive();
