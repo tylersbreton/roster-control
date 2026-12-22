@@ -118,7 +118,15 @@ try
     if (developerId is not null) Line("MAC_IDENTITY", developerId);
     Line("SIGNING_KEYCHAIN", keychain);
     Line("SIGNING_KEYCHAIN_PASSWORD_FILE", keychainPasswordFile);
-    WritePrivate(Path.Combine(state, "signing.env"), env.ToString());
+    // Any other line already there was written by another branch's copy of this tool (riot-match-history's widget
+    // profiles): keep it, or running this from main breaks that branch's builds.
+    string[] owned = ["DEV_IDENTITY", "DEV_PROFILE", "DIST_IDENTITY", "DIST_PROFILE", "MAC_IDENTITY", "SIGNING_KEYCHAIN", "SIGNING_KEYCHAIN_PASSWORD_FILE"];
+    var envFile = Path.Combine(state, "signing.env");
+    if (File.Exists(envFile))
+        foreach (var kept in File.ReadAllLines(envFile))
+            if (kept.Split('=', 2) is [var name, _] && !owned.Contains(name))
+                env.Append(kept).Append('\n');
+    WritePrivate(envFile, env.ToString());
 
     Console.WriteLine();
     Console.WriteLine($"Signing is ready: {dev.Identity} (devices), {dist.Identity} (TestFlight and the App Store).");
