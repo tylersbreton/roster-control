@@ -67,12 +67,15 @@ export function all(range) {
   });
   const days = n => Array.from({ length: n }, (_, i) => new Date(Date.now() - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10));
   const releaseDays = [];
-  const tags = ["v1.14.0", "v1.15.0", "v1.16.0", "v1.16.1"];
+  const tags = ["v1.14.0", "v1.15.0", "v1.16.0", "v1.17.0"];
   days(40).forEach((day, d) => tags.forEach((tag, k) => {
     const age = d - k * 9;
     if (age < 0) return;
     const crawler = 3;
-    releaseDays.push({ day, tag, install: crawler + Math.round(age * (3 + k)), update_full: crawler + 1 + Math.round(age * 0.6), update_delta: crawler + Math.round(age * (5 + k)), crawler });
+    const row = { day, tag, install: crawler + Math.round(age * (3 + k)), update_full: crawler + 1 + Math.round(age * 0.6), update_delta: crawler + Math.round(age * (5 + k)), crawler };
+    // The Mac from 1.17.0 on: a full package only (no older Mac release to make a delta from).
+    if (tag === "v1.17.0") Object.assign(row, { mac_install: crawler + Math.round(age * 1.5), mac_update_full: crawler + Math.round(age * 0.4), mac_update_delta: 0, mac_crawler: crawler });
+    releaseDays.push(row);
   }));
   const appStore = days(26).map((day, i) => ({ day, install: Math.round(4 + i * 0.6 + rand() * 5), redownload: Math.round(rand() * 3), update: i > 12 ? Math.round(10 + rand() * 8) : 0 }));
   const hours = Array.from({ length: Math.min(points * scale, 24 * 30) }, (_, i) => new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - (Math.min(points * scale, 720) - 1 - i) * 3_600_000).toISOString());
@@ -141,9 +144,10 @@ export function github() {
   const run = (name, conclusion, h, branch = "main") => ({ name, status: "completed", conclusion, run_started_at: ago(h), created_at: ago(h), head_branch: branch, html_url: "https://github.com/" });
   return {
     at: new Date().toISOString(), error: null,
-    releases: ["v1.16.1", "v1.16.0", "v1.15.0", "v1.14.0"].map((tag, k) => ({ tag_name: tag, draft: false, assets: [
+    releases: ["v1.17.0", "v1.16.0", "v1.15.0", "v1.14.0"].map((tag, k) => ({ tag_name: tag, draft: false, assets: [
       { name: "RosterControl-win-Portable.zip", download_count: 3 + (4 - k) * 60 }, { name: `RosterControl-${tag.slice(1)}-full.nupkg`, download_count: 4 + (4 - k) * 20 },
-      { name: `RosterControl-${tag.slice(1)}-delta.nupkg`, download_count: 3 + (4 - k) * 140 }, { name: "RELEASES", download_count: 3 }] })),
+      { name: `RosterControl-${tag.slice(1)}-delta.nupkg`, download_count: 3 + (4 - k) * 140 }, { name: "RELEASES", download_count: 3 },
+      ...(k === 0 ? [{ name: "RosterControl-osx-Portable.zip", download_count: 3 + 70 }, { name: `RosterControl-${tag.slice(1)}-osx-full.nupkg`, download_count: 3 + 18 }, { name: "RELEASES-osx", download_count: 3 }] : [])] })),
     runs: [run("Meta stats", "success", 9), run("App Store downloads", "success", 4), run("CI", "success", 2, "admin-dashboard"), run("CI", "failure", 30, "riot-match-history"), run("Release", "success", 200)],
     issues: [
       { number: 41, title: "Bug: Insights crashes after filtering by jungle", labels: [{ name: "bug" }, { name: "from app" }], created_at: ago(20), html_url: "https://github.com/" },
