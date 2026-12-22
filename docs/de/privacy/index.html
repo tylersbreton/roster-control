@@ -158,6 +158,7 @@
       <li>Eine E-Mail-Adresse, nur wenn du eine angibst. Sie wird nie veröffentlicht: Sie wird privat gespeichert, damit der Entwickler antworten kann, und für nichts anderes verwendet.</li>
     </ul>
     <p>Um deine E-Mail-Adresse löschen zu lassen, sende Feedback mit dieser Bitte und der Nummer deines Issues.</p>
+    <p>Damit du Antworten in der App sehen kannst, erhält dein Gerät beim Senden von Feedback außerdem einen zufälligen Schlüssel für dieses Issue; der Statistikserver speichert nur einen Einweg-Hash davon. Einmal am Tag sendet die App die Issue-Nummern und Schlüssel, um zu fragen, ob sie offen oder erledigt sind, und um die Antworten des Entwicklers abzurufen. Der Server behält für einige Stunden eine Kopie des öffentlichen Status jedes Issues und der Antworten des Entwicklers, damit GitHub seltener gefragt wird. Entfernst du einen Eintrag aus „Dein Feedback“, fragt die App nicht mehr danach.</p>
 
     <h2>Freigabecodes</h2>
     <p>Ein Freigabecode überträgt einen Kader oder eine Sicherung auf ein anderes Gerät. Die App verschlüsselt ihn auf deinem Gerät mit einem aus dem Code erzeugten Schlüssel, sodass der Server nur Daten hält, die er nicht lesen kann, und nie den Code selbst. Er wird gelöscht, wenn der Code verwendet wird, und kann nach 30 Minuten nicht mehr verwendet werden; dann wird er ebenfalls gelöscht.</p>

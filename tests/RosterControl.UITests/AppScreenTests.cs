@@ -4169,6 +4169,46 @@ public class AppScreenTests
         Assert.That((form.IsSent, form.Error), Is.EqualTo((false, service.FailWith)));
         service.FailWith = null;
         form.Close();
+
+        // Following it: the developer's reply and the release that fixed it show under Your feedback, with a toast once.
+        Assert.That(Vm.YourFeedback.Select(f => (f.Issue, f.StatusText)), Is.EqualTo(new[] { (102, "Sent"), (101, "Sent") }));
+        Assert.That(Vm.HasYourFeedback, Is.True);
+        service.Statuses[101] = new RosterControl.Core.Abstractions.FeedbackStatus(101, "https://github.com/tylersbreton/roster-control/issues/101", false, null, null,
+            [new RosterControl.Core.Abstractions.FeedbackComment(5, "Good idea! The header has room for it; I'll try it for the next version.", DateTimeOffset.UtcNow.AddHours(-2))]);
+        service.Statuses[102] = new RosterControl.Core.Abstractions.FeedbackStatus(102, "https://github.com/tylersbreton/roster-control/issues/102", true, "completed", "1.18.0", []);
+        UiTestHost.Run(() => Vm.CheckFeedbackAsync());
+        UiTestHost.Settle(2);
+        Assert.That(service.Asked.Single().Select(f => f.Issue), Is.EquivalentTo(new[] { 101, 102 }));
+        Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("2 updates on your feedback."));
+        Assert.That(Vm.YourFeedback.Select(f => (f.Issue, f.StatusText, f.IsDone, f.Replies.Count)),
+            Is.EqualTo(new[] { (102, "Fixed in 1.18.0", true, 0), (101, "Open", false, 1) }));
+        UiTestHost.Run(() => Vm.CheckFeedbackAsync());
+        Assert.That(service.Asked, Has.Count.EqualTo(1), "once a day unless asked");
+        var toasts = Vm.Toasts.Count;
+        UiTestHost.Run(() => Vm.CheckFeedbackNowCommand.ExecuteAsync(null));
+        UiTestHost.Settle(2);
+        Assert.That((service.Asked.Count, Vm.Toasts.Count), Is.EqualTo((2, toasts)), "nothing new: no toast");
+        service.Statuses[101] = service.Statuses[101] with { Comments = [.. service.Statuses[101].Comments, new RosterControl.Core.Abstractions.FeedbackComment(6, "It's in 1.18.0.", DateTimeOffset.UtcNow)] };
+        UiTestHost.Run(() => Vm.CheckFeedbackNowCommand.ExecuteAsync(null));
+        UiTestHost.Settle(2);
+        Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("The developer replied to your feedback \"Show champion splash art\"."));
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        UiTestHost.Settle(10);
+        var window = Window();
+        window.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "YourFeedback").BringIntoView();
+        UiTestHost.Settle(10);
+        Capture("57b-your-feedback");
+        var phone = Window(402, 874);
+        UiTestHost.Settle(10);
+        phone.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "YourFeedback").BringIntoView();
+        UiTestHost.Settle(10);
+        Capture("57c-your-feedback-phone");
+        Window();
+
+        // Stop following: gone from the list (the issue stays on GitHub).
+        foreach (var row in Vm.YourFeedback.ToList()) row.ForgetCommand.Execute(null);
+        Assert.That(Vm.HasYourFeedback, Is.False);
+        service.Statuses.Clear();
     }
 
     /// <summary>

@@ -1,0 +1,22 @@
+{
+ "list": "2026-12-22-feedback-replies",
+ "items": [
+  {
+   "one": "{0} nouveauté sur votre retour.",
+   "other": "{0} nouveautés sur votre retour."
+  },
+  "#{0} · envoyé {1}",
+  "Vérifier les réponses maintenant",
+  "Clos",
+  "Développeur",
+  "Corrigé dans {0}",
+  "Envoyé",
+  "Ne plus suivre (le ticket reste sur GitHub)",
+  "Merci ! C'est le ticket #{0} sur GitHub. Les réponses et la suite donnée s'affichent dans Paramètres, sous Vos retours.",
+  "Le développeur a répondu à votre retour « {0} ».",
+  "Vos retours",
+  "Votre retour « {0} » a été clos.",
+  "Votre retour « {0} » a été corrigé dans la version {1}.",
+  "Votre retour « {0} » a été marqué comme terminé."
+ ]
+}

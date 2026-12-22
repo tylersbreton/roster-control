@@ -158,6 +158,7 @@
       <li>Um endereço de e-mail, só se você deixar um. Ele nunca é publicado: fica guardado de forma privada para que o desenvolvedor possa responder, e não é usado para mais nada.</li>
     </ul>
     <p>Para apagar seu endereço de e-mail, envie um feedback pedindo isso, com o número da sua issue.</p>
+    <p>Para que você possa ver respostas no app, ao enviar feedback seu dispositivo também recebe uma chave aleatória para essa issue; o servidor de estatísticas guarda apenas um hash unidirecional dela. Uma vez por dia, o app envia os números das issues e as chaves para perguntar se estão abertas ou concluídas e buscar as respostas do desenvolvedor. O servidor guarda por algumas horas uma cópia do estado público de cada issue e das respostas do desenvolvedor para consultar menos o GitHub. Se você remover um item de Seu feedback, o app deixa de perguntar sobre ele.</p>
 
     <h2>Códigos de compartilhamento</h2>
     <p>Um código de compartilhamento leva um elenco ou um backup para outro dispositivo. O app o criptografa no seu dispositivo com uma chave gerada a partir do código, então o servidor só guarda dados que não consegue ler, e nunca o código. Ele é apagado quando o código é usado e não pode mais ser usado depois de 30 minutos, quando também é apagado.</p>

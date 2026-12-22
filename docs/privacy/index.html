@@ -158,6 +158,7 @@
       <li>An email address, only if you leave one. It is never posted: it is stored privately so the developer can reply, and used for nothing else.</li>
     </ul>
     <p>To have your email address deleted, send feedback asking for it, with the number of your issue.</p>
+    <p>So you can see replies in the app, sending feedback also gives your device a random key for that issue; the stats server keeps only a one-way hash of it. Once a day, the app sends the issue numbers and keys to ask whether they're open or done and for the developer's replies. The server keeps a copy of each issue's public state and the developer's replies for a few hours so GitHub is asked less. Remove an item from Your feedback and the app stops asking about it.</p>
 
     <h2>Share codes</h2>
     <p>A share code moves a roster or a backup to another device. The app encrypts it on your device with a key made from the code, so the server only ever holds data it cannot read, and never the code itself. It is deleted when the code is used, and can't be used after 30 minutes, when it is deleted too.</p>

@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-feedback-replies",
+ "items": [
+  {
+   "one": "{0} noutate la feedbackul tău.",
+   "few": "{0} noutăți la feedbackul tău.",
+   "other": "{0} de noutăți la feedbackul tău."
+  },
+  "#{0} · trimis {1}",
+  "Verifică răspunsurile acum",
+  "Închis",
+  "Dezvoltator",
+  "Rezolvat în {0}",
+  "Trimis",
+  "Nu mai urmări (problema rămâne pe GitHub)",
+  "Mulțumim! Este problema #{0} pe GitHub. Răspunsurile și ce se întâmplă cu ea apar în Setări, la Feedbackul tău.",
+  "Dezvoltatorul a răspuns la feedbackul tău „{0}”.",
+  "Feedbackul tău",
+  "Feedbackul tău „{0}” a fost închis.",
+  "Feedbackul tău „{0}” a fost rezolvat în versiunea {1}.",
+  "Feedbackul tău „{0}” a fost marcat ca finalizat."
+ ]
+}

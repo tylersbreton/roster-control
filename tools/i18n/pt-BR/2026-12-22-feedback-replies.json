@@ -1,0 +1,22 @@
+{
+ "list": "2026-12-22-feedback-replies",
+ "items": [
+  {
+   "one": "{0} novidade no seu feedback.",
+   "other": "{0} novidades no seu feedback."
+  },
+  "#{0} · enviado {1}",
+  "Verificar respostas agora",
+  "Fechado",
+  "Desenvolvedor",
+  "Corrigido na {0}",
+  "Enviado",
+  "Parar de acompanhar (a issue continua no GitHub)",
+  "Obrigado! É a issue #{0} no GitHub. As respostas e o andamento aparecem em Configurações, em Seu feedback.",
+  "O desenvolvedor respondeu ao seu feedback \"{0}\".",
+  "Seu feedback",
+  "Seu feedback \"{0}\" foi fechado.",
+  "Seu feedback \"{0}\" foi corrigido na versão {1}.",
+  "Seu feedback \"{0}\" foi marcado como concluído."
+ ]
+}

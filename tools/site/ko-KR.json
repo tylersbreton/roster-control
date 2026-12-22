@@ -199,6 +199,7 @@
   "Changes": "변경 사항",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "이 방침이 바뀌면 새 날짜와 함께 이 페이지에 게시됩니다. 이전 버전은 모두 GitHub의 프로젝트 기록에 있습니다.",
   "Contact": "문의",
+  "So you can see replies in the app, sending feedback also gives your device a random key for that issue; the stats server keeps only a one-way hash of it. Once a day, the app sends the issue numbers and keys to ask whether they're open or done and for the developer's replies. The server keeps a copy of each issue's public state and the developer's replies for a few hours so GitHub is asked less. Remove an item from Your feedback and the app stops asking about it.": "앱에서 답변을 볼 수 있도록, 피드백을 보내면 해당 이슈용 무작위 키가 기기에 함께 발급되며, 통계 서버에는 그 키의 단방향 해시만 보관됩니다. 하루에 한 번 앱이 이슈 번호와 키를 보내 열림 또는 완료 상태와 개발자의 답변을 문의합니다. 서버는 GitHub에 대한 문의를 줄이기 위해 각 이슈의 공개 상태와 개발자 답변의 사본을 몇 시간 동안 보관합니다. 내 피드백에서 항목을 제거하면 앱은 그 항목을 더 이상 문의하지 않습니다.",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "개인정보 관련 문의는 앱 설정 맨 아래의 피드백 보내기를 이용하거나 GitHub에 이슈를 열어 주세요.",
   "Open an issue": "이슈 열기",
   "Tips": "팁",

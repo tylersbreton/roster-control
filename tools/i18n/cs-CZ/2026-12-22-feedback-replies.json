@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-feedback-replies",
+ "items": [
+  {
+   "one": "{0} novinka k tvé zpětné vazbě.",
+   "few": "{0} novinky k tvé zpětné vazbě.",
+   "other": "{0} novinek k tvé zpětné vazbě."
+  },
+  "#{0} · odesláno {1}",
+  "Zkontrolovat odpovědi teď",
+  "Uzavřeno",
+  "Vývojář",
+  "Opraveno ve verzi {0}",
+  "Odesláno",
+  "Přestat sledovat (podnět zůstane na GitHubu)",
+  "Díky! Je to podnět č. {0} na GitHubu. Odpovědi a dění kolem něj uvidíš v Nastavení, v části Tvoje zpětná vazba.",
+  "Vývojář odpověděl na tvou zpětnou vazbu „{0}“.",
+  "Tvoje zpětná vazba",
+  "Tvá zpětná vazba „{0}“ byla uzavřena.",
+  "Tvá zpětná vazba „{0}“ byla opravena ve verzi {1}.",
+  "Tvá zpětná vazba „{0}“ byla označena jako hotová."
+ ]
+}

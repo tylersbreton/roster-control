@@ -442,6 +442,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             DispatcherTimer.RunOnce(() => _ = RefreshPatchReviewAsync(), TimeSpan.FromSeconds(3));
             StartNextPatchChecks();
             InitSync();
+            RefreshYourFeedback();
+            DispatcherTimer.RunOnce(() => _ = CheckFeedbackAsync(), TimeSpan.FromSeconds(8));
         }
         catch (Exception ex)
         {

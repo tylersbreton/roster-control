@@ -158,6 +158,7 @@
       <li>E-mailová adresa, jen pokud ji uvedeš. Nikdy se nezveřejní: ukládá se soukromě, aby vývojář mohl odpovědět, a k ničemu jinému se nepoužívá.</li>
     </ul>
     <p>Chceš-li svou e-mailovou adresu smazat, pošli zpětnou vazbu s touto žádostí a číslem svého issue.</p>
+    <p>Aby se ti v aplikaci mohly zobrazovat odpovědi, dostane tvé zařízení při odeslání zpětné vazby také náhodný klíč k danému podnětu; statistický server uchovává pouze jeho jednosměrný otisk (hash). Jednou denně aplikace odešle čísla podnětů a klíče, aby zjistila, zda jsou otevřené nebo hotové, a získala odpovědi vývojáře. Server uchovává několik hodin kopii veřejného stavu každého podnětu a odpovědí vývojáře, aby se GitHub dotazoval méně. Pokud položku odstraníš z části Tvoje zpětná vazba, aplikace se na ni přestane ptát.</p>
 
     <h2>Sdílecí kódy</h2>
     <p>Sdílecí kód přesune soupisku nebo zálohu na jiné zařízení. Aplikace ji zašifruje ve tvém zařízení klíčem odvozeným z kódu, takže server má vždy jen data, která nedokáže přečíst, a nikdy samotný kód. Smaže se, když se kód použije, a po 30 minutách ji už použít nelze; tehdy se také smaže.</p>

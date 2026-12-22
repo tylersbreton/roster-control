@@ -1082,6 +1082,13 @@
   ]
  },
  {
+  "key": "{0} updates on your feedback.",
+  "plural": "{0} update on your feedback.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
   "key": "{0} vs {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
@@ -1189,6 +1196,12 @@
   "key": "**bold**  ·  - bullet  ·  [ ] checkbox",
   "files": [
    "src/RosterControl.UI/Controls/NotesEditor.cs"
+  ]
+ },
+ {
+  "key": "#{0} · sent {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {
@@ -2848,6 +2861,12 @@
   ]
  },
  {
+  "key": "Check for replies now",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Check for updates",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -3123,6 +3142,12 @@
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Closed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {
@@ -3998,6 +4023,12 @@
   ]
  },
  {
+  "key": "Developer",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Development build — updates are only available in releases downloaded from GitHub.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -4018,6 +4049,7 @@
  {
   "key": "Done",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/SelectionToolbar.axaml"
@@ -4699,6 +4731,12 @@
   "key": "First pick for this group",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs"
+  ]
+ },
+ {
+  "key": "Fixed in {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {
@@ -7616,6 +7654,7 @@
    "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml",
@@ -7697,7 +7736,8 @@
  {
   "key": "Open on GitHub",
   "files": [
-   "src/RosterControl.UI/Views/MainView.axaml"
+   "src/RosterControl.UI/Views/MainView.axaml",
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -9496,6 +9536,12 @@
   ]
  },
  {
+  "key": "Sent",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
   "key": "Set as default for {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
@@ -9646,6 +9692,7 @@
  {
   "key": "Show",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs",
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
   ]
  },
@@ -10167,6 +10214,12 @@
   ]
  },
  {
+  "key": "Stop following (the issue stays on GitHub)",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Stop following the League client and enter the draft by hand",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -10607,6 +10660,12 @@
   ]
  },
  {
+  "key": "Thanks! It's issue #{0} on GitHub. Replies and what happens with it show in Settings, under Your feedback.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
+  ]
+ },
+ {
   "key": "Thanks. The build will be reviewed.",
   "files": [
    "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
@@ -10725,6 +10784,12 @@
   "key": "The core block: its items are shown in previews, and its stats are added up below",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
+  ]
+ },
+ {
+  "key": "The developer replied to your feedback \"{0}\".",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {
@@ -11844,6 +11909,30 @@
   "key": "Your data, game data, display and backups.",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Your feedback",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Your feedback \"{0}\" was closed.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Your feedback \"{0}\" was fixed in version {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Your feedback \"{0}\" was marked done.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {

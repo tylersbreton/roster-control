@@ -1,0 +1,87 @@
+[
+ {
+  "key": "{0} updates on your feedback.",
+  "plural": "{0} update on your feedback.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "#{0} · sent {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Check for replies now",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Closed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Developer",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Fixed in {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Sent",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Stop following (the issue stays on GitHub)",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Thanks! It's issue #{0} on GitHub. Replies and what happens with it show in Settings, under Your feedback.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
+  ]
+ },
+ {
+  "key": "The developer replied to your feedback \"{0}\".",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Your feedback",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Your feedback \"{0}\" was closed.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Your feedback \"{0}\" was fixed in version {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Your feedback \"{0}\" was marked done.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ }
+]
