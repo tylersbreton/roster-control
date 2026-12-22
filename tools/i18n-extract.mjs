@@ -48,6 +48,9 @@ for (const dir of srcDirs) {
       for (const m of text.matchAll(/Converters\.TrFormat\},\s*ConverterParameter='([^']*)'/g)) add(decodeXml(m[1]).replace(/^\{\}/, ""), rel);
     } else {
       if (rel.endsWith("Localization/L.cs")) continue;
+      // The Mac's wording for Windows texts (Services/MacText.cs): ["Windows text"] = "Mac text".
+      if (rel.endsWith("Services/MacText.cs"))
+        for (const m of text.matchAll(new RegExp(String.raw`\[` + LIT + String.raw`\]\s*=\s*` + LIT, "g"))) add(decodeCs(m[2]), rel);
       for (const m of text.matchAll(new RegExp(String.raw`\bL\.(?:T|F|N)\(\s*` + LIT, "g"))) add(decodeCs(m[1]), rel);
       for (const m of text.matchAll(new RegExp(String.raw`\bL\.P\(\s*` + LIT + String.raw`\s*,\s*` + LIT, "g"))) add(decodeCs(m[2]), rel, decodeCs(m[1]));
     }

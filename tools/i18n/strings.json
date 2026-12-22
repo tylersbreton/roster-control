@@ -2363,6 +2363,12 @@
   ]
  },
  {
+  "key": "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
+  ]
+ },
+ {
   "key": "A second monitor: open it in a browser there and go full screen (F11). Another PC, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -3080,6 +3086,12 @@
   ]
  },
  {
+  "key": "Allow OBS on another computer on my network (a streaming PC)",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
+  ]
+ },
+ {
   "key": "Allow OBS on another PC on my network (a streaming PC)",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -3200,6 +3212,12 @@
   "key": "Any colour",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Any font installed on the computer running OBS",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
   ]
  },
  {
@@ -8057,6 +8075,12 @@
   ]
  },
  {
+  "key": "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
+  ]
+ },
+ {
   "key": "Ignore",
   "files": [
    "src/RosterControl.UI/Views/BuildEditorView.axaml"
@@ -9106,6 +9130,18 @@
   "key": "Light",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Link (works on this Mac and from another computer on your network)",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
+  ]
+ },
+ {
+  "key": "Link (works on this Mac)",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
   ]
  },
  {
@@ -11154,6 +11190,12 @@
   ]
  },
  {
+  "key": "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
+  ]
+ },
+ {
   "key": "OBS on another PC (a streaming PC): turn on Allow OBS on another PC and press Save, keep both PCs on the same network, then copy the link again: it now has this PC's network address instead of 127.0.0.1, and works on both PCs.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -13197,6 +13239,12 @@
   ]
  },
  {
+  "key": "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
+  ]
+ },
+ {
   "key": "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your Windows user name is hidden) and paste it into the issue.",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -13658,6 +13706,12 @@
   "key": "Roster name",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
   ]
  },
  {
@@ -16234,6 +16288,18 @@
   "key": "THIS LIST",
   "files": [
    "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
+  "key": "This Mac isn't on a network right now, so there's no link for another computer.",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
+  ]
+ },
+ {
+  "key": "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.",
+  "files": [
+   "src/RosterControl.UI/Services/MacText.cs"
   ]
  },
  {

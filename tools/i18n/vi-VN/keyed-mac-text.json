@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.": "Màn hình thứ hai: mở trang trong trình duyệt ở đó rồi bật toàn màn hình (F11). Máy tính khác, TV hoặc máy tính bảng: bật truy cập từ thiết bị khác bên dưới, rồi mở liên kết trong trình duyệt của thiết bị đó. Mọi thứ được thiết lập tại đây, màn hình sẽ theo từng thay đổi.",
+  "Allow OBS on another computer on my network (a streaming PC)": "Cho phép OBS trên máy tính khác trong mạng của tôi (máy tính stream)",
+  "Any font installed on the computer running OBS": "Bất kỳ phông chữ nào được cài trên máy tính chạy OBS",
+  "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.": "Nếu tường lửa của máy Mac đang bật, macOS có thể hỏi liệu Roster Control có được chấp nhận kết nối đến không: hãy cho phép. Chỉ thiết bị trong mạng của chính bạn mới truy cập được lớp phủ, và chỉ khi có liên kết.",
+  "Link (works on this Mac and from another computer on your network)": "Liên kết (dùng được trên máy Mac này và từ máy tính khác trong mạng của bạn)",
+  "Link (works on this Mac)": "Liên kết (dùng được trên máy Mac này)",
+  "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.": "OBS trên máy tính khác (máy tính stream): bật Cho phép OBS trên máy tính khác và nhấn Lưu, để cả hai máy tính trong cùng một mạng, rồi sao chép lại liên kết: giờ nó có địa chỉ mạng của máy Mac này thay vì 127.0.0.1, và dùng được trên cả hai máy tính.",
+  "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.": "Báo cáo sự cố? Sao chép thông tin chẩn đoán (phiên bản, hệ thống, số lượng dữ liệu và cảnh báo gần đây; tên người dùng của bạn được ẩn) và dán vào issue.",
+  "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.": "roster.db là một tệp SQLite duy nhất. Sao chép toàn bộ thư mục data (khi đã đóng ứng dụng) để chuyển danh sách tướng sang máy tính khác, hoặc dùng Xuất bên dưới.",
+  "This Mac isn't on a network right now, so there's no link for another computer.": "Máy Mac này hiện không kết nối mạng, nên không có liên kết cho máy tính khác.",
+  "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.": "Địa chỉ của máy Mac này trong mạng, hoặc tên của nó. Tên vẫn dùng được khi bộ định tuyến cấp địa chỉ mới cho máy Mac này."
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.": "İkinci monitör: orada bir tarayıcıda aç ve tam ekrana geç (F11). Başka bir bilgisayar, TV veya tablet: aşağıdan diğer cihazlardan erişimi aç, sonra bağlantıyı tarayıcısında aç. Her şey burada ayarlanır, ekran her değişikliği takip eder.",
+  "Allow OBS on another computer on my network (a streaming PC)": "Ağımdaki başka bir bilgisayardaki OBS'ye izin ver (yayın bilgisayarı)",
+  "Any font installed on the computer running OBS": "OBS'yi çalıştıran bilgisayarda yüklü herhangi bir yazı tipi",
+  "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.": "Mac'in güvenlik duvarı açıksa macOS, Roster Control'ün gelen bağlantıları kabul edip edemeyeceğini sorabilir: izin ver. Overlay'lere yalnızca kendi ağındaki cihazlar ve yalnızca bağlantıyla ulaşabilir.",
+  "Link (works on this Mac and from another computer on your network)": "Bağlantı (bu Mac'te ve ağındaki başka bir bilgisayardan çalışır)",
+  "Link (works on this Mac)": "Bağlantı (bu Mac'te çalışır)",
+  "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.": "Başka bir bilgisayardaki OBS (yayın bilgisayarı): Başka bir bilgisayardaki OBS'ye izin ver'i aç ve Kaydet'e bas, iki bilgisayarı da aynı ağda tut, sonra bağlantıyı tekrar kopyala: artık 127.0.0.1 yerine bu Mac'in ağ adresini içerir ve iki bilgisayarda da çalışır.",
+  "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.": "Bir sorun mu bildiriyorsun? Tanılama bilgisini (sürüm, sistem, veri sayıları ve son uyarılar; kullanıcı adın gizlenir) kopyala ve konuya yapıştır.",
+  "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.": "roster.db tek bir SQLite dosyasıdır. Kadrolarını başka bir bilgisayara taşımak için veri klasörünün tamamını (uygulama kapalıyken) kopyala veya aşağıdaki Dışa aktar'ı kullan.",
+  "This Mac isn't on a network right now, so there's no link for another computer.": "Bu Mac şu anda bir ağda değil, bu yüzden başka bir bilgisayar için bağlantı yok.",
+  "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.": "Bu Mac'in ağındaki adresi veya adı. Yönlendirici bu Mac'e yeni bir adres verdiğinde ad çalışmaya devam eder."
+ }
+}

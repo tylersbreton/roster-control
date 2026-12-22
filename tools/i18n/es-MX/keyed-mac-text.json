@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.": "Un segundo monitor: ábrelo ahí en un navegador y ponlo en pantalla completa (F11). Otra computadora, una tele o una tableta: activa abajo el acceso desde otros dispositivos y abre el enlace en su navegador. Todo se configura aquí y la pantalla sigue cada cambio.",
+  "Allow OBS on another computer on my network (a streaming PC)": "Permitir OBS en otra computadora de mi red (un PC de streaming)",
+  "Any font installed on the computer running OBS": "Cualquier fuente instalada en la computadora que ejecuta OBS",
+  "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.": "Si el firewall de la Mac está activado, macOS puede preguntar si Roster Control puede aceptar conexiones entrantes: permítelo. Solo los dispositivos de tu propia red pueden acceder a los overlays, y solo con el enlace.",
+  "Link (works on this Mac and from another computer on your network)": "Enlace (funciona en esta Mac y desde otra computadora de tu red)",
+  "Link (works on this Mac)": "Enlace (funciona en esta Mac)",
+  "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.": "OBS en otra computadora (un PC de streaming): activa Permitir OBS en otra computadora y pulsa Guardar, mantén ambos equipos en la misma red y vuelve a copiar el enlace: ahora tiene la dirección de red de esta Mac en lugar de 127.0.0.1 y funciona en los dos.",
+  "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.": "¿Reportas un problema? Copia la información de diagnóstico (versión, sistema, cantidades de datos y advertencias recientes; tu nombre de usuario se oculta) y pégala en el issue.",
+  "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.": "roster.db es un solo archivo SQLite. Copia toda la carpeta data (con la app cerrada) para pasar tus rosters a otra computadora, o usa Exportar abajo.",
+  "This Mac isn't on a network right now, so there's no link for another computer.": "Esta Mac no está conectada a una red ahora, así que no hay enlace para otra computadora.",
+  "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.": "La dirección de esta Mac en tu red, o su nombre. El nombre sigue funcionando cuando el router le da a esta Mac una dirección nueva."
+ }
+}

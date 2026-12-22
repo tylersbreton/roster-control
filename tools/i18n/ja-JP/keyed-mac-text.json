@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.": "セカンドモニター：そこのブラウザで開き、全画面にします（F11）。別のコンピュータ、テレビ、タブレット：下の「他のデバイスからのアクセス」をオンにして、そのブラウザでリンクを開きます。設定はすべてここで行え、画面は変更に追従します。",
+  "Allow OBS on another computer on my network (a streaming PC)": "同じネットワーク内の別のコンピュータ（配信用PC）のOBSを許可",
+  "Any font installed on the computer running OBS": "OBSを動かしているコンピュータに入っている任意のフォント",
+  "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.": "MacのファイアウォールがオンのときはmacOSがRoster Controlの着信接続を許可するか確認することがあります。許可してください。オーバーレイにアクセスできるのは自分のネットワーク内の機器だけで、リンクが必要です。",
+  "Link (works on this Mac and from another computer on your network)": "リンク（このMacでも、同じネットワークの別のコンピュータでも使えます）",
+  "Link (works on this Mac)": "リンク（このMacで使えます）",
+  "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.": "別のコンピュータ（配信用PC）のOBS：「別のコンピュータのOBSを許可」をオンにして「保存」を押し、両方のコンピュータを同じネットワークにつないでから、リンクをもう一度コピーします。127.0.0.1の代わりにこのMacのネットワークアドレスが入り、どちらのコンピュータでも使えます。",
+  "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.": "問題を報告しますか？ 診断情報（バージョン、システム、データ件数、最近の警告。ユーザー名は隠されます）をコピーして、Issueに貼り付けてください。",
+  "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.": "roster.dbは1つのSQLiteファイルです。アプリを閉じた状態でdataフォルダー全体をコピーすると、ロスターを別のコンピュータに移せます。または下の「エクスポート」を使ってください。",
+  "This Mac isn't on a network right now, so there's no link for another computer.": "このMacは今ネットワークにつながっていないため、別のコンピュータ用のリンクはありません。",
+  "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.": "ネットワーク上のこのMacのアドレス、またはMacの名前。ルーターがこのMacに新しいアドレスを割り当てても、名前なら使い続けられます。"
+ }
+}

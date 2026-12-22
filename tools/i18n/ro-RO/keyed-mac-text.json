@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.": "Un al doilea monitor: deschide-l acolo într-un browser și treci pe ecran complet (F11). Alt computer, televizor sau tabletă: activează mai jos accesul de pe alte dispozitive, apoi deschide linkul în browserul lor. Totul se setează aici, iar ecranul urmărește fiecare schimbare.",
+  "Allow OBS on another computer on my network (a streaming PC)": "Permite OBS de pe alt computer din rețeaua mea (un PC de streaming)",
+  "Any font installed on the computer running OBS": "Orice font instalat pe computerul care rulează OBS",
+  "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.": "Dacă firewallul Mac-ului este activat, macOS te poate întreba dacă Roster Control poate accepta conexiuni de intrare: permite-le. Doar dispozitivele din propria ta rețea pot accesa overlay-urile și doar cu linkul.",
+  "Link (works on this Mac and from another computer on your network)": "Link (funcționează pe acest Mac și de pe alt computer din rețeaua ta)",
+  "Link (works on this Mac)": "Link (funcționează pe acest Mac)",
+  "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.": "OBS pe alt computer (un PC de streaming): activează Permite OBS de pe alt computer și apasă Salvează, ține ambele computere în aceeași rețea, apoi copiază din nou linkul: acum are adresa de rețea a acestui Mac în loc de 127.0.0.1 și funcționează pe ambele computere.",
+  "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.": "Raportezi o problemă? Copiază informațiile de diagnosticare (versiune, sistem, numărul de date și avertismentele recente; numele tău de utilizator e ascuns) și lipește-le în tichet.",
+  "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.": "roster.db este un singur fișier SQLite. Copiază întregul dosar data (cu aplicația închisă) pentru a-ți muta loturile pe alt computer sau folosește Exportă mai jos.",
+  "This Mac isn't on a network right now, so there's no link for another computer.": "Acest Mac nu e conectat acum la nicio rețea, deci nu există un link pentru alt computer.",
+  "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.": "Adresa acestui Mac în rețeaua ta sau numele lui. Numele funcționează în continuare când routerul îi dă acestui Mac o adresă nouă."
+ }
+}

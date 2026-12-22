@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.": "Druhý monitor: otevři ho tam v prohlížeči a přepni na celou obrazovku (F11). Jiný počítač, televize nebo tablet: dole zapni přístup z dalších zařízení a pak otevři odkaz v jeho prohlížeči. Vše se nastavuje tady a obrazovka sleduje každou změnu.",
+  "Allow OBS on another computer on my network (a streaming PC)": "Povolit OBS na jiném počítači v mé síti (streamovací PC)",
+  "Any font installed on the computer running OBS": "Libovolné písmo nainstalované na počítači, kde běží OBS",
+  "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.": "Pokud je na Macu zapnutá brána firewall, macOS se může zeptat, zda Roster Control smí přijímat příchozí připojení: povol to. K překryvům se dostanou jen zařízení v tvé vlastní síti, a to jen s odkazem.",
+  "Link (works on this Mac and from another computer on your network)": "Odkaz (funguje na tomto Macu i z jiného počítače ve tvé síti)",
+  "Link (works on this Mac)": "Odkaz (funguje na tomto Macu)",
+  "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.": "OBS na jiném počítači (streamovací PC): zapni Povolit OBS na jiném počítači a stiskni Uložit, nech oba počítače ve stejné síti a pak odkaz zkopíruj znovu: místo 127.0.0.1 teď obsahuje síťovou adresu tohoto Macu a funguje na obou počítačích.",
+  "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.": "Hlásíš problém? Zkopíruj diagnostické údaje (verze, systém, počty dat a nedávná varování; tvé uživatelské jméno je skryté) a vlož je do issue.",
+  "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.": "roster.db je jediný soubor SQLite. Pro přesun soupisek na jiný počítač zkopíruj celou složku data (se zavřenou aplikací), nebo použij Export níže.",
+  "This Mac isn't on a network right now, so there's no link for another computer.": "Tento Mac teď není v síti, takže pro jiný počítač neexistuje odkaz.",
+  "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.": "Adresa tohoto Macu ve tvé síti nebo jeho název. Název funguje dál, i když router přidělí tomuto Macu novou adresu."
+ }
+}

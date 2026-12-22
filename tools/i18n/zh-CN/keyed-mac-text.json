@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.": "第二块显示器：在那边的浏览器中打开并切换到全屏（F11）。其他电脑、电视或平板：先在下方开启其他设备访问，再在其浏览器中打开链接。所有设置都在这里完成，屏幕会随之更新。",
+  "Allow OBS on another computer on my network (a streaming PC)": "允许我网络中另一台电脑（直播电脑）上的 OBS",
+  "Any font installed on the computer running OBS": "运行 OBS 的电脑上安装的任意字体",
+  "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.": "如果这台 Mac 的防火墙已开启，macOS 可能会询问是否允许 Roster Control 接受传入连接：请允许。只有你自己网络中的设备、且有链接才能访问叠加层。",
+  "Link (works on this Mac and from another computer on your network)": "链接（在这台 Mac 和你网络中的另一台电脑上都能用）",
+  "Link (works on this Mac)": "链接（在这台 Mac 上使用）",
+  "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.": "另一台电脑（直播电脑）上的 OBS：打开“允许其他电脑上的 OBS”并点击“保存”，让两台电脑连在同一网络，然后重新复制链接：链接现在使用这台 Mac 的网络地址而不是 127.0.0.1，两台电脑都能用。",
+  "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.": "要报告问题？复制诊断信息（版本、系统、数据数量和近期警告；你的用户名会被隐藏），然后粘贴到问题中。",
+  "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.": "roster.db 是单个 SQLite 文件。关闭应用后复制整个 data 文件夹即可把阵容转移到另一台电脑，或使用下方的“导出”。",
+  "This Mac isn't on a network right now, so there's no link for another computer.": "这台 Mac 当前未连接网络，所以没有给另一台电脑的链接。",
+  "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.": "这台 Mac 在你网络中的地址，或它的名称。路由器给这台 Mac 分配新地址后，名称仍然可用。"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.": "第二塊顯示器：在那邊的瀏覽器中開啟並切換到全屏（F11）。其他電腦、電視或平板：先在下方開啟其他裝置訪問，再在其瀏覽器中開啟連結。所有設定都在這裡完成，螢幕會隨之更新。",
+  "Allow OBS on another computer on my network (a streaming PC)": "允許我網路中另一台電腦（直播電腦）上的 OBS",
+  "Any font installed on the computer running OBS": "執行 OBS 的電腦上安裝的任意字型",
+  "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.": "如果這台 Mac 的防火牆已開啟，macOS 可能會詢問是否允許 Roster Control 接受傳入連線：請允許。只有你自己網路中的裝置、且有連結才能存取疊加層。",
+  "Link (works on this Mac and from another computer on your network)": "連結（在這台 Mac 和你網路中的另一台電腦上都能用）",
+  "Link (works on this Mac)": "連結（在這台 Mac 上使用）",
+  "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.": "另一台電腦（直播電腦）上的 OBS：開啟「允許其他電腦上的 OBS」並點選「儲存」，讓兩台電腦連在同一網路，然後重新複製連結：連結現在使用這台 Mac 的網路位址而不是 127.0.0.1，兩台電腦都能用。",
+  "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.": "要報告問題？複製診斷資訊（版本、系統、資料數量和近期警告；你的使用者名稱會被隱藏），然後貼上到問題中。",
+  "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.": "roster.db 是單個 SQLite 檔案。關閉應用後複製整個 data 資料夾即可把陣容轉移到另一台電腦，或使用下方的「匯出」。",
+  "This Mac isn't on a network right now, so there's no link for another computer.": "這台 Mac 目前未連接網路，所以沒有給另一台電腦的連結。",
+  "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.": "這台 Mac 在你網路中的位址，或它的名稱。路由器給這台 Mac 分配新位址後，名稱仍然可用。"
+ }
+}

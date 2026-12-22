@@ -462,11 +462,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
         return lines.TakeLast(max).ToList();
     }
 
-    /// <summary>Hides the Windows user name in paths.</summary>
+    /// <summary>Hides the user name in paths (the home folder: %USERPROFILE% on Windows, ~ on a Mac).</summary>
     private static string Redact(string text)
     {
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return string.IsNullOrEmpty(profile) ? text : text.Replace(profile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+        return string.IsNullOrEmpty(profile) ? text : text.Replace(profile, Services.DeviceInfo.IsMac ? "~" : "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
     }
 
     [RelayCommand]

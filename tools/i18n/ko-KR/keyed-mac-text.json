@@ -1,0 +1,15 @@
+{
+ "entries": {
+  "A second monitor: open it in a browser there and go full screen (F11). Another computer, a TV or a tablet: turn on access from other devices below, then open the link in its browser. Everything is set up here, and the screen follows each change.": "보조 모니터: 그곳의 브라우저에서 열고 전체 화면으로 전환하세요(F11). 다른 컴퓨터, TV, 태블릿: 아래에서 다른 기기에서의 접근을 켠 다음 그 브라우저에서 링크를 여세요. 모든 설정은 여기서 하며, 화면은 변경 사항을 바로 따라갑니다.",
+  "Allow OBS on another computer on my network (a streaming PC)": "내 네트워크의 다른 컴퓨터(방송용 PC)에서 OBS 허용",
+  "Any font installed on the computer running OBS": "OBS를 실행하는 컴퓨터에 설치된 아무 글꼴",
+  "If the Mac's firewall is on, macOS may ask whether Roster Control can accept incoming connections: allow it. Only devices on your own network can reach the overlays, and only with the link.": "Mac의 방화벽이 켜져 있으면 macOS가 Roster Control의 들어오는 연결을 허용할지 물어볼 수 있습니다. 허용하세요. 내 네트워크의 기기만, 그리고 링크가 있어야만 오버레이에 접근할 수 있습니다.",
+  "Link (works on this Mac and from another computer on your network)": "링크(이 Mac과 네트워크의 다른 컴퓨터에서 작동)",
+  "Link (works on this Mac)": "링크(이 Mac에서 작동)",
+  "OBS on another computer (a streaming PC): turn on Allow OBS on another computer and press Save, keep both computers on the same network, then copy the link again: it now has this Mac's network address instead of 127.0.0.1, and works on both computers.": "다른 컴퓨터(방송용 PC)의 OBS: 다른 컴퓨터의 OBS 허용을 켜고 저장을 누른 뒤, 두 컴퓨터를 같은 네트워크에 두고 링크를 다시 복사하세요. 이제 127.0.0.1 대신 이 Mac의 네트워크 주소가 들어가며 두 컴퓨터 모두에서 작동합니다.",
+  "Reporting a problem? Copy the diagnostic info (version, system, data counts and recent warnings; your user name is hidden) and paste it into the issue.": "문제를 알리시나요? 진단 정보(버전, 시스템, 데이터 수, 최근 경고. 사용자 이름은 가려짐)를 복사해 이슈에 붙여넣으세요.",
+  "roster.db is a single SQLite file. Copy the whole data folder (with the app closed) to move your rosters to another computer, or use Export below.": "roster.db는 SQLite 파일 하나입니다. 앱을 닫은 상태로 data 폴더 전체를 복사하면 다른 컴퓨터로 로스터를 옮길 수 있습니다. 또는 아래의 내보내기를 쓰세요.",
+  "This Mac isn't on a network right now, so there's no link for another computer.": "이 Mac은 지금 네트워크에 연결되어 있지 않아 다른 컴퓨터용 링크가 없습니다.",
+  "This Mac's address on your network, or its name. The name keeps working when the router gives this Mac a new address.": "네트워크에서 이 Mac의 주소 또는 이름입니다. 공유기가 이 Mac에 새 주소를 줘도 이름은 계속 작동합니다."
+ }
+}

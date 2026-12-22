@@ -49,6 +49,33 @@ public sealed class MacTests
     }
 
     [Test]
+    public void Texts_that_say_PC_or_Windows_have_the_Macs_wording_only_on_a_Mac()
+    {
+        var was = DeviceInfo.IsMac;
+        try
+        {
+            const string link = "Link (works on this PC)";
+            DeviceInfo.IsMac = true;
+            Assert.That(Localizer.Instance.Translate(link), Is.EqualTo("Link (works on this Mac)"));
+            DeviceInfo.IsMac = false;
+            Assert.That(Localizer.Instance.Translate(link), Is.EqualTo(link));
+        }
+        finally
+        {
+            DeviceInfo.IsMac = was;
+        }
+        // Each Windows text is still one the app shows (a reworded text would leave its Mac version unused), and no
+        // Mac version says PC except "(a streaming PC)", which is the other computer.
+        using var strings = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(TestContext.CurrentContext.TestDirectory, "../../../../../tools/i18n/strings.json")));
+        var shown = strings.RootElement.EnumerateArray().Select(e => e.GetProperty("key").GetString()).ToHashSet();
+        foreach (var (windows, mac) in MacText.All)
+        {
+            Assert.That(shown, Does.Contain(windows), windows);
+            Assert.That(System.Text.RegularExpressions.Regex.IsMatch(mac.Replace("(a streaming PC)", ""), @"\bPCs?\b|Windows"), Is.False, mac);
+        }
+    }
+
+    [Test]
     public void Quick_look_shortcut_is_stored_and_shown_the_Mac_way()
     {
         var gesture = new KeyGesture(Key.Space, KeyModifiers.Meta | KeyModifiers.Shift);
