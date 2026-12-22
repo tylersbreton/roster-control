@@ -357,6 +357,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
         var snapshot = build.Model.CloneAsNew(build.Name);
         snapshot.GameVersion = build.Model.GameVersion;
         snapshot.IsDefault = build.Model.IsDefault;
+        (snapshot.CopiedFromId, snapshot.CopiedVersion, snapshot.CopiedContent) = (build.Model.CopiedFromId, build.Model.CopiedVersion, build.Model.CopiedContent);
         _shell.ShowToast(L.F("Deleted build \"{0}\"", build.Name), ToastKind.Info, L.T("Undo"), async () =>
         {
             snapshot.Id = await _shell.Repository.SaveBuildAsync(snapshot);
@@ -440,6 +441,25 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     [RelayCommand]
     private Task UnpublishBuildAsync(BuildViewModel build) =>
         _shell is MainWindowViewModel main ? main.UnpublishAsync(build.Model, _ => build.NotifyGallery()) : Task.CompletedTask;
+
+    [RelayCommand]
+    private Task UpdateFromGalleryAsync(BuildViewModel build) =>
+        _shell is MainWindowViewModel main
+            ? main.ApplyGalleryUpdateAsync(build.Model, _ => build.Reload(), added =>
+            {
+                var vm = Track(new BuildViewModel(_shell, added));
+                Builds.Insert(Builds.IndexOf(build) + 1, vm);
+                _ = _shell.Repository.ReorderBuildsAsync(Builds.Select(b => b.Model.Id).ToList());
+                SelectedBuild = vm;
+                NotifyBuilds();
+            })
+            : Task.CompletedTask;
+
+    /// <summary>The gallery was checked for updates to copied builds: the cards show them.</summary>
+    public void NotifyGalleryUpdates()
+    {
+        foreach (var b in Builds) b.NotifyGallery();
+    }
 
     [RelayCommand]
     private void Compare() => _shell.OpenCompare(Champion.Id, null);

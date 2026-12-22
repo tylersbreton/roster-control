@@ -1,0 +1,25 @@
+{
+ "list": "2026-12-22-gallery-updates",
+ "items": [
+  "„{0}” zmieniono w galerii buildów: {1}\n\nTwoja kopia też została zmieniona. Zastąpić ją aktualizacją, czy dodać aktualizację jako osobny build i zostawić twój bez zmian?",
+  "„{0}” został zaktualizowany przez autora w galerii buildów.",
+  {
+   "one": "Autor zaktualizował {0} skopiowany build w galerii buildów.",
+   "few": "Autorzy zaktualizowali {0} skopiowane buildy w galerii buildów.",
+   "many": "Autorzy zaktualizowali {0} skopiowanych buildów w galerii buildów.",
+   "other": "Autorzy zaktualizowali {0} skopiowanych buildów w galerii buildów."
+  },
+  "Dodaj jako nowy build",
+  "Dodano aktualizację jako „{0}”. Twoja kopia zostaje bez zmian.",
+  "Kolejność przedmiotów",
+  "Przedmioty: {0}",
+  "nazwa lub opis",
+  "Zastąp mój",
+  "Runy: {0} → {1}",
+  "Kolejność umiejętności",
+  "Czary przywoływacza: {0}",
+  "Zaktualizuj z galerii…",
+  "Zaktualizowano „{0}”: {1}",
+  "Zaktualizowany przez autora"
+ ]
+}

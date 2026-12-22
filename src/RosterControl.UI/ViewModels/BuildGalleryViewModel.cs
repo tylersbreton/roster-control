@@ -213,6 +213,10 @@ public sealed partial class BuildGalleryViewModel : ObservableObject, IPage
             SummonerSpells = [.. b.Build.SummonerSpells],
             SkillOrder = b.Build.SkillOrder,
             Notes = string.IsNullOrWhiteSpace(b.Description) ? "" : b.Description,
+            // Followed for its author's updates (MainWindowViewModel.CheckGalleryCopiesAsync).
+            CopiedFromId = b.Id,
+            CopiedVersion = b.UpdatedAt,
+            CopiedContent = b.Build.ToJson(),
         };
         build.Id = await _shell.Repository.SaveBuildAsync(build);
         _shell.MarkDirty();

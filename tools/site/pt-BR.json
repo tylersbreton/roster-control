@@ -199,6 +199,7 @@
   "Changes": "Alterações",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "Se esta política mudar, a nova versão será publicada nesta página com uma nova data. Todas as versões anteriores estão no histórico do projeto no GitHub.",
   "Contact": "Contato",
+  "If you copied builds from the gallery, the app asks the gallery about those builds now and then, by their gallery ids only, so it can tell you when their authors update them. Nothing about you or your other builds is sent.": "Se você copiou builds da galeria, o app consulta a galeria de vez em quando sobre essas builds, apenas pelos IDs delas na galeria, para poder avisar quando os autores as atualizarem. Nada sobre você ou suas outras builds é enviado.",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "Para dúvidas sobre privacidade, use Enviar feedback no fim das Configurações do app ou abra uma issue no GitHub.",
   "Open an issue": "Abrir uma issue",
   "Tips": "Gorjetas",

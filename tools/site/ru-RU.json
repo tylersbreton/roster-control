@@ -237,6 +237,7 @@
   "Changes": "Изменения",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "Если эта политика изменится, новая версия будет опубликована на этой странице с новой датой. Все предыдущие версии есть в истории проекта на GitHub.",
   "Contact": "Контакты",
+  "If you copied builds from the gallery, the app asks the gallery about those builds now and then, by their gallery ids only, so it can tell you when their authors update them. Nothing about you or your other builds is sent.": "Если вы копировали сборки из галереи, приложение время от времени спрашивает галерею об этих сборках, передавая только их идентификаторы в галерее, чтобы сообщить вам, когда авторы их обновят. Ничего о вас и о ваших других сборках не отправляется.",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "С вопросами о конфиденциальности воспользуйтесь функцией «Отправить отзыв» внизу настроек приложения или создайте обращение на GitHub.",
   "Open an issue": "Создать обращение",
   "Terms of Service | Roster Control": "Условия использования | Roster Control",

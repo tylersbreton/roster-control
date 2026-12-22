@@ -313,6 +313,7 @@
                         <MenuItem c:Tr.Header="Copy as League item set" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).CopyItemSetCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="shopping-bag" /></MenuItem.Icon></MenuItem>
                         <MenuItem Header="{Binding PublishMenuText}" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).PublishBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="globe" /></MenuItem.Icon></MenuItem>
                         <MenuItem c:Tr.Header="Take down from the gallery…" IsVisible="{Binding IsPublished}" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).UnpublishBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="eye-off" /></MenuItem.Icon></MenuItem>
+                        <MenuItem c:Tr.Header="Update from the gallery…" IsVisible="{Binding HasGalleryUpdate}" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).UpdateFromGalleryCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="refresh-cw" /></MenuItem.Icon></MenuItem>
                         <Separator />
                         <MenuItem c:Tr.Header="Duplicate" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).DuplicateBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="copy" /></MenuItem.Icon></MenuItem>
                         <MenuItem c:Tr.Header="Move up" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).MoveBuildUpCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-up" /></MenuItem.Icon></MenuItem>
@@ -365,6 +366,15 @@
                         <TextBlock Text="{Binding SavedOnPatchText}" Classes="caption" Foreground="{DynamicResource Brush.Warning}" />
                       </StackPanel>
                       <TextBlock Text="{Binding SkillSummary}" Classes="caption num" IsVisible="{Binding SkillSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding HasGalleryUpdate}" Name="GalleryUpdateRow">
+                        <c:LucideIcon Kind="refresh-cw" Width="12" Height="12" Margin="0,2,6,0" VerticalAlignment="Top" Foreground="{DynamicResource Brush.Gold}" />
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                          <TextBlock c:Tr.Text="Updated by its author" Classes="caption" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Gold}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding GalleryUpdateText}" Classes="caption" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="small" Margin="6,0,0,0" VerticalAlignment="Center" c:Tr.Content="Update"
+                                Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).UpdateFromGalleryCommand}" CommandParameter="{Binding}" />
+                      </Grid>
                     </StackPanel>
                   </Border>
                 </DataTemplate>

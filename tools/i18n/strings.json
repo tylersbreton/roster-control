@@ -289,6 +289,12 @@
   ]
  },
  {
+  "key": "\"{0}\" changed in the build gallery: {1}\n\nYou changed your copy too. Replace your copy with the update, or add the update as a separate build and keep yours as it is?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "\"{0}\" has no items yet.",
   "files": [
    "src/RosterControl.UI/ViewModels/Shared.cs"
@@ -304,6 +310,12 @@
   "key": "\"{0}\" is too large to open.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Files.cs"
+  ]
+ },
+ {
+  "key": "\"{0}\" was updated by its author in the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -623,6 +635,13 @@
   "plural": "{0} build needs a look after patch changes (now {1})",
   "files": [
    "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} builds you copied were updated by their authors in the build gallery.",
+  "plural": "{0} build you copied was updated by its author in the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -1511,6 +1530,12 @@
   ]
  },
  {
+  "key": "Add as a new build",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "Add as a new roster",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -1651,6 +1676,12 @@
   "key": "Added the roster \"{0}\": {1}{2}{3}.",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
+  ]
+ },
+ {
+  "key": "Added the update as \"{0}\". Your copy stays as it is.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -5394,6 +5425,12 @@
   ]
  },
  {
+  "key": "Item order",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "ITEM SET",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
@@ -5508,6 +5545,12 @@
   ]
  },
  {
+  "key": "Items: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs"
@@ -5525,6 +5568,12 @@
   "plural": "Its {0} ranked champion will be removed.",
   "files": [
    "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
+  "key": "its name or description",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -7157,6 +7206,7 @@
  {
   "key": "Not now",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
   ]
  },
@@ -8736,6 +8786,12 @@
   ]
  },
  {
+  "key": "Replace mine",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "Report",
   "files": [
    "src/RosterControl.UI/Views/BuildGalleryView.axaml"
@@ -9130,6 +9186,7 @@
   "files": [
    "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/NextPatchView.axaml",
@@ -9162,6 +9219,12 @@
   "key": "Runes, items, summoner spells and skill order, at a glance during champ select.",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Runes: {0} → {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -9646,6 +9709,7 @@
  {
   "key": "Show",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
   ]
  },
@@ -9773,6 +9837,12 @@
   "key": "Situational / counter pick",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs"
+  ]
+ },
+ {
+  "key": "Skill order",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -10233,6 +10303,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Summoner spells: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -11428,7 +11504,14 @@
  {
   "key": "Update",
   "files": [
-   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs",
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Update from the gallery…",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
   ]
  },
  {
@@ -11450,9 +11533,22 @@
   ]
  },
  {
+  "key": "Updated \"{0}\": {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "updated {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "Updated by its author",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
+   "src/RosterControl.UI/Views/ChampionView.axaml"
   ]
  },
  {

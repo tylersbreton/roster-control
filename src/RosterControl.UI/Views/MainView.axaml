@@ -1169,6 +1169,8 @@
         <StackPanel Spacing="14">
           <TextBlock Text="{Binding Title}" Classes="heading" FontSize="16" LetterSpacing="0.5" TextWrapping="Wrap" />
           <TextBlock Text="{Binding Message}" Classes="secondary" TextWrapping="Wrap" LineHeight="19" />
+          <!-- A third choice (ChooseAsync) sits on its own row, so long labels fit on a phone. -->
+          <Button Content="{Binding AltText}" Command="{Binding AltCommand}" IsVisible="{Binding HasAlt}" HorizontalAlignment="Right" Margin="0,6,0,-6" Name="DialogAlt" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,6,0,0">
             <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
             <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" Classes.danger="{Binding IsDanger}" Classes.primary="{Binding !IsDanger}" IsDefault="True" />

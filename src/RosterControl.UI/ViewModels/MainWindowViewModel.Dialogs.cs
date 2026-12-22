@@ -76,6 +76,21 @@ public sealed partial class MainWindowViewModel
         return build;
     }
 
+    /// <summary>A dialog with a third button (<paramref name="altText"/>) next to the usual two.</summary>
+    public async Task<DialogChoice> ChooseAsync(string title, string message, string confirmText, string altText, bool danger = false, string? cancelText = null)
+    {
+        var dialog = new ConfirmDialogViewModel(title, message, confirmText, danger, cancelText, altText);
+        Dialog = dialog;
+        try
+        {
+            return await dialog.Result ? dialog.PickedAlt ? DialogChoice.Alt : DialogChoice.Confirm : DialogChoice.Cancel;
+        }
+        finally
+        {
+            if (ReferenceEquals(Dialog, dialog)) Dialog = null;
+        }
+    }
+
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText, bool danger = true, string? cancelText = null)
     {
         var dialog = new ConfirmDialogViewModel(title, message, confirmText, danger, cancelText);

@@ -210,6 +210,78 @@ public class SyncTests
         Assert.That((await pc.Sync.SyncAsync()).Sent, Is.False);
     }
 
+    private static GalleryBuildContent Content(string skills, params string[] core) => new(
+        new RunePageData { PrimaryStyleId = 8100, SubStyleId = 8200, PrimaryPerks = [8112, 8139, 8138, 8135], SubPerks = [8226, 8210], Shards = [5008, 5008, 5001] },
+        new ItemSetData { Blocks = [new ItemBlockData { Name = "Core Build", Items = [.. core] }] }, ["SummonerFlash", "SummonerDot"], skills);
+
+    [Test]
+    public void Gallery_changes_name_what_the_author_changed()
+    {
+        var old = Content("QWE", "6655", "3020", "4645");
+        Assert.That(GalleryBuildContent.FromJson(old.ToJson())!.SameAs(old), Is.True, "stored and read back unchanged");
+        Assert.That(GalleryBuildContent.FromJson("not json"), Is.Null);
+        Assert.That(GalleryChanges.Between(old, old).Any, Is.False);
+
+        var now = Content("QEW", "6655", "4645", "3089") with { SummonerSpells = ["SummonerFlash", "SummonerTeleport"] };
+        now.Runes.PrimaryPerks[0] = 8128;
+        var c = GalleryChanges.Between(old, now);
+        Assert.That((c.Runes, c.OldKeystone, c.NewKeystone, c.Spells, c.Skills), Is.EqualTo((true, 8112, 8128, true, true)));
+        Assert.That((c.AddedItems, c.RemovedItems), Is.EqualTo((new[] { "3089" }, new[] { "3020" })));
+        var reordered = GalleryChanges.Between(old, Content("QWE", "3020", "6655", "4645"));
+        Assert.That((reordered.ItemOrder, reordered.AddedItems.Count, reordered.Runes), Is.EqualTo((true, 0, false)));
+        Assert.That(GalleryChanges.Between(null, old).Any, Is.True, "nothing stored: everything counts as changed");
+
+        var build = new Build { ChampionId = "Ahri", Name = "Mine", Notes = "my notes", Role = Position.Middle };
+        now.ApplyTo(build);
+        Assert.That((build.SkillOrder, build.Name, build.Notes, build.Role), Is.EqualTo(("QEW", "Mine", "my notes", Position.Middle)), "name, notes and role stay");
+        Assert.That(GalleryBuildContent.Of(build).SameAs(now), Is.True);
+        build.Runes.PrimaryPerks[1] = 8143;
+        Assert.That(now.Runes.PrimaryPerks[1], Is.EqualTo(8139), "the build gets its own copy");
+    }
+
+    [Test]
+    public async Task A_gallery_copys_link_survives_saves_sync_and_backups_and_plain_builds_sync_as_before()
+    {
+        var pc = await NewDevice("pc");
+        var content = Content("QWE", "6655", "3020");
+        var at = new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero);
+        var copy = new Build { ChampionId = "Ahri", Name = "Electrocute roams", CopiedFromId = "abcdefghij", CopiedVersion = at, CopiedContent = content.ToJson() };
+        content.ApplyTo(copy);
+        copy.Id = await pc.Repo.SaveBuildAsync(copy);
+        var plain = new Build { ChampionId = "Ahri", Name = "Standard" };
+        plain.Id = await pc.Repo.SaveBuildAsync(plain);
+
+        // An editor's older object without the link doesn't drop it; only SetBuildCopiedAsync changes it.
+        var edited = new Build { Id = copy.Id, ChampionId = "Ahri", Name = "Electrocute roams (mine)", SkillOrder = "QEW" };
+        await pc.Repo.SaveBuildAsync(edited);
+        var stored = (await Builds(pc)).Single(b => b.Id == copy.Id);
+        Assert.That((stored.Name, stored.CopiedFromId, stored.CopiedVersion, stored.CopiedContent), Is.EqualTo(("Electrocute roams (mine)", "abcdefghij", at, content.ToJson())));
+
+        // Plain builds sync exactly as before (no new fields in their JSON), copies carry the link.
+        var items = await pc.Repo.GetSyncItemsAsync();
+        Assert.That(items.Where(i => i.Key.StartsWith("build:", StringComparison.Ordinal)).Select(i => i.Value.Contains("copied", StringComparison.OrdinalIgnoreCase)),
+            Is.EquivalentTo(new[] { true, false }));
+        await pc.Sync.StartAsync();
+        var phone = await NewDevice("phone");
+        await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+        var there = (await Builds(phone)).Single(b => b.Name.StartsWith("Electrocute", StringComparison.Ordinal));
+        Assert.That((there.CopiedFromId, there.CopiedVersion, there.CopiedContent), Is.EqualTo(("abcdefghij", at, content.ToJson())));
+        Assert.That((await Builds(phone)).Single(b => b.Name == "Standard").CopiedFromId, Is.Null);
+
+        // Unlinked on one device: the other follows.
+        await phone.Repo.SetBuildCopiedAsync(there.Id, null, null, null);
+        await phone.Sync.SyncAsync();
+        await pc.Sync.SyncAsync();
+        Assert.That((await Builds(pc)).Single(b => b.Id == copy.Id).CopiedFromId, Is.Null);
+
+        // Backups keep the link.
+        await pc.Repo.SetBuildCopiedAsync(copy.Id, "abcdefghij", at, content.ToJson());
+        var backup = await pc.Repo.ExportAsync("16.24.1");
+        var fresh = await NewDevice("restored");
+        await fresh.Repo.ImportAsync(backup);
+        Assert.That((await Builds(fresh)).Single(b => b.Name.StartsWith("Electrocute", StringComparison.Ordinal)).CopiedFromId, Is.EqualTo("abcdefghij"));
+    }
+
     [Test]
     public async Task Joining_with_merge_keeps_both_and_the_same_champion_twice_becomes_one()
     {

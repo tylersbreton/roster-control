@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-22-gallery-updates",
+ "items": [
+  "\"{0}\" đã thay đổi trong thư viện build: {1}\n\nBạn cũng đã sửa bản sao của mình. Thay bản sao của bạn bằng bản cập nhật, hay thêm bản cập nhật thành một build riêng và giữ nguyên bản của bạn?",
+  "\"{0}\" đã được tác giả cập nhật trong thư viện build.",
+  "{0} build bạn đã sao chép đã được tác giả cập nhật trong thư viện build.",
+  "Thêm thành build mới",
+  "Đã thêm bản cập nhật thành \"{0}\". Bản sao của bạn được giữ nguyên.",
+  "Thứ tự trang bị",
+  "Trang bị: {0}",
+  "tên hoặc mô tả",
+  "Thay bản của tôi",
+  "Ngọc: {0} → {1}",
+  "Thứ tự kỹ năng",
+  "Phép bổ trợ: {0}",
+  "Cập nhật từ thư viện…",
+  "Đã cập nhật \"{0}\": {1}",
+  "Tác giả đã cập nhật"
+ ]
+}

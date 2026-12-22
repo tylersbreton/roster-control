@@ -127,6 +127,16 @@ public sealed class Build
     /// <summary>When this device last published or updated the build in the gallery (later edits aren't there yet).</summary>
     public DateTimeOffset? GalleryPublishedAt { get; set; }
 
+    /// <summary>The gallery build this one was copied from, to hear when its author updates it; null when it wasn't.</summary>
+    public string? CopiedFromId { get; set; }
+    /// <summary>The version of that gallery build last taken (its UpdatedAt): a newer one is an update.</summary>
+    public DateTimeOffset? CopiedVersion { get; set; }
+    /// <summary>
+    /// What was last taken from the gallery (<see cref="Abstractions.GalleryBuildContent"/> as JSON): shows what the
+    /// author changed since, and whether this copy was changed here (then an update asks before replacing it).
+    /// </summary>
+    public string? CopiedContent { get; set; }
+
     /// <summary>A new build with this one's content (its own: never the gallery link, which stays with the original).</summary>
     public Build CloneAsNew(string name) => new()
     {

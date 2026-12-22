@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-gallery-updates",
+ "items": [
+  "\"{0}\" dizilim galerisinde değişti: {1}\n\nKendi kopyanı da değiştirdin. Kopyanı güncellemeyle değiştirelim mi, yoksa güncellemeyi ayrı bir dizilim olarak ekleyip seninkini olduğu gibi bırakalım mı?",
+  "\"{0}\" dizilim galerisinde yazarı tarafından güncellendi.",
+  {
+   "one": "Kopyaladığın {0} dizilim, dizilim galerisinde yazarı tarafından güncellendi.",
+   "other": "Kopyaladığın {0} dizilim, dizilim galerisinde yazarları tarafından güncellendi."
+  },
+  "Yeni dizilim olarak ekle",
+  "Güncelleme \"{0}\" olarak eklendi. Kopyan olduğu gibi kalıyor.",
+  "Eşya sırası",
+  "Eşyalar: {0}",
+  "adı veya açıklaması",
+  "Benimkini değiştir",
+  "Rünler: {0} → {1}",
+  "Yetenek sırası",
+  "Sihirdar büyüleri: {0}",
+  "Galeriden güncelle…",
+  "\"{0}\" güncellendi: {1}",
+  "Yazarı güncelledi"
+ ]
+}
