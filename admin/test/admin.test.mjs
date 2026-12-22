@@ -443,3 +443,23 @@ test("removing takes related rows, only the confirmed count, within the day's wr
   await assert.rejects(removeData(d1(db), "games", {}, { expect: 1, now }), /Pick what/);
   assert.equal(n("SELECT COUNT(*) AS n FROM riot_matches"), 1, "none of those removed anything");
 });
+
+test("downloads a day: each release's own gain, new releases from zero, updating copies counted once, nothing before the first night", async () => {
+  const { computeDownloads } = await import("../public/js/downloads-model.js");
+  const row = (day, tag, install, full, delta, crawler, mac = {}) => ({ day, tag, install, update_full: full, update_delta: delta, crawler, ...mac });
+  const days = [
+    row("2026-12-01", "v1.1.0", 10, 2, 0, 1), row("2026-12-01", "v1.2.0", 5, 1, 3, 1),
+    row("2026-12-02", "v1.1.0", 12, 2, 0, 1), row("2026-12-02", "v1.2.0", 9, 1, 6, 1),
+    // 1.3.0 comes out: its files count from zero; copies moving from 1.1 through 1.2 to 1.3 count once, not twice
+    row("2026-12-03", "v1.1.0", 12, 3, 0, 1), row("2026-12-03", "v1.2.0", 9, 2, 8, 1, { mac_install: 4, mac_update_full: 1, mac_crawler: 1 }),
+    row("2026-12-03", "v1.3.0", 3, 1, 2, 1),
+  ];
+  const { series } = computeDownloads(days, null, new Date("2026-12-03T20:00:00Z"));
+  assert.deepEqual(series.map(s => [s.day, s.newInstalls, s.newCopies]), [
+    ["2026-12-01", null, null],
+    ["2026-12-02", 6, 3],
+    ["2026-12-03", 2, 2],
+  ]);
+  const mac = computeDownloads(days, null, new Date("2026-12-03T20:00:00Z"), "mac").series;
+  assert.deepEqual(mac.map(s => [s.day, s.installs, s.newInstalls]), [["2026-12-03", 3, 3]], "the Mac's first day after the first night counts from zero");
+});

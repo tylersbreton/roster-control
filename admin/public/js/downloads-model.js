@@ -15,6 +15,11 @@
  *   most any single release got: at least that many installed copies have updated.
  * Left in: the owner's own downloads and installed copy, which nothing in the counts tells apart from anyone else's.
  *
+ * Each day also says what's new since the day before (newInstalls, newCopies), from each release's own change: new
+ * installs add up; copies updating are the most any one release gained (a copy moving through several releases counts
+ * once). A release first seen that day counts from zero. The first recorded day has no day before it (null), and a
+ * night with no snapshot adds its downloads to the next day.
+ *
  * platform "mac" reads the Mac files instead (Velopack channel osx: RosterControl-osx-Portable.zip, -osx-full/delta
  * packages, the crawler counted by RELEASES-osx; the Worker's mac_* columns), from the first release that has them.
  */
@@ -25,6 +30,7 @@ export function computeDownloads(releaseDays, github, now, platform = "win") {
   const version = tag => tag.replace(/^v/, "").split(".").map(Number);
   const newer = (a, b) => { const x = version(a), y = version(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
   const byDay = new Map();
+  const firstDay = (releaseDays ?? []).reduce((min, r) => (min === null || r.day < min ? r.day : min), null);
   for (const r of releaseDays ?? []) {
     const row = { tag: r.tag, install: r[col + "install"] ?? 0, full: r[col + "update_full"] ?? 0, delta: r[col + "update_delta"] ?? 0, crawler: r[col + "crawler"] ?? 0, live: false };
     if (mac && row.install + row.full + row.delta + row.crawler === 0) continue; // a release without Mac files
@@ -49,9 +55,18 @@ export function computeDownloads(releaseDays, github, now, platform = "win") {
       copies: Math.max(0, r.full - r.crawler - ours) + Math.max(0, r.delta - (r.delta > 0 ? r.crawler : 0)),
     };
   });
+  let before = null; // the day before's rows by tag
   const series = [...byDay.keys()].sort().map(day => {
     const rows = real(byDay.get(day));
-    return { day, installs: rows.reduce((n, r) => n + r.installs, 0), copies: Math.max(0, ...rows.map(r => r.copies)), live: rows.some(r => r.live) };
+    const known = before !== null || (firstDay !== null && day > firstDay);
+    const gain = (r, part) => Math.max(0, r[part] - (before?.get(r.tag)?.[part] ?? 0));
+    const row = {
+      day, installs: rows.reduce((n, r) => n + r.installs, 0), copies: Math.max(0, ...rows.map(r => r.copies)), live: rows.some(r => r.live),
+      newInstalls: known ? rows.reduce((n, r) => n + gain(r, "installs"), 0) : null,
+      newCopies: known ? Math.max(0, ...rows.map(r => gain(r, "copies"))) : null,
+    };
+    before = new Map(rows.map(r => [r.tag, r]));
+    return row;
   });
   const lastDay = series.at(-1)?.day;
   const releases = lastDay ? real(byDay.get(lastDay)).sort((a, b) => newer(a.tag, b.tag) ? -1 : newer(b.tag, a.tag) ? 1 : 0) : [];
