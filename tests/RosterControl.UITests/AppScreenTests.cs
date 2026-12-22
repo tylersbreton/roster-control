@@ -4085,13 +4085,64 @@ public class AppScreenTests
         Assert.That(Vm.Toasts.Select(t => t.Message), Does.Contain("This device already syncs with that one."));
         Vm.ShareCode?.Close();
 
+        // The devices: this one, then an iPhone that joins (told once); rename it, then remove it.
+        Assert.That(Vm.SyncDevices.Select(d => (d.Name, d.Detail, d.IsThis)), Is.EqualTo(new[] { ("Windows PC", "This device", true) }));
+        var phoneKey = RosterControl.Core.Sync.SyncDeviceKeys.New();
+        state = space.Open(server.Spaces[spaceId].Data);
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        state.Items["device:0123456789abcdef"] = new RosterControl.Core.Sync.SyncStamp(
+            new RosterControl.Core.Sync.SyncDeviceInfo("iPhone", "iPhone", phoneKey.Public, now, now).ToJson(), now);
+        server.Spaces[spaceId] = (server.Spaces[spaceId].Token, server.Spaces[spaceId].Version + 1, space.Seal(state));
+        UiTestHost.Run(() => Vm.SyncNowAsync(quiet: false));
+        UiTestHost.Settle(3);
+        Assert.That(Vm.Toasts.Select(t => t.Message), Does.Contain("iPhone joined sync."));
+        Assert.That(Vm.SyncDevices.Select(d => (d.Name, d.Icon, d.IsOther)), Is.EqualTo(new[] { ("Windows PC", "monitor", false), ("iPhone", "smartphone", true) }));
+        var phone = Vm.SyncDevices[1];
+        phone.StartRenameCommand.Execute(null);
+        phone.EditName = "Sam's iPhone";
+        UiTestHost.Run(() => phone.SaveRenameCommand.ExecuteAsync(null));
+        Assert.That(Vm.SyncDevices[1].Name, Is.EqualTo("Sam's iPhone"));
+        Assert.That(RosterControl.Core.Sync.SyncDeviceInfo.FromJson(space.Open(server.Spaces[spaceId].Data).Items["device:0123456789abcdef"].Json)!.Name,
+            Is.EqualTo("Sam's iPhone"), "renamed for every device");
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(3);
+        Named<Control>(window, "SyncCard").BringIntoView();
+        UiTestHost.Settle(3);
+        Capture("97b-sync-devices");
+        Vm.SyncDevices[1].StartRenameCommand.Execute(null);
+        UiTestHost.Settle(3);
+        Capture("97c-sync-device-rename");
+        Vm.SyncDevices[1].CancelRenameCommand.Execute(null);
+        var phoneWindow = Window(402, 874);
+        UiTestHost.Settle(5);
+        Named<Control>(phoneWindow, "SyncCard").BringIntoView();
+        UiTestHost.Settle(5);
+        Capture("97d-sync-devices-phone");
+        window = Window();
+        UiTestHost.Settle(3);
+
+        var removing = Vm.SyncDevices[1].RemoveCommand.ExecuteAsync(null);
+        UiTestHost.WaitUntil(() => Vm.Dialog is not null, 5);
+        Assert.That(Vm.Dialog!.Title, Is.EqualTo("Remove Sam's iPhone?"));
+        Vm.Dialog.ConfirmCommand.Execute(null);
+        UiTestHost.WaitUntil(() => removing.IsCompleted, 10);
+        Assert.That((Vm.IsSyncOn, Vm.SyncDevices.Count), Is.EqualTo((true, 1)));
+        Assert.That(server.Locked, Does.Contain(spaceId), "the old copy is only a locked note now");
+        var moved = RosterControl.Core.Sync.SyncMoved.FromJson(space.Open(server.Spaces[spaceId].Data).Live()[RosterControl.Core.Sync.SyncMoved.Key])!;
+        Assert.That(moved.Keys.ContainsKey("0123456789abcdef"), Is.False, "nothing for the removed phone");
+        var newSecret = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(UiTestHost.Root, "sync.json"))).RootElement.GetProperty("secret").GetString()!;
+        Assert.That(newSecret, Is.Not.EqualTo(secret));
+        Assert.That(server.Spaces.ContainsKey(new RosterControl.Core.Sync.SyncSpace(newSecret).Id), Is.True);
+
         // Stop everywhere: asks, then deletes the server's copy.
         var stop = Vm.StopSyncEverywhereCommand.ExecuteAsync(null);
         UiTestHost.WaitUntil(() => Vm.Dialog is not null, 5);
         Assert.That(Vm.Dialog!.Title, Is.EqualTo("Stop syncing on every device?"));
         Vm.Dialog.ConfirmCommand.Execute(null);
         UiTestHost.WaitUntil(() => stop.IsCompleted, 5);
-        Assert.That((Vm.IsSyncOn, server.Spaces.Count, File.Exists(Path.Combine(UiTestHost.Root, "sync.json"))), Is.EqualTo((false, 0, false)));
+        Assert.That((Vm.IsSyncOn, server.Spaces.Keys.All(server.Locked.Contains), File.Exists(Path.Combine(UiTestHost.Root, "sync.json"))), Is.EqualTo((false, true, false)));
+        server.Spaces.Clear();
+        server.Locked.Clear();
         var original = group.Name;
         UiTestHost.Run(() => RenameGroupAsync("Renamed here", original));
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));

@@ -1,0 +1,110 @@
+[
+ {
+  "key": "{0} joined sync.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Android phone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Android tablet",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Couldn't remove it: ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "iPad",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "iPhone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "It stops syncing the next time it tries, and keeps the data it has. Your other devices switch to a new key by themselves, so it can't read anything synced from now on. To add it back later, use Add a device.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Last synced {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Linux PC",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Mac",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Remove {0}?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Remove from sync: it stops syncing and keeps its data",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Removed {0} from sync.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Save",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Synced today",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "This device",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "This device was removed from sync on another device. It keeps its data.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Windows PC",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ }
+]

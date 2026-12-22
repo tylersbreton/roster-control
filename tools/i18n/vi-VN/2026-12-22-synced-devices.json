@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-synced-devices",
+ "items": [
+  "{0} đã tham gia đồng bộ.",
+  "Điện thoại Android",
+  "Máy tính bảng Android",
+  "Không thể gỡ bỏ: ",
+  "iPad",
+  "iPhone",
+  "Thiết bị sẽ ngừng đồng bộ ở lần thử tiếp theo và giữ lại dữ liệu đang có. Các thiết bị khác của bạn tự chuyển sang khóa mới, nên thiết bị này không đọc được gì được đồng bộ từ giờ trở đi. Để thêm lại sau, hãy dùng Thêm thiết bị.",
+  "Đồng bộ lần cuối {0}",
+  "PC Linux",
+  "Mac",
+  "Gỡ bỏ {0}?",
+  "Gỡ khỏi đồng bộ: ngừng đồng bộ và giữ lại dữ liệu",
+  "Đã gỡ {0} khỏi đồng bộ.",
+  "Lưu",
+  "Đã đồng bộ hôm nay",
+  "Thiết bị này",
+  "Thiết bị này đã bị gỡ khỏi đồng bộ từ một thiết bị khác. Dữ liệu vẫn được giữ lại.",
+  "PC Windows"
+ ]
+}

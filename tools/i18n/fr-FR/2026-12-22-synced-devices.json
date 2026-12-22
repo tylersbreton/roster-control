@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-synced-devices",
+ "items": [
+  "{0} a rejoint la synchronisation.",
+  "Téléphone Android",
+  "Tablette Android",
+  "Impossible de le retirer : ",
+  "iPad",
+  "iPhone",
+  "Il arrête de se synchroniser à sa prochaine tentative et garde les données qu'il a. Vos autres appareils passent d'eux-mêmes à une nouvelle clé, il ne pourra donc rien lire de ce qui sera synchronisé à partir de maintenant. Pour le rajouter plus tard, utilisez Ajouter un appareil.",
+  "Dernière synchronisation {0}",
+  "PC Linux",
+  "Mac",
+  "Retirer {0} ?",
+  "Retirer de la synchronisation : il arrête de se synchroniser et garde ses données",
+  "{0} retiré de la synchronisation.",
+  "Enregistrer",
+  "Synchronisé aujourd'hui",
+  "Cet appareil",
+  "Cet appareil a été retiré de la synchronisation depuis un autre appareil. Il garde ses données.",
+  "PC Windows"
+ ]
+}

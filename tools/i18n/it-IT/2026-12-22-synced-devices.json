@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-synced-devices",
+ "items": [
+  "{0} si è unito alla sincronizzazione.",
+  "Telefono Android",
+  "Tablet Android",
+  "Impossibile rimuoverlo: ",
+  "iPad",
+  "iPhone",
+  "Smette di sincronizzarsi al prossimo tentativo e tiene i dati che ha. Gli altri tuoi dispositivi passano da soli a una nuova chiave, quindi non potrà leggere nulla di ciò che verrà sincronizzato da ora in poi. Per aggiungerlo di nuovo più tardi, usa Aggiungi un dispositivo.",
+  "Ultima sincronizzazione {0}",
+  "PC Linux",
+  "Mac",
+  "Rimuovere {0}?",
+  "Rimuovi dalla sincronizzazione: smette di sincronizzarsi e tiene i suoi dati",
+  "{0} rimosso dalla sincronizzazione.",
+  "Salva",
+  "Sincronizzato oggi",
+  "Questo dispositivo",
+  "Questo dispositivo è stato rimosso dalla sincronizzazione da un altro dispositivo. Tiene i suoi dati.",
+  "PC Windows"
+ ]
+}

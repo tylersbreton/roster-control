@@ -1,0 +1,20 @@
+{"list": "2026-12-22-synced-devices", "items": [
+"{0} se unió a la sincronización.",
+"Teléfono Android",
+"Tableta Android",
+"No se pudo quitar: ",
+"iPad",
+"iPhone",
+"Dejará de sincronizar la próxima vez que lo intente y conserva los datos que tiene. Tus otros dispositivos cambian solos a una clave nueva, así que no podrá leer nada de lo que se sincronice de ahora en adelante. Para añadirlo de nuevo más tarde, usa Añadir un dispositivo.",
+"Última sincronización {0}",
+"PC con Linux",
+"Mac",
+"¿Quitar {0}?",
+"Quitar de la sincronización: deja de sincronizar y conserva sus datos",
+"Se quitó {0} de la sincronización.",
+"Guardar",
+"Sincronizado hoy",
+"Este dispositivo",
+"Este dispositivo se quitó de la sincronización desde otro dispositivo. Conserva sus datos.",
+"PC con Windows"
+]}

@@ -38,11 +38,14 @@ public sealed class SyncClient : ISyncServer
         return new SyncDownload(body.Version, body.Data);
     }
 
-    public async Task<long> PutAsync(string spaceId, string token, long expectedVersion, string data, CancellationToken cancellationToken = default)
+    public async Task<long> PutAsync(string spaceId, string token, long expectedVersion, string data, CancellationToken cancellationToken = default, bool lockAfter = false)
     {
-        using var response = await SendAsync("v1/sync/put", new { id = spaceId, token, version = expectedVersion, data }, cancellationToken).ConfigureAwait(false);
-        // 404: the copy this device merged with is gone (stopped on another device); the next read finds out.
-        if (response.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.NotFound)
+        using var response = await SendAsync("v1/sync/put", lockAfter
+            ? new { id = spaceId, token, version = expectedVersion, data, @lock = true }
+            : (object)new { id = spaceId, token, version = expectedVersion, data }, cancellationToken).ConfigureAwait(false);
+        // 404: the copy this device merged with is gone (stopped on another device); 423: the devices moved (a device was
+        // removed). Either way the next read finds out.
+        if (response.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.NotFound or (HttpStatusCode)423)
             throw new SyncServerException(SyncFailure.Conflict, "Another device synced first.");
         await ThrowIfFailedAsync(response, cancellationToken).ConfigureAwait(false);
         var body = await response.Content.ReadFromJsonAsync<Reply>(Json, cancellationToken).ConfigureAwait(false);
@@ -52,6 +55,7 @@ public sealed class SyncClient : ISyncServer
     public async Task DeleteAsync(string spaceId, string token, CancellationToken cancellationToken = default)
     {
         using var response = await SendAsync("v1/sync/delete", new { id = spaceId, token }, cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode == (HttpStatusCode)423) return; // moved: this device's copy is only a note now
         await ThrowIfFailedAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-synced-devices",
+ "items": [
+  "{0} s-a alăturat sincronizării.",
+  "Telefon Android",
+  "Tabletă Android",
+  "Nu s-a putut elimina: ",
+  "iPad",
+  "iPhone",
+  "Se oprește din sincronizat la următoarea încercare și păstrează datele pe care le are. Celelalte dispozitive ale tale trec singure la o cheie nouă, așa că nu va putea citi nimic din ce se sincronizează de acum încolo. Ca să-l adaugi la loc mai târziu, folosește Adaugă un dispozitiv.",
+  "Ultima sincronizare {0}",
+  "PC Linux",
+  "Mac",
+  "Elimini {0}?",
+  "Elimină din sincronizare: se oprește din sincronizat și își păstrează datele",
+  "{0} a fost eliminat din sincronizare.",
+  "Salvează",
+  "Sincronizat azi",
+  "Acest dispozitiv",
+  "Acest dispozitiv a fost eliminat din sincronizare de pe alt dispozitiv. Își păstrează datele.",
+  "PC Windows"
+ ]
+}
