@@ -1,4 +1,4 @@
-// Downloads over time: the Windows app's GitHub release files (the nightly snapshots from Worker /v1/downloads plus
+// Downloads over time: the Windows and Mac apps' GitHub release files (the nightly snapshots from Worker /v1/downloads plus
 // GitHub's live counts for today) and the iOS app's App Store downloads per day (Worker /v1/downloads → appStore, from
 // Apple's daily report, recorded each morning by .github/workflows/app-store-downloads.yml).
 // Prints a summary and writes a chart page (light and dark, hover for each day's numbers) that loads the numbers LIVE
@@ -46,6 +46,7 @@ const github = args.offline ? null : (await fetchReleases()).map(r => ({
 }));
 const now = new Date();
 const { series, releases } = computeDownloads(recorded, github, now);
+const macModel = computeDownloads(recorded, github, now, "mac");
 
 const appStoreSummary = days => {
   const sum = (list, k) => list.reduce((n, d) => n + d[k], 0);
@@ -72,6 +73,11 @@ if (weekAgo) console.log(`Last 7 days: +${last.installs - weekAgo.installs} zip 
 console.log(`History: ${series.length} day${series.length === 1 ? "" : "s"} (${series[0].day} → ${last.day}).`);
 console.log("\n| Release | Zip downloads | Copies updated to it |\n|---|---|---|");
 for (const r of releases) console.log(`| ${r.tag} | ${r.installs} | ${r.copies} |`);
+const macLast = macModel.series.at(-1);
+console.log(macLast
+  ? `\nMac as of ${macLast.day}${macLast.live ? " (live)" : ""}: ${macLast.installs} zip downloads and ${macLast.copies} installed cop${macLast.copies === 1 ? "y" : "ies"} updating (same backing out as Windows).` +
+    "\n\n| Release | Mac zip downloads | Copies updated to it |\n|---|---|---|\n" + macModel.releases.map(r => `| ${r.tag} | ${r.installs} | ${r.copies} |`).join("\n")
+  : "\nMac: no release with Mac files yet.");
 const ios = appStoreSummary(appStore);
 console.log(ios.days === 0
   ? "\niPhone and iPad (App Store): no days recorded yet (the morning job adds each day once Apple publishes it)."
@@ -154,6 +160,14 @@ const html = `<!doctype html>
     <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
     <p class="note">GitHub keeps only all-time totals, so each day is a snapshot from the nightly job and the last point is live. Backed out: a crawler that fetches every file of each release once (counted by the RELEASES file, which the app never reads) and our release job's download of each previous full package. Updates count installed copies, not packages: a copy that's several releases behind downloads a package for each, so it's the most any one release got. Your own downloads and installed copy are still in.</p>
   </section>
+  <h2 class="section">Mac (GitHub releases)</h2>
+  <div class="tiles" id="macTiles"></div>
+  <section class="card">
+    <h2>All-time downloads by day</h2>
+    <div class="legend"><span><i class="swatch" style="background:var(--s1)"></i>Zip downloads (new installs at most)</span><span><i class="swatch" style="background:var(--s2)"></i>Installed copies updating</span></div>
+    <div class="chart" id="macChart"><div class="tip" id="macTip"></div></div>
+    <p class="note">The Mac's own files (RosterControl-osx-Portable.zip and the osx packages), from the first release that has them, backed out the same way as Windows (its crawler is counted by RELEASES-osx).</p>
+  </section>
   <h2 class="section">iPhone and iPad (App Store)</h2>
   <div class="tiles" id="iosTiles"></div>
   <section class="card">
@@ -165,6 +179,10 @@ const html = `<!doctype html>
   <section class="card">
     <h2>Windows, by release</h2>
     <div class="tablewrap"><table><thead><tr><th>Release</th><th>Zip downloads</th><th>Copies updated to it</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <section class="card">
+    <h2>Mac, by release</h2>
+    <div class="tablewrap"><table><thead><tr><th>Release</th><th>Zip downloads</th><th>Copies updated to it</th></tr></thead><tbody id="macRows"></tbody></table></div>
   </section>
 </main>
 <script type="module">
@@ -179,26 +197,32 @@ const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString(undefined, {
 const timeLabel = d => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 const shift = (day, n) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
-function render({ series, releases }) {
-  if (series.length === 0) return;
+function render({ series, releases }, id = s => s) {
+  const chartBox = document.getElementById(id("chart"));
+  if (series.length === 0) {
+    if (id("x") !== "x" && !chartBox.querySelector(".empty")) chartBox.insertAdjacentHTML("afterbegin", '<div class="empty">No Mac release yet: the first one starts the count.</div>');
+    return;
+  }
+  chartBox.querySelector(".empty")?.remove();
   const last = series[series.length - 1];
-  document.getElementById("sub").textContent = "As of " + dayLabel(last.day) + " · " + series.length + " day" + (series.length === 1 ? "" : "s") + " of history";
+  if (id("x") === "x") document.getElementById("sub").textContent = "As of " + dayLabel(last.day) + " · " + series.length + " day" + (series.length === 1 ? "" : "s") + " of history";
   const week = [...series].reverse().find(d => d.day <= shift(last.day, -7));
   const tile = (label, color, value, delta) => '<div class="tile"><div class="label">' + (color ? '<i class="swatch" style="background:' + color + '"></i>' : "") + label +
     '</div><div class="value">' + fmt(value) + '</div><div class="delta">' + delta + "</div></div>";
   const since = (now, then) => then !== undefined ? "+" + fmt(now - then) + " in the last 7 days" : "7-day change once there's a week of history";
-  document.getElementById("tiles").innerHTML =
+  document.getElementById(id("tiles")).innerHTML =
     tile("Zip downloads", "var(--s1)", last.installs, since(last.installs, week?.installs)) +
     tile("Installed copies updating", "var(--s2)", last.copies, week !== undefined ? (last.copies - week.copies >= 0 ? "+" : "") + fmt(last.copies - week.copies) + " in the last 7 days" : "at least this many; 7-day change once there's a week of history") +
     tile("Releases", "", releases.length, "newest " + (releases[0] ? esc(releases[0].tag) : "—"));
-  document.getElementById("rows").innerHTML = releases.map(r =>
+  document.getElementById(id("rows")).innerHTML = releases.map(r =>
     "<tr><td>" + esc(r.tag) + "</td><td>" + fmt(r.installs) + "</td><td>" + fmt(r.copies) + "</td></tr>").join("");
-  drawChart(series);
+  drawChart(series, id);
 }
+const macId = s => "mac" + s[0].toUpperCase() + s.slice(1);
 
 // Line chart: two series on one axis, crosshair and tooltip on hover.
-function drawChart(series) {
-  const chart = document.getElementById("chart");
+function drawChart(series, id) {
+  const chart = document.getElementById(id("chart"));
   chart.querySelector("svg")?.remove();
   const W = 900, H = 300, L = 44, R = 64, T = 12, B = 28;
   const max = Math.max(1, ...series.map(d => Math.max(d.installs, d.copies)));
@@ -221,7 +245,7 @@ function drawChart(series) {
   svg += '<line class="cross" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--axis)" visibility="hidden"/>';
   svg += '<rect class="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg>';
   chart.insertAdjacentHTML("afterbegin", svg);
-  const tip = document.getElementById("tip"), cross = chart.querySelector(".cross"), hit = chart.querySelector(".hit");
+  const tip = document.getElementById(id("tip")), cross = chart.querySelector(".cross"), hit = chart.querySelector(".hit");
   hit.addEventListener("pointermove", e => {
     const box = chart.querySelector("svg").getBoundingClientRect();
     const px = (e.clientX - box.left) * W / box.width;
@@ -325,6 +349,7 @@ async function loadLive() {
     const recorded = worker.status === "fulfilled" ? worker.value.releaseDays ?? [] : snapshot.recorded;
     const releases = github.status === "fulfilled" ? github.value : snapshot.github;
     render(computeDownloads(recorded, releases, new Date()));
+    render(computeDownloads(recorded, releases, new Date(), "mac"), macId);
     renderAppStore(worker.status === "fulfilled" ? worker.value.appStore?.days ?? [] : snapshot.appStore);
     const partial = worker.status === "rejected" ? " (history from the snapshot)" : github.status === "rejected" ? " (today's counts from the snapshot)" : "";
     setStatus(partial ? "stale" : "live", "Live · updated " + timeLabel(new Date()) + partial);
@@ -336,6 +361,7 @@ async function loadLive() {
 }
 
 render(computeDownloads(snapshot.recorded, snapshot.github, new Date(snapshot.at)));
+render(computeDownloads(snapshot.recorded, snapshot.github, new Date(snapshot.at), "mac"), macId);
 renderAppStore(snapshot.appStore);
 document.getElementById("refresh").addEventListener("click", loadLive);
 loadLive();

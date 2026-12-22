@@ -1,6 +1,6 @@
 # Roster Control: League of Legends roster manager
 
-A free app for Windows, iPhone and iPad for managing your League of Legends champion pool: drag champions into roster groups, rate
+A free app for Windows, Mac, iPhone and iPad for managing your League of Legends champion pool: drag champions into roster groups, rate
 how good you are on each one, save rune pages, item sets, summoner spells and skill orders, record matchups, and get
 counter-pick suggestions from your own notes. It also has a **League of Legends randomizer** that rolls a random
 champion or a whole team from your roster groups, your friends' rosters or every champion in the game.
@@ -8,6 +8,8 @@ champion or a whole team from your roster groups, your friends' rosters or every
 **Try the randomizer in your browser:** [League of Legends champion randomizer](https://tylersbreton.github.io/roster-control/randomizer/)
 
 **Website:** [tylersbreton.github.io/roster-control](https://tylersbreton.github.io/roster-control/)
+
+**Mac:** [download for Apple Silicon](https://github.com/tylersbreton/roster-control/releases/latest/download/RosterControl-osx-Portable.zip) (signed and notarized by Apple)
 
 **iPhone and iPad:** [Roster Control on the App Store](https://apps.apple.com/app/id6843056327)
 
@@ -37,6 +39,20 @@ time: *More info → Run anyway*. The first start downloads game data and images
 the background and shows **Restart to update** in the title bar when it's ready (also under *Settings → App updates*).
 It never restarts on its own, and your data is untouched by updates.
 
+### Mac
+
+1. Get **[RosterControl-osx-Portable.zip](https://github.com/tylersbreton/roster-control/releases/latest/download/RosterControl-osx-Portable.zip)** from the [latest release](https://github.com/tylersbreton/roster-control/releases/latest).
+2. Open it and drag **Roster Control** to your **Applications** folder, then open it from there.
+
+A Mac with Apple Silicon (M1 or later) and macOS 14 or later. It's signed and notarized by Apple, so macOS only asks
+once whether to open an app downloaded from the internet. It updates itself like the Windows app (**Restart to update**
+in the title bar), and keeps your data in your Mac account's Library (`~/Library/Application Support/RosterControl`).
+Everything the Windows app does is there except League client integration, which comes later. Shortcuts use ⌘ instead
+of Ctrl (see [Keyboard shortcuts](#keyboard-shortcuts)), and it has a menu bar. To bring your rosters over from
+another device, use *Send with a code* or a backup file.
+
+![Roster Control on a Mac](docs/images/mac/rosters.webp)
+
 ### iPhone and iPad
 
 <a href="https://apps.apple.com/app/id6843056327"><img src="docs/images/app-store/badge-en.svg" alt="Download on the App Store" height="48"></a>
@@ -59,6 +75,22 @@ your iPhone's camera, or send a whole backup the same way. Available everywhere 
 | Ability calculator | Items and gold efficiency |
 |---|---|
 | ![](docs/images/37-ability-calculator.png) | ![](docs/images/38-items.png) |
+
+| Items as a table, sorted by any stat | Tier lists |
+|---|---|
+| ![](docs/images/38b-items-table.png) | ![](docs/images/66-tier-lists.png) |
+
+| Item set stats by level | Two builds compared, stat by stat |
+|---|---|
+| ![](docs/images/88-build-stats.png) | ![](docs/images/89-compare-item-stats.png) |
+
+| Lane matchup: two champions side by side | Next patch: what the test server changes |
+|---|---|
+| ![](docs/images/71b-matchup-compare.png) | ![](docs/images/91-next-patch.png) |
+
+| Patch review: what the patch changed, yours first | Champion stats: who rose and fell this patch (sample stats) |
+|---|---|
+| ![](docs/images/17a-patch-review-champions.png) | ![](docs/images/46b-champion-stats-movers.png) |
 
 | Best next item and swaps | Power curve |
 |---|---|
@@ -103,6 +135,10 @@ your iPhone's camera, or send a whole backup the same way. Available everywhere 
 | Pool check: who your role group has no answer to (sample stats) | Counter picks filled in with OP.GG win rates |
 |---|---|
 | ![](docs/images/53-pool-check.png) | ![](docs/images/52-counter-picks-opgg.png) |
+
+| Counter picks: win rate against your enemies as bars (sample stats) | A tier list shared as an image |
+|---|---|
+| ![](docs/images/52b-counter-picks-chart.png) | ![](docs/images/66b-tier-list-image.png) |
 
 | Rune page | Item set |
 |---|---|
@@ -198,6 +234,7 @@ rolls a random champion or team in your browser, filtered by role, class and the
   opponent's cooldowns at a level you choose (ranks follow a typical skill order for the ability they max first), their
   ability ranges and base stats next to yours, and your matchup notes against them.
 - **Meta** — a tab on each champion with OP.GG's Emerald+ ranked numbers for each role it's played in: the win rate
+  (or the pick or ban rate)
   over the last 30 days (with games played and the change since the earliest day shown; the chart zooms in on changes
   of tenths of a point), and the champion's win rate against
   **every lane opponent** OP.GG has data for, split into *strong against* and *countered by*, sorted by win rate or
@@ -232,7 +269,14 @@ rolls a random champion or team in your browser, filtered by role, class and the
 - **Items** — every shop item with **gold efficiency** (stats valued by the cheapest basic item that gives only that
   stat, from the current patch), filters by stat, tier and map, sorting, and the **builds of yours that use each
   item** (click one to open it). Search item names with Ctrl+K too.
+  **Sort and filter by any stat**: a table with a column per stat (pick the columns, click a header to sort), the amount
+  on each tile, an optional minimum per stat (at least 80 AP), *Per 1,000 gold* for the cheapest sources of a stat,
+  filters for what passives do (on-hit, shield, heal, slow, Spellblade, Grievous Wounds…) and *Changed this patch*.
+  Items sold only in Arena, ARAM events and other special modes stay hidden unless you turn on *Special-mode items*.
 - **Builds** — any number per champion (e.g. *Standard*, *vs AP*), each with:
+  - a **Stats** tab: the blocks you check added up, as base stats at every level from 1 to 18 (with the champion's
+    own, or the items alone) and one list of everything else the items give, with every passive and active. *Compare*
+    shows two builds' differences stat by stat, level by level, and the gold between them.
   - a **rune page** laid out like the client: path icons, keystones, grayscale unselected runes, coloured selection rings,
     the client's rune-tree artwork, stat shards and full descriptions on hover. Selection rules match the client
     (two secondary runes from different rows; a third replaces the oldest).
@@ -252,6 +296,10 @@ rolls a random champion or team in your browser, filtered by role, class and the
     nothing talks to the client.
   - a **default build per role** (★): opening the champion from that role's group selects it first.
   - drag builds in the list to **reorder** them.
+- **Lane matchup** — pick your lane opponent to see their abilities (cooldown at every rank, cost and range) and base
+  stats at any level with their growth; add your champion to see the two side by side, with a bar on each stat growing
+  towards whoever is ahead, each ultimate at 6, 11 and 16, and your matchup notes. The quick look's *Enemy* tab shows the
+  same overview.
 - **Matchups** — *Good against* / *Weak against* lists per champion with a note per matchup (drag champions in, flip,
   reorder). A matchup applies to **all roles or one role** (Pantheon vs Darius can differ top vs support); a
   role-specific matchup overrides the all-roles one for that role. Matchups recorded on the other champion are shown
@@ -330,17 +378,25 @@ rolls a random champion or team in your browser, filtered by role, class and the
 - **Champion stats** — every champion's base stats at a level you pick (1–18): health, mana, AD, attack speed, armor,
   magic resist, move speed, range and growth per level, and OP.GG's win, pick and ban rates (in the role you filter by,
   else the champion's main role). Sort by any column; the top tenth of each column is green and your roster's champions
-  are marked; filter by role, class, melee/ranged or your roster (Ctrl+7).
+  are marked; filter by role, class, melee/ranged or your roster (Ctrl+7). *Movers* shows the champions that rose and
+  fell most this patch by win or pick rate, each with a small trend line.
 - **Random pick** — tick one or more groups (from any roster) or pick from every champion, then roll: a reel of
   portraits spins and lands on a champion, shown with its splash art, the groups it's in and its chance. Equal chances,
   or favour your Mains and higher stars. Or roll a **team**, one champion per role, from every champion or with
   friends' shared rosters. Copy or save the result as an image. Open the champion or its quick look from the result
   (Ctrl+8; R rolls again).
+- **Tier lists** — as many as you like (one per role, or for fun): drag champions into S, A, B, C and D, rename and
+  recolour tiers, add or remove them, and save or share the list as an image. A champion's page shows its tier.
 - **Export to CSV** — *Export CSV* on the Champion stats and Items pages saves the table as shown (filters, sort,
   level); the roster menu exports every roster's placements or every matchup. UTF-8 files that open in Excel and
   Google Sheets.
 - **Patch review** — builds whose items changed or were removed (or whose runes no longer exist) since they were saved
-  are listed after a patch, with a banner on Rosters; open each one or mark it reviewed (with Undo).
+  are listed after a patch, with a banner on Rosters; open each one or mark it reviewed (with Undo). It also lists
+  what the newest patch changed, from the game files: every champion's base stats, cooldowns, costs and ability numbers
+  before → after, tagged buff, nerf or adjusted (your rostered champions first, with OP.GG's rates before and after),
+  and the items, runes and summoner spells, with removed words struck and new ones highlighted.
+- **Next patch** — what the test server (PBE) changes against live, the same way: champions A–Z, items, runes, spells,
+  and your builds that use something changed. A dot on *Next patch* means a new test build changed something.
 - **Compare** — two champions (or two builds of one) side by side: runes, items, spells, skill order, roster
   placements, matchups and a head-to-head from your notes. From a champion's page or Ctrl+K.
 - **Notes & tags** per champion. Champion, build and matchup notes support light formatting: `- bullets`,
@@ -377,6 +433,9 @@ rolls a random champion or team in your browser, filtered by role, class and the
   repository (labelled *from app*), with the app version, device and language. Optionally it attaches the app's recent
   log (home folder and user name removed) and an email address for a reply, which is kept private on the server and
   never shown on GitHub (see [cloud/README.md](cloud/README.md#feedback)).
+- **Error reports, only if you agree** — when something goes wrong, the app offers to send a report (the error, where
+  it happened, the app version and the kind of device; folders, email addresses and Riot IDs taken out, nothing about
+  who sent it). *Ask each time*, *Always send* or *Never send* in *Settings → Error reports*.
 - **Tips (iPhone and iPad)** — *Support development* in Settings offers a $2.99, $4.99 or $9.99 tip through the App
   Store (Apple's rules don't allow other ways of paying in the app; Windows links to GitHub Sponsors). Tips unlock
   nothing. They're defined in [store/ios/tips.json](store/ios/tips.json) and created by `tools/mac-ios.sh listing`.
@@ -403,6 +462,10 @@ rolls a random champion or team in your browser, filtered by role, class and the
 | Ctrl+click, Shift+click, Ctrl+A | Select roster cards (then 0–5 rates, Delete removes, Esc clears) |
 | Ctrl+Shift+Space (from any app) | Show or hide quick look (changeable in Settings) |
 
+**On a Mac**, ⌘ takes Ctrl's place (⌘K, ⌘1 … ⌘9, ⌘Z, ⌘click…), except ⌃Tab for the next tab. Back is ⌘[, full
+screen ⌃⌘F, hold ⌥ while dropping to copy, and quick look from any app is ⇧⌘Space. The menu bar has the same commands,
+with *Settings…* on ⌘,.
+
 ## Data storage
 
 Everything is local to each copy of the app, in the `data` folder **of the folder you unzipped** (next to
@@ -416,7 +479,8 @@ Everything is local to each copy of the app, in the `data` folder **of the folde
 | `data\logs\` | Daily rolling logs (10 days) |
 
 If the application folder isn't writable (e.g. under Program Files), `%LOCALAPPDATA%\RosterControl` is used instead.
-`RosterControl.exe --data <folder>` stores data elsewhere. Copy the `data` folder (with the app closed) to move your
+On a Mac the data folder is `~/Library/Application Support/RosterControl` (an app inside a signed bundle must not
+change it, and updates replace the whole app). `RosterControl.exe --data <folder>` stores data elsewhere. Copy the `data` folder (with the app closed) to move your
 rosters, or use **Settings → Export**.
 
 ### Updates and your data
@@ -471,12 +535,13 @@ src/
   RosterControl.Integrations/  Data Dragon / Community Dragon / Meraki client, disk cache, image cache, parser
   RosterControl.Data/          EF Core + SQLite (migrations), repository, preferences, backups
   RosterControl.UI/            shared Avalonia app: App, MainView, pages, view models, drag & drop, styles; phone and tablet layouts
-  RosterControl.Desktop/       Windows app (exe "RosterControl"): main window, quick look, global shortcut, Velopack updates
+  RosterControl.Desktop/       Windows and Mac app (exe "RosterControl"): main window, quick look, global shortcut, Velopack updates; Mac menu bar
   RosterControl.LeagueClient/  Windows only: reads champ select from the running League client for the Draft page (read only)
   RosterControl.iOS/           iPhone and iPad app (App Store; builds on a Mac, not in RosterControl.sln: tools/mac-ios.sh)
 tests/  RosterControl.Tests · RosterControl.UITests (Avalonia headless)
 tools/  publish.ps1 · update-readme-screenshots.ps1 · update-website-roles.ps1 · generate_lucide_icons.py · RosterControl.DevTools (icon)
         mac-ios.sh · ios-testflight.sh · AppleSigning.cs (iOS builds on the Mac) · AppStoreListing.cs (App Store page)
+        mac-app.sh · mac-pack.sh (the Mac app: try it on the Mac, build it signed and notarized; Developer ID steps)
         SiteAppStoreImages.cs (the website's iPhone and iPad screenshots)
         downloads.mjs (downloads chart: GitHub releases and the App Store) · AppStoreSales.cs (App Store downloads per day)
 store/  ios/<locale>/ the App Store text in every language, and review_notes.txt
@@ -526,7 +591,10 @@ generated notes. Running copies pick it up automatically. At the same time it bu
 self-hosted runner on the Mac (label `roster-ios`, which holds the signing keys) and uploads it to TestFlight; the
 Windows release doesn't wait for it. A release with nothing for iPhone and iPad (1.16, the League client sync) puts
 `[windows only]` in the tagged commit's message, which skips the iOS build; the App Store version then goes straight to the
-next one. *Run workflow* on the Actions tab makes a TestFlight-only build of any branch. Every push and pull request also builds and runs the unit
+next one. Once the Windows release is up, the same Mac runner builds the Mac app (`tools/mac-pack.sh`: Apple Silicon,
+signed with the Developer ID certificate and notarized by Apple) and adds its zip and update packages to the release
+(Velopack channel `osx`); the repository variable `MAC_RELEASE` (`true`) turns that job on. *Run workflow* on the
+Actions tab makes a TestFlight-only build of any branch. Every push and pull request also builds and runs the unit
 tests ([ci.yml](.github/workflows/ci.yml)).
 
 The App Store page (text, screenshots, category, age rating, price, countries and the build to review) comes from

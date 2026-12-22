@@ -427,6 +427,10 @@ test("release files are sorted into installs, full and delta updates", () => {
   assert.equal(kindOf("RosterControl-1.11.0-full.nupkg"), "update_full");
   assert.equal(kindOf("RosterControl-1.11.0-delta.nupkg"), "update_delta");
   assert.equal(kindOf("RELEASES"), "other");
+  assert.equal(kindOf("RosterControl-osx-Portable.zip"), "mac_install");
+  assert.equal(kindOf("RosterControl-1.17.0-osx-full.nupkg"), "mac_update_full");
+  assert.equal(kindOf("RosterControl-1.18.0-osx-delta.nupkg"), "mac_update_delta");
+  assert.equal(kindOf("RELEASES-osx"), "other");
   const rows = toDownloadRows(RELEASES, "2026-12-05");
   assert.equal(rows.length, 5, "drafts are skipped");
   assert.deepEqual(rows[0], { day: "2026-12-05", tag: "v1.11.0", asset: "RosterControl-win-Portable.zip", kind: "install", downloads: 3 });
@@ -451,10 +455,10 @@ test("a day's download snapshot is replaced by a re-run, and the worker serves t
   assert.equal(body.days[0].updatedAt, "2026-12-05T08:02:00Z");
   assert.deepEqual(body.releases.map(t => [t.tag, t.install, t.total]), [["v1.10.0", 2, 2], ["v1.11.0", 4, 51]]);
   assert.deepEqual(body.releaseDays, [
-    { day: "2026-12-05", tag: "v1.10.0", install: 1, update_full: 0, update_delta: 0, crawler: 0 },
-    { day: "2026-12-05", tag: "v1.11.0", install: 4, update_full: 2, update_delta: 5, crawler: 40 },
-    { day: "2026-12-06", tag: "v1.10.0", install: 2, update_full: 0, update_delta: 0, crawler: 0 },
-    { day: "2026-12-06", tag: "v1.11.0", install: 4, update_full: 2, update_delta: 5, crawler: 40 },
+    { day: "2026-12-05", tag: "v1.10.0", install: 1, update_full: 0, update_delta: 0, crawler: 0, mac_install: 0, mac_update_full: 0, mac_update_delta: 0, mac_crawler: 0 },
+    { day: "2026-12-05", tag: "v1.11.0", install: 4, update_full: 2, update_delta: 5, crawler: 40, mac_install: 0, mac_update_full: 0, mac_update_delta: 0, mac_crawler: 0 },
+    { day: "2026-12-06", tag: "v1.10.0", install: 2, update_full: 0, update_delta: 0, crawler: 0, mac_install: 0, mac_update_full: 0, mac_update_delta: 0, mac_crawler: 0 },
+    { day: "2026-12-06", tag: "v1.11.0", install: 4, update_full: 2, update_delta: 5, crawler: 40, mac_install: 0, mac_update_full: 0, mac_update_delta: 0, mac_crawler: 0 },
   ], "each release's files by day, with the RELEASES file's downloads as the crawler's");
   assert.deepEqual(body.appStore, { kinds: ["install", "redownload", "update"], days: [] }, "no App Store days yet");
 });

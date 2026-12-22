@@ -39,3 +39,13 @@ lang-ja-JP-champion
 64-rank
 65-insights
 66-builds-from-your-games
+38b-items-table
+66-tier-lists
+66b-tier-list-image
+88-build-stats
+89-compare-item-stats
+71b-matchup-compare
+91-next-patch
+17a-patch-review-champions
+46b-champion-stats-movers
+52b-counter-picks-chart

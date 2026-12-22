@@ -5,7 +5,7 @@
 //   GET /v1/day/2026-11-30?tier=emerald_plus  every champion's stats, and its record against every opponent, that day
 //                                            (matchups are rows of matchupColumns, ~13,000 a day, to keep it small)
 //   GET /v1/downloads                      the app's GitHub release downloads, one snapshot a day: all-time totals by
-//                                            kind (install, update_full, update_delta, other) and the newest per release;
+//                                            kind (install, update_full, update_delta, mac_* for the Mac, other) and the newest per release;
 //                                            appStore: the iOS app's App Store units per day (install, redownload, update)
 //   GET /v1/patch-changes?patch=16.24      the champions whose numbers changed that patch (or the newest worked out),
 //                                            from the game files (tools/patch-changes.cs, the patch-changes workflow)
@@ -112,7 +112,7 @@ export async function day(db, tier, date) {
   };
 }
 
-const KINDS = ["install", "update_full", "update_delta", "other"];
+const KINDS = ["install", "update_full", "update_delta", "mac_install", "mac_update_full", "mac_update_delta", "other"];
 
 export async function downloads(db) {
   const [byDay, newest, perRelease] = await Promise.all([
@@ -127,7 +127,11 @@ export async function downloads(db) {
                   SUM(CASE WHEN kind = 'install' THEN downloads ELSE 0 END) AS install,
                   SUM(CASE WHEN kind = 'update_full' THEN downloads ELSE 0 END) AS update_full,
                   SUM(CASE WHEN kind = 'update_delta' THEN downloads ELSE 0 END) AS update_delta,
-                  SUM(CASE WHEN asset = 'RELEASES' THEN downloads ELSE 0 END) AS crawler
+                  SUM(CASE WHEN asset = 'RELEASES' THEN downloads ELSE 0 END) AS crawler,
+                  SUM(CASE WHEN kind = 'mac_install' THEN downloads ELSE 0 END) AS mac_install,
+                  SUM(CASE WHEN kind = 'mac_update_full' THEN downloads ELSE 0 END) AS mac_update_full,
+                  SUM(CASE WHEN kind = 'mac_update_delta' THEN downloads ELSE 0 END) AS mac_update_delta,
+                  SUM(CASE WHEN asset = 'RELEASES-osx' THEN downloads ELSE 0 END) AS mac_crawler
                 FROM release_downloads GROUP BY day, tag ORDER BY day, tag`).all(),
   ]);
   const days = new Map();

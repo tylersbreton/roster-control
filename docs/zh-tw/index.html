@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roster Control – 適用於 Windows、iPhone 和 iPad 的英雄聯盟陣容管理器和隨機英雄選擇器</title>
-<meta name="description" content="免費的 Windows、iPhone 和 iPad 應用，用來管理你的英雄聯盟英雄池：陣容分組、符文頁、裝備方案、對位、剋制選擇和隨機英雄選擇器（LoL 隨機選英雄）。">
+<title>Roster Control – 適用於 Windows、Mac、iPhone 和 iPad 的英雄聯盟陣容管理器和隨機英雄選擇器</title>
+<meta name="description" content="免費的 Windows、Mac、iPhone 和 iPad 應用，用來管理你的英雄聯盟英雄池：陣容分組、符文頁、裝備方案、對位、剋制選擇和隨機英雄選擇器（LoL 隨機選英雄）。">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/zh-tw/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/">
@@ -34,7 +34,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roster Control">
 <meta property="og:title" content="Roster Control – 英雄聯盟陣容管理器和隨機英雄選擇器">
-<meta property="og:description" content="整理你的 LoL 英雄池，儲存出裝和對位，獲取剋制選擇，隨機抽一位英雄。Windows、iPhone 和 iPad 免費使用，無需登入 Riot。">
+<meta property="og:description" content="整理你的 LoL 英雄池，儲存出裝和對位，獲取剋制選擇，隨機抽一位英雄。Windows、Mac、iPhone 和 iPad 免費使用，無需登入 Riot。">
 <meta property="og:url" content="https://tylersbreton.github.io/roster-control/zh-tw/">
 <meta property="og:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
 <meta property="og:image:width" content="1920">
@@ -42,16 +42,16 @@
 <meta property="og:image:alt" content="Roster Control 的陣容面板，英雄分佈在上路、打野、中路、下路和輔助分組中">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Roster Control – 英雄聯盟陣容管理器和隨機英雄選擇器">
-<meta name="twitter:description" content="整理你的 LoL 英雄池，儲存出裝和對位，獲取剋制選擇，隨機抽一位英雄。Windows、iPhone 和 iPad 免費使用。">
+<meta name="twitter:description" content="整理你的 LoL 英雄池，儲存出裝和對位，獲取剋制選擇，隨機抽一位英雄。Windows、Mac、iPhone 和 iPad 免費使用。">
 <meta name="twitter:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Roster Control",
-  "description": "一款免費的 Windows、iPhone 和 iPad 應用，用來管理你的英雄聯盟英雄池：陣容分組、符文頁、裝備方案、對位、剋制選擇、技能計算器和隨機英雄選擇器（英雄聯盟隨機選英雄）。",
+  "description": "一款免費的 Windows、Mac、iPhone 和 iPad 應用，用來管理你的英雄聯盟英雄池：陣容分組、符文頁、裝備方案、對位、剋制選擇、技能計算器和隨機英雄選擇器（英雄聯盟隨機選英雄）。",
   "applicationCategory": "GameApplication",
-  "operatingSystem": "Windows 10, Windows 11, iOS 15, iPadOS 15",
+  "operatingSystem": "Windows 10, Windows 11, macOS 14, iOS 15, iPadOS 15",
   "url": "https://tylersbreton.github.io/roster-control/",
   "downloadUrl": "https://github.com/tylersbreton/roster-control/releases/latest",
   "installUrl": "https://apps.apple.com/app/id6843056327",
@@ -107,7 +107,7 @@
       "name": "執行它需要什麼？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Windows 10 或 11（64 位）。下載便攜版 zip，解壓到任意位置並執行 Roster Control.exe。無需安裝或管理員許可權，更新會自動下載。"
+        "text": "Windows 10 或 11（64 位元）：下載便攜版 zip，解壓縮到任意位置並執行 Roster Control.exe。無需安裝或管理員權限。Mac：搭載 Apple Silicon 的 Mac（M1 或更新）和 macOS 14 Sonoma 或更新版本：開啟 Mac 版 zip，把 Roster Control 拖到「應用程式」。兩者都會自動更新。"
       }
     }
   ]
@@ -255,6 +255,7 @@
     <nav aria-label="欄目">
       <a href="#features">功能</a>
       <a href="#ios">iPhone 和 iPad</a>
+      <a href="#mac">Mac</a>
       <a href="randomizer/">隨機選擇器</a>
       <a href="#safe">安全</a>
       <a href="#faq">常見問題</a>
@@ -270,17 +271,18 @@
 <main>
   <div class="hero">
     <div class="wrap">
-      <p class="eyebrow">Roster Control · Windows、iPhone 和 iPad 免費</p>
+      <p class="eyebrow">Roster Control · Windows、Mac、iPhone 和 iPad 免費</p>
       <h1>英雄聯盟陣容管理器</h1>
       <p class="lead">
         把你的 LoL 英雄池整理成陣容分組，為每位英雄評分，儲存符文頁、裝備方案、召喚師技能和加點順序，記錄對位，並根據你自己的筆記獲取剋制選擇。拿不定主意時，內建的隨機英雄選擇器會替你選一個。
       </p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest">下載 Windows 版</a>
+        <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest/download/RosterControl-osx-Portable.zip">下載 Mac 版</a>
         <a class="appstore" href="https://apps.apple.com/app/id6843056327"><img src="../images/app-store/badge-zh-TW.svg" height="48" alt="在 App Store 下載"></a>
         <a class="btn" href="https://github.com/tylersbreton/roster-control">在 GitHub 上檢視</a>
       </div>
-      <p class="note">Windows 10/11 · 便攜版，無需安裝 · 無需登入 Riot · 自動更新 · 免費開源（MIT）</p>
+      <p class="note">Windows 10/11，便攜版 · Apple Silicon Mac · 無需登入 Riot · 自動更新 · 免費開源（MIT）</p>
       <div class="shot">
         <img src="../images/01b-rosters-1920x1080.png" width="1920" height="1080"
              alt="Roster Control 的陣容面板：上路、打野、中路、下路和輔助分組中的英雄，帶星級和優先順序">
@@ -394,7 +396,34 @@
     </div>
   </section>
 
-  <section id="randomizer">
+  <section id="mac">
+    <div class="wrap split">
+      <div class="shot">
+        <img src="../images/mac/rosters.webp" width="1600" height="960" loading="lazy"
+             alt="Mac 上的 Roster Control：macOS 視窗中的陣容面板">
+      </div>
+      <div>
+        <h2>在 Mac 上</h2>
+        <p class="section-lead" style="margin-bottom: 22px">
+          1.17.0 新增：適用於 Apple Silicon Mac 的 Roster Control，擁有 Windows 版的所有頁面。免費，已由 Apple 簽署並公證。
+        </p>
+        <ul class="ticks">
+          <li><strong>拖到「應用程式」即可。</strong> 下載 Mac 版 zip，開啟後把 Roster Control 拖到「應用程式」。macOS 開啟時不會出現警告。</li>
+          <li><strong>用起來就像 Mac 應用程式。</strong> <kbd>⌘</kbd> 快速鍵、帶「設定」的選單列(<kbd>⌘,</kbd>), <kbd>⇧⌘Space</kbd> 可在任意應用程式中快速檢視， <kbd>⌃⌘F</kbd> 可進入全螢幕。</li>
+          <li><strong>自動更新。</strong> 新版本會在背景下載，和 Windows 上一樣。</li>
+          <li><strong>你的資料歸你所有。</strong> 陣容、出裝和筆記儲存在你 Mac 帳號的「資源庫」中，所以更新不會動到它們，Time Machine 也會備份它們。可以用備份或分享碼把陣容從 Windows 帶過來。</li>
+          <li><strong>稍後推出。</strong> 英雄聯盟客戶端聯動（跟隨你英雄選擇的選人助手）目前僅限 Windows。</li>
+        </ul>
+        <div class="actions" style="margin-top: 26px">
+          <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest/download/RosterControl-osx-Portable.zip">下載 Mac 版</a>
+          <a class="btn" href="https://github.com/tylersbreton/roster-control/releases/latest">發行說明</a>
+        </div>
+        <p class="note">macOS 14 Sonoma 或更新版本 · Apple Silicon（M1 或更新）· 免費 · 無需登入 Riot</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="randomizer" class="alt">
     <div class="wrap split">
       <div class="shot">
         <img src="../images/47-random-pick.png" width="1600" height="960" loading="lazy"
@@ -420,7 +449,7 @@
     </div>
   </section>
 
-  <section id="safe" class="alt">
+  <section id="safe">
     <div class="wrap">
       <h2>安全又簡單</h2>
       <p class="section-lead">Roster Control 是一個獨立的應用。它不需要你的賬號，也不介入遊戲。</p>
@@ -445,7 +474,7 @@
     </div>
   </section>
 
-  <section id="faq">
+  <section id="faq" class="alt">
     <div class="wrap">
       <h2>常見問題</h2>
       <details open>
@@ -469,6 +498,7 @@
       <details>
         <summary>執行它需要什麼？</summary>
         <p>Windows 10 或 11（64 位）。從 <a href="https://github.com/tylersbreton/roster-control/releases/latest">最新版本</a>下載便攜版 zip，解壓到任意位置並執行 Roster Control.exe。無需安裝或管理員許可權。首次執行時，Windows SmartScreen 可能會提示這是未簽名的應用：選擇“更多資訊”，然後選擇“仍要執行”。</p>
+        <p>在 Mac 上：搭載 Apple Silicon 的 Mac（M1 或更新），系統為 macOS 14 Sonoma 或更新版本。 <a href="https://github.com/tylersbreton/roster-control/releases/latest/download/RosterControl-osx-Portable.zip">下載 Mac 版 zip</a>，開啟後把 Roster Control 拖到「應用程式」。它已由 Apple 簽署並公證，所以開啟時不會出現警告。</p>
       </details>
     </div>
   </section>
