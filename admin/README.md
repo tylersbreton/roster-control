@@ -91,6 +91,11 @@ remove it: synced copies, share codes, feedback emails, app error reports, Worke
 - **The log.** Every removal (and every build deleted from the Reported builds list) is written to `admin_log`: when,
   which admin, what kind, how the rows were picked and how many. Never the rows themselves (no ids, emails or search
   words). The tab shows the last 100.
+- **Cleanup rules.** "Remove <kind> older than <days> days" (shared builds can be limited to the ones taken down).
+  Four suggested rules come switched off: games older than 2 years, app and Worker error kinds unseen for 90 days,
+  builds taken down 90 days ago. Each shows what its next run would remove. The Worker runs the switched-on ones each
+  night at 09:00 UTC (`cloud/src/alerts.js`), oldest rows first, writing at most 20,000 rows a night together (what's
+  left goes on later nights); each run is logged as "cleanup rule" and summed up in the morning digest.
 - Removing a synced copy stops that sync on every device: each finds it gone and turns sync off. Removing a share code
   makes its code stop working; a game is fetched from Riot again the next time someone looks it up.
 
@@ -128,6 +133,22 @@ Then open https://roster-control-admin.pages.dev, enter your email, and type the
 Change `ADMIN_EMAILS` and run the *Admin dashboard* workflow. Someone removed keeps a session for up to 24 hours; to
 cut them off at once: Zero Trust → *Access* → *Applications* → "Roster Control admin" → *Revoke existing tokens*.
 
+## Alerts
+
+The Worker checks every 10 minutes (`cloud/src/alerts.js`, a cron trigger in `cloud/wrangler.toml`) and posts to a
+Discord channel through a webhook (the `ALERTS_DISCORD_WEBHOOK` repository secret, copied into the Worker on deploy):
+
+- **Right away**, then at most once an hour per kind (what happens in that hour comes with the next one): a kind of
+  app error not seen before or 10+ app reports within an hour; 5+ Worker errors within 10 minutes; 75% of a free daily
+  allowance used (Workers requests, D1 rows read or written, the whole account), once a day per allowance. The
+  allowance check reads Cloudflare's analytics with the dashboard's read-only token (`CLOUDFLARE_ANALYTICS_TOKEN`).
+- **Each morning at 14:00 UTC**, a digest: the build gallery's new reports, and what the cleanup rules removed.
+- The first run with the webhook posts "Alerts are on". **Send a test alert** on the Data tab asks the Worker for one
+  (sent within 10 minutes: the webhook is the Worker's secret, not the dashboard's).
+- Alerts carry error kinds and counts (messages are scrubbed when reported), allowance numbers and reported builds'
+  names (public in the gallery): nothing about a person. Every alert is kept in `alert_log` (90 days) and listed on the
+  Data tab, sent or not.
+
 ## How it's protected
 
 - **Cloudflare Access** stands in front of the whole site, previews included: nobody reaches it without a code sent to
@@ -138,9 +159,9 @@ cut them off at once: Zero Trust → *Access* → *Applications* → "Roster Con
 - **No outside code.** The charts and map are drawn by the page's own scripts (no CDN), under a strict Content Security
   Policy, and nothing is cached.
 - **Changes only when asked.** The site reads the app's data; it changes it only when the admin acts (keeping, taking
-  down or deleting a reported build, or a removal on the Data tab), from the dashboard's own page (a POST from another
-  origin is refused), and every removal is logged (`admin_log`). Its own tables are `admin_usage`, `admin_cache` and
-  `admin_log`. The analytics token can only read.
+  down or deleting a reported build, a removal on the Data tab, or a cleanup rule they switched on), from the
+  dashboard's own page (a POST from another origin is refused), and every removal is logged (`admin_log`). Its own
+  tables are `admin_usage`, `admin_cache`, `admin_log`, `cleanup_rules` and the alerts' `alert_state` and `alert_log`. The analytics token can only read.
 
 ## Working on it locally
 

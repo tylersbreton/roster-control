@@ -3,8 +3,13 @@
 // POST /api/gallery        {id, action}: what the admin decided about a reported gallery build (lib/data.mjs galleryAction)
 // GET /api/data?kind=sync&q=&region=&order=&page=   the Data tab: a page of one kind's rows (lib/manage.mjs list)
 // GET /api/data?kind=log   the last 100 removals
+// GET /api/data?kind=rules  the cleanup rules, each with what its next run would remove
+// GET /api/data?kind=alerts the last 50 alerts and whether Discord and the allowance check are set up
 // POST /api/data           {kind, pick, action: "count"}: how many a removal would take;
 //                          {kind, pick, action: "remove", expect}: remove them, if there are still exactly `expect`
+//                          {action: "rule", rule: {id?, kind, days, hidden, enabled}}: add or change a cleanup rule
+//                          {action: "deleteRule", id}
+//                          {action: "testAlert"}: the Worker sends a test alert on its next run (within 10 minutes)
 //
 // Every part goes through lib/budget.mjs: answers are reused for a while, and nothing runs that would take the
 // dashboard past its share of Cloudflare's free daily allowances. Each answer says when it was worked out ("at"), and
@@ -12,7 +17,14 @@
 import { usage, live, cloudflare, storage, errors, downloads, gallery, galleryAction, rangeOf } from "../../lib/data.mjs";
 import { Budget, cached, forgetAnswer, meteredDb } from "../../lib/budget.mjs";
 import { sameOrigin } from "../../lib/access.mjs";
-import { list as listData, count as countData, remove as removeData, log as removalLog } from "../../lib/manage.mjs";
+import { list as listData, count as countData, remove as removeData, log as removalLog, rules as cleanupRules, saveRule, deleteRule } from "../../lib/manage.mjs";
+
+/** The alerts the Worker sent (src/alerts.js), and what it found set up on its last run. */
+async function alertsOf(db) {
+  const items = (await db.prepare(`SELECT at, kind, text, sent FROM alert_log ORDER BY at DESC, id DESC LIMIT 50`).all()).results ?? [];
+  const row = await db.prepare(`SELECT value FROM alert_state WHERE key = 'configured'`).first();
+  return { items: items.map(a => ({ ...a, sent: Number(a.sent) === 1 })), configured: row ? JSON.parse(row.value) : null };
+}
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
@@ -54,7 +66,10 @@ export async function onRequestGet({ request, env, params, data }) {
   if (name === "data") {
     const q = new URL(request.url).searchParams;
     const kind = q.get("kind");
-    return onData(env, Date.now(), db => (kind === "log" ? removalLog(db).then(items => ({ items }))
+    const now = Date.now();
+    return onData(env, now, db => (kind === "log" ? removalLog(db).then(items => ({ items }))
+      : kind === "rules" ? cleanupRules(db, now).then(items => ({ items }))
+      : kind === "alerts" ? alertsOf(db)
       : listData(db, kind, { q: q.get("q") ?? "", region: q.get("region") ?? "", order: q.get("order") ?? "recent", page: q.get("page") ?? 0 })));
   }
   if (name !== "live" && name !== "all") return new Response("Not found", { status: 404 });
@@ -101,6 +116,12 @@ export async function onRequestPost({ request, env, params, data }) {
     const now = Date.now();
     const pick = body?.pick && typeof body.pick === "object" ? body.pick : {};
     if (body?.action === "count") return onData(env, now, db => countData(db, body.kind, pick, now));
+    if (body?.action === "rule") return onData(env, now, async db => ({ id: await saveRule(db, body.rule ?? {}, now) }));
+    if (body?.action === "testAlert") return onData(env, now, async db => {
+      await db.prepare(`INSERT INTO alert_state (key, value) VALUES ('test', ?1) ON CONFLICT (key) DO UPDATE SET value = excluded.value`).bind(JSON.stringify(now)).run();
+      return { ok: true };
+    });
+    if (body?.action === "deleteRule") return onData(env, now, async db => { await deleteRule(db, body.id); return { ok: true }; });
     if (body?.action !== "remove") return json({ error: "Unknown action." }, 400);
     return onData(env, now, async db => {
       const done = await removeData(db, body.kind, pick, { expect: body.expect, admin: data?.email ?? "", now, canWrite: rows => budget.canSpend({ "d1.rows_written": rows }, now) });

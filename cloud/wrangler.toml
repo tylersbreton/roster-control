@@ -16,5 +16,9 @@ migrations_dir = "migrations"
 binding = "USAGE"
 dataset = "roster_control_usage"
 
+# Alerts to the admin and the nightly cleanup rules (src/alerts.js).
+[triggers]
+crons = ["*/10 * * * *"]
+
 [observability]
 enabled = true

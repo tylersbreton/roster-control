@@ -16,7 +16,7 @@ function d1(db) {
     bind: (...a) => stmt(q, a),
     all: async () => ({ results: db.prepare(q).all(...args) }),
     first: async () => db.prepare(q).get(...args) ?? null,
-    run: async () => ({ meta: { changes: Number(db.prepare(q).run(...args).changes) } }),
+    run: async () => { const r = db.prepare(q).run(...args); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; },
   });
   return { prepare: q => stmt(q), batch: async list => Promise.all(list.map(s => s.all())) };
 }

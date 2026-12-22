@@ -30,6 +30,7 @@ import { handleSync } from "./sync.js";
 import { send as sendFeedback, contact as feedbackContact } from "./feedback.js";
 import { handleRiot, handleRiotAdmin } from "./riot.js";
 import { report as reportError, logWorkerError } from "./errors.js";
+import { scheduled } from "./alerts.js";
 import { kindOf, record } from "./usage.js";
 
 const SOURCE = { name: "OP.GG", url: "https://op.gg/lol/champions" };
@@ -256,5 +257,10 @@ export default {
     }
     if (cache && response.ok && response.headers.get("Cache-Control")?.startsWith("public")) ctx.waitUntil(cache.put(request, response.clone()));
     return done(response);
+  },
+
+  /** Every 10 minutes (wrangler.toml): alerts to the admin and, once a night, the cleanup rules (src/alerts.js). */
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(scheduled(env, controller.scheduledTime, { onError: (name, e) => { console.error(name, e); return logWorkerError(env, `scheduled.${name}`, e); } }));
   },
 };

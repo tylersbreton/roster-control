@@ -223,6 +223,19 @@ Setup (two repository secrets; the workflow copies them into the Worker on its n
 Without the token the form says feedback isn't set up yet.
 
 
+## Alerts and cleanup rules
+
+A cron trigger runs `scheduled()` every 10 minutes (`src/alerts.js`): alerts to the admin's Discord channel (new app
+errors, a failing Worker, the free daily allowances at 75%, a morning digest of gallery reports and cleanups) and, at
+09:00 UTC, the cleanup rules switched on in the admin dashboard (`src/manage.js`, shared with the dashboard's Data tab).
+See the [admin README](../admin/README.md#alerts).
+
+Setup: the **ALERTS_DISCORD_WEBHOOK** repository secret (a Discord channel's webhook URL: Server Settings →
+Integrations → Webhooks). The workflow also copies the dashboard's read-only `CLOUDFLARE_ANALYTICS_TOKEN`, the account
+id and the database's id into the Worker for the allowance check. Without the webhook, alerts are only kept in
+`alert_log` for the dashboard.
+
+
 ## Usage counts
 
 Every request the Worker answers is counted in Workers Analytics Engine (`USAGE` binding, dataset

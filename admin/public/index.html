@@ -114,6 +114,14 @@
         <header><div><h3>Stored data</h3><div class="sub">Find and remove what the Worker's database holds. Removing can't be undone; every removal is logged below.</div></div></header>
         <div class="body"></div>
       </section>
+      <section class="card span-7" id="rules">
+        <header><div><h3>Cleanup rules</h3><div class="sub">Switched-on rules run each night at 09:00 UTC, oldest rows first, writing at most 20,000 rows a night together. What they remove goes into the log below and the morning digest.</div></div><div class="tools"><button class="btn" id="add-rule">Add a rule</button></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-5" id="alerts">
+        <header><div><h3>Alerts</h3><div class="sub">Sent to your Discord channel: new app errors, a failing Worker and the free allowances running low right away (at most once an hour each), gallery reports in a morning digest at 14:00 UTC</div></div></header>
+        <div class="body"></div>
+      </section>
       <section class="card span-12" id="datalog">
         <header><div><h3>Removals</h3><div class="sub">The last 100: when, who, what kind and how many (never which rows)</div></div></header>
         <div class="body"></div>

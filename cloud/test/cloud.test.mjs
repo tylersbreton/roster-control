@@ -12,6 +12,8 @@ import { cleanText, cleanBuild } from "../src/gallery.js";
 import { send as sendFeedback, contact as feedbackContact, issueFor, defuse, FEEDBACK_LIMIT, REPOSITORY } from "../src/feedback.js";
 import { kindOf as requestKind, clientOf, record } from "../src/usage.js";
 import { report as reportError, scrub, framesOf, logWorkerError, ERROR_LIMIT } from "../src/errors.js";
+import { scheduled as runAlerts, COOLDOWN_MS, DIGEST_HOUR, CLEANUP_HOUR } from "../src/alerts.js";
+import { rules as cleanupRules, saveRule, runRules, NIGHTLY_WRITES } from "../src/manage.js";
 import { trimMatch, trimTimeline, puuidHash, pack, unpack, RIOT_LIMIT, MAX_IDS, MATCH_VERSION } from "../src/riot.js";
 
 // Every migration in order, as wrangler applies them.
@@ -92,7 +94,7 @@ function d1(db) {
     all: async () => ({ results: db.prepare(q).all(...args) }),
     raw: async () => db.prepare(q).all(...args).map(r => Object.values(r)),
     first: async () => db.prepare(q).get(...args) ?? null,
-    run: async () => ({ meta: { changes: Number(db.prepare(q).run(...args).changes) } }),
+    run: async () => { const r = db.prepare(q).run(...args); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; },
   });
   return { prepare: q => stmt(q), batch: async list => Promise.all(list.map(s => s.all())) };
 }
@@ -1257,4 +1259,140 @@ test("sync requests are limited per network", async () => {
   assert.equal((await sync(env, "delete", {}, "198.51.100.8")).status, 200, "another network");
   assert.equal(requestKind("/v1/sync/put"), "sync.put");
   assert.equal(requestKind("/v1/sync/get"), "sync.get");
+});
+
+// ---- Alerts and cleanup rules (src/alerts.js, src/manage.js) ----
+
+function alertEnv(db, extra = {}) {
+  const posts = [];
+  const fetcher = async (url, init) => {
+    if (url.includes("graphql")) return new Response(JSON.stringify({ data: { viewer: { accounts: [{ workers: [{ sum: { requests: extra.requests ?? 1000 } }], d1: [{ sum: { rowsRead: 10, rowsWritten: extra.rowsWritten ?? 10 } }] }] } } }));
+    posts.push({ url, body: JSON.parse(init.body) });
+    return new Response(null, { status: 204 });
+  };
+  return { env: { DB: d1(db), ALERTS_DISCORD_WEBHOOK: "https://discord.example/hook", CF_ACCOUNT_ID: "a", CF_ANALYTICS_TOKEN: "t", DATABASE_ID: "d", ...extra.env }, posts, fetcher };
+}
+const at = (h, m = 0, day = 22) => Date.UTC(2026, 11, day, h, m);
+
+test("alerts: hello once, new app errors right away, then at most once an hour with what waited", async () => {
+  const db = database();
+  const { env, posts, fetcher } = alertEnv(db);
+  await runAlerts(env, at(10), { fetcher });
+  assert.equal(posts.length, 1);
+  assert.match(posts[0].body.content, /Alerts are on/);
+  assert.deepEqual(posts[0].body.allowed_mentions, { parse: [] }, "never pings anyone");
+  await runAlerts(env, at(10, 10), { fetcher });
+  assert.equal(posts.length, 1, "nothing new, nothing sent; hello only once");
+
+  const error = (fp, type, first) => db.prepare(`INSERT INTO app_errors VALUES (?, ?, 'boom', 'at X()', 'stack', 'Insights', 'Windows', ?, ?, 1, '1.18.0', 'windows')`).run(fp, type, first, first);
+  error("e1", "System.NullReferenceException", at(10, 15));
+  await runAlerts(env, at(10, 20), { fetcher });
+  assert.equal(posts.length, 2);
+  assert.match(posts[1].body.content, /New app error: \*\*System.NullReferenceException\*\*/);
+  error("e2", "System.IO.IOException", at(10, 25));
+  await runAlerts(env, at(10, 30), { fetcher });
+  assert.equal(posts.length, 2, "within the hour: kept for later");
+  await runAlerts(env, at(11, 10), { fetcher });
+  assert.equal(posts.length, 2, "the hour isn't over yet");
+  await runAlerts(env, at(11, 30), { fetcher });
+  assert.equal(posts.length, 3);
+  assert.match(posts[2].body.content, /In the last hour:\n• New app error: \*\*System.IO.IOException/);
+
+  // 10+ reports within an hour of one kind already known.
+  db.prepare(`UPDATE app_errors SET count = count + 12, last_seen = ? WHERE fingerprint = 'e1'`).run(at(11, 45));
+  await runAlerts(env, at(12, 0), { fetcher });
+  const before = posts.length;
+  await runAlerts(env, at(12, 30), { fetcher });
+  assert.equal(posts.length, before + 1);
+  assert.match(posts.at(-1).body.content, /12 app error reports in the last hour/);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM alert_log WHERE sent = 1`).get().n, posts.length, "every alert is logged for the dashboard");
+});
+
+test("alerts: a failing Worker, the free allowances once a day, a test from the dashboard, and no webhook", async () => {
+  const db = database();
+  const { env, posts, fetcher } = alertEnv(db, { rowsWritten: 80_000 });
+  await runAlerts(env, at(10), { fetcher });
+  assert.ok(posts.some(p => /D1 rows written: 80,000 of 100,000 today \(80%\)/.test(p.body.content)));
+  const n = posts.length;
+  await runAlerts(env, at(12), { fetcher });
+  assert.equal(posts.filter(p => /Free allowance/.test(p.body.content)).length, 1, "once a day per allowance");
+
+  db.prepare(`INSERT INTO worker_errors VALUES ('w1', 'riot.matches', 'D1 down', '', ?, ?, 6)`).run(at(12, 5), at(12, 5));
+  await runAlerts(env, at(12, 10), { fetcher });
+  assert.match(posts.at(-1).body.content, /The Worker is failing: 6 errors in the last 10 minutes.\n• riot.matches: D1 down/);
+
+  db.prepare(`INSERT INTO alert_state (key, value) VALUES ('test', '1')`).run();
+  await runAlerts(env, at(12, 20), { fetcher });
+  assert.match(posts.at(-1).body.content, /Test alert from the admin dashboard/);
+  const sent = posts.length;
+  await runAlerts(env, at(12, 30), { fetcher });
+  assert.equal(posts.length, sent, "the test goes once");
+  assert.ok(n > 0);
+
+  const quiet = database();
+  const none = alertEnv(quiet, { env: { ALERTS_DISCORD_WEBHOOK: undefined, CF_ANALYTICS_TOKEN: undefined } });
+  quiet.prepare(`INSERT INTO alert_state (key, value) VALUES ('test', '1')`).run();
+  await runAlerts(none.env, at(10), { fetcher: none.fetcher });
+  assert.equal(none.posts.length, 0, "no webhook: nothing leaves");
+  assert.equal(quiet.prepare(`SELECT sent FROM alert_log`).get().sent, 0, "but it's kept for the dashboard");
+  assert.deepEqual(JSON.parse(quiet.prepare(`SELECT value FROM alert_state WHERE key = 'configured'`).get().value), { discord: false, usage: false, at: at(10) });
+});
+
+test("cleanup rules: suggested ones start off, switched-on ones run nightly within the cap, the digest tells", async () => {
+  const db = database();
+  const day = 86_400_000;
+  const now = at(CLEANUP_HOUR, 3);
+  const rules = await cleanupRules(d1(db), now);
+  assert.deepEqual(rules.map(r => [r.kind, r.days, r.hidden, r.enabled]), [["games", 730, false, false], ["appErrors", 90, false, false], ["workerErrors", 90, false, false], ["gallery", 90, true, false]]);
+  for (let i = 0; i < 5; i++) db.prepare(`INSERT INTO riot_matches (id, platform, queue, patch, started_at, data, fetched_at) VALUES (?, 'na1', 420, '14.1', ?, '{}', ?)`).run(`NA1_${i}`, now - (800 + i) * day, now);
+  db.prepare(`INSERT INTO riot_matches (id, platform, queue, patch, started_at, data, fetched_at) VALUES ('NA1_new', 'na1', 420, '16.24', ?, '{}', ?)`).run(now - day, now);
+  const build = (id, hidden) => db.prepare(`INSERT INTO gallery_builds (id, owner, champion, patch, name, build, reports, hidden, created_at, updated_at) VALUES (?, 'o', 'Ahri', '16.1', ?, '{}', 1, ?, ?, ?)`).run(id, `Build ${id}`, hidden, now - 100 * day, now - 100 * day);
+  build("kept", 0);
+  build("down", 1);
+  db.prepare(`INSERT INTO gallery_reports VALUES ('kept', 'spam', ?)`).run(now + day);
+  assert.equal((await cleanupRules(d1(db), now))[0].total, 5, "what the next run would remove");
+
+  const { env, posts, fetcher } = alertEnv(db);
+  await runAlerts(env, now, { fetcher });
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM riot_matches`).get().n, 6, "rules that are off don't run");
+
+  await saveRule(d1(db), { id: 1, kind: "games", days: 730, enabled: true });
+  await saveRule(d1(db), { id: 4, kind: "gallery", days: 90, hidden: true, enabled: true });
+  await assert.rejects(saveRule(d1(db), { kind: "games", days: 30, hidden: true }), /Only shared builds/);
+  await assert.rejects(saveRule(d1(db), { kind: "riot_removed", days: 30 }), /Unknown kind/);
+  assert.equal(typeof await saveRule(d1(db), { kind: "shares", days: 1 }), "number");
+  await runAlerts(env, now + 60_000, { fetcher });
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM riot_matches`).get().n, 6, "once a night: already ran today");
+
+  const tomorrow = now + day;
+  await runAlerts(env, tomorrow, { fetcher });
+  assert.deepEqual(db.prepare(`SELECT id FROM riot_matches`).all().map(r => r.id), ["NA1_new"]);
+  assert.deepEqual(db.prepare(`SELECT id FROM gallery_builds`).all().map(r => r.id), ["kept"], "only the build taken down");
+  assert.deepEqual(db.prepare(`SELECT admin, kind, scope, count FROM admin_log ORDER BY id`).all().map(r => ({ ...r })),
+    [{ admin: "cleanup rule", kind: "games", scope: "rule: older than 730 days", count: 5 }, { admin: "cleanup rule", kind: "gallery", scope: "rule: taken down, older than 90 days", count: 1 }]);
+  const r1 = (await cleanupRules(d1(db), tomorrow))[0];
+  assert.equal(r1.lastRemoved, 5);
+
+  assert.equal((await runRules(d1(db), tomorrow, 0)).every(r => r.removed === 0), true, "no writes left: nothing removed");
+  for (let i = 0; i < 4; i++) db.prepare(`INSERT INTO riot_matches (id, platform, queue, patch, started_at, data, fetched_at) VALUES (?, 'na1', 420, '14.1', ?, '{}', ?)`).run(`NA1_x${i}`, now - 900 * day, now);
+  const capped = await runRules(d1(db), tomorrow, 5);
+  assert.equal(capped[0].removed, 2, "the cap: 2 rows written each (the row and its index), oldest first");
+  assert.ok(NIGHTLY_WRITES <= 20_000);
+
+  await runAlerts(env, at(DIGEST_HOUR, 2, 23), { fetcher });
+  const digest = posts.at(-1).body.content;
+  assert.match(digest, /Build gallery: 1 new report on 1 build:\n• Build kept \(Ahri\) ×1/);
+  assert.match(digest, /Cleanup rules overnight:\n• Riot games, older than 730 days: 5 removed\n• Shared builds, taken down, older than 90 days: 1 removed/);
+  const count = posts.length;
+  await runAlerts(env, at(DIGEST_HOUR, 7, 23), { fetcher });
+  assert.equal(posts.length, count, "one digest a day");
+  assert.ok(COOLDOWN_MS === 3_600_000);
+});
+
+test("the Worker runs its scheduled job", async () => {
+  const db = database();
+  let waited;
+  await worker.scheduled({ scheduledTime: at(10) }, { DB: d1(db) }, { waitUntil: p => { waited = p; } });
+  await waited;
+  assert.equal(JSON.parse(db.prepare(`SELECT value FROM alert_state WHERE key = 'checked'`).get().value), at(10));
 });
