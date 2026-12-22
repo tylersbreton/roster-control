@@ -2,7 +2,7 @@
 
 ## Release downloads graph
 
-When asked about downloads (how many people downloaded or updated the app on Windows, iPhone or iPad, a downloads
+When asked about downloads (how many people downloaded or updated the app on Windows, Mac, iPhone or iPad, a downloads
 graph or chart):
 
 1. Run `node tools/downloads.mjs` from the repository root (Node 24). It prints a summary and a per-release table, and
@@ -31,6 +31,8 @@ What the numbers mean:
   files: a copy several releases behind downloads a package for each release it passes, so one restart counts several
   times. The number is the most any single release got, so at least that many copies have updated. The owner's own
   installed copy is in it, and nothing in the counts tells it apart.
+- **Mac** (from 1.17.0): its own section, the same numbers from the Mac's files (`RosterControl-osx-Portable.zip`, the
+  `-osx-` packages, the crawler counted by `RELEASES-osx`); recorded as `mac_*` kinds, so they never add to Windows.
 - `releases.win.json` (not charted) is read on every update check, from several releases at once, so it can't be turned
   into a number of people.
 - The counts are all-time totals per file with no dates. The history starts the first night the step ran, and each day

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roster Control – Windows・iPhone・iPad用リーグ・オブ・レジェンド ロスター管理とランダムチャンピオン選択</title>
-<meta name="description" content="リーグ・オブ・レジェンドのチャンピオンプールを管理する無料のWindows・iPhone・iPadアプリ：ロスターグループ、ルーンページ、アイテムセット、対面、カウンターピック、ランダムチャンピオン選択（LoLランダマイザー）。">
+<title>Roster Control – Windows・Mac・iPhone・iPad用リーグ・オブ・レジェンド ロスター管理とランダムチャンピオン選択</title>
+<meta name="description" content="リーグ・オブ・レジェンドのチャンピオンプールを管理する無料のWindows・Mac・iPhone・iPadアプリ：ロスターグループ、ルーンページ、アイテムセット、対面、カウンターピック、ランダムチャンピオン選択（LoLランダマイザー）。">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/ja/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/">
@@ -34,7 +34,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roster Control">
 <meta property="og:title" content="Roster Control – リーグ・オブ・レジェンド ロスター管理とランダムチャンピオン選択">
-<meta property="og:description" content="LoLのチャンピオンプールを整理し、ビルドと対面を保存し、カウンターピックを受け取り、ランダムにチャンピオンを引けます。Windows・iPhone・iPad向け無料、Riotログイン不要。">
+<meta property="og:description" content="LoLのチャンピオンプールを整理し、ビルドと対面を保存し、カウンターピックを受け取り、ランダムにチャンピオンを引けます。Windows・Mac・iPhone・iPad向け無料、Riotログイン不要。">
 <meta property="og:url" content="https://tylersbreton.github.io/roster-control/ja/">
 <meta property="og:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
 <meta property="og:image:width" content="1920">
@@ -42,16 +42,16 @@
 <meta property="og:image:alt" content="トップ、ジャングル、ミッド、ボット、サポートのグループにチャンピオンが並ぶRoster Controlのロスターボード">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Roster Control – リーグ・オブ・レジェンド ロスター管理とランダムチャンピオン選択">
-<meta name="twitter:description" content="LoLのチャンピオンプールを整理し、ビルドと対面を保存し、カウンターピックを受け取り、ランダムにチャンピオンを引けます。Windows・iPhone・iPad向け無料。">
+<meta name="twitter:description" content="LoLのチャンピオンプールを整理し、ビルドと対面を保存し、カウンターピックを受け取り、ランダムにチャンピオンを引けます。Windows・Mac・iPhone・iPad向け無料。">
 <meta name="twitter:image" content="https://tylersbreton.github.io/roster-control/images/01b-rosters-1920x1080.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Roster Control",
-  "description": "リーグ・オブ・レジェンドのチャンピオンプールを管理する無料のWindows・iPhone・iPadアプリ：ロスターグループ、ルーンページ、アイテムセット、対面、カウンターピック、スキル計算機、ランダムチャンピオン選択（リーグ・オブ・レジェンド ランダマイザー）。",
+  "description": "リーグ・オブ・レジェンドのチャンピオンプールを管理する無料のWindows・Mac・iPhone・iPadアプリ：ロスターグループ、ルーンページ、アイテムセット、対面、カウンターピック、スキル計算機、ランダムチャンピオン選択（リーグ・オブ・レジェンド ランダマイザー）。",
   "applicationCategory": "GameApplication",
-  "operatingSystem": "Windows 10, Windows 11, iOS 15, iPadOS 15",
+  "operatingSystem": "Windows 10, Windows 11, macOS 14, iOS 15, iPadOS 15",
   "url": "https://tylersbreton.github.io/roster-control/",
   "downloadUrl": "https://github.com/tylersbreton/roster-control/releases/latest",
   "installUrl": "https://apps.apple.com/app/id6843056327",
@@ -107,7 +107,7 @@
       "name": "動かすには何が必要ですか？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Windows 10または11（64ビット）。ポータブル版のzipをダウンロードし、好きな場所に展開してRoster Control.exeを実行してください。インストールや管理者権限は不要で、アップデートは自動でダウンロードされます。"
+        "text": "Windows 10または11（64ビット）：ポータブル版のzipをダウンロードし、好きな場所に展開してRoster Control.exeを実行してください。インストールや管理者権限は不要です。Mac：Apple SiliconのMac（M1以降）でmacOS 14 Sonoma以降：Mac用のzipを開き、Roster Controlを「アプリケーション」にドラッグしてください。どちらも自動でアップデートされます。"
       }
     }
   ]
@@ -255,6 +255,7 @@
     <nav aria-label="セクション">
       <a href="#features">機能</a>
       <a href="#ios">iPhone・iPad</a>
+      <a href="#mac">Mac</a>
       <a href="randomizer/">ランダマイザー</a>
       <a href="#safe">安全性</a>
       <a href="#faq">よくある質問</a>
@@ -270,17 +271,18 @@
 <main>
   <div class="hero">
     <div class="wrap">
-      <p class="eyebrow">Roster Control · Windows・iPhone・iPad向け無料</p>
+      <p class="eyebrow">Roster Control · Windows・Mac・iPhone・iPad向け無料</p>
       <h1>リーグ・オブ・レジェンドのロスター管理</h1>
       <p class="lead">
         LoLのチャンピオンプールをロスターグループに整理し、チャンピオンごとに評価し、ルーンページ、アイテムセット、サモナースペル、スキルオーダーを保存し、対面を記録して、自分のメモからカウンターピックを受け取れます。決められないときは、内蔵のランダムチャンピオン選択が代わりに選んでくれます。
       </p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest">Windows版をダウンロード</a>
+        <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest/download/RosterControl-osx-Portable.zip">Mac版をダウンロード</a>
         <a class="appstore" href="https://apps.apple.com/app/id6843056327"><img src="../images/app-store/badge-ja-JP.svg" height="48" alt="App Storeからダウンロード"></a>
         <a class="btn" href="https://github.com/tylersbreton/roster-control">GitHubで見る</a>
       </div>
-      <p class="note">Windows 10/11 · ポータブル、インストール不要 · Riotログイン不要 · 自動アップデート · 無料オープンソース（MIT）</p>
+      <p class="note">Windows 10/11 · ポータブル · Apple Silicon搭載Mac · Riotログイン不要 · 自動アップデート · 無料オープンソース（MIT）</p>
       <div class="shot">
         <img src="../images/01b-rosters-1920x1080.png" width="1920" height="1080"
              alt="Roster Controlのロスターボード：トップ、ジャングル、ミッド、ボット、サポートのグループに並ぶチャンピオンと星評価、優先度">
@@ -387,7 +389,34 @@
     </div>
   </section>
 
-  <section id="randomizer">
+  <section id="mac">
+    <div class="wrap split">
+      <div class="shot">
+        <img src="../images/mac/rosters.webp" width="1600" height="960" loading="lazy"
+             alt="MacでのRoster Control：macOSのウィンドウに表示したロスターボード">
+      </div>
+      <div>
+        <h2>Macで</h2>
+        <p class="section-lead" style="margin-bottom: 22px">
+          1.17.0の新機能：Windows版のすべてのページを備えた、Apple Silicon搭載Mac向けのRoster Control。無料で、Appleによる署名と公証済みです。
+        </p>
+        <ul class="ticks">
+          <li><strong>「アプリケーション」にドラッグするだけ。</strong> Mac用のzipをダウンロードして開き、Roster Controlを「アプリケーション」にドラッグしてください。macOSは警告なしで開きます。</li>
+          <li><strong>Macアプリらしい使い心地。</strong> <kbd>⌘</kbd> ショートカット、設定を備えたメニューバー(<kbd>⌘,</kbd>), <kbd>⇧⌘Space</kbd> でどのアプリからでもクイックルックを開き、 <kbd>⌃⌘F</kbd> でフルスクリーンにできます。</li>
+          <li><strong>自動でアップデート。</strong> 新しいバージョンはWindowsと同じようにバックグラウンドでダウンロードされます。</li>
+          <li><strong>データはあなたのもの。</strong> ロスター、ビルド、メモはMacアカウントの「ライブラリ」に保存されるので、アップデートで消えることはなく、Time Machineでバックアップされます。Windowsからは、バックアップまたは共有コードでロスターを移せます。</li>
+          <li><strong>今後対応予定。</strong> LoLクライアント連携（チャンピオン選択に追従するドラフト補助）は、今のところWindowsのみです。</li>
+        </ul>
+        <div class="actions" style="margin-top: 26px">
+          <a class="btn primary" href="https://github.com/tylersbreton/roster-control/releases/latest/download/RosterControl-osx-Portable.zip">Mac版をダウンロード</a>
+          <a class="btn" href="https://github.com/tylersbreton/roster-control/releases/latest">リリースノート</a>
+        </div>
+        <p class="note">macOS 14 Sonoma以降 · Apple Silicon（M1以降） · 無料 · Riotログイン不要</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="randomizer" class="alt">
     <div class="wrap split">
       <div class="shot">
         <img src="../images/47-random-pick.png" width="1600" height="960" loading="lazy"
@@ -413,7 +442,7 @@
     </div>
   </section>
 
-  <section id="safe" class="alt">
+  <section id="safe">
     <div class="wrap">
       <h2>安全でシンプル</h2>
       <p class="section-lead">Roster Controlは独立したアプリです。アカウントは不要で、ゲームには関与しません。</p>
@@ -438,7 +467,7 @@
     </div>
   </section>
 
-  <section id="faq">
+  <section id="faq" class="alt">
     <div class="wrap">
       <h2>よくある質問</h2>
       <details open>
@@ -462,6 +491,7 @@
       <details>
         <summary>動かすには何が必要ですか？</summary>
         <p>Windows 10または11（64ビット）。 <a href="https://github.com/tylersbreton/roster-control/releases/latest">最新リリース</a>からポータブル版のzipをダウンロードし、好きな場所に展開してRoster Control.exeを実行してください。インストールや管理者権限は不要です。初回はWindows SmartScreenが署名のないアプリとして警告することがあります。「詳細情報」を選んでから「実行」を選んでください。</p>
+        <p>Macの場合：Apple SiliconのMac（M1以降）、macOS 14 Sonoma以降。 <a href="https://github.com/tylersbreton/roster-control/releases/latest/download/RosterControl-osx-Portable.zip">Mac用のzipをダウンロード</a>して開き、Roster Controlを「アプリケーション」にドラッグしてください。Appleによる署名と公証済みなので、警告なしで開けます。</p>
       </details>
     </div>
   </section>

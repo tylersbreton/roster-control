@@ -10,11 +10,13 @@ import { newYorkDay } from "./collect.mjs";
 
 export const REPO = "tylersbreton/roster-control";
 
-/** What a release file is for: a new install, an update (full or delta package), or something else (RELEASES, setup). */
+/** What a release file is for: a new install, an update (full or delta package), or something else (RELEASES, setup).
+ *  The Mac's files (Velopack channel osx: RosterControl-osx-Portable.zip, -osx-full.nupkg…) get their own kinds. */
 export function kindOf(asset) {
-  if (/portable\.zip$/i.test(asset)) return "install";
-  if (/-full\.nupkg$/i.test(asset)) return "update_full";
-  if (/-delta\.nupkg$/i.test(asset)) return "update_delta";
+  const mac = /(^|-)osx(-|$)/i.test(asset) ? "mac_" : "";
+  if (/portable\.zip$/i.test(asset)) return mac + "install";
+  if (/-full\.nupkg$/i.test(asset)) return mac + "update_full";
+  if (/-delta\.nupkg$/i.test(asset)) return mac + "update_delta";
   return "other";
 }
 
