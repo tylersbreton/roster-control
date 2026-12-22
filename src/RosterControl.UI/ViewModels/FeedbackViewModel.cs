@@ -154,7 +154,8 @@ public sealed partial class FeedbackViewModel : ObservableObject
         var device = OperatingSystem.IsIOS()
             ? (Services.DeviceInfo.IsPhone ? "iPhone" : "iPad")
             : OperatingSystem.IsAndroid() ? AndroidDevice
-            : OperatingSystem.IsWindows() ? "Windows PC" : RuntimeInformation.OSDescription;
+            : OperatingSystem.IsWindows() ? "Windows PC"
+            : OperatingSystem.IsMacOS() ? "Mac" : RuntimeInformation.OSDescription;
         return new Dictionary<string, string>
         {
             ["App version"] = typeof(FeedbackViewModel).Assembly.GetName().Version?.ToString(3) ?? "?",
