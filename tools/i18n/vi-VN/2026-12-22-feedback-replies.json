@@ -1,0 +1,19 @@
+{
+ "list": "2026-12-22-feedback-replies",
+ "items": [
+  "{0} cập nhật mới về phản hồi của bạn.",
+  "#{0} · đã gửi {1}",
+  "Kiểm tra phản hồi ngay",
+  "Đã đóng",
+  "Nhà phát triển",
+  "Đã sửa ở {0}",
+  "Đã gửi",
+  "Ngừng theo dõi (vấn đề vẫn ở trên GitHub)",
+  "Cảm ơn bạn! Đây là vấn đề #{0} trên GitHub. Phản hồi và tiến triển của nó hiện trong Cài đặt, mục Phản hồi của bạn.",
+  "Nhà phát triển đã trả lời phản hồi \"{0}\" của bạn.",
+  "Phản hồi của bạn",
+  "Phản hồi \"{0}\" của bạn đã được đóng.",
+  "Phản hồi \"{0}\" của bạn đã được sửa ở phiên bản {1}.",
+  "Phản hồi \"{0}\" của bạn đã được đánh dấu hoàn thành."
+ ]
+}

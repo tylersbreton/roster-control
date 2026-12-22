@@ -23,7 +23,7 @@ const KINDS = {
   "/v1/gallery": "gallery.list", "/v1/gallery/publish": "gallery.publish", "/v1/gallery/update": "gallery.update",
   "/v1/gallery/unpublish": "gallery.unpublish", "/v1/gallery/copy": "gallery.copy", "/v1/gallery/report": "gallery.report",
   "/v1/sync/get": "sync.get", "/v1/sync/put": "sync.put", "/v1/sync/delete": "sync.delete",
-  "/v1/feedback": "feedback", "/v1/errors": "errors",
+  "/v1/feedback": "feedback", "/v1/feedback/status": "feedback.status", "/v1/errors": "errors",
   "/v1/riot/account": "riot.account", "/v1/riot/match-ids": "riot.match-ids", "/v1/riot/matches": "riot.matches",
   "/v1/riot/profile": "riot.profile", "/v1/riot/timeline": "riot.timeline",
 };

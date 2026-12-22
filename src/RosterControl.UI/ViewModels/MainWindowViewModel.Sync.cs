@@ -104,6 +104,7 @@ public sealed partial class MainWindowViewModel
         if (IsSyncOn && !IsLoading && (_sync?.LastSync is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromSeconds(30)))
             _ = SyncNowAsync(quiet: true);
         if (!IsLoading) _ = CheckGalleryCopiesAsync();
+        if (!IsLoading) _ = CheckFeedbackAsync();
     }
 
     /// <summary>The app is going to the background (phones and tablets): send what changed while it can.</summary>

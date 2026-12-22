@@ -200,6 +200,7 @@
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "このポリシーを変更した場合は、新しい日付とともにこのページに掲載します。過去のすべての版は、GitHubのプロジェクト履歴で確認できます。",
   "Contact": "お問い合わせ",
   "If you copied builds from the gallery, the app asks the gallery about those builds now and then, by their gallery ids only, so it can tell you when their authors update them. Nothing about you or your other builds is sent.": "ギャラリーからビルドをコピーした場合、アプリはときどきギャラリーにそれらのビルドについて問い合わせます。送るのはギャラリーIDだけで、作者が更新したときにお知らせするためです。あなたや、ほかのビルドに関する情報は一切送信されません。",
+  "So you can see replies in the app, sending feedback also gives your device a random key for that issue; the stats server keeps only a one-way hash of it. Once a day, the app sends the issue numbers and keys to ask whether they're open or done and for the developer's replies. The server keeps a copy of each issue's public state and the developer's replies for a few hours so GitHub is asked less. Remove an item from Your feedback and the app stops asking about it.": "アプリで返信を確認できるように、フィードバックを送信すると、そのIssue用のランダムなキーもお使いの端末に付与されます。統計サーバーに保存されるのは、そのキーの一方向ハッシュだけです。1日1回、アプリはIssue番号とキーを送り、オープンか完了かの状態と開発者の返信を問い合わせます。サーバーは、GitHubへの問い合わせを減らすため、各Issueの公開状態と開発者の返信のコピーを数時間保持します。「あなたのフィードバック」から項目を削除すると、アプリはその項目について問い合わせなくなります。",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "プライバシーに関するご質問は、アプリの「設定」の一番下にある「フィードバックを送る」から、またはGitHubでissueを作成してお寄せください。",
   "Open an issue": "issueを作成",
   "Tips": "チップ",

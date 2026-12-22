@@ -134,7 +134,7 @@ public class FeedbackClientTests
         var client = new FeedbackClient(new HttpClient(handler), NullLogger<FeedbackClient>.Instance, "https://worker.test");
         var report = new FeedbackReport("bug", "T", "B", "  ", new Dictionary<string, string> { ["App version"] = "1.14.0" }, null);
         var receipt = await client.SendAsync(report);
-        Assert.That(receipt, Is.EqualTo(new FeedbackReceipt(42, "https://github.com/x/y/issues/42")));
+        Assert.That(receipt, Is.EqualTo(new FeedbackReceipt(42, "https://github.com/x/y/issues/42")), "an older Worker gives no token");
         Assert.That(posted, Does.Contain("\"kind\":\"bug\"").And.Contain("\"email\":null").And.Contain("\"App version\":\"1.14.0\""));
 
         status = HttpStatusCode.TooManyRequests;
@@ -147,6 +147,31 @@ public class FeedbackClientTests
         {
             Assert.That(ex.Message, Does.StartWith("That's a lot of feedback"));
         }
+    }
+
+    [Test]
+    public async Task Feedback_status_is_asked_with_each_token_and_read()
+    {
+        string? posted = null;
+        var handler = new Stub(async request =>
+        {
+            posted = await request.Content!.ReadAsStringAsync();
+            Assert.That(request.RequestUri!.AbsolutePath, Is.EqualTo("/v1/feedback/status"));
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""
+                    {"items":[{"issue":42,"url":"https://github.com/x/y/issues/42","state":"closed","reason":"completed","fixedIn":"1.18.0",
+                    "comments":[{"id":7,"body":"Fixed, thanks!","at":"2026-12-22T11:00:00Z"}]}]}
+                    """, Encoding.UTF8, "application/json"),
+            };
+        });
+        var client = new FeedbackClient(new HttpClient(handler), NullLogger<FeedbackClient>.Instance, "https://worker.test");
+        Assert.That(await client.GetStatusAsync([]), Is.Empty, "nothing to ask: nothing sent");
+        Assert.That(posted, Is.Null);
+        var status = (await client.GetStatusAsync([new FeedbackFollow(42, "ab"), new FeedbackFollow(43, "cd")])).Single();
+        Assert.That(posted, Is.EqualTo("{\"items\":[{\"issue\":42,\"token\":\"ab\"},{\"issue\":43,\"token\":\"cd\"}]}"));
+        Assert.That((status.Issue, status.IsClosed, status.Reason, status.FixedIn), Is.EqualTo((42, true, "completed", "1.18.0")));
+        Assert.That(status.Comments.Single(), Is.EqualTo(new FeedbackComment(7, "Fixed, thanks!", new DateTimeOffset(2026, 12, 22, 11, 0, 0, TimeSpan.Zero))));
     }
 
     private sealed class Stub(Func<HttpRequestMessage, Task<HttpResponseMessage>> send) : HttpMessageHandler

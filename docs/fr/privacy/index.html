@@ -158,6 +158,7 @@
       <li>Une adresse e-mail, seulement si vous en laissez une. Elle n'est jamais publiée : elle est conservée en privé pour que le développeur puisse vous répondre, et ne sert à rien d'autre.</li>
     </ul>
     <p>Pour faire supprimer votre adresse e-mail, envoyez un retour qui le demande, avec le numéro de votre issue.</p>
+    <p>Pour que vous puissiez voir les réponses dans l'appli, l'envoi d'un retour donne aussi à votre appareil une clé aléatoire pour ce ticket ; le serveur de statistiques n'en conserve qu'un hachage à sens unique. Une fois par jour, l'appli envoie les numéros de ticket et les clés pour savoir s'ils sont ouverts ou terminés et récupérer les réponses du développeur. Le serveur garde pendant quelques heures une copie de l'état public de chaque ticket et des réponses du développeur pour solliciter moins GitHub. Si vous retirez un élément de Vos retours, l'appli cesse de s'en enquérir.</p>
 
     <h2>Codes de partage</h2>
     <p>Un code de partage transfère un roster ou une sauvegarde vers un autre appareil. L'application le chiffre sur votre appareil avec une clé tirée du code : le serveur ne conserve que des données qu'il ne peut pas lire, et jamais le code lui-même. Il est supprimé dès que le code est utilisé, et ne peut plus servir après 30 minutes, moment où il est supprimé aussi.</p>

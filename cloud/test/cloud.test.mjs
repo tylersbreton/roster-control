@@ -9,7 +9,7 @@ import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/
 import { appStoreDays, appStoreSql } from "../collect/app-store.mjs";
 import { create as createShare, claim as claimShare, SHARE_LIFETIME_MS, MAX_SHARE_CHARS, LIMITS } from "../src/share.js";
 import { cleanText, cleanBuild } from "../src/gallery.js";
-import { send as sendFeedback, contact as feedbackContact, issueFor, defuse, FEEDBACK_LIMIT, REPOSITORY } from "../src/feedback.js";
+import { send as sendFeedback, contact as feedbackContact, status as feedbackStatus, issueFor, defuse, FEEDBACK_LIMIT, STATUS_LIMIT, STATUS_TTL_MS, REPOSITORY } from "../src/feedback.js";
 import { kindOf as requestKind, clientOf, record } from "../src/usage.js";
 import { report as reportError, scrub, framesOf, logWorkerError, ERROR_LIMIT } from "../src/errors.js";
 import { scheduled as runAlerts, COOLDOWN_MS, DIGEST_HOUR, CLEANUP_HOUR } from "../src/alerts.js";
@@ -584,7 +584,10 @@ test("feedback files a GitHub issue with the report, its kind as a label and no 
   const { calls, fetchFn } = github();
   const r = await sendFeedback(post("/v1/feedback", report({ log: ["line 1", "```", "line 2"].join("\n") })), env, Date.now(), fetchFn);
   assert.equal(r.status, 201);
-  assert.deepEqual(await r.json(), { issue: 42, url: `https://github.com/${REPOSITORY}/issues/42` });
+  const receipt = await r.json();
+  assert.deepEqual({ ...receipt, token: undefined }, { issue: 42, url: `https://github.com/${REPOSITORY}/issues/42`, token: undefined });
+  assert.match(receipt.token, /^[0-9a-f]{32}$/, "a token to follow the issue with");
+  assert.notEqual(db.prepare("SELECT token_hash FROM feedback_follow WHERE issue = 42").get().token_hash, receipt.token, "only its hash is kept");
   const { url, init, body } = calls[0];
   assert.equal(url, `https://api.github.com/repos/${REPOSITORY}/issues`);
   assert.equal(init.headers.Authorization, "Bearer ghp_test");
@@ -613,6 +616,51 @@ test("an email stays out of the issue and only the admin key reads it", async ()
   assert.deepEqual(await (await feedbackContact(ask("s3cret"), env, 42)).json(), { issue: 42, email: "player@example.com" });
   assert.equal((await feedbackContact(ask("s3cret"), env, 7)).status, 404);
   assert.equal((await feedbackContact(ask("s3cret"), { DB: env.DB }, 42)).status, 401, "no key configured, no access");
+});
+
+test("feedback status: only the sender's token opens it, owner comments only, fixed-in label, cached", async () => {
+  const db = database();
+  const env = { DB: d1(db), GITHUB_TOKEN: "ghp_test" };
+  const { fetchFn: filing } = github();
+  const sent = await (await sendFeedback(post("/v1/feedback", report()), env, Date.now(), filing)).json();
+  const other = await (await sendFeedback(post("/v1/feedback", report(), "198.51.100.2"), env, Date.now(), filing)).json();
+  let issue = { number: 42, html_url: `https://github.com/${REPOSITORY}/issues/42`, state: "open", state_reason: null, labels: [{ name: "bug" }], comments: 2 };
+  const comments = [
+    { id: 1, author_association: "NONE", body: "me too", created_at: "2026-12-22T10:00:00Z" },
+    { id: 2, author_association: "OWNER", body: "Thanks, found it. Fixed in the next version.", created_at: "2026-12-22T11:00:00Z" },
+  ];
+  const asked = [];
+  const gh = async url => {
+    asked.push(url);
+    return new Response(JSON.stringify(url.endsWith("/comments?per_page=100") ? comments : issue), { status: 200 });
+  };
+  const ask = (items, ip) => feedbackStatus(post("/v1/feedback/status", { items }, ip), env, now, gh);
+  let now = Date.now();
+  const r = await ask([{ issue: 42, token: sent.token }, { issue: 43, token: sent.token }, { issue: 99, token: sent.token }, { issue: 42, token: "x" }]);
+  assert.equal(r.status, 200);
+  const body = await r.json();
+  assert.equal(body.items.length, 1, "another device's issue, an unknown one and a bad token are left out");
+  assert.deepEqual(body.items[0], { issue: 42, url: issue.html_url, state: "open", reason: null, fixedIn: null,
+    comments: [{ id: 2, body: "Thanks, found it. Fixed in the next version.", at: "2026-12-22T11:00:00Z" }] });
+  assert.equal(asked.length, 2);
+  assert.equal(other.issue, 43);
+
+  // Cached for a while; then asked again and the release's label shows.
+  issue = { ...issue, state: "closed", state_reason: "completed", labels: [{ name: "bug" }, { name: "fixed in 1.18.0" }] };
+  await ask([{ issue: 42, token: sent.token }]);
+  assert.equal(asked.length, 2, "cached");
+  now += STATUS_TTL_MS + 1;
+  const later = (await (await ask([{ issue: 42, token: sent.token }])).json()).items[0];
+  assert.deepEqual([later.state, later.reason, later.fixedIn], ["closed", "completed", "1.18.0"]);
+
+  // GitHub down: the last answer. Too many at once, or too often: refused.
+  now += STATUS_TTL_MS + 1;
+  const down = async () => new Response("nope", { status: 500 });
+  assert.equal((await (await feedbackStatus(post("/v1/feedback/status", { items: [{ issue: 42, token: sent.token }] }), env, now, down)).json()).items[0].fixedIn, "1.18.0");
+  assert.equal((await ask(Array.from({ length: 21 }, (_, i) => ({ issue: i + 1, token: sent.token })))).status, 400);
+  for (let i = 0; i < STATUS_LIMIT.max; i++) await ask([], "203.0.113.50");
+  assert.equal((await ask([], "203.0.113.50")).status, 429);
+  assert.equal((await feedbackStatus(post("/v1/feedback/status", { items: [] }), { DB: env.DB }, now, gh)).status, 503);
 });
 
 test("feedback is checked, limited per IP, and says when it isn't set up", async () => {

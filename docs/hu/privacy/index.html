@@ -158,6 +158,7 @@
       <li>Egy e-mail-cím, csak ha megadsz egyet. Soha nem kerül nyilvánosságra: bizalmasan tárolódik, hogy a fejlesztő válaszolni tudjon, és semmi másra nem használják.</li>
     </ul>
     <p>Ha szeretnéd, hogy az e-mail-címedet töröljék, küldj erről visszajelzést az issue-d számával.</p>
+    <p>Hogy lásd a válaszokat az alkalmazásban, a visszajelzés elküldésekor az eszközöd egy véletlenszerű kulcsot is kap az adott hibajegyhez; a statisztikai szerver ennek csak egyirányú hash-ét tárolja. Naponta egyszer az alkalmazás elküldi a hibajegyek számát és kulcsait, hogy lekérdezze, nyitottak vagy késznek jelöltek-e, és hogy megkapja a fejlesztő válaszait. A szerver néhány órán át megőrzi az egyes hibajegyek nyilvános állapotának és a fejlesztő válaszainak másolatát, hogy kevesebbet kelljen a GitHubot kérdezni. Ha eltávolítasz egy elemet a Visszajelzéseid közül, az alkalmazás nem kérdez többé róla.</p>
 
     <h2>Megosztási kódok</h2>
     <p>Egy megosztási kód egy keretet vagy egy biztonsági mentést visz át egy másik eszközre. Az alkalmazás az eszközödön titkosítja, a kódból képzett kulccsal, így a szerver csak olyan adatot tárol, amelyet nem tud elolvasni, magát a kódot pedig soha. A kód felhasználásakor törlődik, és 30 perc után nem használható, ekkor szintén törlődik.</p>

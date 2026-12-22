@@ -158,6 +158,7 @@
       <li>Una dirección de correo, solo si dejas una. Nunca se publica: se guarda en privado para que el desarrollador pueda responderte, y no se usa para nada más.</li>
     </ul>
     <p>Para que se borre tu dirección de correo, envía comentarios pidiéndolo, con el número de tu issue.</p>
+    <p>Para que puedas ver las respuestas en la app, al enviar comentarios tu dispositivo también recibe una clave aleatoria para ese issue; el servidor de estadísticas guarda solo un hash unidireccional de ella. Una vez al día, la app envía los números de issue y las claves para preguntar si siguen abiertos o ya están resueltos y para obtener las respuestas del desarrollador. El servidor guarda durante unas horas una copia del estado público de cada issue y de las respuestas del desarrollador para consultar menos a GitHub. Si quitas un elemento de Tus comentarios, la app deja de preguntar por él.</p>
 
     <h2>Códigos para compartir</h2>
     <p>Un código para compartir lleva un roster o una copia de seguridad a otro dispositivo. La app lo cifra en tu dispositivo con una clave creada a partir del código, así que el servidor solo guarda datos que no puede leer, y nunca el código. Se borra cuando se usa el código, y no se puede usar después de 30 minutos, cuando también se borra.</p>

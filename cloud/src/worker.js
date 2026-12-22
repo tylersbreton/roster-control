@@ -16,6 +16,7 @@
 //   POST /v1/share, POST /v1/share/claim   share codes: encrypted rosters and backups for 30 minutes, single use
 //   POST /v1/sync/{get|put|delete}          sync between devices: one encrypted copy per space (sync.js)
 //   POST /v1/feedback                      the app's feedback form: files a GitHub issue (feedback.js)
+//   POST /v1/feedback/status               the state of feedback this device sent, and the developer's replies
 //   POST /v1/riot/...                      a player's own Riot match history, rank and mastery (riot.js)
 //   POST /v1/errors                        an app's error report, sent when its user agrees (errors.js)
 //
@@ -27,7 +28,7 @@
 import { create as createShare, claim as claimShare } from "./share.js";
 import { handleGallery } from "./gallery.js";
 import { handleSync } from "./sync.js";
-import { send as sendFeedback, contact as feedbackContact } from "./feedback.js";
+import { send as sendFeedback, contact as feedbackContact, status as feedbackStatus } from "./feedback.js";
 import { handleRiot, handleRiotAdmin } from "./riot.js";
 import { report as reportError, logWorkerError } from "./errors.js";
 import { scheduled } from "./alerts.js";
@@ -181,6 +182,7 @@ export async function handle(request, env) {
   if (request.method === "POST" && url.pathname === "/v1/share") return createShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/share/claim") return claimShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/feedback") return sendFeedback(request, env);
+  if (request.method === "POST" && url.pathname === "/v1/feedback/status") return feedbackStatus(request, env);
   if (request.method === "POST" && url.pathname === "/v1/errors") return reportError(request, env);
   const contact = /^\/v1\/feedback\/contact\/(\d{1,9})$/.exec(url.pathname);
   if (request.method === "GET" && contact) return feedbackContact(request, env, Number(contact[1]));
@@ -188,7 +190,7 @@ export async function handle(request, env) {
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/patch-items?patch={16.24}&lang={default|ko_kr|…}", "/v1/next-patch?lang={default|ko_kr|…}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "GET /v1/gallery", "POST /v1/gallery/{publish|update|unpublish|copy|report}", "POST /v1/sync/{get|put|delete}", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/patch-items?patch={16.24}&lang={default|ko_kr|…}", "/v1/next-patch?lang={default|ko_kr|…}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "GET /v1/gallery", "POST /v1/gallery/{publish|update|unpublish|copy|report}", "POST /v1/sync/{get|put|delete}", "POST /v1/feedback", "POST /v1/feedback/status", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   if (url.pathname === "/v1/patch-changes") {

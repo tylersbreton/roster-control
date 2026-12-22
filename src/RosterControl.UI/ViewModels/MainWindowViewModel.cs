@@ -444,6 +444,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             InitSync();
             // Updates to builds copied from the gallery: asked once per start (the cards show them), then every 6 hours.
             DispatcherTimer.RunOnce(() => _ = CheckGalleryCopiesAsync(force: true), TimeSpan.FromSeconds(5));
+            RefreshYourFeedback();
+            DispatcherTimer.RunOnce(() => _ = CheckFeedbackAsync(), TimeSpan.FromSeconds(8));
         }
         catch (Exception ex)
         {

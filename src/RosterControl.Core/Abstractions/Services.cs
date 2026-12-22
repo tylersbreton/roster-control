@@ -126,13 +126,29 @@ public sealed class ShareCodeException(string message, bool idTaken = false, Exc
 public sealed record FeedbackReport(string Kind, string Title, string Body, string? Email, IReadOnlyDictionary<string, string> Diagnostics, string? Log);
 
 /// <summary>The GitHub issue a report became.</summary>
-public sealed record FeedbackReceipt(int Issue, string Url);
+/// <param name="Token">Lets this device follow the issue (Worker 1.18+); null from an older Worker.</param>
+public sealed record FeedbackReceipt(int Issue, string Url, string? Token = null);
+
+/// <summary>An issue this device sent and can follow, with the token the Worker gave it.</summary>
+public sealed record FeedbackFollow(int Issue, string Token);
+
+/// <summary>A reply the developer wrote on the issue (other people's comments aren't passed on).</summary>
+public sealed record FeedbackComment(long Id, string Body, DateTimeOffset At);
+
+/// <summary>Where an issue stands.</summary>
+/// <param name="Reason">"completed" or "not_planned" when closed.</param>
+/// <param name="FixedIn">The release that fixed it ("1.18.0"), from the label the release workflow adds.</param>
+public sealed record FeedbackStatus(int Issue, string Url, bool IsClosed, string? Reason, string? FixedIn, IReadOnlyList<FeedbackComment> Comments);
 
 /// <summary>Sends feedback to the project's Worker, which files it as a GitHub issue (cloud/src/feedback.js).</summary>
 public interface IFeedbackService
 {
     /// <summary>Throws <see cref="FeedbackException"/> with a message for the user when it can't be sent.</summary>
     Task<FeedbackReceipt> SendAsync(FeedbackReport report, CancellationToken cancellationToken = default);
+
+    /// <summary>The state of issues this device sent, and the developer's replies (at most 20 at once). Issues the Worker
+    /// doesn't know with that token are left out. Throws <see cref="FeedbackException"/> when it can't be reached.</summary>
+    Task<IReadOnlyList<FeedbackStatus>> GetStatusAsync(IReadOnlyList<FeedbackFollow> issues, CancellationToken cancellationToken = default);
 }
 
 public sealed class FeedbackException(string message, Exception? inner = null) : Exception(message, inner);

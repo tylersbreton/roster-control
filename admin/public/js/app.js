@@ -19,7 +19,7 @@ const GROUPS = [
   { key: "meta", label: "Meta stats", color: "--s1", test: k => k.startsWith("meta.") },
   { key: "riot", label: "Riot lookups", color: "--s2", test: k => k.startsWith("riot.") },
   { key: "share", label: "Share codes, sync and build gallery", color: "--s3", test: k => k.startsWith("share.") || k.startsWith("gallery.") || k.startsWith("sync.") },
-  { key: "reports", label: "Feedback and error reports", color: "--s4", test: k => k === "feedback" || k === "errors" },
+  { key: "reports", label: "Feedback and error reports", color: "--s4", test: k => k === "feedback" || k === "feedback.status" || k === "errors" },
   { key: "other", label: "Other", color: "--s5", test: () => true },
 ];
 const groupOf = kind => GROUPS.find(g => g.test(kind));
@@ -28,7 +28,7 @@ const KIND_LABELS = {
   "share.create": "Share code made", "share.claim": "Share code opened",
   "sync.get": "Sync: checked for changes", "sync.put": "Sync: changes sent", "sync.delete": "Sync: stopped everywhere",
   "gallery.list": "Build gallery: browsed", "gallery.publish": "Build gallery: published", "gallery.update": "Build gallery: updated",
-  "gallery.unpublish": "Build gallery: taken down by its owner", "gallery.copy": "Build gallery: copied", "gallery.report": "Build gallery: reported", feedback: "Feedback sent", errors: "Error report sent",
+  "gallery.unpublish": "Build gallery: taken down by its owner", "gallery.copy": "Build gallery: copied", "gallery.report": "Build gallery: reported", feedback: "Feedback sent", "feedback.status": "Feedback: status checked", errors: "Error report sent",
   "riot.account": "Riot ID looked up", "riot.match-ids": "Riot: list of games", "riot.matches": "Riot: games", "riot.profile": "Riot: rank and mastery",
   "riot.timeline": "Riot: game timeline", index: "API index", admin: "Admin tools", preflight: "Browser preflight", other: "Unknown address",
 };

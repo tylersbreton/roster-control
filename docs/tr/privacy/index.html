@@ -158,6 +158,7 @@
       <li>Bir e-posta adresi, yalnızca bırakırsan. Asla yayınlanmaz: geliştiricinin yanıt verebilmesi için gizli olarak saklanır ve başka hiçbir şey için kullanılmaz.</li>
     </ul>
     <p>E-posta adresinin silinmesi için, konunun numarasıyla birlikte bunu isteyen bir geri bildirim gönder.</p>
+    <p>Yanıtları uygulamada görebilmen için geri bildirim göndermek cihazına o kayıt için rastgele bir anahtar da verir; istatistik sunucusu bunun yalnızca tek yönlü bir özetini (hash) saklar. Günde bir kez uygulama, kayıtların açık mı yoksa tamamlandı mı olduğunu ve geliştiricinin yanıtlarını sormak için kayıt numaralarını ve anahtarları gönderir. Sunucu, GitHub'a daha az sorulması için her kaydın herkese açık durumunun ve geliştiricinin yanıtlarının bir kopyasını birkaç saat saklar. Geri bildirimlerin içinden bir öğeyi kaldırırsan uygulama onu sormayı bırakır.</p>
 
     <h2>Paylaşım kodları</h2>
     <p>Bir paylaşım kodu, bir kadroyu veya yedeği başka bir cihaza taşır. Uygulama onu cihazında, koddan türetilen bir anahtarla şifreler; böylece sunucu yalnızca okuyamadığı verileri tutar ve kodun kendisini asla tutmaz. Veri, kod kullanıldığında silinir ve 30 dakikadan sonra kullanılamaz; o zaman da silinir.</p>

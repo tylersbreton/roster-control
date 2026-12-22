@@ -17,7 +17,7 @@ OP.GG MCP server ──(nightly GitHub Action, collect/)──► D1 database �
 | `collect/downloads.mjs` | Release downloads: each GitHub release file's all-time download count, a snapshot a night (table `release_downloads`) |
 | `src/worker.js` | The API: `GET /v1/days`, `GET /v1/day/YYYY-MM-DD`, `GET /v1/downloads` (read-only), share codes (`src/share.js`) and Riot match history (`src/riot.js`) |
 | `src/share.js` | Share codes: `POST /v1/share` and `POST /v1/share/claim` (tables `shares`, `share_limits`) |
-| `src/feedback.js` | The app's feedback form: `POST /v1/feedback` files a GitHub issue (table `feedback_contacts`) |
+| `src/feedback.js` | The app's feedback form: `POST /v1/feedback` files a GitHub issue (table `feedback_contacts`); `POST /v1/feedback/status` for the sender's device (tables `feedback_follow`, `feedback_status`) |
 | `test/` | `node --test test/cloud.test.mjs` (Node 24): parser, collector, SQL against SQLite, Worker |
 | `../.github/workflows/meta-stats.yml` | Nightly + manual collection, Worker deploy, migrations |
 
@@ -221,6 +221,14 @@ Setup (two repository secrets; the workflow copies them into the Worker on its n
 2. **FEEDBACK_ADMIN_KEY**: any long random string (keep a copy for `tools/feedback-contact.mjs`).
 
 Without the token the form says feedback isn't set up yet.
+
+**Replies in the app.** Each report filed from 1.18 on comes back with a random token that only the sending device keeps
+(D1 has a hash of it in `feedback_follow`). Once a day the app posts its issues and tokens to `POST /v1/feedback/status`
+(20 at most) and gets each issue's state, the `fixed in 1.x.y` label and **your own comments only** (GitHub's
+`author_association` OWNER; other people's comments aren't passed on). Answers are cached in `feedback_status` for 3 hours,
+and the checks are limited to 12 an hour per IP. The release workflow's `fixed-labels` job adds `fixed in <version>` to
+every issue closed as completed since the previous release tag. So to answer someone: comment on the issue; to tell them
+it's fixed, close it as completed and the next release labels it.
 
 
 ## Alerts and cleanup rules
