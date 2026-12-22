@@ -38,6 +38,8 @@ public enum Section
     NextPatch = 19,
     /// <summary>A lane matchup at a glance: abilities, cooldowns and base stats.</summary>
     Matchup = 20,
+    /// <summary>The build gallery: builds people published, every champion (1.18).</summary>
+    Gallery = 21,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -64,8 +66,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
         PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, ILeagueClient leagueClient, IErrorReportService errorReports, ILogger<MainWindowViewModel> logger,
-        IPatchChangesService patchChanges, INextPatchService nextPatch)
+        IPatchChangesService patchChanges, INextPatchService nextPatch, IBuildGallery gallery)
     {
+        Gallery = gallery;
         _patchChanges = patchChanges;
         _nextPatch = nextPatch;
         _gameData = gameData;
@@ -124,6 +127,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public IGameDataService GameData => _gameData;
     public PreferencesStore Preferences => _preferences;
     public IMetaStatsService Meta { get; }
+    public IBuildGallery Gallery { get; }
     public ISystemLauncher Launcher { get; }
 
     private MetaIndex? _metaIndex;
@@ -170,7 +174,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsMatchupSection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsMatchupSection), nameof(IsGallerySection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -475,6 +479,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Draft = new DraftViewModel(this);
         TierLists = new TierListsViewModel(this);
         Matchup = new MatchupViewModel(this);
+        GalleryPage = new BuildGalleryViewModel(this);
         NextPatchPage = new NextPatchViewModel(this, _nextPatch, MarkNextPatchSeen);
         Settings = new SettingsViewModel(this, _paths, _backups);
         _history.Clear();
@@ -540,6 +545,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Draft => Draft,
             Section.TierLists => TierLists,
             Section.Matchup => Matchup,
+            Section.Gallery => GalleryPage,
             Section.NextPatch => NextPatchPage,
             Section.Settings => Settings,
             _ => CurrentPage,

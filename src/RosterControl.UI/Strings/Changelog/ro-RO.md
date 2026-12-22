@@ -2,6 +2,10 @@
 
 Notele versiunilor recente în limba română. Versiunile care lipsesc de aici apar în engleză (CHANGELOG.md).
 
+## 1.18.0
+
+- **Galeria de build-uri** — partajează-ți build-urile și copiază-le pe ale altora. Publică un build din meniul lui, în fila *Build-uri* a unui campion (clic dreapta sau, pe un ecran tactil, apasă lung), cu o scurtă descriere și, dacă vrei, o poreclă; notițele tale rămân private. Răsfoiește galeria din partea de sus a filei *Build-uri* sau în noua pagină *Galeria de build-uri*: cele mai copiate sau cele mai noi, după rol, din acest patch și din cele două dinaintea lui (sau și din cele mai vechi). *Copiază în build-urile mele* salvează unul ca al tău. Modifică un build publicat și actualizează-l sau retrage-l din același meniu. Oricine poate raporta un build, iar rapoartele sunt verificate.
+
 ## 1.17.0
 
 - **Roster Control pe Mac** — o versiune pentru Mac cu Apple Silicon (M1 și mai noi), semnată și notarizată de Apple: descarcă *RosterControl-osx-Portable.zip* din versiunea de pe GitHub sau de pe site, deschide-l și trage *Roster Control* în Aplicații. Are tot ce are aplicația pentru Windows, în afară de integrarea cu clientul League (vine mai târziu), cu scurtături ⌘, o bară de meniu, ⇧⌘Space pentru privirea rapidă din orice aplicație și datele tale în Biblioteca contului tău de Mac. Se actualizează singură, ca aplicația pentru Windows. Ca să-ți aduci loturile, folosește *Trimite cu un cod* sau un fișier de backup.

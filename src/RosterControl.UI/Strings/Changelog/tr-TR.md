@@ -2,6 +2,10 @@
 
 Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce gösterilir (CHANGELOG.md).
 
+## 1.18.0
+
+- **Dizilim galerisi** — dizilimlerini paylaş ve başkalarınınkini kopyala. Bir dizilimi, şampiyonun *Dizilimler* sekmesindeki menüsünden (sağ tıkla ya da dokunmatik ekranda basılı tut) kısa bir açıklama ve istersen bir takma adla yayınla; notların gizli kalır. Galeriye *Dizilimler* sekmesinin üstünden ya da yeni *Dizilim galerisi* sayfasından göz at: en çok kopyalanan veya en yeni, role göre, bu yamadan ve ondan önceki iki yamadan (ya da daha eskilerden de). *Dizilimlerime kopyala* birini kendi dizilimin olarak kaydeder. Yayınladığın bir dizilimi değiştirip güncelleyebilir ya da aynı menüden kaldırabilirsin. Herkes bir dizilimi bildirebilir ve bildirimler incelenir.
+
 ## 1.17.0
 
 - **Roster Control Mac'te** — Apple Silicon'lu (M1 ve sonrası) Mac'ler için, Apple tarafından imzalanmış ve noterlenmiş bir sürüm: *RosterControl-osx-Portable.zip* dosyasını GitHub sürümünden veya web sitesinden indir, aç ve *Roster Control*'ü Uygulamalar'a sürükle. Windows uygulamasındaki her şey var, yalnızca League istemcisi entegrasyonu hariç (o daha sonra gelecek); ⌘ kısayolları, bir menü çubuğu, herhangi bir uygulamadan hızlı bakış için ⇧⌘Space ve verilerin Mac hesabının Kitaplık'ında. Windows uygulaması gibi kendini günceller. Kadrolarını taşımak için *Kodla gönder*'i veya bir yedek dosyasını kullan.

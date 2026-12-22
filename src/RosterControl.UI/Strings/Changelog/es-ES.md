@@ -2,6 +2,10 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
+## 1.18.0
+
+- **Galería de builds** — comparte tus builds y copia las de otras personas. Publica una build desde su menú en la pestaña *Builds* de un campeón (clic derecho, o mantén pulsado en una pantalla táctil) con una descripción corta y, si quieres, un apodo; tus notas siguen siendo privadas. Explora la galería desde la parte superior de la pestaña *Builds* o en la nueva página *Galería de builds*: más copiadas o más recientes, por rol, del parche actual y los dos anteriores (o también de los anteriores). *Copiar en mis builds* guarda una como tuya. Cambia una build publicada y actualízala, o retírala, desde el mismo menú. Cualquiera puede denunciar una build, y las denuncias se revisan.
+
 ## 1.17.0
 
 - **Roster Control en el Mac** — una versión para Mac con Apple Silicon (M1 y posteriores), firmada y notarizada por Apple: descarga *RosterControl-osx-Portable.zip* de la versión de GitHub o del sitio web, ábrelo y arrastra *Roster Control* a Aplicaciones. Tiene todo lo que tiene la app de Windows salvo la integración con el cliente de League (llegará más adelante), con atajos con ⌘, barra de menús, ⇧⌘Space para la vista rápida desde cualquier app y tus datos en la Biblioteca de tu cuenta del Mac. Se actualiza sola, como la app de Windows. Para pasar tus rosters, usa *Enviar con un código…* o un archivo de copia de seguridad.

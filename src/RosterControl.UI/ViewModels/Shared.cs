@@ -39,6 +39,8 @@ public interface IShell
     PreferencesStore Preferences { get; }
     /// <summary>Nightly OP.GG stats (Meta tab).</summary>
     IMetaStatsService Meta { get; }
+    /// <summary>The build gallery: builds people published, to browse and copy.</summary>
+    IBuildGallery Gallery { get; }
 
     /// <summary>Opens links, files and folders with the system's apps.</summary>
     ISystemLauncher Launcher { get; }

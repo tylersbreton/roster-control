@@ -436,6 +436,9 @@ public static class IntegrationsServiceCollectionExtensions
         services.AddSingleton<IShareCodeService>(sp => new ShareCodeClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<ShareCodeClient>>()));
+        services.AddSingleton<IBuildGallery>(sp => new BuildGalleryClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
+            sp.GetRequiredService<ILogger<BuildGalleryClient>>()));
         services.AddSingleton<IFeedbackService>(sp => new FeedbackClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<FeedbackClient>>()));

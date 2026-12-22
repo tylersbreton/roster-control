@@ -160,7 +160,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     public bool IsMetaTab { get => SelectedTab == 4; set { if (value) SelectedTab = 4; } }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelectedBuild))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedBuild), nameof(ShowEditor))]
     private BuildViewModel? _selectedBuild;
 
     public bool HasSelectedBuild => SelectedBuild is not null;
@@ -388,7 +388,58 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     }
 
     [RelayCommand]
-    private void SelectBuild(BuildViewModel build) => SelectedBuild = build;
+    private void SelectBuild(BuildViewModel build)
+    {
+        SelectedBuild = build;
+        IsGalleryOpen = false;
+    }
+
+    // ── Build gallery ──────────────────────────────────────────────────────────────────────────────
+
+    private BuildGalleryViewModel? _gallery;
+
+    /// <summary>This champion's builds in the gallery (made when first opened).</summary>
+    public BuildGalleryViewModel Gallery
+    {
+        get
+        {
+            if (_gallery is not null) return _gallery;
+            _gallery = new BuildGalleryViewModel(_shell, Champion);
+            _gallery.CopiedBuild += async (_, build) =>
+            {
+                if (build.ChampionId != Champion.Id) return;
+                var vm = Track(new BuildViewModel(_shell, build));
+                Builds.Add(vm);
+                NotifyBuilds();
+                await Task.CompletedTask;
+            };
+            return _gallery;
+        }
+    }
+
+    /// <summary>The gallery shows where the editor is (a build in the list is picked to go back).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowEditor), nameof(ShowNoBuilds))]
+    private bool _isGalleryOpen;
+
+    public bool ShowEditor => HasSelectedBuild && !IsGalleryOpen;
+    public bool ShowNoBuilds => !HasBuilds && !IsGalleryOpen;
+
+    partial void OnIsGalleryOpenChanged(bool value)
+    {
+        if (value) _ = Gallery.OnNavigatedToAsync();
+    }
+
+    [RelayCommand]
+    private void OpenGallery() => IsGalleryOpen = true;
+
+    [RelayCommand]
+    private Task PublishBuildAsync(BuildViewModel build) =>
+        _shell is MainWindowViewModel main ? main.OpenPublishAsync(build.Model, _ => build.NotifyGallery()) : Task.CompletedTask;
+
+    [RelayCommand]
+    private Task UnpublishBuildAsync(BuildViewModel build) =>
+        _shell is MainWindowViewModel main ? main.UnpublishAsync(build.Model, _ => build.NotifyGallery()) : Task.CompletedTask;
 
     [RelayCommand]
     private void Compare() => _shell.OpenCompare(Champion.Id, null);
@@ -511,6 +562,7 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
     {
         OnPropertyChanged(nameof(HasBuilds));
         OnPropertyChanged(nameof(BuildsTabText));
+        OnPropertyChanged(nameof(ShowNoBuilds));
     }
 
     // ── Notes & tags ───────────────────────────────────────────────────────────────────────────────

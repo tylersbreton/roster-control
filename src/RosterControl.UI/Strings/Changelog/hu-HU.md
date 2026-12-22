@@ -2,6 +2,10 @@
 
 A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jelennek meg (CHANGELOG.md).
 
+## 1.18.0
+
+- **Buildgaléria** — oszd meg a buildjeidet, és másold át másokét. Tegyél közzé egy buildet a hős *Buildek* fülén a menüjéből (jobb kattintás, érintőképernyőn nyomva tartás) rövid leírással és, ha szeretnéd, becenévvel; a jegyzeteid privátak maradnak. Böngészd a galériát a *Buildek* fül tetejéről vagy az új *Buildgaléria* oldalon: legtöbbet másolt vagy legújabb, szerep szerint, ebből a patchből és az előtte lévő kettőből (vagy a régebbiekből is). A *Másolás a buildjeimbe* a sajátodként menti el. A közzétett buildet módosíthatod és frissítheted, vagy leveheted ugyanabból a menüből. Bárki jelenthet buildet, a jelentéseket pedig átnézzük.
+
 ## 1.17.0
 
 - **Roster Control Macen** — Apple Silicon-os Macekre készült verzió (M1 és újabb), az Apple által aláírva és közjegyzőileg hitelesítve: töltsd le a *RosterControl-osx-Portable.zip* fájlt a GitHub-kiadásból vagy a weboldalról, nyisd meg, és húzd a *Roster Control* alkalmazást az Alkalmazások mappába. Mindent tud, amit a Windows-os alkalmazás, kivéve a League-kliens integrációját (az később jön), ⌘ billentyűparancsokkal, menüsorral, ⇧⌘Space-szel a gyorsnézethez bármelyik alkalmazásból, az adataid pedig a Mac-fiókod Könyvtárában vannak. Magától frissül, mint a Windows-os alkalmazás. A kereteid átviteléhez használd a *Küldés kóddal* funkciót vagy egy biztonsági mentés fájlt.

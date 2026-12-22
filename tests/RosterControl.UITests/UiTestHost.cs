@@ -67,6 +67,7 @@ public static class UiTestHost
             services.AddSingleton<RosterControl.Core.GameData.INextPatchService>(new FakeNextPatch());
             services.AddSingleton<IShareCodeService>(new FakeShareCodes());
             services.AddSingleton<IFeedbackService>(new FakeFeedback());
+            services.AddSingleton<IBuildGallery>(new FakeBuildGallery());
             services.AddSingleton<IErrorReportService>(new FakeErrorReports());
             services.AddSingleton<RosterControl.UI.Services.ITipJar>(new FakeTipJar());
             services.AddSingleton<RosterControl.UI.Services.ILeagueClient>(new FakeLeagueClient());

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy | Roster Control</title>
-<meta name="description" content="Roster Control keeps your data on your device: no accounts, no ads and no tracking. What the app downloads, and what Riot ID lookups, Send feedback and share codes send.">
+<meta name="description" content="Roster Control keeps your data on your device: no accounts, no ads and no tracking. What the app downloads, and what Riot ID lookups, Send feedback, share codes and the build gallery send.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -162,6 +162,11 @@
     <h2>Share codes</h2>
     <p>A share code moves a roster or a backup to another device. The app encrypts it on your device with a key made from the code, so the server only ever holds data it cannot read, and never the code itself. It is deleted when the code is used, and can't be used after 30 minutes, when it is deleted too.</p>
 
+    <h2>Build gallery</h2>
+    <p>You can publish a build to the build gallery so other people can copy it. Publishing sends the build's name, champion, role, patch, runes, items, summoner spells and skill order, the description you write, and a nickname only if you type one. Your notes are never sent. Anyone using the app can see a published build, so don't put anything personal in it.</p>
+    <p>There is no account. Your device makes a secret key for each build it publishes, and the server stores only a one-way hash of it, so only that device can update the build or take it down. The key is kept in your backups, so a restored device can still manage the build.</p>
+    <p>The gallery counts how many times each build is copied: a number, with nothing about who copied it. Anyone can report a build, choosing a reason from a short list. The developer reviews reports and may take a build down or delete it. A build stays in the gallery until you take it down or it is removed after a report.</p>
+
     <h2>Tips</h2>
     <p>Tips in the iPhone and iPad app are paid through Apple, and in the Android app through Google Play. Apple or Google handles the payment: the developer never receives your name, email address or payment details.</p>
 
@@ -172,10 +177,10 @@
     <p>When something goes wrong, the app can send an error report, but only if you agree: it asks each time, unless you choose Always send or Never send in Settings → Error reports. A report holds the error's type and message, the parts of the app's code it went through, where in the app it happened, the app version, the kind of device and the operating system version. Folder names, email addresses and Riot IDs are removed on your device and again on the server, and nothing in a report says who sent it. A report is kept until 180 days after the same error was last reported.</p>
 
     <h2>Limits against abuse</h2>
-    <p>To stop abuse, the stats server counts share codes, feedback reports, error reports and Riot lookups from each network for up to an hour. It stores a one-way hash of the IP address, not the address itself, and deletes the counts within a few hours.</p>
+    <p>To stop abuse, the stats server counts share codes, feedback reports, error reports, Riot lookups, and builds published, copied and reported in the build gallery from each network for up to an hour. It stores a one-way hash of the IP address, not the address itself, and deletes the counts within a few hours.</p>
 
     <h2>Children</h2>
-    <p>Roster Control doesn't knowingly collect information from children. The only information it can collect about someone is what they choose to send with Send feedback or an error report, and a Riot ID they add in Settings.</p>
+    <p>Roster Control doesn't knowingly collect information from children. The only information it can collect about someone is what they choose to send with Send feedback, an error report or a build they publish to the build gallery, and a Riot ID they add in Settings.</p>
 
     <h2>Changes</h2>
     <p>If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.</p>

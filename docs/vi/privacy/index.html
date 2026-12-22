@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chính sách quyền riêng tư | Roster Control</title>
-<meta name="description" content="Roster Control giữ dữ liệu của bạn trên thiết bị của bạn: không tài khoản, không quảng cáo và không theo dõi. Những gì ứng dụng tải về, và những gì tra cứu Riot ID, Gửi phản hồi và mã chia sẻ gửi đi.">
+<meta name="description" content="Roster Control giữ dữ liệu của bạn trên thiết bị của bạn: không tài khoản, không quảng cáo và không theo dõi. Những gì ứng dụng tải về, và những gì tra cứu Riot ID, Gửi phản hồi, mã chia sẻ và thư viện build gửi đi.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/vi/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -162,6 +162,11 @@
     <h2>Mã chia sẻ</h2>
     <p>Mã chia sẻ chuyển một danh sách tướng hoặc một bản sao lưu sang thiết bị khác. Ứng dụng mã hóa nó trên thiết bị của bạn bằng một khóa tạo từ mã, nên máy chủ chỉ giữ dữ liệu nó không thể đọc, và không bao giờ giữ chính mã đó. Dữ liệu bị xóa khi mã được dùng, và không thể dùng sau 30 phút, khi đó nó cũng bị xóa.</p>
 
+    <h2>Thư viện build</h2>
+    <p>Bạn có thể đăng một build lên thư viện build để người khác sao chép. Việc đăng sẽ gửi tên build, tướng, vai trò, phiên bản, ngọc, trang bị, phép bổ trợ và thứ tự nâng kỹ năng, phần mô tả bạn viết, và biệt danh chỉ khi bạn nhập. Ghi chú của bạn không bao giờ được gửi. Bất kỳ ai dùng ứng dụng đều có thể xem build đã đăng, nên đừng đưa thông tin cá nhân vào đó.</p>
+    <p>Không có tài khoản. Thiết bị của bạn tạo một khóa bí mật cho mỗi build nó đăng, và máy chủ chỉ lưu giá trị băm một chiều của khóa, nên chỉ thiết bị đó mới có thể cập nhật hoặc gỡ build. Khóa được giữ trong bản sao lưu của bạn, nên thiết bị được khôi phục vẫn quản lý được build.</p>
+    <p>Thư viện đếm số lần mỗi build được sao chép: chỉ là một con số, không có thông tin về người sao chép. Ai cũng có thể báo cáo một build bằng cách chọn lý do trong một danh sách ngắn. Nhà phát triển xem xét các báo cáo và có thể gỡ hoặc xóa build. Một build ở lại thư viện cho đến khi bạn gỡ nó hoặc nó bị xóa sau một báo cáo.</p>
+
     <h2>Ủng hộ</h2>
     <p>Khoản ủng hộ trong ứng dụng iPhone và iPad được thanh toán qua Apple, và trong ứng dụng Android qua Google Play. Apple hoặc Google xử lý thanh toán: nhà phát triển không bao giờ nhận được tên, địa chỉ email hay thông tin thanh toán của bạn.</p>
 
@@ -172,10 +177,10 @@
     <p>Khi có sự cố, ứng dụng có thể gửi báo cáo lỗi, nhưng chỉ khi bạn đồng ý: ứng dụng hỏi mỗi lần, trừ khi bạn chọn Luôn gửi hoặc Không bao giờ gửi trong Cài đặt → Báo cáo lỗi. Một báo cáo chứa loại và thông điệp của lỗi, các phần mã của ứng dụng mà lỗi đã đi qua, vị trí xảy ra trong ứng dụng, phiên bản ứng dụng, loại thiết bị và phiên bản hệ điều hành. Tên thư mục, địa chỉ email và Riot ID được xóa trên thiết bị của bạn và một lần nữa trên máy chủ, và không có gì trong báo cáo cho biết ai đã gửi. Báo cáo được giữ đến 180 ngày sau lần cuối cùng lỗi đó được báo cáo.</p>
 
     <h2>Giới hạn chống lạm dụng</h2>
-    <p>Để ngăn lạm dụng, máy chủ số liệu đếm mã chia sẻ, phản hồi, báo cáo lỗi và tra cứu Riot từ mỗi mạng trong tối đa một giờ. Nó lưu một giá trị băm một chiều của địa chỉ IP, không phải chính địa chỉ, và xóa số liệu đếm trong vòng vài giờ.</p>
+    <p>Để ngăn lạm dụng, máy chủ số liệu đếm mã chia sẻ, phản hồi, báo cáo lỗi, tra cứu Riot, cùng số build được đăng, sao chép và báo cáo trong thư viện build từ mỗi mạng trong tối đa một giờ. Nó lưu một giá trị băm một chiều của địa chỉ IP, không phải chính địa chỉ, và xóa số liệu đếm trong vòng vài giờ.</p>
 
     <h2>Trẻ em</h2>
-    <p>Roster Control không cố ý thu thập thông tin từ trẻ em. Thông tin duy nhất ứng dụng có thể thu thập về một người là những gì họ chọn gửi qua Gửi phản hồi hoặc báo cáo lỗi, và Riot ID họ thêm trong Cài đặt.</p>
+    <p>Roster Control không cố ý thu thập thông tin từ trẻ em. Thông tin duy nhất ứng dụng có thể thu thập về một người là những gì họ chọn gửi qua Gửi phản hồi, báo cáo lỗi hoặc một build họ đăng lên thư viện build, và Riot ID họ thêm trong Cài đặt.</p>
 
     <h2>Thay đổi</h2>
     <p>Nếu chính sách này thay đổi, phiên bản mới sẽ được đăng trên trang này với ngày mới. Mọi phiên bản trước đó đều có trong lịch sử của dự án trên GitHub.</p>

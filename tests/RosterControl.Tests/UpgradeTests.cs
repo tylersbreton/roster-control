@@ -25,6 +25,7 @@ public class UpgradeTests
         "20261125212436_BuildDefault",
         "20261126145204_Rosters",
         "20261214035341_TierLists",
+        "20261222155002_BuildGallery",
     ];
 
     /// <summary>Released versions and the last migration they shipped with.</summary>
@@ -34,6 +35,7 @@ public class UpgradeTests
         new object[] { "1.1.0", "20261125171225_MatchupRole" },
         new object[] { "1.2.0", "20261125212436_BuildDefault" },
         new object[] { "1.3.0", "20261126145204_Rosters" },
+        new object[] { "1.17.0", "20261214035341_TierLists" },
     ];
 
     private string _root = "";
@@ -179,6 +181,7 @@ public class UpgradeTests
         Assert.That(standard.SummonerSpells, Is.EqualTo(new[] { "SummonerFlash", "SummonerDot" }));
         Assert.That(standard.SkillOrder, Is.EqualTo("QWEQQRQWQW"));
         Assert.That(standard.Notes, Is.EqualTo("- poke with Q\n[x] ward river"));
+        Assert.That((standard.GalleryId, standard.GalleryKey, standard.GalleryPublishedAt), Is.EqualTo(((string?)null, (string?)null, (DateTimeOffset?)null)), "not in the build gallery");
         Assert.That(standard.IsDefault, Is.EqualTo(version is not ("1.0.0" or "1.1.0")), "the default flag is kept where it existed");
         Assert.That(builds[1].Runes.PrimaryPerks, Is.EqualTo(new[] { 0, 0, 0, 0 }), "empty JSON gets the defaults");
 

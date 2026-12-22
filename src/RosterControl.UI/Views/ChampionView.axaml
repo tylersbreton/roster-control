@@ -282,6 +282,23 @@
             </StackPanel>
           </Grid>
           <ScrollViewer Grid.Row="1" c:Dnd.Target="{Binding BuildDrop}">
+            <StackPanel>
+            <!-- The build gallery: this champion's shared builds, shown where the editor is -->
+            <Button Name="OpenGallery" Classes="plain" Margin="8,0,8,6" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding OpenGalleryCommand}"
+                    c:Tr.Tip="Builds other people shared for this champion, to copy">
+              <Border Classes="tile" Classes.selectedbuild="{Binding IsGalleryOpen}" Padding="10,8" BorderThickness="1" BorderBrush="Transparent">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource Brush.SurfaceSunken}" Margin="0,0,9,0">
+                    <c:LucideIcon Kind="globe" Width="16" Height="16" Foreground="{DynamicResource Brush.Gold}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock c:Tr.Text="Build gallery" FontWeight="SemiBold" />
+                    <TextBlock c:Tr.Text="Shared builds to copy" Classes="caption" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <c:LucideIcon Grid.Column="2" Kind="chevron-right" Width="14" Height="14" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" />
+                </Grid>
+              </Border>
+            </Button>
             <ItemsControl Margin="8,0,8,8" ItemsSource="{Binding Builds}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:BuildViewModel">
@@ -294,6 +311,8 @@
                         <MenuItem Header="{Binding DefaultMenuText}" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).ToggleDefaultCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="star" /></MenuItem.Icon></MenuItem>
                         <MenuItem c:Tr.Header="Copy share code" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).CopyShareCodeCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="share-2" /></MenuItem.Icon></MenuItem>
                         <MenuItem c:Tr.Header="Copy as League item set" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).CopyItemSetCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="shopping-bag" /></MenuItem.Icon></MenuItem>
+                        <MenuItem Header="{Binding PublishMenuText}" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).PublishBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="globe" /></MenuItem.Icon></MenuItem>
+                        <MenuItem c:Tr.Header="Take down from the gallery…" IsVisible="{Binding IsPublished}" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).UnpublishBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="eye-off" /></MenuItem.Icon></MenuItem>
                         <Separator />
                         <MenuItem c:Tr.Header="Duplicate" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).DuplicateBuildCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="copy" /></MenuItem.Icon></MenuItem>
                         <MenuItem c:Tr.Header="Move up" Command="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).MoveBuildUpCommand}" CommandParameter="{Binding}"><MenuItem.Icon><c:LucideIcon Kind="chevron-up" /></MenuItem.Icon></MenuItem>
@@ -319,6 +338,10 @@
                                   ToolTip.Tip="{Binding DefaultTip}" IsVisible="{Binding IsDefault}">
                             <c:LucideIcon Kind="star" Width="14" Height="14" Foreground="{DynamicResource Brush.Gold}" Fill="{DynamicResource Brush.Gold}" />
                           </Button>
+                          <Panel IsVisible="{Binding IsPublished}" ToolTip.Tip="{Binding PublishedTip}">
+                            <c:LucideIcon Kind="globe" Width="14" Height="14" Foreground="{DynamicResource Brush.Gold}" />
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource Brush.Warning}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-2,0" IsVisible="{Binding HasUnpublishedChanges}" />
+                          </Panel>
                           <c:AssetImage Source="{Binding RoleIconUrl}" Width="16" Height="16" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasRole}" />
                         </StackPanel>
                       </Grid>
@@ -347,13 +370,17 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </StackPanel>
           </ScrollViewer>
         </Grid>
       </Border>
 
-      <!-- Editor or empty state -->
-      <v:BuildEditorView Grid.Column="2" DataContext="{Binding SelectedBuild}" IsVisible="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).HasSelectedBuild}" />
-      <Border Grid.Column="2" Classes="card" IsVisible="{Binding !HasBuilds}">
+      <!-- Editor, the gallery, or empty state -->
+      <v:BuildEditorView Grid.Column="2" DataContext="{Binding SelectedBuild}" IsVisible="{Binding $parent[UserControl].((vm:ChampionDetailViewModel)DataContext).ShowEditor}" />
+      <Border Grid.Column="2" Classes="card" Padding="16,14" IsVisible="{Binding IsGalleryOpen}">
+        <v:BuildGalleryView DataContext="{Binding Gallery}" />
+      </Border>
+      <Border Grid.Column="2" Classes="card" IsVisible="{Binding ShowNoBuilds}">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="380">
           <c:LucideIcon Kind="book-marked" Width="38" Height="38" Foreground="{DynamicResource Brush.GoldDark}" HorizontalAlignment="Center" />
           <TextBlock c:Tr.Text="NO BUILDS YET" Classes="heading" HorizontalAlignment="Center" />

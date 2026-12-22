@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zásady ochrany soukromí | Roster Control</title>
-<meta name="description" content="Roster Control uchovává tvá data ve tvém zařízení: žádné účty, žádné reklamy a žádné sledování. Co aplikace stahuje a co odesílá vyhledávání Riot ID, Odeslat zpětnou vazbu a sdílecí kódy.">
+<meta name="description" content="Roster Control uchovává tvá data ve tvém zařízení: žádné účty, žádné reklamy a žádné sledování. Co aplikace stahuje a co odesílá vyhledávání Riot ID, Odeslat zpětnou vazbu, sdílecí kódy a galerie buildů.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/cs/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -162,6 +162,11 @@
     <h2>Sdílecí kódy</h2>
     <p>Sdílecí kód přesune soupisku nebo zálohu na jiné zařízení. Aplikace ji zašifruje ve tvém zařízení klíčem odvozeným z kódu, takže server má vždy jen data, která nedokáže přečíst, a nikdy samotný kód. Smaže se, když se kód použije, a po 30 minutách ji už použít nelze; tehdy se také smaže.</p>
 
+    <h2>Galerie buildů</h2>
+    <p>Build můžeš zveřejnit v galerii buildů, aby si ho mohli zkopírovat ostatní. Zveřejnění odešle název buildu, šampiona, roli, patch, runy, předměty, vyvolávačova kouzla a pořadí schopností, popis, který napíšeš, a přezdívku jen tehdy, když ji zadáš. Tvé poznámky se nikdy neodesílají. Zveřejněný build může vidět kdokoli, kdo aplikaci používá, takže do něj nepiš nic osobního.</p>
+    <p>Žádný účet neexistuje. Tvé zařízení vytvoří tajný klíč pro každý build, který zveřejní, a server ukládá jen jeho jednosměrný hash, takže build může aktualizovat nebo odstranit jen toto zařízení. Klíč je součástí tvých záloh, takže obnovené zařízení může build dál spravovat.</p>
+    <p>Galerie počítá, kolikrát byl každý build zkopírován: jen číslo, bez údajů o tom, kdo ho kopíroval. Kdokoli může build nahlásit a vybrat důvod z krátkého seznamu. Vývojář hlášení kontroluje a může build odstranit nebo smazat. Build zůstává v galerii, dokud ho neodstraníš ty, nebo dokud není po nahlášení smazán.</p>
+
     <h2>Spropitné</h2>
     <p>Spropitné v aplikaci pro iPhone a iPad se platí přes Apple a v aplikaci pro Android přes Google Play. Platbu zpracovává Apple nebo Google: vývojář nikdy nedostane tvé jméno, e-mailovou adresu ani platební údaje.</p>
 
@@ -172,10 +177,10 @@
     <p>Když se něco pokazí, aplikace může poslat hlášení o chybě, ale jen pokud souhlasíš: pokaždé se zeptá, pokud v Nastavení → Hlášení chyb nezvolíš Vždy odeslat nebo Nikdy neodesílat. Hlášení obsahuje typ a zprávu chyby, části kódu aplikace, kterými prošla, kde v aplikaci nastala, verzi aplikace, typ zařízení a verzi operačního systému. Názvy složek, e-mailové adresy a Riot ID se odstraní ve tvém zařízení a znovu na serveru a nic v hlášení neříká, kdo ho poslal. Hlášení se uchovává do 180 dní od posledního nahlášení stejné chyby.</p>
 
     <h2>Omezení proti zneužití</h2>
-    <p>Aby se zabránilo zneužití, statistický server počítá sdílecí kódy, zpětnou vazbu, hlášení chyb a vyhledávání u Riotu z každé sítě až po dobu jedné hodiny. Ukládá jednosměrný hash IP adresy, ne samotnou adresu, a počty smaže do několika hodin.</p>
+    <p>Aby se zabránilo zneužití, statistický server počítá sdílecí kódy, zpětnou vazbu, hlášení chyb, vyhledávání u Riotu a buildy zveřejněné, zkopírované a nahlášené v galerii buildů z každé sítě až po dobu jedné hodiny. Ukládá jednosměrný hash IP adresy, ne samotnou adresu, a počty smaže do několika hodin.</p>
 
     <h2>Děti</h2>
-    <p>Roster Control vědomě neshromažďuje informace od dětí. Jediné informace, které o někom může shromáždit, jsou ty, které se sám rozhodne poslat přes Odeslat zpětnou vazbu nebo v hlášení o chybě, a Riot ID, které přidá v Nastavení.</p>
+    <p>Roster Control vědomě neshromažďuje informace od dětí. Jediné informace, které o někom může shromáždit, jsou ty, které se sám rozhodne poslat přes Odeslat zpětnou vazbu, v hlášení o chybě nebo v buildu zveřejněném v galerii buildů, a Riot ID, které přidá v Nastavení.</p>
 
     <h2>Změny</h2>
     <p>Pokud se tyto zásady změní, nová verze bude zveřejněna na této stránce s novým datem. Všechny dřívější verze jsou v historii projektu na GitHubu.</p>

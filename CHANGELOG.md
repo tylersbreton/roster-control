@@ -2,6 +2,10 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.18.0
+
+- **Build gallery** — share your builds and copy other people's. Publish a build from its menu on a champion's *Builds* tab (right-click it, or press and hold on a touchscreen) with a short description and, if you like, a nickname; your notes stay private. Browse the gallery from the top of the *Builds* tab or the new *Build gallery* page: most copied or newest, by role, from this patch and the two before (or older too). *Copy to my builds* saves one as your own. Change a published build and update it, or take it down, from the same menu. Anyone can report a build, and reports are reviewed.
+
 ## 1.17.0
 
 - **Roster Control on the Mac** — a Mac version for Apple Silicon (M1 and later), signed and notarized by Apple: download *RosterControl-osx-Portable.zip* from the GitHub release or the website, open it and drag *Roster Control* to Applications. It has everything the Windows app has except League client integration (that comes later), with ⌘ shortcuts, a menu bar, ⇧⌘Space for quick look from any app, and your data in your Mac account's Library. It updates itself like the Windows app. To bring your rosters over, use *Send with a code* or a backup file.

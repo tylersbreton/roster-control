@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Datenschutzerklärung | Roster Control</title>
-<meta name="description" content="Roster Control behält deine Daten auf deinem Gerät: keine Konten, keine Werbung und kein Tracking. Was die App herunterlädt und was Riot-ID-Abfragen, „Feedback senden“ und Freigabecodes senden.">
+<meta name="description" content="Roster Control behält deine Daten auf deinem Gerät: keine Konten, keine Werbung und kein Tracking. Was die App herunterlädt und was Riot-ID-Abfragen, „Feedback senden“, Freigabecodes und die Build-Galerie senden.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/de/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -162,6 +162,11 @@
     <h2>Freigabecodes</h2>
     <p>Ein Freigabecode überträgt einen Kader oder eine Sicherung auf ein anderes Gerät. Die App verschlüsselt ihn auf deinem Gerät mit einem aus dem Code erzeugten Schlüssel, sodass der Server nur Daten hält, die er nicht lesen kann, und nie den Code selbst. Er wird gelöscht, wenn der Code verwendet wird, und kann nach 30 Minuten nicht mehr verwendet werden; dann wird er ebenfalls gelöscht.</p>
 
+    <h2>Build-Galerie</h2>
+    <p>Du kannst einen Build in der Build-Galerie veröffentlichen, damit andere ihn kopieren können. Beim Veröffentlichen werden Name, Champion, Rolle, Patch, Runen, Gegenstände, Beschwörerzauber und Fähigkeitenreihenfolge des Builds gesendet, dazu die Beschreibung, die du schreibst, und ein Spitzname nur, wenn du einen eingibst. Deine Notizen werden nie gesendet. Jeder, der die App nutzt, kann einen veröffentlichten Build sehen, schreibe also nichts Persönliches hinein.</p>
+    <p>Es gibt kein Konto. Dein Gerät erzeugt für jeden Build, den es veröffentlicht, einen geheimen Schlüssel, und der Server speichert nur einen Einweg-Hash davon, sodass nur dieses Gerät den Build aktualisieren oder entfernen kann. Der Schlüssel ist in deinen Backups enthalten, ein wiederhergestelltes Gerät kann den Build also weiterhin verwalten.</p>
+    <p>Die Galerie zählt, wie oft jeder Build kopiert wird: eine Zahl, ohne Angaben dazu, wer kopiert hat. Jeder kann einen Build melden und dafür einen Grund aus einer kurzen Liste wählen. Der Entwickler prüft die Meldungen und kann einen Build entfernen oder löschen. Ein Build bleibt in der Galerie, bis du ihn entfernst oder er nach einer Meldung gelöscht wird.</p>
+
     <h2>Trinkgelder</h2>
     <p>Trinkgelder in der iPhone- und iPad-App werden über Apple bezahlt, in der Android-App über Google Play. Apple oder Google wickelt die Zahlung ab: Der Entwickler erhält nie deinen Namen, deine E-Mail-Adresse oder deine Zahlungsdaten.</p>
 
@@ -172,10 +177,10 @@
     <p>Wenn etwas schiefgeht, kann die App einen Fehlerbericht senden, aber nur, wenn du zustimmst: Sie fragt jedes Mal, außer du wählst „Immer senden“ oder „Nie senden“ unter Einstellungen → Fehlerberichte. Ein Bericht enthält Typ und Meldung des Fehlers, die Teile des App-Codes, die er durchlaufen hat, wo in der App er passiert ist, die App-Version, die Art des Geräts und die Betriebssystemversion. Ordnernamen, E-Mail-Adressen und Riot IDs werden auf deinem Gerät und erneut auf dem Server entfernt, und nichts in einem Bericht verrät, wer ihn gesendet hat. Ein Bericht wird bis 180 Tage nach der letzten Meldung desselben Fehlers aufbewahrt.</p>
 
     <h2>Grenzen gegen Missbrauch</h2>
-    <p>Um Missbrauch zu verhindern, zählt der Statistikserver Freigabecodes, Feedback, Fehlerberichte und Riot-Abfragen aus jedem Netzwerk für bis zu eine Stunde. Er speichert einen Einweg-Hash der IP-Adresse, nicht die Adresse selbst, und löscht die Zählungen innerhalb weniger Stunden.</p>
+    <p>Um Missbrauch zu verhindern, zählt der Statistikserver Freigabecodes, Feedback, Fehlerberichte, Riot-Abfragen sowie in der Build-Galerie veröffentlichte, kopierte und gemeldete Builds aus jedem Netzwerk für bis zu eine Stunde. Er speichert einen Einweg-Hash der IP-Adresse, nicht die Adresse selbst, und löscht die Zählungen innerhalb weniger Stunden.</p>
 
     <h2>Kinder</h2>
-    <p>Roster Control sammelt nicht wissentlich Informationen von Kindern. Die einzigen Informationen, die es über jemanden sammeln kann, sind die, die diese Person mit „Feedback senden“ oder einem Fehlerbericht senden möchte, und eine Riot ID, die sie in den Einstellungen hinzufügt.</p>
+    <p>Roster Control sammelt nicht wissentlich Informationen von Kindern. Die einzigen Informationen, die es über jemanden sammeln kann, sind die, die diese Person mit „Feedback senden“, einem Fehlerbericht oder einem in der Build-Galerie veröffentlichten Build senden möchte, und eine Riot ID, die sie in den Einstellungen hinzufügt.</p>
 
     <h2>Änderungen</h2>
     <p>Wenn sich diese Erklärung ändert, wird die neue Version mit neuem Datum auf dieser Seite veröffentlicht. Jede frühere Version ist im Verlauf des Projekts auf GitHub zu finden.</p>

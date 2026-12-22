@@ -2,6 +2,10 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
+## 1.18.0
+
+- **Galeria de builds** — compartilhe suas builds e copie as de outras pessoas. Publique uma build pelo menu dela na aba *Builds* de um campeão (clique com o botão direito, ou mantenha pressionado em uma tela sensível ao toque) com uma descrição curta e, se quiser, um apelido; suas notas continuam privadas. Navegue pela galeria no topo da aba *Builds* ou na nova página *Galeria de builds*: mais copiadas ou mais recentes, por rota, do patch atual e dos dois anteriores (ou também dos mais antigos). *Copiar para minhas builds* salva uma como sua. Altere uma build publicada e atualize-a, ou remova-a, pelo mesmo menu. Qualquer pessoa pode denunciar uma build, e as denúncias são analisadas.
+
 ## 1.17.0
 
 - **Roster Control no Mac** — uma versão para Mac com Apple Silicon (M1 e posteriores), assinada e notarizada pela Apple: baixe o *RosterControl-osx-Portable.zip* na versão do GitHub ou no site, abra-o e arraste o *Roster Control* para Aplicativos. Tem tudo o que o app do Windows tem, exceto a integração com o cliente do LoL (que vem depois), com atalhos com ⌘, barra de menus, ⇧⌘Space para a consulta rápida de qualquer app e seus dados na Biblioteca da sua conta do Mac. Ele se atualiza sozinho, como o app do Windows. Para trazer seus elencos, use *Enviar com um código…* ou um arquivo de backup.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Polityka prywatności | Roster Control</title>
-<meta name="description" content="Roster Control przechowuje twoje dane na twoim urządzeniu: bez kont, bez reklam i bez śledzenia. Co aplikacja pobiera i co wysyłają wyszukiwania Riot ID, Wyślij opinię i kody udostępniania.">
+<meta name="description" content="Roster Control przechowuje twoje dane na twoim urządzeniu: bez kont, bez reklam i bez śledzenia. Co aplikacja pobiera i co wysyłają wyszukiwania Riot ID, Wyślij opinię, kody udostępniania i galeria buildów.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/pl/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -162,6 +162,11 @@
     <h2>Kody udostępniania</h2>
     <p>Kod udostępniania przenosi skład lub kopię zapasową na inne urządzenie. Aplikacja szyfruje dane na twoim urządzeniu kluczem utworzonym z kodu, więc serwer przechowuje wyłącznie dane, których nie może odczytać, i nigdy sam kod. Dane są usuwane po użyciu kodu i nie można ich użyć po 30 minutach, kiedy również są usuwane.</p>
 
+    <h2>Galeria buildów</h2>
+    <p>Możesz opublikować build w galerii buildów, aby inni mogli go skopiować. Publikowanie wysyła nazwę buildu, bohatera, rolę, patch, runy, przedmioty, czary przywoływacza i kolejność umiejętności, napisany przez ciebie opis oraz pseudonim tylko wtedy, gdy go wpiszesz. Twoje notatki nigdy nie są wysyłane. Każdy, kto używa aplikacji, może zobaczyć opublikowany build, więc nie wpisuj w nim niczego osobistego.</p>
+    <p>Nie ma konta. Twoje urządzenie tworzy tajny klucz dla każdego publikowanego buildu, a serwer przechowuje tylko jego jednokierunkowy skrót (hash), więc tylko to urządzenie może zaktualizować build lub go usunąć. Klucz jest zapisywany w twoich kopiach zapasowych, więc przywrócone urządzenie nadal może zarządzać buildem.</p>
+    <p>Galeria liczy, ile razy każdy build został skopiowany: sama liczba, bez informacji o tym, kto kopiował. Każdy może zgłosić build, wybierając powód z krótkiej listy. Twórca aplikacji sprawdza zgłoszenia i może usunąć build. Build zostaje w galerii, dopóki go nie usuniesz albo dopóki nie zostanie usunięty po zgłoszeniu.</p>
+
     <h2>Napiwki</h2>
     <p>Napiwki w aplikacji na iPhone'a i iPada są płacone przez Apple, a w aplikacji na Androida przez Google Play. Płatność obsługuje Apple lub Google: twórca nigdy nie otrzymuje twojego imienia i nazwiska, adresu e-mail ani danych płatniczych.</p>
 
@@ -172,10 +177,10 @@
     <p>Gdy coś pójdzie nie tak, aplikacja może wysłać raport o błędzie, ale tylko za twoją zgodą: pyta za każdym razem, chyba że wybierzesz Zawsze wysyłaj lub Nigdy nie wysyłaj w Ustawienia → Raporty o błędach. Raport zawiera typ i komunikat błędu, fragmenty kodu aplikacji, przez które przeszedł, miejsce w aplikacji, w którym wystąpił, wersję aplikacji, rodzaj urządzenia i wersję systemu operacyjnego. Nazwy folderów, adresy e-mail i Riot ID są usuwane na twoim urządzeniu i ponownie na serwerze, a nic w raporcie nie wskazuje, kto go wysłał. Raport jest przechowywany do 180 dni od ostatniego zgłoszenia tego samego błędu.</p>
 
     <h2>Limity przeciw nadużyciom</h2>
-    <p>Aby zapobiegać nadużyciom, serwer statystyk liczy kody udostępniania, opinie, raporty o błędach i wyszukiwania w Riot z każdej sieci przez maksymalnie godzinę. Przechowuje jednokierunkowy skrót (hash) adresu IP, a nie sam adres, i usuwa te liczby w ciągu kilku godzin.</p>
+    <p>Aby zapobiegać nadużyciom, serwer statystyk liczy kody udostępniania, opinie, raporty o błędach, wyszukiwania w Riot oraz buildy opublikowane, skopiowane i zgłoszone w galerii buildów z każdej sieci przez maksymalnie godzinę. Przechowuje jednokierunkowy skrót (hash) adresu IP, a nie sam adres, i usuwa te liczby w ciągu kilku godzin.</p>
 
     <h2>Dzieci</h2>
-    <p>Roster Control świadomie nie zbiera informacji od dzieci. Jedyne informacje, jakie może zebrać o kimś, to to, co ta osoba zdecyduje się wysłać przez Wyślij opinię lub raport o błędzie, oraz Riot ID dodane w Ustawieniach.</p>
+    <p>Roster Control świadomie nie zbiera informacji od dzieci. Jedyne informacje, jakie może zebrać o kimś, to to, co ta osoba zdecyduje się wysłać przez Wyślij opinię, w raporcie o błędzie lub w buildzie opublikowanym w galerii buildów, oraz Riot ID dodane w Ustawieniach.</p>
 
     <h2>Zmiany</h2>
     <p>Jeśli ta polityka się zmieni, nowa wersja zostanie opublikowana na tej stronie z nową datą. Każda wcześniejsza wersja jest w historii projektu na GitHub.</p>

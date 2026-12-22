@@ -114,8 +114,25 @@ export function all(range) {
       worker: { kinds: [{ id: "w1", kind: "riot.matches", message: "D1_ERROR: too many SQL variables", stack: "", firstSeen: Date.now() - 9 * 86_400_000, lastSeen: Date.now() - 6 * 86_400_000, count: 3 }], days: [] },
     } },
     downloads: { ok: true, data: { releaseDays, appStore: { kinds: ["install", "redownload", "update"], days: appStore } } },
+    gallery: { ok: true, data: { builds: galleryBuilds.filter(b => b.hidden || b.reports > b.reviewed).map(b => ({ ...b, waiting: Math.max(0, b.reports - b.reviewed) })),
+      totals: { builds: 212 + galleryBuilds.length, copies: 4_830, hidden: galleryBuilds.filter(b => b.hidden).length } } },
     budget: budget(),
   };
+}
+
+// Reported builds the demo's Keep / Take down / Put back / Delete buttons change.
+const galleryBuilds = [
+  { id: "k7d2mq4x9a", champion: "Ahri", role: "Middle", patch: "16.24", name: "Free elo build", description: "Best build, visit my site for more", nickname: "", copies: 2, reports: 3, reviewed: 0, hidden: false, updatedAt: Date.now() - 3 * 3_600_000, reasons: { spam: 2, text: 1 } },
+  { id: "p3w8zt5b2c", champion: "Zed", role: null, patch: "16.23", name: "Tank Zed", description: "", nickname: "jokes", copies: 14, reports: 1, reviewed: 0, hidden: false, updatedAt: Date.now() - 26 * 3_600_000, reasons: { broken: 1 } },
+  { id: "m2q7rv6d3e", champion: "Lux", role: "Support", patch: "16.24", name: "Rude name", description: "", nickname: "", copies: 0, reports: 4, reviewed: 4, hidden: true, updatedAt: Date.now() - 50 * 3_600_000, reasons: { text: 4 } },
+];
+
+export function galleryAction(id, action) {
+  const i = galleryBuilds.findIndex(b => b.id === id);
+  if (i < 0) return;
+  const b = galleryBuilds[i];
+  if (action === "delete") galleryBuilds.splice(i, 1);
+  else Object.assign(b, { reviewed: b.reports, hidden: action === "hide" ? true : action === "restore" ? false : b.hidden });
 }
 
 function budget() {

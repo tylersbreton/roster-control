@@ -111,6 +111,8 @@ export function meteredDb(db, budget, tally) {
 
 const memo = new Map();
 export const forgetAnswers = () => memo.clear();
+/** Drops one reused answer, after a change it would no longer show. */
+export const forgetAnswer = key => memo.delete(key);
 
 /**
  * An answer from fn, reused for ttl ms (longer while the day's share runs down: Budget.slowdown). meters: what fn

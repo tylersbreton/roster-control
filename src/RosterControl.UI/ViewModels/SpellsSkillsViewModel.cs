@@ -450,6 +450,24 @@ public sealed partial class BuildViewModel : ObservableObject
         }
     }
 
+    // ── Build gallery ──
+    public bool IsPublished => Model.GalleryId is not null;
+    /// <summary>Edited after it was last published: the gallery has the older version.</summary>
+    public bool HasUnpublishedChanges => Model.GalleryPublishedAt is { } at && Model.UpdatedAt > at.AddSeconds(2);
+    public string PublishedTip => HasUnpublishedChanges
+        ? L.T("In the build gallery. You changed it since: update it from its menu to share the changes.")
+        : L.T("In the build gallery: anyone can copy it.");
+    public string PublishMenuText => IsPublished ? L.T("Update in the gallery…") : L.T("Publish to the gallery…");
+
+    /// <summary>Re-reads the gallery link (after publishing, updating or taking down).</summary>
+    public void NotifyGallery()
+    {
+        OnPropertyChanged(nameof(IsPublished));
+        OnPropertyChanged(nameof(HasUnpublishedChanges));
+        OnPropertyChanged(nameof(PublishedTip));
+        OnPropertyChanged(nameof(PublishMenuText));
+    }
+
     public string? RoleIconUrl => Role is { } r ? AssetUrls.PositionIcon(r) : null;
     public bool HasRole => Role is not null;
 
@@ -481,6 +499,8 @@ public sealed partial class BuildViewModel : ObservableObject
     {
         if (_loading) return;
         Model.GameVersion = Game.Version;
+        Model.UpdatedAt = DateTimeOffset.UtcNow; // the saved copy's time, so a published build shows it has changes
+        if (IsPublished) NotifyGallery();
         _shell.Saves.Schedule(this, SaveAsync);
         _shell.MarkDirty();
     }

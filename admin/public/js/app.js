@@ -17,14 +17,16 @@ const demo = DEMO ? await import("./demo.js") : null;
 const GROUPS = [
   { key: "meta", label: "Meta stats", color: "--s1", test: k => k.startsWith("meta.") },
   { key: "riot", label: "Riot lookups", color: "--s2", test: k => k.startsWith("riot.") },
-  { key: "share", label: "Share codes", color: "--s3", test: k => k.startsWith("share.") },
+  { key: "share", label: "Share codes and build gallery", color: "--s3", test: k => k.startsWith("share.") || k.startsWith("gallery.") },
   { key: "reports", label: "Feedback and error reports", color: "--s4", test: k => k === "feedback" || k === "errors" },
   { key: "other", label: "Other", color: "--s5", test: () => true },
 ];
 const groupOf = kind => GROUPS.find(g => g.test(kind));
 const KIND_LABELS = {
   "meta.days": "Meta stats: days available", "meta.day": "Meta stats: a day's numbers", "meta.patch-changes": "Patch changes: champions changed in a patch", "meta.next-patch": "Next patch: the test server against live", downloads: "Downloads chart data",
-  "share.create": "Share code made", "share.claim": "Share code opened", feedback: "Feedback sent", errors: "Error report sent",
+  "share.create": "Share code made", "share.claim": "Share code opened",
+  "gallery.list": "Build gallery: browsed", "gallery.publish": "Build gallery: published", "gallery.update": "Build gallery: updated",
+  "gallery.unpublish": "Build gallery: taken down by its owner", "gallery.copy": "Build gallery: copied", "gallery.report": "Build gallery: reported", feedback: "Feedback sent", errors: "Error report sent",
   "riot.account": "Riot ID looked up", "riot.match-ids": "Riot: list of games", "riot.matches": "Riot: games", "riot.profile": "Riot: rank and mastery",
   "riot.timeline": "Riot: game timeline", index: "API index", admin: "Admin tools", preflight: "Browser preflight", other: "Unknown address",
 };
@@ -627,6 +629,51 @@ function renderCloudflare() {
     hours.map((t, i) => ({ t, ok: ok[i], bad: bad[i] })).reverse()));
 }
 
+const REASON_LABELS = { text: "Name, description or nickname", spam: "Spam", broken: "Doesn't work", other: "Something else" };
+
+/** Sends what the admin decided about a reported build, then loads the list again. */
+async function galleryDecide(id, action) {
+  state.galleryBusy = id;
+  renderGallery();
+  try {
+    if (DEMO) demo.galleryAction(id, action);
+    else {
+      const r = await fetch("/api/gallery", { method: "POST", credentials: "same-origin", redirect: "manual", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action }) });
+      if (signedOutResponse(r)) { signedOut(); return; }
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? `${r.status}`);
+    }
+    state.galleryError = null;
+  } catch (e) {
+    state.galleryError = `Couldn't change it: ${e.message ?? e}`;
+  } finally {
+    state.galleryBusy = null;
+  }
+  await loadAll();
+}
+
+function renderGallery() {
+  const g = partOf("gallery");
+  if (!g.ok) return fill("gallery", g);
+  const { builds, totals } = g.data;
+  const waiting = builds.filter(b => !b.hidden && b.waiting > 0).length;
+  const button = (b, action, label, cls = "") => h("button", { class: `btn ${cls}`, disabled: state.galleryBusy === b.id ? "" : null,
+    onclick: () => (action !== "delete" || confirm(`Delete "${b.name}" from the gallery for good?`)) && galleryDecide(b.id, action) }, label);
+  fill("gallery", g, el => {
+    el.append(h("div", { class: "sub" }, `${fmt.int(totals.builds)} published · ${fmt.int(totals.copies)} copies made · ${fmt.int(totals.hidden)} taken down · ${waiting} waiting for review`));
+    if (state.galleryError) el.append(h("div", { class: "error" }, state.galleryError));
+    if (builds.length === 0) return el.append(h("div", { class: "empty" }, "Nothing reported."));
+    el.append(h("div", { class: "scroll" }, h("table", { class: "data" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Build"), h("th", {}, "What it says"), h("th", {}, "Reported for"), h("th", { class: "num" }, "Copies"), h("th", {}, ""))),
+      h("tbody", {}, builds.map(b => h("tr", {},
+        h("td", {}, h("div", {}, b.name), h("div", { class: "sub" }, `${b.champion}${b.role ? ` · ${b.role}` : ""} · patch ${b.patch} · ${fmt.ago(new Date(b.updatedAt).toISOString())}`),
+          b.hidden ? h("span", { class: "badge critical" }, "taken down") : h("span", { class: "badge warning" }, `${b.waiting} new ${b.waiting === 1 ? "report" : "reports"}`)),
+        h("td", {}, h("div", {}, b.description || "(no description)"), h("div", { class: "sub" }, b.nickname ? `by ${b.nickname}` : "anonymous")),
+        h("td", {}, Object.entries(b.reasons).map(([r, n]) => h("span", { class: "pill" }, `${REASON_LABELS[r] ?? r} ×${n}`))),
+        h("td", { class: "num" }, fmt.int(b.copies)),
+        h("td", { class: "actions" }, b.hidden ? button(b, "restore", "Put back") : [button(b, "dismiss", "Keep"), button(b, "hide", "Take down")], button(b, "delete", "Delete", "danger"))))))));
+  });
+}
+
 function renderAppErrors() {
   const e = partOf("errors");
   if (!e.ok) return fill("apperrors", e);
@@ -763,7 +810,7 @@ function render() {
   document.querySelectorAll("#ranges button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.range === state.range)));
   document.getElementById("who").textContent = state.all?.admin ? `Signed in as ${state.all.admin}` : "";
   if (DEMO) document.getElementById("demo").replaceChildren(h("div", { class: "demo-banner" }, "Demo data: made-up numbers to preview the layout (remove ?demo from the address for the real ones)."));
-  for (const f of [renderTiles, renderMap, renderRequests, renderActions, renderClients, renderDesktop, renderAppStore, renderStored, renderCloudflare, renderAppErrors, renderWorkerErrors, renderRuns, renderBugs, renderHealth]) {
+  for (const f of [renderTiles, renderMap, renderRequests, renderActions, renderClients, renderDesktop, renderAppStore, renderStored, renderCloudflare, renderGallery, renderAppErrors, renderWorkerErrors, renderRuns, renderBugs, renderHealth]) {
     try { f(); } catch (e) { console.error(f.name, e); }
   }
   renderLive();

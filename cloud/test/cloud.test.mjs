@@ -8,6 +8,7 @@ import worker, { handle } from "../src/worker.js";
 import { kindOf, toDownloadRows, downloadsSql, fetchReleases } from "../collect/downloads.mjs";
 import { appStoreDays, appStoreSql } from "../collect/app-store.mjs";
 import { create as createShare, claim as claimShare, SHARE_LIFETIME_MS, MAX_SHARE_CHARS, LIMITS } from "../src/share.js";
+import { cleanText, cleanBuild } from "../src/gallery.js";
 import { send as sendFeedback, contact as feedbackContact, issueFor, defuse, FEEDBACK_LIMIT, REPOSITORY } from "../src/feedback.js";
 import { kindOf as requestKind, clientOf, record } from "../src/usage.js";
 import { report as reportError, scrub, framesOf, logWorkerError, ERROR_LIMIT } from "../src/errors.js";
@@ -1106,3 +1107,89 @@ test("the Worker keeps its own unexpected errors, grouped, and answers 503", asy
   await logWorkerError({ DB: { batch() { throw new Error("no"); }, prepare: () => ({ bind: () => ({}) }) } }, "x", new Error("y"));
 });
 
+
+// ── Build gallery ────────────────────────────────────────────────────────────────────────────────
+
+const galleryBuild = {
+  runes: { primaryStyleId: 8100, subStyleId: 8200, primaryPerks: [8112, 8139, 8138, 8135], subPerks: [8226, 8210], shards: [5008, 5008, 5001] },
+  items: { blocks: [{ name: "Starting Items", items: ["1056", "2003", "2003"] }, { name: "Core Build", items: ["6655", "3020", "4645"] }] },
+  summonerSpells: ["SummonerFlash", "SummonerDot"], skillOrder: "QWEQQRQWQWRWWEEREE",
+};
+const KEY_A = "a".repeat(43), KEY_B = "b".repeat(43);
+const galleryPublish = (extra = {}, ip) => post("/v1/gallery/publish", { key: KEY_A, champion: "Ahri", role: "Middle", patch: "16.24", name: "Electrocute burst", description: "Roam after 6.", nickname: "", build: galleryBuild, ...extra }, ip);
+const gallery = async (env, query) => (await handle(new Request("https://worker.test/v1/gallery?" + query), env)).json();
+
+test("a published build is listed, copied and counted, and only its device can change or remove it", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const made = await handle(galleryPublish(), env);
+  assert.equal(made.status, 201);
+  const { id } = await made.json();
+  assert.match(id, /^[a-z2-7]{10}$/);
+  assert.equal(db.prepare("SELECT owner FROM gallery_builds").get().owner.length, 64, "only a hash of the key is kept");
+  assert.notEqual(db.prepare("SELECT owner FROM gallery_builds").get().owner, KEY_A);
+
+  let list = await gallery(env, "champion=Ahri&role=Middle&patches=16.24,16.23");
+  assert.deepEqual(list.builds.map(b => [b.id, b.name, b.copies]), [[id, "Electrocute burst", 0]]);
+  assert.deepEqual(list.builds[0].build, galleryBuild);
+  assert.equal("owner" in list.builds[0], false);
+  assert.equal((await gallery(env, "champion=Ahri&patches=16.22")).builds.length, 0, "older patches only when asked");
+  assert.equal((await gallery(env, "champion=Zed")).builds.length, 0);
+
+  assert.deepEqual(await (await handle(post("/v1/gallery/copy", { id }), env)).json(), { copies: 1 });
+  assert.deepEqual(await (await handle(post("/v1/gallery/copy", { id }), env)).json(), { copies: 1 }, "the same place counts once an hour");
+  assert.deepEqual(await (await handle(post("/v1/gallery/copy", { id }, "198.51.100.2"), env)).json(), { copies: 2 });
+
+  const change = (key, extra = {}) => handle(post("/v1/gallery/update", { id, key, champion: "Ahri", role: null, patch: "16.24", name: "Renamed", build: galleryBuild, ...extra }), env);
+  assert.equal((await change(KEY_B)).status, 403, "another device's key");
+  assert.equal((await change(KEY_A)).status, 200);
+  list = await gallery(env, "champion=Ahri&role=Top");
+  assert.deepEqual(list.builds.map(b => [b.name, b.role, b.copies]), [["Renamed", null, 2]], "any role shows under every role; copies stay");
+
+  assert.equal((await handle(post("/v1/gallery/unpublish", { id, key: KEY_B }), env)).status, 403);
+  assert.equal((await handle(post("/v1/gallery/unpublish", { id, key: KEY_A }), env)).status, 200);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM gallery_builds").get().n, 0);
+  assert.equal((await handle(post("/v1/gallery/copy", { id }, "192.0.2.9"), env)).status, 404);
+});
+
+test("gallery reports wait for review and nothing hides by itself", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const { id } = await (await handle(galleryPublish(), env)).json();
+  assert.equal((await handle(post("/v1/gallery/report", { id, reason: "nope" }), env)).status, 400);
+  for (const ip of ["192.0.2.1", "192.0.2.1", "192.0.2.2", "192.0.2.3", "192.0.2.4"])
+    assert.equal((await handle(post("/v1/gallery/report", { id, reason: "text" }, ip), env)).status, 200);
+  assert.deepEqual({ ...db.prepare("SELECT reports, reviewed, hidden FROM gallery_builds").get() }, { reports: 4, reviewed: 0, hidden: 0 }, "a repeat from one place counts once");
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM gallery_reports").get().n, 4);
+  assert.equal((await gallery(env, "champion=Ahri")).builds.length, 1, "still listed until the admin acts");
+  db.exec("UPDATE gallery_builds SET hidden = 1");
+  assert.equal((await gallery(env, "champion=Ahri")).builds.length, 0, "taken down from the dashboard");
+  assert.equal((await gallery(env, "ids=" + id)).builds[0].hidden, 1, "its device still sees it, marked");
+  const update = post("/v1/gallery/update", { id, key: KEY_A, champion: "Ahri", role: "Middle", patch: "16.24", name: "Renamed", description: "", nickname: "", build: galleryBuild });
+  assert.equal((await handle(update, env)).status, 404, "an update doesn't bring it back");
+  assert.equal(db.prepare("SELECT name FROM gallery_builds").get().name, "Electrocute burst");
+  assert.equal((await handle(post("/v1/gallery/unpublish", { id, key: KEY_A }), env)).status, 200, "its owner can still remove it");
+});
+
+test("the gallery checks what's published and how often", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const status = async r => (await handle(r, env)).status;
+  assert.equal(await status(galleryPublish({ key: "short" })), 400);
+  assert.equal(await status(galleryPublish({ champion: "Ahri; DROP" })), 400);
+  assert.equal(await status(galleryPublish({ role: "Mid" })), 400);
+  assert.equal(await status(galleryPublish({ name: "" })), 400);
+  assert.equal(await status(galleryPublish({ name: "x".repeat(41) })), 400);
+  assert.equal(await status(galleryPublish({ description: "best build at www.example.com" })), 400, "no links");
+  assert.equal(await status(galleryPublish({ nickname: "visit https://spam" })), 400);
+  assert.equal(await status(galleryPublish({ build: { ...galleryBuild, skillOrder: "QQQZ" } })), 400);
+  assert.equal(await status(galleryPublish({ build: { ...galleryBuild, items: { blocks: [{ name: "x", items: ["<script>"] }] } } })), 400);
+  assert.equal(cleanText("  two\nlines\u202e here ", 40), "two lines here");
+  assert.equal(typeof cleanBuild({ runes: { primaryPerks: [1, 2, 3, 4, 5] } }), "string");
+  // Extra fields aren't kept.
+  const { id } = await (await handle(galleryPublish({ build: { ...galleryBuild, notes: "private" } }), env)).json();
+  assert.equal(JSON.parse(db.prepare("SELECT build FROM gallery_builds WHERE id = ?").get(id).build).notes, undefined);
+  for (let i = 0; i < 9; i++) await handle(galleryPublish(), env);
+  assert.equal(await status(galleryPublish()), 429, "10 an hour from one place");
+  assert.equal(await status(galleryPublish({}, "198.51.100.77")), 201);
+});

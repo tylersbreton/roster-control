@@ -12,6 +12,8 @@ chevron-left chevron-up pencil copy ellipsis layers users user target sparkles c
 info triangle-alert circle-check gem coins book-open thumbs-up thumbs-down flame zap database archive sliders-horizontal funnel eye eye-off
 circle-x arrow-up-down arrow-down-wide-narrow map scroll-text heart crown move external-link save rotate-ccw circle-help square-pen list-ordered
 shopping-bag wand-sparkles skull trophy book-marked hand-metal shield-half sword clipboard-list library-big minimize-2 maximize-2 monitor keyboard hard-drive bold list-checks share-2 clipboard-paste image columns-2 life-buoy check-check arrow-left-right table chart-line dices flask-conical
+arrow-up-narrow-wide bug clock columns-3 key-round languages lightbulb menu message-square qr-code rows-3 shield-check trending-down trending-up
+globe flag copy-plus wifi-off
 """.split()
 
 NS = "{http://www.w3.org/2000/svg}"

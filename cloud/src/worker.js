@@ -24,6 +24,7 @@
 // Responses are cached at Cloudflare's edge so repeated requests don't reach the database.
 
 import { create as createShare, claim as claimShare } from "./share.js";
+import { handleGallery } from "./gallery.js";
 import { send as sendFeedback, contact as feedbackContact } from "./feedback.js";
 import { handleRiot, handleRiotAdmin } from "./riot.js";
 import { report as reportError, logWorkerError } from "./errors.js";
@@ -172,6 +173,7 @@ export async function handle(request, env) {
   const url = new URL(request.url);
   if (url.pathname.startsWith("/v1/riot/")) return await handleRiot(request, env, url.pathname) ?? json({ error: "Not found." }, 404);
   if (url.pathname.startsWith("/v1/admin/riot/")) return await handleRiotAdmin(request, env, url.pathname) ?? json({ error: "Not found." }, 404);
+  if (url.pathname.startsWith("/v1/gallery")) return await handleGallery(request, env, url) ?? json({ error: "Not found." }, 404);
   if (request.method === "POST" && url.pathname === "/v1/share") return createShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/share/claim") return claimShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/feedback") return sendFeedback(request, env);
@@ -182,7 +184,7 @@ export async function handle(request, env) {
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/patch-items?patch={16.24}&lang={default|ko_kr|…}", "/v1/next-patch?lang={default|ko_kr|…}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/patch-items?patch={16.24}&lang={default|ko_kr|…}", "/v1/next-patch?lang={default|ko_kr|…}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "GET /v1/gallery", "POST /v1/gallery/{publish|update|unpublish|copy|report}", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   if (url.pathname === "/v1/patch-changes") {

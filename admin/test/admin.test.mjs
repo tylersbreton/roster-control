@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { verify, tokenOf, resetKeyCache } from "../lib/access.mjs";
-import { foldRegions, placeRows, usage, live, storage, errors, cloudflare, part, rangeOf, MIN_REGION_REQUESTS } from "../lib/data.mjs";
+import { verify, tokenOf, resetKeyCache, sameOrigin } from "../lib/access.mjs";
+import { foldRegions, placeRows, usage, live, storage, errors, gallery, galleryAction, cloudflare, part, rangeOf, MIN_REGION_REQUESTS } from "../lib/data.mjs";
 import { onRequest as middleware } from "../functions/_middleware.js";
 import { Budget, LIMITS, allowance, cached, meteredDb, forgetAnswers } from "../lib/budget.mjs";
 
@@ -227,6 +227,45 @@ test("errors come grouped with their versions and platforms", async () => {
 });
 
 // ---- Staying within Cloudflare's free daily allowances ----
+
+test("reported gallery builds wait for review; keep, take down, put back and delete change them", async () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(migrations);
+  const add = (id, reports, reviewed = 0, hidden = 0) => db.prepare(`INSERT INTO gallery_builds (id, owner, champion, role, patch, name, description, nickname, build, copies, reports, reviewed, hidden, created_at, updated_at)
+    VALUES (?, 'hash', 'Ahri', 'Middle', '16.24', ?, '', '', '{}', 5, ?, ?, ?, 1, 1)`).run(id, `Build ${id}`, reports, reviewed, hidden);
+  add("aaaaaaaaaa", 2);
+  add("bbbbbbbbbb", 1, 1);
+  add("cccccccccc", 0);
+  for (const [id, reason] of [["aaaaaaaaaa", "spam"], ["aaaaaaaaaa", "spam"], ["bbbbbbbbbb", "text"]]) db.prepare(`INSERT INTO gallery_reports VALUES (?, ?, 1)`).run(id, reason);
+  const g = await gallery(d1(db));
+  assert.deepEqual(g.builds.map(b => [b.id, b.waiting, b.reasons]), [["aaaaaaaaaa", 2, { spam: 2 }]], "seen reports and unreported builds aren't listed");
+  assert.deepEqual(g.totals, { builds: 3, copies: 15, hidden: 0 });
+  assert.equal("owner" in g.builds[0], false, "nothing about who published it");
+
+  assert.equal(await galleryAction(d1(db), "aaaaaaaaaa", "hide"), true);
+  let b = (await gallery(d1(db))).builds;
+  assert.deepEqual(b.map(x => [x.id, x.hidden, x.waiting]), [["aaaaaaaaaa", true, 0]], "taken down stays listed, reports seen");
+  await galleryAction(d1(db), "aaaaaaaaaa", "restore");
+  assert.deepEqual((await gallery(d1(db))).builds, [], "back up and seen: off the list");
+  db.prepare(`UPDATE gallery_builds SET reports = reports + 1 WHERE id = 'bbbbbbbbbb'`).run();
+  assert.equal((await gallery(d1(db))).builds[0].id, "bbbbbbbbbb", "a new report brings it back");
+  await galleryAction(d1(db), "bbbbbbbbbb", "dismiss");
+  assert.deepEqual((await gallery(d1(db))).builds, []);
+  assert.equal(await galleryAction(d1(db), "bbbbbbbbbb", "delete"), true);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM gallery_reports WHERE build_id = 'bbbbbbbbbb'`).get().n, 0, "its reports go with it");
+  assert.equal(await galleryAction(d1(db), "bbbbbbbbbb", "dismiss"), false, "gone");
+  await assert.rejects(galleryAction(d1(db), "x' OR 1=1 --", "delete"));
+  await assert.rejects(galleryAction(d1(db), "cccccccccc", "drop"));
+});
+
+test("changes come only from the dashboard's own page", () => {
+  const req = headers => new Request("https://admin.example.com/api/gallery", { method: "POST", headers });
+  assert.equal(sameOrigin(req({ Origin: "https://admin.example.com", "Sec-Fetch-Site": "same-origin" })), true);
+  assert.equal(sameOrigin(req({ Origin: "https://admin.example.com" })), true);
+  assert.equal(sameOrigin(req({ Origin: "https://evil.example.com" })), false);
+  assert.equal(sameOrigin(req({ Origin: "https://admin.example.com", "Sec-Fetch-Site": "cross-site" })), false);
+  assert.equal(sameOrigin(req({})), false, "no Origin, no change");
+});
 
 test("the caps are a small share of the free allowances, paced through the UTC day", () => {
   for (const [meter, { limit, free }] of Object.entries(LIMITS)) assert.ok(limit <= free * 0.7, `${meter} stays well under the free allowance`);

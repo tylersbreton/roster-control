@@ -2,6 +2,10 @@
 
 Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazují v angličtině (CHANGELOG.md).
 
+## 1.18.0
+
+- **Galerie buildů** — sdílej své buildy a kopíruj buildy ostatních. Zveřejni build z jeho nabídky na záložce *Buildy* šampiona (klikni pravým tlačítkem, na dotykové obrazovce stiskni a podrž) s krátkým popisem a případně i přezdívkou; tvé poznámky zůstanou soukromé. Galerii procházej shora na záložce *Buildy* nebo na nové stránce *Galerie buildů*: nejvíce kopírované nebo nejnovější, podle role, z tohoto patche a dvou předchozích (nebo i starší). *Kopírovat do mých buildů* uloží vybraný jako tvůj vlastní. Zveřejněný build můžeš změnit a aktualizovat, nebo ho odstranit ze stejné nabídky. Kdokoli může build nahlásit a hlášení se kontrolují.
+
 ## 1.17.0
 
 - **Roster Control na Macu** — verze pro Mac s Apple Silicon (M1 a novější), podepsaná a ověřená společností Apple: stáhni *RosterControl-osx-Portable.zip* z vydání na GitHubu nebo z webu, otevři ho a přetáhni *Roster Control* do Aplikací. Má vše, co aplikace pro Windows, kromě propojení s klientem League (to přijde později), s klávesovými zkratkami ⌘, lištou nabídek, ⇧⌘Space pro rychlý náhled z jakékoli aplikace a tvými daty v Knihovně tvého účtu na Macu. Aktualizuje se sama jako aplikace pro Windows. Soupisky přeneseš přes *Poslat kódem* nebo soubor se zálohou.

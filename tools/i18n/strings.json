@@ -307,6 +307,12 @@
   ]
  },
  {
+  "key": "\"{0}\" won't be in the build gallery anymore. Copies people already made stay theirs; your build stays here.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "({0} already there)",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.Selection.cs"
@@ -650,6 +656,13 @@
   "key": "{0} contains {1} groups, {2} roster placements, {3} builds and {4} matchups (exported {5:g}).\n\nYour current data will be replaced. A safety backup is saved first.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "{0} copies",
+  "plural": "{0} copy",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -1691,6 +1704,7 @@
  {
   "key": "All roles",
   "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs",
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
@@ -1751,6 +1765,18 @@
   ]
  },
  {
+  "key": "An item block's name is too long or has a link.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Anonymous",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
   "key": "Any {0} champion",
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs"
@@ -1801,6 +1827,7 @@
  {
   "key": "Any role",
   "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs",
    "src/RosterControl.UI/Views/TierListsView.axaml"
@@ -1810,6 +1837,12 @@
   "key": "Any tag",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "Anyone with Roster Control can see and copy \"{0}\" for {1}: its runes, items, summoner spells and skill order, with the description and nickname below. Your notes aren't shared. You can update it or take it down from this device.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
   ]
  },
  {
@@ -2347,6 +2380,29 @@
   ]
  },
  {
+  "key": "Build gallery",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml",
+   "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "BUILD GALLERY",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Build gallery — builds people shared, to copy",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
   "key": "Build name",
   "files": [
    "src/RosterControl.UI/Views/BuildEditorView.axaml"
@@ -2377,6 +2433,12 @@
   ]
  },
  {
+  "key": "Builds for this role (and builds for any role)",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
   "key": "BUILDS INTO",
   "files": [
    "src/RosterControl.UI/Views/ItemTooltipView.axaml"
@@ -2386,6 +2448,18 @@
   "key": "Builds of these champions ({0})",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
+  ]
+ },
+ {
+  "key": "Builds other people shared for this champion, to copy",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Builds people chose to share. Copy one into your own builds to use or change it; nothing you have changes until you do.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -2422,6 +2496,12 @@
   "key": "Bulleted list",
   "files": [
    "src/RosterControl.UI/Controls/NotesEditor.cs"
+  ]
+ },
+ {
+  "key": "by {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -3127,6 +3207,12 @@
   ]
  },
  {
+  "key": "Copied \"{0}\" to {1}'s builds.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
   "key": "Copied {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
@@ -3271,6 +3357,12 @@
   ]
  },
  {
+  "key": "Copy to my builds",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
   "key": "core",
   "files": [
    "src/RosterControl.Core/Rules/BuildRules.cs",
@@ -3379,6 +3471,12 @@
   "key": "Couldn't make a share code: ",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
+  ]
+ },
+ {
+  "key": "Couldn't reach the build gallery. Check the internet connection and try again.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -3826,6 +3924,12 @@
   ]
  },
  {
+  "key": "Description (optional): when to pick it, what it's good against…",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
   "key": "Development build — updates are only available in releases downloaded from GitHub.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -4230,7 +4334,14 @@
  {
   "key": "Every champion",
   "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "Every champion · search…",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -5120,6 +5231,18 @@
   ]
  },
  {
+  "key": "In the build gallery: anyone can copy it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "In the build gallery. You changed it since: update it from its menu to share the changes.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
   "key": "In your active roster",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml"
@@ -5243,6 +5366,7 @@
   "files": [
    "src/RosterControl.Core/Rules/ItemSetExport.cs",
    "src/RosterControl.Desktop/Services/MacMenu.cs",
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
@@ -5650,6 +5774,12 @@
   ]
  },
  {
+  "key": "Links aren't allowed in the gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
   "key": "Listed stats only: passives and actives aren't counted.",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -5714,6 +5844,12 @@
   "key": "Loading stat shards…",
   "files": [
    "src/RosterControl.Integrations/GameDataService.cs"
+  ]
+ },
+ {
+  "key": "Loading the gallery…",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -6119,6 +6255,12 @@
   ]
  },
  {
+  "key": "Most copied",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
   "key": "Move",
   "files": [
    "src/RosterControl.UI/Views/SelectionToolbar.axaml"
@@ -6449,7 +6591,8 @@
  {
   "key": "Newest",
   "files": [
-   "src/RosterControl.UI/ViewModels/Shared.cs"
+   "src/RosterControl.UI/ViewModels/Shared.cs",
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -6508,6 +6651,12 @@
   "key": "Next: your team's pick {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Nickname (optional; empty shows Anonymous)",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
  {
@@ -6685,6 +6834,12 @@
   ]
  },
  {
+  "key": "No links. Anyone can report a build; reported builds are reviewed and may be taken down.",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
   "key": "No matchup notes against {0} yet.",
   "files": [
    "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.cs"
@@ -6741,6 +6896,7 @@
  {
   "key": "No runes",
   "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
    "src/RosterControl.UI/ViewModels/RunePageViewModel.cs",
    "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
   ]
@@ -6755,6 +6911,18 @@
   "key": "No runes match these filters.",
   "files": [
    "src/RosterControl.UI/Views/RunesView.axaml"
+  ]
+ },
+ {
+  "key": "No shared builds for {0} with these filters yet. Publish one of yours from its menu on the Builds tab.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "No shared builds with these filters yet. Publish one of yours from its menu on a champion's Builds tab.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -6856,6 +7024,12 @@
   "key": "NOT IN ROSTER",
   "files": [
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs"
+  ]
+ },
+ {
+  "key": "Not in the game anymore",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -6980,9 +7154,21 @@
   ]
  },
  {
+  "key": "Off: builds from patch {0} and the two before it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
   "key": "Off: every champion equally likely. On: Mains 3×, Secondaries 2×, Pockets 1.25×, Learning 1×, plus 10% per star.",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
+  ]
+ },
+ {
+  "key": "Offensive name, description or nickname",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -7001,6 +7187,12 @@
   "key": "Offline: using the local cache. {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "Older patches too",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -7136,6 +7328,12 @@
   "key": "only the developer sees it, to reply.",
   "files": [
    "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
+  ]
+ },
+ {
+  "key": "Only the device that published this build can change it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -7299,6 +7497,7 @@
  {
   "key": "Open",
   "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
@@ -7527,6 +7726,12 @@
   ]
  },
  {
+  "key": "Page · builds people shared, by champion and role, to copy",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
   "key": "Page · champion changes and builds affected by patches",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -7673,6 +7878,12 @@
    "src/RosterControl.UI/Controls/RosterImage.cs",
    "src/RosterControl.UI/Controls/TierListImage.cs",
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
+  ]
+ },
+ {
+  "key": "Patch {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -7965,6 +8176,42 @@
   ]
  },
  {
+  "key": "Publish",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Publish to the build gallery",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Publish to the gallery…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Published \"{0}\" to the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Published by you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Publishing…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
   "key": "Purchases are turned off on this device (Screen Time).",
   "files": [
    "src/RosterControl.UI/ViewModels/TipJarViewModel.cs"
@@ -8190,6 +8437,7 @@
  {
   "key": "Refresh",
   "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml",
    "src/RosterControl.UI/Views/NextPatchView.axaml"
   ]
  },
@@ -8372,9 +8620,27 @@
   ]
  },
  {
+  "key": "Report",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
   "key": "Report a bug or suggest an idea",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Report this build to be reviewed",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Reported",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -8793,6 +9059,12 @@
   "key": "Same cost",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
+  ]
+ },
+ {
+  "key": "Save a copy in your builds for this champion",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -9224,6 +9496,12 @@
   ]
  },
  {
+  "key": "Shared builds to copy",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
   "key": "Shared roster",
   "files": [
    "src/RosterControl.Core/Rules/RosterShareFile.cs",
@@ -9241,6 +9519,12 @@
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
    "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
+  "key": "Shorten the build's name to {0} characters or fewer first.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
   ]
  },
  {
@@ -9289,6 +9573,12 @@
   "key": "Show items as tiles",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Show more",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -9474,6 +9764,12 @@
   ]
  },
  {
+  "key": "Something else",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
   "key": "Something went wrong while starting: ",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.cs"
@@ -9557,6 +9853,12 @@
   ]
  },
  {
+  "key": "Spam or advertising",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
   "key": "Special-mode items",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
@@ -9568,6 +9870,12 @@
   "key": "Spellblade",
   "files": [
    "src/RosterControl.Core/Rules/ItemTraits.cs"
+  ]
+ },
+ {
+  "key": "Spells",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -9896,6 +10204,24 @@
   ]
  },
  {
+  "key": "Take down",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Take down from the gallery?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Take down from the gallery…",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
   "key": "Tank",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs",
@@ -10044,9 +10370,21 @@
   ]
  },
  {
+  "key": "Thanks. The build will be reviewed.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
   "key": "That build is for a champion that isn't in patch {0} yet.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dialogs.cs"
+  ]
+ },
+ {
+  "key": "That build isn't in the gallery anymore.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -10099,6 +10437,12 @@
   ]
  },
  {
+  "key": "That's too long.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
   "key": "The backup from the share code",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.ShareCodes.cs"
@@ -10108,6 +10452,12 @@
   "key": "The base stats: the champion's own at each level, when counted, plus the checked blocks' items. Everything else is under Benefits.",
   "files": [
    "src/RosterControl.UI/Views/ItemSetStatsView.axaml"
+  ]
+ },
+ {
+  "key": "The build doesn't work (wrong runes or items)",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {
@@ -10162,6 +10512,12 @@
   "key": "The file is not a Roster Control backup.",
   "files": [
    "src/RosterControl.Data/BackupService.cs"
+  ]
+ },
+ {
+  "key": "The gallery didn't take it: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
   ]
  },
  {
@@ -10439,6 +10795,12 @@
   ]
  },
  {
+  "key": "This build isn't in the gallery anymore. Publish it again to share it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
   "key": "This code has expired.",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
@@ -10618,6 +10980,18 @@
   ]
  },
  {
+  "key": "Too many changes from here for now. Try again in an hour.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Took \"{0}\" down from the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "Top",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
@@ -10658,6 +11032,7 @@
  {
   "key": "Try again",
   "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/MetaView.axaml"
   ]
@@ -10742,6 +11117,30 @@
   ]
  },
  {
+  "key": "Update",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Update in the build gallery",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Update in the gallery…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Updated \"{0}\" in the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
   "key": "updated {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
@@ -10751,6 +11150,12 @@
   "key": "Updated for this patch: ",
   "files": [
    "src/RosterControl.UI/ViewModels/RunePageViewModel.cs"
+  ]
+ },
+ {
+  "key": "Updating…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
   ]
  },
  {

@@ -2,6 +2,10 @@
 
 Ghi chú của các phiên bản gần đây bằng tiếng Việt. Các phiên bản không có ở đây được hiển thị bằng tiếng Anh (CHANGELOG.md).
 
+## 1.18.0
+
+- **Thư viện build** — chia sẻ build của bạn và sao chép build của người khác. Đăng một build từ menu của nó trong tab *Build* của tướng (nhấp chuột phải, hoặc nhấn giữ trên màn hình cảm ứng) với mô tả ngắn và biệt danh nếu bạn muốn; ghi chú của bạn vẫn riêng tư. Duyệt thư viện từ đầu tab *Build* hoặc trang *Thư viện build* mới: sao chép nhiều nhất hoặc mới nhất, theo vai trò, từ phiên bản này và hai phiên bản trước (hoặc cả phiên bản cũ hơn). *Sao chép vào build của tôi* lưu một build thành của bạn. Chỉnh sửa build đã đăng rồi cập nhật, hoặc gỡ xuống, từ cùng menu. Ai cũng có thể báo cáo một build, và các báo cáo sẽ được xem xét.
+
 ## 1.17.0
 
 - **Roster Control trên Mac** — một phiên bản cho Mac dùng Apple Silicon (M1 trở lên), được Apple ký và công chứng: tải *RosterControl-osx-Portable.zip* từ bản phát hành trên GitHub hoặc từ trang web, mở ra và kéo *Roster Control* vào Ứng dụng. Có mọi thứ như ứng dụng Windows, trừ tích hợp với ứng dụng khách League (sẽ có sau), với phím tắt ⌘, thanh menu, ⇧⌘Space để xem nhanh từ bất kỳ ứng dụng nào, và dữ liệu của bạn nằm trong Thư viện của tài khoản Mac. Ứng dụng tự cập nhật như ứng dụng Windows. Để chuyển danh sách tướng của bạn sang, dùng *Gửi bằng mã* hoặc một tệp sao lưu.

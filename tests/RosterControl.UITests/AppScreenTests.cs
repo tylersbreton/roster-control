@@ -3340,6 +3340,7 @@ public class AppScreenTests
             ("matchup", _ => UiTestHost.Run(() => Vm.OpenMatchupAsync("Ahri", "Zed"))),
             ("draft", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft))),
             ("draft-picker", w => Check(w, "PickerSheet")),
+            ("gallery", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Gallery))),
             ("tier-lists", _ =>
             {
                 UiTestHost.Run(() => Vm.NavigateAsync(Section.TierLists));
@@ -4323,6 +4324,113 @@ public class AppScreenTests
     /// artifacts/app-store/&lt;locale&gt;/ and uploaded by tools/AppStoreListing.cs. Slow (every language reloads the game
     /// data), so it only runs when asked: ROSTER_APP_STORE_SHOTS=1 (or a list of codes, e.g. ko-KR,ja-JP).
     /// </summary>
+    [AvaloniaTest, Order(63)]
+    public void Build_gallery_publishes_copies_reports_and_takes_down()
+    {
+        Window();
+        var gallery = (FakeBuildGallery)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IBuildGallery>();
+        gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
+        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+        UiTestHost.Settle(30);
+        var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+        var standard = page.Builds.First(b => b.Name == "Standard");
+        Assert.That((standard.IsPublished, standard.PublishMenuText), Is.EqualTo((false, "Publish to the gallery…")));
+
+        // Publish: checked before sending, then the build is linked to its gallery copy.
+        UiTestHost.Run(() => page.PublishBuildCommand.ExecuteAsync(standard));
+        var publish = Vm.PublishBuild!;
+        Assert.That((publish.IsUpdate, publish.TitleText), Is.EqualTo((false, "Publish to the build gallery")));
+        publish.Description = "Details at www.example.com";
+        UiTestHost.Run(() => publish.PublishCommand.ExecuteAsync(null));
+        Assert.That((publish.Error, gallery.Builds.Count), Is.EqualTo(("Links aren't allowed in the gallery.", 3)));
+        publish.Description = "Max Q, take Electrocute and roam after the first shove.";
+        publish.Nickname = "Tester";
+        Assert.That(publish.HasError, Is.False, "editing clears it");
+        Capture("92-publish-build");
+        UiTestHost.Run(() => publish.PublishCommand.ExecuteAsync(null));
+        UiTestHost.Settle(5);
+        Assert.That(Vm.PublishBuild, Is.Null, publish.Error);
+        var published = gallery.Builds.Single(b => b.Name == "Standard");
+        Assert.That((published.Champion, published.Description, published.Nickname), Is.EqualTo(("Ahri", "Max Q, take Electrocute and roam after the first shove.", "Tester")));
+        Assert.That(published.Build.Runes.PrimaryPerks, Is.EqualTo(standard.Model.Runes.PrimaryPerks));
+        Assert.That((standard.IsPublished, standard.HasUnpublishedChanges, standard.PublishMenuText), Is.EqualTo((true, false, "Update in the gallery…")));
+        var stored = UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Single(b => b.Id == standard.Model.Id);
+        Assert.That((stored.GalleryId, stored.GalleryKey is { Length: > 40 }), Is.EqualTo((published.Id, true)));
+
+        // The champion's gallery: most copied first, last patch in, yours marked; a copy lands in your builds.
+        page.OpenGalleryCommand.Execute(null);
+        WaitFor(() => !page.Gallery.IsLoading && page.Gallery.Builds.Count == 3);
+        Assert.That(page.ShowEditor, Is.False);
+        Assert.That(page.Gallery.Builds.Select(c => c.Model.Name), Is.EqualTo(new[] { "Electrocute roams", "First Strike poke", "Standard" }));
+        Assert.That(page.Gallery.Builds.Select(c => c.ByText), Is.EqualTo(new[] { "Anonymous", "by QuietMid", "Published by you" }));
+        Assert.That((page.Gallery.Builds[1].IsOlderPatch, page.Gallery.Builds[0].IsOlderPatch), Is.EqualTo((true, false)));
+        Capture("93-build-gallery-champion");
+        var top = page.Gallery.Builds[0];
+        var count = page.Builds.Count;
+        UiTestHost.Run(() => top.CopyCommand.ExecuteAsync(null));
+        UiTestHost.Settle(5);
+        Assert.That((top.Copies, top.CopiesText), Is.EqualTo((129, "129 copies")));
+        Assert.That(page.Builds, Has.Count.EqualTo(count + 1));
+        var copy = UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Single(b => b.Name == "Electrocute roams");
+        Assert.That((copy.Notes, copy.GalleryId, copy.SkillOrder), Is.EqualTo((top.Model.Description, (string?)null, top.Model.Build.SkillOrder)));
+        Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("Copied \"Electrocute roams\" to Ahri's builds."));
+
+        // Report: waits for the admin; the card says so.
+        var other = page.Gallery.Builds[1];
+        UiTestHost.Run(() => other.ReportCommand.ExecuteAsync("Spam"));
+        Assert.That((gallery.Reports.Single(), other.IsReported), Is.EqualTo(((other.Model.Id, RosterControl.Core.Abstractions.GalleryReportReason.Spam), true)));
+
+        // Change it after publishing: marked, then updated in place (copies kept, description as published).
+        page.SelectBuildCommand.Execute(standard);
+        Assert.That((page.IsGalleryOpen, page.ShowEditor), Is.EqualTo((false, true)));
+        Thread.Sleep(2100);
+        standard.Name = "Standard roams";
+        UiTestHost.Settle(5);
+        Assert.That(standard.HasUnpublishedChanges, Is.True);
+        UiTestHost.Run(() => page.PublishBuildCommand.ExecuteAsync(standard));
+        publish = Vm.PublishBuild!;
+        Assert.That((publish.IsUpdate, publish.Description, publish.Nickname), Is.EqualTo((true, "Max Q, take Electrocute and roam after the first shove.", "Tester")));
+        UiTestHost.Run(() => publish.PublishCommand.ExecuteAsync(null));
+        UiTestHost.Settle(5);
+        Assert.That(gallery.Builds.Single(b => b.Id == published.Id).Name, Is.EqualTo("Standard roams"));
+        Assert.That((gallery.Builds.Count, standard.HasUnpublishedChanges), Is.EqualTo((4, false)), "updated in place");
+
+        // The page: every champion, then one picked; offline says so.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Gallery));
+        var all = Vm.GalleryPage!;
+        WaitFor(() => !all.IsLoading && all.Builds.Count == 4);
+        Assert.That(all.Builds.Select(c => c.ChampionName).Distinct(), Is.EquivalentTo(new[] { "Ahri", "Zed" }));
+        Capture("94-build-gallery");
+        all.ChampionQuery = "ze";
+        WaitFor(() => all.ChampionResults.Count > 0);
+        UiTestHost.Run(() => all.PickFirstChampionCommand.ExecuteAsync(null));
+        WaitFor(() => !all.IsLoading && all.Builds.Count == 1);
+        Assert.That(all.Builds.Single().Model.Champion, Is.EqualTo("Zed"));
+        gallery.Offline = true;
+        UiTestHost.Run(() => all.RefreshCommand.ExecuteAsync(null));
+        WaitFor(() => all.HasError);
+        Assert.That(all.Error, Does.StartWith("Couldn't reach the build gallery"));
+        gallery.Offline = false;
+        UiTestHost.Run(() => all.ClearChampionCommand.ExecuteAsync(null));
+
+        // Take it down: asked first; the build stays, unlinked.
+        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+        UiTestHost.Settle(30);
+        page = (ChampionDetailViewModel)Vm.CurrentPage!;
+        standard = page.Builds.First(b => b.Name == "Standard roams");
+        var taking = page.UnpublishBuildCommand.ExecuteAsync(standard);
+        WaitFor(() => Vm.Dialog is not null);
+        Assert.That(Vm.Dialog!.Title, Is.EqualTo("Take down from the gallery?"));
+        Vm.Dialog.ConfirmCommand.Execute(null);
+        WaitFor(() => taking.IsCompleted);
+        Assert.That((gallery.Builds.Any(b => b.Id == published.Id), standard.IsPublished), Is.EqualTo((false, false)));
+        Assert.That(UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Single(b => b.Id == standard.Model.Id).GalleryId, Is.Null);
+        standard.Name = "Standard";
+        UiTestHost.Settle(5);
+        UiTestHost.Run(() => Repo.DeleteBuildAsync(copy.Id));
+        gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
+    }
+
     [AvaloniaTest, Order(64)]
     public void App_Store_screenshots()
     {

@@ -1,0 +1,398 @@
+[
+ {
+  "key": "\"{0}\" won't be in the build gallery anymore. Copies people already made stay theirs; your build stays here.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "{0} copies",
+  "plural": "{0} copy",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "An item block's name is too long or has a link.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Anonymous",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Anyone with Roster Control can see and copy \"{0}\" for {1}: its runes, items, summoner spells and skill order, with the description and nickname below. Your notes aren't shared. You can update it or take it down from this device.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Build gallery",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml",
+   "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "BUILD GALLERY",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Build gallery — builds people shared, to copy",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Builds for this role (and builds for any role)",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Builds other people shared for this champion, to copy",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Builds people chose to share. Copy one into your own builds to use or change it; nothing you have changes until you do.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "by {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Copied \"{0}\" to {1}'s builds.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Copy to my builds",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Couldn't reach the build gallery. Check the internet connection and try again.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Description (optional): when to pick it, what it's good against…",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Every champion · search…",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "In the build gallery: anyone can copy it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "In the build gallery. You changed it since: update it from its menu to share the changes.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Links aren't allowed in the gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Loading the gallery…",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Most copied",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Nickname (optional; empty shows Anonymous)",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "No links. Anyone can report a build; reported builds are reviewed and may be taken down.",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "No shared builds for {0} with these filters yet. Publish one of yours from its menu on the Builds tab.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "No shared builds with these filters yet. Publish one of yours from its menu on a champion's Builds tab.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Not in the game anymore",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Off: builds from patch {0} and the two before it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Offensive name, description or nickname",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Older patches too",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Only the device that published this build can change it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Page · builds people shared, by champion and role, to copy",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Patch {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Publish",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Publish to the build gallery",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Publish to the gallery…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Published \"{0}\" to the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Published by you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Publishing…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Report",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Report this build to be reviewed",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Reported",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Save a copy in your builds for this champion",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Shared builds to copy",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Shorten the build's name to {0} characters or fewer first.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Show more",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Something else",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Spam or advertising",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Spells",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "Take down",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Take down from the gallery?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Take down from the gallery…",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Thanks. The build will be reviewed.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "That build isn't in the gallery anymore.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "That's too long.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "The build doesn't work (wrong runes or items)",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "The gallery didn't take it: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "This build isn't in the gallery anymore. Publish it again to share it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Too many changes from here for now. Try again in an hour.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Took \"{0}\" down from the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Update",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Update in the build gallery",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Update in the gallery…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/SpellsSkillsViewModel.cs"
+  ]
+ },
+ {
+  "key": "Updated \"{0}\" in the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Updating…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ }
+]

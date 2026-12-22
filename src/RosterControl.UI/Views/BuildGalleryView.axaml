@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.BuildGalleryView"
+             x:DataType="vm:BuildGalleryViewModel">
+  <UserControl.Styles>
+    <!-- A build from an older patch: its patch pill in the warning colour -->
+    <Style Selector="Border.older"><Setter Property="BorderBrush" Value="{DynamicResource Brush.Warning}" /></Style>
+    <Style Selector="Border.older > TextBlock"><Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" /></Style>
+  </UserControl.Styles>
+  <!-- The build gallery: a champion's shared builds (its Builds tab), or every champion's (the Build gallery page) -->
+  <StackPanel Spacing="12">
+    <!-- Page: heading -->
+    <StackPanel Classes="pageheader" Spacing="3" IsVisible="{Binding IsPage}">
+      <TextBlock c:Tr.Text="Build gallery" Classes="heading" />
+      <TextBlock Text="{Binding Intro}" Classes="caption" TextWrapping="Wrap" />
+    </StackPanel>
+    <!-- Champion tab: a smaller heading -->
+    <StackPanel Spacing="3" IsVisible="{Binding !IsPage}">
+      <TextBlock c:Tr.Text="BUILD GALLERY" Classes="overline" />
+      <TextBlock Text="{Binding Intro}" Classes="caption" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <!-- Filters -->
+    <WrapPanel ItemSpacing="8" LineSpacing="8">
+      <!-- Page: the champion (search, or the one picked) -->
+      <TextBox Name="GalleryChampionSearch" Classes="search" Text="{Binding ChampionQuery, Delay=200}" c:Tr.Placeholder="Every champion · search…" MinWidth="200"
+               IsVisible="{Binding ShowChampionSearch}" c:InputHelpers.EnterCommand="{Binding PickFirstChampionCommand}" />
+      <Border Classes="tile" Padding="6,3,4,3" IsVisible="{Binding HasPickedChampion}" CornerRadius="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:AssetImage Source="{Binding PickedIconUrl}" Width="26" Height="26" CornerRadius="5" Zoom="1.08" />
+          <TextBlock Text="{Binding PickedName}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Classes="ghost icon" Width="26" Height="26" Command="{Binding ClearChampionCommand}" c:Tr.Tip="Every champion">
+            <c:LucideIcon Kind="x" Width="13" Height="13" />
+          </Button>
+        </StackPanel>
+      </Border>
+      <ComboBox Name="GalleryRole" ItemsSource="{Binding RoleChoices}" SelectedItem="{Binding SelectedRole}" MinWidth="130" VerticalAlignment="Center" c:Tr.Tip="Builds for this role (and builds for any role)">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:RoleChoice">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:AssetImage Source="{Binding IconUrl}" Width="15" Height="15" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIcon}" />
+              <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+        <RadioButton Name="GallerySortCopies" Classes="segment" GroupName="{Binding Title}" c:Tr.Content="Most copied" IsChecked="{Binding SortCopies}" />
+        <RadioButton Name="GallerySortNewest" Classes="segment" GroupName="{Binding Title}" c:Tr.Content="Newest" IsChecked="{Binding SortNewest}" />
+      </StackPanel>
+      <ToggleButton Name="GalleryAllPatches" Classes="chip" IsChecked="{Binding AllPatches}" Height="32" Padding="12,0" VerticalAlignment="Center" ToolTip.Tip="{Binding PatchesTip}">
+        <TextBlock c:Tr.Text="Older patches too" />
+      </ToggleButton>
+      <Button Classes="ghost icon" Width="32" Height="32" Command="{Binding RefreshCommand}" c:Tr.Tip="Refresh" VerticalAlignment="Center">
+        <c:LucideIcon Kind="refresh-cw" Width="14" Height="14" />
+      </Button>
+    </WrapPanel>
+
+    <!-- Page: champions matching the search -->
+    <ItemsControl ItemsSource="{Binding ChampionResults}" IsVisible="{Binding HasChampionResults}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:QuickLookResult">
+          <Button Classes="plain" Padding="6,4" Command="{Binding $parent[ItemsControl].((vm:BuildGalleryViewModel)DataContext).PickChampionCommand}" CommandParameter="{Binding}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:AssetImage Source="{Binding IconUrl}" Width="26" Height="26" CornerRadius="4" Zoom="1.08" />
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="13" />
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Loading, failed, empty -->
+    <TextBlock c:Tr.Text="Loading the gallery…" Classes="caption" IsVisible="{Binding IsLoading}" />
+    <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding HasError}">
+      <c:LucideIcon Kind="wifi-off" Width="15" Height="15" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <TextBlock Name="GalleryError" Grid.Column="1" Text="{Binding Error}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button Grid.Column="2" Classes="small" c:Tr.Content="Try again" Command="{Binding RefreshCommand}" Margin="8,0,0,0" />
+    </Grid>
+    <TextBlock Name="GalleryEmpty" Text="{Binding EmptyText}" Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding ShowEmpty}" />
+
+    <!-- The builds -->
+    <ItemsControl Name="GalleryBuilds" ItemsSource="{Binding Builds}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:GalleryCardViewModel">
+          <Border Classes="card" Padding="14,12">
+            <StackPanel Spacing="9">
+              <Grid ColumnDefinitions="Auto,Auto,*">
+                <c:AssetImage Source="{Binding ChampionIconUrl}" Width="34" Height="34" CornerRadius="7" Zoom="1.08" Margin="0,0,10,0"
+                              IsVisible="{Binding ShowChampion}" ToolTip.Tip="{Binding ChampionName}" />
+                <Panel Grid.Column="1" Width="32" Height="32" Margin="0,0,10,0" VerticalAlignment="Center">
+                  <c:AssetImage Source="{Binding KeystoneIconUrl}" Width="32" Height="32" CornerRadius="16" ShowPlaceholder="True" />
+                  <Border Width="15" Height="15" CornerRadius="8" Background="{DynamicResource Brush.AppBackground}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-3"
+                          IsVisible="{Binding SubTreeIconUrl, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <c:AssetImage Source="{Binding SubTreeIconUrl}" Width="12" Height="12" CornerRadius="6" ShowPlaceholder="False" />
+                  </Border>
+                </Panel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding ChampionName}" FontWeight="Bold" Margin="0,0,6,0" IsVisible="{Binding ShowChampion}" />
+                    <TextBlock DockPanel.Dock="Left" Text="·" Classes="secondary" Margin="0,0,6,0" IsVisible="{Binding ShowChampion}" />
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
+                  <!-- Wraps under the by-line on narrow screens instead of covering the name. -->
+                  <WrapPanel>
+                    <TextBlock Text="{Binding ByText}" Classes="caption" VerticalAlignment="Center" Margin="0,0,10,2" />
+                    <c:AssetImage Source="{Binding RoleIconUrl}" Width="14" Height="14" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasRole}" ToolTip.Tip="{Binding RoleTip}" VerticalAlignment="Center" Margin="0,0,8,2" />
+                    <Border CornerRadius="9" Padding="7,0" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border}" VerticalAlignment="Center" Margin="0,0,8,2"
+                            Classes.older="{Binding IsOlderPatch}">
+                      <TextBlock Text="{Binding PatchText}" FontSize="11" Classes="num" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,0,0,2">
+                      <c:LucideIcon Kind="copy" Width="12" Height="12" Foreground="{DynamicResource Brush.TextSecondary}" />
+                      <TextBlock Text="{Binding CopiesText}" Classes="caption num" />
+                    </StackPanel>
+                  </WrapPanel>
+                </StackPanel>
+              </Grid>
+
+              <TextBlock Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding HasDescription}" />
+
+              <!-- Spells and item blocks -->
+              <WrapPanel ItemSpacing="14" LineSpacing="8">
+                <StackPanel Spacing="3">
+                  <TextBlock c:Tr.Text="Spells" Classes="caption" />
+                  <ItemsControl ItemsSource="{Binding Spells}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String"><c:AssetImage Source="{Binding}" Width="26" Height="26" CornerRadius="4" /></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Blocks}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="14" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GalleryItemBlock">
+                      <StackPanel Spacing="3">
+                        <TextBlock Text="{Binding Name}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="2" LineSpacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GalleryItem">
+                              <c:AssetImage Source="{Binding IconUrl}" Width="26" Height="26" CornerRadius="4" Ring="{DynamicResource Brush.GoldDeep}" RingThickness="1"
+                                            ToolTip.Tip="{Binding Name}" Opacity="{Binding IsRemoved, Converter={x:Static c:Converters.UsedOpacity}}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </WrapPanel>
+
+              <TextBlock Classes="caption" TextWrapping="Wrap">
+                <Run Text="{Binding RuneSummary}" />
+                <Run Text="  ·  " />
+                <Run Text="{Binding SkillSummary}" />
+              </TextBlock>
+
+              <!-- Actions -->
+              <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Button Classes="primary small" Command="{Binding CopyCommand}" c:Tr.Tip="Save a copy in your builds for this champion">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="copy-plus" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" />
+                    <TextBlock c:Tr.Text="Copy to my builds" Foreground="{DynamicResource Brush.GoldLight}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ghost small" IsVisible="{Binding !IsMine}" IsEnabled="{Binding !IsReported}" c:Tr.Tip="Report this build to be reviewed">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LucideIcon Kind="flag" Width="13" Height="13" />
+                    <TextBlock c:Tr.Text="Report" IsVisible="{Binding !IsReported}" />
+                    <TextBlock c:Tr.Text="Reported" IsVisible="{Binding IsReported}" />
+                  </StackPanel>
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                      <MenuItem c:Tr.Header="Offensive name, description or nickname" Command="{Binding ReportCommand}" CommandParameter="Text" />
+                      <MenuItem c:Tr.Header="Spam or advertising" Command="{Binding ReportCommand}" CommandParameter="Spam" />
+                      <MenuItem c:Tr.Header="The build doesn't work (wrong runes or items)" Command="{Binding ReportCommand}" CommandParameter="Broken" />
+                      <MenuItem c:Tr.Header="Something else" Command="{Binding ReportCommand}" CommandParameter="Other" />
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Button Classes="small" HorizontalAlignment="Center" c:Tr.Content="Show more" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}" />
+  </StackPanel>
+</UserControl>

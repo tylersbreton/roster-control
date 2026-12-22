@@ -28,6 +28,17 @@ namespace RosterControl.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("GalleryId")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GalleryKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("GalleryPublishedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("GameVersion")
                         .HasColumnType("TEXT");
 
