@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds and runs the iOS app on the Mac (from Windows Git Bash or any shell with ssh).
+# Builds and runs the iOS app on the Mac (from Windows Git Bash or any shell with ssh). The Mac app: tools/mac-app.sh.
 #
 #   tools/mac-ios.sh sync                      copy the working tree to the Mac (no .git, bin, obj)
 #   tools/mac-ios.sh build                     sync, then build for the simulator
@@ -47,6 +47,11 @@ device_id() {
 sync() {
     ssh -o BatchMode=yes "$HOST" "mkdir -p \"$DIR\""
     (cd "$ROOT" && git ls-files -co --exclude-standard -z | tar --null -T - -cf -) | ssh -o BatchMode=yes "$HOST" "tar -xf - -C \"$DIR\""
+    # Source files the working tree no longer has (another branch's) would still build there: remove them, leaving
+    # build output alone.
+    (cd "$ROOT" && git ls-files -co --exclude-standard -- src tests tools) | ssh -o BatchMode=yes "$HOST" "cd \"$DIR\" && sort > .synced \
+        && find src tests tools -type f -not -path '*/bin/*' -not -path '*/obj/*' 2>/dev/null | sort | comm -23 - .synced \
+        | while IFS= read -r f; do rm -f -- \"\$f\"; echo \"Removed stale \$f\"; done; rm -f .synced"
     echo "Synced to $HOST:$DIR"
 }
 

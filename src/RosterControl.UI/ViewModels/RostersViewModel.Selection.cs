@@ -58,7 +58,7 @@ public sealed partial class RostersViewModel
             UpdateSelection();
             return;
         }
-        if (mods.HasFlag(Avalonia.Input.KeyModifiers.Control) || Dnd.LastClickPointerType is Avalonia.Input.PointerType.Touch or Avalonia.Input.PointerType.Pen)
+        if (mods.HasFlag(Services.DeviceInfo.CommandKey) || Dnd.LastClickPointerType is Avalonia.Input.PointerType.Touch or Avalonia.Input.PointerType.Pen)
         {
             entry.IsSelected = !entry.IsSelected;
             _selectionAnchor = entry;
@@ -201,12 +201,12 @@ public sealed partial class RostersViewModel
     public bool HandleKey(Avalonia.Input.Key key, Avalonia.Input.KeyModifiers modifiers, bool typing)
     {
         if (typing) return false;
-        if (modifiers == Avalonia.Input.KeyModifiers.Control && key == Avalonia.Input.Key.N)
+        if (modifiers == Services.DeviceInfo.CommandKey && key == Avalonia.Input.Key.N)
         {
             AddGroupCommand.Execute(null);
             return true;
         }
-        if (modifiers == Avalonia.Input.KeyModifiers.Control && key == Avalonia.Input.Key.A)
+        if (modifiers == Services.DeviceInfo.CommandKey && key == Avalonia.Input.Key.A)
         {
             SelectAll();
             return true;

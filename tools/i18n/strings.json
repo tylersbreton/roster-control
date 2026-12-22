@@ -2457,6 +2457,12 @@
   ]
  },
  {
+  "key": "About Roster Control",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
   "key": "About the same throughout.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -3531,6 +3537,7 @@
  {
   "key": "Back",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
@@ -4335,6 +4342,7 @@
  {
   "key": "Champion stats",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -4391,6 +4399,7 @@
  {
   "key": "Champions",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
@@ -5066,6 +5075,7 @@
  {
   "key": "Copy",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/SelectionToolbar.axaml"
   ]
@@ -5372,6 +5382,7 @@
  {
   "key": "Counter Picks",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
@@ -5651,6 +5662,12 @@
   "key": "Custom {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Theme.cs"
+  ]
+ },
+ {
+  "key": "Cut",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
   ]
  },
  {
@@ -6042,6 +6059,7 @@
  {
   "key": "Draft",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
@@ -6275,6 +6293,12 @@
   ]
  },
  {
+  "key": "Edit",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
   "key": "Edit notes",
   "files": [
    "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
@@ -6468,6 +6492,12 @@
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml",
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Enter Full Screen",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
   ]
  },
  {
@@ -7386,6 +7416,12 @@
   "key": "Global shortcut opens quick look from anywhere",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Go",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
   ]
  },
  {
@@ -8308,6 +8344,7 @@
   "key": "Items",
   "files": [
    "src/RosterControl.Core/Rules/ItemSetExport.cs",
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
@@ -9746,6 +9783,12 @@
   "key": "min",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Minimize",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
   ]
  },
  {
@@ -12036,6 +12079,12 @@
   ]
  },
  {
+  "key": "Paste",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
   "key": "Paste build code",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -12540,6 +12589,7 @@
  {
   "key": "Quick look",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
@@ -12581,6 +12631,7 @@
  {
   "key": "Random pick",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -12878,6 +12929,12 @@
   "key": "RED SIDE",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Redo",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
   ]
  },
  {
@@ -13180,6 +13237,7 @@
  {
   "key": "Reset zoom",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
   ]
  },
@@ -13611,6 +13669,7 @@
  {
   "key": "Rosters",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
@@ -13686,6 +13745,7 @@
  {
   "key": "Runes",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs",
    "src/RosterControl.UI/Views/GamesView.axaml",
@@ -13905,6 +13965,7 @@
  {
   "key": "Search",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
@@ -14041,6 +14102,12 @@
   ]
  },
  {
+  "key": "Select All",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
   "key": "Select all in this group",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -14145,6 +14212,7 @@
  {
   "key": "Settings",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
@@ -14161,6 +14229,12 @@
   "key": "Settings, backups and data",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Settings…",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
   ]
  },
  {
@@ -16561,6 +16635,7 @@
  {
   "key": "Undo",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs",
    "src/RosterControl.UI/ViewModels/MatchupsViewModel.cs",
@@ -16720,6 +16795,12 @@
   "key": "Victory as {0}",
   "files": [
    "src/RosterControl.Core/Rules/GameRecaps.cs"
+  ]
+ },
+ {
+  "key": "View",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
   ]
  },
  {
@@ -17133,6 +17214,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "Window",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
   ]
  },
  {
@@ -17956,6 +18043,12 @@
   ]
  },
  {
+  "key": "Your rosters, builds and notes are stored in your Mac account's Library (Application Support), so updates never touch them and Time Machine backs them up.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
   "key": "Your rosters, builds and notes are stored on this device, inside the app, and included in Android's backup to your Google account. To move them to another device, use Backup & restore below.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -18170,6 +18263,7 @@
  {
   "key": "Zoom",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
@@ -18177,6 +18271,7 @@
  {
   "key": "Zoom in",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
   ]
  },
@@ -18189,6 +18284,7 @@
  {
   "key": "Zoom out",
   "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
   ]
  }

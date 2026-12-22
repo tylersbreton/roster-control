@@ -19,6 +19,18 @@ public static class DeviceInfo
 
     public static bool IsNotAndroid => !IsAndroid;
 
+    /// <summary>
+    /// The Mac app: ⌘ instead of Ctrl for shortcuts, ⌥ to copy while dragging, the window buttons on the left. Settable
+    /// so tests can check the Mac's keys and wording.
+    /// </summary>
+    public static bool IsMac { get; set; } = OperatingSystem.IsMacOS();
+
+    /// <summary>The key app shortcuts use (⌘K, ⌘1…): Command on a Mac, Ctrl elsewhere.</summary>
+    public static Avalonia.Input.KeyModifiers CommandKey => IsMac ? Avalonia.Input.KeyModifiers.Meta : Avalonia.Input.KeyModifiers.Control;
+
+    /// <summary>The key held to copy instead of move when dropping: Option on a Mac (as in Finder), Ctrl elsewhere.</summary>
+    public static Avalonia.Input.KeyModifiers CopyDropKey => IsMac ? Avalonia.Input.KeyModifiers.Alt : Avalonia.Input.KeyModifiers.Control;
+
     /// <summary>iOS's back button is a chevron; Android's and the desktop's an arrow.</summary>
     public static bool BackChevron => IsTouch && !IsAndroid;
 

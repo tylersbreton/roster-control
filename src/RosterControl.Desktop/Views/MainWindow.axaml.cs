@@ -20,6 +20,7 @@ public partial class MainWindow : Window, IMainViewHost
 {
     private const string PlacementKey = "ui.window";
     private const double CaptionFallbackWidth = 196; // four 46 px caption buttons + a little breathing room
+    private const double MacTrafficLightsWidth = 68; // close, minimise, zoom from the left edge, plus a gap
     private static readonly string[] CaptionButtonNames = ["PART_FullScreenButton", "PART_MinimizeButton", "PART_MaximizeButton", "PART_CloseButton"];
 
     private readonly PreferencesStore? _preferences;
@@ -90,7 +91,7 @@ public partial class MainWindow : Window, IMainViewHost
     // ── Quick look window and its global shortcut ──────────────────────────────────────────────────
 
     private QuickLookWindow? _quickLook;
-    private GlobalHotkey? _hotkey;
+    private IGlobalHotkey? _hotkey;
 
     public QuickLookWindow? QuickLookWindow => _quickLook;
 
@@ -119,16 +120,29 @@ public partial class MainWindow : Window, IMainViewHost
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        if (DataContext is not MainWindowViewModel vm || !OperatingSystem.IsWindows() || TryGetPlatformHandle() is not { HandleDescriptor: "HWND" }) return;
-        _hotkey = new GlobalHotkey(this, vm.ToggleQuickLook);
+        if (DataContext is not MainWindowViewModel vm) return;
+        if (OperatingSystem.IsMacOS())
+        {
+            MacMenu.Attach(this, vm);
+            _hotkey = new MacGlobalHotkey(vm.ToggleQuickLook);
+        }
+        else if (OperatingSystem.IsWindows() && TryGetPlatformHandle() is { HandleDescriptor: "HWND" })
+        {
+            _hotkey = new GlobalHotkey(this, vm.ToggleQuickLook);
+        }
+        else
+        {
+            return;
+        }
+        var hotkey = _hotkey;
         vm.AttachHotkey(text =>
         {
             if (text is null)
             {
-                _hotkey.Unregister();
+                hotkey.Unregister();
                 return true;
             }
-            return HotkeyText.TryParse(text, out var gesture) && _hotkey.Register(gesture);
+            return HotkeyText.TryParse(text, out var gesture) && hotkey.Register(gesture);
         });
     }
 
@@ -167,6 +181,14 @@ public partial class MainWindow : Window, IMainViewHost
     /// </summary>
     private void UpdateCaptionArea()
     {
+        if (OperatingSystem.IsMacOS())
+        {
+            // A Mac's close, minimise and zoom buttons are on the left (native, not Avalonia's); none on the right.
+            var scale = DataContext is MainWindowViewModel { UiScale: > 0 } zoomed ? zoomed.UiScale : 1;
+            View.CaptionReserve = 12;
+            View.LeadingReserve = WindowState == WindowState.FullScreen ? 0 : MacTrafficLightsWidth / scale;
+            return;
+        }
         double reserved;
         if (WindowState == WindowState.FullScreen)
         {
@@ -200,7 +222,8 @@ public partial class MainWindow : Window, IMainViewHost
 
     public bool HandleWindowKey(Key key, KeyModifiers modifiers)
     {
-        if (key == Key.F11)
+        // Full screen: F11, or ⌃⌘F on a Mac.
+        if (key == Key.F11 || (OperatingSystem.IsMacOS() && key == Key.F && modifiers == (KeyModifiers.Control | KeyModifiers.Meta)))
         {
             SetFullScreen(!IsFullScreen);
             return true;

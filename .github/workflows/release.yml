@@ -3,6 +3,10 @@
 #
 # windows: a self-updating portable release on GitHub. Installed copies of Roster Control find it, download it in the
 #          background and offer "Restart to update" (Velopack).
+# mac:     the Mac app (Apple Silicon), signed and notarized, added to the same GitHub release; installed copies update
+#          themselves like Windows (Velopack, channel "osx"). Held until the repository variable MAC_RELEASE is "true"
+#          (Settings → Secrets and variables → Actions → Variables). Runs on "roster-ios", which also holds the
+#          Developer ID certificate (tools/mac-app.sh developer-id-*).
 # ios:     the App Store build, uploaded to TestFlight (sending it for App Store review stays a manual step in App Store
 #          Connect). Runs on the self-hosted runner "roster-ios" (the Mac Studio, as a login service in ~/actions-runner),
 #          which holds the signing keychain and the App Store Connect key, so no Apple secrets are stored on GitHub. If
@@ -105,3 +109,39 @@ jobs:
           **Already installed?** Roster Control downloads this update by itself; click **Restart to update** in the title bar (or Settings → App updates).
           "@
           gh release edit ${{ github.ref_name }} --repo ${{ github.repository }} --notes "$intro`n`n$changes"
+
+  mac:
+    # After the Windows job made the GitHub release: this adds the Mac files to it.
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v') && vars.MAC_RELEASE == 'true' && github.repository == 'tylersbreton/roster-control'
+    runs-on: roster-ios
+    timeout-minutes: 60
+    concurrency:
+      group: mac-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download previous Mac release (enables small delta updates)
+        continue-on-error: true
+        run: |
+          export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$PATH"
+          dotnet tool restore
+          dotnet vpk download github --channel osx --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} -o artifacts/mac/Releases
+
+      - name: Build, sign, notarize and pack
+        run: bash tools/mac-pack.sh "${{ github.ref_name }}" artifacts/mac/Releases
+
+      - name: Add to the GitHub release
+        run: |
+          export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$PATH"
+          dotnet vpk upload github --channel osx --merge --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} \
+            -o artifacts/mac/Releases --releaseName "Roster Control ${GITHUB_REF_NAME#v}" --tag ${{ github.ref_name }}
+
+      - name: Mac download in the release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          notes="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json body --jq .body)"
+          mac="**Mac (Apple Silicon):** download **RosterControl-osx-Portable.zip**, open it and drag **Roster Control** to Applications. It updates itself the same way."
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes "$mac"$'\n\n'"$notes"

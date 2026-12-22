@@ -211,7 +211,7 @@ public static class Dnd
         }
         if (s.IsTouch) e.PreventGestureRecognition(); // dragging, not scrolling
         s.LastPosition = pos;
-        s.Copy = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        s.Copy = e.KeyModifiers.HasFlag(Services.DeviceInfo.CopyDropKey);
         Update(s);
         e.Handled = true;
     }
@@ -222,7 +222,7 @@ public static class Dnd
         if (s is null || !ReferenceEquals(sender, s.Source)) return;
         if (s.Active)
         {
-            s.Copy = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+            s.Copy = e.KeyModifiers.HasFlag(Services.DeviceInfo.CopyDropKey);
             var target = s.Target;
             var payload = s.Payload!;
             var relative = s.RelativeItem;

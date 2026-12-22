@@ -23,7 +23,7 @@ public sealed partial class MainWindowViewModel
 
     private const string QuickLookHotkeyKey = "quicklook.hotkey";
     private const string QuickLookHotkeyEnabledKey = "quicklook.hotkeyEnabled";
-    public const string DefaultQuickLookHotkey = "Ctrl+Shift+Space";
+    public static string DefaultQuickLookHotkey => HotkeyText.DefaultQuickLook;
 
     private QuickLookViewModel? _quickLook;
     private Func<string?, bool>? _registerHotkey;
@@ -68,8 +68,11 @@ public sealed partial class MainWindowViewModel
     private bool _quickLookHotkeyEnabled;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(QuickLookShortcutHint), nameof(HotkeyButtonText))]
+    [NotifyPropertyChangedFor(nameof(QuickLookShortcutHint), nameof(HotkeyButtonText), nameof(QuickLookHotkeyText))]
     private string _quickLookHotkey = DefaultQuickLookHotkey;
+
+    /// <summary>The shortcut as shown ("Ctrl+Shift+Space", or "⇧⌘Space" on a Mac).</summary>
+    public string QuickLookHotkeyText => HotkeyText.Display(QuickLookHotkey);
 
     /// <summary>Waiting for a new shortcut to be pressed (Settings); the current one is released meanwhile.</summary>
     [ObservableProperty]
@@ -81,8 +84,8 @@ public sealed partial class MainWindowViewModel
     private string _hotkeyStatus = "";
 
     public bool HasHotkeyStatus => HotkeyStatus.Length > 0;
-    public string HotkeyButtonText => IsRecordingHotkey ? L.T("Press a shortcut… (Esc cancels)") : QuickLookHotkey;
-    public string QuickLookShortcutHint => QuickLookHotkeyEnabled ? L.F("{0} shows or hides this window from anywhere", QuickLookHotkey) : "";
+    public string HotkeyButtonText => IsRecordingHotkey ? L.T("Press a shortcut… (Esc cancels)") : QuickLookHotkeyText;
+    public string QuickLookShortcutHint => QuickLookHotkeyEnabled ? L.F("{0} shows or hides this window from anywhere", QuickLookHotkeyText) : "";
 
     partial void OnQuickLookHotkeyEnabledChanged(bool value)
     {
@@ -116,7 +119,7 @@ public sealed partial class MainWindowViewModel
             return;
         }
         var ok = _registerHotkey(QuickLookHotkey);
-        HotkeyStatus = ok ? "" : L.F("{0} is already used by another app. Choose a different shortcut.", QuickLookHotkey);
+        HotkeyStatus = ok ? "" : L.F("{0} is already used by another app. Choose a different shortcut.", QuickLookHotkeyText);
         if (!ok) _logger.LogWarning("Could not register the quick look shortcut {Shortcut}", QuickLookHotkey);
     }
 

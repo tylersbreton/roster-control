@@ -7,14 +7,15 @@ using RosterControl.UI.Services;
 
 namespace RosterControl.Desktop;
 
-/// <summary>What the Windows app adds to the shared app: Velopack updates, Explorer, the League client (Draft sync) and the main window.</summary>
+/// <summary>What the desktop app (Windows and Mac) adds to the shared app: Velopack updates, Explorer or Finder, the League client (Draft sync, Windows) and the main window.</summary>
 public static class DesktopPlatform
 {
     public static IServiceCollection AddDesktopPlatform(this IServiceCollection services)
     {
         services.AddSingleton<IAppUpdater, AppUpdateService>();
         services.AddSingleton<ISystemLauncher, DesktopLauncher>();
-        services.AddSingleton<ILeagueClient, DesktopLeagueClient>();
+        // Draft sync with the League client: Windows only for now (the Mac app comes without it; see the backlog).
+        if (OperatingSystem.IsWindows()) services.AddSingleton<ILeagueClient, DesktopLeagueClient>();
         return services;
     }
 

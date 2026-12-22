@@ -66,6 +66,12 @@ public sealed class Localizer : INotifyPropertyChanged
     /// </remarks>
     public string Translate(string english)
     {
+        var text = Lookup(english);
+        return DeviceInfo.IsMac && !string.IsNullOrEmpty(text) ? MacShortcutText.Apply(english, text) : text;
+    }
+
+    private string Lookup(string english)
+    {
         if (string.IsNullOrEmpty(english)) return english;
         if (!_strings.TryGetValue(english, out var value)) return English(english);
         return value.ValueKind switch

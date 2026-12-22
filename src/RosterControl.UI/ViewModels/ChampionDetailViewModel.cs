@@ -76,9 +76,10 @@ public sealed partial class ChampionDetailViewModel : ObservableObject, IPage, I
 
     public bool HandleKey(Avalonia.Input.Key key, Avalonia.Input.KeyModifiers modifiers, bool typing)
     {
-        var ctrl = modifiers.HasFlag(Avalonia.Input.KeyModifiers.Control);
+        var ctrl = modifiers.HasFlag(Services.DeviceInfo.CommandKey);
         var shift = modifiers.HasFlag(Avalonia.Input.KeyModifiers.Shift);
-        if (ctrl && key == Avalonia.Input.Key.Tab)
+        // Tabs: Ctrl+Tab everywhere (a Mac's tabs use ⌃Tab too).
+        if (modifiers.HasFlag(Avalonia.Input.KeyModifiers.Control) && key == Avalonia.Input.Key.Tab)
         {
             SelectedTab = (SelectedTab + (shift ? TabCount - 1 : 1)) % TabCount;
             return true;

@@ -10,11 +10,13 @@
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
     <TieredPGO>true</TieredPGO>
+    <!-- MacGlobalHotkey: Carbon calls a function pointer -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <!-- The Windows app: the window, quick look, global shortcut, Velopack updates. Everything else is RosterControl.UI. -->
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" Exclude="Assets\Beta\**" />
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\Beta\**;Assets\Mac\**" />
   </ItemGroup>
 
   <!-- Local beta builds (tools/beta.ps1, -p:BetaBuild=true): violet icon and "Beta" in the window title, so the beta

@@ -399,7 +399,7 @@
               <TextBlock Grid.Row="11" Grid.Column="1" c:Tr.Text="Select roster cards (then 0–5 rates, Delete removes, Esc clears)" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" />
               <TextBlock Grid.Row="12" c:Tr.Text="Ctrl+B · Enter · Esc (notes)" FontFamily="Consolas, Cascadia Mono, monospace" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" Margin="0,0,18,0" />
               <TextBlock Grid.Row="12" Grid.Column="1" c:Tr.Text="Bold · continue a list · finish editing" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" />
-              <TextBlock Grid.Row="13" Text="{Binding Shell.QuickLookHotkey}" IsVisible="{Binding Shell.QuickLookHotkeyEnabled}" FontFamily="Consolas, Cascadia Mono, monospace" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" Margin="0,0,18,0" />
+              <TextBlock Grid.Row="13" Text="{Binding Shell.QuickLookHotkeyText}" IsVisible="{Binding Shell.QuickLookHotkeyEnabled}" FontFamily="Consolas, Cascadia Mono, monospace" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" Margin="0,0,18,0" />
               <TextBlock Grid.Row="13" Grid.Column="1" c:Tr.Text="Show or hide quick look, from any app" IsVisible="{Binding Shell.QuickLookHotkeyEnabled}" Classes="secondary" FontSize="12.5" TextWrapping="Wrap" />
             </Grid>
           </StackPanel>

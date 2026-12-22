@@ -1,0 +1,80 @@
+[
+ {
+  "key": "About Roster Control",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Cut",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Edit",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Enter Full Screen",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Go",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Minimize",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Paste",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Redo",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Select All",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Settings…",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "View",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Window",
+  "files": [
+   "src/RosterControl.Desktop/Services/MacMenu.cs"
+  ]
+ },
+ {
+  "key": "Your rosters, builds and notes are stored in your Mac account's Library (Application Support), so updates never touch them and Time Machine backs them up.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ }
+]

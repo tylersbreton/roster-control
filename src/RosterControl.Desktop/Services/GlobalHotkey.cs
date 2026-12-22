@@ -11,7 +11,7 @@ namespace RosterControl.Desktop.Services;
 /// while another app (or the game, in borderless mode) has focus. Only one shortcut at a time. Parsing and display:
 /// <see cref="HotkeyText"/>.
 /// </summary>
-public sealed class GlobalHotkey : IDisposable
+public sealed class GlobalHotkey : IGlobalHotkey
 {
     private const int HotkeyId = 0x5243; // "RC"
     private const uint WmHotkey = 0x0312;
@@ -80,4 +80,15 @@ public sealed class GlobalHotkey : IDisposable
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+}
+
+/// <summary>The quick look shortcut, registered with the system: <see cref="GlobalHotkey"/> (Windows) or <see cref="MacGlobalHotkey"/>.</summary>
+public interface IGlobalHotkey : IDisposable
+{
+    bool IsRegistered { get; }
+
+    /// <summary>Registers <paramref name="gesture"/> (replacing any previous one). False when unsupported or taken by another app.</summary>
+    bool Register(KeyGesture gesture);
+
+    void Unregister();
 }
