@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Politica de confidențialitate | Roster Control</title>
-<meta name="description" content="Roster Control îți păstrează datele pe dispozitiv: fără conturi, fără reclame și fără urmărire. Ce descarcă aplicația și ce trimit căutările după Riot ID, Trimite feedback și codurile de partajare.">
+<meta name="description" content="Roster Control îți păstrează datele pe dispozitiv: fără conturi, fără reclame și fără urmărire. Ce descarcă aplicația și ce trimit căutările după Riot ID, Trimite feedback, codurile de partajare și galeria de build-uri.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/ro/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -168,6 +168,11 @@
     <h2>Coduri de partajare</h2>
     <p>Un cod de partajare mută un lot sau o copie de rezervă pe alt dispozitiv. Aplicația le criptează pe dispozitivul tău cu o cheie creată din cod, deci serverul deține doar date pe care nu le poate citi și niciodată codul în sine. Datele sunt șterse când codul este folosit și nu mai pot fi folosite după 30 de minute, când sunt de asemenea șterse.</p>
 
+    <h2>Galeria de build-uri</h2>
+    <p>Poți publica un build în galeria de build-uri pentru ca alții să îl copieze. Publicarea trimite numele build-ului, campionul, rolul, patch-ul, runele, obiectele, vrăjile de invocator și ordinea abilităților, descrierea pe care o scrii și o poreclă doar dacă introduci una. Notițele tale nu sunt trimise niciodată. Orice persoană care folosește aplicația poate vedea un build publicat, așa că nu pune nimic personal în el.</p>
+    <p>Nu există cont. Dispozitivul tău creează o cheie secretă pentru fiecare build pe care îl publică, iar serverul stochează doar un hash unidirecțional al ei, așa că doar acel dispozitiv poate actualiza build-ul sau îl poate retrage. Cheia este păstrată în copiile tale de siguranță, deci un dispozitiv restaurat poate gestiona în continuare build-ul.</p>
+    <p>Galeria numără de câte ori a fost copiat fiecare build: un număr, fără nimic despre cine l-a copiat. Oricine poate raporta un build, alegând un motiv dintr-o listă scurtă. Dezvoltatorul verifică rapoartele și poate retrage sau șterge un build. Un build rămâne în galerie până când îl retragi tu sau până când este eliminat în urma unui raport.</p>
+
     <h2>Donații</h2>
     <p>Donațiile din aplicația pentru iPhone și iPad se plătesc prin Apple, iar în aplicația pentru Android prin Google Play. Apple sau Google se ocupă de plată: dezvoltatorul nu primește niciodată numele, adresa de e-mail sau datele tale de plată.</p>
 
@@ -178,10 +183,10 @@
     <p>Când ceva nu merge bine, aplicația poate trimite un raport de eroare, dar doar dacă ești de acord: te întreabă de fiecare dată, dacă nu alegi Trimite mereu sau Nu trimite niciodată în Setări → Rapoarte de eroare. Un raport conține tipul și mesajul erorii, părțile din codul aplicației prin care a trecut, locul din aplicație unde s-a produs, versiunea aplicației, tipul dispozitivului și versiunea sistemului de operare. Numele dosarelor, adresele de e-mail și Riot ID-urile sunt eliminate pe dispozitivul tău și din nou pe server, iar nimic dintr-un raport nu spune cine l-a trimis. Un raport este păstrat până la 180 de zile după ultima raportare a aceleiași erori.</p>
 
     <h2>Limite împotriva abuzului</h2>
-    <p>Pentru a opri abuzurile, serverul de statistici numără codurile de partajare, rapoartele de feedback, rapoartele de eroare și căutările Riot din fiecare rețea timp de cel mult o oră. Stochează un hash unidirecțional al adresei IP, nu adresa în sine, și șterge numărătorile în câteva ore.</p>
+    <p>Pentru a opri abuzurile, serverul de statistici numără codurile de partajare, rapoartele de feedback, rapoartele de eroare, căutările Riot și build-urile publicate, copiate și raportate în galeria de build-uri din fiecare rețea timp de cel mult o oră. Stochează un hash unidirecțional al adresei IP, nu adresa în sine, și șterge numărătorile în câteva ore.</p>
 
     <h2>Copii</h2>
-    <p>Roster Control nu colectează în mod intenționat informații de la copii. Singurele informații pe care le poate colecta despre cineva sunt cele pe care acea persoană alege să le trimită cu Trimite feedback sau într-un raport de eroare și un Riot ID pe care îl adaugă în Setări.</p>
+    <p>Roster Control nu colectează în mod intenționat informații de la copii. Singurele informații pe care le poate colecta despre cineva sunt cele pe care acea persoană alege să le trimită cu Trimite feedback, într-un raport de eroare sau printr-un build publicat în galeria de build-uri și un Riot ID pe care îl adaugă în Setări.</p>
 
     <h2>Modificări</h2>
     <p>Dacă această politică se modifică, noua versiune va fi publicată pe această pagină cu o dată nouă. Fiecare versiune anterioară se află în istoricul proiectului pe GitHub.</p>

@@ -78,6 +78,8 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
             e.Property(x => x.ChampionId).HasMaxLength(64).IsRequired();
             e.Property(x => x.Name).HasMaxLength(80).IsRequired();
             e.Property(x => x.SkillOrder).HasMaxLength(18);
+            e.Property(x => x.GalleryId).HasMaxLength(16);
+            e.Property(x => x.GalleryKey).HasMaxLength(128);
             e.Property(x => x.Runes).HasColumnName("RunesJson").HasConversion(JsonConverter<RunePageData>(), JsonComparer<RunePageData>());
             e.Property(x => x.Items).HasColumnName("ItemsJson").HasConversion(JsonConverter<ItemSetData>(), JsonComparer<ItemSetData>());
             e.Property(x => x.SummonerSpells).HasColumnName("SummonerSpellsJson").HasConversion(JsonConverter<List<string>>(), JsonComparer<List<string>>());

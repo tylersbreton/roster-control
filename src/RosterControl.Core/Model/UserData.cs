@@ -101,6 +101,17 @@ public sealed class Build
     public string Notes { get; set; } = "";
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 
+    /// <summary>The build's id in the build gallery once published from this device; null when it isn't.</summary>
+    public string? GalleryId { get; set; }
+    /// <summary>
+    /// The secret that lets this device update or take down its published build (the gallery keeps only its hash). Kept
+    /// in backups, so a restored device still owns its builds; never in shared roster files or copies.
+    /// </summary>
+    public string? GalleryKey { get; set; }
+    /// <summary>When this device last published or updated the build in the gallery (later edits aren't there yet).</summary>
+    public DateTimeOffset? GalleryPublishedAt { get; set; }
+
+    /// <summary>A new build with this one's content (its own: never the gallery link, which stays with the original).</summary>
     public Build CloneAsNew(string name) => new()
     {
         ChampionId = ChampionId,

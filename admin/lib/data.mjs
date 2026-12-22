@@ -262,6 +262,47 @@ export async function errors(db, now = Date.now()) {
 
 export const downloads = db => recordedDownloads(db);
 
+/**
+ * The build gallery's builds waiting for review (reported since the last look), and the ones taken down, with why
+ * they were reported; plus totals. Only what people chose to publish: nothing here says who published or reported.
+ */
+export async function gallery(db) {
+  const all = async (sql, ...args) => (await db.prepare(sql).bind(...args).all()).results;
+  const [builds, reasons, totals] = await Promise.all([
+    all(`SELECT id, champion, role, patch, name, description, nickname, copies, reports, reviewed, hidden, created_at AS createdAt, updated_at AS updatedAt
+         FROM gallery_builds WHERE reports > reviewed OR hidden = 1 ORDER BY hidden, reports - reviewed DESC, updated_at DESC LIMIT 100`),
+    all(`SELECT r.build_id AS id, r.reason, COUNT(*) AS n FROM gallery_reports r JOIN gallery_builds b ON b.id = r.build_id
+         WHERE b.reports > b.reviewed OR b.hidden = 1 GROUP BY r.build_id, r.reason`),
+    all(`SELECT COUNT(*) AS builds, COALESCE(SUM(copies), 0) AS copies, COALESCE(SUM(hidden), 0) AS hidden FROM gallery_builds`),
+  ]);
+  const why = new Map();
+  for (const r of reasons) why.set(r.id, { ...(why.get(r.id) ?? {}), [r.reason]: num(r.n) });
+  const t = totals[0] ?? {};
+  return {
+    builds: builds.map(b => ({ ...b, hidden: num(b.hidden) === 1, waiting: Math.max(0, num(b.reports) - num(b.reviewed)), reasons: why.get(b.id) ?? {} })),
+    totals: { builds: num(t.builds), copies: num(t.copies), hidden: num(t.hidden) },
+  };
+}
+
+export const GALLERY_ACTIONS = ["dismiss", "hide", "restore", "delete"];
+
+/**
+ * What the admin decided about a reported build. dismiss: looked at, stays up; hide: taken down (its owner's app
+ * then offers to publish again); restore: back up; delete: gone with its reports. Each one marks the reports seen.
+ * Returns whether the build was there.
+ */
+export async function galleryAction(db, id, action) {
+  if (!/^[a-z0-9]{1,16}$/.test(String(id)) || !GALLERY_ACTIONS.includes(action)) throw new Error("Unknown build or action.");
+  if (action === "delete") {
+    const gone = await db.prepare(`DELETE FROM gallery_builds WHERE id = ?1`).bind(id).run();
+    await db.prepare(`DELETE FROM gallery_reports WHERE build_id = ?1`).bind(id).run();
+    return (gone?.meta?.changes ?? 0) > 0;
+  }
+  const hidden = action === "hide" ? ", hidden = 1" : action === "restore" ? ", hidden = 0" : "";
+  const r = await db.prepare(`UPDATE gallery_builds SET reviewed = reports${hidden} WHERE id = ?1`).bind(id).run();
+  return (r?.meta?.changes ?? 0) > 0;
+}
+
 /** Runs one part and reports its failure instead of throwing. */
 export async function part(fn) {
   try {

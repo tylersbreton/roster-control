@@ -199,6 +199,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
         yield return new PaletteItem(L.T("Items"), L.T("Page · Ctrl+5 · gold efficiency and your builds per item"), null, "shopping-bag", () => _ = _main.NavigateAsync(Section.Items));
         yield return new PaletteItem(L.T("Runes"), L.T("Page · Ctrl+6 · formulas and your builds per rune"), null, "sparkles", () => _ = _main.NavigateAsync(Section.Runes));
         yield return new PaletteItem(L.T("Champion stats"), L.T("Page · Ctrl+7 · base stats of every champion at a level"), null, "table", () => _ = _main.NavigateAsync(Section.Stats));
+        yield return new PaletteItem(L.T("Build gallery"), L.T("Page · builds people shared, by champion and role, to copy"), null, "globe", () => _ = _main.NavigateAsync(Section.Gallery));
         yield return new PaletteItem(L.T("Tier lists"), L.T("Page · rank champions in S–D tiers and share the list as an image"), null, "rows-3", () => _ = _main.NavigateAsync(Section.TierLists));
         yield return new PaletteItem(L.T("Lane matchup"), L.T("Page · your lane opponent's abilities, cooldowns and base stats, side by side with your champion"), null, "target", () => _ = _main.NavigateAsync(Section.Matchup));
         yield return new PaletteItem(L.T("Next patch"), L.T("Page · what the test server (PBE) changes before the next patch goes live"), null, "flask-conical", () => _ = _main.NavigateAsync(Section.NextPatch));

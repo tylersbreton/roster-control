@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Politique de confidentialité | Roster Control</title>
-<meta name="description" content="Roster Control garde vos données sur votre appareil : pas de compte, pas de publicité, pas de pistage. Ce que l'application télécharge, et ce qu'envoient les recherches de Riot ID, Envoyer un retour et les codes de partage.">
+<meta name="description" content="Roster Control garde vos données sur votre appareil : pas de compte, pas de publicité, pas de pistage. Ce que l'application télécharge, et ce qu'envoient les recherches de Riot ID, Envoyer un retour, les codes de partage et la galerie de builds.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/fr/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -168,6 +168,11 @@
     <h2>Codes de partage</h2>
     <p>Un code de partage transfère un roster ou une sauvegarde vers un autre appareil. L'application le chiffre sur votre appareil avec une clé tirée du code : le serveur ne conserve que des données qu'il ne peut pas lire, et jamais le code lui-même. Il est supprimé dès que le code est utilisé, et ne peut plus servir après 30 minutes, moment où il est supprimé aussi.</p>
 
+    <h2>Galerie de builds</h2>
+    <p>Vous pouvez publier une build dans la galerie de builds pour que d'autres personnes puissent la copier. La publication envoie le nom de la build, le champion, le rôle, le patch, les runes, les objets, les sorts d'invocateur et l'ordre des compétences, la description que vous écrivez, et un pseudo seulement si vous en saisissez un. Vos notes ne sont jamais envoyées. Toute personne utilisant l'application peut voir une build publiée : n'y mettez rien de personnel.</p>
+    <p>Il n'y a pas de compte. Votre appareil crée une clé secrète pour chaque build qu'il publie, et le serveur n'en conserve qu'une empreinte irréversible (hash) : seul cet appareil peut donc mettre à jour la build ou la retirer. La clé est conservée dans vos sauvegardes, si bien qu'un appareil restauré peut toujours gérer la build.</p>
+    <p>La galerie compte combien de fois chaque build est copiée : un nombre, sans rien sur qui l'a copiée. Tout le monde peut signaler une build en choisissant un motif dans une courte liste. Le développeur examine les signalements et peut retirer ou supprimer une build. Une build reste dans la galerie jusqu'à ce que vous la retiriez ou qu'elle soit supprimée après un signalement.</p>
+
     <h2>Pourboires</h2>
     <p>Les pourboires dans l'application iPhone et iPad sont payés via Apple, et dans l'application Android via Google Play. Apple ou Google gère le paiement : le développeur ne reçoit jamais votre nom, votre adresse e-mail ni vos informations de paiement.</p>
 
@@ -178,10 +183,10 @@
     <p>Quand quelque chose ne va pas, l'application peut envoyer un rapport d'erreur, mais seulement si vous acceptez : elle demande à chaque fois, sauf si vous choisissez Toujours envoyer ou Ne jamais envoyer dans Paramètres → Rapports d'erreur. Un rapport contient le type et le message de l'erreur, les parties du code de l'application par lesquelles elle est passée, l'endroit de l'application où elle s'est produite, la version de l'application, le type d'appareil et la version du système d'exploitation. Les noms de dossiers, adresses e-mail et Riot ID sont retirés sur votre appareil puis à nouveau sur le serveur, et rien dans un rapport n'indique qui l'a envoyé. Un rapport est conservé jusqu'à 180 jours après le dernier signalement de la même erreur.</p>
 
     <h2>Limites contre les abus</h2>
-    <p>Pour éviter les abus, le serveur de statistiques compte pendant une heure au plus les codes de partage, les retours envoyés, les rapports d'erreur et les recherches Riot depuis chaque réseau. Il conserve une empreinte irréversible (hash) de l'adresse IP, pas l'adresse elle-même, et supprime ces comptes en quelques heures.</p>
+    <p>Pour éviter les abus, le serveur de statistiques compte pendant une heure au plus les codes de partage, les retours envoyés, les rapports d'erreur, les recherches Riot et les builds publiées, copiées et signalées dans la galerie de builds depuis chaque réseau. Il conserve une empreinte irréversible (hash) de l'adresse IP, pas l'adresse elle-même, et supprime ces comptes en quelques heures.</p>
 
     <h2>Enfants</h2>
-    <p>Roster Control ne collecte pas sciemment d'informations sur les enfants. Les seules informations qu'il peut recueillir sur une personne sont celles qu'elle choisit d'envoyer avec Envoyer un retour ou dans un rapport d'erreur, et un Riot ID qu'elle ajoute dans les Paramètres.</p>
+    <p>Roster Control ne collecte pas sciemment d'informations sur les enfants. Les seules informations qu'il peut recueillir sur une personne sont celles qu'elle choisit d'envoyer avec Envoyer un retour, dans un rapport d'erreur ou dans une build qu'elle publie dans la galerie de builds, et un Riot ID qu'elle ajoute dans les Paramètres.</p>
 
     <h2>Modifications</h2>
     <p>Si cette politique change, la nouvelle version sera publiée sur cette page avec une nouvelle date. Toutes les versions précédentes figurent dans l'historique du projet sur GitHub.</p>

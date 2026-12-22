@@ -470,6 +470,9 @@
     <DataTemplate DataType="vm:ChampionStatsViewModel"><v:ChampionStatsView /></DataTemplate>
     <DataTemplate DataType="vm:RandomPickViewModel"><v:RandomPickView /></DataTemplate>
     <DataTemplate DataType="vm:TierListsViewModel"><v:TierListsView /></DataTemplate>
+    <DataTemplate DataType="vm:BuildGalleryViewModel">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled"><v:BuildGalleryView MaxWidth="980" Margin="2,2,2,20" /></ScrollViewer>
+    </DataTemplate>
     <DataTemplate DataType="vm:NextPatchViewModel"><v:NextPatchView /></DataTemplate>
     <DataTemplate DataType="vm:MatchupViewModel"><v:MatchupView /></DataTemplate>
     <DataTemplate DataType="vm:CounterPicksViewModel"><v:CounterPicksView /></DataTemplate>
@@ -720,6 +723,12 @@
                   <TextBlock c:Tr.Text="Tier lists" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
+              <RadioButton Name="NavGallery" Classes="nav" GroupName="nav" IsChecked="{Binding IsGallerySection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Gallery}" c:Tr.Tip="Build gallery — builds people shared, to copy">
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="globe" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
+                  <TextBlock c:Tr.Text="Build gallery" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
               <!-- Your own games and rank (Settings → Riot account): everything about your game history goes here -->
               <StackPanel Spacing="2" IsVisible="{Binding HasRiotAccount}">
                 <TextBlock c:Tr.Text="MY HISTORY" Classes="overline muted" Margin="11,14,0,8" IsVisible="{Binding ShowSidebarHeadings}" />
@@ -829,6 +838,9 @@
             </RadioButton>
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsTierListsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.TierLists}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="rows-3" /><TextBlock c:Tr.Text="Tier lists" /></StackPanel>
+            </RadioButton>
+            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsGallerySection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Gallery}">
+              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="globe" /><TextBlock c:Tr.Text="Build gallery" /></StackPanel>
             </RadioButton>
             <StackPanel Spacing="2" IsVisible="{Binding HasRiotAccount}">
               <TextBlock c:Tr.Text="MY HISTORY" Classes="overline muted" Margin="14,10,0,4" />
@@ -1283,6 +1295,51 @@
             </Button>
           </StackPanel>
         </StackPanel>
+      </Border>
+    </Panel>
+
+    <!-- ── Publish a build to the gallery (or update it) ─────────────────────────────────── -->
+    <Panel IsVisible="{Binding PublishBuild, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource Brush.Overlay}" />
+      <Border Name="PublishDialog" Classes="card dialog" MaxWidth="520" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="16" Padding="0"
+              BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}"
+              DataContext="{Binding PublishBuild}" x:DataType="vm:PublishBuildViewModel">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="22,18,22,12">
+            <c:LucideIcon Kind="globe" Width="19" Height="19" Foreground="{DynamicResource Brush.Gold}" Margin="0,0,10,0" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding TitleText}" Classes="heading" FontSize="16" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <Button Grid.Column="2" Classes="ghost icon" Width="30" Height="30" Margin="8,-4,-8,-4" Command="{Binding CloseCommand}" c:Tr.Name="Close">
+              <c:LucideIcon Kind="x" Width="15" Height="15" />
+            </Button>
+          </Grid>
+          <ScrollViewer Grid.Row="1" Padding="22,0,22,20">
+            <StackPanel Spacing="12">
+              <TextBlock Text="{Binding WhatText}" TextWrapping="Wrap" Classes="secondary" />
+              <StackPanel Spacing="4">
+                <TextBox Name="PublishDescription" Text="{Binding Description}" c:Tr.Placeholder="Description (optional): when to pick it, what it's good against…"
+                         AcceptsReturn="False" TextWrapping="Wrap" MinHeight="64" MaxLength="{Binding DescriptionLength}" />
+                <TextBlock Text="{Binding DescriptionCount}" Classes="caption num" HorizontalAlignment="Right" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBox Name="PublishNickname" Text="{Binding Nickname}" c:Tr.Placeholder="Nickname (optional; empty shows Anonymous)" MaxLength="{Binding NicknameLength}" />
+                <TextBlock c:Tr.Text="No links. Anyone can report a build; reported builds are reviewed and may be taken down." Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasError}">
+                <c:LucideIcon Kind="triangle-alert" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Name="PublishError" Grid.Column="1" Text="{Binding Error}" TextWrapping="Wrap" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button c:Tr.Content="Cancel" Command="{Binding CloseCommand}" />
+                <Button Name="PublishButton" Classes="primary" Command="{Binding PublishCommand}" IsEnabled="{Binding CanPublish}">
+                  <Panel>
+                    <TextBlock Text="{Binding ButtonText}" IsVisible="{Binding !IsBusy}" />
+                    <TextBlock Text="{Binding BusyText}" IsVisible="{Binding IsBusy}" />
+                  </Panel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
       </Border>
     </Panel>
 

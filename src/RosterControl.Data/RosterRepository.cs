@@ -414,8 +414,11 @@ public sealed class RosterRepository
             copy.SortOrder = max + 1;
             db.Builds.Add(copy);
         }
-        else if (await db.Builds.AnyAsync(b => b.Id == copy.Id, ct).ConfigureAwait(false))
+        else if (await db.Builds.AsNoTracking().Where(b => b.Id == copy.Id).Select(b => new { b.GalleryId, b.GalleryKey, b.GalleryPublishedAt })
+                     .FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } stored)
         {
+            // The gallery link only changes through SetBuildGalleryAsync: an editor's older copy can't drop it.
+            (copy.GalleryId, copy.GalleryKey, copy.GalleryPublishedAt) = (stored.GalleryId, stored.GalleryKey, stored.GalleryPublishedAt);
             db.Builds.Update(copy);
         }
         else
@@ -424,6 +427,16 @@ public sealed class RosterRepository
         }
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return copy.Id;
+    }, ct);
+
+    /// <summary>
+    /// Links a build to its copy in the build gallery (or unlinks it: nulls), without touching its edit time, which tells
+    /// whether it changed since it was published.
+    /// </summary>
+    public Task SetBuildGalleryAsync(int buildId, string? galleryId, string? galleryKey, DateTimeOffset? publishedAt, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        return await db.Builds.Where(b => b.Id == buildId).ExecuteUpdateAsync(u => u
+            .SetProperty(b => b.GalleryId, galleryId).SetProperty(b => b.GalleryKey, galleryKey).SetProperty(b => b.GalleryPublishedAt, publishedAt), ct).ConfigureAwait(false);
     }, ct);
 
     /// <summary>All builds of all champions (for searching notes).</summary>
@@ -625,6 +638,8 @@ public sealed class RosterRepository
         {
             var copy = Copy(b);
             copy.Id = 0;
+            // Builds this device published stay its own after a restore (backups before the gallery have none).
+            (copy.GalleryId, copy.GalleryKey, copy.GalleryPublishedAt) = (b.GalleryId, b.GalleryKey, b.GalleryPublishedAt);
             db.Builds.Add(copy);
         }
         // Tier lists: a backup made before they existed has none (null) and leaves the device's alone.

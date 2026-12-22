@@ -445,6 +445,9 @@ public static class IntegrationsServiceCollectionExtensions
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("riot"),
             sp.GetRequiredService<IAppPaths>(),
             sp.GetRequiredService<ILogger<RiotClient>>()));
+        services.AddSingleton<IBuildGallery>(sp => new BuildGalleryClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
+            sp.GetRequiredService<ILogger<BuildGalleryClient>>()));
         services.AddSingleton<IFeedbackService>(sp => new FeedbackClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<FeedbackClient>>()));

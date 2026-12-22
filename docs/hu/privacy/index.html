@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adatvédelmi irányelvek | Roster Control</title>
-<meta name="description" content="A Roster Control az eszközödön tartja az adataidat: nincsenek fiókok, reklámok és követés. Mit tölt le az alkalmazás, és mit küldenek a Riot ID-lekérdezések, a Visszajelzés küldése és a megosztási kódok.">
+<meta name="description" content="A Roster Control az eszközödön tartja az adataidat: nincsenek fiókok, reklámok és követés. Mit tölt le az alkalmazás, és mit küldenek a Riot ID-lekérdezések, a Visszajelzés küldése, a megosztási kódok és a buildgaléria.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/hu/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -168,6 +168,11 @@
     <h2>Megosztási kódok</h2>
     <p>Egy megosztási kód egy keretet vagy egy biztonsági mentést visz át egy másik eszközre. Az alkalmazás az eszközödön titkosítja, a kódból képzett kulccsal, így a szerver csak olyan adatot tárol, amelyet nem tud elolvasni, magát a kódot pedig soha. A kód felhasználásakor törlődik, és 30 perc után nem használható, ekkor szintén törlődik.</p>
 
+    <h2>Buildgaléria</h2>
+    <p>Közzétehetsz egy buildet a buildgalériában, hogy mások átmásolhassák. A közzététel elküldi a build nevét, a hőst, a szerepet, a patchet, a rúnákat, a tárgyakat, az idézői varázslatokat és a képességsorrendet, az általad írt leírást, és becenevet csak akkor, ha megadsz egyet. A jegyzeteid soha nem kerülnek elküldésre. A közzétett buildet bárki láthatja, aki használja az alkalmazást, ezért ne írj bele semmi személyeset.</p>
+    <p>Nincs fiók. Az eszközöd minden közzétett buildhez titkos kulcsot készít, a szerver pedig csak ennek egyirányú hash-ét tárolja, így csak az az eszköz frissítheti a buildet vagy veheti le. A kulcs a biztonsági mentéseidben is megmarad, így a helyreállított eszköz továbbra is kezelheti a buildet.</p>
+    <p>A galéria számolja, hányszor másolták át az egyes buildeket: egy szám, anélkül, hogy bármi kiderülne arról, ki másolta. Bárki jelenthet buildet, egy rövid listából választva okot. A fejlesztő átnézi a jelentéseket, és levehet vagy törölhet egy buildet. A build a galériában marad, amíg le nem veszed, vagy amíg jelentés után el nem távolítják.</p>
+
     <h2>Borravalók</h2>
     <p>Az iPhone- és iPad-alkalmazásban a borravalók fizetése az Apple-en, az Android-alkalmazásban a Google Playen keresztül történik. A fizetést az Apple vagy a Google kezeli: a fejlesztő soha nem kapja meg a nevedet, e-mail-címedet vagy fizetési adataidat.</p>
 
@@ -178,10 +183,10 @@
     <p>Ha valami hiba történik, az alkalmazás hibajelentést küldhet, de csak ha beleegyezel: minden alkalommal rákérdez, hacsak nem a Mindig küldje vagy a Soha ne küldje lehetőséget választod a Beállítások → Hibajelentések részben. Egy jelentés tartalmazza a hiba típusát és üzenetét, az alkalmazás kódjának azon részeit, amelyeken áthaladt, hogy az alkalmazás melyik részén történt, az alkalmazás verzióját, az eszköz típusát és az operációs rendszer verzióját. A mappák nevei, az e-mail-címek és a Riot ID-k az eszközödön és a szerveren is eltávolításra kerülnek, és a jelentésben semmi sem utal arra, ki küldte. Egy jelentés addig marad meg, amíg el nem telik 180 nap attól, hogy ugyanazt a hibát utoljára jelentették.</p>
 
     <h2>Visszaélés elleni korlátok</h2>
-    <p>A visszaélések megakadályozására a statisztikai szerver legfeljebb egy órán át számolja az egyes hálózatokról érkező megosztási kódokat, visszajelzéseket, hibajelentéseket és Riot-lekérdezéseket. Az IP-cím egyirányú hash-ét tárolja, nem magát a címet, és a számokat néhány órán belül törli.</p>
+    <p>A visszaélések megakadályozására a statisztikai szerver legfeljebb egy órán át számolja az egyes hálózatokról érkező megosztási kódokat, visszajelzéseket, hibajelentéseket, Riot-lekérdezéseket, valamint a buildgalériában közzétett, másolt és jelentett buildeket. Az IP-cím egyirányú hash-ét tárolja, nem magát a címet, és a számokat néhány órán belül törli.</p>
 
     <h2>Gyermekek</h2>
-    <p>A Roster Control tudatosan nem gyűjt információt gyermekektől. Az egyetlen információ, amelyet valakiről gyűjthet, az, amit az illető a Visszajelzés küldése funkcióval vagy egy hibajelentéssel elküldeni választ, valamint egy Riot ID, amelyet a Beállításokban ad meg.</p>
+    <p>A Roster Control tudatosan nem gyűjt információt gyermekektől. Az egyetlen információ, amelyet valakiről gyűjthet, az, amit az illető a Visszajelzés küldése funkcióval, egy hibajelentéssel vagy a buildgalériában közzétett builddel elküldeni választ, valamint egy Riot ID, amelyet a Beállításokban ad meg.</p>
 
     <h2>Változások</h2>
     <p>Ha ezek az irányelvek változnak, az új változat új dátummal kerül fel erre az oldalra. Minden korábbi változat megtalálható a projekt előzményeiben a GitHubon.</p>

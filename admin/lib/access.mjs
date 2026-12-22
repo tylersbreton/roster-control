@@ -60,3 +60,10 @@ export async function verify(token, { teamDomain, aud, now = Date.now(), fetcher
 export function resetKeyCache() {
   cachedKeys = { url: "", at: 0, keys: [] };
 }
+
+/** A request from the dashboard's own page (its Origin, and the browser's Sec-Fetch-Site when sent): changes need it. */
+export function sameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  const site = request.headers.get("Sec-Fetch-Site");
+  return origin === new URL(request.url).origin && (site === null || site === "same-origin");
+}

@@ -368,6 +368,7 @@ public partial class MainView : UserControl
         else if (vm is { IsNotificationsOpen: true }) vm.CloseNotificationsCommand.Execute(null);
         else if (vm?.TipJar is { } tipJar) tipJar.Close();
         else if (vm?.Feedback is { } feedback) feedback.Close();
+        else if (vm?.PublishBuild is { } publish) publish.CloseCommand.Execute(null);
         else if (vm?.ShareCode is { } shareCode) shareCode.Close();
         else if (vm?.WhatsNew is { } whatsNew) whatsNew.CloseCommand.Execute(null);
         else if (!(includePage && vm?.CurrentPage is IKeyboardPage page && page.HandleKey(Key.Escape, modifiers, IsTyping))) return false;
