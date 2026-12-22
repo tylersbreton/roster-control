@@ -43,6 +43,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; background: var(--page); color: var(--ink); }
 body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 button, select { font: inherit; color: inherit; }
@@ -224,3 +225,28 @@ pre.stack { white-space: pre-wrap; word-break: break-word; background: var(--sur
 .places h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
 footer { color: var(--ink-3); font-size: 12px; margin-top: 30px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Data tab */
+#views { margin-right: 4px; }
+.kinds { flex-wrap: wrap; margin-bottom: 10px; }
+#datalist .about { margin: 0 0 12px; max-width: 900px; }
+#datalist .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.field { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 8px; padding: 6px 10px; font: inherit; color: inherit; min-width: 0; }
+.field.grow { flex: 1 1 260px; }
+.field.days { width: 5.5em; padding: 4px 6px; }
+#datalist .bulk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); margin-bottom: 10px; }
+#datalist .bulk .older { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+#datalist .count { margin: 4px 0 8px; }
+#datalist .done { color: var(--good-ink); margin: 4px 0 8px; }
+#datalist .error { margin: 4px 0 8px; }
+.scroll.tall { max-height: min(62vh, 720px); }
+th.pick, td.pick { width: 28px; }
+.pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 10px; }
+dialog#confirm { background: var(--surface); color: var(--ink); border: 1px solid var(--hairline); border-radius: 12px; box-shadow: var(--shadow); padding: 18px 20px; width: min(460px, calc(100vw - 32px)); }
+dialog#confirm::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog#confirm h3 { margin: 0 0 8px; font-size: 16px; }
+dialog#confirm p { margin: 0 0 12px; color: var(--ink-2); }
+dialog#confirm label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+dialog#confirm input { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 8px; padding: 6px 10px; font: inherit; color: inherit; flex: 1 1 120px; min-width: 0; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.btn.danger-fill { background: var(--critical); color: #fff; border-color: transparent; font-weight: 600; }

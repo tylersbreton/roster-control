@@ -9,6 +9,7 @@
 import { h, fmt, timeChart, columns, bars, sparkline, table, countUp, legend } from "./charts.js";
 import { drawMap, countryName } from "./map.js";
 import { computeDownloads } from "./downloads-model.js";
+import { dataTab } from "./data.js";
 
 const REPO = "tylersbreton/roster-control";
 const DEMO = new URLSearchParams(location.search).has("demo");
@@ -48,6 +49,7 @@ const state = {
   range: localStorage.getItem("admin.range") ?? "7d",
   auto: localStorage.getItem("admin.auto") !== "0",
   all: null, live: null, github: null,
+  view: location.hash === "#data" ? "data" : "dashboard",
   mapGroup: "all", mapPlatform: "all", mapVersion: "all", country: null, usState: null, tables: new Set(), expandedError: null,
 };
 
@@ -71,6 +73,15 @@ async function getJson(url) {
   if (signedOutResponse(r)) { signedOut(); throw new Error("signed out"); }
   if (!r.ok) throw new Error(`${url.split("?")[0]}: ${r.status}`);
   return r.json();
+}
+
+/** POSTs JSON from the dashboard's own page; an error answer throws with its message (and n, when it has one). */
+async function postJson(url, body) {
+  const r = await fetch(url, { method: "POST", credentials: "same-origin", redirect: "manual", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (signedOutResponse(r)) { signedOut(); throw new Error("signed out"); }
+  const answer = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(answer.error ?? `${r.status}`), { n: answer.n });
+  return answer;
 }
 
 /** One load at a time per kind: a slow answer isn't overtaken by the next timer. */
@@ -832,11 +843,33 @@ auto.addEventListener("change", () => {
   if (state.auto) { loadLive(); loadAll(); } else restartCountdown();
   updateStatus();
 });
-document.getElementById("refresh").addEventListener("click", () => { loadAll(); loadLive(); loadGithub(); });
+document.getElementById("refresh").addEventListener("click", () => (state.view === "data" ? data.refresh() : (loadAll(), loadLive(), loadGithub())));
+
+// ---- Dashboard and Data tabs ----
+const data = dataTab({ getJson, post: postJson, demo });
+function showView(view) {
+  const was = state.view;
+  state.view = view;
+  if (location.hash !== (view === "data" ? "#data" : "")) history.replaceState(null, "", view === "data" ? "#data" : location.pathname + location.search);
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  document.getElementById("dashboard").hidden = view !== "dashboard";
+  document.querySelector("main > .note").hidden = view !== "dashboard";
+  document.getElementById("dataview").hidden = view !== "data";
+  document.getElementById("ranges").hidden = view !== "dashboard";
+  if (view === "data") data.show();
+  else if (was !== view) {
+    // The charts were drawn (or skipped) while hidden: draw them at their size, and catch up if it's been a while.
+    render();
+    if (Date.now() - (state.allAt ?? 0) > EVERY.all) loadAll();
+    loadLive();
+  }
+}
+document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+addEventListener("hashchange", () => showView(location.hash === "#data" ? "data" : "dashboard"));
 const every = (ms, idleMs, fn) => {
   let last = Date.now();
   setInterval(() => {
-    if (!state.auto || state.signedOut || document.visibilityState !== "visible") return;
+    if (!state.auto || state.signedOut || document.visibilityState !== "visible" || state.view !== "dashboard") return;
     if (Date.now() - last < (idle() ? idleMs : ms) * pace() - 1000) return;
     last = Date.now();
     fn();
@@ -865,5 +898,6 @@ addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setT
 setInterval(updateStatus, 1_000);
 
 render();
+showView(state.view);
 await Promise.all([loadAll(), loadLive(), loadGithub(), checkVersion()]);
 state.ready = true;

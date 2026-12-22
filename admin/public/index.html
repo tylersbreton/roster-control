@@ -13,6 +13,9 @@
     <div class="brand"><b>ROSTER CONTROL</b><span>Admin dashboard</span></div>
     <span class="status" id="status" data-state="loading" title="The ring fills until the next live refresh"><span class="beat" aria-hidden="true"><svg viewBox="0 0 20 20"><circle class="track" cx="10" cy="10" r="8.5"/><circle class="progress" cx="10" cy="10" r="8.5" pathLength="100"/></svg><i></i></span><span class="text">Loading…</span></span>
     <button class="btn accent" id="reload" hidden></button>
+    <div class="segmented" id="views" role="group" aria-label="View">
+      <button data-view="dashboard">Dashboard</button><button data-view="data">Data</button>
+    </div>
     <div class="controls">
       <div class="segmented" id="ranges" role="group" aria-label="Time range">
         <button data-range="1h">1 hour</button><button data-range="24h">24 hours</button><button data-range="7d">7 days</button><button data-range="30d">30 days</button><button data-range="90d">90 days</button>
@@ -28,7 +31,7 @@
     <div id="demo"></div>
     <p class="note">Live from Cloudflare, GitHub and the Worker's database when the page loads and as it refreshes. Roster Control has no accounts and sends no identifiers: requests are counted, people aren't. Locations are countries and states or provinces, never cities or addresses.</p>
 
-    <div class="grid">
+    <div class="grid" id="dashboard">
       <section class="card span-12" id="tiles" aria-label="Headline numbers"><div class="body minitiles"></div></section>
 
       <h2 class="section">Activity</h2>
@@ -106,6 +109,24 @@
         <div class="body"></div>
       </section>
     </div>
+    <div class="grid" id="dataview" hidden>
+      <section class="card span-12" id="datalist">
+        <header><div><h3>Stored data</h3><div class="sub">Find and remove what the Worker's database holds. Removing can't be undone; every removal is logged below.</div></div></header>
+        <div class="body"></div>
+      </section>
+      <section class="card span-12" id="datalog">
+        <header><div><h3>Removals</h3><div class="sub">The last 100: when, who, what kind and how many (never which rows)</div></div></header>
+        <div class="body"></div>
+      </section>
+    </div>
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <h3 id="confirm-title"></h3>
+        <p id="confirm-text"></p>
+        <label id="confirm-type" hidden>Type <b id="confirm-count"></b> to confirm <input id="confirm-input" inputmode="numeric" autocomplete="off"></label>
+        <div class="dialog-actions"><button class="btn" value="cancel">Cancel</button><button class="btn danger-fill" id="confirm-ok" value="ok">Remove</button></div>
+      </form>
+    </dialog>
     <footer>Roster Control admin · data sources: Cloudflare Workers Analytics Engine and GraphQL analytics, Cloudflare D1, GitHub, Apple's sales reports (recorded each morning).</footer>
   </main>
 </body>

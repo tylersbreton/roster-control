@@ -172,3 +172,61 @@ export function github() {
     ],
   };
 }
+
+// ---- The Data tab (made-up rows, kept in memory: removing works until the page reloads) ----
+const hex = n => Array.from({ length: n }, () => "0123456789abcdef"[Math.floor(rand() * 16)]).join("");
+let rows = null;
+const removals = [];
+function dataRows() {
+  if (rows) return rows;
+  seed = 11;
+  const now = Date.now(), day = 86_400_000;
+  const champions = ["Ahri", "Jinx", "Lee Sin", "Thresh", "Garen", "Lux", "Yasuo", "Ezreal", "Leona", "Darius"];
+  const regions = ["na1", "na1", "na1", "euw1", "euw1", "kr", "br1", "eun1"];
+  rows = {
+    sync: Array.from({ length: 63 }, () => { const seen = now - Math.floor(rand() * 200) * day - Math.floor(rand() * day); return { id: hex(32), version: 1 + Math.floor(rand() * 400), size: 4_000 + Math.floor(rand() * 180_000), createdAt: seen - Math.floor(rand() * 60) * day, updatedAt: seen - Math.floor(rand() * 3) * day, seenAt: seen }; }),
+    shares: Array.from({ length: 3 }, (_, i) => ({ id: hex(64), size: 2_000 + Math.floor(rand() * 40_000), createdAt: now - (i * 7 + 2) * 60_000, expiresAt: now + (28 - i * 7) * 60_000 })),
+    feedback: Array.from({ length: 9 }, (_, i) => ({ id: 120 - i * 7, email: `${["sam", "alex", "jo", "kim", "riley", "max", "lee", "pat", "dana"][i]}@example.com`, createdAt: now - i * 9 * day })),
+    appErrors: Array.from({ length: 14 }, (_, i) => ({ id: hex(20), type: ["System.NullReferenceException", "System.Net.Http.HttpRequestException", "System.IO.IOException", "System.InvalidOperationException"][i % 4], message: ["Object reference not set to an instance of an object.", "The SSL connection could not be established.", "The process cannot access the file because it is being used by another process.", "Sequence contains no elements"][i % 4], context: ["Roster", "Match history", "Builds", "Settings", "Meta"][i % 5], count: 1 + Math.floor(rand() * 60), firstSeen: now - (40 + i * 3) * day, lastSeen: now - i * 2 * day, lastVersion: "1.17.0", lastPlatform: ["windows", "ios", "android", "mac"][i % 4] })),
+    workerErrors: Array.from({ length: 4 }, (_, i) => ({ id: hex(20), kind: ["riot.matches", "meta.day", "share.create", "riot.timeline"][i], message: ["Riot answered 503", "D1_ERROR: database is locked", "Too many subrequests", "timeout"][i], count: 1 + Math.floor(rand() * 9), firstSeen: now - (20 + i) * day, lastSeen: now - i * 4 * day })),
+    games: Array.from({ length: 240 }, (_, i) => { const started = now - Math.floor(rand() * 400) * day; return { id: `${["NA1", "EUW1", "KR"][i % 3]}_${5_600_000_000 + Math.floor(rand() * 99_999_999)}`, platform: regions[Math.floor(rand() * regions.length)], queue: [420, 420, 440, 450, 400][i % 5], patch: `16.${String(24 - Math.floor((now - started) / (14 * day)) % 24).padStart(2, "0")}`, startedAt: started, fetchedAt: started + Math.floor(rand() * 30) * day, size: 6_000 + Math.floor(rand() * 90_000), player: ["TBiggs#1414", "Faker#KR1", "Doublelift#NA1"][i % 3] }; }),
+    gallery: Array.from({ length: 22 }, (_, i) => ({ id: hex(10), champion: champions[i % champions.length], role: ["Middle", "Bottom", "Jungle", "Support", "Top", null][i % 6], patch: "16.24", name: ["Burst mid", "Crit ADC", "Early ganks", "Engage support", "Split push", "Poke"][i % 6], description: "", nickname: i % 3 ? "" : "Demo", copies: Math.floor(rand() * 300), reports: i % 7 === 0 ? 2 : 0, hidden: i === 7, createdAt: now - (i + 3) * day, updatedAt: now - i * day })),
+  };
+  return rows;
+}
+const DEMO_ORDERS = { recent: (a, b) => (b.seenAt ?? b.lastSeen ?? b.startedAt ?? b.updatedAt ?? b.createdAt) - (a.seenAt ?? a.lastSeen ?? a.startedAt ?? a.updatedAt ?? a.createdAt) };
+function demoPick(kind, pick) {
+  const all = dataRows()[kind];
+  const age = r => r.seenAt ?? r.lastSeen ?? r.startedAt ?? r.updatedAt ?? r.createdAt;
+  if (pick.ids) return all.filter(r => pick.ids.map(String).includes(String(r.id)));
+  if (pick.days !== undefined) return all.filter(r => age(r) < Date.now() - pick.days * 86_400_000);
+  if (pick.matching || pick.list) {
+    const q = String(pick.q ?? "").trim().toLowerCase();
+    return all.filter(r => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!pick.region || r.platform === pick.region));
+  }
+  return pick.all ? all : [];
+}
+export function dataList(kind, { q = "", region = "", order = "recent", page = 0 }) {
+  const found = demoPick(kind, { list: true, q, region });
+  const sorted = [...found].sort(DEMO_ORDERS.recent);
+  if (order === "oldest") sorted.reverse();
+  if (order === "largest") sorted.sort((a, b) => b.size - a.size);
+  if (order === "most") sorted.sort((a, b) => b.count - a.count);
+  if (order === "copies") sorted.sort((a, b) => b.copies - a.copies);
+  if (order === "reports") sorted.sort((a, b) => b.reports - a.reports);
+  const p = Number(page) || 0;
+  const regions = kind === "games" ? [...dataRows().games.reduce((m, g) => m.set(g.platform, (m.get(g.platform) ?? 0) + 1), new Map())].map(([r, n]) => ({ region: r, n })).sort((a, b) => b.n - a.n) : undefined;
+  return { kind, page: p, pageSize: 50, total: found.length, items: sorted.slice(p * 50, p * 50 + 50), ...(regions ? { regions } : {}) };
+}
+export function dataPost({ action, kind, pick, expect }) {
+  const picked = demoPick(kind, pick);
+  const related = kind === "games" ? Math.round(picked.length * 0.4) : kind === "appErrors" || kind === "workerErrors" ? picked.length * 6 : kind === "gallery" ? sum(picked.map(b => b.reports)) : 0;
+  if (action === "count") return { n: picked.length, related, writes: picked.length * 2 };
+  if (picked.length !== expect) throw new Error(`That now picks ${picked.length}, not ${expect}: look again before removing.`);
+  const gone = new Set(picked);
+  rows[kind] = rows[kind].filter(r => !gone.has(r));
+  removals.unshift({ at: Date.now(), admin: "you@example.com", kind, label: { sync: "Synced copies", shares: "Share codes", feedback: "Feedback emails", appErrors: "App error reports", workerErrors: "Worker errors", games: "Riot games", gallery: "Shared builds" }[kind], scope: pick.ids ? "picked" : pick.days !== undefined ? `older than ${pick.days} days` : pick.matching ? "matching a search" : "all", count: picked.length });
+  return { removed: picked.length, related };
+}
+const sum = list => list.reduce((a, b) => a + b, 0);
+export const dataLog = () => removals.length ? removals : [{ at: Date.now() - 3 * 86_400_000, admin: "you@example.com", kind: "games", label: "Riot games", scope: "older than 365 days", count: 1_204 }];
