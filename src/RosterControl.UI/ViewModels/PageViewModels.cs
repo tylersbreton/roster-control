@@ -153,6 +153,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPage
     {
         StorageMode.Portable => L.T("Portable: data is stored in the data folder of this copy of the app, so each copy has its own rosters. Updates never touch it."),
         StorageMode.Explicit => L.T("Data is stored in the folder given with --data."),
+        StorageMode.MacApplicationSupport => L.T("Your rosters, builds and notes are stored in your Mac account's Library (Application Support), so updates never touch them and Time Machine backs them up."),
         _ => L.T("Data is stored in your user profile because the application folder is not writable."),
     };
     public string DatabasePath => _paths.DatabasePath;

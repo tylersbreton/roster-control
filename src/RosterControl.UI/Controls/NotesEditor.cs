@@ -325,7 +325,7 @@ public sealed class NotesEditor : UserControl
                 e.Handled = true;
             }
         }
-        else if (e.Key == Key.B && e.KeyModifiers == KeyModifiers.Control)
+        else if (e.Key == Key.B && e.KeyModifiers == Services.DeviceInfo.CommandKey)
         {
             Apply(x => NoteFormat.ToggleBold(x.Text, x.SelectionStart, x.SelectionEnd));
             e.Handled = true;

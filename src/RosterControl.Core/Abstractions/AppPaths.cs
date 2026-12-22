@@ -21,6 +21,11 @@ public enum StorageMode
     Explicit,
     /// <summary>%LOCALAPPDATA%\RosterControl because the application folder is not writable.</summary>
     UserProfileFallback,
+    /// <summary>
+    /// The Mac app: ~/Library/Application Support/RosterControl, where Mac apps keep their data. Never inside the app
+    /// (a signed .app must not change, and updates replace it whole).
+    /// </summary>
+    MacApplicationSupport,
 }
 
 /// <summary>
@@ -44,6 +49,11 @@ public sealed class AppPaths : IAppPaths
         {
             Root = Path.GetFullPath(rootOverride);
             Mode = StorageMode.Explicit;
+        }
+        else if (OperatingSystem.IsMacOS() && IsInsideMacApp(AppContext.BaseDirectory))
+        {
+            Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support", ApplicationFolderName);
+            Mode = StorageMode.MacApplicationSupport;
         }
         else
         {
@@ -89,6 +99,10 @@ public sealed class AppPaths : IAppPaths
             return root.FullName;
         return dir.FullName;
     }
+
+    /// <summary>Whether the program runs from a Mac app bundle (<c>…/Roster Control.app/Contents/MacOS/</c>).</summary>
+    public static bool IsInsideMacApp(string baseDirectory) =>
+        baseDirectory.Replace('\\', '/').Contains(".app/Contents/", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsWritable(string dir)
     {

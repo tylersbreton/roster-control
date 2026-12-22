@@ -96,6 +96,15 @@ public class CachingTests
         Assert.That(AppPaths.PortableRoot(root), Is.EqualTo(root));
     }
 
+    [Test]
+    public void The_Mac_app_keeps_data_outside_its_bundle()
+    {
+        Assert.That(AppPaths.IsInsideMacApp("/Applications/Roster Control.app/Contents/MacOS/"), Is.True);
+        Assert.That(AppPaths.IsInsideMacApp("/Users/me/Downloads/Roster Control.app/Contents/MacOS"), Is.True);
+        Assert.That(AppPaths.IsInsideMacApp("/Users/me/src/roster/bin/Release/osx-arm64/publish/"), Is.False, "a plain folder stays portable");
+        Assert.That(AppPaths.IsInsideMacApp(@"C:\Roster Control\current\"), Is.False);
+    }
+
     // ── Item changes between patches ───────────────────────────────────────────────────────────────
 
     private static ItemInfo Item(int gold, string description = "<stats>40 AD</stats>", string name = "Sword", params string[] from) =>

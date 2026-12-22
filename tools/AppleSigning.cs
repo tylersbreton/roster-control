@@ -11,6 +11,13 @@
 //   ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8   the App Store Connect API key (App Manager)
 //   ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID                    environment (~/.appstoreconnect/rostercontrol.env)
 // Writes ~/.appstoreconnect/rostercontrol/ (keys, certificates, keychain, signing.env for the build).
+//
+// The Mac app needs a Developer ID Application certificate, which only the account holder can create (not this API
+// key). Made by hand, once:
+//   dotnet run tools/AppleSigning.cs -- --developer-id-csr <request.csr>     a key and a request to upload at
+//                                                                            developer.apple.com (G2 Sub-CA)
+//   dotnet run tools/AppleSigning.cs -- --developer-id-install <file.cer>    the downloaded certificate, into the keychain
+// (tools/mac-ios.sh developer-id-csr / developer-id-install do both from Windows.)
 
 using System.Diagnostics;
 using System.Net.Http.Headers;
@@ -46,6 +53,35 @@ string[] profileDirs =
 
 using var http = new HttpClient { BaseAddress = new Uri("https://api.appstoreconnect.apple.com") };
 
+var developerIdDir = Path.Combine(state, "developer_id_application");
+
+if (args is ["--developer-id-csr", var csrOut])
+{
+    Directory.CreateDirectory(developerIdDir);
+    using var rsa = RSA.Create(2048);
+    var request = new CertificateRequest($"CN={AppName}, O={teamId}", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+    WritePrivate(Path.Combine(developerIdDir, "key.pem"), rsa.ExportPkcs8PrivateKeyPem());
+    File.WriteAllText(csrOut, request.CreateSigningRequestPem());
+    Console.WriteLine($"Wrote {csrOut}; the key stays in {developerIdDir}.");
+    return;
+}
+
+if (args is ["--developer-id-install", var cerIn])
+{
+    var keyFile = Path.Combine(developerIdDir, "key.pem");
+    if (!File.Exists(keyFile)) Fail("No key: make the request with --developer-id-csr first.");
+    var cert = X509CertificateLoader.LoadCertificateFromFile(cerIn);
+    using var key = RSA.Create();
+    key.ImportFromPem(File.ReadAllText(keyFile));
+    if (!cert.GetRSAPublicKey()!.ExportParameters(false).Modulus!.SequenceEqual(key.ExportParameters(false).Modulus!))
+        Fail("This certificate wasn't made from the request written here (its key doesn't match).");
+    WritePrivate(Path.Combine(developerIdDir, "cert.pem"), cert.ExportCertificatePem());
+    var identity = await InstallIdentityAsync(developerIdDir, cert, EnsureKeychain());
+    SetEnvLine("MAC_IDENTITY", identity);
+    Console.WriteLine($"The Mac app will be signed as {identity}.");
+    return;
+}
+
 try
 {
     var bundle = await EnsureBundleIdAsync();
@@ -59,12 +95,27 @@ try
     await EnsureProfileAsync(DevProfileName, "IOS_APP_DEVELOPMENT", bundle, dev.Id, devices);
     await EnsureProfileAsync(StoreProfileName, "IOS_APP_STORE", bundle, dist.Id, []);
 
+    // The Mac app (downloaded from GitHub, not the App Store): the Developer ID Application certificate made by hand
+    // (see the top), kept installed while it's valid.
+    string? developerId = null;
+    if (File.Exists(Path.Combine(developerIdDir, "cert.pem")) && File.Exists(Path.Combine(developerIdDir, "key.pem")))
+    {
+        var cert = X509Certificate2.CreateFromPem(File.ReadAllText(Path.Combine(developerIdDir, "cert.pem")));
+        if (cert.NotAfter > DateTime.Now) developerId = await InstallIdentityAsync(developerIdDir, cert, keychainPassword);
+        else Console.WriteLine("The Developer ID certificate has expired: make a new one (--developer-id-csr).");
+    }
+    else
+    {
+        Console.WriteLine("No Developer ID certificate for the Mac app yet: tools/mac-ios.sh developer-id-csr (account holder only).");
+    }
+
     var env = new StringBuilder();
     void Line(string name, string value) => env.Append(name).Append("='").Append(value.Replace("'", "'\\''")).Append("'\n");
     Line("DEV_IDENTITY", dev.Identity);
     Line("DEV_PROFILE", DevProfileName);
     Line("DIST_IDENTITY", dist.Identity);
     Line("DIST_PROFILE", StoreProfileName);
+    if (developerId is not null) Line("MAC_IDENTITY", developerId);
     Line("SIGNING_KEYCHAIN", keychain);
     Line("SIGNING_KEYCHAIN_PASSWORD_FILE", keychainPasswordFile);
     WritePrivate(Path.Combine(state, "signing.env"), env.ToString());
@@ -190,6 +241,14 @@ async Task<(string Id, string Identity)> EnsureCertificateAsync(string type, str
         Console.WriteLine($"Created the certificate {cert.GetNameInfo(X509NameType.SimpleName, false)}.");
     }
 
+    return (id!, await InstallIdentityAsync(dir, cert, keychainPassword));
+}
+
+/// <summary>Puts a certificate with its key (key.pem in <paramref name="dir"/>) in the signing keychain, if it isn't there yet.</summary>
+async Task<string> InstallIdentityAsync(string dir, X509Certificate2 cert, string keychainPassword)
+{
+    var keyFile = Path.Combine(dir, "key.pem");
+    var certFile = Path.Combine(dir, "cert.pem");
     var identity = cert.GetNameInfo(X509NameType.SimpleName, false);
     var installed = await RunAsync("security", "find-identity", "-v", "-p", "codesigning", keychain);
     if (!installed.Contains(cert.Thumbprint, StringComparison.OrdinalIgnoreCase))
@@ -215,7 +274,16 @@ async Task<(string Id, string Identity)> EnsureCertificateAsync(string type, str
     {
         Console.WriteLine($"{identity} is installed.");
     }
-    return (id!, identity);
+    return identity;
+}
+
+/// <summary>Sets one variable in signing.env, keeping the others.</summary>
+void SetEnvLine(string name, string value)
+{
+    var file = Path.Combine(state, "signing.env");
+    var lines = File.Exists(file) ? File.ReadAllLines(file).Where(l => !l.StartsWith(name + "=", StringComparison.Ordinal)).ToList() : [];
+    lines.Add($"{name}='{value.Replace("'", "'\\''")}'");
+    WritePrivate(file, string.Join('\n', lines) + "\n");
 }
 
 /// <summary>codesign needs the intermediate certificate that issued ours (Apple's WWDR); fetch it from the address in the certificate.</summary>
@@ -253,9 +321,10 @@ string EnsureKeychain()
     {
         password = File.ReadAllText(keychainPasswordFile).Trim();
     }
-    // No auto-lock, unlocked now, and in the search list so codesign finds the intermediate certificate.
-    RunAsync("security", "set-keychain-settings", keychain).GetAwaiter().GetResult();
+    // Unlocked now (first: a locked keychain refuses new settings over ssh), no auto-lock, and in the search list so
+    // codesign finds the intermediate certificate.
     RunAsync("security", "unlock-keychain", "-p", password, keychain).GetAwaiter().GetResult();
+    RunAsync("security", "set-keychain-settings", keychain).GetAwaiter().GetResult();
     var list = RunAsync("security", "list-keychains", "-d", "user").GetAwaiter().GetResult()
         .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Select(k => k.Trim('"'))

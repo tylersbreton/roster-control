@@ -103,6 +103,19 @@ public partial class MainView : UserControl
         }
     }
 
+    /// <summary>
+    /// Width kept clear at the title bar's left edge: a Mac window's close, minimise and zoom buttons sit there (0
+    /// elsewhere).
+    /// </summary>
+    public double LeadingReserve
+    {
+        get => TitleGrid.Margin.Left - 10;
+        set
+        {
+            if (Math.Abs(TitleGrid.Margin.Left - 10 - value) > 0.5) TitleGrid.Margin = new Thickness(10 + value, 0, 0, 0);
+        }
+    }
+
     public bool ShowExitFullScreen
     {
         get => ExitFullScreenButton.IsVisible;

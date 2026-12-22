@@ -10,11 +10,13 @@
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
     <TieredPGO>true</TieredPGO>
+    <!-- MacGlobalHotkey: Carbon calls a function pointer -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <!-- The Windows app: the window, quick look, global shortcut, Velopack updates. Everything else is RosterControl.UI. -->
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\Mac\**" />
   </ItemGroup>
 
   <ItemGroup>

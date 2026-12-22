@@ -199,22 +199,64 @@ public static class HotkeyText
         }
     }
 
-    /// <summary>"Ctrl+Shift+Space" (as stored and shown).</summary>
-    public static string Format(KeyGesture gesture)
+    /// <summary>
+    /// "Ctrl+Shift+Space", as stored: key names that <see cref="TryParse"/> reads back ("D9" for the 9 key). A Mac stores
+    /// ⌘ as "Cmd". Shown with <see cref="Display(string)"/>.
+    /// </summary>
+    public static string Format(KeyGesture gesture) => Format(gesture, DeviceInfo.IsMac);
+
+    internal static string Format(KeyGesture gesture, bool mac) => Join(gesture.KeyModifiers, gesture.Key.ToString(), mac);
+
+    private static string Join(KeyModifiers modifiers, string key, bool mac)
     {
         var parts = new List<string>();
-        if (gesture.KeyModifiers.HasFlag(KeyModifiers.Control)) parts.Add("Ctrl");
-        if (gesture.KeyModifiers.HasFlag(KeyModifiers.Alt)) parts.Add("Alt");
-        if (gesture.KeyModifiers.HasFlag(KeyModifiers.Shift)) parts.Add("Shift");
-        if (gesture.KeyModifiers.HasFlag(KeyModifiers.Meta)) parts.Add("Win");
-        parts.Add(gesture.Key switch
-        {
-            >= Key.D0 and <= Key.D9 => ((int)(gesture.Key - Key.D0)).ToString(System.Globalization.CultureInfo.InvariantCulture),
-            Key.OemTilde => "`",
-            _ => gesture.Key.ToString(),
-        });
+        if (modifiers.HasFlag(KeyModifiers.Control)) parts.Add("Ctrl");
+        if (modifiers.HasFlag(KeyModifiers.Alt)) parts.Add("Alt");
+        if (modifiers.HasFlag(KeyModifiers.Shift)) parts.Add("Shift");
+        if (modifiers.HasFlag(KeyModifiers.Meta)) parts.Add(mac ? "Cmd" : "Win");
+        parts.Add(key);
         return string.Join("+", parts);
     }
+
+    /// <summary>
+    /// A stored shortcut as shown: "Ctrl+Shift+9" on Windows; on a Mac in Apple's order and symbols ("Cmd+Shift+Space"
+    /// → "⇧⌘Space").
+    /// </summary>
+    public static string Display(string stored) => Display(stored, DeviceInfo.IsMac);
+
+    internal static string Display(string stored, bool mac)
+    {
+        if (!TryParseAny(stored, out var gesture)) return stored;
+        var m = gesture.KeyModifiers;
+        if (!mac) return Join(m, KeyName(gesture.Key), mac: false);
+        return (m.HasFlag(KeyModifiers.Control) ? "⌃" : "") + (m.HasFlag(KeyModifiers.Alt) ? "⌥" : "")
+            + (m.HasFlag(KeyModifiers.Shift) ? "⇧" : "") + (m.HasFlag(KeyModifiers.Meta) ? "⌘" : "") + KeyName(gesture.Key);
+    }
+
+    /// <summary>The quick look shortcut until the user picks another: Ctrl+Shift+Space, or ⇧⌘Space on a Mac.</summary>
+    public static string DefaultQuickLook => DeviceInfo.IsMac ? "Cmd+Shift+Space" : "Ctrl+Shift+Space";
+
+    private static bool TryParseAny(string text, out KeyGesture gesture)
+    {
+        gesture = null!;
+        try
+        {
+            gesture = KeyGesture.Parse(text);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    private static string KeyName(Key key) => key switch
+    {
+        >= Key.D0 and <= Key.D9 => ((int)(key - Key.D0)).ToString(System.Globalization.CultureInfo.InvariantCulture),
+        >= Key.NumPad0 and <= Key.NumPad9 => "Num " + ((int)(key - Key.NumPad0)).ToString(System.Globalization.CultureInfo.InvariantCulture),
+        Key.OemTilde => "`",
+        _ => key.ToString(),
+    };
 
     /// <summary>Windows virtual-key code, which also defines the supported keys; 0 when the key isn't supported.</summary>
     public static uint VirtualKey(Key key) => key switch

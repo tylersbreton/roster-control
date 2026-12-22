@@ -662,7 +662,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool HandleShortcut(Key key, KeyModifiers modifiers, bool typing)
     {
         if (IsLoading || Dialog is not null) return false;
-        var ctrl = modifiers.HasFlag(KeyModifiers.Control);
+        var ctrl = modifiers.HasFlag(Services.DeviceInfo.CommandKey); // ⌘ on a Mac
         var shift = modifiers.HasFlag(KeyModifiers.Shift);
         if (ctrl && key is Key.K or Key.P)
         {
@@ -714,7 +714,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
                     return UndoLast();
             }
         }
-        if (modifiers == KeyModifiers.Alt && key == Key.Left)
+        if ((modifiers == KeyModifiers.Alt && key == Key.Left) || (Services.DeviceInfo.IsMac && modifiers == KeyModifiers.Meta && key == Key.OemOpenBrackets))
         {
             GoBackCommand.Execute(null);
             return true;
