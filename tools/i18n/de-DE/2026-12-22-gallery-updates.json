@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-gallery-updates",
+ "items": [
+  "„{0}“ wurde in der Build-Galerie geändert: {1}\n\nDu hast auch deine Kopie geändert. Soll deine Kopie durch das Update ersetzt werden, oder soll das Update als eigener Build hinzugefügt werden und deiner bleibt, wie er ist?",
+  "„{0}“ wurde in der Build-Galerie von seinem Autor aktualisiert.",
+  {
+   "one": "{0} Build, den du kopiert hast, wurde in der Build-Galerie von seinem Autor aktualisiert.",
+   "other": "{0} Builds, die du kopiert hast, wurden in der Build-Galerie von ihren Autoren aktualisiert."
+  },
+  "Als neuen Build hinzufügen",
+  "Update als „{0}“ hinzugefügt. Deine Kopie bleibt, wie sie ist.",
+  "Gegenstandsreihenfolge",
+  "Gegenstände: {0}",
+  "Name oder Beschreibung",
+  "Meinen ersetzen",
+  "Runen: {0} → {1}",
+  "Fähigkeitenreihenfolge",
+  "Beschwörerzauber: {0}",
+  "Aus der Galerie aktualisieren…",
+  "„{0}“ aktualisiert: {1}",
+  "Vom Autor aktualisiert"
+ ]
+}

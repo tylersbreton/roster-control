@@ -199,6 +199,7 @@
   "Changes": "變更",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "如果本政策有變更，新版本會連同新日期釋出在本頁面上。所有舊版本都儲存在 GitHub 上的專案歷史中。",
   "Contact": "聯絡方式",
+  "If you copied builds from the gallery, the app asks the gallery about those builds now and then, by their gallery ids only, so it can tell you when their authors update them. Nothing about you or your other builds is sent.": "如果你從出裝庫複製過出裝，應用會不時向出裝庫查詢這些出裝，僅使用它們在出裝庫中的 ID，以便在作者更新時告訴你。不會傳送任何關於你或你其他出裝的資訊。",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "如有隱私方面的問題，請使用應用“設定”底部的“傳送意見回饋”，或在 GitHub 上提交 issue。",
   "Open an issue": "提交 issue",
   "Tips": "贊助",

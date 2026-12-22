@@ -46,7 +46,66 @@ public sealed record GalleryPage(IReadOnlyList<GalleryBuild> Builds, bool More);
 /// <summary>What a build in the gallery holds: never its notes.</summary>
 public sealed record GalleryBuildContent(RunePageData Runes, ItemSetData Items, List<string> SummonerSpells, string SkillOrder)
 {
+    private static readonly System.Text.Json.JsonSerializerOptions Json = new(System.Text.Json.JsonSerializerDefaults.Web);
+
     public static GalleryBuildContent Of(Build build) => new(build.Runes.Clone(), build.Items.Clone(), [.. build.SummonerSpells], build.SkillOrder);
+
+    public string ToJson() => System.Text.Json.JsonSerializer.Serialize(this, Json);
+
+    public static GalleryBuildContent? FromJson(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<GalleryBuildContent>(json, Json);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The same runes, items (blocks, names and order), summoner spells and skill order.</summary>
+    public bool SameAs(GalleryBuildContent? other) => other is not null && ToJson() == other.ToJson();
+
+    /// <summary>Puts this content into a build (its name, role and notes stay).</summary>
+    public void ApplyTo(Build build)
+    {
+        build.Runes = Runes.Clone();
+        build.Items = Items.Clone();
+        build.SummonerSpells = [.. SummonerSpells];
+        build.SkillOrder = SkillOrder;
+    }
+}
+
+/// <summary>What an author changed in a gallery build between two versions, for "Updated by its author".</summary>
+public sealed record GalleryChanges(bool Runes, int OldKeystone, int NewKeystone, IReadOnlyList<string> AddedItems, IReadOnlyList<string> RemovedItems,
+    bool Spells, IReadOnlyList<string> OldSpells, IReadOnlyList<string> NewSpells, bool Skills, bool ItemOrder)
+{
+    public bool Any => Runes || AddedItems.Count > 0 || RemovedItems.Count > 0 || Spells || Skills || ItemOrder;
+
+    /// <summary>The changes from <paramref name="old"/> (null: unknown, everything counts as changed) to <paramref name="now"/>.</summary>
+    public static GalleryChanges Between(GalleryBuildContent? old, GalleryBuildContent now)
+    {
+        static int Keystone(RunePageData r) => r.PrimaryPerks.Count > 0 ? r.PrimaryPerks[0] : 0;
+        static List<string> Items(ItemSetData s) => s.Blocks.SelectMany(b => b.Items).ToList();
+        var oldItems = old is null ? [] : Items(old.Items);
+        var newItems = Items(now.Items);
+        // Counted with duplicates: a second potion is an added item.
+        var added = new List<string>(newItems);
+        foreach (var i in oldItems) added.Remove(i);
+        var removed = new List<string>(oldItems);
+        foreach (var i in newItems) removed.Remove(i);
+        var runesJson = (RunePageData r) => System.Text.Json.JsonSerializer.Serialize(r);
+        var itemsJson = (ItemSetData s) => System.Text.Json.JsonSerializer.Serialize(s);
+        return new GalleryChanges(
+            Runes: old is null || runesJson(old.Runes) != runesJson(now.Runes),
+            OldKeystone: old is null ? 0 : Keystone(old.Runes), NewKeystone: Keystone(now.Runes),
+            AddedItems: added.Distinct().ToList(), RemovedItems: removed.Distinct().ToList(),
+            Spells: old is null || !old.SummonerSpells.SequenceEqual(now.SummonerSpells), OldSpells: old?.SummonerSpells ?? [], NewSpells: now.SummonerSpells,
+            Skills: old is null || old.SkillOrder != now.SkillOrder,
+            ItemOrder: old is not null && added.Count == 0 && removed.Count == 0 && itemsJson(old.Items) != itemsJson(now.Items));
+    }
 }
 
 public sealed record GalleryUpload(string Champion, Position? Role, string Patch, string Name, string Description, string Nickname, GalleryBuildContent Build);

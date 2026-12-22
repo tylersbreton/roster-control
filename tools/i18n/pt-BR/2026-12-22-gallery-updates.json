@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-gallery-updates",
+ "items": [
+  "\"{0}\" mudou na galeria de builds: {1}\n\nVocê também mudou sua cópia. Quer substituir sua cópia pela atualização, ou adicionar a atualização como uma build separada e manter a sua como está?",
+  "\"{0}\" foi atualizada pelo autor na galeria de builds.",
+  {
+   "one": "{0} build que você copiou foi atualizada pelo autor na galeria de builds.",
+   "other": "{0} builds que você copiou foram atualizadas pelos autores na galeria de builds."
+  },
+  "Adicionar como nova build",
+  "Atualização adicionada como \"{0}\". Sua cópia continua como está.",
+  "Ordem dos itens",
+  "Itens: {0}",
+  "o nome ou a descrição",
+  "Substituir a minha",
+  "Runas: {0} → {1}",
+  "Ordem de habilidades",
+  "Feitiços de invocador: {0}",
+  "Atualizar pela galeria…",
+  "\"{0}\" atualizada: {1}",
+  "Atualizada pelo autor"
+ ]
+}

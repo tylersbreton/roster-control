@@ -241,6 +241,7 @@
   "Changes": "Modificări",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "Dacă această politică se modifică, noua versiune va fi publicată pe această pagină cu o dată nouă. Fiecare versiune anterioară se află în istoricul proiectului pe GitHub.",
   "Contact": "Contact",
+  "If you copied builds from the gallery, the app asks the gallery about those builds now and then, by their gallery ids only, so it can tell you when their authors update them. Nothing about you or your other builds is sent.": "Dacă ai copiat build-uri din galerie, aplicația întreabă din când în când galeria despre acele build-uri, doar după ID-urile lor din galerie, ca să-ți poată spune când autorii lor le actualizează. Nu se trimite nimic despre tine sau despre celelalte build-uri ale tale.",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "Pentru întrebări despre confidențialitate, folosește Trimite feedback din partea de jos a Setărilor aplicației sau deschide un tichet pe GitHub.",
   "Open an issue": "Deschide un tichet",
   "Terms of Service | Roster Control": "Termeni și condiții | Roster Control",

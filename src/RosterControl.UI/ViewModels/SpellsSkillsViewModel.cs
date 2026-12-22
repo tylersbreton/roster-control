@@ -466,6 +466,35 @@ public sealed partial class BuildViewModel : ObservableObject
         OnPropertyChanged(nameof(HasUnpublishedChanges));
         OnPropertyChanged(nameof(PublishedTip));
         OnPropertyChanged(nameof(PublishMenuText));
+        OnPropertyChanged(nameof(HasGalleryUpdate));
+        OnPropertyChanged(nameof(GalleryUpdateText));
+    }
+
+    /// <summary>Copied from the gallery, and its author updated it since.</summary>
+    public bool HasGalleryUpdate => (_shell as MainWindowViewModel)?.GalleryUpdateFor(Model) is not null;
+    /// <summary>What the author changed, e.g. "Items: + Shadowflame · Skill order".</summary>
+    public string GalleryUpdateText => _shell is MainWindowViewModel main && main.GalleryUpdateFor(Model) is { } update
+        ? main.GalleryChangesText(Core.Abstractions.GalleryChanges.Between(Core.Abstractions.GalleryBuildContent.FromJson(Model.CopiedContent), update.Build))
+        : "";
+
+    /// <summary>Shows the model again after its runes, items, spells or skills were replaced (a gallery update).</summary>
+    public void Reload()
+    {
+        _loading = true;
+        (_runes, _items, _spells, _stats) = (null, null, null, null);
+        SavedOnPatch = null;
+        Name = Model.Name;
+        Role = Model.Role;
+        Notes = Model.Notes;
+        _loading = false;
+        OnPropertyChanged(nameof(Runes));
+        OnPropertyChanged(nameof(Items));
+        OnPropertyChanged(nameof(SpellsSkills));
+        OnPropertyChanged(nameof(Stats));
+        OnPropertyChanged(nameof(IsFromOlderPatch));
+        OnPropertyChanged(nameof(SavedOnPatchText));
+        RefreshSummary();
+        NotifyGallery();
     }
 
     public string? RoleIconUrl => Role is { } r ? AssetUrls.PositionIcon(r) : null;

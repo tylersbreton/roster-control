@@ -1,0 +1,24 @@
+{
+ "list": "2026-12-22-gallery-updates",
+ "items": [
+  "„{0}” s-a schimbat în galeria de build-uri: {1}\n\nȘi copia ta a fost modificată. Înlocuiești copia ta cu actualizarea sau adaugi actualizarea ca build separat și o păstrezi pe a ta așa cum este?",
+  "„{0}” a fost actualizat de autorul său în galeria de build-uri.",
+  {
+   "one": "{0} build copiat de tine a fost actualizat de autorul său în galeria de build-uri.",
+   "few": "{0} build-uri copiate de tine au fost actualizate de autorii lor în galeria de build-uri.",
+   "other": "{0} de build-uri copiate de tine au fost actualizate de autorii lor în galeria de build-uri."
+  },
+  "Adaugă ca build nou",
+  "Actualizarea a fost adăugată ca „{0}”. Copia ta rămâne așa cum este.",
+  "Ordinea obiectelor",
+  "Obiecte: {0}",
+  "numele sau descrierea",
+  "Înlocuiește-l pe al meu",
+  "Rune: {0} → {1}",
+  "Ordinea abilităților",
+  "Vrăji de invocator: {0}",
+  "Actualizează din galerie…",
+  "„{0}” actualizat: {1}",
+  "Actualizat de autor"
+ ]
+}

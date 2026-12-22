@@ -117,6 +117,15 @@ public sealed class FakeBuildGallery : IBuildGallery
         return Task.CompletedTask;
     }
 
+    /// <summary>Its author changed it on their device and updated it in the gallery.</summary>
+    public void AuthorUpdate(string id, Func<GalleryBuildContent, GalleryBuildContent> change)
+    {
+        var i = _builds.FindIndex(b => b.Build.Id == id);
+        var old = _builds[i].Build;
+        var later = DateTimeOffset.UtcNow > old.UpdatedAt.AddSeconds(2) ? DateTimeOffset.UtcNow : old.UpdatedAt.AddSeconds(5);
+        _builds[i] = (old with { Build = change(old.Build), UpdatedAt = later }, _builds[i].Key);
+    }
+
     /// <summary>Taken down from the admin dashboard.</summary>
     public void Hide(string id)
     {

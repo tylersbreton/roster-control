@@ -241,6 +241,7 @@
   "Changes": "Modifiche",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "Se questa informativa cambia, la nuova versione verrà pubblicata su questa pagina con una nuova data. Ogni versione precedente si trova nella cronologia del progetto su GitHub.",
   "Contact": "Contatti",
+  "If you copied builds from the gallery, the app asks the gallery about those builds now and then, by their gallery ids only, so it can tell you when their authors update them. Nothing about you or your other builds is sent.": "Se hai copiato build dalla galleria, l'app ogni tanto interroga la galleria su quelle build, solo tramite i loro ID della galleria, per poterti dire quando i loro autori le aggiornano. Non viene inviato nulla su di te o sulle tue altre build.",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "Per domande sulla privacy, usa Invia feedback in fondo alle Impostazioni dell'app, oppure apri una issue su GitHub.",
   "Open an issue": "Apri una issue",
   "Terms of Service | Roster Control": "Termini di servizio | Roster Control",

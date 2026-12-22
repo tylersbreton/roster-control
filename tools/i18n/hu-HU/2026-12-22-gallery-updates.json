@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-gallery-updates",
+ "items": [
+  "A(z) „{0}” megváltozott a buildgalériában: {1}\n\nA saját másolatodat is módosítottad. Lecseréled a másolatodat a frissítésre, vagy hozzáadod a frissítést külön buildként, és a tiedet úgy hagyod, ahogy van?",
+  "A(z) „{0}” buildet frissítette a készítője a buildgalériában.",
+  {
+   "one": "{0} általad másolt buildet frissített a készítője a buildgalériában.",
+   "other": "{0} általad másolt buildet frissítettek a készítői a buildgalériában."
+  },
+  "Hozzáadás új buildként",
+  "A frissítés „{0}” néven hozzáadva. A másolatod változatlan marad.",
+  "Tárgysorrend",
+  "Tárgyak: {0}",
+  "a neve vagy a leírása",
+  "Az enyém cseréje",
+  "Rúnák: {0} → {1}",
+  "Képességsorrend",
+  "Idézői varázslatok: {0}",
+  "Frissítés a galériából…",
+  "„{0}” frissítve: {1}",
+  "A készítője frissítette"
+ ]
+}

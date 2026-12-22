@@ -4513,6 +4513,84 @@ public class AppScreenTests
         gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
     }
 
+    [AvaloniaTest, Order(63)]
+    public void Gallery_copies_follow_their_authors_updates()
+    {
+        Window();
+        var gallery = (FakeBuildGallery)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IBuildGallery>();
+        gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
+        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+        UiTestHost.Settle(30);
+        var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+        var before = page.Builds.Select(b => b.Model.Id).ToList();
+        page.OpenGalleryCommand.Execute(null);
+        WaitFor(() => !page.Gallery.IsLoading && page.Gallery.Builds.Count > 0);
+        var card = page.Gallery.Builds.First(c => c.Model.Name == "Electrocute roams");
+        UiTestHost.Run(() => card.CopyCommand.ExecuteAsync(null));
+        UiTestHost.Settle(5);
+        var id = card.Model.Id;
+        var copy = page.Builds.Single(b => b.Name == "Electrocute roams");
+        Assert.That((copy.Model.CopiedFromId, copy.HasGalleryUpdate), Is.EqualTo((id, false)));
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        Assert.That(copy.HasGalleryUpdate, Is.False, "not changed since it was copied");
+
+        // The author changes it: told once, the card says what changed, and an untouched copy just updates.
+        gallery.AuthorUpdate(id, c => c with { SkillOrder = "QEWQQRQEQERWWEEREE", Items = new ItemSetData { Blocks = [.. c.Items.Blocks.Select(b => new ItemBlockData { Name = b.Name, Items = b.Name == "Core Build" ? ["6655", "3020", "3089", "3135"] : [.. b.Items] })] } });
+        page.SelectBuildCommand.Execute(page.Builds.First(b => b.Model.Id == before[0]));
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        UiTestHost.Settle(5);
+        Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("\"Electrocute roams\" was updated by its author in the build gallery."));
+        Assert.That(copy.HasGalleryUpdate, Is.True);
+        Assert.That(copy.GalleryUpdateText, Does.Contain("Items: + ").And.Contain("− ").And.Contain("Skill order"));
+        Capture("98-gallery-update");
+        Window(402, 874);
+        UiTestHost.Settle(20);
+        Capture("98b-gallery-update-phone");
+        Window();
+        UiTestHost.Settle(10);
+        var told = Vm.Toasts.Count(t => t.Message.Contains("was updated by its author", StringComparison.Ordinal));
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        Assert.That(Vm.Toasts.Count(t => t.Message.Contains("was updated by its author", StringComparison.Ordinal)), Is.EqualTo(told), "told once per version");
+        UiTestHost.Run(() => page.UpdateFromGalleryCommand.ExecuteAsync(copy));
+        UiTestHost.Settle(5);
+        Assert.That((Vm.Dialog, copy.HasGalleryUpdate, copy.Model.SkillOrder), Is.EqualTo(((ConfirmDialogViewModel?)null, false, "QEWQQRQEQERWWEEREE")));
+        Assert.That(copy.Model.Items.Blocks.Single(b => b.Name == "Core Build").Items, Is.EqualTo(new[] { "6655", "3020", "3089", "3135" }));
+        var stored = UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Single(b => b.Id == copy.Model.Id);
+        Assert.That((stored.SkillOrder, stored.CopiedVersion), Is.EqualTo(("QEWQQRQEQERWWEEREE", gallery.Builds.Single(b => b.Id == id).UpdatedAt)));
+
+        // Changed here and by the author: asked. Adding the update as a new build leaves yours as it is, unlinked.
+        copy.Name = "Electrocute roams (mine)";
+        copy.Model.SkillOrder = "QWEQQRQWQWRWWEEREE";
+        UiTestHost.Run(() => Repo.SaveBuildAsync(copy.Model));
+        gallery.AuthorUpdate(id, c => c with { SummonerSpells = ["SummonerFlash", "SummonerTeleport"] });
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        var asking = page.UpdateFromGalleryCommand.ExecuteAsync(copy);
+        WaitFor(() => Vm.Dialog is not null);
+        Assert.That((Vm.Dialog!.Title, Vm.Dialog.HasAlt, Vm.Dialog.ConfirmText, Vm.Dialog.AltText), Is.EqualTo(("Updated by its author", true, "Replace mine", "Add as a new build")));
+        Assert.That(Vm.Dialog.Message, Does.Contain("Summoner spells: Flash + Teleport"));
+        Capture("99-gallery-update-choice");
+        Window(402, 874);
+        UiTestHost.Settle(20);
+        Capture("99b-gallery-update-choice-phone");
+        Vm.Dialog.AltCommand.Execute(null);
+        WaitFor(() => asking.IsCompleted);
+        UiTestHost.Settle(5);
+        var added = page.Builds.Single(b => b.Name == "Electrocute roams");
+        Assert.That((added.Model.CopiedFromId, added.Model.SummonerSpells[1], page.SelectedBuild), Is.EqualTo((id, "SummonerTeleport", added)));
+        Assert.That((copy.Model.CopiedFromId, copy.Model.SkillOrder, copy.HasGalleryUpdate), Is.EqualTo(((string?)null, "QWEQQRQWQWRWWEEREE", false)));
+        Assert.That(UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Single(b => b.Id == copy.Model.Id).CopiedFromId, Is.Null);
+
+        // Taken down from the gallery: its updates aren't offered.
+        gallery.AuthorUpdate(id, c => c with { SkillOrder = "QQQ" });
+        gallery.Hide(id);
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        Assert.That(added.HasGalleryUpdate, Is.False);
+
+        foreach (var b in UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Where(b => !before.Contains(b.Id)))
+            UiTestHost.Run(() => Repo.DeleteBuildAsync(b.Id));
+        gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
+    }
+
     [AvaloniaTest, Order(64)]
     public void App_Store_screenshots()
     {

@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-gallery-updates",
+ "items": [
+  "« {0} » a changé dans la galerie de builds : {1}\n\nVous avez aussi modifié votre copie. Remplacer votre copie par la mise à jour, ou ajouter la mise à jour comme build séparée et garder la vôtre telle quelle ?",
+  "« {0} » a été mise à jour par son auteur dans la galerie de builds.",
+  {
+   "one": "{0} build que vous avez copiée a été mise à jour par son auteur dans la galerie de builds.",
+   "other": "{0} builds que vous avez copiées ont été mises à jour par leurs auteurs dans la galerie de builds."
+  },
+  "Ajouter comme nouvelle build",
+  "Mise à jour ajoutée sous le nom « {0} ». Votre copie reste telle quelle.",
+  "Ordre des objets",
+  "Objets : {0}",
+  "son nom ou sa description",
+  "Remplacer la mienne",
+  "Runes : {0} → {1}",
+  "Ordre des compétences",
+  "Sorts d'invocateur : {0}",
+  "Mettre à jour depuis la galerie…",
+  "« {0} » mise à jour : {1}",
+  "Mise à jour par son auteur"
+ ]
+}

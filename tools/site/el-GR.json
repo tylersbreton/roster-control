@@ -238,6 +238,7 @@
   "Changes": "Αλλαγές",
   "If this policy changes, the new version will be posted on this page with a new date. Every earlier version is in the project's history on GitHub.": "Αν αλλάξει αυτή η πολιτική, η νέα έκδοση θα δημοσιευτεί σε αυτή τη σελίδα με νέα ημερομηνία. Κάθε προηγούμενη έκδοση βρίσκεται στο ιστορικό του έργου στο GitHub.",
   "Contact": "Επικοινωνία",
+  "If you copied builds from the gallery, the app asks the gallery about those builds now and then, by their gallery ids only, so it can tell you when their authors update them. Nothing about you or your other builds is sent.": "Αν έχετε αντιγράψει build από τη συλλογή, η εφαρμογή ρωτά πού και πού τη συλλογή για αυτά τα build, μόνο με τα αναγνωριστικά τους στη συλλογή, ώστε να σας ειδοποιεί όταν οι δημιουργοί τους τα ενημερώνουν. Δεν στέλνεται τίποτα για εσάς ή για τα άλλα σας build.",
   "For questions about privacy, use Send feedback at the bottom of the app's Settings, or open an issue on GitHub.": "Για ερωτήσεις σχετικά με το απόρρητο, χρησιμοποιήστε την Αποστολή σχολίων στο κάτω μέρος των Ρυθμίσεων της εφαρμογής ή ανοίξτε ένα issue στο GitHub.",
   "Open an issue": "Άνοιγμα issue",
   "Terms of Service | Roster Control": "Όροι Χρήσης | Roster Control",
