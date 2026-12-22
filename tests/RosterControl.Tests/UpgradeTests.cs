@@ -26,6 +26,7 @@ public class UpgradeTests
         "20261126145204_Rosters",
         "20261214035341_TierLists",
         "20261222155002_BuildGallery",
+        "20261222164910_SyncIds",
     ];
 
     /// <summary>Released versions and the last migration they shipped with.</summary>
@@ -184,6 +185,13 @@ public class UpgradeTests
         Assert.That((standard.GalleryId, standard.GalleryKey, standard.GalleryPublishedAt), Is.EqualTo(((string?)null, (string?)null, (DateTimeOffset?)null)), "not in the build gallery");
         Assert.That(standard.IsDefault, Is.EqualTo(version is not ("1.0.0" or "1.1.0")), "the default flag is kept where it existed");
         Assert.That(builds[1].Runes.PrimaryPerks, Is.EqualTo(new[] { 0, 0, 0, 0 }), "empty JSON gets the defaults");
+
+        // Every synced row got its own id (sync between devices needs one per item).
+        var items = await repo.GetSyncItemsAsync();
+        var ids = items.Keys.Where(k => !k.StartsWith("profile:", StringComparison.Ordinal)).Select(k => k[(k.IndexOf(':') + 1)..]).ToList();
+        Assert.That(ids, Has.All.Match("^[0-9a-f]{32}$"));
+        Assert.That(ids, Is.Unique);
+        Assert.That(items.Keys.Count(k => k.StartsWith("build:", StringComparison.Ordinal)), Is.EqualTo(2));
 
         // Matchups, notes, tags and preferences.
         var matchups = await repo.GetMatchupsAsync("Ahri");

@@ -4,7 +4,7 @@
 //   live        the last hour by minute and the last five minutes by country, kind, platform and version
 //               (the map's pulses, filtered like the map), one query
 //   cloudflare  the Worker's requests and errors and the database's size, from Cloudflare's GraphQL analytics
-//   storage     what the database holds: games, timelines, share codes, feedback emails (counts only), stats days
+//   storage     what the database holds: games, timelines, share codes, sync copies (counts and size), feedback emails (counts only), stats days
 //   errors      the apps' error reports and the Worker's own errors (cloud/src/errors.js)
 //   downloads   recorded GitHub release and App Store downloads (the same as the Worker's /v1/downloads)
 //
@@ -197,13 +197,14 @@ export async function storage(db, now = Date.now()) {
   const all = async (sql, ...args) => (await db.prepare(sql).bind(...args).all()).results;
   const dayAgo = now - 86_400_000;
   const monthAgo = now - 30 * 86_400_000;
-  const [games, timelines, removed, shares, contacts, meta, latestMeta, recorded, appStore, appErrors, workerErrors] = await Promise.all([
+  const [games, timelines, removed, shares, syncs, contacts, meta, latestMeta, recorded, appStore, appErrors, workerErrors] = await Promise.all([
     all(`SELECT queue, platform, CASE WHEN fetched_at > ?2 THEN strftime('%Y-%m-%d', fetched_at / 1000, 'unixepoch') ELSE '' END AS fetchedDay,
                 COUNT(*) AS n, SUM(CASE WHEN fetched_at > ?1 THEN 1 ELSE 0 END) AS day, MIN(started_at) AS oldest, MAX(started_at) AS newest
          FROM riot_matches GROUP BY queue, platform, fetchedDay`, dayAgo, monthAgo),
     one(`SELECT COUNT(*) AS n, SUM(CASE WHEN fetched_at > ?1 THEN 1 ELSE 0 END) AS day FROM riot_timelines`, dayAgo),
     one(`SELECT COUNT(*) AS n FROM riot_removed`),
     one(`SELECT COUNT(*) AS n FROM shares WHERE expires_at > ?1`, now),
+    one(`SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes, SUM(CASE WHEN seen_at > ?1 THEN 1 ELSE 0 END) AS month FROM sync_spaces`, monthAgo),
     one(`SELECT COUNT(*) AS n FROM feedback_contacts`),
     one(`SELECT COUNT(DISTINCT day) AS days FROM champion_stats`),
     one(`SELECT day, MAX(updated_at) AS updatedAt FROM champion_stats WHERE day = (SELECT MAX(day) FROM champion_stats)`),
@@ -226,6 +227,7 @@ export async function storage(db, now = Date.now()) {
     timelines: { total: num(timelines?.n), lastDay: num(timelines?.day) },
     removedPlayers: num(removed?.n),
     activeShares: num(shares?.n),
+    syncSpaces: { total: num(syncs?.n), bytes: num(syncs?.bytes), lastMonth: num(syncs?.month) },
     feedbackEmails: num(contacts?.n),
     metaStats: { days: num(meta?.days), latestDay: latestMeta?.day ?? null, updatedAt: latestMeta?.updatedAt ?? null, matchupsLatestDay: num(matchups?.n) },
     releaseDownloads: { days: num(recorded?.days), latest: recorded?.latest ?? null },

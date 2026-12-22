@@ -190,6 +190,77 @@
         </Grid>
       </Border>
 
+      <!-- Sync between devices (1.18; off until turned on) -->
+      <Border Classes="card" Padding="18,16" Name="SyncCard">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Brush.TealSoft}" VerticalAlignment="Top" Margin="0,0,14,0">
+            <c:LucideIcon Kind="refresh-cw" Width="18" Height="18" Foreground="{DynamicResource Brush.Teal}" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="8">
+            <TextBlock c:Tr.Text="Sync between devices" Classes="title" />
+            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                       c:Tr.Text="Keep your rosters, builds, matchups, notes and tier lists the same on all your devices. Changes sync by themselves, encrypted on this device, so the server can't read them. No account needed: devices join with a code." />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:LucideIcon Kind="cloud-off" Width="13" Height="13" Foreground="{DynamicResource Brush.TextMuted}" IsVisible="{Binding Shell.IsSyncOff}" VerticalAlignment="Center" />
+              <c:LucideIcon Kind="cloud" Width="13" Height="13" Foreground="{DynamicResource Brush.Good}" VerticalAlignment="Center">
+                <c:LucideIcon.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="Shell.IsSyncOn" />
+                    <Binding Path="!Shell.HasSyncProblem" />
+                  </MultiBinding>
+                </c:LucideIcon.IsVisible>
+              </c:LucideIcon>
+              <c:LucideIcon Kind="triangle-alert" Width="13" Height="13" Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding Shell.HasSyncProblem}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Shell.SyncStatus}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" Name="SyncStatus" />
+            </StackPanel>
+            <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding Shell.IsSyncOff}">
+              <Button Classes="primary small" Command="{Binding Shell.TurnOnSyncCommand}" IsEnabled="{Binding !Shell.IsSyncBusy}" Name="TurnOnSync"
+                      c:Tr.Tip="Start syncing from this device, then add your other devices with a code">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="cloud" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" />
+                  <TextBlock c:Tr.Text="Turn on sync" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="small" Command="{Binding Shell.JoinSyncCommand}" IsEnabled="{Binding !Shell.IsSyncBusy}" Name="JoinSync"
+                      c:Tr.Tip="Another device already syncs: enter the code it shows under Add a device">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="key-round" Width="13" Height="13" />
+                  <TextBlock c:Tr.Text="Join with a code…" FontSize="12" />
+                </StackPanel>
+              </Button>
+            </WrapPanel>
+            <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding Shell.IsSyncOn}">
+              <Button Classes="primary small" Command="{Binding Shell.AddSyncDeviceCommand}" IsEnabled="{Binding !Shell.IsSyncBusy}" Name="AddSyncDevice"
+                      c:Tr.Tip="A code (and QR code) for your other device: it works once, for 30 minutes">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="qr-code" Width="13" Height="13" Foreground="{DynamicResource Brush.GoldLight}" />
+                  <TextBlock c:Tr.Text="Add a device…" FontSize="12" Foreground="{DynamicResource Brush.GoldLight}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="small" Command="{Binding Shell.SyncNowCommand}" IsEnabled="{Binding Shell.CanSyncNow}" Name="SyncNow">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="refresh-cw" Width="13" Height="13" />
+                  <TextBlock c:Tr.Text="Sync now" FontSize="12" />
+                </StackPanel>
+              </Button>
+              <Button Classes="ghost small" Command="{Binding Shell.StopSyncCommand}" IsEnabled="{Binding !Shell.IsSyncBusy}" Name="StopSync">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="cloud-off" Width="13" Height="13" />
+                  <TextBlock c:Tr.Text="Stop syncing" FontSize="12" Classes="secondary" />
+                </StackPanel>
+              </Button>
+              <Button Classes="ghost small" Command="{Binding Shell.StopSyncEverywhereCommand}" IsEnabled="{Binding !Shell.IsSyncBusy}" Name="StopSyncEverywhere"
+                      c:Tr.Tip="Stops every device and deletes the synced copy from the server">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="trash-2" Width="13" Height="13" Foreground="{DynamicResource Brush.Bad}" />
+                  <TextBlock c:Tr.Text="Stop everywhere…" FontSize="12" Foreground="{DynamicResource Brush.Bad}" />
+                </StackPanel>
+              </Button>
+            </WrapPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+
       <!-- App updates -->
       <Border Classes="card" Padding="18,16" IsVisible="{x:Static svc:DeviceInfo.IsMouse}">
         <Grid ColumnDefinitions="Auto,*">

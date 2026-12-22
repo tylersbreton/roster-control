@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zásady ochrany soukromí | Roster Control</title>
-<meta name="description" content="Roster Control uchovává tvá data ve tvém zařízení: žádné účty, žádné reklamy a žádné sledování. Co aplikace stahuje a co odesílá vyhledávání Riot ID, Odeslat zpětnou vazbu, sdílecí kódy a galerie buildů.">
+<meta name="description" content="Roster Control uchovává tvá data ve tvém zařízení: žádné účty, žádné reklamy a žádné sledování. Co aplikace stahuje a co odesílá vyhledávání Riot ID, Odeslat zpětnou vazbu, sdílecí kódy, synchronizace mezi zařízeními a galerie buildů.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/cs/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -122,7 +122,7 @@
     <p class="updated">Naposledy aktualizováno 22. prosince 2026. Tyto zásady se vztahují na aplikaci pro Windows, aplikaci pro Mac, aplikaci pro iPhone a iPad, aplikaci pro Android a tento web.</p>
 
     <h2>Co zůstává ve tvém zařízení</h2>
-    <p>Tvé soupisky, hodnocení, buildy, poznámky, souboje a nastavení se ukládají jen ve tvém zařízení, ve vlastní složce aplikace. Zálohy jsou soubory, které si uchováváš, kde chceš. Vývojář nic z toho nikdy nedostane. Vlastní záloha tvého telefonu (iCloud nebo záloha Androidu do tvého účtu Google) je může obsahovat, podle podmínek Applu nebo Googlu.</p>
+    <p>Tvé soupisky, hodnocení, buildy, poznámky, souboje a nastavení se ukládají jen ve tvém zařízení, ve vlastní složce aplikace. Zálohy jsou soubory, které si uchováváš, kde chceš. Vývojář nic z toho nikdy nedostane, a pokud zapneš synchronizaci mezi zařízeními, server drží jen kopii, kterou nedokáže přečíst (viz níže). Vlastní záloha tvého telefonu (iCloud nebo záloha Androidu do tvého účtu Google) je může obsahovat, podle podmínek Applu nebo Googlu.</p>
 
     <h2>Propojení s klientem League</h2>
     <p>V aplikaci pro Windows můžeš zapnout propojení s klientem League. Dokud to neuděláš, je vypnuté. Aplikace pak čte tvůj výběr šampionů z klienta League spuštěného na tvém PC, přes spojení, které zůstává na tomto PC. Čte jen to, co ti výběr šampionů ukazuje (šampiony, zákazy a role tvého týmu) a kdy hra skončí, nikdy v klientovi nic nemění a nic z toho nikam neposílá.</p>
@@ -162,6 +162,10 @@
     <h2>Sdílecí kódy</h2>
     <p>Sdílecí kód přesune soupisku nebo zálohu na jiné zařízení. Aplikace ji zašifruje ve tvém zařízení klíčem odvozeným z kódu, takže server má vždy jen data, která nedokáže přečíst, a nikdy samotný kód. Smaže se, když se kód použije, a po 30 minutách ji už použít nelze; tehdy se také smaže.</p>
 
+    <h2>Synchronizace mezi zařízeními</h2>
+    <p>Synchronizace je vypnutá, dokud ji nezapneš v Nastavení. Když je zapnutá, aplikace drží na statistickém serveru jednu kopii tvých soupisek, skupin, hodnocení, buildů, soubojů, poznámek, štítků a tier listů, aby tvá zařízení zůstala stejná, a při každé změně ji nahradí. Aplikace kopii před odesláním zašifruje ve tvém zařízení klíči vytvořenými z tajemství, které mají jen tvá zařízení. Server tajemství nikdy nedostane, takže kopii nemůže přečíst; ukládá ji s id a jednosměrným hashem tokenu, oboje vytvořené z tajemství, a s časy jejího vytvoření, poslední změny a poslední synchronizace. Není žádný účet a nic o tobě ani o tvých zařízeních. Další zařízení se připojí sdílecím kódem (viz výše).</p>
+    <p>Zastav synchronizaci na zařízení a to si své data ponechá; vyber Zastavit všude a kopie se ze serveru smaže. Kopie, kterou žádné zařízení 180 dní nesynchronizovalo, se smaže také.</p>
+
     <h2>Galerie buildů</h2>
     <p>Build můžeš zveřejnit v galerii buildů, aby si ho mohli zkopírovat ostatní. Zveřejnění odešle název buildu, šampiona, roli, patch, runy, předměty, vyvolávačova kouzla a pořadí schopností, popis, který napíšeš, a přezdívku jen tehdy, když ji zadáš. Tvé poznámky se nikdy neodesílají. Zveřejněný build může vidět kdokoli, kdo aplikaci používá, takže do něj nepiš nic osobního.</p>
     <p>Žádný účet neexistuje. Tvé zařízení vytvoří tajný klíč pro každý build, který zveřejní, a server ukládá jen jeho jednosměrný hash, takže build může aktualizovat nebo odstranit jen toto zařízení. Klíč je součástí tvých záloh, takže obnovené zařízení může build dál spravovat.</p>
@@ -177,7 +181,7 @@
     <p>Když se něco pokazí, aplikace může poslat hlášení o chybě, ale jen pokud souhlasíš: pokaždé se zeptá, pokud v Nastavení → Hlášení chyb nezvolíš Vždy odeslat nebo Nikdy neodesílat. Hlášení obsahuje typ a zprávu chyby, části kódu aplikace, kterými prošla, kde v aplikaci nastala, verzi aplikace, typ zařízení a verzi operačního systému. Názvy složek, e-mailové adresy a Riot ID se odstraní ve tvém zařízení a znovu na serveru a nic v hlášení neříká, kdo ho poslal. Hlášení se uchovává do 180 dní od posledního nahlášení stejné chyby.</p>
 
     <h2>Omezení proti zneužití</h2>
-    <p>Aby se zabránilo zneužití, statistický server počítá sdílecí kódy, zpětnou vazbu, hlášení chyb, vyhledávání u Riotu a buildy zveřejněné, zkopírované a nahlášené v galerii buildů z každé sítě až po dobu jedné hodiny. Ukládá jednosměrný hash IP adresy, ne samotnou adresu, a počty smaže do několika hodin.</p>
+    <p>Aby se zabránilo zneužití, statistický server počítá sdílecí kódy, synchronizace, zpětnou vazbu, hlášení chyb, vyhledávání u Riotu a buildy zveřejněné, zkopírované a nahlášené v galerii buildů z každé sítě až po dobu jedné hodiny. Ukládá jednosměrný hash IP adresy, ne samotnou adresu, a počty smaže do několika hodin.</p>
 
     <h2>Děti</h2>
     <p>Roster Control vědomě neshromažďuje informace od dětí. Jediné informace, které o někom může shromáždit, jsou ty, které se sám rozhodne poslat přes Odeslat zpětnou vazbu, v hlášení o chybě nebo v buildu zveřejněném v galerii buildů, a Riot ID, které přidá v Nastavení.</p>

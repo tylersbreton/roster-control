@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using RosterControl.Core.Rules;
 using RosterControl.Data;
@@ -43,7 +44,11 @@ public sealed partial class MainWindowViewModel
     [ObservableProperty]
     private ShareCodeViewModel? _shareCode;
 
-    partial void OnShareCodeChanged(ShareCodeViewModel? oldValue, ShareCodeViewModel? newValue) => oldValue?.Dispose();
+    partial void OnShareCodeChanged(ShareCodeViewModel? oldValue, ShareCodeViewModel? newValue)
+    {
+        oldValue?.Dispose();
+        if (newValue is null && _syncRefreshPending) Dispatcher.UIThread.Post(() => _ = RefreshIfSyncedAsync());
+    }
 
     /// <summary>Opens the dialog and makes a code for <paramref name="content"/> (JSON of the given kind).</summary>
     public async Task ShareByCodeAsync(string kind, string what, Func<Task<string>> content)
@@ -115,6 +120,9 @@ public sealed partial class MainWindowViewModel
                 }
                 await NavigateAsync(Section.Settings);
                 await settings.ImportBackupAsync(backup, L.T("The backup from the share code"));
+                break;
+            case Core.Rules.ShareCode.SyncKind:
+                await JoinSyncAsync(content.Trim());
                 break;
             default:
                 ShowToast(L.F("This share was made by a newer version of Roster Control{0}. Update to open it.", (appVersion is null ? "" : $" ({appVersion})")), ToastKind.Warning);

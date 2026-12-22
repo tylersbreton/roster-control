@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy | Roster Control</title>
-<meta name="description" content="Roster Control keeps your data on your device: no accounts, no ads and no tracking. What the app downloads, and what Riot ID lookups, Send feedback, share codes and the build gallery send.">
+<meta name="description" content="Roster Control keeps your data on your device: no accounts, no ads and no tracking. What the app downloads, and what Riot ID lookups, Send feedback, share codes, sync between devices and the build gallery send.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -122,7 +122,7 @@
     <p class="updated">Last updated December 22, 2026. This policy covers the Windows app, the Mac app, the iPhone and iPad app, the Android app, and this website.</p>
 
     <h2>What stays on your device</h2>
-    <p>Your rosters, ratings, builds, notes, matchups and settings are stored only on your device, in the app's own folder. Backups are files you keep wherever you choose. The developer never receives any of it. Your phone's own backup (iCloud, or Android's backup to your Google account) can include it, under Apple's or Google's terms.</p>
+    <p>Your rosters, ratings, builds, notes, matchups and settings are stored only on your device, in the app's own folder. Backups are files you keep wherever you choose. The developer never receives any of it, and if you turn on sync between devices, the server only holds a copy it cannot read (see below). Your phone's own backup (iCloud, or Android's backup to your Google account) can include it, under Apple's or Google's terms.</p>
 
     <h2>League client integration</h2>
     <p>In the Windows app you can turn on League client integration. It's off until you do. The app then reads your champ select from the League client running on your PC, over a connection that stays on that PC. It reads only what champ select shows you (champions, bans and your team's roles) and when a game ends, never changes anything in the client, and sends none of it anywhere.</p>
@@ -162,6 +162,10 @@
     <h2>Share codes</h2>
     <p>A share code moves a roster or a backup to another device. The app encrypts it on your device with a key made from the code, so the server only ever holds data it cannot read, and never the code itself. It is deleted when the code is used, and can't be used after 30 minutes, when it is deleted too.</p>
 
+    <h2>Sync between devices</h2>
+    <p>Sync is off until you turn it on in Settings. When it's on, the app keeps one copy of your rosters, groups, ratings, builds, matchups, notes, tags and tier lists on the stats server so your devices stay the same, and replaces it whenever something changes. The app encrypts the copy on your device before sending it, with keys made from a secret that only your devices have. The server never receives the secret, so it can't read the copy; it stores the copy with an id and a one-way hash of a token, both made from the secret, and the times it was created, last changed and last synced. There is no account and nothing about you or your devices. Another device joins with a share code (see above).</p>
+    <p>Stop syncing on a device and that device keeps its data; choose Stop everywhere and the copy is deleted from the server. A copy that no device has synced for 180 days is deleted too.</p>
+
     <h2>Build gallery</h2>
     <p>You can publish a build to the build gallery so other people can copy it. Publishing sends the build's name, champion, role, patch, runes, items, summoner spells and skill order, the description you write, and a nickname only if you type one. Your notes are never sent. Anyone using the app can see a published build, so don't put anything personal in it.</p>
     <p>There is no account. Your device makes a secret key for each build it publishes, and the server stores only a one-way hash of it, so only that device can update the build or take it down. The key is kept in your backups, so a restored device can still manage the build.</p>
@@ -177,7 +181,7 @@
     <p>When something goes wrong, the app can send an error report, but only if you agree: it asks each time, unless you choose Always send or Never send in Settings → Error reports. A report holds the error's type and message, the parts of the app's code it went through, where in the app it happened, the app version, the kind of device and the operating system version. Folder names, email addresses and Riot IDs are removed on your device and again on the server, and nothing in a report says who sent it. A report is kept until 180 days after the same error was last reported.</p>
 
     <h2>Limits against abuse</h2>
-    <p>To stop abuse, the stats server counts share codes, feedback reports, error reports, Riot lookups, and builds published, copied and reported in the build gallery from each network for up to an hour. It stores a one-way hash of the IP address, not the address itself, and deletes the counts within a few hours.</p>
+    <p>To stop abuse, the stats server counts share codes, syncs, feedback reports, error reports, Riot lookups, and builds published, copied and reported in the build gallery from each network for up to an hour. It stores a one-way hash of the IP address, not the address itself, and deletes the counts within a few hours.</p>
 
     <h2>Children</h2>
     <p>Roster Control doesn't knowingly collect information from children. The only information it can collect about someone is what they choose to send with Send feedback, an error report or a build they publish to the build gallery, and a Riot ID they add in Settings.</p>

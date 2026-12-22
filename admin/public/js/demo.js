@@ -104,7 +104,7 @@ export function all(range) {
         queues: [{ queue: 420, n: 25_102 }, { queue: 450, n: 9_830 }, { queue: 440, n: 6_204 }, { queue: 400, n: 5_877 }, { queue: 490, n: 1_200 }],
         regions: [{ platform: "na1", n: 30_100 }, { platform: "euw1", n: 9_900 }, { platform: "br1", n: 5_100 }, { platform: "kr", n: 3_113 }],
         fetched: days(30).map((day, i) => ({ day, n: Math.round(700 + i * 18 + rand() * 300) })) },
-      timelines: { total: 21_870, lastDay: 640 }, removedPlayers: 2, activeShares: 3, feedbackEmails: 11,
+      timelines: { total: 21_870, lastDay: 640 }, removedPlayers: 2, activeShares: 3, syncSpaces: { total: 48, bytes: 3_900_000, lastMonth: 41 }, feedbackEmails: 11,
       metaStats: { days: 60, latestDay: days(1)[0], updatedAt: new Date().toISOString(), matchupsLatestDay: 13_208 },
       releaseDownloads: { days: 40, latest: days(1)[0] }, appStore: { days: 26, latest: days(2)[0] },
       appErrors: { kinds: 2, reports: 18 }, workerErrors: { kinds: 1, reports: 3 },

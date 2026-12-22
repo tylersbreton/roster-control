@@ -80,12 +80,19 @@ namespace RosterControl.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("SummonerSpellsJson");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ChampionId");
+
+                    b.HasIndex("SyncId");
 
                     b.ToTable("Builds", (string)null);
                 });
@@ -141,12 +148,19 @@ namespace RosterControl.Data.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("OpponentId");
+
+                    b.HasIndex("SyncId");
 
                     b.HasIndex("ChampionId", "OpponentId", "Role")
                         .IsUnique();
@@ -185,7 +199,14 @@ namespace RosterControl.Data.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("SyncId");
 
                     b.ToTable("Rosters", (string)null);
                 });
@@ -216,9 +237,16 @@ namespace RosterControl.Data.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ChampionId");
+
+                    b.HasIndex("SyncId");
 
                     b.HasIndex("GroupId", "ChampionId")
                         .IsUnique();
@@ -253,9 +281,16 @@ namespace RosterControl.Data.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("RosterId");
+
+                    b.HasIndex("SyncId");
 
                     b.ToTable("RosterGroups", (string)null);
                 });
@@ -280,6 +315,11 @@ namespace RosterControl.Data.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Tiers")
                         .IsRequired()
                         .HasColumnType("TEXT")
@@ -289,6 +329,8 @@ namespace RosterControl.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SyncId");
 
                     b.ToTable("TierLists", (string)null);
                 });

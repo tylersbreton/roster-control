@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Datenschutzerklärung | Roster Control</title>
-<meta name="description" content="Roster Control behält deine Daten auf deinem Gerät: keine Konten, keine Werbung und kein Tracking. Was die App herunterlädt und was Riot-ID-Abfragen, „Feedback senden“, Freigabecodes und die Build-Galerie senden.">
+<meta name="description" content="Roster Control behält deine Daten auf deinem Gerät: keine Konten, keine Werbung und kein Tracking. Was die App herunterlädt und was Riot-ID-Abfragen, „Feedback senden“, Freigabecodes, die Synchronisierung zwischen Geräten und die Build-Galerie senden.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/de/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -122,7 +122,7 @@
     <p class="updated">Zuletzt aktualisiert am 22. Dezember 2026. Diese Erklärung gilt für die Windows-App, die Mac-App, die iPhone- und iPad-App, die Android-App und diese Website.</p>
 
     <h2>Was auf deinem Gerät bleibt</h2>
-    <p>Deine Kader, Bewertungen, Builds, Notizen, Matchups und Einstellungen werden nur auf deinem Gerät gespeichert, im eigenen Ordner der App. Sicherungen sind Dateien, die du aufbewahrst, wo du willst. Der Entwickler erhält nie etwas davon. Die eigene Sicherung deines Telefons (iCloud oder die Android-Sicherung in deinem Google-Konto) kann sie enthalten, zu den Bedingungen von Apple oder Google.</p>
+    <p>Deine Kader, Bewertungen, Builds, Notizen, Matchups und Einstellungen werden nur auf deinem Gerät gespeichert, im eigenen Ordner der App. Sicherungen sind Dateien, die du aufbewahrst, wo du willst. Der Entwickler erhält nie etwas davon, und wenn du die Synchronisierung zwischen Geräten einschaltest, hält der Server nur eine Kopie, die er nicht lesen kann (siehe unten). Die eigene Sicherung deines Telefons (iCloud oder die Android-Sicherung in deinem Google-Konto) kann sie enthalten, zu den Bedingungen von Apple oder Google.</p>
 
     <h2>League-Client-Integration</h2>
     <p>In der Windows-App kannst du die League-Client-Integration einschalten. Sie ist aus, bis du das tust. Die App liest dann deine Championauswahl aus dem League-Client, der auf deinem PC läuft, über eine Verbindung, die auf diesem PC bleibt. Sie liest nur, was dir die Championauswahl zeigt (Champions, Banns und die Rollen deines Teams) und wann ein Spiel endet, verändert nie etwas im Client und sendet nichts davon irgendwohin.</p>
@@ -162,6 +162,10 @@
     <h2>Freigabecodes</h2>
     <p>Ein Freigabecode überträgt einen Kader oder eine Sicherung auf ein anderes Gerät. Die App verschlüsselt ihn auf deinem Gerät mit einem aus dem Code erzeugten Schlüssel, sodass der Server nur Daten hält, die er nicht lesen kann, und nie den Code selbst. Er wird gelöscht, wenn der Code verwendet wird, und kann nach 30 Minuten nicht mehr verwendet werden; dann wird er ebenfalls gelöscht.</p>
 
+    <h2>Synchronisierung zwischen Geräten</h2>
+    <p>Die Synchronisierung ist aus, bis du sie in den Einstellungen einschaltest. Wenn sie an ist, hält die App auf dem Statistikserver eine Kopie deiner Kader, Gruppen, Bewertungen, Builds, Matchups, Notizen, Tags und Tierlisten, damit deine Geräte gleich bleiben, und ersetzt sie bei jeder Änderung. Die App verschlüsselt die Kopie auf deinem Gerät, bevor sie sie sendet, mit Schlüsseln, die aus einem Geheimnis gebildet werden, das nur deine Geräte haben. Der Server erhält das Geheimnis nie und kann die Kopie daher nicht lesen; er speichert die Kopie mit einer ID und einem Einweg-Hash eines Tokens, beide aus dem Geheimnis gebildet, sowie die Zeitpunkte von Erstellung, letzter Änderung und letzter Synchronisierung. Es gibt kein Konto und nichts über dich oder deine Geräte. Ein weiteres Gerät tritt mit einem Freigabecode bei (siehe oben).</p>
+    <p>Beendest du die Synchronisierung auf einem Gerät, behält dieses Gerät seine Daten; wählst du „Überall beenden“, wird die Kopie vom Server gelöscht. Eine Kopie, die 180 Tage lang kein Gerät synchronisiert hat, wird ebenfalls gelöscht.</p>
+
     <h2>Build-Galerie</h2>
     <p>Du kannst einen Build in der Build-Galerie veröffentlichen, damit andere ihn kopieren können. Beim Veröffentlichen werden Name, Champion, Rolle, Patch, Runen, Gegenstände, Beschwörerzauber und Fähigkeitenreihenfolge des Builds gesendet, dazu die Beschreibung, die du schreibst, und ein Spitzname nur, wenn du einen eingibst. Deine Notizen werden nie gesendet. Jeder, der die App nutzt, kann einen veröffentlichten Build sehen, schreibe also nichts Persönliches hinein.</p>
     <p>Es gibt kein Konto. Dein Gerät erzeugt für jeden Build, den es veröffentlicht, einen geheimen Schlüssel, und der Server speichert nur einen Einweg-Hash davon, sodass nur dieses Gerät den Build aktualisieren oder entfernen kann. Der Schlüssel ist in deinen Backups enthalten, ein wiederhergestelltes Gerät kann den Build also weiterhin verwalten.</p>
@@ -177,7 +181,7 @@
     <p>Wenn etwas schiefgeht, kann die App einen Fehlerbericht senden, aber nur, wenn du zustimmst: Sie fragt jedes Mal, außer du wählst „Immer senden“ oder „Nie senden“ unter Einstellungen → Fehlerberichte. Ein Bericht enthält Typ und Meldung des Fehlers, die Teile des App-Codes, die er durchlaufen hat, wo in der App er passiert ist, die App-Version, die Art des Geräts und die Betriebssystemversion. Ordnernamen, E-Mail-Adressen und Riot IDs werden auf deinem Gerät und erneut auf dem Server entfernt, und nichts in einem Bericht verrät, wer ihn gesendet hat. Ein Bericht wird bis 180 Tage nach der letzten Meldung desselben Fehlers aufbewahrt.</p>
 
     <h2>Grenzen gegen Missbrauch</h2>
-    <p>Um Missbrauch zu verhindern, zählt der Statistikserver Freigabecodes, Feedback, Fehlerberichte, Riot-Abfragen sowie in der Build-Galerie veröffentlichte, kopierte und gemeldete Builds aus jedem Netzwerk für bis zu eine Stunde. Er speichert einen Einweg-Hash der IP-Adresse, nicht die Adresse selbst, und löscht die Zählungen innerhalb weniger Stunden.</p>
+    <p>Um Missbrauch zu verhindern, zählt der Statistikserver Freigabecodes, Synchronisierungen, Feedback, Fehlerberichte, Riot-Abfragen sowie in der Build-Galerie veröffentlichte, kopierte und gemeldete Builds aus jedem Netzwerk für bis zu eine Stunde. Er speichert einen Einweg-Hash der IP-Adresse, nicht die Adresse selbst, und löscht die Zählungen innerhalb weniger Stunden.</p>
 
     <h2>Kinder</h2>
     <p>Roster Control sammelt nicht wissentlich Informationen von Kindern. Die einzigen Informationen, die es über jemanden sammeln kann, sind die, die diese Person mit „Feedback senden“, einem Fehlerbericht oder einem in der Build-Galerie veröffentlichten Build senden möchte, und eine Riot ID, die sie in den Einstellungen hinzufügt.</p>

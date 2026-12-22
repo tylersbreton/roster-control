@@ -5,6 +5,7 @@ Las notas de las versiones recientes en español. Las versiones que no están aq
 ## 1.18.0
 
 - **Galería de builds** — comparte tus builds y copia las de otras personas. Publica una build desde su menú en la pestaña *Builds* de un campeón (clic derecho, o mantén pulsado en una pantalla táctil) con una descripción corta y, si quieres, un apodo; tus notas siguen siendo privadas. Explora la galería desde la parte superior de la pestaña *Builds* o en la nueva página *Galería de builds*: más copiadas o más recientes, por rol, del parche actual y los dos anteriores (o también de los anteriores). *Copiar en mis builds* guarda una como tuya. Cambia una build publicada y actualízala, o retírala, desde el mismo menú. Cualquiera puede denunciar una build, y las denuncias se revisan.
+- **Sincronización entre dispositivos** — mantén tus rosters, builds, enfrentamientos, notas y tier lists iguales en tu PC, Mac, iPhone, iPad y Android. Actívala en *Configuración → Sincronización entre dispositivos*, luego elige *Añadir un dispositivo* e introduce el código (o escanea el código QR) en el otro; no hace falta cuenta. Los cambios se sincronizan solos unos segundos después de hacerlos, elemento por elemento, así que si editas cosas distintas en dos dispositivos se conservan ambas. Tus datos se cifran en tu dispositivo antes de enviarse y el servidor no puede leerlos. *Dejar de sincronizar* la desactiva en un dispositivo; *Detener en todas partes* también elimina la copia sincronizada.
 
 ## 1.17.0
 

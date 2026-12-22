@@ -1,5 +1,5 @@
 // Public API in front of the D1 database. The app calls this; it needs no key or password. The stats are read-only here
-// (the nightly GitHub Action writes them with its own Cloudflare API token); the only writes are share codes (share.js).
+// (the nightly GitHub Action writes them with its own Cloudflare API token); the only writes are share codes (share.js), the build gallery (gallery.js) and sync copies (sync.js).
 //
 //   GET /v1/days?tier=emerald_plus         the days available, newest first, with when each was last updated
 //   GET /v1/day/2026-11-30?tier=emerald_plus  every champion's stats, and its record against every opponent, that day
@@ -14,6 +14,7 @@
 //   GET /v1/next-patch?lang=ko_kr          the test server (PBE) against live: champions, items, runes and summoner
 //                                            spells (tools/next-patch.cs, the next-patch workflow); ETag + 304
 //   POST /v1/share, POST /v1/share/claim   share codes: encrypted rosters and backups for 30 minutes, single use
+//   POST /v1/sync/{get|put|delete}          sync between devices: one encrypted copy per space (sync.js)
 //   POST /v1/feedback                      the app's feedback form: files a GitHub issue (feedback.js)
 //   POST /v1/riot/...                      a player's own Riot match history, rank and mastery (riot.js)
 //   POST /v1/errors                        an app's error report, sent when its user agrees (errors.js)
@@ -25,6 +26,7 @@
 
 import { create as createShare, claim as claimShare } from "./share.js";
 import { handleGallery } from "./gallery.js";
+import { handleSync } from "./sync.js";
 import { send as sendFeedback, contact as feedbackContact } from "./feedback.js";
 import { handleRiot, handleRiotAdmin } from "./riot.js";
 import { report as reportError, logWorkerError } from "./errors.js";
@@ -173,6 +175,7 @@ export async function handle(request, env) {
   const url = new URL(request.url);
   if (url.pathname.startsWith("/v1/riot/")) return await handleRiot(request, env, url.pathname) ?? json({ error: "Not found." }, 404);
   if (url.pathname.startsWith("/v1/admin/riot/")) return await handleRiotAdmin(request, env, url.pathname) ?? json({ error: "Not found." }, 404);
+  if (url.pathname.startsWith("/v1/sync/")) return await handleSync(request, env, url) ?? json({ error: "Not found." }, 404);
   if (url.pathname.startsWith("/v1/gallery")) return await handleGallery(request, env, url) ?? json({ error: "Not found." }, 404);
   if (request.method === "POST" && url.pathname === "/v1/share") return createShare(request, env);
   if (request.method === "POST" && url.pathname === "/v1/share/claim") return claimShare(request, env);
@@ -184,7 +187,7 @@ export async function handle(request, env) {
   const tier = url.searchParams.get("tier") ?? DEFAULT_TIER;
   if (!/^[a-z_]{1,24}$/.test(tier)) return json({ error: "Unknown tier." }, 400);
 
-  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/patch-items?patch={16.24}&lang={default|ko_kr|…}", "/v1/next-patch?lang={default|ko_kr|…}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "GET /v1/gallery", "POST /v1/gallery/{publish|update|unpublish|copy|report}", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
+  if (url.pathname === "/" || url.pathname === "/v1") return json({ name: "Roster Control meta stats", source: SOURCE, endpoints: ["/v1/days", "/v1/day/{YYYY-MM-DD}", "/v1/patch-changes?patch={16.24}", "/v1/patch-items?patch={16.24}&lang={default|ko_kr|…}", "/v1/next-patch?lang={default|ko_kr|…}", "/v1/downloads", "POST /v1/share", "POST /v1/share/claim", "GET /v1/gallery", "POST /v1/gallery/{publish|update|unpublish|copy|report}", "POST /v1/sync/{get|put|delete}", "POST /v1/feedback", "POST /v1/errors", "POST /v1/riot/account", "POST /v1/riot/match-ids", "POST /v1/riot/matches", "POST /v1/riot/profile", "POST /v1/riot/timeline"] }, 200, 3600);
   if (url.pathname === "/v1/downloads") return json(await downloads(env.DB), 200, 300);
   if (url.pathname === "/v1/days") return json(await days(env.DB, tier), 200, 300);
   if (url.pathname === "/v1/patch-changes") {

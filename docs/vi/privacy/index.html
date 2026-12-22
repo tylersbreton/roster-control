@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chính sách quyền riêng tư | Roster Control</title>
-<meta name="description" content="Roster Control giữ dữ liệu của bạn trên thiết bị của bạn: không tài khoản, không quảng cáo và không theo dõi. Những gì ứng dụng tải về, và những gì tra cứu Riot ID, Gửi phản hồi, mã chia sẻ và thư viện build gửi đi.">
+<meta name="description" content="Roster Control giữ dữ liệu của bạn trên thiết bị của bạn: không tài khoản, không quảng cáo và không theo dõi. Những gì ứng dụng tải về, và những gì tra cứu Riot ID, Gửi phản hồi, mã chia sẻ, đồng bộ giữa các thiết bị và thư viện build gửi đi.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/vi/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -122,7 +122,7 @@
     <p class="updated">Cập nhật lần cuối ngày 22 tháng 12 năm 2026. Chính sách này áp dụng cho ứng dụng Windows, ứng dụng Mac, ứng dụng iPhone và iPad, ứng dụng Android và trang web này.</p>
 
     <h2>Những gì ở lại trên thiết bị của bạn</h2>
-    <p>Danh sách tướng, điểm đánh giá, build, ghi chú, cặp đối đầu và cài đặt của bạn chỉ được lưu trên thiết bị của bạn, trong thư mục riêng của ứng dụng. Bản sao lưu là các tệp bạn giữ ở bất cứ đâu bạn chọn. Nhà phát triển không bao giờ nhận được bất kỳ dữ liệu nào trong số đó. Bản sao lưu riêng của điện thoại (iCloud, hoặc bản sao lưu Android vào tài khoản Google của bạn) có thể bao gồm dữ liệu này, theo điều khoản của Apple hoặc Google.</p>
+    <p>Danh sách tướng, điểm đánh giá, build, ghi chú, cặp đối đầu và cài đặt của bạn chỉ được lưu trên thiết bị của bạn, trong thư mục riêng của ứng dụng. Bản sao lưu là các tệp bạn giữ ở bất cứ đâu bạn chọn. Nhà phát triển không bao giờ nhận được bất kỳ dữ liệu nào trong số đó, và nếu bạn bật đồng bộ giữa các thiết bị, máy chủ chỉ giữ một bản sao mà nó không đọc được (xem bên dưới). Bản sao lưu riêng của điện thoại (iCloud, hoặc bản sao lưu Android vào tài khoản Google của bạn) có thể bao gồm dữ liệu này, theo điều khoản của Apple hoặc Google.</p>
 
     <h2>Tích hợp client Liên Minh Huyền Thoại</h2>
     <p>Trong ứng dụng Windows, bạn có thể bật tích hợp client Liên Minh Huyền Thoại. Tính năng này tắt cho đến khi bạn bật. Khi đó, ứng dụng đọc giai đoạn chọn tướng từ client Liên Minh Huyền Thoại đang chạy trên máy tính của bạn, qua một kết nối chỉ nằm trên máy tính đó. Ứng dụng chỉ đọc những gì giai đoạn chọn tướng hiển thị cho bạn (tướng, lượt cấm và vai trò của đội bạn) và thời điểm trận kết thúc, không bao giờ thay đổi bất cứ thứ gì trong client, và không gửi bất kỳ dữ liệu nào trong số đó đi đâu cả.</p>
@@ -162,6 +162,10 @@
     <h2>Mã chia sẻ</h2>
     <p>Mã chia sẻ chuyển một danh sách tướng hoặc một bản sao lưu sang thiết bị khác. Ứng dụng mã hóa nó trên thiết bị của bạn bằng một khóa tạo từ mã, nên máy chủ chỉ giữ dữ liệu nó không thể đọc, và không bao giờ giữ chính mã đó. Dữ liệu bị xóa khi mã được dùng, và không thể dùng sau 30 phút, khi đó nó cũng bị xóa.</p>
 
+    <h2>Đồng bộ giữa các thiết bị</h2>
+    <p>Đồng bộ tắt cho đến khi bạn bật nó trong Cài đặt. Khi bật, ứng dụng giữ một bản sao danh sách tướng, nhóm, điểm đánh giá, build, cặp đối đầu, ghi chú, thẻ và tier list của bạn trên máy chủ số liệu để các thiết bị giống nhau, và thay thế bản sao mỗi khi có gì thay đổi. Ứng dụng mã hóa bản sao trên thiết bị của bạn trước khi gửi, bằng các khóa tạo từ một bí mật chỉ các thiết bị của bạn có. Máy chủ không bao giờ nhận được bí mật này nên không đọc được bản sao; nó lưu bản sao cùng một id và một giá trị băm một chiều của token (cả hai đều tạo từ bí mật), cùng thời điểm tạo, thay đổi lần cuối và đồng bộ lần cuối. Không có tài khoản và không có gì về bạn hay các thiết bị của bạn. Thiết bị khác tham gia bằng mã chia sẻ (xem ở trên).</p>
+    <p>Dừng đồng bộ trên một thiết bị thì thiết bị đó giữ dữ liệu của nó; chọn Dừng ở mọi nơi thì bản sao bị xóa khỏi máy chủ. Bản sao mà không thiết bị nào đồng bộ trong 180 ngày cũng bị xóa.</p>
+
     <h2>Thư viện build</h2>
     <p>Bạn có thể đăng một build lên thư viện build để người khác sao chép. Việc đăng sẽ gửi tên build, tướng, vai trò, phiên bản, ngọc, trang bị, phép bổ trợ và thứ tự nâng kỹ năng, phần mô tả bạn viết, và biệt danh chỉ khi bạn nhập. Ghi chú của bạn không bao giờ được gửi. Bất kỳ ai dùng ứng dụng đều có thể xem build đã đăng, nên đừng đưa thông tin cá nhân vào đó.</p>
     <p>Không có tài khoản. Thiết bị của bạn tạo một khóa bí mật cho mỗi build nó đăng, và máy chủ chỉ lưu giá trị băm một chiều của khóa, nên chỉ thiết bị đó mới có thể cập nhật hoặc gỡ build. Khóa được giữ trong bản sao lưu của bạn, nên thiết bị được khôi phục vẫn quản lý được build.</p>
@@ -177,7 +181,7 @@
     <p>Khi có sự cố, ứng dụng có thể gửi báo cáo lỗi, nhưng chỉ khi bạn đồng ý: ứng dụng hỏi mỗi lần, trừ khi bạn chọn Luôn gửi hoặc Không bao giờ gửi trong Cài đặt → Báo cáo lỗi. Một báo cáo chứa loại và thông điệp của lỗi, các phần mã của ứng dụng mà lỗi đã đi qua, vị trí xảy ra trong ứng dụng, phiên bản ứng dụng, loại thiết bị và phiên bản hệ điều hành. Tên thư mục, địa chỉ email và Riot ID được xóa trên thiết bị của bạn và một lần nữa trên máy chủ, và không có gì trong báo cáo cho biết ai đã gửi. Báo cáo được giữ đến 180 ngày sau lần cuối cùng lỗi đó được báo cáo.</p>
 
     <h2>Giới hạn chống lạm dụng</h2>
-    <p>Để ngăn lạm dụng, máy chủ số liệu đếm mã chia sẻ, phản hồi, báo cáo lỗi, tra cứu Riot, cùng số build được đăng, sao chép và báo cáo trong thư viện build từ mỗi mạng trong tối đa một giờ. Nó lưu một giá trị băm một chiều của địa chỉ IP, không phải chính địa chỉ, và xóa số liệu đếm trong vòng vài giờ.</p>
+    <p>Để ngăn lạm dụng, máy chủ số liệu đếm mã chia sẻ, lượt đồng bộ, phản hồi, báo cáo lỗi, tra cứu Riot, cùng số build được đăng, sao chép và báo cáo trong thư viện build từ mỗi mạng trong tối đa một giờ. Nó lưu một giá trị băm một chiều của địa chỉ IP, không phải chính địa chỉ, và xóa số liệu đếm trong vòng vài giờ.</p>
 
     <h2>Trẻ em</h2>
     <p>Roster Control không cố ý thu thập thông tin từ trẻ em. Thông tin duy nhất ứng dụng có thể thu thập về một người là những gì họ chọn gửi qua Gửi phản hồi, báo cáo lỗi hoặc một build họ đăng lên thư viện build, và Riot ID họ thêm trong Cài đặt.</p>

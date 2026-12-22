@@ -439,6 +439,9 @@ public static class IntegrationsServiceCollectionExtensions
         services.AddSingleton<IBuildGallery>(sp => new BuildGalleryClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<BuildGalleryClient>>()));
+        services.AddSingleton<ISyncServer>(sp => new SyncClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
+            sp.GetRequiredService<ILogger<SyncClient>>()));
         services.AddSingleton<IFeedbackService>(sp => new FeedbackClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<FeedbackClient>>()));

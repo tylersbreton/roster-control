@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RosterControl.Data;
@@ -34,6 +35,7 @@ public sealed class App : Application
         {
             var vm = services.GetRequiredService<MainWindowViewModel>();
             desktop.MainWindow = createWindow(services, vm);
+            desktop.MainWindow.Activated += (_, _) => vm.OnAppResumed();
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
             desktop.Exit += (_, _) =>
             {
@@ -52,12 +54,13 @@ public sealed class App : Application
             {
                 activatable.Deactivated += (_, e) =>
                 {
-                    if (e.Kind == ActivationKind.Background) _ = FlushAsync(services);
+                    if (e.Kind == ActivationKind.Background) _ = FlushAsync(services).ContinueWith(_ => Dispatcher.UIThread.Post(() => _ = vm.OnAppBackgroundAsync()));
                 };
                 // A backup or shared roster opened from Files, Mail, AirDrop or another app's share sheet; or a share code's
                 // QR code scanned with the camera (rostercontrol://share/CODE).
                 activatable.Activated += (_, e) =>
                 {
+                    if (e.Kind == ActivationKind.Background) vm.OnAppResumed();
                     if (e is FileActivatedEventArgs files) _ = vm.ReceiveFilesAsync(files.Files);
                     else if (e is ProtocolActivatedEventArgs link) _ = vm.ReceiveLinkAsync(link.Uri);
                 };

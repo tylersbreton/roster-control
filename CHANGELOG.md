@@ -5,6 +5,7 @@ What's new in each version of Roster Control. The app shows this after an update
 ## 1.18.0
 
 - **Build gallery** — share your builds and copy other people's. Publish a build from its menu on a champion's *Builds* tab (right-click it, or press and hold on a touchscreen) with a short description and, if you like, a nickname; your notes stay private. Browse the gallery from the top of the *Builds* tab or the new *Build gallery* page: most copied or newest, by role, from this patch and the two before (or older too). *Copy to my builds* saves one as your own. Change a published build and update it, or take it down, from the same menu. Anyone can report a build, and reports are reviewed.
+- **Sync between devices** — keep your rosters, builds, matchups, notes and tier lists the same on your PC, Mac, iPhone, iPad and Android. Turn it on in *Settings → Sync between devices*, then choose *Add a device* and enter the code (or scan the QR code) on the other one; no account needed. Changes sync by themselves a few seconds after you make them, item by item, so editing different things on two devices keeps both. Your data is encrypted on your device before it's sent, and the server can't read it. *Stop syncing* turns it off on one device; *Stop everywhere* also deletes the synced copy.
 
 ## 1.17.0
 

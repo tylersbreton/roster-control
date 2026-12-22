@@ -712,6 +712,13 @@
   ]
  },
  {
+  "key": "{0} hours ago",
+  "plural": "{0} hour ago",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "{0} ignored warnings · show",
   "plural": "{0} ignored warning · show",
   "files": [
@@ -871,6 +878,13 @@
   "plural": "{0} item no longer in the game isn't counted.",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} minutes ago",
+  "plural": "{0} minute ago",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
  },
  {
@@ -1262,6 +1276,12 @@
   ]
  },
  {
+  "key": "A code (and QR code) for your other device: it works once, for 30 minutes",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "A code is 8 letters and numbers, like K7QM-4XPA (no 0, 1, I, L or O).",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
@@ -1422,6 +1442,18 @@
   "key": "Add {0} to the draft",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Add a device",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
+  ]
+ },
+ {
+  "key": "Add a device…",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -1774,6 +1806,18 @@
   "key": "Anonymous",
   "files": [
    "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
+  ]
+ },
+ {
+  "key": "Another device already syncs: enter the code it shows under Add a device",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Another device has a newer version of Roster Control. Update this one to keep syncing.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
  },
  {
@@ -3450,9 +3494,21 @@
   ]
  },
  {
+  "key": "Couldn't delete the synced copy: ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "Couldn't download the game data in this language; champions, items and runes stay as they were until it can be.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Language.cs"
+  ]
+ },
+ {
+  "key": "Couldn't join: ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
  },
  {
@@ -3510,6 +3566,18 @@
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
    "src/RosterControl.UI/Views/RostersView.axaml.cs",
    "src/RosterControl.UI/Views/TierListsView.axaml.cs"
+  ]
+ },
+ {
+  "key": "Couldn't sync. It tries again in a few minutes.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Couldn't turn sync on: ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
  },
  {
@@ -5474,6 +5542,18 @@
   ]
  },
  {
+  "key": "Join and merge",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Join with a code…",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Jungle",
   "files": [
    "src/RosterControl.Core/Model/Enums.cs",
@@ -5506,6 +5586,12 @@
   ]
  },
  {
+  "key": "just now",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "K7QM-4XPA",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -5515,6 +5601,12 @@
   "key": "Keep this window on top of other windows (works over the game in borderless mode)",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Keep your rosters, builds, matchups, notes and tier lists the same on all your devices. Changes sync by themselves, encrypted on this device, so the server can't read them. No account needed: devices join with a code.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -7088,6 +7180,12 @@
   ]
  },
  {
+  "key": "Not synced yet",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "Not valued (no basic item gives only this): ",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
@@ -7166,6 +7264,12 @@
   ]
  },
  {
+  "key": "Off. Your data stays on this device.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "Offensive name, description or nickname",
   "files": [
    "src/RosterControl.UI/Views/BuildGalleryView.axaml"
@@ -7190,6 +7294,12 @@
   ]
  },
  {
+  "key": "Offline. Changes sync when you're back online.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "Older patches too",
   "files": [
    "src/RosterControl.UI/Views/BuildGalleryView.axaml"
@@ -7206,6 +7316,12 @@
  },
  {
   "key": "On the other device, open Roster Control and choose Enter a share code (in the roster menu on Rosters, ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
+  ]
+ },
+ {
+  "key": "On the other device, open Settings → Sync between devices and choose Join with a code, or scan the QR code with an iPhone's camera. It works once, for 30 minutes.",
   "files": [
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
   ]
@@ -9898,6 +10014,12 @@
   ]
  },
  {
+  "key": "Start syncing from this device, then add your other devices with a code",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Starter",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
@@ -10021,9 +10143,21 @@
   ]
  },
  {
+  "key": "Stop and delete",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "Stop charting this opponent",
   "files": [
    "src/RosterControl.UI/Views/MetaView.axaml"
+  ]
+ },
+ {
+  "key": "Stop everywhere…",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -10036,6 +10170,31 @@
   "key": "Stop following the League client and enter the draft by hand",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Stop syncing",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs",
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Stop syncing on every device?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Stop syncing on this device?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Stops every device and deletes the synced copy from the server",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -10156,6 +10315,18 @@
   ]
  },
  {
+  "key": "Switch",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Switch syncs?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "Switch to {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -10174,9 +10345,75 @@
   ]
  },
  {
+  "key": "Sync between devices",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Sync drafts from the League client?",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
+  ]
+ },
+ {
+  "key": "Sync is on: this device has the synced data.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync is on.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync is on. Add your other devices with a code.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync now",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Sync stopped on this device.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync stopped, and the synced copy is deleted.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync this device's data too?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync was stopped on another device. This device keeps its data.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Synced {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Syncing…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
  },
  {
@@ -10394,6 +10631,12 @@
   ]
  },
  {
+  "key": "That code isn't a sync code.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "That couldn't be undone: ",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dialogs.cs"
@@ -10428,6 +10671,12 @@
   "key": "That roster file is damaged or isn't a roster file.",
   "files": [
    "src/RosterControl.Core/Rules/RosterShareFile.cs"
+  ]
+ },
+ {
+  "key": "That sync isn't on the server anymore. Ask the other device for a new code.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
  },
  {
@@ -10723,6 +10972,12 @@
   ]
  },
  {
+  "key": "The synced copy is deleted from the server, and your other devices stop syncing the next time they try. Every device keeps the data it has.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "The ticked groups have no champions yet.",
   "files": [
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.cs"
@@ -10768,6 +11023,12 @@
   "key": "There's no next patch to preview right now. The test server (PBE) gets the next patch a day or so after one goes live; this page fills in then.",
   "files": [
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
+  "key": "There's too much to sync. Remove some builds or notes, or move data with a backup instead.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
  },
  {
@@ -10823,6 +11084,42 @@
   "key": "This data was last used by a newer version of Roster Control. Update this copy (Settings → App updates) so nothing goes missing.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.cs"
+  ]
+ },
+ {
+  "key": "This device already syncs with other devices. It stops syncing with them and joins the new ones instead.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device already syncs with that one.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device can't open the synced copy anymore. Stop syncing, then join again with a new code.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device has its own rosters, builds or notes. They're added to the synced data, so every device gets them. Where both have notes for the same champion, the synced ones are kept.\n\nA backup of this device's data is saved first.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device keeps its data, but changes no longer go to or come from your other devices. They go on syncing with each other.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "this device's sync",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
  },
  {
@@ -10986,6 +11283,12 @@
   ]
  },
  {
+  "key": "Too many syncs from this network. It tries again later.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
   "key": "Took \"{0}\" down from the build gallery.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
@@ -11047,6 +11350,12 @@
   "key": "Turn on",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
+  ]
+ },
+ {
+  "key": "Turn on sync",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {

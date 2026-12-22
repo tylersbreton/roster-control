@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gizlilik politikası | Roster Control</title>
-<meta name="description" content="Roster Control verilerini cihazında tutar: hesap yok, reklam yok, izleme yok. Uygulamanın neleri indirdiği ve Riot ID sorgularının, Geri bildirim gönder'in, paylaşım kodlarının ve dizilim galerisinin neleri gönderdiği.">
+<meta name="description" content="Roster Control verilerini cihazında tutar: hesap yok, reklam yok, izleme yok. Uygulamanın neleri indirdiği ve Riot ID sorgularının, Geri bildirim gönder'in, paylaşım kodlarının, cihazlar arası eşitlemenin ve dizilim galerisinin neleri gönderdiği.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/tr/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -122,7 +122,7 @@
     <p class="updated">Son güncelleme: 22 Aralık 2026. Bu politika Windows uygulamasını, Mac uygulamasını, iPhone ve iPad uygulamasını, Android uygulamasını ve bu web sitesini kapsar.</p>
 
     <h2>Cihazında kalanlar</h2>
-    <p>Kadroların, puanların, dizilimlerin, notların, eşleşmelerin ve ayarların yalnızca cihazında, uygulamanın kendi klasöründe saklanır. Yedekler, istediğin yerde tuttuğun dosyalardır. Geliştirici bunların hiçbirini asla almaz. Telefonunun kendi yedeği (iCloud veya Android'in Google hesabına yaptığı yedek), Apple'ın veya Google'ın koşulları altında bunları içerebilir.</p>
+    <p>Kadroların, puanların, dizilimlerin, notların, eşleşmelerin ve ayarların yalnızca cihazında, uygulamanın kendi klasöründe saklanır. Yedekler, istediğin yerde tuttuğun dosyalardır. Geliştirici bunların hiçbirini asla almaz; cihazlar arası eşitlemeyi açarsan sunucu yalnızca okuyamadığı bir kopyayı tutar (aşağıya bak). Telefonunun kendi yedeği (iCloud veya Android'in Google hesabına yaptığı yedek), Apple'ın veya Google'ın koşulları altında bunları içerebilir.</p>
 
     <h2>League istemcisi entegrasyonu</h2>
     <p>Windows uygulamasında League istemcisi entegrasyonunu açabilirsin. Sen açana kadar kapalıdır. Uygulama bunun ardından şampiyon seçimini, bilgisayarında çalışan League istemcisinden, o bilgisayarın dışına çıkmayan bir bağlantı üzerinden okur. Yalnızca şampiyon seçiminin sana gösterdiklerini (şampiyonlar, yasaklar ve takımının rolleri) ve bir maçın ne zaman bittiğini okur, istemcide asla hiçbir şeyi değiştirmez ve bunların hiçbirini hiçbir yere göndermez.</p>
@@ -162,6 +162,10 @@
     <h2>Paylaşım kodları</h2>
     <p>Bir paylaşım kodu, bir kadroyu veya yedeği başka bir cihaza taşır. Uygulama onu cihazında, koddan türetilen bir anahtarla şifreler; böylece sunucu yalnızca okuyamadığı verileri tutar ve kodun kendisini asla tutmaz. Veri, kod kullanıldığında silinir ve 30 dakikadan sonra kullanılamaz; o zaman da silinir.</p>
 
+    <h2>Cihazlar arası eşitleme</h2>
+    <p>Eşitleme, Ayarlar'dan açana kadar kapalıdır. Açıkken uygulama, cihazların aynı kalsın diye kadroların, grupların, puanların, dizilimlerin, eşleşmelerin, notların, etiketlerin ve kademe listelerinin tek bir kopyasını istatistik sunucusunda tutar ve bir şey değiştiğinde onu yenisiyle değiştirir. Uygulama kopyayı göndermeden önce cihazında, yalnızca cihazlarının sahip olduğu bir sırdan üretilen anahtarlarla şifreler. Sunucu sırrı asla almaz, bu yüzden kopyayı okuyamaz; kopyayı, ikisi de sırdan üretilen bir kimlik ve bir belirtecin tek yönlü özetiyle, bir de oluşturulma, son değişiklik ve son eşitleme zamanlarıyla saklar. Hesap yoktur; sen veya cihazların hakkında hiçbir şey de yoktur. Başka bir cihaz paylaşım koduyla katılır (yukarıya bak).</p>
+    <p>Bir cihazda eşitlemeyi durdurursan o cihaz verilerini tutar; Her yerde durdur'u seçersen kopya sunucudan silinir. 180 gün boyunca hiçbir cihazın eşitlemediği bir kopya da silinir.</p>
+
     <h2>Dizilim galerisi</h2>
     <p>Başkalarının kopyalayabilmesi için bir dizilimi dizilim galerisinde yayınlayabilirsin. Yayınlamak, dizilimin adını, şampiyonunu, rolünü, yamasını, rünlerini, eşyalarını, sihirdar büyülerini ve yetenek sırasını, yazdığın açıklamayı ve yalnızca yazarsan bir takma adı gönderir. Notların asla gönderilmez. Uygulamayı kullanan herkes yayınlanmış bir dizilimi görebilir, bu yüzden içine kişisel hiçbir şey koyma.</p>
     <p>Hesap yoktur. Cihazın yayınladığı her dizilim için gizli bir anahtar üretir ve sunucu yalnızca onun tek yönlü bir özetini saklar; böylece dizilimi yalnızca o cihaz güncelleyebilir veya kaldırabilir. Anahtar yedeklerinde saklanır, bu yüzden geri yüklenen bir cihaz dizilimi yine yönetebilir.</p>
@@ -177,7 +181,7 @@
     <p>Bir şeyler ters gittiğinde uygulama bir hata raporu gönderebilir, ancak yalnızca sen kabul edersen: Ayarlar → Hata raporları'nda Her zaman gönder veya Asla gönderme'yi seçmedikçe her seferinde sorar. Bir rapor, hatanın türünü ve mesajını, uygulama kodunun içinden geçtiği bölümleri, uygulamada nerede gerçekleştiğini, uygulama sürümünü, cihaz türünü ve işletim sistemi sürümünü içerir. Klasör adları, e-posta adresleri ve Riot ID'ler cihazında ve sunucuda yeniden kaldırılır ve bir rapordaki hiçbir şey onu kimin gönderdiğini söylemez. Bir rapor, aynı hata en son bildirildikten 180 gün sonrasına kadar tutulur.</p>
 
     <h2>Kötüye kullanıma karşı sınırlar</h2>
-    <p>Kötüye kullanımı önlemek için istatistik sunucusu her ağdan gelen paylaşım kodlarını, geri bildirimleri, hata raporlarını, Riot sorgularını ve dizilim galerisinde yayınlanan, kopyalanan ve bildirilen dizilimleri en fazla bir saat boyunca sayar. IP adresinin kendisini değil, tek yönlü bir özetini saklar ve sayıları birkaç saat içinde siler.</p>
+    <p>Kötüye kullanımı önlemek için istatistik sunucusu her ağdan gelen paylaşım kodlarını, eşitlemeleri, geri bildirimleri, hata raporlarını, Riot sorgularını ve dizilim galerisinde yayınlanan, kopyalanan ve bildirilen dizilimleri en fazla bir saat boyunca sayar. IP adresinin kendisini değil, tek yönlü bir özetini saklar ve sayıları birkaç saat içinde siler.</p>
 
     <h2>Çocuklar</h2>
     <p>Roster Control bilerek çocuklardan bilgi toplamaz. Birisi hakkında toplayabileceği tek bilgi, o kişinin Geri bildirim gönder, bir hata raporu veya dizilim galerisinde yayınladığı bir dizilimle göndermeyi seçtikleri ve Ayarlar'da eklediği bir Riot ID'dir.</p>

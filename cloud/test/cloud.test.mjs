@@ -1193,3 +1193,68 @@ test("the gallery checks what's published and how often", async () => {
   assert.equal(await status(galleryPublish()), 429, "10 an hour from one place");
   assert.equal(await status(galleryPublish({}, "198.51.100.77")), 201);
 });
+
+// ── Sync between devices ─────────────────────────────────────────────────────────────────────────
+const SYNC_ID = "c".repeat(32), SYNC_TOKEN = "d".repeat(64), OTHER_TOKEN = "e".repeat(64);
+const syncData = n => Buffer.from(`sealed copy ${n} `.repeat(8)).toString("base64");
+const sync = async (env, op, body, ip) => {
+  const response = await handle(post("/v1/sync/" + op, { id: SYNC_ID, token: SYNC_TOKEN, ...body }, ip), env);
+  return { status: response.status, body: await response.json() };
+};
+
+test("a sync copy is replaced only over the version a device merged with, and only with its token", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  assert.equal((await sync(env, "get", { version: 0 })).status, 404, "nothing yet");
+  assert.equal((await sync(env, "put", { version: 3, data: syncData(1) })).status, 404, "only version 0 makes one");
+  assert.deepEqual(await sync(env, "put", { version: 0, data: syncData(1) }), { status: 200, body: { version: 1 } });
+  const row = db.prepare("SELECT * FROM sync_spaces").get();
+  assert.equal(row.token_hash.length, 64);
+  assert.notEqual(row.token_hash, SYNC_TOKEN, "only a hash of the token is kept");
+  assert.equal(row.size, syncData(1).length);
+
+  assert.deepEqual(await sync(env, "put", { version: 0, data: syncData(9) }), { status: 409, body: { error: "Another device synced first.", version: 1 } }, "two first devices: the second merges");
+  assert.deepEqual(await sync(env, "get", { version: 0 }), { status: 200, body: { version: 1, data: syncData(1) } });
+  assert.deepEqual(await sync(env, "get", { version: 1 }), { status: 200, body: { version: 1 } }, "no data when the device has it");
+
+  assert.deepEqual(await sync(env, "put", { version: 1, data: syncData(2) }), { status: 200, body: { version: 2 } });
+  assert.equal((await sync(env, "put", { version: 1, data: syncData(3) })).status, 409, "made from an older copy");
+  assert.equal((await sync(env, "get", { version: 0 })).body.data, syncData(2));
+
+  assert.equal((await sync(env, "get", { version: 0, token: OTHER_TOKEN })).status, 401);
+  assert.equal((await sync(env, "put", { version: 2, token: OTHER_TOKEN, data: syncData(4) })).status, 401);
+  assert.equal((await sync(env, "delete", { token: OTHER_TOKEN })).status, 401);
+  assert.equal((await sync(env, "get", { version: 0, id: "nope" })).status, 400);
+  assert.equal((await sync(env, "put", { version: 2, data: "<b>" + syncData(4) })).status, 400, "only base64");
+  assert.equal((await sync(env, "put", { version: 2, data: "A".repeat(1_500_004) })).status, 413);
+
+  assert.deepEqual(await sync(env, "delete", {}), { status: 200, body: {} });
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sync_spaces").get().n, 0);
+  assert.equal((await sync(env, "get", { version: 2 })).status, 404, "the other devices learn it stopped");
+  assert.equal((await handle(new Request("https://worker.test/v1/sync/get"), env)).status, 404, "POST only");
+});
+
+test("sync spaces nobody synced for 180 days are deleted, and reads keep a space alive", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  await sync(env, "put", { version: 0, data: syncData(1) });
+  const day = 24 * 60 * 60 * 1000;
+  db.prepare("UPDATE sync_spaces SET seen_at = ?").run(Date.now() - 100 * day);
+  await sync(env, "get", { version: 1 });
+  assert.ok(db.prepare("SELECT seen_at FROM sync_spaces").get().seen_at > Date.now() - day, "a read marks it seen");
+  db.prepare("UPDATE sync_spaces SET seen_at = ?").run(Date.now() - 181 * day);
+  await handle(post("/v1/sync/put", { id: "f".repeat(32), token: SYNC_TOKEN, version: 0, data: syncData(2) }), env);
+  assert.deepEqual(db.prepare("SELECT id FROM sync_spaces").all().map(r => r.id), ["f".repeat(32)]);
+});
+
+test("sync requests are limited per network", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  for (let i = 0; i < 600; i++) assert.equal((await sync(env, "delete", {})).status, 200);
+  assert.equal((await sync(env, "delete", {})).status, 429);
+  assert.equal((await sync(env, "put", { version: 0, data: syncData(1) })).status, 429, "writes share the limit");
+  assert.equal((await sync(env, "get", { version: 0 })).status, 404, "reads have their own");
+  assert.equal((await sync(env, "delete", {}, "198.51.100.8")).status, 200, "another network");
+  assert.equal(requestKind("/v1/sync/put"), "sync.put");
+  assert.equal(requestKind("/v1/sync/get"), "sync.get");
+});

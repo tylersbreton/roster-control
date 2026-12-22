@@ -29,6 +29,8 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
         b.Entity<Roster>(e =>
         {
             e.ToTable("Rosters");
+            e.Property(x => x.SyncId).HasMaxLength(32).IsRequired();
+            e.HasIndex(x => x.SyncId);
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(60).IsRequired();
             e.HasMany<RosterGroup>().WithOne().HasForeignKey(x => x.RosterId).OnDelete(DeleteBehavior.Cascade);
@@ -37,6 +39,8 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
         b.Entity<RosterGroup>(e =>
         {
             e.ToTable("RosterGroups");
+            e.Property(x => x.SyncId).HasMaxLength(32).IsRequired();
+            e.HasIndex(x => x.SyncId);
             e.HasIndex(x => x.RosterId);
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(80).IsRequired();
@@ -47,6 +51,8 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
         b.Entity<RosterEntry>(e =>
         {
             e.ToTable("RosterEntries");
+            e.Property(x => x.SyncId).HasMaxLength(32).IsRequired();
+            e.HasIndex(x => x.SyncId);
             e.HasKey(x => x.Id);
             e.Property(x => x.ChampionId).HasMaxLength(64).IsRequired();
             e.HasIndex(x => new { x.GroupId, x.ChampionId }).IsUnique();
@@ -64,6 +70,8 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
         b.Entity<Matchup>(e =>
         {
             e.ToTable("Matchups");
+            e.Property(x => x.SyncId).HasMaxLength(32).IsRequired();
+            e.HasIndex(x => x.SyncId);
             e.HasKey(x => x.Id);
             e.Property(x => x.ChampionId).HasMaxLength(64).IsRequired();
             e.Property(x => x.OpponentId).HasMaxLength(64).IsRequired();
@@ -74,6 +82,8 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
         b.Entity<Build>(e =>
         {
             e.ToTable("Builds");
+            e.Property(x => x.SyncId).HasMaxLength(32).IsRequired();
+            e.HasIndex(x => x.SyncId);
             e.HasKey(x => x.Id);
             e.Property(x => x.ChampionId).HasMaxLength(64).IsRequired();
             e.Property(x => x.Name).HasMaxLength(80).IsRequired();
@@ -95,6 +105,8 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
         b.Entity<TierList>(e =>
         {
             e.ToTable("TierLists");
+            e.Property(x => x.SyncId).HasMaxLength(32).IsRequired();
+            e.HasIndex(x => x.SyncId);
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(60).IsRequired();
             e.Property(x => x.Tiers).HasColumnName("TiersJson").HasConversion(JsonConverter<List<TierData>>(), JsonComparer<List<TierData>>());

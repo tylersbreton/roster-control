@@ -3,6 +3,12 @@ namespace RosterControl.Core.Model;
 // Persistent user data. These are plain classes; the Data project maps them with EF Core (SQLite).
 // Champions, items, runes and spells are referenced by their stable Data Dragon identifiers.
 
+/// <summary>Ids that name the same item on every device that syncs (Core/Sync): 32 random hex characters.</summary>
+public static class SyncIds
+{
+    public static string New() => Guid.NewGuid().ToString("N");
+}
+
 /// <summary>
 /// A named set of roster groups, e.g. "Solo/Duo", "Flex" or "ARAM". Builds, matchups, notes and tags belong to the
 /// champion and are shared by every roster.
@@ -10,6 +16,8 @@ namespace RosterControl.Core.Model;
 public sealed class Roster
 {
     public int Id { get; set; }
+    /// <summary>The same item on every synced device (random; see Core/Sync). Never copied to a new item.</summary>
+    public string SyncId { get; set; } = SyncIds.New();
     public string Name { get; set; } = "";
     public int SortOrder { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
@@ -29,6 +37,8 @@ public enum RosterTemplate
 public sealed class RosterGroup
 {
     public int Id { get; set; }
+    /// <summary>The same item on every synced device (random; see Core/Sync). Never copied to a new item.</summary>
+    public string SyncId { get; set; } = SyncIds.New();
     public int RosterId { get; set; }
     public string Name { get; set; } = "";
     /// <summary>Optional role the group represents (drives the group icon and the role of new builds).</summary>
@@ -44,6 +54,8 @@ public sealed class RosterGroup
 public sealed class RosterEntry
 {
     public int Id { get; set; }
+    /// <summary>The same item on every synced device (random; see Core/Sync). Never copied to a new item.</summary>
+    public string SyncId { get; set; } = SyncIds.New();
     public int GroupId { get; set; }
     /// <summary>Data Dragon champion id (e.g. "MonkeyKing").</summary>
     public string ChampionId { get; set; } = "";
@@ -70,6 +82,8 @@ public sealed class ChampionProfile
 public sealed class Matchup
 {
     public int Id { get; set; }
+    /// <summary>The same item on every synced device (random; see Core/Sync). Never copied to a new item.</summary>
+    public string SyncId { get; set; } = SyncIds.New();
     public string ChampionId { get; set; } = "";
     public string OpponentId { get; set; } = "";
     /// <summary>Role this matchup applies to; null = all roles.</summary>
@@ -84,6 +98,8 @@ public sealed class Matchup
 public sealed class Build
 {
     public int Id { get; set; }
+    /// <summary>The same item on every synced device (random; see Core/Sync). Never copied to a new item.</summary>
+    public string SyncId { get; set; } = SyncIds.New();
     public string ChampionId { get; set; } = "";
     public string Name { get; set; } = "New build";
     public Position? Role { get; set; }
@@ -178,6 +194,8 @@ public sealed class ItemBlockData
 public sealed class TierList
 {
     public int Id { get; set; }
+    /// <summary>The same item on every synced device (random; see Core/Sync). Never copied to a new item.</summary>
+    public string SyncId { get; set; } = SyncIds.New();
     public string Name { get; set; } = "";
     /// <summary>Optional role the list ranks champions for (filters the pool and labels the list); null = any role.</summary>
     public Position? Role { get; set; }

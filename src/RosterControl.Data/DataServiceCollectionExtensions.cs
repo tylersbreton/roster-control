@@ -20,6 +20,9 @@ public static class DataServiceCollectionExtensions
         services.AddSingleton<RosterRepository>();
         services.AddSingleton<PreferencesStore>();
         services.AddSingleton<BackupService>();
+        // Sync between devices (off until turned on): its state file sits next to the database.
+        services.AddSingleton(sp => new SyncEngine(sp.GetRequiredService<RosterRepository>(), sp.GetRequiredService<ISyncServer>(),
+            Path.Combine(sp.GetRequiredService<IAppPaths>().Root, "sync.json")));
         return services;
     }
 }

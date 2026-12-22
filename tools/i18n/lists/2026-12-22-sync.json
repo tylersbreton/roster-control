@@ -1,0 +1,311 @@
+[
+ {
+  "key": "{0} hours ago",
+  "plural": "{0} hour ago",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "{0} minutes ago",
+  "plural": "{0} minute ago",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "A code (and QR code) for your other device: it works once, for 30 minutes",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Add a device",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
+  ]
+ },
+ {
+  "key": "Add a device…",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Another device already syncs: enter the code it shows under Add a device",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Another device has a newer version of Roster Control. Update this one to keep syncing.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Couldn't delete the synced copy: ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Couldn't join: ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Couldn't sync. It tries again in a few minutes.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Couldn't turn sync on: ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Join and merge",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Join with a code…",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "just now",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Keep your rosters, builds, matchups, notes and tier lists the same on all your devices. Changes sync by themselves, encrypted on this device, so the server can't read them. No account needed: devices join with a code.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Not synced yet",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Off. Your data stays on this device.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Offline. Changes sync when you're back online.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "On the other device, open Settings → Sync between devices and choose Join with a code, or scan the QR code with an iPhone's camera. It works once, for 30 minutes.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
+  ]
+ },
+ {
+  "key": "Start syncing from this device, then add your other devices with a code",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Stop and delete",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Stop everywhere…",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Stop syncing",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs",
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Stop syncing on every device?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Stop syncing on this device?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Stops every device and deletes the synced copy from the server",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Switch",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Switch syncs?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync between devices",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Sync is on: this device has the synced data.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync is on.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync is on. Add your other devices with a code.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync now",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Sync stopped on this device.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync stopped, and the synced copy is deleted.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync this device's data too?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Sync was stopped on another device. This device keeps its data.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Synced {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Syncing…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "That code isn't a sync code.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "That sync isn't on the server anymore. Ask the other device for a new code.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "The synced copy is deleted from the server, and your other devices stop syncing the next time they try. Every device keeps the data it has.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "There's too much to sync. Remove some builds or notes, or move data with a backup instead.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device already syncs with other devices. It stops syncing with them and joins the new ones instead.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device already syncs with that one.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device can't open the synced copy anymore. Stop syncing, then join again with a new code.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device has its own rosters, builds or notes. They're added to the synced data, so every device gets them. Where both have notes for the same champion, the synced ones are kept.\n\nA backup of this device's data is saved first.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device keeps its data, but changes no longer go to or come from your other devices. They go on syncing with each other.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "this device's sync",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Too many syncs from this network. It tries again later.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Turn on sync",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ }
+]

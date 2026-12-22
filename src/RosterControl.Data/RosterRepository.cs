@@ -9,7 +9,7 @@ namespace RosterControl.Data;
 /// All reads and writes of user data. Every call uses its own short-lived context; writes are serialised so the UI can
 /// fire them without coordinating. Returned objects are detached copies.
 /// </summary>
-public sealed class RosterRepository
+public sealed partial class RosterRepository
 {
     public const string SeededPreferenceKey = "data.seeded";
 
@@ -414,11 +414,12 @@ public sealed class RosterRepository
             copy.SortOrder = max + 1;
             db.Builds.Add(copy);
         }
-        else if (await db.Builds.AsNoTracking().Where(b => b.Id == copy.Id).Select(b => new { b.GalleryId, b.GalleryKey, b.GalleryPublishedAt })
+        else if (await db.Builds.AsNoTracking().Where(b => b.Id == copy.Id).Select(b => new { b.SyncId, b.GalleryId, b.GalleryKey, b.GalleryPublishedAt })
                      .FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } stored)
         {
             // The gallery link only changes through SetBuildGalleryAsync: an editor's older copy can't drop it.
             (copy.GalleryId, copy.GalleryKey, copy.GalleryPublishedAt) = (stored.GalleryId, stored.GalleryKey, stored.GalleryPublishedAt);
+            copy.SyncId = stored.SyncId; // the same build on every synced device
             db.Builds.Update(copy);
         }
         else
