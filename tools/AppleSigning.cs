@@ -150,7 +150,14 @@ try
         Line("WIDGETS_DEV_PROFILE", profiles[2].Path);
         Line("WIDGETS_DIST_PROFILE", profiles[3].Path);
     }
-    WritePrivate(Path.Combine(state, "signing.env"), env.ToString());
+    // Any other line already there was written by another branch's copy of this tool: keep it.
+    string[] owned = ["DEV_IDENTITY", "DEV_PROFILE", "DIST_IDENTITY", "DIST_PROFILE", "MAC_IDENTITY", "SIGNING_KEYCHAIN", "SIGNING_KEYCHAIN_PASSWORD_FILE", "WIDGETS_DEV_PROFILE", "WIDGETS_DIST_PROFILE"];
+    var envFile = Path.Combine(state, "signing.env");
+    if (File.Exists(envFile))
+        foreach (var kept in File.ReadAllLines(envFile))
+            if (kept.Split('=', 2) is [var name, _] && !owned.Contains(name))
+                env.Append(kept).Append('\n');
+    WritePrivate(envFile, env.ToString());
 
     Console.WriteLine();
     Console.WriteLine($"Signing is ready: {dev.Identity} (devices), {dist.Identity} (TestFlight and the App Store).");
