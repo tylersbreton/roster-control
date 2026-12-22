@@ -21,6 +21,7 @@ again button). The App Store numbers come from Apple's daily report, so they say
 | Requests, actions, countries and regions, app versions and platforms | The Worker counts every request into Workers Analytics Engine (`roster_control_usage`), read with its SQL API | Live (seconds) |
 | Worker requests, errors, CPU time; D1 reads, writes, size | Cloudflare's GraphQL analytics | Live (a minute or two) |
 | Stored data: games, timelines, regions, shares, feedback, meta stats days, download snapshots | D1 (`roster-control-meta`), counted | Live |
+| The Data tab's lists | D1, a page at a time when asked | Live |
 | App error reports, Worker errors | D1 (`app_errors`, `worker_errors` and their per-day tables) | Live |
 | Windows downloads and updates | GitHub's releases API (from your browser), with the nightly snapshots from the Worker | Live |
 | iPhone and iPad downloads | Apple's daily sales report, recorded each morning | "As of" the newest day Apple published |
@@ -68,7 +69,30 @@ If Workers Paid is ever turned on, the caps are far below what it includes, so t
   folder paths, emails and Riot IDs removed before it leaves the device and again in the Worker; the app version,
   platform and OS. The same error is grouped under one fingerprint and counted per day; days older than 180 are
   deleted.
-- **Feedback emails** stay in D1 as before; the dashboard shows only how many there are.
+- **Feedback emails** stay in D1 as before; the Dashboard shows only how many there are, and the Data tab lists them
+  (to remove one when someone asks).
+
+## The Data tab
+
+**Data** in the top bar (or `#data` at the end of the address) lists what the Worker's database holds, to find and
+remove it: synced copies, share codes, feedback emails, app error reports, Worker errors, Riot games and shared builds
+(`lib/manage.mjs`).
+
+- **Finding.** 50 rows a page, newest first (or oldest, largest, most reported...), with a search: an id's start for
+  synced copies and share codes, an email or issue number, an error's type or message, a match id or a player's
+  `Name#TAG` (which reads every stored game, so it costs more of the day's reads), a build's name, champion or nickname.
+  Games can also be narrowed to a region. Encrypted data (synced copies, share codes) shows only its size and dates.
+- **Removing.** One row (its Remove button), the rows picked with their boxes, everything matching the search, everything
+  older than a number of days, or all of a kind. One row asks once; more than one asks you to type how many, and the
+  server removes them only if that's still how many there are (otherwise it says how many there are now). A removal
+  that would write more rows than the dashboard may use today is refused, with the advice to remove fewer at a time.
+- **What goes with it.** A game's timeline, an error kind's daily counts, a build's reports. The players removed at
+  their request (`riot_removed`) aren't listed: removing one would put their Riot ID back into games stored later.
+- **The log.** Every removal (and every build deleted from the Reported builds list) is written to `admin_log`: when,
+  which admin, what kind, how the rows were picked and how many. Never the rows themselves (no ids, emails or search
+  words). The tab shows the last 100.
+- Removing a synced copy stops that sync on every device: each finds it gone and turns sync off. Removing a share code
+  makes its code stop working; a game is fetched from Riot again the next time someone looks it up.
 
 ## One-time setup
 
@@ -113,7 +137,10 @@ cut them off at once: Zero Trust → *Access* → *Applications* → "Roster Con
   doesn't check out, it answers 403: it fails closed.
 - **No outside code.** The charts and map are drawn by the page's own scripts (no CDN), under a strict Content Security
   Policy, and nothing is cached.
-- **Read only.** The site only reads the app's data: its D1 queries are `SELECT`s apart from its own two tables (`admin_usage`, `admin_cache`: counts and its own answers), and the analytics token can only read.
+- **Changes only when asked.** The site reads the app's data; it changes it only when the admin acts (keeping, taking
+  down or deleting a reported build, or a removal on the Data tab), from the dashboard's own page (a POST from another
+  origin is refused), and every removal is logged (`admin_log`). Its own tables are `admin_usage`, `admin_cache` and
+  `admin_log`. The analytics token can only read.
 
 ## Working on it locally
 

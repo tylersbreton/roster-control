@@ -1,13 +1,18 @@
 // GET /api/all?range=7d   everything the dashboard shows from the server, each part ok or with its error
 // GET /api/live           the last hour by minute and the last five minutes by country
 // POST /api/gallery        {id, action}: what the admin decided about a reported gallery build (lib/data.mjs galleryAction)
+// GET /api/data?kind=sync&q=&region=&order=&page=   the Data tab: a page of one kind's rows (lib/manage.mjs list)
+// GET /api/data?kind=log   the last 100 removals
+// POST /api/data           {kind, pick, action: "count"}: how many a removal would take;
+//                          {kind, pick, action: "remove", expect}: remove them, if there are still exactly `expect`
 //
 // Every part goes through lib/budget.mjs: answers are reused for a while, and nothing runs that would take the
 // dashboard past its share of Cloudflare's free daily allowances. Each answer says when it was worked out ("at"), and
 // "held" when it's an older one shown to stay within the share. "budget" says how much of the share is used.
 import { usage, live, cloudflare, storage, errors, downloads, gallery, galleryAction, rangeOf } from "../../lib/data.mjs";
-import { Budget, cached, forgetAnswer } from "../../lib/budget.mjs";
+import { Budget, cached, forgetAnswer, meteredDb } from "../../lib/budget.mjs";
 import { sameOrigin } from "../../lib/access.mjs";
+import { list as listData, count as countData, remove as removeData, log as removalLog } from "../../lib/manage.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
@@ -25,8 +30,33 @@ const PARTS = {
   gallery: { ttl: 120_000, meters: ["d1.rows_read"], estimate: { "d1.rows_read": 2_000 } },
 };
 
+// What one Data tab request may read at most (a search through every stored game reads each of them once).
+const DATA_READS = 200_000;
+
+/** Runs a Data tab request on D1 counted into the budget, refused when today's share can't cover it. */
+async function onData(env, now, fn) {
+  budget.spend("requests", 1);
+  try {
+    await budget.sync(env.DB, now);
+  } catch (e) {
+    return json({ error: `The dashboard's daily limits couldn't be checked (${String(e?.message ?? e).slice(0, 160)})` }, 503);
+  }
+  if (!budget.canSpend({ "d1.rows_read": DATA_READS }, now)) return json({ error: "Held to stay within the dashboard's share of Cloudflare's free daily allowance; it frees up through the day." }, 429);
+  try {
+    return json(await fn(meteredDb(env.DB, budget, {})));
+  } catch (e) {
+    return json({ error: String(e?.message ?? e).slice(0, 300), ...(e?.n !== undefined ? { n: e.n } : {}) }, e?.status ?? 400);
+  }
+}
+
 export async function onRequestGet({ request, env, params, data }) {
   const name = [params.path ?? []].flat().join("/");
+  if (name === "data") {
+    const q = new URL(request.url).searchParams;
+    const kind = q.get("kind");
+    return onData(env, Date.now(), db => (kind === "log" ? removalLog(db).then(items => ({ items }))
+      : listData(db, kind, { q: q.get("q") ?? "", region: q.get("region") ?? "", order: q.get("order") ?? "recent", page: q.get("page") ?? 0 })));
+  }
   if (name !== "live" && name !== "all") return new Response("Not found", { status: 404 });
   const now = Date.now();
   const range = rangeOf(new URL(request.url).searchParams.get("range"));
@@ -56,9 +86,9 @@ export async function onRequestGet({ request, env, params, data }) {
   return json({ at: new Date(now).toISOString(), range, admin: data.email, usage: u, cloudflare: c, storage: s, errors: e, downloads: d, gallery: g, budget: budget.report(now) });
 }
 
-export async function onRequestPost({ request, env, params }) {
+export async function onRequestPost({ request, env, params, data }) {
   const name = [params.path ?? []].flat().join("/");
-  if (name !== "gallery") return new Response("Not found", { status: 404 });
+  if (name !== "gallery" && name !== "data") return new Response("Not found", { status: 404 });
   // Access has already let the admin in (_middleware.js); a change must also come from the dashboard's own page.
   if (!sameOrigin(request)) return json({ error: "Changes come only from the dashboard itself." }, 403);
   let body;
@@ -67,9 +97,22 @@ export async function onRequestPost({ request, env, params }) {
   } catch {
     return json({ error: "Send JSON." }, 400);
   }
+  if (name === "data") {
+    const now = Date.now();
+    const pick = body?.pick && typeof body.pick === "object" ? body.pick : {};
+    if (body?.action === "count") return onData(env, now, db => countData(db, body.kind, pick, now));
+    if (body?.action !== "remove") return json({ error: "Unknown action." }, 400);
+    return onData(env, now, async db => {
+      const done = await removeData(db, body.kind, pick, { expect: body.expect, admin: data?.email ?? "", now, canWrite: rows => budget.canSpend({ "d1.rows_written": rows }, now) });
+      for (const key of ["storage", "gallery", "errors"]) forgetAnswer(key);
+      return done;
+    });
+  }
   budget.spend("requests", 1);
   try {
     const found = await galleryAction(env.DB, body?.id, body?.action);
+    // A build deleted from the reported list is a removal like the Data tab's: logged the same way.
+    if (found && body?.action === "delete") await env.DB.prepare(`INSERT INTO admin_log (at, admin, kind, scope, count) VALUES (?, ?, 'gallery', 'reported', 1)`).bind(Date.now(), String(data?.email ?? "").slice(0, 200)).run();
     forgetAnswer("gallery");
     return found ? json({ ok: true }) : json({ error: "That build isn't in the gallery anymore." }, 404);
   } catch (e) {

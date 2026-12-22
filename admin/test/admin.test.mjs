@@ -6,6 +6,7 @@ import { verify, tokenOf, resetKeyCache, sameOrigin } from "../lib/access.mjs";
 import { foldRegions, placeRows, usage, live, storage, errors, gallery, galleryAction, cloudflare, part, rangeOf, MIN_REGION_REQUESTS } from "../lib/data.mjs";
 import { onRequest as middleware } from "../functions/_middleware.js";
 import { Budget, LIMITS, allowance, cached, meteredDb, forgetAnswers } from "../lib/budget.mjs";
+import { list as listData, count as countData, remove as removeData, log as removalLog, KINDS, PAGE } from "../lib/manage.mjs";
 
 const migrations = readdirSync(new URL("../../cloud/migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
   .map(f => readFileSync(new URL(`../../cloud/migrations/${f}`, import.meta.url), "utf8")).join("\n");
@@ -341,4 +342,104 @@ test("answers are reused, and nothing runs that would go over what may be used b
   forgetAnswers();
   const kept = await cached({ db: d1(db), budget: new Budget(), now: now + 1_000 }, { key: "kept", ttl: 60_000, persist: true }, async () => assert.fail("worked out again"));
   assert.deepEqual(kept.data, { n: 7 });
+});
+
+// ---- The Data tab (lib/manage.mjs) ----
+
+function dataDb(now) {
+  const db = new DatabaseSync(":memory:");
+  db.exec(migrations);
+  const day = 86_400_000;
+  const players = (...ids) => JSON.stringify({ players: ids.map(([name, tag]) => ({ puuid: "p", name, tag, team: 100 })) });
+  const game = (id, platform, ageDays, data) => db.prepare("INSERT INTO riot_matches (id, platform, queue, patch, started_at, data, fetched_at, raw) VALUES (?, ?, 420, '16.23', ?, ?, ?, 'zz')").run(id, platform, now - ageDays * day, data, now - ageDays * day);
+  game("NA1_1", "na1", 1, players(["TBiggs", "1414"], ["Someone", "NA1"]));
+  game("NA1_2", "na1", 400, players(["Someone", "NA1"]));
+  game("EUW1_3", "euw1", 500, players(["T%Biggs", "EUW"]));
+  for (const id of ["NA1_1", "NA1_2"]) db.prepare("INSERT INTO riot_timelines (id, data, fetched_at) VALUES (?, '{}', ?)").run(id, now);
+  db.prepare("INSERT INTO riot_removed (puuid_hash, removed_at) VALUES ('abc', ?)").run(now);
+  const space = (id, ageDays, size) => db.prepare("INSERT INTO sync_spaces (id, token_hash, version, data, size, created_at, updated_at, seen_at) VALUES (?, 'h', 1, 'x', ?, ?, ?, ?)").run(id, size, now - ageDays * day, now - ageDays * day, now - ageDays * day);
+  space("a".repeat(32), 1, 100);
+  space("b".repeat(32), 200, 900);
+  space("c".repeat(32), 300, 50);
+  db.prepare("INSERT INTO feedback_contacts (issue, email, created_at) VALUES (12, 'sam@example.com', ?), (40, 'kim@example.com', ?)").run(now - 40 * day, now - day);
+  db.prepare(`INSERT INTO app_errors VALUES ('${"f".repeat(20)}', 'System.Exception', 'boom', 'at X()', 'stack', 'Insights', 'Windows', ?, ?, 3, '1.17.0', 'windows')`).run(now - 9 * day, now - 8 * day);
+  db.prepare(`INSERT INTO app_error_days VALUES ('2026-12-10', '${"f".repeat(20)}', '1.17.0', 'windows', 2), ('2026-12-11', '${"f".repeat(20)}', '1.17.0', 'ios', 1)`).run();
+  db.prepare(`INSERT INTO gallery_builds (id, owner, champion, role, patch, name, build, reports, created_at, updated_at) VALUES ('g1', 'o', 'Ahri', 'Middle', '16.24', 'Burst', '{}', 2, ?, ?)`).run(now, now);
+  db.prepare(`INSERT INTO gallery_reports VALUES ('g1', 'spam', 1), ('g1', 'text', 1)`).run();
+  db.prepare(`INSERT INTO admin_cache (key, at, body, cost) VALUES ('storage', 1, '{}', '{}')`).run();
+  return db;
+}
+
+test("the Data tab lists each kind newest first, searches, filters by region and pages", async () => {
+  const now = Date.UTC(2026, 11, 22, 12);
+  const db = dataDb(now);
+  const sync = await listData(d1(db), "sync", {}, now);
+  assert.equal(sync.total, 3);
+  assert.deepEqual(sync.items.map(r => r.id[0]), ["a", "b", "c"], "last synced, newest first");
+  assert.deepEqual((await listData(d1(db), "sync", { order: "largest" }, now)).items.map(r => r.size), [900, 100, 50]);
+  assert.equal(JSON.stringify(sync).includes('"data"'), false, "never the encrypted data itself");
+  assert.deepEqual((await listData(d1(db), "sync", { q: "BB" }, now)).items.map(r => r.id[0]), ["b"], "an id's start, any case");
+
+  const byPlayer = await listData(d1(db), "games", { q: "Someone#NA1" }, now);
+  assert.deepEqual(byPlayer.items.map(r => r.id), ["NA1_1", "NA1_2"], "a Riot ID finds the games it played");
+  assert.deepEqual((await listData(d1(db), "games", { q: "T%Biggs" }, now)).items.map(r => r.id), ["EUW1_3"], "% is a letter, not a wildcard");
+  assert.deepEqual((await listData(d1(db), "games", { q: "na1_2" }, now)).items.map(r => r.id), ["NA1_2"], "a match id");
+  assert.deepEqual((await listData(d1(db), "games", { region: "euw1" }, now)).items.map(r => r.id), ["EUW1_3"]);
+  assert.deepEqual(byPlayer.regions, [{ region: "na1", n: 2 }, { region: "euw1", n: 1 }]);
+  assert.ok(byPlayer.items[0].size > 0, "the game's size, trimmed and raw");
+
+  assert.deepEqual((await listData(d1(db), "feedback", { q: "#12" }, now)).items.map(r => r.email), ["sam@example.com"], "by issue number");
+  assert.deepEqual((await listData(d1(db), "feedback", { q: "kim" }, now)).items.map(r => r.id), [40]);
+  assert.equal((await listData(d1(db), "gallery", { q: "ahri" }, now)).items[0].hidden, false);
+
+  for (let i = 0; i < PAGE + 5; i++) db.prepare("INSERT INTO feedback_contacts (issue, email, created_at) VALUES (?, 'x@example.com', ?)").run(1000 + i, now - i);
+  const page2 = await listData(d1(db), "feedback", { page: 1 }, now);
+  assert.equal(page2.items.length, 7);
+  assert.equal(page2.total, PAGE + 7);
+
+  await assert.rejects(listData(d1(db), "riot_removed", {}, now), /Unknown kind/, "the removed players aren't listed");
+  await assert.rejects(listData(d1(db), "games", { region: "na1' OR 1=1 --" }, now), /Unknown region/);
+  assert.equal((await listData(d1(db), "games", { order: "id; DROP TABLE riot_matches" }, now)).total, 3, "an unknown order falls back");
+});
+
+test("removing takes related rows, only the confirmed count, within the day's writes, and is logged without the rows", async () => {
+  const now = Date.UTC(2026, 11, 22, 12);
+  const db = dataDb(now);
+  const n = sql => db.prepare(sql).get().n;
+
+  assert.deepEqual(await countData(d1(db), "games", { days: 365 }, now), { n: 2, related: 1, writes: 2 * 2 + 1 });
+  await assert.rejects(removeData(d1(db), "games", { days: 365 }, { expect: 3, now }), e => e.status === 409 && e.n === 2, "the count the admin typed must still be right");
+  assert.equal(n("SELECT COUNT(*) AS n FROM riot_matches"), 3, "nothing removed");
+  await assert.rejects(removeData(d1(db), "games", { days: 365 }, { expect: 2, now, canWrite: () => false }), e => e.status === 429);
+  assert.equal(n("SELECT COUNT(*) AS n FROM riot_matches"), 3, "nothing removed past the day's writes");
+
+  assert.deepEqual(await removeData(d1(db), "games", { days: 365 }, { expect: 2, admin: "admin@example.com", now }), { removed: 2, related: 1 });
+  assert.equal(n("SELECT COUNT(*) AS n FROM riot_matches"), 1);
+  assert.equal(n("SELECT COUNT(*) AS n FROM riot_timelines WHERE id = 'NA1_2'"), 0, "a game's timeline goes with it");
+  assert.equal(n("SELECT COUNT(*) AS n FROM riot_timelines WHERE id = 'NA1_1'"), 1, "the kept game's stays");
+  assert.equal(n("SELECT COUNT(*) AS n FROM riot_removed"), 1, "the players removed at their request stay removed");
+  assert.equal(n("SELECT COUNT(*) AS n FROM admin_cache WHERE key = 'storage'"), 0, "the stored counts are worked out again");
+
+  await removeData(d1(db), "appErrors", { ids: ["f".repeat(20)] }, { expect: 1, now: now + 1 });
+  assert.equal(n("SELECT COUNT(*) AS n FROM app_error_days"), 0, "an error kind's days go with it");
+  await removeData(d1(db), "gallery", { matching: true, q: "Burst" }, { expect: 1, now: now + 2 });
+  assert.equal(n("SELECT COUNT(*) AS n FROM gallery_reports"), 0, "a build's reports go with it");
+  await removeData(d1(db), "feedback", { ids: ["12"] }, { expect: 1, now: now + 3 });
+  assert.deepEqual(db.prepare("SELECT email FROM feedback_contacts").all().map(r => r.email), ["kim@example.com"]);
+  await removeData(d1(db), "sync", { all: true }, { expect: 3, now: now + 4 });
+  assert.equal(n("SELECT COUNT(*) AS n FROM sync_spaces"), 0);
+
+  const log = await removalLog(d1(db));
+  assert.deepEqual(log.map(r => [r.kind, r.scope, r.count]), [["sync", "all", 3], ["feedback", "picked", 1], ["gallery", "matching a search", 1], ["appErrors", "picked", 1], ["games", "older than 365 days", 2]]);
+  assert.equal(log.at(-1).admin, "admin@example.com");
+  assert.equal(log[0].label, KINDS.sync.label);
+  const logged = JSON.stringify(db.prepare("SELECT * FROM admin_log").all());
+  for (const secret of ["kim@", "sam@", "Burst", "NA1_2", "f".repeat(20)]) assert.equal(logged.includes(secret), false, `the log never keeps ${secret}`);
+
+  await assert.rejects(removeData(d1(db), "games", { matching: true }, { expect: 1, now }), /Search or pick/, "matching needs a search");
+  await assert.rejects(removeData(d1(db), "games", { ids: ["x' OR 1=1 --"] }, { expect: 1, now }), /isn't one of this list's rows/);
+  await assert.rejects(removeData(d1(db), "games", { ids: Array.from({ length: 101 }, (_, i) => `NA1_${i}`) }, { expect: 101, now }), /1 to 100/);
+  await assert.rejects(removeData(d1(db), "games", { days: 0 }, { expect: 0, now }), /1 to 3,650/);
+  await assert.rejects(removeData(d1(db), "games", {}, { expect: 1, now }), /Pick what/);
+  assert.equal(n("SELECT COUNT(*) AS n FROM riot_matches"), 1, "none of those removed anything");
 });
