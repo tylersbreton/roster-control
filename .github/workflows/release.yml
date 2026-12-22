@@ -138,6 +138,14 @@ jobs:
           dotnet vpk upload github --channel osx --merge --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} \
             -o artifacts/mac/Releases --releaseName "Roster Control ${GITHUB_REF_NAME#v}" --tag ${{ github.ref_name }}
 
+      - name: Add RELEASES-osx (vpk upload leaves it out)
+        # The app never reads it (Velopack reads releases.osx.json), so its download count is the crawler that fetches
+        # every file once: tools/downloads.mjs and the admin dashboard back that many out of the Mac's numbers, as
+        # RELEASES does for Windows.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$GITHUB_REF_NAME" artifacts/mac/Releases/RELEASES-osx --repo "$GITHUB_REPOSITORY" --clobber
+
       - name: Mac download in the release notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
