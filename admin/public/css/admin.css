@@ -103,7 +103,8 @@ h2.section { grid-column: span 12; margin: 18px 0 -4px; font-size: 12px; letter-
 .card .sub { color: var(--ink-2); font-size: 12px; margin-top: 2px; }
 .card header .tools { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 .card .tools .btn { padding: 3px 9px; font-size: 12px; }
-#map header .tools { flex-wrap: wrap; flex-shrink: 1; justify-content: flex-end; }
+#map header .tools, #windows header .tools { flex-wrap: wrap; flex-shrink: 1; justify-content: flex-end; }
+.card .tools .segmented button { padding: 3px 9px; font-size: 12px; }
 .card .tools select { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 6px; padding: 3px 6px; font-size: 12px; }
 /* Refreshing: a light sweeps along the card's top edge (the numbers stay put until the new ones arrive). */
 .card { overflow: hidden; }

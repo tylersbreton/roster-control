@@ -48,6 +48,7 @@ const RANGE_LABEL = { "1h": "the last hour", "24h": "the last 24 hours", "7d": "
 const state = {
   range: localStorage.getItem("admin.range") ?? "7d",
   auto: localStorage.getItem("admin.auto") !== "0",
+  downloadsMode: localStorage.getItem("admin.downloadsMode") === "total" ? "total" : "daily",
   all: null, live: null, github: null,
   view: location.hash === "#data" ? "data" : "dashboard",
   mapGroup: "all", mapPlatform: "all", mapVersion: "all", country: null, usState: null, tables: new Set(), expandedError: null,
@@ -235,6 +236,12 @@ function fill(id, part, chart, tableOf) {
 
 /** Under a card whose numbers are an older answer, kept to stay within the day's share of the free allowances. */
 const heldNote = part => h("div", { class: "held" }, `As of ${fmt.time(part.at)}: held to stay within the dashboard's share of Cloudflare's free daily allowance.`);
+
+document.querySelectorAll("#downloads-mode button").forEach(b => b.addEventListener("click", () => {
+  state.downloadsMode = b.dataset.mode;
+  localStorage.setItem("admin.downloadsMode", state.downloadsMode);
+  renderDesktop();
+}));
 
 document.querySelectorAll("[data-table]").forEach(b => b.addEventListener("click", () => {
   const id = b.dataset.table;
@@ -535,8 +542,9 @@ function renderClients() {
 }
 
 /**
- * Windows and the Mac side by side: each platform's model, and one row per day for both. The numbers are all-time
- * totals, so a day one platform has no snapshot for keeps its last total (zero before its first release).
+ * Windows and the Mac side by side: each platform's model, and one row per day for both. The totals are all-time, so a
+ * day one platform has no snapshot for keeps its last total (zero before its first release); its daily numbers are
+ * zero that day (they land on the next snapshot), and unknown (null) on the first recorded day.
  */
 function desktopModel() {
   const d = partOf("downloads");
@@ -544,7 +552,11 @@ function desktopModel() {
   const github = state.github?.releases ?? null, recorded = d.ok ? d.data.releaseDays ?? [] : [], now = new Date();
   const win = computeDownloads(recorded, github, now, "win"), mac = computeDownloads(recorded, github, now, "mac");
   const zero = { installs: 0, copies: 0 };
-  const at = (series, day) => series.findLast(s => s.day <= day) ?? zero;
+  const at = (series, day) => {
+    const s = series.findLast(s => s.day <= day) ?? zero;
+    const first = series[0]?.day === day && s.newInstalls === null;
+    return { ...s, newInstalls: s.day === day ? s.newInstalls : first ? null : 0, newCopies: s.day === day ? s.newCopies : first ? null : 0 };
+  };
   const days = [...new Set([...win.series, ...mac.series].map(s => s.day))].sort().map(day => ({ day, win: at(win.series, day), mac: at(mac.series, day) }));
   // One row per release: Mac files from 1.17.0 on, so older releases have no Mac numbers.
   const byTag = new Map();
@@ -560,22 +572,34 @@ function renderDesktop() {
   asof.textContent = state.github?.releases ? "live" : "recorded";
   asof.className = state.github?.releases ? "asof live" : "asof";
   if (!model) return fill("windows", partOf("downloads"));
-  const x = model.days.map(s => new Date(s.day + "T12:00:00Z"));
+  const daily = state.downloadsMode === "daily";
+  document.querySelectorAll("#downloads-mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === state.downloadsMode)));
+  document.getElementById("windows-sub").textContent = daily
+    ? "GitHub release downloads a day, with automated ones backed out"
+    : "GitHub release downloads with automated ones backed out (running total)";
+  // Daily: the first recorded day has nothing before it, so the chart starts the day after.
+  const days = daily ? model.days.filter(s => s.win.newInstalls !== null || s.mac.newInstalls !== null) : model.days;
+  const x = days.map(s => new Date(s.day + "T12:00:00Z"));
+  const installs = daily ? "newInstalls" : "installs", copies = daily ? "newCopies" : "copies";
+  const v = (s, key, part) => s[key][part] ?? 0;
   const n = (r, key, part) => (r[key] ? fmt.int(r[key][part]) : "–");
   fill("windows", { ok: true }, el => {
-    timeChart(el, { x, stacked: false, total: false, key: "windows", series: [
-      { label: "Windows: new installs (zip downloads)", color: "--s1", values: model.days.map(s => s.win.installs) },
-      { label: "Windows: installed copies updating", color: "--s2", values: model.days.map(s => s.win.copies) },
-      { label: "Mac: new installs (zip downloads)", color: "--s3", values: model.days.map(s => s.mac.installs) },
-      { label: "Mac: installed copies updating", color: "--s4", values: model.days.map(s => s.mac.copies) },
+    if (days.length === 0) el.append(h("div", { class: "empty" }, "Daily numbers start the day after the first recorded night."));
+    else timeChart(el, { x, stacked: false, total: false, key: `windows:${state.downloadsMode}`, series: [
+      { label: "Windows: new installs (zip downloads)", color: "--s1", values: days.map(s => v(s, "win", installs)) },
+      { label: "Windows: installed copies updating", color: "--s2", values: days.map(s => v(s, "win", copies)) },
+      { label: "Mac: new installs (zip downloads)", color: "--s3", values: days.map(s => v(s, "mac", installs)) },
+      { label: "Mac: installed copies updating", color: "--s4", values: days.map(s => v(s, "mac", copies)) },
     ] });
     el.append(table([{ label: "Release", value: r => r.tag },
       { label: "Windows installs", num: true, value: r => n(r, "win", "installs") }, { label: "Windows updating", num: true, value: r => n(r, "win", "copies") },
       { label: "Mac installs", num: true, value: r => n(r, "mac", "installs") }, { label: "Mac updating", num: true, value: r => n(r, "mac", "copies") }], model.releases.slice(0, 8)));
-    el.append(h("div", { class: "sub" }, "A crawler's and the release job's own downloads are taken off; the owner's own downloads are still in. Each day is that night's snapshot; today is live from GitHub. Mac files start with 1.17.0."));
+    el.append(h("div", { class: "sub" }, daily
+      ? "A crawler's and the release job's own downloads are taken off; the owner's own downloads are still in. Each day is what changed since the night before (today: live from GitHub); updating copies count once even when they pass several releases. A night with no snapshot adds to the next day. Mac files start with 1.17.0."
+      : "A crawler's and the release job's own downloads are taken off; the owner's own downloads are still in. Each day is that night's snapshot; today is live from GitHub. Mac files start with 1.17.0."));
   }, () => table([{ label: "Day", value: r => r.day },
-    { label: "Windows installs", num: true, value: r => fmt.int(r.win.installs) }, { label: "Windows updating", num: true, value: r => fmt.int(r.win.copies) },
-    { label: "Mac installs", num: true, value: r => fmt.int(r.mac.installs) }, { label: "Mac updating", num: true, value: r => fmt.int(r.mac.copies) }], [...model.days].reverse()));
+    { label: daily ? "Windows new installs" : "Windows installs", num: true, value: r => fmt.int(v(r, "win", installs)) }, { label: "Windows updating", num: true, value: r => fmt.int(v(r, "win", copies)) },
+    { label: daily ? "Mac new installs" : "Mac installs", num: true, value: r => fmt.int(v(r, "mac", installs)) }, { label: "Mac updating", num: true, value: r => fmt.int(v(r, "mac", copies)) }], [...days].reverse()));
 }
 
 function renderAppStore() {
