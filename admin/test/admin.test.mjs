@@ -199,12 +199,16 @@ test("storage counts what the database holds, and nothing else leaves it", async
   db.prepare("INSERT INTO riot_timelines (id, data, fetched_at) VALUES ('NA1_1', '{}', ?)").run(now);
   db.prepare("INSERT INTO shares (id, data, created_at, expires_at) VALUES ('a', 'x', ?, ?), ('b', 'x', ?, ?)").run(now, now + 60_000, now - 3_600_000, now - 1);
   db.prepare("INSERT INTO feedback_contacts (issue, email, created_at) VALUES (1, 'someone@example.com', ?)").run(now);
+  const space = (id, seen) => db.prepare("INSERT INTO sync_spaces (id, token_hash, version, data, size, created_at, updated_at, seen_at) VALUES (?, 'h', 1, 'x', 150, ?, ?, ?)").run(id, seen, seen, seen);
+  space("a", now - 3_600_000);
+  space("b", now - 60 * 86_400_000);
   const s = await storage(d1(db), now);
   assert.equal(s.games.total, 3);
   assert.equal(s.games.lastDay, 2);
   assert.deepEqual(s.games.queues.map(q => ({ ...q })), [{ queue: 420, n: 2 }, { queue: 450, n: 1 }]);
   assert.equal(s.timelines.total, 1);
   assert.equal(s.activeShares, 1, "expired shares don't count");
+  assert.deepEqual({ ...s.syncSpaces }, { total: 2, bytes: 300, lastMonth: 1 });
   assert.equal(s.feedbackEmails, 1);
   assert.equal(JSON.stringify(s).includes("someone@example.com"), false, "counts, never the emails");
   assert.deepEqual(s.games.fetched, [{ day: "2026-12-08", n: 1 }, { day: "2026-12-11", n: 2 }], "the last 30 days' fetches, from the same pass");

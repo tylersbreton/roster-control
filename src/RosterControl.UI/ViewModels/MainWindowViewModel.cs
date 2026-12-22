@@ -65,6 +65,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private readonly IAppPaths _paths;
     private readonly ITipJar _tips;
     private readonly IHomeWidgets _homeWidgets;
+    private readonly SyncEngine _syncEngine;
     private readonly ILogger<MainWindowViewModel> _logger;
     private readonly Stack<(Section Section, object Page)> _history = new();
     private readonly List<string> _recentChampions = [];
@@ -73,8 +74,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
         PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, IHomeWidgets homeWidgets, ILeagueClient leagueClient, IRiotService riot, IErrorReportService errorReports, ILogger<MainWindowViewModel> logger,
-        IPatchChangesService patchChanges, INextPatchService nextPatch, IBuildGallery gallery)
+        IPatchChangesService patchChanges, INextPatchService nextPatch, IBuildGallery gallery, SyncEngine syncEngine)
     {
+        _syncEngine = syncEngine;
         Gallery = gallery;
         _patchChanges = patchChanges;
         _nextPatch = nextPatch;
@@ -482,6 +484,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             StartUpdateChecks();
             DispatcherTimer.RunOnce(() => _ = RefreshPatchReviewAsync(), TimeSpan.FromSeconds(3));
             StartNextPatchChecks();
+            InitSync();
         }
         catch (Exception ex)
         {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Informativa sulla privacy | Roster Control</title>
-<meta name="description" content="Roster Control conserva i tuoi dati sul tuo dispositivo: niente account, niente pubblicità e niente tracciamento. Cosa scarica l'app e cosa inviano le ricerche per Riot ID, Invia feedback, i codici di condivisione e la galleria delle build.">
+<meta name="description" content="Roster Control conserva i tuoi dati sul tuo dispositivo: niente account, niente pubblicità e niente tracciamento. Cosa scarica l'app e cosa inviano le ricerche per Riot ID, Invia feedback, i codici di condivisione, la sincronizzazione tra dispositivi e la galleria delle build.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/it/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -122,7 +122,7 @@
     <p class="updated">Ultimo aggiornamento: 22 dicembre 2026. Questa informativa riguarda l'app per Windows, l'app per Mac, l'app per iPhone e iPad, l'app per Android e questo sito web.</p>
 
     <h2>Cosa resta sul tuo dispositivo</h2>
-    <p>I tuoi roster, le valutazioni, le build, le note, i matchup e le impostazioni sono salvati solo sul tuo dispositivo, nella cartella dell'app. I backup sono file che conservi dove preferisci. Lo sviluppatore non riceve mai nulla di tutto ciò. Il backup del tuo telefono (iCloud, o il backup di Android sul tuo account Google) può includerli, secondo i termini di Apple o di Google.</p>
+    <p>I tuoi roster, le valutazioni, le build, le note, i matchup e le impostazioni sono salvati solo sul tuo dispositivo, nella cartella dell'app. I backup sono file che conservi dove preferisci. Lo sviluppatore non riceve mai nulla di tutto ciò, e se attivi la sincronizzazione tra dispositivi, il server conserva solo una copia che non può leggere (vedi sotto). Il backup del tuo telefono (iCloud, o il backup di Android sul tuo account Google) può includerli, secondo i termini di Apple o di Google.</p>
 
     <h2>Integrazione con il client di League</h2>
     <p>Nell'app per Windows puoi attivare l'integrazione con il client di League. È disattivata finché non lo fai. L'app legge allora il client di League in esecuzione sul tuo PC, tramite una connessione che resta su quel PC, e scegli tu cosa legge: ciò che la selezione campioni ti mostra (campioni, ban e ruoli della tua squadra), il risultato di ogni partita quando finisce, e il campione e la skin che giochi mentre sei in partita. Con tutti gli elementi disattivati, l'app non legge affatto il client. Non modifica mai nulla nel client e non invia nulla di tutto ciò da nessuna parte.</p>
@@ -168,6 +168,10 @@
     <h2>Codici di condivisione</h2>
     <p>Un codice di condivisione sposta un roster o un backup su un altro dispositivo. L'app lo cifra sul tuo dispositivo con una chiave ricavata dal codice, così il server conserva sempre e solo dati che non può leggere, e mai il codice stesso. Viene eliminato quando il codice viene usato, e non può essere usato dopo 30 minuti, quando viene eliminato comunque.</p>
 
+    <h2>Sincronizzazione tra dispositivi</h2>
+    <p>La sincronizzazione è disattivata finché non la attivi in Impostazioni. Quando è attiva, l'app tiene sul server delle statistiche una copia dei tuoi roster, gruppi, valutazioni, build, matchup, note, tag e tier list perché i tuoi dispositivi restino uguali, e la sostituisce a ogni modifica. L'app cifra la copia sul tuo dispositivo prima di inviarla, con chiavi generate da un segreto che hanno solo i tuoi dispositivi. Il server non riceve mai il segreto, quindi non può leggere la copia; la conserva con un id e un hash unidirezionale di un token, entrambi generati dal segreto, e con gli orari di creazione, ultima modifica e ultima sincronizzazione. Non c'è nessun account e nulla su di te o sui tuoi dispositivi. Un altro dispositivo si unisce con un codice di condivisione (vedi sopra).</p>
+    <p>Interrompi la sincronizzazione su un dispositivo e quel dispositivo conserva i suoi dati; scegli Interrompi ovunque e la copia viene eliminata dal server. Anche una copia che nessun dispositivo sincronizza da 180 giorni viene eliminata.</p>
+
     <h2>Galleria delle build</h2>
     <p>Puoi pubblicare una build nella galleria delle build perché altre persone possano copiarla. La pubblicazione invia il nome della build, il campione, il ruolo, la patch, le rune, gli oggetti, gli incantesimi dell'evocatore e l'ordine delle abilità, la descrizione che scrivi e un nickname solo se ne inserisci uno. Le tue note non vengono mai inviate. Chiunque usi l'app può vedere una build pubblicata, quindi non inserirvi nulla di personale.</p>
     <p>Non c'è alcun account. Il tuo dispositivo crea una chiave segreta per ogni build che pubblica e il server ne conserva solo un hash unidirezionale, quindi solo quel dispositivo può aggiornare la build o rimuoverla. La chiave è conservata nei tuoi backup, quindi un dispositivo ripristinato può ancora gestire la build.</p>
@@ -183,7 +187,7 @@
     <p>Quando qualcosa va storto, l'app può inviare una segnalazione dell'errore, ma solo se acconsenti: lo chiede ogni volta, a meno che tu non scelga Invia sempre o Non inviare mai in Impostazioni → Segnalazioni di errori. Una segnalazione contiene il tipo e il messaggio dell'errore, le parti del codice dell'app che ha attraversato, il punto dell'app in cui è avvenuto, la versione dell'app, il tipo di dispositivo e la versione del sistema operativo. Nomi delle cartelle, indirizzi email e Riot ID vengono rimossi sul tuo dispositivo e di nuovo sul server, e nulla in una segnalazione dice chi l'ha inviata. Una segnalazione viene conservata fino a 180 giorni dopo l'ultima volta che lo stesso errore è stato segnalato.</p>
 
     <h2>Limiti contro gli abusi</h2>
-    <p>Per impedire gli abusi, il server delle statistiche conta i codici di condivisione, i feedback, le segnalazioni di errori, le ricerche Riot e le build pubblicate, copiate e segnalate nella galleria delle build provenienti da ogni rete per un massimo di un'ora. Conserva un hash unidirezionale dell'indirizzo IP, non l'indirizzo stesso, ed elimina i conteggi entro poche ore.</p>
+    <p>Per impedire gli abusi, il server delle statistiche conta i codici di condivisione, le sincronizzazioni, i feedback, le segnalazioni di errori, le ricerche Riot e le build pubblicate, copiate e segnalate nella galleria delle build provenienti da ogni rete per un massimo di un'ora. Conserva un hash unidirezionale dell'indirizzo IP, non l'indirizzo stesso, ed elimina i conteggi entro poche ore.</p>
 
     <h2>Minori</h2>
     <p>Roster Control non raccoglie consapevolmente informazioni dai minori. Le uniche informazioni che può raccogliere su una persona sono quelle che sceglie di inviare con Invia feedback, con una segnalazione di errore o con una build che pubblica nella galleria delle build, e un Riot ID che aggiunge nelle Impostazioni.</p>

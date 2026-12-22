@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidade | Roster Control</title>
-<meta name="description" content="O Roster Control mantém seus dados no seu dispositivo: sem contas, sem anúncios e sem rastreamento. O que o app baixa e o que as buscas de Riot ID, Enviar feedback, os códigos de compartilhamento e a galeria de builds enviam.">
+<meta name="description" content="O Roster Control mantém seus dados no seu dispositivo: sem contas, sem anúncios e sem rastreamento. O que o app baixa e o que as buscas de Riot ID, Enviar feedback, os códigos de compartilhamento, a sincronização entre dispositivos e a galeria de builds enviam.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/pt-br/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -122,7 +122,7 @@
     <p class="updated">Última atualização: 22 de dezembro de 2026. Esta política vale para o app para Windows, o app para Mac, o app para iPhone e iPad, o app para Android e este site.</p>
 
     <h2>O que fica no seu dispositivo</h2>
-    <p>Seus elencos, avaliações, builds, anotações, confrontos e configurações ficam guardados apenas no seu dispositivo, na pasta do próprio app. Os backups são arquivos que você guarda onde quiser. O desenvolvedor nunca recebe nada disso. O backup do próprio celular (iCloud, ou o backup do Android na sua conta Google) pode incluí-los, conforme os termos da Apple ou do Google.</p>
+    <p>Seus elencos, avaliações, builds, anotações, confrontos e configurações ficam guardados apenas no seu dispositivo, na pasta do próprio app. Os backups são arquivos que você guarda onde quiser. O desenvolvedor nunca recebe nada disso, e se você ativar a sincronização entre dispositivos, o servidor guarda apenas uma cópia que ele não consegue ler (veja abaixo). O backup do próprio celular (iCloud, ou o backup do Android na sua conta Google) pode incluí-los, conforme os termos da Apple ou do Google.</p>
 
     <h2>Integração com o cliente do LoL</h2>
     <p>No app para Windows você pode ativar a integração com o cliente do LoL. Ela fica desativada até você ativar. O app então lê o cliente do LoL em execução no seu PC, por uma conexão que não sai desse PC, e você escolhe o que ele lê: o que a seleção de campeões mostra a você (campeões, banimentos e as rotas do seu time), o resultado de cada partida quando ela termina, e o campeão e a skin que você joga durante uma partida. Com todos os itens desativados, o app não lê o cliente de jeito nenhum. Ele nunca muda nada no cliente e não envia nada a lugar nenhum.</p>
@@ -168,6 +168,10 @@
     <h2>Códigos de compartilhamento</h2>
     <p>Um código de compartilhamento leva um elenco ou um backup para outro dispositivo. O app o criptografa no seu dispositivo com uma chave gerada a partir do código, então o servidor só guarda dados que não consegue ler, e nunca o código. Ele é apagado quando o código é usado e não pode mais ser usado depois de 30 minutos, quando também é apagado.</p>
 
+    <h2>Sincronização entre dispositivos</h2>
+    <p>A sincronização fica desativada até você ativá-la em Configurações. Quando está ativada, o app mantém no servidor de estatísticas uma cópia dos seus elencos, grupos, avaliações, builds, confrontos, anotações, tags e tier lists para que seus dispositivos fiquem iguais, e a substitui sempre que algo muda. O app criptografa a cópia no seu dispositivo antes de enviá-la, com chaves criadas a partir de um segredo que só os seus dispositivos têm. O servidor nunca recebe o segredo, então não consegue ler a cópia; ele guarda a cópia com um id e um hash unidirecional de um token, ambos criados a partir do segredo, e os horários em que ela foi criada, alterada e sincronizada pela última vez. Não há conta nem nada sobre você ou seus dispositivos. Outro dispositivo entra com um código de compartilhamento (veja acima).</p>
+    <p>Se você parar de sincronizar em um dispositivo, ele mantém seus dados; se escolher Parar em todos os lugares, a cópia é excluída do servidor. Uma cópia que nenhum dispositivo sincroniza há 180 dias também é excluída.</p>
+
     <h2>Galeria de builds</h2>
     <p>Você pode publicar uma build na galeria de builds para que outras pessoas possam copiá-la. Ao publicar, são enviados o nome da build, o campeão, a rota, o patch, as runas, os itens, os feitiços de invocador e a ordem de habilidades, a descrição que você escrever e um apelido apenas se você digitar um. Suas notas nunca são enviadas. Qualquer pessoa que use o app pode ver uma build publicada, então não coloque nada pessoal nela.</p>
     <p>Não há conta. Seu dispositivo cria uma chave secreta para cada build que publica, e o servidor guarda apenas um hash unidirecional dela, então só esse dispositivo pode atualizar a build ou removê-la. A chave fica guardada nos seus backups, então um dispositivo restaurado ainda consegue gerenciar a build.</p>
@@ -183,7 +187,7 @@
     <p>Quando algo dá errado, o app pode enviar um relatório de erro, mas só se você aceitar: ele pergunta toda vez, a menos que você escolha Sempre enviar ou Nunca enviar em Configurações → Relatórios de erro. Um relatório tem o tipo e a mensagem do erro, as partes do código do app por onde ele passou, em que parte do app aconteceu, a versão do app, o tipo de dispositivo e a versão do sistema operacional. Nomes de pastas, endereços de e-mail e Riot IDs são removidos no seu dispositivo e de novo no servidor, e nada no relatório indica quem o enviou. Um relatório fica guardado até 180 dias depois da última vez que o mesmo erro foi relatado.</p>
 
     <h2>Limites contra abuso</h2>
-    <p>Para evitar abusos, o servidor de estatísticas conta por até uma hora os códigos de compartilhamento, os feedbacks, os relatórios de erro, as buscas na Riot e as builds publicadas, copiadas e denunciadas na galeria de builds enviados de cada rede. Ele guarda um hash unidirecional do endereço IP, não o endereço em si, e apaga as contagens em poucas horas.</p>
+    <p>Para evitar abusos, o servidor de estatísticas conta por até uma hora os códigos de compartilhamento, as sincronizações, os feedbacks, os relatórios de erro, as buscas na Riot e as builds publicadas, copiadas e denunciadas na galeria de builds enviados de cada rede. Ele guarda um hash unidirecional do endereço IP, não o endereço em si, e apaga as contagens em poucas horas.</p>
 
     <h2>Crianças</h2>
     <p>O Roster Control não coleta intencionalmente informações de crianças. A única informação que ele pode coletar sobre alguém é a que essa pessoa decide enviar com Enviar feedback, num relatório de erro ou numa build que publicar na galeria de builds, e um Riot ID que ela adicione nas Configurações.</p>

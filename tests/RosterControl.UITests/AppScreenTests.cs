@@ -3397,6 +3397,7 @@ public class AppScreenTests
                 Vm.OpenChampion("Ahri", ChampionTab.Builds);
             }),
             ("settings", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings))),
+            ("settings-sync", w => w.GetLogicalDescendants().OfType<Control>().First(c => c.Name == "SyncCard").BringIntoView()),
         };
         Vm.Toasts.Clear();
         foreach (var device in Devices.Where(d => d.Name == deviceName))
@@ -6388,6 +6389,87 @@ public class AppScreenTests
         UiTestHost.WaitUntil(() => receive.IsCompleted, 5);
         Assert.That(receive.IsCompletedSuccessfully, Is.True);
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+    }
+
+    /// <summary>
+    /// Sync between devices (1.18): off until turned on; on, everything goes up sealed, another device's change comes
+    /// down into the open page, Add a device shows a sync code, and stopping everywhere deletes the server's copy.
+    /// </summary>
+    [AvaloniaTest, Order(62)]
+    public void Sync_sends_changes_and_takes_other_devices_changes()
+    {
+        var window = Window();
+        var server = (FakeSyncServer)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.ISyncServer>();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        UiTestHost.Settle(3);
+        Assert.That((Vm.IsSyncOn, Vm.SyncStatus), Is.EqualTo((false, "Off. Your data stays on this device.")));
+        Named<Control>(window, "SyncCard").BringIntoView();
+        UiTestHost.Settle(3);
+        Capture("95-sync-off");
+
+        UiTestHost.Run(() => Vm.TurnOnSyncCommand.ExecuteAsync(null));
+        UiTestHost.WaitUntil(() => !Vm.IsSyncing && !Vm.IsSyncBusy, 10);
+        Assert.That((Vm.IsSyncOn, Vm.SyncProblem, Vm.SyncStatus), Is.EqualTo((true, (string?)null, "Synced just now")));
+        var (spaceId, stored) = server.Spaces.Single();
+        Assert.That(stored.Data, Does.Not.Contain("group:"), "sealed");
+        var secret = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(UiTestHost.Root, "sync.json"))).RootElement.GetProperty("secret").GetString()!;
+        var space = new RosterControl.Core.Sync.SyncSpace(secret);
+        Assert.That(space.Id, Is.EqualTo(spaceId));
+
+        // Another device renames a group: the next sync brings it into the open Rosters page.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+        var group = Vm.Rosters!.Groups[0];
+        var state = space.Open(stored.Data);
+        var key = state.Items.Keys.Single(k => k.StartsWith("group:") && state.Items[k].Json!.Contains($"\"Name\":{System.Text.Json.JsonSerializer.Serialize(group.Name)}"));
+        var json = System.Text.Json.Nodes.JsonNode.Parse(state.Items[key].Json!)!;
+        json["Name"] = "Renamed elsewhere";
+        state.Items[key] = new RosterControl.Core.Sync.SyncStamp(json.ToJsonString(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        server.Spaces[spaceId] = (stored.Token, stored.Version + 1, space.Seal(state));
+        UiTestHost.Run(() => Vm.SyncNowAsync(quiet: false));
+        UiTestHost.Settle(3);
+        Assert.That(Vm.Rosters!.Groups.Select(g => g.Name), Does.Contain("Renamed elsewhere"));
+        Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Rosters), "back on the same page");
+
+        // A change here goes up (a few seconds after it's saved, or now).
+        var puts = server.Puts;
+        UiTestHost.Run(() => RenameGroupAsync("Renamed elsewhere", "Renamed here"));
+        UiTestHost.Run(() => Vm.SyncNowAsync(quiet: false));
+        Assert.That(server.Puts, Is.EqualTo(puts + 1), Vm.SyncProblem);
+        state = space.Open(server.Spaces[spaceId].Data);
+        Assert.That(state.Items[key].Json, Does.Contain("Renamed here"));
+
+        // Add a device: a sync code; opened on this device, it says so.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        UiTestHost.Settle(3);
+        Named<Control>(window, "SyncCard").BringIntoView();
+        UiTestHost.Settle(3);
+        Capture("96-sync-on");
+        UiTestHost.Run(() => Vm.AddSyncDeviceCommand.ExecuteAsync(null));
+        Assert.That((Vm.ShareCode!.Title, Vm.ShareCode.What), Is.EqualTo(("Add a device", "this device's sync")));
+        Capture("97-sync-add-device");
+        var code = Vm.ShareCode.Code!;
+        Vm.ShareCode.Close();
+        UiTestHost.Run(() => Vm.EnterShareCodeAsync(code));
+        UiTestHost.Settle(3);
+        Assert.That(Vm.Toasts.Select(t => t.Message), Does.Contain("This device already syncs with that one."));
+        Vm.ShareCode?.Close();
+
+        // Stop everywhere: asks, then deletes the server's copy.
+        var stop = Vm.StopSyncEverywhereCommand.ExecuteAsync(null);
+        UiTestHost.WaitUntil(() => Vm.Dialog is not null, 5);
+        Assert.That(Vm.Dialog!.Title, Is.EqualTo("Stop syncing on every device?"));
+        Vm.Dialog.ConfirmCommand.Execute(null);
+        UiTestHost.WaitUntil(() => stop.IsCompleted, 5);
+        Assert.That((Vm.IsSyncOn, server.Spaces.Count, File.Exists(Path.Combine(UiTestHost.Root, "sync.json"))), Is.EqualTo((false, 0, false)));
+        var original = group.Name;
+        UiTestHost.Run(() => RenameGroupAsync("Renamed here", original));
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
+
+        static async Task RenameGroupAsync(string from, string to)
+        {
+            var g = (await Vm.Repository.GetGroupsAsync()).First(x => x.Name == from);
+            await Vm.Repository.UpdateGroupAsync(g.Id, to, g.Role, g.Color);
+        }
     }
 
     /// <summary>

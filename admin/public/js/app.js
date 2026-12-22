@@ -17,7 +17,7 @@ const demo = DEMO ? await import("./demo.js") : null;
 const GROUPS = [
   { key: "meta", label: "Meta stats", color: "--s1", test: k => k.startsWith("meta.") },
   { key: "riot", label: "Riot lookups", color: "--s2", test: k => k.startsWith("riot.") },
-  { key: "share", label: "Share codes and build gallery", color: "--s3", test: k => k.startsWith("share.") || k.startsWith("gallery.") },
+  { key: "share", label: "Share codes, sync and build gallery", color: "--s3", test: k => k.startsWith("share.") || k.startsWith("gallery.") || k.startsWith("sync.") },
   { key: "reports", label: "Feedback and error reports", color: "--s4", test: k => k === "feedback" || k === "errors" },
   { key: "other", label: "Other", color: "--s5", test: () => true },
 ];
@@ -25,6 +25,7 @@ const groupOf = kind => GROUPS.find(g => g.test(kind));
 const KIND_LABELS = {
   "meta.days": "Meta stats: days available", "meta.day": "Meta stats: a day's numbers", "meta.patch-changes": "Patch changes: champions changed in a patch", "meta.next-patch": "Next patch: the test server against live", downloads: "Downloads chart data",
   "share.create": "Share code made", "share.claim": "Share code opened",
+  "sync.get": "Sync: checked for changes", "sync.put": "Sync: changes sent", "sync.delete": "Sync: stopped everywhere",
   "gallery.list": "Build gallery: browsed", "gallery.publish": "Build gallery: published", "gallery.update": "Build gallery: updated",
   "gallery.unpublish": "Build gallery: taken down by its owner", "gallery.copy": "Build gallery: copied", "gallery.report": "Build gallery: reported", feedback: "Feedback sent", errors: "Error report sent",
   "riot.account": "Riot ID looked up", "riot.match-ids": "Riot: list of games", "riot.matches": "Riot: games", "riot.profile": "Riot: rank and mastery",
@@ -593,6 +594,7 @@ function renderStored() {
     ["Timelines", d.timelines.total, `${fmt.int(d.timelines.lastDay)} new in 24 hours`],
     ["Players removed at their request", d.removedPlayers, "Riot IDs taken out of stored games"],
     ["Share codes waiting", d.activeShares, "encrypted, 30 minutes each"],
+    ["Synced copies", d.syncSpaces?.total ?? 0, d.syncSpaces ? `${fmt.int(d.syncSpaces.lastMonth)} synced in 30 days · ${(d.syncSpaces.bytes / 1_048_576).toFixed(1)} MB, encrypted` : ""],
     ["Feedback emails", d.feedbackEmails, "left with feedback (private)"],
     ["Meta stats days", d.metaStats.days, d.metaStats.latestDay ? `newest ${fmt.day(d.metaStats.latestDay)} · ${fmt.int(d.metaStats.matchupsLatestDay)} matchups` : ""],
     ["Download snapshots", d.releaseDownloads.days, d.releaseDownloads.latest ? `newest ${fmt.day(d.releaseDownloads.latest)}` : ""],

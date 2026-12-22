@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Polityka prywatności | Roster Control</title>
-<meta name="description" content="Roster Control przechowuje twoje dane na twoim urządzeniu: bez kont, bez reklam i bez śledzenia. Co aplikacja pobiera i co wysyłają wyszukiwania Riot ID, Wyślij opinię, kody udostępniania i galeria buildów.">
+<meta name="description" content="Roster Control przechowuje twoje dane na twoim urządzeniu: bez kont, bez reklam i bez śledzenia. Co aplikacja pobiera i co wysyłają wyszukiwania Riot ID, Wyślij opinię, kody udostępniania, synchronizacja między urządzeniami i galeria buildów.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/pl/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -122,7 +122,7 @@
     <p class="updated">Ostatnia aktualizacja: 22 grudnia 2026 r. Niniejsza polityka obejmuje aplikację na Windows, aplikację na Maca, aplikację na iPhone'a i iPada, aplikację na Androida oraz tę stronę internetową.</p>
 
     <h2>Co zostaje na twoim urządzeniu</h2>
-    <p>Twoje składy, oceny, buildy, notatki, pojedynki i ustawienia są przechowywane wyłącznie na twoim urządzeniu, we własnym folderze aplikacji. Kopie zapasowe to pliki, które przechowujesz, gdzie chcesz. Twórca nigdy nie otrzymuje żadnych z tych danych. Kopia zapasowa twojego telefonu (iCloud lub kopia zapasowa Androida na koncie Google) może je zawierać, na warunkach Apple lub Google.</p>
+    <p>Twoje składy, oceny, buildy, notatki, pojedynki i ustawienia są przechowywane wyłącznie na twoim urządzeniu, we własnym folderze aplikacji. Kopie zapasowe to pliki, które przechowujesz, gdzie chcesz. Twórca nigdy nie otrzymuje żadnych z tych danych, a jeśli włączysz synchronizację między urządzeniami, serwer przechowuje tylko kopię, której nie może odczytać (zobacz niżej). Kopia zapasowa twojego telefonu (iCloud lub kopia zapasowa Androida na koncie Google) może je zawierać, na warunkach Apple lub Google.</p>
 
     <h2>Integracja z klientem League</h2>
     <p>W aplikacji na Windows możesz włączyć integrację z klientem League. Jest wyłączona, dopóki tego nie zrobisz. Aplikacja odczytuje wtedy klienta League działającego na twoim komputerze przez połączenie, które nie opuszcza tego komputera, a ty wybierasz, co ma odczytywać: to, co pokazuje ci wybór bohaterów (bohaterów, bany i role twojej drużyny), wynik każdej gry po jej zakończeniu oraz bohatera i skórkę, którymi grasz podczas gry. Gdy wszystkie opcje są wyłączone, aplikacja w ogóle nie odczytuje klienta. Nigdy niczego nie zmienia w kliencie i nigdzie nie wysyła tych danych.</p>
@@ -168,6 +168,10 @@
     <h2>Kody udostępniania</h2>
     <p>Kod udostępniania przenosi skład lub kopię zapasową na inne urządzenie. Aplikacja szyfruje dane na twoim urządzeniu kluczem utworzonym z kodu, więc serwer przechowuje wyłącznie dane, których nie może odczytać, i nigdy sam kod. Dane są usuwane po użyciu kodu i nie można ich użyć po 30 minutach, kiedy również są usuwane.</p>
 
+    <h2>Synchronizacja między urządzeniami</h2>
+    <p>Synchronizacja jest wyłączona, dopóki nie włączysz jej w Ustawieniach. Gdy jest włączona, aplikacja przechowuje na serwerze statystyk jedną kopię twoich składów, grup, ocen, buildów, pojedynków, notatek, tagów i tier list, aby twoje urządzenia były takie same, i zastępuje ją przy każdej zmianie. Aplikacja szyfruje kopię na twoim urządzeniu przed wysłaniem, kluczami wygenerowanymi z sekretu, który mają tylko twoje urządzenia. Serwer nigdy nie otrzymuje sekretu, więc nie może odczytać kopii; przechowuje ją z identyfikatorem i jednokierunkowym skrótem (hash) tokenu, oba utworzone z sekretu, oraz z czasem jej utworzenia, ostatniej zmiany i ostatniej synchronizacji. Nie ma konta ani niczego o tobie czy twoich urządzeniach. Inne urządzenie dołącza za pomocą kodu udostępniania (zobacz wyżej).</p>
+    <p>Zatrzymaj synchronizację na urządzeniu, a to urządzenie zachowa swoje dane; wybierz Zatrzymaj wszędzie, a kopia zostanie usunięta z serwera. Kopia, której żadne urządzenie nie synchronizowało przez 180 dni, też jest usuwana.</p>
+
     <h2>Galeria buildów</h2>
     <p>Możesz opublikować build w galerii buildów, aby inni mogli go skopiować. Publikowanie wysyła nazwę buildu, bohatera, rolę, patch, runy, przedmioty, czary przywoływacza i kolejność umiejętności, napisany przez ciebie opis oraz pseudonim tylko wtedy, gdy go wpiszesz. Twoje notatki nigdy nie są wysyłane. Każdy, kto używa aplikacji, może zobaczyć opublikowany build, więc nie wpisuj w nim niczego osobistego.</p>
     <p>Nie ma konta. Twoje urządzenie tworzy tajny klucz dla każdego publikowanego buildu, a serwer przechowuje tylko jego jednokierunkowy skrót (hash), więc tylko to urządzenie może zaktualizować build lub go usunąć. Klucz jest zapisywany w twoich kopiach zapasowych, więc przywrócone urządzenie nadal może zarządzać buildem.</p>
@@ -183,7 +187,7 @@
     <p>Gdy coś pójdzie nie tak, aplikacja może wysłać raport o błędzie, ale tylko za twoją zgodą: pyta za każdym razem, chyba że wybierzesz Zawsze wysyłaj lub Nigdy nie wysyłaj w Ustawienia → Raporty o błędach. Raport zawiera typ i komunikat błędu, fragmenty kodu aplikacji, przez które przeszedł, miejsce w aplikacji, w którym wystąpił, wersję aplikacji, rodzaj urządzenia i wersję systemu operacyjnego. Nazwy folderów, adresy e-mail i Riot ID są usuwane na twoim urządzeniu i ponownie na serwerze, a nic w raporcie nie wskazuje, kto go wysłał. Raport jest przechowywany do 180 dni od ostatniego zgłoszenia tego samego błędu.</p>
 
     <h2>Limity przeciw nadużyciom</h2>
-    <p>Aby zapobiegać nadużyciom, serwer statystyk liczy kody udostępniania, opinie, raporty o błędach, wyszukiwania w Riot oraz buildy opublikowane, skopiowane i zgłoszone w galerii buildów z każdej sieci przez maksymalnie godzinę. Przechowuje jednokierunkowy skrót (hash) adresu IP, a nie sam adres, i usuwa te liczby w ciągu kilku godzin.</p>
+    <p>Aby zapobiegać nadużyciom, serwer statystyk liczy kody udostępniania, synchronizacje, opinie, raporty o błędach, wyszukiwania w Riot oraz buildy opublikowane, skopiowane i zgłoszone w galerii buildów z każdej sieci przez maksymalnie godzinę. Przechowuje jednokierunkowy skrót (hash) adresu IP, a nie sam adres, i usuwa te liczby w ciągu kilku godzin.</p>
 
     <h2>Dzieci</h2>
     <p>Roster Control świadomie nie zbiera informacji od dzieci. Jedyne informacje, jakie może zebrać o kimś, to to, co ta osoba zdecyduje się wysłać przez Wyślij opinię, w raporcie o błędzie lub w buildzie opublikowanym w galerii buildów, oraz Riot ID dodane w Ustawieniach.</p>

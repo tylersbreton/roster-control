@@ -1,0 +1,305 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using RosterControl.Core.Abstractions;
+using RosterControl.Core.Model;
+using RosterControl.Core.Sync;
+using RosterControl.Data;
+
+namespace RosterControl.Tests;
+
+/// <summary>Sync between devices: the merge rules, the encrypted copy, and two real databases syncing through a fake server.</summary>
+public class SyncTests
+{
+    // ── Merge rules ──────────────────────────────────────────────────────────────────────────────
+
+    private static readonly DateTimeOffset T0 = new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
+
+    private static SyncState State(params (string Key, string? Json, long At)[] items)
+    {
+        var s = new SyncState();
+        foreach (var (key, json, at) in items) s.Items[key] = new SyncStamp(json, at);
+        return s;
+    }
+
+    [Test]
+    public void Restamping_stamps_new_changed_and_deleted_items_and_keeps_the_rest()
+    {
+        var before = State(("a:1", "x", 10), ("a:2", "y", 20), ("a:3", "z", 30), ("a:4", null, 40));
+        var after = before.Restamp(new Dictionary<string, string> { ["a:1"] = "x", ["a:2"] = "Y", ["a:5"] = "new" }, T0);
+        var now = T0.ToUnixTimeMilliseconds();
+        Assert.That(after.Items["a:1"], Is.EqualTo(new SyncStamp("x", 10)), "unchanged keeps its stamp");
+        Assert.That(after.Items["a:2"], Is.EqualTo(new SyncStamp("Y", now)));
+        Assert.That(after.Items["a:3"], Is.EqualTo(new SyncStamp(null, now)), "gone: a deletion");
+        Assert.That(after.Items["a:5"], Is.EqualTo(new SyncStamp("new", now)));
+        Assert.That(after.Items.ContainsKey("a:4"), Is.False, "deletions older than 180 days are forgotten");
+        var recent = State(("a:9", null, now - 1000)).Restamp(new Dictionary<string, string>(), T0);
+        Assert.That(recent.Items["a:9"].Json, Is.Null, "a recent deletion is kept");
+    }
+
+    [Test]
+    public void Restamping_leaves_kinds_a_newer_version_syncs_alone()
+    {
+        var before = State(("roster:1", "r", 10), ("lp:7", "{}", 15));
+        var after = before.Restamp(new Dictionary<string, string> { ["roster:1"] = "r" }, T0, k => k.StartsWith("roster:", StringComparison.Ordinal));
+        Assert.That(after.Items["lp:7"], Is.EqualTo(new SyncStamp("{}", 15)));
+    }
+
+    [Test]
+    public void Merging_keeps_each_items_newest_change()
+    {
+        var local = State(("a:1", "mine", 50), ("a:2", "old", 10), ("a:3", null, 60), ("a:4", "only here", 5));
+        var remote = State(("a:1", "theirs", 40), ("a:2", "newer", 20), ("a:3", "edited before the delete", 55), ("a:5", "only there", 7));
+        var m = SyncMerge.Merge(local, remote);
+        Assert.That(m.State.Live(), Is.EqualTo(new Dictionary<string, string> { ["a:1"] = "mine", ["a:2"] = "newer", ["a:4"] = "only here", ["a:5"] = "only there" }));
+        Assert.That(m.State.Items["a:3"].Json, Is.Null, "the newer deletion wins");
+        Assert.That(m.Changes, Is.EqualTo(new Dictionary<string, string?> { ["a:2"] = "newer", ["a:5"] = "only there" }));
+        Assert.That(m.Upload, Is.True);
+        Assert.That(SyncMerge.Merge(m.State, m.State).Upload, Is.False, "nothing new: nothing to send");
+        Assert.That(SyncMerge.Merge(State(("a:1", "b", 5)), State(("a:1", "a", 5))).State.Items["a:1"].Json, Is.EqualTo("b"), "same time: every device picks the same");
+        Assert.That(SyncMerge.Merge(State(("a:1", "a", 5)), State(("a:1", "b", 5))).State.Items["a:1"].Json, Is.EqualTo("b"));
+    }
+
+    [Test]
+    public void The_synced_copy_is_encrypted_and_only_opens_with_its_secret()
+    {
+        var space = SyncSpace.New();
+        Assert.That(SyncSpace.IsSecret(space.Secret), Is.True);
+        Assert.That((space.Id.Length, space.Token.Length), Is.EqualTo((32, 64)));
+        Assert.That(space.Id, Is.EqualTo(new SyncSpace(space.Secret).Id), "every device works out the same id");
+        var state = State(("build:1", "{\"Name\":\"Electrocute Ahri\"}", 5));
+        var sealedData = space.Seal(state);
+        Assert.That(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(sealedData)), Does.Not.Contain("Electrocute"));
+        Assert.That(space.Open(sealedData).SameAs(state), Is.True);
+        Assert.Throws<InvalidDataException>(() => SyncSpace.New().Open(sealedData));
+        var bytes = Convert.FromBase64String(sealedData);
+        bytes[20] ^= 1;
+        Assert.Throws<InvalidDataException>(() => space.Open(Convert.ToBase64String(bytes)), "a changed copy is refused");
+        Assert.Throws<SyncFormatException>(() => SyncState.FromJson("{\"f\":99,\"i\":{}}"));
+    }
+
+    // ── Two devices ──────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The Worker's rules: one copy per space, replaced only at the version the device last saw.</summary>
+    private sealed class FakeServer : ISyncServer
+    {
+        public readonly Dictionary<string, (string Token, long Version, string Data)> Spaces = [];
+        public int Puts;
+
+        public Task<SyncDownload?> GetAsync(string spaceId, string token, long knownVersion, CancellationToken cancellationToken = default)
+        {
+            if (!Spaces.TryGetValue(spaceId, out var s)) return Task.FromResult<SyncDownload?>(null);
+            if (s.Token != token) throw new SyncServerException(SyncFailure.Unauthorized, "No.");
+            return Task.FromResult<SyncDownload?>(new SyncDownload(s.Version, s.Version == knownVersion ? null : s.Data));
+        }
+
+        public Task<long> PutAsync(string spaceId, string token, long expectedVersion, string data, CancellationToken cancellationToken = default)
+        {
+            var current = Spaces.TryGetValue(spaceId, out var s) ? s.Version : 0;
+            if (current > 0 && s.Token != token) throw new SyncServerException(SyncFailure.Unauthorized, "No.");
+            if (current != expectedVersion) throw new SyncServerException(SyncFailure.Conflict, "Newer copy.");
+            Spaces[spaceId] = (token, current + 1, data);
+            Puts++;
+            return Task.FromResult(current + 1);
+        }
+
+        public Task DeleteAsync(string spaceId, string token, CancellationToken cancellationToken = default)
+        {
+            Spaces.Remove(spaceId);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class Factory(string path) : IDbContextFactory<RosterDbContext>
+    {
+        public RosterDbContext CreateDbContext() =>
+            new(new DbContextOptionsBuilder<RosterDbContext>().UseSqlite(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString()).Options);
+    }
+
+    private sealed record Device(RosterRepository Repo, SyncEngine Sync);
+
+    private string _root = "";
+    private FakeServer _server = null!;
+    private DateTimeOffset _now;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "rostercontrol-sync-" + Guid.NewGuid().ToString("N"));
+        _server = new FakeServer();
+        _now = T0;
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        SqliteConnection.ClearAllPools();
+        try { Directory.Delete(_root, recursive: true); } catch (IOException) { }
+    }
+
+    private async Task<Device> NewDevice(string name)
+    {
+        var paths = new AppPaths(Path.Combine(_root, name));
+        var repo = new RosterRepository(new Factory(paths.DatabasePath), NullLogger<RosterRepository>.Instance);
+        await repo.InitializeAsync();
+        return new Device(repo, new SyncEngine(repo, _server, Path.Combine(paths.Root, "sync.json"), () => _now = _now.AddSeconds(1)));
+    }
+
+    private static Task<IReadOnlyList<Build>> Builds(Device d) => d.Repo.GetAllBuildsAsync();
+
+    private static async Task<List<RosterGroup>> AllGroups(Device d)
+    {
+        var all = new List<RosterGroup>();
+        foreach (var r in await d.Repo.GetRostersAsync()) all.AddRange(await d.Repo.GetGroupsAsync(r.Id));
+        return all;
+    }
+
+    [Test]
+    public async Task A_new_device_takes_the_synced_data_and_changes_go_both_ways()
+    {
+        var pc = await NewDevice("pc");
+        var top = (await pc.Repo.GetGroupsAsync()).First(g => g.Role == Position.Top);
+        await pc.Repo.AddEntryAsync(top.Id, "Darius", 5, ChampionPriority.Main);
+        await pc.Repo.SaveBuildAsync(new Build { ChampionId = "Ahri", Name = "Standard", SkillOrder = "QWE" });
+        await pc.Repo.SaveProfileAsync("Ahri", "Look for picks", ["Pick"]);
+        var started = await pc.Sync.StartAsync();
+        Assert.That((started.Sent, pc.Sync.IsOn), Is.EqualTo((true, true)));
+
+        var phone = await NewDevice("phone");
+        Assert.That(await phone.Repo.HasOwnDataAsync(), Is.False, "only the first-run roster");
+        await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+        Assert.That((await phone.Repo.GetRostersAsync()).Count, Is.EqualTo(1), "the phone's own first-run roster made way");
+        Assert.That((await phone.Repo.GetGroupsAsync()).First(g => g.Role == Position.Top).Entries.Single().ChampionId, Is.EqualTo("Darius"));
+        Assert.That((await Builds(phone)).Single().Name, Is.EqualTo("Standard"));
+        Assert.That((await phone.Repo.GetProfileAsync("Ahri")).Notes, Is.EqualTo("Look for picks"));
+        Assert.That(await phone.Repo.GetSyncItemsAsync(), Is.EqualTo(await pc.Repo.GetSyncItemsAsync()), "the same data, item for item");
+
+        // Different items changed on each: both changes survive.
+        var phoneBuild = (await Builds(phone)).Single();
+        phoneBuild.Name = "Standard (phone)";
+        await phone.Repo.SaveBuildAsync(phoneBuild);
+        await pc.Repo.SaveProfileAsync("Ahri", "Look for picks from fog", ["Pick"]);
+        await phone.Sync.SyncAsync();
+        var back = await pc.Sync.SyncAsync();
+        Assert.That((back.Received, back.Sent), Is.EqualTo((1, true)));
+        await phone.Sync.SyncAsync();
+        Assert.That((await Builds(pc)).Single().Name, Is.EqualTo("Standard (phone)"));
+        Assert.That((await phone.Repo.GetProfileAsync("Ahri")).Notes, Is.EqualTo("Look for picks from fog"));
+
+        // The same item on both: the newer edit wins. Deletions travel.
+        var a = (await Builds(pc)).Single();
+        a.SkillOrder = "QEW";
+        await pc.Repo.SaveBuildAsync(a);
+        await pc.Sync.StampAsync();
+        var b = (await Builds(phone)).Single();
+        b.SkillOrder = "QQQ";
+        await phone.Repo.SaveBuildAsync(b);
+        await phone.Sync.StampAsync();
+        await pc.Sync.SyncAsync();
+        await phone.Sync.SyncAsync();
+        await pc.Sync.SyncAsync();
+        Assert.That(((await Builds(pc)).Single().SkillOrder, (await Builds(phone)).Single().SkillOrder), Is.EqualTo(("QQQ", "QQQ")), "the phone's change was later");
+
+        var darius = (await pc.Repo.GetGroupsAsync()).SelectMany(g => g.Entries).Single();
+        await pc.Repo.DeleteEntryAsync(darius.Id);
+        await pc.Sync.SyncAsync();
+        var gone = await phone.Sync.SyncAsync();
+        Assert.That(gone.Received, Is.EqualTo(1));
+        Assert.That((await phone.Repo.GetGroupsAsync()).SelectMany(g => g.Entries), Is.Empty);
+        Assert.That((await phone.Sync.SyncAsync()).Sent, Is.False, "nothing left to send: no ping-pong");
+        Assert.That((await pc.Sync.SyncAsync()).Sent, Is.False);
+    }
+
+    [Test]
+    public async Task Joining_with_merge_keeps_both_and_the_same_champion_twice_becomes_one()
+    {
+        var pc = await NewDevice("pc");
+        var pcTop = (await pc.Repo.GetGroupsAsync()).First(g => g.Role == Position.Top);
+        await pc.Repo.AddEntryAsync(pcTop.Id, "Darius", 5, ChampionPriority.Main);
+        await pc.Repo.SetMatchupAsync("Ahri", "Zed", MatchupKind.WeakAgainst, "Hold E");
+        await pc.Sync.StartAsync();
+
+        var laptop = await NewDevice("laptop");
+        await laptop.Repo.SaveBuildAsync(new Build { ChampionId = "Lux", Name = "Support" });
+        await laptop.Repo.SetMatchupAsync("Ahri", "Zed", MatchupKind.WeakAgainst, "My own note");
+        Assert.That(await laptop.Repo.HasOwnDataAsync(), Is.True);
+        await laptop.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Merge);
+        await pc.Sync.SyncAsync();
+
+        foreach (var d in new[] { pc, laptop })
+        {
+            Assert.That((await Builds(d)).Single().ChampionId, Is.EqualTo("Lux"), "the laptop's build is added");
+            Assert.That((await d.Repo.GetRostersAsync()).Count, Is.EqualTo(2), "both rosters kept");
+            var zed = (await d.Repo.GetMatchupsAsync("Ahri")).Single();
+            Assert.That(zed.Note, Is.EqualTo("Hold E"), "one matchup, the synced one's note (it was there first)");
+        }
+        Assert.That(await laptop.Repo.GetSyncItemsAsync(), Is.EqualTo(await pc.Repo.GetSyncItemsAsync()));
+
+        // Both add the same champion to the same group before syncing: one placement, not an error.
+        var shared = (await AllGroups(pc)).First(g => g.Entries.Any(e => e.ChampionId == "Darius"));
+        var laptopShared = (await AllGroups(laptop)).First(g => g.SyncId == shared.SyncId);
+        await pc.Repo.AddEntryAsync(shared.Id, "Garen", 3, ChampionPriority.Secondary);
+        await laptop.Repo.AddEntryAsync(laptopShared.Id, "Garen", 4, ChampionPriority.Main);
+        await pc.Sync.SyncAsync();
+        await laptop.Sync.SyncAsync();
+        await pc.Sync.SyncAsync();
+        await laptop.Sync.SyncAsync();
+        foreach (var d in new[] { pc, laptop })
+            Assert.That((await AllGroups(d)).SelectMany(g => g.Entries).Count(e => e.ChampionId == "Garen"), Is.EqualTo(1));
+        Assert.That(await laptop.Repo.GetSyncItemsAsync(), Is.EqualTo(await pc.Repo.GetSyncItemsAsync()));
+    }
+
+    [Test]
+    public async Task Another_device_syncing_first_is_merged_not_overwritten()
+    {
+        var pc = await NewDevice("pc");
+        await pc.Sync.StartAsync();
+        var phone = await NewDevice("phone");
+        await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+
+        await phone.Repo.SaveBuildAsync(new Build { ChampionId = "Jinx", Name = "Crit" });
+        await phone.Sync.SyncAsync();
+        // The pc hasn't seen the phone's copy yet: its upload conflicts, it merges and tries again.
+        await pc.Repo.SaveBuildAsync(new Build { ChampionId = "Ahri", Name = "Burst" });
+        var outcome = await pc.Sync.SyncAsync();
+        Assert.That((outcome.Received, outcome.Sent), Is.EqualTo((1, true)));
+        await phone.Sync.SyncAsync();
+        foreach (var d in new[] { pc, phone })
+            Assert.That((await Builds(d)).Select(b => b.Name).Order(), Is.EqualTo(new[] { "Burst", "Crit" }));
+    }
+
+    [Test]
+    public async Task Stopping_with_the_server_copy_deleted_stops_every_device()
+    {
+        var pc = await NewDevice("pc");
+        await pc.Sync.StartAsync();
+        var phone = await NewDevice("phone");
+        await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+        await pc.Sync.StopAsync(deleteServerCopy: true);
+        Assert.That((pc.Sync.IsOn, _server.Spaces.Count), Is.EqualTo((false, 0)));
+        var outcome = await phone.Sync.SyncAsync();
+        Assert.That((outcome.Stopped, phone.Sync.IsOn), Is.EqualTo((true, false)));
+        Assert.That((await phone.Repo.GetRostersAsync()).Count, Is.EqualTo(1), "its data stays");
+        Assert.That(async () => await new SyncEngine(phone.Repo, _server, Path.Combine(_root, "x.json")).JoinAsync(SyncSpace.New().Secret, SyncJoin.Replace), Throws.TypeOf<SyncServerException>(), "no such sync");
+    }
+
+    [Test]
+    public async Task Items_from_a_newer_version_are_kept_and_sent_back_untouched()
+    {
+        var pc = await NewDevice("pc");
+        await pc.Sync.StartAsync();
+        // A newer app adds a kind this version doesn't know.
+        var spaceId = _server.Spaces.Keys.Single();
+        var space = new SyncSpace(pc.Sync.Secret!);
+        var copy = space.Open(_server.Spaces[spaceId].Data);
+        copy.Items["goal:1"] = new SyncStamp("{\"Rank\":\"Gold\"}", 99);
+        await _server.PutAsync(spaceId, space.Token, _server.Spaces[spaceId].Version, space.Seal(copy));
+
+        await pc.Repo.SaveBuildAsync(new Build { ChampionId = "Ahri", Name = "Burst" });
+        await pc.Sync.SyncAsync();
+        await pc.Sync.SyncAsync();
+        var after = space.Open(_server.Spaces[spaceId].Data);
+        Assert.That(after.Items["goal:1"], Is.EqualTo(new SyncStamp("{\"Rank\":\"Gold\"}", 99)));
+        Assert.That(after.Live().Keys.Count(k => k.StartsWith("build:", StringComparison.Ordinal)), Is.EqualTo(1));
+    }
+}

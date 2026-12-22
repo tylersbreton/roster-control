@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adatvédelmi irányelvek | Roster Control</title>
-<meta name="description" content="A Roster Control az eszközödön tartja az adataidat: nincsenek fiókok, reklámok és követés. Mit tölt le az alkalmazás, és mit küldenek a Riot ID-lekérdezések, a Visszajelzés küldése, a megosztási kódok és a buildgaléria.">
+<meta name="description" content="A Roster Control az eszközödön tartja az adataidat: nincsenek fiókok, reklámok és követés. Mit tölt le az alkalmazás, és mit küldenek a Riot ID-lekérdezések, a Visszajelzés küldése, a megosztási kódok, az eszközök közötti szinkronizálás és a buildgaléria.">
 <link rel="canonical" href="https://tylersbreton.github.io/roster-control/hu/privacy/">
 <!--hreflang-->
 <link rel="alternate" hreflang="en" href="https://tylersbreton.github.io/roster-control/privacy/">
@@ -122,7 +122,7 @@
     <p class="updated">Utolsó frissítés: 2026. december 22. Ezek az irányelvek a Windows-alkalmazásra, a Mac-alkalmazásra, az iPhone- és iPad-alkalmazásra, az Android-alkalmazásra és erre a weboldalra vonatkoznak.</p>
 
     <h2>Mi marad az eszközödön</h2>
-    <p>A kereteid, értékeléseid, buildjeid, jegyzeteid, párharcaid és beállításaid csak az eszközödön, az alkalmazás saját mappájában tárolódnak. A biztonsági mentések olyan fájlok, amelyeket ott tartasz, ahol szeretnél. A fejlesztő ezekből soha semmit nem kap meg. A telefonod saját biztonsági mentése (iCloud, vagy az Android Google-fiókba készülő mentése) tartalmazhatja őket, az Apple vagy a Google feltételei szerint.</p>
+    <p>A kereteid, értékeléseid, buildjeid, jegyzeteid, párharcaid és beállításaid csak az eszközödön, az alkalmazás saját mappájában tárolódnak. A biztonsági mentések olyan fájlok, amelyeket ott tartasz, ahol szeretnél. A fejlesztő ezekből soha semmit nem kap meg, és ha bekapcsolod az eszközök közötti szinkronizálást, a szerver csak egy olyan másolatot tárol, amelyet nem tud elolvasni (lásd lent). A telefonod saját biztonsági mentése (iCloud, vagy az Android Google-fiókba készülő mentése) tartalmazhatja őket, az Apple vagy a Google feltételei szerint.</p>
 
     <h2>League kliens integráció</h2>
     <p>A Windows-alkalmazásban bekapcsolhatod a League kliens integrációt. Amíg be nem kapcsolod, ki van kapcsolva. Ezután az alkalmazás olvassa a gépeden futó League klienst, egy olyan kapcsolaton keresztül, amely azon a gépen marad, és te választod ki, mit olvasson: amit a hősválasztás mutat neked (hősök, kitiltások és a csapatod szerepei), az egyes meccsek eredményét, amikor véget érnek, valamint a hőst és a skint, amellyel meccs közben játszol. Ha minden elem ki van kapcsolva, az alkalmazás egyáltalán nem olvassa a klienst. Soha nem módosít semmit a kliensben, és ebből semmit sem küld el sehová.</p>
@@ -168,6 +168,10 @@
     <h2>Megosztási kódok</h2>
     <p>Egy megosztási kód egy keretet vagy egy biztonsági mentést visz át egy másik eszközre. Az alkalmazás az eszközödön titkosítja, a kódból képzett kulccsal, így a szerver csak olyan adatot tárol, amelyet nem tud elolvasni, magát a kódot pedig soha. A kód felhasználásakor törlődik, és 30 perc után nem használható, ekkor szintén törlődik.</p>
 
+    <h2>Szinkronizálás az eszközök között</h2>
+    <p>A szinkronizálás addig ki van kapcsolva, amíg be nem kapcsolod a Beállításokban. Bekapcsolva az alkalmazás a statisztikai szerveren tart egy másolatot a kereteidről, csoportjaidról, értékeléseidről, buildjeidről, párharcaidról, jegyzeteidről, címkéidről és tier listáidról, hogy az eszközeid egyformák maradjanak, és minden változáskor lecseréli azt. Az alkalmazás elküldés előtt titkosítja a másolatot az eszközödön, egy olyan titokból készített kulcsokkal, amely csak az eszközeid birtokában van. A szerver sosem kapja meg a titkot, ezért nem tudja elolvasni a másolatot; azt egy azonosítóval és egy token egyirányú hash-ével tárolja, mindkettő a titokból készül, valamint a létrehozás, az utolsó módosítás és az utolsó szinkronizálás időpontjával. Nincs fiók, és nincs semmi rólad vagy az eszközeidről. Egy másik eszköz megosztási kóddal csatlakozik (lásd fent).</p>
+    <p>Ha leállítod a szinkronizálást egy eszközön, az megtartja az adatait; ha a Leállítás mindenhol lehetőséget választod, a másolat törlődik a szerverről. Az a másolat is törlődik, amelyet 180 napig egyetlen eszköz sem szinkronizált.</p>
+
     <h2>Buildgaléria</h2>
     <p>Közzétehetsz egy buildet a buildgalériában, hogy mások átmásolhassák. A közzététel elküldi a build nevét, a hőst, a szerepet, a patchet, a rúnákat, a tárgyakat, az idézői varázslatokat és a képességsorrendet, az általad írt leírást, és becenevet csak akkor, ha megadsz egyet. A jegyzeteid soha nem kerülnek elküldésre. A közzétett buildet bárki láthatja, aki használja az alkalmazást, ezért ne írj bele semmi személyeset.</p>
     <p>Nincs fiók. Az eszközöd minden közzétett buildhez titkos kulcsot készít, a szerver pedig csak ennek egyirányú hash-ét tárolja, így csak az az eszköz frissítheti a buildet vagy veheti le. A kulcs a biztonsági mentéseidben is megmarad, így a helyreállított eszköz továbbra is kezelheti a buildet.</p>
@@ -183,7 +187,7 @@
     <p>Ha valami hiba történik, az alkalmazás hibajelentést küldhet, de csak ha beleegyezel: minden alkalommal rákérdez, hacsak nem a Mindig küldje vagy a Soha ne küldje lehetőséget választod a Beállítások → Hibajelentések részben. Egy jelentés tartalmazza a hiba típusát és üzenetét, az alkalmazás kódjának azon részeit, amelyeken áthaladt, hogy az alkalmazás melyik részén történt, az alkalmazás verzióját, az eszköz típusát és az operációs rendszer verzióját. A mappák nevei, az e-mail-címek és a Riot ID-k az eszközödön és a szerveren is eltávolításra kerülnek, és a jelentésben semmi sem utal arra, ki küldte. Egy jelentés addig marad meg, amíg el nem telik 180 nap attól, hogy ugyanazt a hibát utoljára jelentették.</p>
 
     <h2>Visszaélés elleni korlátok</h2>
-    <p>A visszaélések megakadályozására a statisztikai szerver legfeljebb egy órán át számolja az egyes hálózatokról érkező megosztási kódokat, visszajelzéseket, hibajelentéseket, Riot-lekérdezéseket, valamint a buildgalériában közzétett, másolt és jelentett buildeket. Az IP-cím egyirányú hash-ét tárolja, nem magát a címet, és a számokat néhány órán belül törli.</p>
+    <p>A visszaélések megakadályozására a statisztikai szerver legfeljebb egy órán át számolja az egyes hálózatokról érkező megosztási kódokat, szinkronizálásokat, visszajelzéseket, hibajelentéseket, Riot-lekérdezéseket, valamint a buildgalériában közzétett, másolt és jelentett buildeket. Az IP-cím egyirányú hash-ét tárolja, nem magát a címet, és a számokat néhány órán belül törli.</p>
 
     <h2>Gyermekek</h2>
     <p>A Roster Control tudatosan nem gyűjt információt gyermekektől. Az egyetlen információ, amelyet valakiről gyűjthet, az, amit az illető a Visszajelzés küldése funkcióval, egy hibajelentéssel vagy a buildgalériában közzétett builddel elküldeni választ, valamint egy Riot ID, amelyet a Beállításokban ad meg.</p>

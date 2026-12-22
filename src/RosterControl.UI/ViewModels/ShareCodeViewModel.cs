@@ -43,7 +43,10 @@ public sealed partial class ShareCodeViewModel : ObservableObject, IDisposable
     /// <summary>What's being shared ("the roster \"Solo/Duo\"", "everything (a full backup)").</summary>
     public string What { get; }
 
-    public string Title => IsSending ? L.T("Share with a code") : L.T("Enter a share code");
+    public string Title => IsSync ? L.T("Add a device") : IsSending ? L.T("Share with a code") : L.T("Enter a share code");
+
+    /// <summary>The code lets another device join this one's sync (Settings → Sync between devices).</summary>
+    public bool IsSync => _kind == ShareCode.SyncKind;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanGet), nameof(ShowCode))]
@@ -80,7 +83,9 @@ public sealed partial class ShareCodeViewModel : ObservableObject, IDisposable
     /// <summary>For tests: the time used for the countdown.</summary>
     internal Func<DateTimeOffset> Now { get; set; } = () => DateTimeOffset.UtcNow;
 
-    public string Instructions => L.T("On the other device, open Roster Control and choose Enter a share code (in the roster menu on Rosters, ") +
+    public string Instructions => IsSync
+        ? L.T("On the other device, open Settings → Sync between devices and choose Join with a code, or scan the QR code with an iPhone's camera. It works once, for 30 minutes.")
+        : L.T("On the other device, open Roster Control and choose Enter a share code (in the roster menu on Rosters, ") +
                                   L.T("or Settings → Backup), or scan the QR code with an iPhone's camera. It works once, for 30 minutes.");
 
     /// <summary>Makes the code: packs and encrypts the content, uploads it and starts the countdown.</summary>

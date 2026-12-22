@@ -53,7 +53,7 @@ public static class UiTestHost
                 var own = Path.Combine(Root, "cache", Path.GetFileName(dir));
                 if (!Directory.Exists(own)) CopyDirectory(dir, own);
             }
-        foreach (var f in new[] { "roster.db", "roster.db-journal", "roster.db-wal", "roster.db-shm" })
+        foreach (var f in new[] { "roster.db", "roster.db-journal", "roster.db-wal", "roster.db-shm", "sync.json" })
         {
             var path = Path.Combine(Root, f);
             if (File.Exists(path)) File.Delete(path);
@@ -68,6 +68,7 @@ public static class UiTestHost
             services.AddSingleton<IShareCodeService>(new FakeShareCodes());
             services.AddSingleton<IFeedbackService>(new FakeFeedback());
             services.AddSingleton<IBuildGallery>(new FakeBuildGallery());
+            services.AddSingleton<ISyncServer>(new FakeSyncServer());
             services.AddSingleton<IErrorReportService>(new FakeErrorReports());
             services.AddSingleton<RosterControl.UI.Services.ITipJar>(new FakeTipJar());
             services.AddSingleton<RosterControl.UI.Services.IHomeWidgets>(new FakeHomeWidgets());

@@ -95,6 +95,36 @@ public interface IShareCodeService
     Task<string> ClaimAsync(string id, CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// The sync server (cloud/src/sync.js): one encrypted copy per sync space, replaced whole, with a version so two
+/// devices can't overwrite each other's changes unseen. Every call throws <see cref="SyncServerException"/> on failure.
+/// </summary>
+public interface ISyncServer
+{
+    /// <summary>The space's copy, or null when there's none (yet, or anymore); <see cref="SyncDownload.Unchanged"/> when it's still <paramref name="knownVersion"/>.</summary>
+    Task<SyncDownload?> GetAsync(string spaceId, string token, long knownVersion, CancellationToken cancellationToken = default);
+
+    /// <summary>Replaces the copy if it's still <paramref name="expectedVersion"/> (0 = there's none yet); returns the new version. A newer copy throws with <see cref="SyncFailure.Conflict"/>.</summary>
+    Task<long> PutAsync(string spaceId, string token, long expectedVersion, string data, CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes the copy (every device stops syncing). Already gone counts as done.</summary>
+    Task DeleteAsync(string spaceId, string token, CancellationToken cancellationToken = default);
+}
+
+/// <param name="Version">The copy's version.</param>
+/// <param name="Data">The sealed state (base64); null when <see cref="Unchanged"/>.</param>
+public sealed record SyncDownload(long Version, string? Data)
+{
+    public bool Unchanged => Data is null;
+}
+
+public enum SyncFailure { Network, Conflict, Unauthorized, TooLarge, TooMany, Server }
+
+public sealed class SyncServerException(SyncFailure failure, string message, Exception? inner = null) : Exception(message, inner)
+{
+    public SyncFailure Failure { get; } = failure;
+}
+
 /// <summary>A share code request failed; the message is for the user.</summary>
 public sealed class ShareCodeException(string message, bool idTaken = false, Exception? inner = null) : Exception(message, inner)
 {

@@ -21,6 +21,8 @@ public static class ShareCode
     /// <summary>A share's content kinds.</summary>
     public const string RosterKind = "roster";
     public const string BackupKind = "backup";
+    /// <summary>Joins this device to another's sync (Core/Sync/SyncSpace): the content is the sync secret.</summary>
+    public const string SyncKind = "sync";
 
     private static readonly byte[] Magic = "RCS1"u8.ToArray();
 
