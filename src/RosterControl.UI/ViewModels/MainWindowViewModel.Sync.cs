@@ -75,7 +75,9 @@ public sealed partial class MainWindowViewModel
     private void InitSync()
     {
         _sync = _syncEngine;
+        _sync.DeviceKind = ThisDeviceKind();
         IsSyncOn = _sync.IsOn;
+        RefreshSyncDevices();
         _repository.Written += (_, _) => Dispatcher.UIThread.Post(ScheduleSync);
         if (IsSyncOn) _ = SyncNowAsync(quiet: true);
         _syncPoll = new DispatcherTimer(SyncEvery, DispatcherPriority.Background, (_, _) => { if (IsSyncOn) _ = SyncNowAsync(quiet: true); });
@@ -103,6 +105,8 @@ public sealed partial class MainWindowViewModel
     {
         if (IsSyncOn && !IsLoading && (_sync?.LastSync is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromSeconds(30)))
             _ = SyncNowAsync(quiet: true);
+        if (!IsLoading) _ = CheckGalleryCopiesAsync();
+        if (!IsLoading) _ = CheckFeedbackAsync();
     }
 
     /// <summary>The app is going to the background (phones and tablets): send what changed while it can.</summary>
@@ -145,11 +149,19 @@ public sealed partial class MainWindowViewModel
                 await _saves.FlushAsync();
                 var outcome = await Task.Run(() => _sync!.SyncAsync());
                 SyncProblem = null;
-                if (outcome.Stopped)
+                if (outcome.Removed)
+                {
+                    IsSyncOn = false;
+                    ShowToast(L.T("This device was removed from sync on another device. It keeps its data."), ToastKind.Info);
+                }
+                else if (outcome.Stopped)
                 {
                     IsSyncOn = false;
                     ShowToast(L.T("Sync was stopped on another device. This device keeps its data."), ToastKind.Info);
                 }
+                foreach (var name in outcome.Joined ?? [])
+                    ShowToast(L.F("{0} joined sync.", KindText(name)), ToastKind.Info);
+                RefreshSyncDevices();
                 if (outcome.Received > 0) await RefreshAfterSyncAsync();
             } while (_syncAgain && IsSyncOn);
         }
@@ -223,6 +235,7 @@ public sealed partial class MainWindowViewModel
             await Task.Run(() => _sync.StartAsync());
             IsSyncOn = true;
             SyncProblem = null;
+            RefreshSyncDevices();
             ShowToast(L.T("Sync is on. Add your other devices with a code."), ToastKind.Success);
         }
         catch (Exception ex) when (ex is SyncServerException or IOException or UnauthorizedAccessException)
@@ -292,6 +305,7 @@ public sealed partial class MainWindowViewModel
             var outcome = await Task.Run(() => _sync.JoinAsync(secret, how));
             IsSyncOn = true;
             SyncProblem = null;
+            RefreshSyncDevices();
             CreatePages();
             await NavigateAsync(Section.Settings);
             ShowToast(outcome.Received > 0 || how == SyncJoin.Replace ? L.T("Sync is on: this device has the synced data.") : L.T("Sync is on."), ToastKind.Success);
@@ -337,6 +351,7 @@ public sealed partial class MainWindowViewModel
             await _sync.StopAsync(everywhere);
             IsSyncOn = false;
             SyncProblem = null;
+            RefreshSyncDevices();
             ShowToast(everywhere ? L.T("Sync stopped, and the synced copy is deleted.") : L.T("Sync stopped on this device."), ToastKind.Success);
         }
         catch (Exception ex) when (ex is SyncServerException or IOException or UnauthorizedAccessException)

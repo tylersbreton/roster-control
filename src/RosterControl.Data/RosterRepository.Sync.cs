@@ -26,7 +26,10 @@ public sealed partial class RosterRepository
     private sealed record ProfileItem(string Notes, List<string> Tags);
     private sealed record MatchupItem(string Champion, string Opponent, Position? Role, Core.Model.MatchupKind Kind, string Note, int Order, long Updated);
     private sealed record BuildItem(string Champion, string Name, Position? Role, int Order, bool IsDefault, string? GameVersion, RunePageData Runes,
-        ItemSetData Items, List<string> Spells, string Skills, string Notes, long Updated, string? GalleryId, string? GalleryKey, long? GalleryPublished);
+        ItemSetData Items, List<string> Spells, string Skills, string Notes, long Updated, string? GalleryId, string? GalleryKey, long? GalleryPublished,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CopiedFrom = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? CopiedVersion = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CopiedContent = null); // left out when empty: builds that aren't copies sync as before
     private sealed record TierListItem(string Name, Position? Role, int Order, List<TierData> Tiers, long Created, long Updated);
 
     private static long Ms(DateTimeOffset d) => d.ToUnixTimeMilliseconds();
@@ -60,7 +63,8 @@ public sealed partial class RosterRepository
             items[Key(MatchupKind, m.SyncId)] = Json(new MatchupItem(m.ChampionId, m.OpponentId, m.Role, m.Kind, m.Note, m.SortOrder, Ms(m.UpdatedAt)));
         foreach (var b in await db.Builds.AsNoTracking().ToListAsync(ct).ConfigureAwait(false))
             items[Key(BuildKind, b.SyncId)] = Json(new BuildItem(b.ChampionId, b.Name, b.Role, b.SortOrder, b.IsDefault, b.GameVersion, b.Runes, b.Items,
-                b.SummonerSpells, b.SkillOrder, b.Notes, Ms(b.UpdatedAt), b.GalleryId, b.GalleryKey, b.GalleryPublishedAt is { } g ? Ms(g) : null));
+                b.SummonerSpells, b.SkillOrder, b.Notes, Ms(b.UpdatedAt), b.GalleryId, b.GalleryKey, b.GalleryPublishedAt is { } g ? Ms(g) : null,
+                b.CopiedFromId, b.CopiedVersion is { } c ? Ms(c) : null, b.CopiedContent));
         foreach (var t in await db.TierLists.AsNoTracking().ToListAsync(ct).ConfigureAwait(false))
             items[Key(TierListKind, t.SyncId)] = Json(new TierListItem(t.Name, t.Role, t.SortOrder, t.Tiers, Ms(t.CreatedAt), Ms(t.UpdatedAt)));
         return items;
@@ -209,6 +213,7 @@ public sealed partial class RosterRepository
             (b.ChampionId, b.Name, b.Role, b.SortOrder, b.IsDefault, b.GameVersion) = (item.Champion, item.Name, item.Role, item.Order, item.IsDefault, item.GameVersion);
             (b.Runes, b.Items, b.SummonerSpells, b.SkillOrder, b.Notes, b.UpdatedAt) = (item.Runes ?? new(), item.Items ?? new(), item.Spells ?? ["", ""], item.Skills ?? "", item.Notes ?? "", At(item.Updated));
             (b.GalleryId, b.GalleryKey, b.GalleryPublishedAt) = (item.GalleryId, item.GalleryKey, item.GalleryPublished is { } g ? At(g) : null);
+            (b.CopiedFromId, b.CopiedVersion, b.CopiedContent) = (item.CopiedFrom, item.CopiedVersion is { } c ? At(c) : null, item.CopiedContent);
             applied.Add(key);
         }
         foreach (var (key, id, json) in Of(TierListKind))

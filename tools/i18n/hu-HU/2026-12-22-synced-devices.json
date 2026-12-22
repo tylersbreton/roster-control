@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-synced-devices",
+ "items": [
+  "{0} csatlakozott a szinkronizáláshoz.",
+  "Android-telefon",
+  "Android-táblagép",
+  "Nem sikerült eltávolítani: ",
+  "iPad",
+  "iPhone",
+  "A következő próbálkozásnál leáll a szinkronizálással, és megtartja a nála lévő adatokat. A többi eszközöd magától új kulcsra vált, így a mostantól szinkronizáltakból semmit nem tud elolvasni. Ha később vissza akarod venni, használd az Eszköz hozzáadása lehetőséget.",
+  "Utoljára szinkronizálva: {0}",
+  "Linuxos PC",
+  "Mac",
+  "Eltávolítod: {0}?",
+  "Eltávolítás a szinkronizálásból: leáll a szinkronizálással, és megtartja az adatait",
+  "{0} eltávolítva a szinkronizálásból.",
+  "Mentés",
+  "Ma szinkronizálva",
+  "Ez az eszköz",
+  "Ezt az eszközt egy másik eszközön eltávolították a szinkronizálásból. Megtartja az adatait.",
+  "Windowsos PC"
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-synced-devices",
+ "items": [
+  "{0} dołączył do synchronizacji.",
+  "Telefon z Androidem",
+  "Tablet z Androidem",
+  "Nie udało się usunąć: ",
+  "iPad",
+  "iPhone",
+  "Przestanie się synchronizować przy następnej próbie i zachowa dane, które ma. Twoje pozostałe urządzenia same przejdą na nowy klucz, więc nie odczyta niczego, co zsynchronizuje się od teraz. Aby dodać je ponownie później, użyj Dodaj urządzenie.",
+  "Ostatnia synchronizacja {0}",
+  "Komputer z Linuksem",
+  "Mac",
+  "Usunąć {0}?",
+  "Usuń z synchronizacji: przestaje się synchronizować i zachowuje swoje dane",
+  "Usunięto {0} z synchronizacji.",
+  "Zapisz",
+  "Zsynchronizowano dziś",
+  "To urządzenie",
+  "To urządzenie zostało usunięte z synchronizacji na innym urządzeniu. Zachowuje swoje dane.",
+  "Komputer z Windowsem"
+ ]
+}

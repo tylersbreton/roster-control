@@ -1,0 +1,94 @@
+[
+ {
+  "key": "\"{0}\" changed in the build gallery: {1}\n\nYou changed your copy too. Replace your copy with the update, or add the update as a separate build and keep yours as it is?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "\"{0}\" was updated by its author in the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "{0} builds you copied were updated by their authors in the build gallery.",
+  "plural": "{0} build you copied was updated by its author in the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Add as a new build",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Added the update as \"{0}\". Your copy stays as it is.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Item order",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Items: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "its name or description",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Replace mine",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Runes: {0} → {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Skill order",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Summoner spells: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Update from the gallery…",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Updated \"{0}\": {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
+  "key": "Updated by its author",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ }
+]

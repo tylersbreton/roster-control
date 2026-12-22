@@ -414,11 +414,12 @@ public sealed partial class RosterRepository
             copy.SortOrder = max + 1;
             db.Builds.Add(copy);
         }
-        else if (await db.Builds.AsNoTracking().Where(b => b.Id == copy.Id).Select(b => new { b.SyncId, b.GalleryId, b.GalleryKey, b.GalleryPublishedAt })
+        else if (await db.Builds.AsNoTracking().Where(b => b.Id == copy.Id).Select(b => new { b.SyncId, b.GalleryId, b.GalleryKey, b.GalleryPublishedAt, b.CopiedFromId, b.CopiedVersion, b.CopiedContent })
                      .FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } stored)
         {
-            // The gallery link only changes through SetBuildGalleryAsync: an editor's older copy can't drop it.
+            // The gallery links only change through SetBuildGalleryAsync and SetBuildCopiedAsync: an editor's older copy can't drop them.
             (copy.GalleryId, copy.GalleryKey, copy.GalleryPublishedAt) = (stored.GalleryId, stored.GalleryKey, stored.GalleryPublishedAt);
+            (copy.CopiedFromId, copy.CopiedVersion, copy.CopiedContent) = (stored.CopiedFromId, stored.CopiedVersion, stored.CopiedContent);
             copy.SyncId = stored.SyncId; // the same build on every synced device
             db.Builds.Update(copy);
         }
@@ -438,6 +439,16 @@ public sealed partial class RosterRepository
     {
         return await db.Builds.Where(b => b.Id == buildId).ExecuteUpdateAsync(u => u
             .SetProperty(b => b.GalleryId, galleryId).SetProperty(b => b.GalleryKey, galleryKey).SetProperty(b => b.GalleryPublishedAt, publishedAt), ct).ConfigureAwait(false);
+    }, ct);
+
+    /// <summary>
+    /// Records which gallery build (and which version of it, with its content) a build was last taken from; nulls when
+    /// it no longer follows one. Leaves the build's edit time alone.
+    /// </summary>
+    public Task SetBuildCopiedAsync(int buildId, string? copiedFromId, DateTimeOffset? version, string? content, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        return await db.Builds.Where(b => b.Id == buildId).ExecuteUpdateAsync(u => u
+            .SetProperty(b => b.CopiedFromId, copiedFromId).SetProperty(b => b.CopiedVersion, version).SetProperty(b => b.CopiedContent, content), ct).ConfigureAwait(false);
     }, ct);
 
     /// <summary>All builds of all champions (for searching notes).</summary>
@@ -815,6 +826,9 @@ public sealed partial class RosterRepository
         SkillOrder = b.SkillOrder ?? "",
         Notes = b.Notes ?? "",
         UpdatedAt = b.UpdatedAt,
+        CopiedFromId = b.CopiedFromId,
+        CopiedVersion = b.CopiedVersion,
+        CopiedContent = b.CopiedContent,
     };
 }
 

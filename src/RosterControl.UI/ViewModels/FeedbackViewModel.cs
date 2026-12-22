@@ -100,7 +100,12 @@ public sealed partial class FeedbackViewModel : ObservableObject
 
     public bool IsSent => Receipt is not null;
     public bool IsEditing => Receipt is null;
-    public string SentText => Receipt is { } r ? L.F("Thanks! It's issue #{0} on GitHub, where you can follow what happens with it.", r.Issue) : "";
+    public string SentText => Receipt switch
+    {
+        { Token: not null } r => L.F("Thanks! It's issue #{0} on GitHub. Replies and what happens with it show in Settings, under Your feedback.", r.Issue),
+        { } r => L.F("Thanks! It's issue #{0} on GitHub, where you can follow what happens with it.", r.Issue),
+        _ => "",
+    };
 
     [RelayCommand]
     public async Task SendAsync()
@@ -118,9 +123,12 @@ public sealed partial class FeedbackViewModel : ObservableObject
         {
             var title = Title.Trim();
             var body = Body.Trim();
-            Receipt = await _service.SendAsync(new FeedbackReport(Kind, title.Length > MaxTitle ? title[..MaxTitle] : title,
+            var report = new FeedbackReport(Kind, title.Length > MaxTitle ? title[..MaxTitle] : title,
                 body.Length > MaxBody ? body[..MaxBody] : body, email.Length > 0 ? email : null, Diagnostics,
-                AttachLog ? ReadLogTail() : null));
+                AttachLog ? ReadLogTail() : null);
+            var receipt = await _service.SendAsync(report);
+            _shell.RememberFeedback(report, receipt);
+            Receipt = receipt;
         }
         catch (FeedbackException ex)
         {

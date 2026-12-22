@@ -119,7 +119,7 @@ export function dataTab({ getJson, post, demo }) {
     } catch (e) {
       s.note = { bad: true, text: `Not removed: ${e.message ?? e}` };
     }
-    await Promise.all([load(), loadLog()]);
+    await Promise.all([load(), loadLog(), loadRules()]);
   }
 
   function confirmDialog({ title, text, typeCount }) {
@@ -206,13 +206,101 @@ export function dataTab({ getJson, post, demo }) {
       h("tbody", {}, s.log.map(r => h("tr", {}, h("td", {}, fmt.dayTime(r.at)), h("td", {}, r.admin || "–"), h("td", {}, r.label), h("td", {}, r.scope), h("td", { class: "num" }, fmt.int(r.count))))))));
   }
 
+  // ---- Cleanup rules ----
+  async function loadRules() {
+    try {
+      s.rules = (demo ? { items: demo.dataRules() } : await getJson("/api/data?kind=rules")).items;
+      s.rulesError = null;
+    } catch (e) {
+      s.rulesError = String(e.message ?? e);
+    }
+    renderRules();
+  }
+  async function saveRule(rule) {
+    s.rulesBusy = true;
+    renderRules();
+    try {
+      await call({ action: "rule", rule });
+      s.rulesNote = null;
+    } catch (e) {
+      s.rulesNote = `Not saved: ${e.message ?? e}`;
+    } finally {
+      s.rulesBusy = false;
+    }
+    await loadRules();
+  }
+  document.getElementById("add-rule")?.addEventListener("click", () => saveRule({ kind: "games", days: 365, enabled: false }));
+
+  function renderRules() {
+    const el = document.querySelector("#rules .body");
+    if (!el) return;
+    if (s.rulesError) return el.replaceChildren(h("div", { class: "error" }, `Couldn't load: ${s.rulesError}`));
+    if (!s.rules) return el.replaceChildren(h("div", { class: "empty" }, "Loading…"));
+    const rows = s.rules.map(r => {
+      const change = patch => saveRule({ id: r.id, kind: r.kind, days: r.days, hidden: r.hidden, enabled: r.enabled, ...patch });
+      let daysTimer;
+      const kind = h("select", { class: "field", "aria-label": "What", disabled: s.rulesBusy ? "" : null, onchange: e => change({ kind: e.target.value, hidden: e.target.value === "gallery" && r.hidden }) },
+        ORDER.map(k => h("option", { value: k, selected: k === r.kind ? "" : null }, KINDS[k].label)));
+      const days = h("input", { type: "number", class: "field days", min: "1", max: "3650", value: String(r.days), "aria-label": "Days",
+        oninput: e => { clearTimeout(daysTimer); const d = Number(e.target.value); if (Number.isInteger(d) && d >= 1) daysTimer = setTimeout(() => change({ days: d }), 700); } });
+      const hidden = r.kind === "gallery" ? h("label", { class: "check" }, h("input", { type: "checkbox", checked: r.hidden ? "" : null, onchange: e => change({ hidden: e.target.checked }) }), "taken down only") : null;
+      const next = r.total === null ? "–" : r.total === 0 ? "removes nothing" : r.next < r.total ? `removes ${fmt.int(r.next)} of ${fmt.int(r.total)} (the rest on later nights)` : `removes ${fmt.int(r.total)}`;
+      const last = r.lastRun ? [when(r.lastRun), r.lastError ? h("span", { class: "error" }, ` · ${r.lastError}`) : ` · ${fmt.int(r.lastRemoved ?? 0)} removed`] : "never";
+      return h("div", { class: `rule-row${r.enabled ? " on" : ""}` },
+        h("label", { class: "switch", title: r.enabled ? "On: runs each night" : "Off" }, h("input", { type: "checkbox", role: "switch", "aria-label": "Run each night", checked: r.enabled ? "" : null, onchange: e => change({ enabled: e.target.checked }) }), h("span", {}, r.enabled ? "On" : "Off")),
+        h("div", { class: "rule" }, "Remove", kind, hidden, "older than", days, "days"),
+        h("div", { class: "rule-meta" }, h("div", {}, h("span", { class: "sub" }, "Next run: "), next), h("div", {}, h("span", { class: "sub" }, "Last run: "), last)),
+        h("div", { class: "actions" }, h("button", { class: "btn danger", onclick: async () => { if (await confirmDialog({ title: "Delete this rule?", text: `${r.label}, ${r.hidden ? "taken down, " : ""}older than ${r.days} days. Nothing is removed by deleting it.` })) { await call({ action: "deleteRule", id: r.id }); loadRules(); } } }, "Delete")));
+    });
+    el.replaceChildren(
+      s.rulesNote ? h("div", { class: "error" }, s.rulesNote) : "",
+      rows.length ? h("div", { class: "rule-list" }, rows) : h("div", { class: "empty" }, "No rules. Add one to remove old data each night."));
+  }
+
+  // ---- Alerts ----
+  async function loadAlerts() {
+    try {
+      s.alerts = demo ? demo.dataAlerts() : await getJson("/api/data?kind=alerts");
+      s.alertsError = null;
+    } catch (e) {
+      s.alertsError = String(e.message ?? e);
+    }
+    renderAlerts();
+  }
+  function renderAlerts() {
+    const el = document.querySelector("#alerts .body");
+    if (!el) return;
+    if (s.alertsError) return el.replaceChildren(h("div", { class: "error" }, `Couldn't load: ${s.alertsError}`));
+    if (!s.alerts) return el.replaceChildren(h("div", { class: "empty" }, "Loading…"));
+    const c = s.alerts.configured;
+    const status = !c ? h("span", { class: "badge warning" }, "The Worker hasn't run its alerts yet (it does every 10 minutes once deployed)")
+      : [h("span", { class: `badge ${c.discord ? "good" : "critical"}` }, c.discord ? "Discord set up" : "No Discord webhook (ALERTS_DISCORD_WEBHOOK): alerts are only kept here"),
+        h("span", { class: `badge ${c.usage ? "good" : "warning"}` }, c.usage ? "Watching the free allowances" : "Not watching the allowances (no analytics token)"),
+        h("span", { class: "sub" }, `checked ${fmt.ago(new Date(c.at).toISOString())}`)];
+    const test = h("button", { class: "btn", disabled: s.testAsked ? "" : null, onclick: async () => {
+      try { await call({ action: "testAlert" }); s.testAsked = true; s.testNote = "Asked: the Worker sends it on its next run, within 10 minutes."; } catch (e) { s.testNote = `Couldn't ask: ${e.message ?? e}`; }
+      renderAlerts();
+    } }, "Send a test alert");
+    const items = s.alerts.items;
+    el.replaceChildren(
+      h("div", { class: "alert-status" }, status),
+      h("div", { class: "alert-test" }, test, s.testNote ? h("span", { class: "sub" }, s.testNote) : null),
+      items.length ? h("div", { class: "scroll" }, h("table", { class: "data" },
+        h("thead", {}, h("tr", {}, h("th", {}, "When"), h("th", {}, "Alert"), h("th", {}, ""))),
+        h("tbody", {}, items.map(a => h("tr", {}, h("td", { class: "nowrap" }, fmt.dayTime(a.at)),
+          h("td", {}, h("div", { class: "alert-text" }, a.text.replace(/\nhttps:\/\/\S+$/, "").replaceAll("**", ""))),
+          h("td", {}, a.sent ? h("span", { class: "badge good" }, "sent") : h("span", { class: "badge warning", title: "No webhook then, or Discord refused it" }, "not sent"))))))) : h("div", { class: "empty" }, "No alerts yet."));
+  }
+
   return {
     /** Called when the tab is shown: loads the first time, then keeps what was there. */
     show() {
-      if (!loadedOnce) { loadedOnce = true; load(); loadLog(); }
+      if (!loadedOnce) { loadedOnce = true; load(); loadLog(); loadRules(); loadAlerts(); }
       render();
       renderLog();
+      renderRules();
+      renderAlerts();
     },
-    refresh() { load(); loadLog(); },
+    refresh() { load(); loadLog(); loadRules(); loadAlerts(); },
   };
 }

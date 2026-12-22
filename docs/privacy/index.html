@@ -164,6 +164,7 @@
       <li>An email address, only if you leave one. It is never posted: it is stored privately so the developer can reply, and used for nothing else.</li>
     </ul>
     <p>To have your email address deleted, send feedback asking for it, with the number of your issue.</p>
+    <p>So you can see replies in the app, sending feedback also gives your device a random key for that issue; the stats server keeps only a one-way hash of it. Once a day, the app sends the issue numbers and keys to ask whether they're open or done and for the developer's replies. The server keeps a copy of each issue's public state and the developer's replies for a few hours so GitHub is asked less. Remove an item from Your feedback and the app stops asking about it.</p>
 
     <h2>Share codes</h2>
     <p>A share code moves a roster or a backup to another device. The app encrypts it on your device with a key made from the code, so the server only ever holds data it cannot read, and never the code itself. It is deleted when the code is used, and can't be used after 30 minutes, when it is deleted too.</p>
@@ -171,11 +172,13 @@
     <h2>Sync between devices</h2>
     <p>Sync is off until you turn it on in Settings. When it's on, the app keeps one copy of your rosters, groups, ratings, builds, matchups, notes, tags and tier lists on the stats server so your devices stay the same, and replaces it whenever something changes. The app encrypts the copy on your device before sending it, with keys made from a secret that only your devices have. The server never receives the secret, so it can't read the copy; it stores the copy with an id and a one-way hash of a token, both made from the secret, and the times it was created, last changed and last synced. There is no account and nothing about you or your devices. Another device joins with a share code (see above).</p>
     <p>Stop syncing on a device and that device keeps its data; choose Stop everywhere and the copy is deleted from the server. A copy that no device has synced for 180 days is deleted too.</p>
+    <p>So your devices can be listed in Settings, each one adds its name, its kind (such as iPhone or Windows PC), when it joined and last synced, and a public key to the synced data, encrypted with everything else. When you remove a device, your other devices move to a new secret: the old copy on the server is replaced by a small locked note that only they can use, and it's deleted once no device has read it for 180 days.</p>
 
     <h2>Build gallery</h2>
     <p>You can publish a build to the build gallery so other people can copy it. Publishing sends the build's name, champion, role, patch, runes, items, summoner spells and skill order, the description you write, and a nickname only if you type one. Your notes are never sent. Anyone using the app can see a published build, so don't put anything personal in it.</p>
     <p>There is no account. Your device makes a secret key for each build it publishes, and the server stores only a one-way hash of it, so only that device can update the build or take it down. The key is kept in your backups, so a restored device can still manage the build.</p>
     <p>The gallery counts how many times each build is copied: a number, with nothing about who copied it. Anyone can report a build, choosing a reason from a short list. The developer reviews reports and may take a build down or delete it. A build stays in the gallery until you take it down or it is removed after a report.</p>
+    <p>If you copied builds from the gallery, the app asks the gallery about those builds now and then, by their gallery ids only, so it can tell you when their authors update them. Nothing about you or your other builds is sent.</p>
 
     <h2>Tips</h2>
     <p>Tips in the iPhone and iPad app are paid through Apple, and in the Android app through Google Play. Apple or Google handles the payment: the developer never receives your name, email address or payment details.</p>

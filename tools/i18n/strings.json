@@ -289,6 +289,12 @@
   ]
  },
  {
+  "key": "\"{0}\" changed in the build gallery: {1}\n\nYou changed your copy too. Replace your copy with the update, or add the update as a separate build and keep yours as it is?",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "\"{0}\" has no items yet.",
   "files": [
    "src/RosterControl.UI/ViewModels/Shared.cs"
@@ -304,6 +310,12 @@
   "key": "\"{0}\" is too large to open.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Files.cs"
+  ]
+ },
+ {
+  "key": "\"{0}\" was updated by its author in the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -856,6 +868,13 @@
   ]
  },
  {
+  "key": "{0} builds you copied were updated by their authors in the build gallery.",
+  "plural": "{0} build you copied was updated by its author in the build gallery.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "{0} champions",
   "plural": "{0} champion",
   "files": [
@@ -1284,6 +1303,12 @@
   "plural": "{0} item no longer in the game isn't counted.",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} joined sync.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
  },
  {
@@ -1843,6 +1868,13 @@
   ]
  },
  {
+  "key": "{0} updates on your feedback.",
+  "plural": "{0} update on your feedback.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
   "key": "{0} vision score",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
@@ -2148,6 +2180,12 @@
   "key": "**bold**  ·  - bullet  ·  [ ] checkbox",
   "files": [
    "src/RosterControl.UI/Controls/NotesEditor.cs"
+  ]
+ },
+ {
+  "key": "#{0} · sent {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {
@@ -2711,6 +2749,12 @@
   ]
  },
  {
+  "key": "Add as a new build",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "Add as a new roster",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -2888,6 +2932,12 @@
   "key": "Added the roster \"{0}\": {1}{2}{3}.",
   "files": [
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
+  ]
+ },
+ {
+  "key": "Added the update as \"{0}\". Your copy stays as it is.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -3216,6 +3266,18 @@
   "key": "An item block's name is too long or has a link.",
   "files": [
    "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+  ]
+ },
+ {
+  "key": "Android phone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "Android tablet",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -4706,6 +4768,12 @@
   ]
  },
  {
+  "key": "Check for replies now",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Check for updates",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
@@ -5000,6 +5068,12 @@
   "key": "Close to what OBS shows. Open the link in your browser to see the overlay itself.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Closed",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {
@@ -5515,6 +5589,12 @@
   "key": "Couldn't refresh your games",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "Couldn't remove it: ",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -6153,6 +6233,12 @@
   ]
  },
  {
+  "key": "Developer",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Development build — updates are only available in releases downloaded from GitHub.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -6215,6 +6301,7 @@
  {
   "key": "Done",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Suggestions.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml",
@@ -7279,6 +7366,12 @@
   "key": "first: your team, {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Fixed in {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {
@@ -8476,6 +8569,18 @@
   ]
  },
  {
+  "key": "iPad",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
+  "key": "iPhone",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "Iron",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
@@ -8485,6 +8590,12 @@
   "key": "It also has My history, which replaces this device's: the Riot account {0}, LP history points: {1}, goals: {2}.",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "It stops syncing the next time it tries, and keeps the data it has. Your other devices switch to a new key by themselves, so it can't read anything synced from now on. To add it back later, use Add a device.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -8517,6 +8628,12 @@
   "key": "Item id",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "Item order",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -8641,6 +8758,12 @@
   ]
  },
  {
+  "key": "Items: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "Its {0} and {1} are removed. Builds, matchups and notes are shared by all rosters and are kept.",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs"
@@ -8670,6 +8793,12 @@
   "key": "Its name in this list (and a good name for its Browser Source in OBS)",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "its name or description",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -9126,6 +9255,12 @@
   ]
  },
  {
+  "key": "Last synced {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "Later",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml",
@@ -9398,6 +9533,12 @@
   ]
  },
  {
+  "key": "Linux PC",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "Listed stats only: passives and actives aren't counted.",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
@@ -9612,6 +9753,12 @@
   "key": "LP over time",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Mac",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -11287,6 +11434,7 @@
  {
   "key": "Not now",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.LeagueClient.cs"
   ]
  },
@@ -11961,6 +12109,7 @@
    "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs",
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml",
    "src/RosterControl.UI/Views/RandomPickView.axaml.cs",
@@ -12049,7 +12198,8 @@
  {
   "key": "Open on GitHub",
   "files": [
-   "src/RosterControl.UI/Views/MainView.axaml"
+   "src/RosterControl.UI/Views/MainView.axaml",
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -13400,6 +13550,7 @@
   "key": "Remove",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs",
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
    "src/RosterControl.UI/Views/CounterPicksView.axaml",
    "src/RosterControl.UI/Views/DraftView.axaml",
@@ -13426,6 +13577,7 @@
  {
   "key": "Remove {0}?",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs",
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
   ]
  },
@@ -13453,6 +13605,12 @@
   "key": "Remove from item set",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
+  ]
+ },
+ {
+  "key": "Remove from sync: it stops syncing and keeps its data",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -13532,6 +13690,12 @@
   ]
  },
  {
+  "key": "Removed {0} from sync.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "Removed by user",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
@@ -13560,6 +13724,7 @@
   "key": "Rename",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml",
+   "src/RosterControl.UI/Views/SettingsView.axaml",
    "src/RosterControl.UI/Views/TierListsView.axaml"
   ]
  },
@@ -13594,6 +13759,12 @@
   "key": "Replace and import",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
+  ]
+ },
+ {
+  "key": "Replace mine",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -14183,6 +14354,7 @@
   "files": [
    "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs",
    "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
@@ -14219,6 +14391,12 @@
   ]
  },
  {
+  "key": "Runes: {0} → {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "same cost",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs",
@@ -14234,7 +14412,8 @@
  {
   "key": "Save",
   "files": [
-   "src/RosterControl.UI/Views/OverlaysView.axaml"
+   "src/RosterControl.UI/Views/OverlaysView.axaml",
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -14616,6 +14795,12 @@
   ]
  },
  {
+  "key": "Sent",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
   "key": "Set a rank to reach, a stat to average, a win rate, or a playing habit, and see how you're doing as you play.",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
@@ -14842,6 +15027,8 @@
  {
   "key": "Show",
   "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
   ]
  },
@@ -15125,6 +15312,12 @@
   "key": "Size",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Skill order",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -15633,6 +15826,12 @@
   ]
  },
  {
+  "key": "Stop following (the issue stays on GitHub)",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
   "key": "Stop following the League client and enter the draft by hand",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -15725,6 +15924,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchReviewViewModel.cs"
+  ]
+ },
+ {
+  "key": "Summoner spells: {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
   ]
  },
  {
@@ -15928,6 +16133,12 @@
   "key": "Synced {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "Synced today",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -16206,6 +16417,12 @@
   ]
  },
  {
+  "key": "Thanks! It's issue #{0} on GitHub. Replies and what happens with it show in Settings, under Your feedback.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/FeedbackViewModel.cs"
+  ]
+ },
+ {
   "key": "Thanks. The build will be reviewed.",
   "files": [
    "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
@@ -16348,6 +16565,12 @@
   "key": "The core block: its items are shown in previews, and its stats are added up below",
   "files": [
    "src/RosterControl.UI/Views/ItemSetView.axaml"
+  ]
+ },
+ {
+  "key": "The developer replied to your feedback \"{0}\".",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {
@@ -16884,6 +17107,12 @@
   ]
  },
  {
+  "key": "This device",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
+  ]
+ },
+ {
   "key": "This device already syncs with other devices. It stops syncing with them and joins the new ones instead.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
@@ -16909,6 +17138,12 @@
  },
  {
   "key": "This device keeps its data, but changes no longer go to or come from your other devices. They go on syncing with each other.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
+  ]
+ },
+ {
+  "key": "This device was removed from sync on another device. It keeps its data.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Sync.cs"
   ]
@@ -17457,7 +17692,14 @@
  {
   "key": "Update",
   "files": [
-   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs"
+   "src/RosterControl.UI/ViewModels/PublishBuildViewModel.cs",
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Update from the gallery…",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
   ]
  },
  {
@@ -17479,6 +17721,12 @@
   ]
  },
  {
+  "key": "Updated \"{0}\": {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs"
+  ]
+ },
+ {
   "key": "updated {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.cs"
@@ -17488,6 +17736,13 @@
   "key": "Updated {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Updated by its author",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
+   "src/RosterControl.UI/Views/ChampionView.axaml"
   ]
  },
  {
@@ -18006,6 +18261,12 @@
   "key": "Windows may ask whether Roster Control can use the network: allow it on private networks. Only devices on your own network can reach the overlays, and only with the link.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "Windows PC",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs"
   ]
  },
  {
@@ -18562,6 +18823,30 @@
   "key": "Your data, game data, display and backups.",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Your feedback",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Your feedback \"{0}\" was closed.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Your feedback \"{0}\" was fixed in version {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Your feedback \"{0}\" was marked done.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
   ]
  },
  {

@@ -214,6 +214,47 @@
               <c:LucideIcon Kind="triangle-alert" Width="13" Height="13" Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding Shell.HasSyncProblem}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding Shell.SyncStatus}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" Name="SyncStatus" />
             </StackPanel>
+            <!-- The devices that sync: rename any, remove another (MainWindowViewModel.SyncDevices). -->
+            <ItemsControl ItemsSource="{Binding Shell.SyncDevices}" Name="SyncDevices">
+              <ItemsControl.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="Shell.IsSyncOn" />
+                  <Binding Path="Shell.HasSyncDevices" />
+                </MultiBinding>
+              </ItemsControl.IsVisible>
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SyncDeviceRowViewModel">
+                  <Border Classes="tile" Padding="10,6" MinHeight="44">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <c:LucideIcon Kind="{Binding Icon}" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Teal}" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1" IsVisible="{Binding !IsEditing}">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" />
+                      </StackPanel>
+                      <TextBox Grid.Column="1" Text="{Binding EditName}" IsVisible="{Binding IsEditing}" MaxLength="40" VerticalAlignment="Center" Name="DeviceName">
+                        <TextBox.KeyBindings>
+                          <KeyBinding Gesture="Enter" Command="{Binding SaveRenameCommand}" />
+                          <KeyBinding Gesture="Escape" Command="{Binding CancelRenameCommand}" />
+                        </TextBox.KeyBindings>
+                      </TextBox>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <Button Classes="plain" Command="{Binding StartRenameCommand}" IsVisible="{Binding !IsEditing}" c:Tr.Tip="Rename">
+                          <c:LucideIcon Kind="pencil" Width="13" Height="13" />
+                        </Button>
+                        <Button Classes="plain" Command="{Binding SaveRenameCommand}" IsVisible="{Binding IsEditing}" c:Tr.Tip="Save">
+                          <c:LucideIcon Kind="check" Width="14" Height="14" Foreground="{DynamicResource Brush.Good}" />
+                        </Button>
+                        <Button Classes="plain" Command="{Binding RemoveCommand}" IsVisible="{Binding IsOther}" IsEnabled="{Binding !$parent[UserControl].((vm:SettingsViewModel)DataContext).Shell.IsSyncBusy}"
+                                c:Tr.Tip="Remove from sync: it stops syncing and keeps its data">
+                          <c:LucideIcon Kind="x" Width="13" Height="13" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding Shell.IsSyncOff}">
               <Button Classes="primary small" Command="{Binding Shell.TurnOnSyncCommand}" IsEnabled="{Binding !Shell.IsSyncBusy}" Name="TurnOnSync"
                       c:Tr.Tip="Start syncing from this device, then add your other devices with a code">
@@ -528,6 +569,62 @@
               </StackPanel>
             </Button>
           </WrapPanel>
+          <!-- Your feedback: what happened to what this device sent, and the developer's replies (MainWindowViewModel.FeedbackReplies). -->
+          <StackPanel Name="YourFeedback" Spacing="6" Margin="0,6,0,0" IsVisible="{Binding Shell.HasYourFeedback}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock c:Tr.Text="Your feedback" Classes="overline" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="plain" Command="{Binding Shell.CheckFeedbackNowCommand}" IsEnabled="{Binding !Shell.IsCheckingFeedback}" c:Tr.Tip="Check for replies now">
+                <c:LucideIcon Kind="refresh-cw" Width="13" Height="13" />
+              </Button>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Shell.YourFeedback}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FeedbackRowViewModel">
+                  <Border Classes="tile" Padding="10,8">
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <c:LucideIcon Kind="{Binding KindIcon}" Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" />
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding SentText}" Classes="caption" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Margin="8,0,4,0" VerticalAlignment="Center" Padding="7,2" CornerRadius="9" Background="{DynamicResource Brush.Glass}">
+                          <Panel>
+                            <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Good}" IsVisible="{Binding IsDone}" />
+                            <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextSecondary}" IsVisible="{Binding !IsDone}" />
+                          </Panel>
+                        </Border>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                          <Button Classes="plain" Command="{Binding OpenCommand}" c:Tr.Tip="Open on GitHub">
+                            <c:LucideIcon Kind="external-link" Width="13" Height="13" />
+                          </Button>
+                          <Button Classes="plain" Command="{Binding ForgetCommand}" c:Tr.Tip="Stop following (the issue stays on GitHub)">
+                            <c:LucideIcon Kind="x" Width="13" Height="13" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding Replies}" IsVisible="{Binding HasReplies}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:FeedbackReplyViewModel">
+                            <Border BorderBrush="{DynamicResource Brush.Gold}" BorderThickness="2,0,0,0" Padding="9,2,0,2" Margin="22,0,0,0">
+                              <StackPanel Spacing="2">
+                                <TextBlock Classes="caption" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Gold}">
+                                  <Run c:Tr.Text="Developer" /><Run Text=" · " /><Run Text="{Binding AtText}" />
+                                </TextBlock>
+                                <SelectableTextBlock Text="{Binding Body}" TextWrapping="Wrap" FontSize="13" LineHeight="18" />
+                              </StackPanel>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4,0,0">
             <Button Name="SupportButton" Classes="small" Command="{Binding OpenSponsorCommand}" ToolTip.Tip="{Binding SupportTip}">
               <StackPanel Orientation="Horizontal" Spacing="6">

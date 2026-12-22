@@ -164,6 +164,7 @@
       <li>E-mailová adresa, jen pokud ji uvedeš. Nikdy se nezveřejní: ukládá se soukromě, aby vývojář mohl odpovědět, a k ničemu jinému se nepoužívá.</li>
     </ul>
     <p>Chceš-li svou e-mailovou adresu smazat, pošli zpětnou vazbu s touto žádostí a číslem svého issue.</p>
+    <p>Aby se ti v aplikaci mohly zobrazovat odpovědi, dostane tvé zařízení při odeslání zpětné vazby také náhodný klíč k danému podnětu; statistický server uchovává pouze jeho jednosměrný otisk (hash). Jednou denně aplikace odešle čísla podnětů a klíče, aby zjistila, zda jsou otevřené nebo hotové, a získala odpovědi vývojáře. Server uchovává několik hodin kopii veřejného stavu každého podnětu a odpovědí vývojáře, aby se GitHub dotazoval méně. Pokud položku odstraníš z části Tvoje zpětná vazba, aplikace se na ni přestane ptát.</p>
 
     <h2>Sdílecí kódy</h2>
     <p>Sdílecí kód přesune soupisku nebo zálohu na jiné zařízení. Aplikace ji zašifruje ve tvém zařízení klíčem odvozeným z kódu, takže server má vždy jen data, která nedokáže přečíst, a nikdy samotný kód. Smaže se, když se kód použije, a po 30 minutách ji už použít nelze; tehdy se také smaže.</p>
@@ -171,11 +172,13 @@
     <h2>Synchronizace mezi zařízeními</h2>
     <p>Synchronizace je vypnutá, dokud ji nezapneš v Nastavení. Když je zapnutá, aplikace drží na statistickém serveru jednu kopii tvých soupisek, skupin, hodnocení, buildů, soubojů, poznámek, štítků a tier listů, aby tvá zařízení zůstala stejná, a při každé změně ji nahradí. Aplikace kopii před odesláním zašifruje ve tvém zařízení klíči vytvořenými z tajemství, které mají jen tvá zařízení. Server tajemství nikdy nedostane, takže kopii nemůže přečíst; ukládá ji s id a jednosměrným hashem tokenu, oboje vytvořené z tajemství, a s časy jejího vytvoření, poslední změny a poslední synchronizace. Není žádný účet a nic o tobě ani o tvých zařízeních. Další zařízení se připojí sdílecím kódem (viz výše).</p>
     <p>Zastav synchronizaci na zařízení a to si své data ponechá; vyber Zastavit všude a kopie se ze serveru smaže. Kopie, kterou žádné zařízení 180 dní nesynchronizovalo, se smaže také.</p>
+    <p>Aby šla tvá zařízení vypsat v Nastavení, každé k synchronizovaným datům přidá svůj název, druh (například iPhone nebo PC s Windows), kdy se připojilo a kdy se naposledy synchronizovalo, a veřejný klíč, vše šifrované spolu se zbytkem. Když zařízení odebereš, ostatní zařízení přejdou na nové tajemství: stará kopie na serveru se nahradí malou zamčenou zprávou, kterou mohou použít jen ony, a smaže se, jakmile ji žádné zařízení 180 dní nepřečte.</p>
 
     <h2>Galerie buildů</h2>
     <p>Build můžeš zveřejnit v galerii buildů, aby si ho mohli zkopírovat ostatní. Zveřejnění odešle název buildu, šampiona, roli, patch, runy, předměty, vyvolávačova kouzla a pořadí schopností, popis, který napíšeš, a přezdívku jen tehdy, když ji zadáš. Tvé poznámky se nikdy neodesílají. Zveřejněný build může vidět kdokoli, kdo aplikaci používá, takže do něj nepiš nic osobního.</p>
     <p>Žádný účet neexistuje. Tvé zařízení vytvoří tajný klíč pro každý build, který zveřejní, a server ukládá jen jeho jednosměrný hash, takže build může aktualizovat nebo odstranit jen toto zařízení. Klíč je součástí tvých záloh, takže obnovené zařízení může build dál spravovat.</p>
     <p>Galerie počítá, kolikrát byl každý build zkopírován: jen číslo, bez údajů o tom, kdo ho kopíroval. Kdokoli může build nahlásit a vybrat důvod z krátkého seznamu. Vývojář hlášení kontroluje a může build odstranit nebo smazat. Build zůstává v galerii, dokud ho neodstraníš ty, nebo dokud není po nahlášení smazán.</p>
+    <p>Pokud máš z galerie zkopírované buildy, aplikace se galerie čas od času na tyto buildy ptá, a to jen podle jejich ID v galerii, aby ti mohla říct, když je jejich autoři aktualizují. Nic o tobě ani o tvých ostatních buildech se neodesílá.</p>
 
     <h2>Spropitné</h2>
     <p>Spropitné v aplikaci pro iPhone a iPad se platí přes Apple a v aplikaci pro Android přes Google Play. Platbu zpracovává Apple nebo Google: vývojář nikdy nedostane tvé jméno, e-mailovou adresu ani platební údaje.</p>

@@ -1,0 +1,23 @@
+{
+ "list": "2026-12-22-synced-devices",
+ "items": [
+  "{0} eşitlemeye katıldı.",
+  "Android telefon",
+  "Android tablet",
+  "Kaldırılamadı: ",
+  "iPad",
+  "iPhone",
+  "Bir sonraki denemesinde eşitlemeyi bırakır ve elindeki verileri korur. Diğer cihazların kendiliğinden yeni bir anahtara geçer, bu yüzden bundan sonra eşitlenenlerin hiçbirini okuyamaz. Daha sonra geri eklemek için Cihaz ekle'yi kullan.",
+  "Son eşitleme {0}",
+  "Linux PC",
+  "Mac",
+  "{0} kaldırılsın mı?",
+  "Eşitlemeden kaldır: eşitlemeyi bırakır ve verilerini korur",
+  "{0} eşitlemeden kaldırıldı.",
+  "Kaydet",
+  "Bugün eşitlendi",
+  "Bu cihaz",
+  "Bu cihaz, başka bir cihazdan eşitlemeden kaldırıldı. Verilerini korur.",
+  "Windows PC"
+ ]
+}

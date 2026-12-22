@@ -1,0 +1,24 @@
+{
+ "list": "2026-12-22-feedback-replies",
+ "items": [
+  {
+   "one": "{0} nowość w twojej opinii.",
+   "few": "{0} nowości w twojej opinii.",
+   "many": "{0} nowości w twojej opinii.",
+   "other": "{0} nowości w twojej opinii."
+  },
+  "#{0} · wysłano {1}",
+  "Sprawdź odpowiedzi teraz",
+  "Zamknięte",
+  "Deweloper",
+  "Naprawiono w {0}",
+  "Wysłano",
+  "Przestań obserwować (zgłoszenie zostaje na GitHubie)",
+  "Dzięki! To zgłoszenie #{0} na GitHubie. Odpowiedzi i dalsze losy zgłoszenia zobaczysz w Ustawieniach, w sekcji Twoje opinie.",
+  "Deweloper odpowiedział na twoją opinię „{0}”.",
+  "Twoje opinie",
+  "Twoja opinia „{0}” została zamknięta.",
+  "Twoja opinia „{0}” została naprawiona w wersji {1}.",
+  "Twoja opinia „{0}” została oznaczona jako zrobiona."
+ ]
+}

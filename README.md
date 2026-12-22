@@ -164,6 +164,10 @@ your iPhone's camera, or send a whole backup the same way. Available everywhere 
 |---|---|
 | ![](docs/images/55-share-code.png) | ![](docs/images/39-import-roster.png) |
 
+| Build gallery: builds people chose to share | Sync between devices: your devices, end-to-end encrypted |
+|---|---|
+| ![](docs/images/94-build-gallery.png) | ![](docs/images/97b-sync-devices.png) |
+
 | In Korean | In Japanese: the Meta tab |
 |---|---|
 | ![](docs/images/lang-ko-KR-rosters.png) | ![](docs/images/lang-ja-JP-champion.png) |
@@ -405,6 +409,14 @@ rolls a random champion or team in your browser, filtered by role, class and the
   (or hover the top edge for the window's own controls).
 - **Narrow windows** — the window goes down to 420 × 520, to sit beside the game. Below 1100 pixels wide the sidebar
   becomes a row of icons; below 600 the tabs move to the bottom, columns stack and side panels open from the bottom.
+- **Build gallery** — publish a build from its menu on a champion's *Builds* tab (short description, optional
+  nickname; your notes stay private), browse everyone's by champion, role and patch (most copied or newest), and
+  *Copy to my builds*. Copies follow their author: when they update a build, its card says what changed and *Update*
+  brings it in (or keeps yours and adds the update as a new build). Builds can be reported for review.
+- **Sync between devices** — rosters, builds, matchups, notes and tier lists stay the same on your PC, Mac, iPhone,
+  iPad and Android. *Settings → Sync between devices*, then *Add a device* with a one-time code or QR; no account.
+  Changes sync item by item a few seconds after you make them, encrypted on the device so the server can't read
+  them. Settings lists your devices to rename or remove (the others switch to a new key by themselves).
 - **Backup** — export/import all data as JSON; an automatic backup is written daily (last 10 kept).
 - **Quick search** — **Ctrl+K** (or the search box in the title bar) finds champions (with the groups they're in),
   pages and actions; recently opened champions come first. From three letters it also searches the text of your
@@ -432,16 +444,18 @@ rolls a random champion or team in your browser, filtered by role, class and the
 - **Send feedback** — *Send feedback…* in Settings reports a bug or suggests an idea: it becomes an issue on this
   repository (labelled *from app*), with the app version, device and language. Optionally it attaches the app's recent
   log (home folder and user name removed) and an email address for a reply, which is kept private on the server and
-  never shown on GitHub (see [cloud/README.md](cloud/README.md#feedback)).
+  never shown on GitHub (see [cloud/README.md](cloud/README.md#feedback)). *Your feedback* below it shows each
+  report's status (open, done, fixed in which version) and the developer's replies, checked once a day.
 - **Error reports, only if you agree** — when something goes wrong, the app offers to send a report (the error, where
   it happened, the app version and the kind of device; folders, email addresses and Riot IDs taken out, nothing about
   who sent it). *Ask each time*, *Always send* or *Never send* in *Settings → Error reports*.
 - **Tips (iPhone and iPad)** — *Support development* in Settings offers a $2.99, $4.99 or $9.99 tip through the App
   Store (Apple's rules don't allow other ways of paying in the app; Windows links to GitHub Sponsors). Tips unlock
   nothing. They're defined in [store/ios/tips.json](store/ios/tips.json) and created by `tools/mac-ios.sh listing`.
-- **Privacy** — no accounts, ads, analytics or tracking: your rosters, builds and notes stay on your device. The
+- **Privacy** — no accounts, ads, analytics or tracking: your rosters, builds and notes stay on your device unless
+  you turn on sync, and then they're encrypted first. The
   [privacy policy](https://tylersbreton.github.io/roster-control/privacy/) lists what the app downloads and what Riot
-  ID lookups, Send feedback and share codes send; see also the
+  ID lookups, Send feedback, share codes, sync and the build gallery send; see also the
   [Terms of Service](https://tylersbreton.github.io/roster-control/terms/).
 
 ### Keyboard shortcuts

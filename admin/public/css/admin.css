@@ -250,3 +250,16 @@ dialog#confirm label { display: flex; flex-wrap: wrap; align-items: center; gap:
 dialog#confirm input { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 8px; padding: 6px 10px; font: inherit; color: inherit; flex: 1 1 120px; min-width: 0; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .btn.danger-fill { background: var(--critical); color: #fff; border-color: transparent; font-weight: 600; }
+.rule { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rule .field { padding: 4px 8px; }
+.check, .switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.alert-status { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.alert-test { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.alert-text { white-space: pre-wrap; word-break: break-word; }
+td.nowrap { white-space: nowrap; }
+.rule-list { display: flex; flex-direction: column; }
+.rule-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+.rule-row .rule { flex: 1 1 340px; }
+.rule-row .rule-meta { flex: 1 1 200px; font-size: 13px; }
+.rule-row .actions .btn { padding: 3px 9px; font-size: 12px; }
+.rule-row:not(.on) .rule { color: var(--ink-2); }

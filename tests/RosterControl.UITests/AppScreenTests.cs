@@ -6454,13 +6454,64 @@ public class AppScreenTests
         Assert.That(Vm.Toasts.Select(t => t.Message), Does.Contain("This device already syncs with that one."));
         Vm.ShareCode?.Close();
 
+        // The devices: this one, then an iPhone that joins (told once); rename it, then remove it.
+        Assert.That(Vm.SyncDevices.Select(d => (d.Name, d.Detail, d.IsThis)), Is.EqualTo(new[] { ("Windows PC", "This device", true) }));
+        var phoneKey = RosterControl.Core.Sync.SyncDeviceKeys.New();
+        state = space.Open(server.Spaces[spaceId].Data);
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        state.Items["device:0123456789abcdef"] = new RosterControl.Core.Sync.SyncStamp(
+            new RosterControl.Core.Sync.SyncDeviceInfo("iPhone", "iPhone", phoneKey.Public, now, now).ToJson(), now);
+        server.Spaces[spaceId] = (server.Spaces[spaceId].Token, server.Spaces[spaceId].Version + 1, space.Seal(state));
+        UiTestHost.Run(() => Vm.SyncNowAsync(quiet: false));
+        UiTestHost.Settle(3);
+        Assert.That(Vm.Toasts.Select(t => t.Message), Does.Contain("iPhone joined sync."));
+        Assert.That(Vm.SyncDevices.Select(d => (d.Name, d.Icon, d.IsOther)), Is.EqualTo(new[] { ("Windows PC", "monitor", false), ("iPhone", "smartphone", true) }));
+        var phone = Vm.SyncDevices[1];
+        phone.StartRenameCommand.Execute(null);
+        phone.EditName = "Sam's iPhone";
+        UiTestHost.Run(() => phone.SaveRenameCommand.ExecuteAsync(null));
+        Assert.That(Vm.SyncDevices[1].Name, Is.EqualTo("Sam's iPhone"));
+        Assert.That(RosterControl.Core.Sync.SyncDeviceInfo.FromJson(space.Open(server.Spaces[spaceId].Data).Items["device:0123456789abcdef"].Json)!.Name,
+            Is.EqualTo("Sam's iPhone"), "renamed for every device");
+        Vm.Toasts.Clear();
+        UiTestHost.Settle(3);
+        Named<Control>(window, "SyncCard").BringIntoView();
+        UiTestHost.Settle(3);
+        Capture("97b-sync-devices");
+        Vm.SyncDevices[1].StartRenameCommand.Execute(null);
+        UiTestHost.Settle(3);
+        Capture("97c-sync-device-rename");
+        Vm.SyncDevices[1].CancelRenameCommand.Execute(null);
+        var phoneWindow = Window(402, 874);
+        UiTestHost.Settle(5);
+        Named<Control>(phoneWindow, "SyncCard").BringIntoView();
+        UiTestHost.Settle(5);
+        Capture("97d-sync-devices-phone");
+        window = Window();
+        UiTestHost.Settle(3);
+
+        var removing = Vm.SyncDevices[1].RemoveCommand.ExecuteAsync(null);
+        UiTestHost.WaitUntil(() => Vm.Dialog is not null, 5);
+        Assert.That(Vm.Dialog!.Title, Is.EqualTo("Remove Sam's iPhone?"));
+        Vm.Dialog.ConfirmCommand.Execute(null);
+        UiTestHost.WaitUntil(() => removing.IsCompleted, 10);
+        Assert.That((Vm.IsSyncOn, Vm.SyncDevices.Count), Is.EqualTo((true, 1)));
+        Assert.That(server.Locked, Does.Contain(spaceId), "the old copy is only a locked note now");
+        var moved = RosterControl.Core.Sync.SyncMoved.FromJson(space.Open(server.Spaces[spaceId].Data).Live()[RosterControl.Core.Sync.SyncMoved.Key])!;
+        Assert.That(moved.Keys.ContainsKey("0123456789abcdef"), Is.False, "nothing for the removed phone");
+        var newSecret = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(UiTestHost.Root, "sync.json"))).RootElement.GetProperty("secret").GetString()!;
+        Assert.That(newSecret, Is.Not.EqualTo(secret));
+        Assert.That(server.Spaces.ContainsKey(new RosterControl.Core.Sync.SyncSpace(newSecret).Id), Is.True);
+
         // Stop everywhere: asks, then deletes the server's copy.
         var stop = Vm.StopSyncEverywhereCommand.ExecuteAsync(null);
         UiTestHost.WaitUntil(() => Vm.Dialog is not null, 5);
         Assert.That(Vm.Dialog!.Title, Is.EqualTo("Stop syncing on every device?"));
         Vm.Dialog.ConfirmCommand.Execute(null);
         UiTestHost.WaitUntil(() => stop.IsCompleted, 5);
-        Assert.That((Vm.IsSyncOn, server.Spaces.Count, File.Exists(Path.Combine(UiTestHost.Root, "sync.json"))), Is.EqualTo((false, 0, false)));
+        Assert.That((Vm.IsSyncOn, server.Spaces.Keys.All(server.Locked.Contains), File.Exists(Path.Combine(UiTestHost.Root, "sync.json"))), Is.EqualTo((false, true, false)));
+        server.Spaces.Clear();
+        server.Locked.Clear();
         var original = group.Name;
         UiTestHost.Run(() => RenameGroupAsync("Renamed here", original));
         UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
@@ -6538,6 +6589,50 @@ public class AppScreenTests
         Assert.That((form.IsSent, form.Error), Is.EqualTo((false, service.FailWith)));
         service.FailWith = null;
         form.Close();
+
+        // Following it: the developer's reply and the release that fixed it show under Your feedback, with a toast once.
+        Assert.That(Vm.YourFeedback.Select(f => (f.Issue, f.StatusText)), Is.EqualTo(new[] { (102, "Sent"), (101, "Sent") }));
+        Assert.That(Vm.HasYourFeedback, Is.True);
+        service.Statuses[101] = new RosterControl.Core.Abstractions.FeedbackStatus(101, "https://github.com/tylersbreton/roster-control/issues/101", false, null, null,
+            [new RosterControl.Core.Abstractions.FeedbackComment(5, "Good idea! The header has room for it; I'll try it for the next version.", DateTimeOffset.UtcNow.AddHours(-2))]);
+        service.Statuses[102] = new RosterControl.Core.Abstractions.FeedbackStatus(102, "https://github.com/tylersbreton/roster-control/issues/102", true, "completed", "1.18.0", []);
+        UiTestHost.Run(() => Vm.CheckFeedbackAsync());
+        UiTestHost.Settle(2);
+        Assert.That(service.Asked.Single().Select(f => f.Issue), Is.EquivalentTo(new[] { 101, 102 }));
+        Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("2 updates on your feedback."));
+        Assert.That(Vm.YourFeedback.Select(f => (f.Issue, f.StatusText, f.IsDone, f.Replies.Count)),
+            Is.EqualTo(new[] { (102, "Fixed in 1.18.0", true, 0), (101, "Open", false, 1) }));
+        UiTestHost.Run(() => Vm.CheckFeedbackAsync());
+        Assert.That(service.Asked, Has.Count.EqualTo(1), "once a day unless asked");
+        var toasts = Vm.Toasts.Count;
+        UiTestHost.Run(() => Vm.CheckFeedbackNowCommand.ExecuteAsync(null));
+        UiTestHost.Settle(2);
+        Assert.That((service.Asked.Count, Vm.Toasts.Count), Is.EqualTo((2, toasts)), "nothing new: no toast");
+        service.Statuses[101] = service.Statuses[101] with { Comments = [.. service.Statuses[101].Comments, new RosterControl.Core.Abstractions.FeedbackComment(6, "It's in 1.18.0.", DateTimeOffset.UtcNow)] };
+        UiTestHost.Run(() => Vm.CheckFeedbackNowCommand.ExecuteAsync(null));
+        UiTestHost.Settle(2);
+        Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("The developer replied to your feedback \"Show champion splash art\"."));
+        // Each piece of news also lands in the notifications area (one line each), opening Settings.
+        Assert.That(Vm.Notifications.First(n => n.Stored.Kind == NotificationKind.Feedback).Text,
+            Is.EqualTo("The developer replied to your feedback \"Show champion splash art\"."));
+        Assert.That(Vm.Notifications.Count(n => n.Stored.Kind == NotificationKind.Feedback), Is.EqualTo(3), "two from the first check, one now");
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        UiTestHost.Settle(10);
+        var window = Window();
+        window.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "YourFeedback").BringIntoView();
+        UiTestHost.Settle(10);
+        Capture("57b-your-feedback");
+        var phone = Window(402, 874);
+        UiTestHost.Settle(10);
+        phone.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "YourFeedback").BringIntoView();
+        UiTestHost.Settle(10);
+        Capture("57c-your-feedback-phone");
+        Window();
+
+        // Stop following: gone from the list (the issue stays on GitHub).
+        foreach (var row in Vm.YourFeedback.ToList()) row.ForgetCommand.Execute(null);
+        Assert.That(Vm.HasYourFeedback, Is.False);
+        service.Statuses.Clear();
     }
 
     /// <summary>
@@ -6881,6 +6976,84 @@ public class AppScreenTests
         standard.Name = "Standard";
         UiTestHost.Settle(5);
         UiTestHost.Run(() => Repo.DeleteBuildAsync(copy.Id));
+        gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
+    }
+
+    [AvaloniaTest, Order(63)]
+    public void Gallery_copies_follow_their_authors_updates()
+    {
+        Window();
+        var gallery = (FakeBuildGallery)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IBuildGallery>();
+        gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
+        Vm.OpenChampion("Ahri", ChampionTab.Builds);
+        UiTestHost.Settle(30);
+        var page = (ChampionDetailViewModel)Vm.CurrentPage!;
+        var before = page.Builds.Select(b => b.Model.Id).ToList();
+        page.OpenGalleryCommand.Execute(null);
+        WaitFor(() => !page.Gallery.IsLoading && page.Gallery.Builds.Count > 0);
+        var card = page.Gallery.Builds.First(c => c.Model.Name == "Electrocute roams");
+        UiTestHost.Run(() => card.CopyCommand.ExecuteAsync(null));
+        UiTestHost.Settle(5);
+        var id = card.Model.Id;
+        var copy = page.Builds.Single(b => b.Name == "Electrocute roams");
+        Assert.That((copy.Model.CopiedFromId, copy.HasGalleryUpdate), Is.EqualTo((id, false)));
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        Assert.That(copy.HasGalleryUpdate, Is.False, "not changed since it was copied");
+
+        // The author changes it: told once, the card says what changed, and an untouched copy just updates.
+        gallery.AuthorUpdate(id, c => c with { SkillOrder = "QEWQQRQEQERWWEEREE", Items = new ItemSetData { Blocks = [.. c.Items.Blocks.Select(b => new ItemBlockData { Name = b.Name, Items = b.Name == "Core Build" ? ["6655", "3020", "3089", "3135"] : [.. b.Items] })] } });
+        page.SelectBuildCommand.Execute(page.Builds.First(b => b.Model.Id == before[0]));
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        UiTestHost.Settle(5);
+        Assert.That(Vm.Toasts.Select(t => t.Message), Has.Some.EqualTo("\"Electrocute roams\" was updated by its author in the build gallery."));
+        Assert.That(copy.HasGalleryUpdate, Is.True);
+        Assert.That(copy.GalleryUpdateText, Does.Contain("Items: + ").And.Contain("− ").And.Contain("Skill order"));
+        Capture("98-gallery-update");
+        Window(402, 874);
+        UiTestHost.Settle(20);
+        Capture("98b-gallery-update-phone");
+        Window();
+        UiTestHost.Settle(10);
+        var told = Vm.Toasts.Count(t => t.Message.Contains("was updated by its author", StringComparison.Ordinal));
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        Assert.That(Vm.Toasts.Count(t => t.Message.Contains("was updated by its author", StringComparison.Ordinal)), Is.EqualTo(told), "told once per version");
+        UiTestHost.Run(() => page.UpdateFromGalleryCommand.ExecuteAsync(copy));
+        UiTestHost.Settle(5);
+        Assert.That((Vm.Dialog, copy.HasGalleryUpdate, copy.Model.SkillOrder), Is.EqualTo(((ConfirmDialogViewModel?)null, false, "QEWQQRQEQERWWEEREE")));
+        Assert.That(copy.Model.Items.Blocks.Single(b => b.Name == "Core Build").Items, Is.EqualTo(new[] { "6655", "3020", "3089", "3135" }));
+        var stored = UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Single(b => b.Id == copy.Model.Id);
+        Assert.That((stored.SkillOrder, stored.CopiedVersion), Is.EqualTo(("QEWQQRQEQERWWEEREE", gallery.Builds.Single(b => b.Id == id).UpdatedAt)));
+
+        // Changed here and by the author: asked. Adding the update as a new build leaves yours as it is, unlinked.
+        copy.Name = "Electrocute roams (mine)";
+        copy.Model.SkillOrder = "QWEQQRQWQWRWWEEREE";
+        UiTestHost.Run(() => Repo.SaveBuildAsync(copy.Model));
+        gallery.AuthorUpdate(id, c => c with { SummonerSpells = ["SummonerFlash", "SummonerTeleport"] });
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        var asking = page.UpdateFromGalleryCommand.ExecuteAsync(copy);
+        WaitFor(() => Vm.Dialog is not null);
+        Assert.That((Vm.Dialog!.Title, Vm.Dialog.HasAlt, Vm.Dialog.ConfirmText, Vm.Dialog.AltText), Is.EqualTo(("Updated by its author", true, "Replace mine", "Add as a new build")));
+        Assert.That(Vm.Dialog.Message, Does.Contain("Summoner spells: Flash + Teleport"));
+        Capture("99-gallery-update-choice");
+        Window(402, 874);
+        UiTestHost.Settle(20);
+        Capture("99b-gallery-update-choice-phone");
+        Vm.Dialog.AltCommand.Execute(null);
+        WaitFor(() => asking.IsCompleted);
+        UiTestHost.Settle(5);
+        var added = page.Builds.Single(b => b.Name == "Electrocute roams");
+        Assert.That((added.Model.CopiedFromId, added.Model.SummonerSpells[1], page.SelectedBuild), Is.EqualTo((id, "SummonerTeleport", added)));
+        Assert.That((copy.Model.CopiedFromId, copy.Model.SkillOrder, copy.HasGalleryUpdate), Is.EqualTo(((string?)null, "QWEQQRQWQWRWWEEREE", false)));
+        Assert.That(UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Single(b => b.Id == copy.Model.Id).CopiedFromId, Is.Null);
+
+        // Taken down from the gallery: its updates aren't offered.
+        gallery.AuthorUpdate(id, c => c with { SkillOrder = "QQQ" });
+        gallery.Hide(id);
+        UiTestHost.Run(() => Vm.CheckGalleryCopiesAsync(force: true));
+        Assert.That(added.HasGalleryUpdate, Is.False);
+
+        foreach (var b in UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Where(b => !before.Contains(b.Id)))
+            UiTestHost.Run(() => Repo.DeleteBuildAsync(b.Id));
         gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
     }
 

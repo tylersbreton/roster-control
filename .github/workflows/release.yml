@@ -52,6 +52,32 @@ jobs:
         # A tag's version (v1.2.3 → 1.2.3); a manual run keeps Directory.Build.props's.
         run: bash tools/ios-testflight.sh "${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}"
 
+  # Issues closed as done since the previous release get a "fixed in 1.x.y" label: the app shows it to whoever sent the
+  # feedback (Settings → Your feedback), through the Worker's /v1/feedback/status.
+  fixed-labels:
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'tylersbreton/roster-control'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Label issues fixed in this release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          previous="$(git tag --list 'v*.*.*' --sort=-v:refname | grep -A1 -xF "$GITHUB_REF_NAME" | sed -n 2p)"
+          if [ -z "$previous" ]; then echo "::notice::No earlier release: nothing to label."; exit 0; fi
+          since="$(git log -1 --format=%cI "$previous")"
+          label="fixed in $version"
+          gh label create "$label" --repo "$GITHUB_REPOSITORY" --color 2DA44E --description "Released in Roster Control $version" --force
+          numbers="$(gh issue list --repo "$GITHUB_REPOSITORY" --state closed --limit 300 --search "reason:completed closed:>=$since" --json number --jq '.[].number')"
+          for n in $numbers; do gh issue edit "$n" --repo "$GITHUB_REPOSITORY" --add-label "$label"; done
+          echo "Labelled $(echo "$numbers" | grep -c . || true) issue(s) \"$label\" (closed since $previous, $since)."
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest

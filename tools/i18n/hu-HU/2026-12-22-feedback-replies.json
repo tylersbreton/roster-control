@@ -1,0 +1,22 @@
+{
+ "list": "2026-12-22-feedback-replies",
+ "items": [
+  {
+   "one": "{0} újdonság a visszajelzéseddel kapcsolatban.",
+   "other": "{0} újdonság a visszajelzéseddel kapcsolatban."
+  },
+  "#{0} · elküldve {1}",
+  "Válaszok keresése most",
+  "Lezárva",
+  "Fejlesztő",
+  "Javítva: {0}",
+  "Elküldve",
+  "Követés leállítása (a hibajegy megmarad a GitHubon)",
+  "Köszi! Ez a GitHub #{0}. hibajegye. A válaszokat és azt, hogy mi lesz vele, a Beállításokban látod, a Visszajelzéseid alatt.",
+  "A fejlesztő válaszolt a(z) „{0}” visszajelzésedre.",
+  "Visszajelzéseid",
+  "A(z) „{0}” visszajelzésedet lezárták.",
+  "A(z) „{0}” visszajelzésedet javították a(z) {1} verzióban.",
+  "A(z) „{0}” visszajelzésedet késznek jelölték."
+ ]
+}

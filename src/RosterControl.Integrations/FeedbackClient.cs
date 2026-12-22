@@ -51,7 +51,7 @@ public sealed class FeedbackClient : IFeedbackService
             {
                 var receipt = await response.Content.ReadFromJsonAsync<Receipt>(Json, cancellationToken).ConfigureAwait(false);
                 if (receipt is null) throw new FeedbackException("The feedback service gave an empty answer.");
-                return new FeedbackReceipt(receipt.Issue, receipt.Url);
+                return new FeedbackReceipt(receipt.Issue, receipt.Url, receipt.Token);
             }
             string? error = null;
             try
@@ -67,6 +67,33 @@ public sealed class FeedbackClient : IFeedbackService
         }
     }
 
-    private sealed record Receipt(int Issue, string Url);
+    public async Task<IReadOnlyList<FeedbackStatus>> GetStatusAsync(IReadOnlyList<FeedbackFollow> issues, CancellationToken cancellationToken = default)
+    {
+        if (issues.Count == 0) return [];
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(Timeout);
+        try
+        {
+            using var response = await _http.PostAsJsonAsync(new Uri(_base, "v1/feedback/status"),
+                new { items = issues.Take(20).Select(i => new { issue = i.Issue, token = i.Token }) }, Json, timeout.Token).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogInformation("Feedback status: {Status}", (int)response.StatusCode);
+                throw new FeedbackException($"Couldn't check your feedback ({(int)response.StatusCode}).");
+            }
+            var reply = await response.Content.ReadFromJsonAsync<StatusReply>(Json, timeout.Token).ConfigureAwait(false);
+            return (reply?.Items ?? []).Select(i => new FeedbackStatus(i.Issue, i.Url, i.State == "closed", i.Reason, i.FixedIn,
+                (i.Comments ?? []).Select(c => new FeedbackComment(c.Id, c.Body, c.At)).ToList())).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            throw new FeedbackException("Couldn't reach the feedback service.", ex);
+        }
+    }
+
+    private sealed record Receipt(int Issue, string Url, string? Token);
+    private sealed record StatusReply(List<StatusItem>? Items);
+    private sealed record StatusItem(int Issue, string Url, string State, string? Reason, string? FixedIn, List<StatusComment>? Comments);
+    private sealed record StatusComment(long Id, string Body, DateTimeOffset At);
     private sealed record ErrorReply(string Error);
 }

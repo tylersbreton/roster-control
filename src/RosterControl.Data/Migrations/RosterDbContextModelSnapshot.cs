@@ -28,6 +28,16 @@ namespace RosterControl.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CopiedContent")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CopiedFromId")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("CopiedVersion")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("GalleryId")
                         .HasMaxLength(16)
                         .HasColumnType("TEXT");

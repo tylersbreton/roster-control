@@ -1,0 +1,22 @@
+{
+ "list": "2026-12-22-feedback-replies",
+ "items": [
+  {
+   "one": "Geri bildirimin hakkında {0} güncelleme.",
+   "other": "Geri bildirimin hakkında {0} güncelleme."
+  },
+  "#{0} · {1} gönderildi",
+  "Yanıtları şimdi kontrol et",
+  "Kapatıldı",
+  "Geliştirici",
+  "{0} sürümünde düzeltildi",
+  "Gönderildi",
+  "Takibi bırak (kayıt GitHub'da kalır)",
+  "Teşekkürler! GitHub'daki #{0} numaralı kayıt bu. Yanıtlar ve ona ne olduğu Ayarlar'da, Geri bildirimlerin altında görünür.",
+  "Geliştirici \"{0}\" geri bildirimine yanıt verdi.",
+  "Geri bildirimlerin",
+  "\"{0}\" geri bildirimin kapatıldı.",
+  "\"{0}\" geri bildirimin {1} sürümünde düzeltildi.",
+  "\"{0}\" geri bildirimin tamamlandı olarak işaretlendi."
+ ]
+}

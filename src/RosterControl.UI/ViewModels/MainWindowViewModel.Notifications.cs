@@ -24,6 +24,8 @@ public enum NotificationKind
     Suggestion,
     /// <summary>The week before, each Monday (<see cref="Core.Rules.WeeklyReview"/>); opens Insights on it. Its match id is "week:" and the Monday.</summary>
     Weekly,
+    /// <summary>A reply to feedback sent from this device, or its issue closed (Settings → Your feedback); opens Settings.</summary>
+    Feedback,
 }
 
 /// <summary>
@@ -163,7 +165,7 @@ public sealed partial class MainWindowViewModel
             case NotificationKind.Update when IsAppUpdateReady:
                 await RestartToUpdateCommand.ExecuteAsync(null);
                 break;
-            case NotificationKind.Riot:
+            case NotificationKind.Riot or NotificationKind.Feedback:
                 await NavigateAsync(Section.Settings);
                 break;
             case NotificationKind.Suggestion when notification.Stored.Suggestion is { Kind: SuggestionKind.Matchup } s:
@@ -220,6 +222,7 @@ public sealed partial class NotificationViewModel(StoredNotification stored) : O
         NotificationKind.Update => "download",
         NotificationKind.Suggestion => "lightbulb",
         NotificationKind.Weekly => "chart-line",
+        NotificationKind.Feedback => "message-square",
         _ => "triangle-alert",
     };
 

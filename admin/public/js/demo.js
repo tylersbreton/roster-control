@@ -218,7 +218,33 @@ export function dataList(kind, { q = "", region = "", order = "recent", page = 0
   const regions = kind === "games" ? [...dataRows().games.reduce((m, g) => m.set(g.platform, (m.get(g.platform) ?? 0) + 1), new Map())].map(([r, n]) => ({ region: r, n })).sort((a, b) => b.n - a.n) : undefined;
   return { kind, page: p, pageSize: 50, total: found.length, items: sorted.slice(p * 50, p * 50 + 50), ...(regions ? { regions } : {}) };
 }
-export function dataPost({ action, kind, pick, expect }) {
+let demoRules = null;
+const RULE_LABELS = { sync: "Synced copies", shares: "Share codes", feedback: "Feedback emails", appErrors: "App error reports", workerErrors: "Worker errors", games: "Riot games", gallery: "Shared builds" };
+export function dataRules() {
+  demoRules ??= [["games", 730, false], ["appErrors", 90, false], ["workerErrors", 90, false], ["gallery", 90, true]]
+    .map(([kind, days, hidden], i) => ({ id: i + 1, kind, days, hidden, enabled: i === 1, lastRun: i === 1 ? Date.now() - 9 * 3_600_000 : null, lastRemoved: i === 1 ? 3 : null, lastError: null }));
+  return demoRules.map(r => {
+    const total = demoPick(r.kind, { days: r.days }).filter(x => !r.hidden || x.hidden).length;
+    return { ...r, label: RULE_LABELS[r.kind], total, next: Math.min(total, 10_000) };
+  });
+}
+export const dataAlerts = () => ({
+  configured: { discord: true, usage: true, at: Date.now() - 4 * 60_000 },
+  items: [
+    { at: Date.now() - 2 * 3_600_000, kind: "errors.app", sent: true, text: "New app error: **System.IO.IOException** — The process cannot access the file because it is being used by another process. (Builds · windows 1.18.0)" },
+    { at: Date.now() - 20 * 3_600_000, kind: "digest", sent: true, text: "Good morning. Since yesterday's digest:\n\nBuild gallery: 3 new reports on 2 builds:\n• Burst mid (Ahri) ×2\n• Poke (Lux) ×1" },
+    { at: Date.now() - 2 * 86_400_000, kind: "hello", sent: true, text: "Alerts are on. You'll hear here about new app errors, a failing Worker and the free allowances running low, and get a digest each morning (14:00 UTC)." },
+  ],
+});
+export function dataPost({ action, kind, pick, expect, rule, id }) {
+  if (action === "rule") {
+    dataRules();
+    if (rule.id) Object.assign(demoRules.find(r => r.id === rule.id), rule);
+    else demoRules.push({ ...rule, hidden: !!rule.hidden, id: Math.max(0, ...demoRules.map(r => r.id)) + 1, lastRun: null, lastRemoved: null, lastError: null });
+    return { id: rule.id ?? demoRules.at(-1).id };
+  }
+  if (action === "deleteRule") { demoRules = demoRules.filter(r => r.id !== id); return { ok: true }; }
+  if (action === "testAlert") return { ok: true };
   const picked = demoPick(kind, pick);
   const related = kind === "games" ? Math.round(picked.length * 0.4) : kind === "appErrors" || kind === "workerErrors" ? picked.length * 6 : kind === "gallery" ? sum(picked.map(b => b.reports)) : 0;
   if (action === "count") return { n: picked.length, related, writes: picked.length * 2 };

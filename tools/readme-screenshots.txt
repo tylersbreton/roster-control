@@ -49,3 +49,5 @@ lang-ja-JP-champion
 17a-patch-review-champions
 46b-champion-stats-movers
 52b-counter-picks-chart
+94-build-gallery
+97b-sync-devices

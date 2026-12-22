@@ -1,0 +1,24 @@
+{
+ "list": "2026-12-22-gallery-updates",
+ "items": [
+  "„{0}“ se v galerii buildů změnil: {1}\n\nTvá kopie je také upravená. Nahradit ji aktualizací, nebo přidat aktualizaci jako samostatný build a ponechat ten svůj beze změny?",
+  "Autor aktualizoval „{0}“ v galerii buildů.",
+  {
+   "one": "Autor aktualizoval {0} build zkopírovaný z galerie buildů.",
+   "few": "Autoři aktualizovali {0} buildy zkopírované z galerie buildů.",
+   "other": "Autoři aktualizovali {0} buildů zkopírovaných z galerie buildů."
+  },
+  "Přidat jako nový build",
+  "Aktualizace přidána jako „{0}“. Tvá kopie zůstává beze změny.",
+  "Pořadí předmětů",
+  "Předměty: {0}",
+  "název nebo popis",
+  "Nahradit mou",
+  "Runy: {0} → {1}",
+  "Pořadí schopností",
+  "Vyvolávačova kouzla: {0}",
+  "Aktualizovat z galerie…",
+  "Aktualizováno „{0}“: {1}",
+  "Aktualizováno autorem"
+ ]
+}

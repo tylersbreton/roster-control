@@ -121,6 +121,21 @@ jobs:
           if [ -n "$FEEDBACK_GITHUB_TOKEN" ]; then printf '%s' "$FEEDBACK_GITHUB_TOKEN" | $WRANGLER secret put GITHUB_TOKEN; else echo "::notice::No FEEDBACK_GITHUB_TOKEN secret: the feedback form says it isn't set up."; fi
           if [ -n "$FEEDBACK_ADMIN_KEY" ]; then printf '%s' "$FEEDBACK_ADMIN_KEY" | $WRANGLER secret put FEEDBACK_ADMIN_KEY; fi
 
+      # The admin's alerts (src/alerts.js): ALERTS_DISCORD_WEBHOOK posts them to a Discord channel; the analytics token
+      # (the admin dashboard's, read only), the account and the database's id let it watch the free daily allowances.
+      - name: Alert secrets
+        if: steps.secrets.outputs.go == 'true'
+        env:
+          ALERTS_DISCORD_WEBHOOK: ${{ secrets.ALERTS_DISCORD_WEBHOOK }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+        run: |
+          if [ -n "$ALERTS_DISCORD_WEBHOOK" ]; then printf '%s' "$ALERTS_DISCORD_WEBHOOK" | $WRANGLER secret put ALERTS_DISCORD_WEBHOOK; else echo "::notice::No ALERTS_DISCORD_WEBHOOK secret: alerts are kept for the dashboard only."; fi
+          if [ -n "$CF_ANALYTICS_TOKEN" ]; then
+            printf '%s' "$CF_ANALYTICS_TOKEN" | $WRANGLER secret put CF_ANALYTICS_TOKEN
+            printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | $WRANGLER secret put CF_ACCOUNT_ID
+            sed -n 's/^database_id = "\(.*\)"/\1/p' wrangler.toml | tr -d '\n' | $WRANGLER secret put DATABASE_ID
+          fi
+
       - name: Collect from OP.GG
         if: steps.secrets.outputs.go == 'true' && steps.when.outputs.collect == 'true'
         run: node collect/collect.mjs --out stats.sql

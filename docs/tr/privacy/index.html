@@ -164,6 +164,7 @@
       <li>Bir e-posta adresi, yalnızca bırakırsan. Asla yayınlanmaz: geliştiricinin yanıt verebilmesi için gizli olarak saklanır ve başka hiçbir şey için kullanılmaz.</li>
     </ul>
     <p>E-posta adresinin silinmesi için, konunun numarasıyla birlikte bunu isteyen bir geri bildirim gönder.</p>
+    <p>Yanıtları uygulamada görebilmen için geri bildirim göndermek cihazına o kayıt için rastgele bir anahtar da verir; istatistik sunucusu bunun yalnızca tek yönlü bir özetini (hash) saklar. Günde bir kez uygulama, kayıtların açık mı yoksa tamamlandı mı olduğunu ve geliştiricinin yanıtlarını sormak için kayıt numaralarını ve anahtarları gönderir. Sunucu, GitHub'a daha az sorulması için her kaydın herkese açık durumunun ve geliştiricinin yanıtlarının bir kopyasını birkaç saat saklar. Geri bildirimlerin içinden bir öğeyi kaldırırsan uygulama onu sormayı bırakır.</p>
 
     <h2>Paylaşım kodları</h2>
     <p>Bir paylaşım kodu, bir kadroyu veya yedeği başka bir cihaza taşır. Uygulama onu cihazında, koddan türetilen bir anahtarla şifreler; böylece sunucu yalnızca okuyamadığı verileri tutar ve kodun kendisini asla tutmaz. Veri, kod kullanıldığında silinir ve 30 dakikadan sonra kullanılamaz; o zaman da silinir.</p>
@@ -171,11 +172,13 @@
     <h2>Cihazlar arası eşitleme</h2>
     <p>Eşitleme, Ayarlar'dan açana kadar kapalıdır. Açıkken uygulama, cihazların aynı kalsın diye kadroların, grupların, puanların, dizilimlerin, eşleşmelerin, notların, etiketlerin ve kademe listelerinin tek bir kopyasını istatistik sunucusunda tutar ve bir şey değiştiğinde onu yenisiyle değiştirir. Uygulama kopyayı göndermeden önce cihazında, yalnızca cihazlarının sahip olduğu bir sırdan üretilen anahtarlarla şifreler. Sunucu sırrı asla almaz, bu yüzden kopyayı okuyamaz; kopyayı, ikisi de sırdan üretilen bir kimlik ve bir belirtecin tek yönlü özetiyle, bir de oluşturulma, son değişiklik ve son eşitleme zamanlarıyla saklar. Hesap yoktur; sen veya cihazların hakkında hiçbir şey de yoktur. Başka bir cihaz paylaşım koduyla katılır (yukarıya bak).</p>
     <p>Bir cihazda eşitlemeyi durdurursan o cihaz verilerini tutar; Her yerde durdur'u seçersen kopya sunucudan silinir. 180 gün boyunca hiçbir cihazın eşitlemediği bir kopya da silinir.</p>
+    <p>Cihazların Ayarlar'da listelenebilmesi için her biri eşitlenen verilere adını, türünü (iPhone veya Windows PC gibi), ne zaman katıldığını ve en son ne zaman eşitlendiğini ve bir genel anahtarı ekler; hepsi diğer her şeyle birlikte şifrelenir. Bir cihazı kaldırdığında diğer cihazların yeni bir gizli anahtara geçer: sunucudaki eski kopya, yalnızca onların kullanabileceği küçük kilitli bir notla değiştirilir ve hiçbir cihaz onu 180 gün boyunca okumazsa silinir.</p>
 
     <h2>Dizilim galerisi</h2>
     <p>Başkalarının kopyalayabilmesi için bir dizilimi dizilim galerisinde yayınlayabilirsin. Yayınlamak, dizilimin adını, şampiyonunu, rolünü, yamasını, rünlerini, eşyalarını, sihirdar büyülerini ve yetenek sırasını, yazdığın açıklamayı ve yalnızca yazarsan bir takma adı gönderir. Notların asla gönderilmez. Uygulamayı kullanan herkes yayınlanmış bir dizilimi görebilir, bu yüzden içine kişisel hiçbir şey koyma.</p>
     <p>Hesap yoktur. Cihazın yayınladığı her dizilim için gizli bir anahtar üretir ve sunucu yalnızca onun tek yönlü bir özetini saklar; böylece dizilimi yalnızca o cihaz güncelleyebilir veya kaldırabilir. Anahtar yedeklerinde saklanır, bu yüzden geri yüklenen bir cihaz dizilimi yine yönetebilir.</p>
     <p>Galeri her dizilimin kaç kez kopyalandığını sayar: bir sayı, kimin kopyaladığına dair hiçbir şey olmadan. Herkes kısa bir listeden bir neden seçerek bir dizilimi bildirebilir. Geliştirici bildirimleri inceler ve bir dizilimi kaldırabilir veya silebilir. Bir dizilim, sen kaldırana ya da bir bildirimden sonra kaldırılana kadar galeride kalır.</p>
+    <p>Galeriden dizilim kopyaladıysan uygulama, yazarları bunları güncellediğinde sana haber verebilmek için galeriye bu dizilimleri arada bir, yalnızca galeri kimlikleriyle sorar. Senin ya da diğer dizilimlerin hakkında hiçbir şey gönderilmez.</p>
 
     <h2>Bahşişler</h2>
     <p>iPhone ve iPad uygulamasındaki bahşişler Apple üzerinden, Android uygulamasındakiler Google Play üzerinden ödenir. Ödemeyi Apple veya Google yürütür: geliştirici adını, e-posta adresini veya ödeme bilgilerini asla almaz.</p>

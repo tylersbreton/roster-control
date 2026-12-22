@@ -515,13 +515,27 @@ public sealed partial class ConfirmDialogViewModel : ObservableObject
 {
     private readonly TaskCompletionSource<bool> _result = new();
 
-    public ConfirmDialogViewModel(string title, string message, string confirmText, bool danger, string? cancelText = null)
+    public ConfirmDialogViewModel(string title, string message, string confirmText, bool danger, string? cancelText = null, string? altText = null)
     {
         Title = title;
         Message = message;
         ConfirmText = confirmText;
         IsDanger = danger;
         CancelText = cancelText ?? L.T("Cancel");
+        AltText = altText;
+    }
+
+    /// <summary>A third choice (MainWindowViewModel.ChooseAsync), shown when set.</summary>
+    public string? AltText { get; }
+    public bool HasAlt => AltText is not null;
+    /// <summary>The third choice was picked (the result is then true).</summary>
+    public bool PickedAlt { get; private set; }
+
+    [RelayCommand]
+    private void Alt()
+    {
+        PickedAlt = true;
+        _result.TrySetResult(true);
     }
 
     public string Title { get; }
@@ -537,6 +551,8 @@ public sealed partial class ConfirmDialogViewModel : ObservableObject
     [RelayCommand]
     private void Cancel() => _result.TrySetResult(false);
 }
+
+public enum DialogChoice { Cancel, Confirm, Alt }
 
 public sealed partial class ToastViewModel : ObservableObject
 {

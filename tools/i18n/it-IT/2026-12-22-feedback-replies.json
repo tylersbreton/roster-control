@@ -1,0 +1,22 @@
+{
+ "list": "2026-12-22-feedback-replies",
+ "items": [
+  {
+   "one": "{0} novità sul tuo feedback.",
+   "other": "{0} novità sul tuo feedback."
+  },
+  "#{0} · inviato {1}",
+  "Controlla le risposte ora",
+  "Chiuso",
+  "Sviluppatore",
+  "Corretto in {0}",
+  "Inviato",
+  "Smetti di seguire (la segnalazione resta su GitHub)",
+  "Grazie! È la segnalazione #{0} su GitHub. Le risposte e cosa ne sarà si vedono in Impostazioni, sotto Il tuo feedback.",
+  "Lo sviluppatore ha risposto al tuo feedback \"{0}\".",
+  "Il tuo feedback",
+  "Il tuo feedback \"{0}\" è stato chiuso.",
+  "Il tuo feedback \"{0}\" è stato corretto nella versione {1}.",
+  "Il tuo feedback \"{0}\" è stato segnato come completato."
+ ]
+}

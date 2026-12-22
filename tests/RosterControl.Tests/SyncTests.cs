@@ -84,7 +84,10 @@ public class SyncTests
     private sealed class FakeServer : ISyncServer
     {
         public readonly Dictionary<string, (string Token, long Version, string Data)> Spaces = [];
+        public readonly HashSet<string> Locked = [];
         public int Puts;
+        /// <summary>Runs before a put that locks a space (another device syncing at that moment).</summary>
+        public Action? BeforeLock;
 
         public Task<SyncDownload?> GetAsync(string spaceId, string token, long knownVersion, CancellationToken cancellationToken = default)
         {
@@ -93,11 +96,18 @@ public class SyncTests
             return Task.FromResult<SyncDownload?>(new SyncDownload(s.Version, s.Version == knownVersion ? null : s.Data));
         }
 
-        public Task<long> PutAsync(string spaceId, string token, long expectedVersion, string data, CancellationToken cancellationToken = default)
+        public Task<long> PutAsync(string spaceId, string token, long expectedVersion, string data, CancellationToken cancellationToken = default, bool lockAfter = false)
         {
             var current = Spaces.TryGetValue(spaceId, out var s) ? s.Version : 0;
             if (current > 0 && s.Token != token) throw new SyncServerException(SyncFailure.Unauthorized, "No.");
-            if (current != expectedVersion) throw new SyncServerException(SyncFailure.Conflict, "Newer copy.");
+            if (lockAfter && BeforeLock is { } before)
+            {
+                BeforeLock = null;
+                before();
+                current = Spaces[spaceId].Version;
+            }
+            if (current != expectedVersion || Locked.Contains(spaceId)) throw new SyncServerException(SyncFailure.Conflict, "Newer copy.");
+            if (lockAfter) Locked.Add(spaceId);
             Spaces[spaceId] = (token, current + 1, data);
             Puts++;
             return Task.FromResult(current + 1);
@@ -105,6 +115,7 @@ public class SyncTests
 
         public Task DeleteAsync(string spaceId, string token, CancellationToken cancellationToken = default)
         {
+            if (Locked.Contains(spaceId)) return Task.CompletedTask;
             Spaces.Remove(spaceId);
             return Task.CompletedTask;
         }
@@ -137,13 +148,111 @@ public class SyncTests
         try { Directory.Delete(_root, recursive: true); } catch (IOException) { }
     }
 
-    private async Task<Device> NewDevice(string name)
+    private async Task<Device> NewDevice(string name, string kind = "Windows PC")
     {
         var paths = new AppPaths(Path.Combine(_root, name));
         var repo = new RosterRepository(new Factory(paths.DatabasePath), NullLogger<RosterRepository>.Instance);
         await repo.InitializeAsync();
-        return new Device(repo, new SyncEngine(repo, _server, Path.Combine(paths.Root, "sync.json"), () => _now = _now.AddSeconds(1)));
+        return new Device(repo, new SyncEngine(repo, _server, Path.Combine(paths.Root, "sync.json"), () => _now = _now.AddSeconds(1)) { DeviceKind = kind });
     }
+
+    [Test]
+    public void A_secret_handed_to_one_devices_key_opens_only_with_that_device()
+    {
+        var phone = SyncDeviceKeys.New();
+        var other = SyncDeviceKeys.New();
+        var secret = SyncSpace.New().Secret;
+        var wrapped = SyncDeviceKeys.Wrap(secret, phone.Public);
+        Assert.That(SyncDeviceKeys.PublicOf(phone.Private), Is.EqualTo(phone.Public));
+        Assert.That(SyncDeviceKeys.Unwrap(wrapped, phone.Private), Is.EqualTo(secret));
+        Assert.That(SyncDeviceKeys.Unwrap(wrapped, other.Private), Is.Null, "another device's key");
+        var bytes = Convert.FromBase64String(wrapped);
+        bytes[^40] ^= 1;
+        Assert.That(SyncDeviceKeys.Unwrap(Convert.ToBase64String(bytes), phone.Private), Is.Null, "changed on the way");
+        Assert.That(SyncDeviceKeys.Unwrap("not base64!", phone.Private), Is.Null);
+        Assert.That(SyncDeviceKeys.Wrap(secret, phone.Public), Is.Not.EqualTo(wrapped), "a new ephemeral key each time");
+    }
+
+    [Test]
+    public async Task Devices_list_themselves_can_be_renamed_and_a_new_one_is_announced_once()
+    {
+        var pc = await NewDevice("pc");
+        await pc.Sync.StartAsync();
+        Assert.That(pc.Sync.Devices.Select(d => (d.Name, d.Kind, d.IsThis)), Is.EqualTo(new[] { ("Windows PC", "Windows PC", true) }));
+
+        var phone = await NewDevice("phone", "iPhone");
+        var joined = await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+        Assert.That(joined.Joined, Is.Null, "the device joining isn't told about the others");
+        Assert.That(phone.Sync.Devices.Select(d => (d.Name, d.IsThis)), Is.EqualTo(new[] { ("iPhone", true), ("Windows PC", false) }));
+        var told = await pc.Sync.SyncAsync();
+        Assert.That(told.Joined, Is.EqualTo(new[] { "iPhone" }));
+        Assert.That((await pc.Sync.SyncAsync()).Joined, Is.Null, "once");
+        Assert.That(pc.Sync.Devices.Select(d => d.Name), Is.EqualTo(new[] { "Windows PC", "iPhone" }));
+        Assert.That((await pc.Sync.SyncAsync()).Sent, Is.False, "listing itself doesn't send on every sync");
+
+        // Renamed on the PC: the phone's entry changes everywhere, and the phone keeps the name.
+        var phoneId = phone.Sync.DeviceId!;
+        await pc.Sync.RenameDeviceAsync(phoneId, "  Sam's phone  ");
+        Assert.That(pc.Sync.Devices.Single(d => d.Id == phoneId).Name, Is.EqualTo("Sam's phone"), "renamed here");
+        await phone.Sync.SyncAsync();
+        Assert.That(phone.Sync.Devices.First(d => d.IsThis).Name, Is.EqualTo("Sam's phone"));
+        _now = _now.AddDays(1);
+        await phone.Sync.SyncAsync();
+        await pc.Sync.SyncAsync();
+        var seen = pc.Sync.Devices.Single(d => d.Id == phoneId);
+        Assert.That((seen.Name, seen.LastSeen > T0.AddHours(20)), Is.EqualTo(("Sam's phone", true)), "a day later it says it synced, name kept");
+    }
+
+    [Test]
+    public async Task Removing_a_device_moves_the_others_to_a_new_secret_and_the_removed_one_stops_with_its_data()
+    {
+        var pc = await NewDevice("pc");
+        await pc.Repo.SaveBuildAsync(new Build { ChampionId = "Ahri", Name = "Standard" });
+        await pc.Sync.StartAsync();
+        var phone = await NewDevice("phone", "iPhone");
+        await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+        var tablet = await NewDevice("tablet", "iPad");
+        await tablet.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+        await pc.Sync.SyncAsync();
+        var oldSecret = pc.Sync.Secret!;
+
+        // The tablet syncs a change just as the PC moves: it isn't lost.
+        _server.BeforeLock = () =>
+        {
+            var b = Builds(tablet).GetAwaiter().GetResult().Single();
+            b.Name = "Standard (tablet)";
+            tablet.Repo.SaveBuildAsync(b).GetAwaiter().GetResult();
+            tablet.Sync.SyncAsync().GetAwaiter().GetResult();
+        };
+        await pc.Sync.RemoveDeviceAsync(phone.Sync.DeviceId!);
+        Assert.That(pc.Sync.Secret, Is.Not.EqualTo(oldSecret));
+        Assert.That(pc.Sync.Devices.Select(d => d.Name), Is.EqualTo(new[] { "Windows PC", "iPad" }));
+        Assert.That((await Builds(pc)).Single().Name, Is.EqualTo("Standard (tablet)"));
+        Assert.That(_server.Locked, Does.Contain(new SyncSpace(oldSecret).Id));
+
+        // The tablet follows on its next sync; changes go both ways on the new secret.
+        await tablet.Sync.SyncAsync();
+        Assert.That((tablet.Sync.IsOn, tablet.Sync.Secret), Is.EqualTo((true, pc.Sync.Secret)));
+        await pc.Repo.SaveBuildAsync(new Build { ChampionId = "Zed", Name = "Lethality" });
+        await pc.Sync.SyncAsync();
+        Assert.That((await tablet.Sync.SyncAsync()).Received, Is.EqualTo(1));
+
+        // The phone finds it was removed: sync off, its data kept, and it can't undo the move.
+        var phoneBuilds = (await Builds(phone)).Count;
+        var outcome = await phone.Sync.SyncAsync();
+        Assert.That((outcome.Stopped, outcome.Removed, phone.Sync.IsOn), Is.EqualTo((true, true, false)));
+        Assert.That((await Builds(phone)).Count, Is.EqualTo(phoneBuilds));
+        var old = new SyncSpace(oldSecret);
+        Assert.That(() => _server.PutAsync(old.Id, old.Token, _server.Spaces[old.Id].Version, old.Seal(new SyncState())),
+            Throws.InstanceOf<SyncServerException>());
+        await _server.DeleteAsync(old.Id, old.Token);
+        Assert.That(_server.Spaces.ContainsKey(old.Id), Is.True, "the note can't be deleted either");
+
+        // An old code's secret can't join anymore.
+        var late = await NewDevice("late", "Mac");
+        Assert.That(() => late.Sync.JoinAsync(oldSecret, SyncJoin.Merge), Throws.InstanceOf<SyncServerException>());
+    }
+
 
     private static Task<IReadOnlyList<Build>> Builds(Device d) => d.Repo.GetAllBuildsAsync();
 
@@ -208,6 +317,78 @@ public class SyncTests
         Assert.That((await phone.Repo.GetGroupsAsync()).SelectMany(g => g.Entries), Is.Empty);
         Assert.That((await phone.Sync.SyncAsync()).Sent, Is.False, "nothing left to send: no ping-pong");
         Assert.That((await pc.Sync.SyncAsync()).Sent, Is.False);
+    }
+
+    private static GalleryBuildContent Content(string skills, params string[] core) => new(
+        new RunePageData { PrimaryStyleId = 8100, SubStyleId = 8200, PrimaryPerks = [8112, 8139, 8138, 8135], SubPerks = [8226, 8210], Shards = [5008, 5008, 5001] },
+        new ItemSetData { Blocks = [new ItemBlockData { Name = "Core Build", Items = [.. core] }] }, ["SummonerFlash", "SummonerDot"], skills);
+
+    [Test]
+    public void Gallery_changes_name_what_the_author_changed()
+    {
+        var old = Content("QWE", "6655", "3020", "4645");
+        Assert.That(GalleryBuildContent.FromJson(old.ToJson())!.SameAs(old), Is.True, "stored and read back unchanged");
+        Assert.That(GalleryBuildContent.FromJson("not json"), Is.Null);
+        Assert.That(GalleryChanges.Between(old, old).Any, Is.False);
+
+        var now = Content("QEW", "6655", "4645", "3089") with { SummonerSpells = ["SummonerFlash", "SummonerTeleport"] };
+        now.Runes.PrimaryPerks[0] = 8128;
+        var c = GalleryChanges.Between(old, now);
+        Assert.That((c.Runes, c.OldKeystone, c.NewKeystone, c.Spells, c.Skills), Is.EqualTo((true, 8112, 8128, true, true)));
+        Assert.That((c.AddedItems, c.RemovedItems), Is.EqualTo((new[] { "3089" }, new[] { "3020" })));
+        var reordered = GalleryChanges.Between(old, Content("QWE", "3020", "6655", "4645"));
+        Assert.That((reordered.ItemOrder, reordered.AddedItems.Count, reordered.Runes), Is.EqualTo((true, 0, false)));
+        Assert.That(GalleryChanges.Between(null, old).Any, Is.True, "nothing stored: everything counts as changed");
+
+        var build = new Build { ChampionId = "Ahri", Name = "Mine", Notes = "my notes", Role = Position.Middle };
+        now.ApplyTo(build);
+        Assert.That((build.SkillOrder, build.Name, build.Notes, build.Role), Is.EqualTo(("QEW", "Mine", "my notes", Position.Middle)), "name, notes and role stay");
+        Assert.That(GalleryBuildContent.Of(build).SameAs(now), Is.True);
+        build.Runes.PrimaryPerks[1] = 8143;
+        Assert.That(now.Runes.PrimaryPerks[1], Is.EqualTo(8139), "the build gets its own copy");
+    }
+
+    [Test]
+    public async Task A_gallery_copys_link_survives_saves_sync_and_backups_and_plain_builds_sync_as_before()
+    {
+        var pc = await NewDevice("pc");
+        var content = Content("QWE", "6655", "3020");
+        var at = new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero);
+        var copy = new Build { ChampionId = "Ahri", Name = "Electrocute roams", CopiedFromId = "abcdefghij", CopiedVersion = at, CopiedContent = content.ToJson() };
+        content.ApplyTo(copy);
+        copy.Id = await pc.Repo.SaveBuildAsync(copy);
+        var plain = new Build { ChampionId = "Ahri", Name = "Standard" };
+        plain.Id = await pc.Repo.SaveBuildAsync(plain);
+
+        // An editor's older object without the link doesn't drop it; only SetBuildCopiedAsync changes it.
+        var edited = new Build { Id = copy.Id, ChampionId = "Ahri", Name = "Electrocute roams (mine)", SkillOrder = "QEW" };
+        await pc.Repo.SaveBuildAsync(edited);
+        var stored = (await Builds(pc)).Single(b => b.Id == copy.Id);
+        Assert.That((stored.Name, stored.CopiedFromId, stored.CopiedVersion, stored.CopiedContent), Is.EqualTo(("Electrocute roams (mine)", "abcdefghij", at, content.ToJson())));
+
+        // Plain builds sync exactly as before (no new fields in their JSON), copies carry the link.
+        var items = await pc.Repo.GetSyncItemsAsync();
+        Assert.That(items.Where(i => i.Key.StartsWith("build:", StringComparison.Ordinal)).Select(i => i.Value.Contains("copied", StringComparison.OrdinalIgnoreCase)),
+            Is.EquivalentTo(new[] { true, false }));
+        await pc.Sync.StartAsync();
+        var phone = await NewDevice("phone");
+        await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+        var there = (await Builds(phone)).Single(b => b.Name.StartsWith("Electrocute", StringComparison.Ordinal));
+        Assert.That((there.CopiedFromId, there.CopiedVersion, there.CopiedContent), Is.EqualTo(("abcdefghij", at, content.ToJson())));
+        Assert.That((await Builds(phone)).Single(b => b.Name == "Standard").CopiedFromId, Is.Null);
+
+        // Unlinked on one device: the other follows.
+        await phone.Repo.SetBuildCopiedAsync(there.Id, null, null, null);
+        await phone.Sync.SyncAsync();
+        await pc.Sync.SyncAsync();
+        Assert.That((await Builds(pc)).Single(b => b.Id == copy.Id).CopiedFromId, Is.Null);
+
+        // Backups keep the link.
+        await pc.Repo.SetBuildCopiedAsync(copy.Id, "abcdefghij", at, content.ToJson());
+        var backup = await pc.Repo.ExportAsync("16.24.1");
+        var fresh = await NewDevice("restored");
+        await fresh.Repo.ImportAsync(backup);
+        Assert.That((await Builds(fresh)).Single(b => b.Name.StartsWith("Electrocute", StringComparison.Ordinal)).CopiedFromId, Is.EqualTo("abcdefghij"));
     }
 
     [Test]
