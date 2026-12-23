@@ -129,7 +129,7 @@
                   <Border IsVisible="{Binding IsNew}" CornerRadius="3" Background="{DynamicResource Brush.Gold}" Padding="4,0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-3,-4,0,0" c:Tr.Tip="New this patch"><TextBlock c:Tr.Text="NEW" FontSize="8.5" FontWeight="Bold" LetterSpacing="0.6" Foreground="#060A11" /></Border>
                   <Border IsVisible="{Binding IsInRoster}" Width="19" Height="19" CornerRadius="10" Background="{DynamicResource Brush.Teal}" BorderBrush="{DynamicResource Brush.AppBackground}" BorderThickness="2"
                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-5,0" c:Tr.Tip="In your roster">
-                    <c:LucideIcon Kind="check" Width="10" Height="10" Foreground="#04121A" StrokeWidth="3.4" />
+                    <c:LucideIcon Kind="check" Width="10" Height="10" Foreground="{DynamicResource Brush.OnColor}" StrokeWidth="3.4" />
                   </Border>
                   <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-8">
                     <Border CornerRadius="4" Background="{DynamicResource Brush.Scrim}" BorderBrush="{DynamicResource Brush.GoldDark}" BorderThickness="1" Padding="4,1" IsVisible="{Binding HasBuilds}" c:Tr.Tip="Saved builds">

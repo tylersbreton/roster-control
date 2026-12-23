@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace RosterControl.UI.Controls;
 
@@ -85,7 +86,7 @@ public static partial class RiotText
         tb.Inlines.Clear();
         if (!tb.GetValue(WatchingThemeProperty))
         {
-            // The game's colours are made for dark backgrounds: darker shades on light ones, re-applied when the theme changes.
+            // Re-applied when the text's theme changes (it's in a dark area, or the theme switched).
             tb.SetValue(WatchingThemeProperty, true);
             tb.ActualThemeVariantChanged += (_, _) => Apply(tb, GetMarkup(tb));
         }
@@ -94,24 +95,17 @@ public static partial class RiotText
             tb.Text = null;
             return;
         }
-        var light = tb.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light;
+        // The game's colours are made for dark backgrounds: the palette's brushes darken them on the light theme, and its
+        // gold is the accent. An area that stays dark on the light theme (the rune page) keeps them as they are.
+        var darkArea = tb.ActualThemeVariant == ThemeVariant.Dark && Application.Current?.ActualThemeVariant == ThemeVariant.Light;
         foreach (var inline in Parse(markup))
         {
-            if (light) ForLight(inline);
+            if (inline.Foreground is ISolidColorBrush { Color: var c })
+            {
+                var hex = $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+                inline.Foreground = darkArea ? ViewModels.Palette.Fixed(hex) : ViewModels.Palette.Hex(hex);
+            }
             tb.Inlines.Add(inline);
-        }
-    }
-
-    private static readonly Dictionary<Color, IBrush> LightBrushes = [];
-
-    private static void ForLight(Inline inline)
-    {
-        if (inline.Foreground is not ISolidColorBrush { Color: var c }) return;
-        lock (LightBrushes)
-        {
-            if (!LightBrushes.TryGetValue(c, out var brush))
-                LightBrushes[c] = brush = new SolidColorBrush(Services.AppTheme.ForLightBackground(c)).ToImmutable();
-            inline.Foreground = brush;
         }
     }
 

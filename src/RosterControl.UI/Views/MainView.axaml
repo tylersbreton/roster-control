@@ -620,17 +620,17 @@
           </MultiBinding>
         </Border.IsVisible>
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
-            <TextBlock c:Tr.Text="Rosters" />
+          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding Tab1.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab1.Section}">
+            <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock c:Tr.Text="{Binding Tab1.Label}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab1.ShowDot}" /></StackPanel>
           </RadioButton>
-          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
-            <TextBlock c:Tr.Text="Champions" />
+          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding Tab2.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab2.Section}">
+            <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock c:Tr.Text="{Binding Tab2.Label}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab2.ShowDot}" /></StackPanel>
           </RadioButton>
-          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
-            <TextBlock c:Tr.Text="Items" />
+          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding Tab3.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab3.Section}">
+            <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock c:Tr.Text="{Binding Tab3.Label}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab3.ShowDot}" /></StackPanel>
           </RadioButton>
-          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
-            <TextBlock c:Tr.Text="Runes" />
+          <RadioButton Classes="toptab" GroupName="toptabs" IsChecked="{Binding Tab4.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab4.Section}">
+            <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock c:Tr.Text="{Binding Tab4.Label}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab4.ShowDot}" /></StackPanel>
           </RadioButton>
           <RadioButton Name="TopMoreTab" Classes="toptab" GroupName="toptabs" Command="{Binding ToggleMoreCommand}">
             <RadioButton.IsChecked>
@@ -641,7 +641,7 @@
             </RadioButton.IsChecked>
             <StackPanel Orientation="Horizontal" Spacing="5">
               <TextBlock Text="{Binding MoreTabText}" />
-              <Ellipse Classes="newdot" IsVisible="{Binding HasUnseenNextPatch}" />
+              <Ellipse Classes="newdot" IsVisible="{Binding HasUnseenInMore}" />
               <c:LucideIcon Kind="chevron-down" />
             </StackPanel>
           </RadioButton>
@@ -752,30 +752,23 @@
           <ScrollViewer Name="MoreScroll" VerticalScrollBarVisibility="Auto">
           <StackPanel Spacing="2">
             <Border Name="MoreHandle" Width="32" Height="4" CornerRadius="2" Margin="0,4,0,14" HorizontalAlignment="Center" Background="{DynamicResource Brush.TextMuted}" />
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="list-ordered" /><TextBlock c:Tr.Text="Draft" /></StackPanel>
-            </RadioButton>
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsCountersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Counters}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="swords" /><TextBlock c:Tr.Text="Counter Picks" /></StackPanel>
-            </RadioButton>
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsMatchupSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Matchup}" Name="MatchupMoreRow">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="target" /><TextBlock c:Tr.Text="Lane matchup" /></StackPanel>
-            </RadioButton>
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsStatsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Stats}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="table" /><TextBlock c:Tr.Text="Champion stats" /></StackPanel>
-            </RadioButton>
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsNextPatchSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.NextPatch}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="flask-conical" /><TextBlock c:Tr.Text="Next patch" /><Ellipse Classes="newdot" IsVisible="{Binding HasUnseenNextPatch}" /></StackPanel>
-            </RadioButton>
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsRandomSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Random}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="dices" /><TextBlock c:Tr.Text="Random pick" /></StackPanel>
-            </RadioButton>
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsTierListsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.TierLists}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="rows-3" /><TextBlock c:Tr.Text="Tier lists" /></StackPanel>
-            </RadioButton>
-            <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsGallerySection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Gallery}">
-              <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="globe" /><TextBlock c:Tr.Text="Build gallery" /></StackPanel>
-            </RadioButton>
+            <!-- Every page that isn't one of the four tabs (chosen in Settings), under its group's heading -->
+            <ItemsControl Name="MorePages" ItemsSource="{Binding MoreRows}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NavTab">
+                  <StackPanel Spacing="2">
+                    <TextBlock c:Tr.Text="{Binding Heading}" Classes="overline muted" Margin="14,10,0,4" IsVisible="{Binding HasHeading}" />
+                    <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsSelected, Mode=OneWay}" Name="MoreRow"
+                                 Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).NavigateCommand}" CommandParameter="{Binding Section}">
+                      <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="{Binding Icon}" /><TextBlock c:Tr.Text="{Binding Label}" /><Ellipse Classes="newdot" IsVisible="{Binding ShowDot}" /></StackPanel>
+                    </RadioButton>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <Border Classes="divider" Margin="8,4" />
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsSettingsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Settings}">
               <StackPanel Orientation="Horizontal" Spacing="14"><c:LucideIcon Kind="settings" /><TextBlock c:Tr.Text="Settings" /></StackPanel>
@@ -799,17 +792,17 @@
         <v:SelectionToolbar Name="BarSelectionTools" Mode="Bar" DataContext="{Binding Rosters}"
                             IsVisible="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).ShowSelectionTools, FallbackValue=False}" />
         <UniformGrid Name="BottomTabs" Rows="1" IsVisible="{Binding !ShowSelectionTools}">
-          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
-            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="layout-grid" /></Border><TextBlock c:Tr.Text="Rosters" /></StackPanel>
+          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding Tab1.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab1.Section}">
+            <StackPanel Spacing="3"><Border Classes="navicon"><Panel><c:LucideIcon Kind="{Binding Tab1.Icon}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab1.ShowDot}" /></Panel></Border><TextBlock c:Tr.Text="{Binding Tab1.Label}" /></StackPanel>
           </RadioButton>
-          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
-            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="library-big" /></Border><TextBlock c:Tr.Text="Champions" /></StackPanel>
+          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding Tab2.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab2.Section}">
+            <StackPanel Spacing="3"><Border Classes="navicon"><Panel><c:LucideIcon Kind="{Binding Tab2.Icon}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab2.ShowDot}" /></Panel></Border><TextBlock c:Tr.Text="{Binding Tab2.Label}" /></StackPanel>
           </RadioButton>
-          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
-            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="shopping-bag" /></Border><TextBlock c:Tr.Text="Items" /></StackPanel>
+          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding Tab3.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab3.Section}">
+            <StackPanel Spacing="3"><Border Classes="navicon"><Panel><c:LucideIcon Kind="{Binding Tab3.Icon}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab3.ShowDot}" /></Panel></Border><TextBlock c:Tr.Text="{Binding Tab3.Label}" /></StackPanel>
           </RadioButton>
-          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
-            <StackPanel Spacing="3"><Border Classes="navicon"><c:LucideIcon Kind="sparkles" /></Border><TextBlock c:Tr.Text="Runes" /></StackPanel>
+          <RadioButton Classes="bottomtab" GroupName="tabs" IsChecked="{Binding Tab4.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab4.Section}">
+            <StackPanel Spacing="3"><Border Classes="navicon"><Panel><c:LucideIcon Kind="{Binding Tab4.Icon}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab4.ShowDot}" /></Panel></Border><TextBlock c:Tr.Text="{Binding Tab4.Label}" /></StackPanel>
           </RadioButton>
           <RadioButton Name="MoreTab" Classes="bottomtab" GroupName="tabs" Command="{Binding ToggleMoreCommand}">
             <RadioButton.IsChecked>
@@ -818,7 +811,7 @@
                 <Binding Path="IsMoreOpen" />
               </MultiBinding>
             </RadioButton.IsChecked>
-            <StackPanel Spacing="3"><Border Classes="navicon"><Panel><c:LucideIcon Kind="ellipsis" /><Ellipse Classes="newdot" IsVisible="{Binding HasUnseenNextPatch}" /></Panel></Border><TextBlock c:Tr.Text="More" /></StackPanel>
+            <StackPanel Spacing="3"><Border Classes="navicon"><Panel><c:LucideIcon Kind="ellipsis" /><Ellipse Classes="newdot" IsVisible="{Binding HasUnseenInMore}" /></Panel></Border><TextBlock c:Tr.Text="More" /></StackPanel>
           </RadioButton>
         </UniformGrid>
         </Panel>
@@ -1245,17 +1238,17 @@
       </Border>
       <Border Name="TabCapsule" Classes="capsule" IsVisible="{Binding !ShowSelectionTools}">
         <StackPanel Classes="capsulestack">
-          <RadioButton Classes="capsuletab" GroupName="capsuletabs" c:Tr.Name="Rosters" IsChecked="{Binding IsRostersSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Rosters}">
-            <StackPanel Spacing="2"><c:LucideIcon Kind="layout-grid" /><TextBlock c:Tr.Text="Rosters" /></StackPanel>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" c:Tr.Name="{Binding Tab1.Label}" IsChecked="{Binding Tab1.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab1.Section}">
+            <StackPanel Spacing="2"><Panel HorizontalAlignment="Center"><c:LucideIcon Kind="{Binding Tab1.Icon}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab1.ShowDot}" /></Panel><TextBlock c:Tr.Text="{Binding Tab1.Label}" /></StackPanel>
           </RadioButton>
-          <RadioButton Classes="capsuletab" GroupName="capsuletabs" c:Tr.Name="Champions" IsChecked="{Binding IsChampionsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Champions}">
-            <StackPanel Spacing="2"><c:LucideIcon Kind="library-big" /><TextBlock c:Tr.Text="Champions" /></StackPanel>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" c:Tr.Name="{Binding Tab2.Label}" IsChecked="{Binding Tab2.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab2.Section}">
+            <StackPanel Spacing="2"><Panel HorizontalAlignment="Center"><c:LucideIcon Kind="{Binding Tab2.Icon}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab2.ShowDot}" /></Panel><TextBlock c:Tr.Text="{Binding Tab2.Label}" /></StackPanel>
           </RadioButton>
-          <RadioButton Classes="capsuletab" GroupName="capsuletabs" c:Tr.Name="Items" IsChecked="{Binding IsItemsSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Items}">
-            <StackPanel Spacing="2"><c:LucideIcon Kind="shopping-bag" /><TextBlock c:Tr.Text="Items" /></StackPanel>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" c:Tr.Name="{Binding Tab3.Label}" IsChecked="{Binding Tab3.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab3.Section}">
+            <StackPanel Spacing="2"><Panel HorizontalAlignment="Center"><c:LucideIcon Kind="{Binding Tab3.Icon}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab3.ShowDot}" /></Panel><TextBlock c:Tr.Text="{Binding Tab3.Label}" /></StackPanel>
           </RadioButton>
-          <RadioButton Classes="capsuletab" GroupName="capsuletabs" c:Tr.Name="Runes" IsChecked="{Binding IsRunesSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Runes}">
-            <StackPanel Spacing="2"><c:LucideIcon Kind="sparkles" /><TextBlock c:Tr.Text="Runes" /></StackPanel>
+          <RadioButton Classes="capsuletab" GroupName="capsuletabs" c:Tr.Name="{Binding Tab4.Label}" IsChecked="{Binding Tab4.IsSelected, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{Binding Tab4.Section}">
+            <StackPanel Spacing="2"><Panel HorizontalAlignment="Center"><c:LucideIcon Kind="{Binding Tab4.Icon}" /><Ellipse Classes="newdot" IsVisible="{Binding Tab4.ShowDot}" /></Panel><TextBlock c:Tr.Text="{Binding Tab4.Label}" /></StackPanel>
           </RadioButton>
           <RadioButton Name="CapsuleMoreTab" Classes="capsuletab" GroupName="capsuletabs" c:Tr.Name="More" Command="{Binding ToggleMoreCommand}">
             <RadioButton.IsChecked>
@@ -1264,7 +1257,7 @@
                 <Binding Path="IsMoreOpen" />
               </MultiBinding>
             </RadioButton.IsChecked>
-            <StackPanel Spacing="2"><c:LucideIcon Kind="ellipsis" /><TextBlock c:Tr.Text="More" /></StackPanel>
+            <StackPanel Spacing="2"><Panel HorizontalAlignment="Center"><c:LucideIcon Kind="ellipsis" /><Ellipse Classes="newdot" IsVisible="{Binding HasUnseenInMore}" /></Panel><TextBlock c:Tr.Text="More" /></StackPanel>
           </RadioButton>
         </StackPanel>
       </Border>

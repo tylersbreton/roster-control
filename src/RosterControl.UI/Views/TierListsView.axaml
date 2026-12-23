@@ -100,7 +100,7 @@
                                     Ring="{DynamicResource Brush.GoldDark}" RingThickness="1" />
                       <Border IsVisible="{Binding IsInRoster}" Width="17" Height="17" CornerRadius="9" Background="{DynamicResource Brush.Teal}" BorderBrush="{DynamicResource Brush.AppBackground}" BorderThickness="2"
                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4" c:Tr.Tip="Ranked in this list">
-                        <c:LucideIcon Kind="check" Width="10" Height="10" Foreground="#04121A" StrokeWidth="3.4" />
+                        <c:LucideIcon Kind="check" Width="10" Height="10" Foreground="{DynamicResource Brush.OnColor}" StrokeWidth="3.4" />
                       </Border>
                     </Panel>
                     <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Classes="secondary" />
@@ -250,7 +250,7 @@
                     <!-- The label: the tier's colour and name (double-click to rename) -->
                     <Border Classes="tierlabel" Background="{Binding Accent}" Padding="8,6">
                       <Panel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="20" Foreground="#060A11" TextAlignment="Center" TextWrapping="Wrap"
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="20" Foreground="{DynamicResource Brush.OnColor}" TextAlignment="Center" TextWrapping="Wrap"
                                    HorizontalAlignment="Center" IsVisible="{Binding !IsEditing}" DoubleTapped="OnTierNameDoubleTapped" c:Tr.Tip="Double-click to rename" />
                         <TextBox Text="{Binding EditName}" IsVisible="{Binding IsEditing}" Padding="4,3" MinHeight="0" MinWidth="0" FontWeight="SemiBold"
                                  KeyDown="OnRenameKeyDown" LostFocus="OnRenameLostFocus" AttachedToVisualTree="OnRenameAttached" />

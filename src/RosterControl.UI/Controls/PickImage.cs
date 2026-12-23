@@ -74,7 +74,7 @@ public static class PickImage
             {
                 CornerRadius = new CornerRadius(10),
                 ClipToBounds = true,
-                BorderBrush = Palette.Soft(Palette.RoleHex(seat.Seat.Role), 0x99),
+                BorderBrush = Palette.FixedSoft(Palette.RoleHex(seat.Seat.Role), 0x99),
                 BorderThickness = new Thickness(1),
                 Child = art,
             });

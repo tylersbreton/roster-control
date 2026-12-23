@@ -13,7 +13,7 @@
     </ItemsControl.ItemsPanel>
     <ItemsControl.ItemTemplate>
       <DataTemplate x:DataType="vm:FilterOption">
-        <Button Classes="chip" Classes.selected="{Binding IsSelected}" ToolTip.Tip="{Binding Label}" Height="30" MinWidth="40"
+        <Button Classes="chip" Classes.selected="{Binding IsSelected}" Classes.role="{Binding IsRole}" ToolTip.Tip="{Binding Label}" Height="30" MinWidth="40"
                 Command="{Binding $parent[UserControl].((vm:ChampionBrowserViewModel)DataContext).SelectRoleCommand}" CommandParameter="{Binding}">
           <Panel>
             <c:AssetImage Source="{Binding IconUrl}" Width="17" Height="17" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIconUrl}" />
