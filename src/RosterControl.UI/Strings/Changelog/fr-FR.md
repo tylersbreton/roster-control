@@ -2,6 +2,10 @@
 
 Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
 
+## 1.19.1
+
+- **Corrections de la synchronisation** — rejoindre la synchronisation sur un appareil qui a déjà des données propose maintenant *Remplacer les données de cet appareil* à côté de *Rejoindre et fusionner*, et la fusion réunit les rosters du même nom en un seul (le premier roster d'un nouveau téléphone ne reste plus à côté du roster synchronisé comme un second *Mon roster*). Un appareil synchronisé ne se resynchronise plus toutes les quelques secondes (l'indication *Enregistré* clignotait sans arrêt), et sur l'iPhone Duo replié, le menu *Plus* défile quand ses lignes ne tiennent pas.
+
 ## 1.19.0
 
 - **Builds de la galerie pour vos rosters** — chaque lundi, les nouvelles builds les plus copiées de la galerie pour les champions de vos rosters (pour le rôle de leur groupe) s'affichent en haut de la page *Galerie de builds*, avec un avis quand il y en a. Elles sont choisies sur votre appareil parmi les nouvelles builds de la semaine : vos rosters ne sont envoyés nulle part. Masquez-les jusqu'à la semaine prochaine avec ×, ou désactivez-les dans *Paramètres*.

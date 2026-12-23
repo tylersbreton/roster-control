@@ -2,6 +2,10 @@
 
 Informacje o ostatnich wersjach po polsku. Wersje, których tu brakuje, są wyświetlane po angielsku (CHANGELOG.md).
 
+## 1.19.1
+
+- **Poprawki synchronizacji** — dołączając do synchronizacji na urządzeniu, które ma już dane, obok *Dołącz i scal* możesz teraz wybrać *Zastąp dane tego urządzenia*, a scalenie łączy składy o tej samej nazwie w jeden (pierwszy skład nowego telefonu nie zostaje już obok zsynchronizowanego jako drugi *Mój skład*). Synchronizowane urządzenie nie synchronizuje się już co kilka sekund (napis *Zapisano* ciągle migał), a na złożonym iPhonie Duo menu *Więcej* przewija się, gdy jego wiersze się nie mieszczą.
+
 ## 1.19.0
 
 - **Buildy z galerii dla twoich składów** — w każdy poniedziałek najczęściej kopiowane nowe buildy z galerii dla bohaterów z twoich składów (dla roli ich grupy) pojawiają się na górze strony *Galeria buildów*, a gdy jakieś są, dostajesz powiadomienie. Są wybierane na twoim urządzeniu spośród nowych buildów z tygodnia, więc twoje składy nigdzie nie są wysyłane. Ukryj je do przyszłego tygodnia przyciskiem × albo wyłącz w *Ustawieniach*.

@@ -1,0 +1,7 @@
+{
+ "list": "2026-12-23-sync",
+ "items": [
+  "Înlocuiește datele acestui dispozitiv",
+  "Acest dispozitiv are propriile loturi, build-uri sau notițe. Îmbinarea le adaugă la datele sincronizate, așa că le primește fiecare dispozitiv: loturile cu același nume devin unul singur, iar unde amândouă au notițe pentru același campion, rămân cele sincronizate. Înlocuirea schimbă ce e aici cu datele sincronizate.\n\nMai întâi se salvează o copie de rezervă a datelor acestui dispozitiv."
+ ]
+}

@@ -2,6 +2,10 @@
 
 Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce gösterilir (CHANGELOG.md).
 
+## 1.19.1
+
+- **Eşitleme düzeltmeleri** — zaten verisi olan bir cihazda eşitlemeye katılırken artık *Katıl ve birleştir*in yanında *Bu cihazın verilerini değiştir* de var ve birleştirme aynı adlı kadroları tek kadro yapıyor (yeni bir telefonun ilk kadrosu artık eşitlenen kadronun yanında ikinci bir *Kadrom* olarak kalmıyor). Eşitlenen bir cihaz artık birkaç saniyede bir yeniden eşitlemiyor (*Kaydedildi* yazısı sürekli yanıp sönüyordu) ve katlanmış iPhone Duo'da *Daha fazla* menüsü satırları sığmadığında kayıyor.
+
 ## 1.19.0
 
 - **Kadroların için galeri dizilimleri** — her pazartesi, kadrolarındaki şampiyonlar için (kadro grubunun rolüne göre) dizilim galerisindeki en çok kopyalanan yeni dizilimler *Dizilim galerisi* sayfasının en üstünde gösterilir; varsa bir bildirim gelir. Haftanın yeni dizilimleri arasından cihazında seçilir, yani kadroların hiçbir yere gönderilmez. × ile gelecek haftaya kadar gizle ya da *Ayarlar*'dan kapat.

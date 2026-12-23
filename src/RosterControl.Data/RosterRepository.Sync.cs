@@ -80,6 +80,59 @@ public sealed partial class RosterRepository
     }
 
     /// <summary>
+    /// Joining with <c>Merge</c>: this device's rosters take the ids of synced rosters with the same name (or, when each
+    /// side has just one, of that one), and their groups the ids of the matching synced groups (same role; same name for
+    /// groups without one), so the two become one roster instead of two of each. Placements come along by group (a
+    /// champion in both takes the synced placement). Returns how many rosters were matched.
+    /// </summary>
+    public Task<int> AdoptSyncIdsAsync(IReadOnlyDictionary<string, string> synced, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        T? Read<T>(string json) where T : class
+        {
+            try { return JsonSerializer.Deserialize<T>(json, SyncJson); }
+            catch (JsonException) { return null; }
+        }
+        static string? IdOf(string key, string kind) => key.StartsWith(kind + ":", StringComparison.Ordinal) ? key[(kind.Length + 1)..] : null;
+        var theirRosters = synced.Select(kv => (Id: IdOf(kv.Key, RosterKind), Item: IdOf(kv.Key, RosterKind) is null ? null : Read<RosterItem>(kv.Value)))
+            .Where(r => r.Id is not null && r.Item is not null).OrderBy(r => r.Item!.Order).ToList();
+        var theirGroups = synced.Select(kv => (Id: IdOf(kv.Key, GroupKind), Item: IdOf(kv.Key, GroupKind) is null ? null : Read<GroupItem>(kv.Value)))
+            .Where(g => g.Id is not null && g.Item is not null).OrderBy(g => g.Item!.Order).ToList();
+        var rosters = await db.Rosters.OrderBy(r => r.SortOrder).ThenBy(r => r.Id).ToListAsync(ct).ConfigureAwait(false);
+        var taken = rosters.Select(r => r.SyncId).ToHashSet(StringComparer.Ordinal);
+        var pairs = new List<(Roster Mine, string Theirs)>();
+        foreach (var r in rosters)
+        {
+            if (theirRosters.Any(t => t.Id == r.SyncId)) continue; // already the same roster
+            var match = theirRosters.FirstOrDefault(t => !taken.Contains(t.Id!) && string.Equals(t.Item!.Name.Trim(), r.Name.Trim(), StringComparison.CurrentCultureIgnoreCase));
+            if (match.Id is null) continue;
+            pairs.Add((r, match.Id));
+            taken.Add(match.Id);
+        }
+        if (pairs.Count == 0 && rosters.Count == 1 && theirRosters.Count == 1 && rosters[0].SyncId != theirRosters[0].Id)
+            pairs.Add((rosters[0], theirRosters[0].Id!));
+        if (pairs.Count == 0) return 0;
+
+        var groups = await db.Groups.ToListAsync(ct).ConfigureAwait(false);
+        var groupIds = groups.Select(g => g.SyncId).ToHashSet(StringComparer.Ordinal);
+        foreach (var (mine, theirs) in pairs)
+        {
+            var candidates = theirGroups.Where(g => g.Item!.Roster == theirs && !groupIds.Contains(g.Id!)).ToList();
+            foreach (var g in groups.Where(g => g.RosterId == mine.Id).OrderBy(g => g.SortOrder))
+            {
+                var match = candidates.FirstOrDefault(t => t.Item!.Role == g.Role
+                    && (g.Role is not null || string.Equals(t.Item.Name.Trim(), g.Name.Trim(), StringComparison.CurrentCultureIgnoreCase)));
+                if (match.Id is null) continue;
+                candidates.Remove(match);
+                groupIds.Add(match.Id);
+                g.SyncId = match.Id;
+            }
+            mine.SyncId = theirs;
+        }
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return pairs.Count;
+    }, matched => matched > 0, ct);
+
+    /// <summary>
     /// Applies what a merge changed (key → JSON, null = delete), each only if the item is still what
     /// <paramref name="expected"/> says (key → JSON, missing = absent): one changed here in the meantime is left for the
     /// next sync. A placement or matchup that matches one already here (same group and champion; same champions and
@@ -234,5 +287,5 @@ public sealed partial class RosterRepository
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         await tx.CommitAsync(ct).ConfigureAwait(false);
         return applied;
-    }, ct);
+    }, applied => applied.Count > 0, ct); // a sync that brought nothing isn't a change (it would schedule the next sync, and so on)
 }

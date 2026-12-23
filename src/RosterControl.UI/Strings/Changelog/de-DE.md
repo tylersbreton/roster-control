@@ -2,6 +2,10 @@
 
 Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, werden auf Englisch angezeigt (CHANGELOG.md).
 
+## 1.19.1
+
+- **Sync-Korrekturen** — beim Beitreten auf einem Gerät, das schon Daten hat, gibt es neben *Beitreten und zusammenführen* jetzt auch *Daten dieses Geräts ersetzen*, und beim Zusammenführen werden Kader mit demselben Namen zu einem (der erste Kader eines neuen Handys bleibt nicht mehr als zweiter *Mein Kader* neben dem synchronisierten). Ein synchronisiertes Gerät synchronisiert nicht mehr alle paar Sekunden erneut (die Anzeige *Gespeichert* blinkte ständig), und auf dem zugeklappten iPhone Duo lässt sich das Menü *Mehr* scrollen, wenn nicht alle Zeilen passen.
+
 ## 1.19.0
 
 - **Galerie-Builds für deine Kader** — jeden Montag erscheinen oben auf der Seite *Build-Galerie* die meistkopierten neuen Builds der Galerie für Champions in deinen Kadern (für die Rolle ihrer Kadergruppe), mit einem Hinweis, wenn es welche gibt. Sie werden auf deinem Gerät aus den neuen Builds der Woche ausgewählt, deine Kader werden also nirgendwohin gesendet. Blende sie mit × bis nächste Woche aus oder schalte sie in den *Einstellungen* ab.

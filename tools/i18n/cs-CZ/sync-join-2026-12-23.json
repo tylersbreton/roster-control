@@ -1,0 +1,7 @@
+{
+ "list": "2026-12-23-sync",
+ "items": [
+  "Nahradit data tohoto zařízení",
+  "Toto zařízení má vlastní soupisky, buildy nebo poznámky. Sloučení je přidá k synchronizovaným datům, takže je dostane každé zařízení: soupisky se stejným názvem se spojí v jednu, a pokud mají obě poznámky ke stejnému šampionovi, zůstanou ty synchronizované. Nahrazení vymění to, co je tady, za synchronizovaná data.\n\nNejdřív se uloží záloha dat tohoto zařízení."
+ ]
+}

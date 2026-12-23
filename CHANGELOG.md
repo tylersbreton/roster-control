@@ -2,6 +2,10 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.19.1
+
+- **Sync fixes** — joining sync on a device that already has data now offers *Replace this device's data* next to *Join and merge*, and merging makes rosters with the same name one roster (a new phone's first roster no longer stays beside the synced one as a second *My roster*). A device that syncs no longer syncs again every few seconds (the *Saved* sign kept flashing), and on the folded iPhone Duo the *More* menu scrolls when its rows don't fit.
+
 ## 1.19.0
 
 - **Gallery picks for your rosters** — each Monday, the most-copied new builds in the build gallery for champions in your rosters (for the role of their roster group) show at the top of the *Build gallery* page, with a notice when there are any. They're picked on your device from the week's new builds, so your rosters aren't sent anywhere. Hide them until next week with ×, or turn them off in *Settings*.

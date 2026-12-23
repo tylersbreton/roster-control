@@ -2,6 +2,10 @@
 
 A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jelennek meg (CHANGELOG.md).
 
+## 1.19.1
+
+- **Szinkronizálási javítások** — ha olyan eszközön csatlakozol a szinkronizáláshoz, amelyen már vannak adatok, a *Csatlakozás és egyesítés* mellett most *Az eszköz adatainak cseréje* is választható, és az egyesítés az azonos nevű kereteket eggyé teszi (egy új telefon első kerete már nem marad a szinkronizált mellett második *Keretem* néven). A szinkronizáló eszköz már nem szinkronizál újra pár másodpercenként (a *Mentve* felirat folyton villogott), és az összehajtott iPhone Duón a *Továbbiak* menü görgethető, ha nem fér ki minden sora.
+
 ## 1.19.0
 
 - **Galériabuildek a kereteidhez** — minden hétfőn a *Buildgaléria* oldal tetején megjelennek a galéria legtöbbször másolt új buildjei a kereteid hőseihez (a keretcsoportjuk szerepére), és ha vannak ilyenek, értesítést kapsz. A hét új buildjei közül az eszközödön válogatjuk őket, így a kereteidet sehová sem küldjük el. Az × gombbal jövő hétig elrejtheted, vagy a *Beállításokban* kikapcsolhatod őket.

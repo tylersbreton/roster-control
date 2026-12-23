@@ -748,6 +748,8 @@
       <Panel Grid.Row="1" IsVisible="{Binding IsMoreOpen}">
         <Border Background="{DynamicResource Brush.Overlay}" PointerPressed="OnMoreBackdropPressed" />
         <Border Name="MoreSheet" Classes="card" Padding="6" BorderBrush="{DynamicResource Brush.GoldDark}" BoxShadow="{DynamicResource Shadow.Popup}">
+          <!-- Scrolls when the rows don't fit (the folded Duo's short column) -->
+          <ScrollViewer Name="MoreScroll" VerticalScrollBarVisibility="Auto">
           <StackPanel Spacing="2">
             <Border Name="MoreHandle" Width="32" Height="4" CornerRadius="2" Margin="0,4,0,14" HorizontalAlignment="Center" Background="{DynamicResource Brush.TextMuted}" />
             <RadioButton Classes="morerow" GroupName="more" IsChecked="{Binding IsDraftSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Draft}">
@@ -780,6 +782,7 @@
             </RadioButton>
             <TextBlock Text="{Binding PatchText}" Classes="caption num" Margin="14,6,14,4" />
           </StackPanel>
+          </ScrollViewer>
         </Border>
       </Panel>
 

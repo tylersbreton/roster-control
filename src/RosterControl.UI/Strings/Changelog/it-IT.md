@@ -2,6 +2,10 @@
 
 Le note delle versioni recenti in italiano. Le versioni che non compaiono qui vengono mostrate in inglese (CHANGELOG.md).
 
+## 1.19.1
+
+- **Correzioni alla sincronizzazione** — unendosi alla sincronizzazione su un dispositivo che ha già dei dati, ora c'è anche *Sostituisci i dati di questo dispositivo* accanto a *Unisciti e fondi i dati*, e la fusione rende un solo roster quelli con lo stesso nome (il primo roster di un nuovo telefono non resta più accanto a quello sincronizzato come un secondo *Il mio roster*). Un dispositivo sincronizzato non si sincronizza più ogni pochi secondi (la scritta *Salvato* continuava a lampeggiare) e sull'iPhone Duo chiuso il menu *Altro* scorre quando le righe non ci stanno.
+
 ## 1.19.0
 
 - **Build della galleria per i tuoi roster** — ogni lunedì, le nuove build più copiate della galleria per i campioni dei tuoi roster (per il ruolo del loro gruppo) compaiono in cima alla pagina *Galleria delle build*, con un avviso quando ce ne sono. Vengono scelte sul tuo dispositivo tra le nuove build della settimana, quindi i tuoi roster non vengono inviati da nessuna parte. Nascondile fino alla settimana prossima con ×, oppure disattivale nelle *Impostazioni*.

@@ -2,6 +2,10 @@
 
 Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazují v angličtině (CHANGELOG.md).
 
+## 1.19.1
+
+- **Opravy synchronizace** — připojení k synchronizaci na zařízení, které už má data, teď nabízí vedle *Připojit a sloučit* i *Nahradit data tohoto zařízení* a sloučení spojí soupisky se stejným názvem v jednu (první soupiska nového telefonu už nezůstane vedle synchronizované jako druhá *Má soupiska*). Synchronizované zařízení se už nesynchronizuje znovu každých pár sekund (nápis *Uloženo* pořád blikal) a na složeném iPhonu Duo se nabídka *Více* posouvá, když se do ní řádky nevejdou.
+
 ## 1.19.0
 
 - **Buildy z galerie pro tvé soupisky** — každé pondělí se nahoře na stránce *Galerie buildů* ukážou nejkopírovanější nové buildy z galerie pro šampiony z tvých soupisek (pro roli jejich skupiny) a když nějaké jsou, dostaneš upozornění. Vybírají se na tvém zařízení z nových buildů týdne, takže tvé soupisky se nikam neposílají. Skryj je do příštího týdne křížkem ×, nebo je vypni v *Nastavení*.

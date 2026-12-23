@@ -1,0 +1,7 @@
+{
+ "list": "2026-12-23-sync",
+ "items": [
+  "Remplacer les données de cet appareil",
+  "Cet appareil a ses propres rosters, builds ou notes. Fusionner les ajoute aux données synchronisées, donc tous les appareils les reçoivent : les rosters du même nom n'en font plus qu'un, et si les deux ont des notes pour le même champion, celles de la synchronisation sont conservées. Remplacer échange ce qui est ici contre les données synchronisées.\n\nUne sauvegarde des données de cet appareil est enregistrée d'abord."
+ ]
+}

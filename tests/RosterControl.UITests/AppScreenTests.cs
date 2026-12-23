@@ -3420,6 +3420,19 @@ public class AppScreenTests
                     view.FindControl<RadioButton>(more)!.Command!.Execute(null);
                     UiTestHost.Settle(3);
                     Assert.That(Vm.IsMoreOpen, Is.True);
+                    // Every row can be reached: the sheet stays on the screen and scrolls when its rows don't fit.
+                    var sheet = view.FindControl<Border>("MoreSheet")!;
+                    var top = sheet.TranslatePoint(default, view)!.Value.Y;
+                    Assert.That(top, Is.GreaterThanOrEqualTo(-0.5), device.Name + ": More starts on the screen");
+                    Assert.That(top + sheet.Bounds.Height, Is.LessThanOrEqualTo(view.Bounds.Height + 0.5), device.Name + ": More ends on the screen");
+                    var moreScroll = view.FindControl<ScrollViewer>("MoreScroll")!;
+                    var settingsRow = moreScroll.GetVisualDescendants().OfType<RadioButton>().Last(r => r.Classes.Contains("morerow"));
+                    settingsRow.BringIntoView();
+                    UiTestHost.Settle(2);
+                    var rowBottom = settingsRow.TranslatePoint(new Point(0, settingsRow.Bounds.Height), view)!.Value.Y;
+                    Assert.That(rowBottom, Is.LessThanOrEqualTo(view.Bounds.Height + 0.5), device.Name + ": the last row (Settings) can be scrolled to");
+                    moreScroll.Offset = default;
+                    UiTestHost.Settle(2);
                     window.CaptureRenderedFrame()?.Save(Path.Combine(dir, $"{device.Name}-more.png"));
                     UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
                     Assert.That(Vm.IsMoreOpen, Is.False);

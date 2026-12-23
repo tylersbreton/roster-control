@@ -2,6 +2,10 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
+## 1.19.1
+
+- **Correções da sincronização** — entrar na sincronização em um dispositivo que já tem dados agora oferece *Substituir os dados deste dispositivo* ao lado de *Entrar e mesclar*, e mesclar transforma elencos com o mesmo nome em um só (o primeiro elenco de um celular novo não fica mais ao lado do sincronizado como um segundo *Meu elenco*). Um dispositivo que sincroniza não sincroniza mais de novo a cada poucos segundos (o aviso *Salvo* ficava piscando), e no iPhone Duo dobrado o menu *Mais* rola quando as linhas não cabem.
+
 ## 1.19.0
 
 - **Builds da galeria para seus elencos** — toda segunda-feira, as builds novas mais copiadas da galeria para os campeões dos seus elencos (para a rota do grupo deles) aparecem no topo da página *Galeria de builds*, com um aviso quando houver alguma. Elas são escolhidas no seu dispositivo a partir das builds novas da semana, então seus elencos não são enviados a lugar nenhum. Oculte-as até a próxima semana com × ou desative-as em *Configurações*.

@@ -1,0 +1,7 @@
+{
+ "list": "2026-12-23-sync",
+ "items": [
+  "Az eszköz adatainak cseréje",
+  "Ennek az eszköznek saját keretei, buildjei vagy jegyzetei vannak. Az egyesítés hozzáadja őket a szinkronizált adatokhoz, így minden eszköz megkapja őket: az azonos nevű keretek eggyé válnak, és ha mindkettőnek van jegyzete ugyanahhoz a bajnokhoz, a szinkronizáltak maradnak meg. A csere az itt lévőket a szinkronizált adatokra cseréli.\n\nElőbb biztonsági mentés készül ennek az eszköznek az adatairól."
+ ]
+}

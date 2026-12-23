@@ -1,0 +1,7 @@
+{
+ "list": "2026-12-23-sync",
+ "items": [
+  "Sostituisci i dati di questo dispositivo",
+  "Questo dispositivo ha roster, build o note propri. Unendo i dati, vengono aggiunti ai dati sincronizzati, così li ricevono tutti i dispositivi: i roster con lo stesso nome diventano uno solo e, dove entrambi hanno note per lo stesso campione, restano quelle sincronizzate. Sostituendo, ciò che c'è qui viene rimpiazzato dai dati sincronizzati.\n\nPrima viene salvato un backup dei dati di questo dispositivo."
+ ]
+}

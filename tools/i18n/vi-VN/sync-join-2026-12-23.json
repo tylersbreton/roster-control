@@ -1,0 +1,7 @@
+{
+ "list": "2026-12-23-sync",
+ "items": [
+  "Thay dữ liệu của thiết bị này",
+  "Thiết bị này có danh sách tướng, build hoặc ghi chú riêng. Gộp sẽ thêm chúng vào dữ liệu đã đồng bộ để mọi thiết bị đều có: các danh sách cùng tên được gộp thành một, và nếu cả hai có ghi chú cho cùng một tướng, ghi chú đã đồng bộ được giữ lại. Thay thế sẽ đổi dữ liệu ở đây thành dữ liệu đã đồng bộ.\n\nMột bản sao lưu dữ liệu của thiết bị này được lưu trước."
+ ]
+}

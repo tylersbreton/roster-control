@@ -2,6 +2,10 @@
 
 Notele versiunilor recente în limba română. Versiunile care lipsesc de aici apar în engleză (CHANGELOG.md).
 
+## 1.19.1
+
+- **Remedieri la sincronizare** — când te alături sincronizării pe un dispozitiv care are deja date, acum poți alege și *Înlocuiește datele acestui dispozitiv* lângă *Alătură-te și îmbină*, iar îmbinarea face loturile cu același nume unul singur (primul lot al unui telefon nou nu mai rămâne lângă cel sincronizat ca un al doilea *Lotul meu*). Un dispozitiv care se sincronizează nu se mai sincronizează din nou la câteva secunde (mesajul *Salvat* clipea întruna), iar pe iPhone Duo pliat meniul *Mai mult* derulează când rândurile nu încap.
+
 ## 1.19.0
 
 - **Build-uri din galerie pentru loturile tale** — în fiecare luni, cele mai copiate build-uri noi din galerie pentru campionii din loturile tale (pentru rolul grupului lor) apar în partea de sus a paginii *Galeria de build-uri*, cu o notificare când există. Sunt alese pe dispozitivul tău dintre build-urile noi ale săptămânii, așa că loturile tale nu sunt trimise nicăieri. Ascunde-le până săptămâna viitoare cu × sau dezactivează-le din *Setări*.
