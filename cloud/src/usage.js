@@ -20,7 +20,7 @@ const KINDS = {
   "/": "index", "/v1": "index",
   "/v1/days": "meta.days", "/v1/patch-changes": "meta.patch-changes", "/v1/next-patch": "meta.next-patch", "/v1/patch-items": "meta.patch-items", "/v1/downloads": "downloads",
   "/v1/share": "share.create", "/v1/share/claim": "share.claim",
-  "/v1/gallery": "gallery.list", "/v1/gallery/publish": "gallery.publish", "/v1/gallery/update": "gallery.update",
+  "/v1/gallery": "gallery.list", "/v1/gallery/week": "gallery.week", "/v1/gallery/publish": "gallery.publish", "/v1/gallery/update": "gallery.update",
   "/v1/gallery/unpublish": "gallery.unpublish", "/v1/gallery/copy": "gallery.copy", "/v1/gallery/report": "gallery.report",
   "/v1/sync/get": "sync.get", "/v1/sync/put": "sync.put", "/v1/sync/delete": "sync.delete",
   "/v1/feedback": "feedback", "/v1/feedback/status": "feedback.status", "/v1/errors": "errors",

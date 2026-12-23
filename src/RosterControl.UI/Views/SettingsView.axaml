@@ -86,6 +86,7 @@
             </Grid>
             <CheckBox IsChecked="{Binding ReopenLast}" c:Tr.Content="Reopen the last page (and champion) at startup" />
             <CheckBox IsChecked="{Binding ReduceMotion}" c:Tr.Content="Reduce motion: no animations or background glow" />
+            <CheckBox IsChecked="{Binding Shell.GalleryPicksOn}" Name="GalleryPicksToggle" c:Tr.Content="New gallery builds for your rosters each Monday" />
           </StackPanel>
         </Grid>
       </Border>

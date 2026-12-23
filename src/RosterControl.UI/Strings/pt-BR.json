@@ -208,6 +208,10 @@
   "one": "há {0} minuto",
   "other": "há {0} minutos"
  },
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "{0} build nova na galeria para seus elencos esta semana.",
+  "other": "{0} builds novas na galeria para seus elencos esta semana."
+ },
  "{0} new groups": {
   "one": "{0} grupo novo",
   "other": "{0} grupos novos"
@@ -946,6 +950,7 @@
  "Hide ranked": "Ocultar classificados",
  "Hide rostered": "Ocultar os do elenco",
  "Hide this warning for this build (it's on purpose)": "Ocultar este aviso para esta build (é de propósito)",
+ "Hide until next week (Settings can turn these off)": "Ocultar até a próxima semana (dá para desativar em Configurações)",
  "Hide until the next start": "Ocultar até a próxima inicialização",
  "Highest": "Mais alto",
  "Highest first": "Mais alto primeiro",
@@ -1198,6 +1203,8 @@
  "New build (Ctrl+N)": "Nova build (Ctrl+N)",
  "New champion": "Novo campeão",
  "New draft": "Novo draft",
+ "NEW FOR YOUR ROSTERS": "NOVO PARA SEUS ELENCOS",
+ "New gallery builds for your rosters each Monday": "Builds novas da galeria para seus elencos toda segunda-feira",
  "New group": "Novo grupo",
  "New group (Rosters) · new build (champion)": "Novo grupo (Elencos) · nova build (campeão)",
  "New group {0}": "Novo grupo {0}",
@@ -1916,6 +1923,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "O cliente do LoL não deu uma rota a este jogador, então não há nada para sugerir a ele.",
  "The least {0} an item should have (empty for any)": "O mínimo de {0} que um item deve ter (vazio para qualquer valor)",
  "The list is empty.": "A lista está vazia.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "As builds mais copiadas publicadas esta semana para campeões dos seus elencos. Escolhidas neste dispositivo: seus elencos não são enviados.",
  "The name shown on the team": "O nome mostrado no time",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "As mudanças de campeões do patch mais recente são calculadas algumas horas após o lançamento.",
  "The newest stats are from {0}. They're normally collected every night, ": "As estatísticas mais recentes são de {0}. Normalmente são coletadas toda noite, ",

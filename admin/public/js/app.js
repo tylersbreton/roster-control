@@ -27,7 +27,7 @@ const KIND_LABELS = {
   "meta.days": "Meta stats: days available", "meta.day": "Meta stats: a day's numbers", "meta.patch-changes": "Patch changes: champions changed in a patch", "meta.next-patch": "Next patch: the test server against live", downloads: "Downloads chart data",
   "share.create": "Share code made", "share.claim": "Share code opened",
   "sync.get": "Sync: checked for changes", "sync.put": "Sync: changes sent", "sync.delete": "Sync: stopped everywhere",
-  "gallery.list": "Build gallery: browsed", "gallery.publish": "Build gallery: published", "gallery.update": "Build gallery: updated",
+  "gallery.list": "Build gallery: browsed", "gallery.week": "Build gallery: this week's picks", "gallery.publish": "Build gallery: published", "gallery.update": "Build gallery: updated",
   "gallery.unpublish": "Build gallery: taken down by its owner", "gallery.copy": "Build gallery: copied", "gallery.report": "Build gallery: reported", feedback: "Feedback sent", "feedback.status": "Feedback: status checked", errors: "Error report sent",
   "riot.account": "Riot ID looked up", "riot.match-ids": "Riot: list of games", "riot.matches": "Riot: games", "riot.profile": "Riot: rank and mastery",
   "riot.timeline": "Riot: game timeline", index: "API index", admin: "Admin tools", preflight: "Browser preflight", other: "Unknown address",

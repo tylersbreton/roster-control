@@ -3340,7 +3340,14 @@ public class AppScreenTests
             ("matchup", _ => UiTestHost.Run(() => Vm.OpenMatchupAsync("Ahri", "Zed"))),
             ("draft", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft))),
             ("draft-picker", w => Check(w, "PickerSheet")),
-            ("gallery", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Gallery))),
+            ("gallery", _ =>
+            {
+                // This week's picks for your rosters at the top (two of the sample builds).
+                var gallery = (FakeBuildGallery)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IBuildGallery>();
+                Vm.Preferences.Set(GalleryPicksState.Key, new GalleryPicksState { Week = GalleryPicks.WeekOf(DateTime.Now), Builds = [.. gallery.Builds.Where(b => b.Name != "First Strike poke").Take(2)] });
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Gallery));
+                Vm.GalleryPage?.RefreshPicks();
+            }),
             ("tier-lists", _ =>
             {
                 UiTestHost.Run(() => Vm.NavigateAsync(Section.TierLists));
@@ -4680,6 +4687,50 @@ public class AppScreenTests
         foreach (var b in UiTestHost.Run(() => Repo.GetBuildsAsync("Ahri")).Where(b => !before.Contains(b.Id)))
             UiTestHost.Run(() => Repo.DeleteBuildAsync(b.Id));
         gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
+    }
+
+    [AvaloniaTest, Order(63)]
+    public void Gallery_picks_for_your_rosters_come_once_a_week()
+    {
+        Window();
+        var gallery = (FakeBuildGallery)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IBuildGallery>();
+        gallery.Seed(RosterControl.Core.Abstractions.GalleryRules.PatchOf(Vm.Game.Version)!);
+        // Zed joins the Middle group (Ahri is there already); First Strike poke is 9 days old, so not this week's.
+        var middle = UiTestHost.Run(() => Repo.GetGroupsAsync()).First(g => g.Role == Position.Middle);
+        var zed = UiTestHost.Run(() => Repo.AddEntryAsync(middle.Id, "Zed", 3, ChampionPriority.Pocket));
+        Vm.Preferences.Set(GalleryPicksState.Key, new GalleryPicksState());
+        Vm.GalleryPicksOn = true;
+        UiTestHost.Run(() => Vm.CheckGalleryPicksAsync());
+        UiTestHost.Settle(5);
+        var state = Vm.Preferences.Get(GalleryPicksState.Key, new GalleryPicksState());
+        Assert.That(state.Week, Is.EqualTo(GalleryPicks.WeekOf(DateTime.Now)));
+        Assert.That(state.Builds.Select(b => b.Name), Does.Contain("Lethality one-shot").And.Not.Contain("First Strike poke"));
+        static bool Told(ToastViewModel t) => t.Message.Contains("in the gallery for your rosters this week", StringComparison.Ordinal);
+        var told = Vm.Toasts.Count(Told);
+        Assert.That(told, Is.GreaterThan(0));
+        UiTestHost.Run(() => Vm.CheckGalleryPicksAsync());
+        Assert.That(Vm.Toasts.Count(Told), Is.EqualTo(told), "once a week");
+
+        // The gallery page shows them at the top, can hide them for the week, and the Settings switch turns them off.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Gallery));
+        var page = Vm.GalleryPage!;
+        WaitFor(() => !page.IsLoading);
+        Assert.That((page.HasPicks, page.Picks.Select(c => c.Model.Name)), Is.EqualTo((true, state.Builds.Select(b => b.Name))));
+        Assert.That(page.Picks.All(c => c.ShowChampion), Is.True);
+        Capture("94c-gallery-picks");
+        page.HidePicksCommand.Execute(null);
+        Assert.That(page.HasPicks, Is.False);
+        Vm.Preferences.Set(GalleryPicksState.Key, state);
+        page.RefreshPicks();
+        Assert.That(page.HasPicks, Is.True);
+        Vm.GalleryPicksOn = false;
+        Assert.That((page.HasPicks, Vm.Preferences.Get(MainWindowViewModel.GalleryPicksOnKey, true)), Is.EqualTo((false, false)));
+        Vm.GalleryPicksOn = true;
+        UiTestHost.Settle(5);
+        Assert.That(page.HasPicks, Is.True);
+
+        UiTestHost.Run(() => Repo.DeleteEntryAsync(zed.Id));
+        Vm.Preferences.Set(GalleryPicksState.Key, new GalleryPicksState());
     }
 
     [AvaloniaTest, Order(64)]

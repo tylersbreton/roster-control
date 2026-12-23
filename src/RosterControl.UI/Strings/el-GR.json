@@ -208,6 +208,10 @@
   "one": "πριν από {0} λεπτό",
   "other": "πριν από {0} λεπτά"
  },
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "Αυτή την εβδομάδα υπάρχει {0} νέο build στη συλλογή για τα ρόστερ σου.",
+  "other": "Αυτή την εβδομάδα υπάρχουν {0} νέα build στη συλλογή για τα ρόστερ σου."
+ },
  "{0} new groups": {
   "one": "{0} νέα ομάδα",
   "other": "{0} νέες ομάδες"
@@ -944,6 +948,7 @@
  "Hide ranked": "Απόκρυψη κατατεταγμένων",
  "Hide rostered": "Απόκρυψη όσων είναι στο ρόστερ",
  "Hide this warning for this build (it's on purpose)": "Απόκρυψη αυτής της προειδοποίησης για αυτό το build (είναι σκόπιμο)",
+ "Hide until next week (Settings can turn these off)": "Απόκρυψη ως την επόμενη εβδομάδα (απενεργοποιείται από τις Ρυθμίσεις)",
  "Hide until the next start": "Απόκρυψη μέχρι την επόμενη εκκίνηση",
  "Highest": "Υψηλότερο",
  "Highest first": "Πρώτα το υψηλότερο",
@@ -1195,6 +1200,8 @@
  "New build (Ctrl+N)": "Νέο build (Ctrl+N)",
  "New champion": "Νέος ήρωας",
  "New draft": "Νέο draft",
+ "NEW FOR YOUR ROSTERS": "ΝΕΑ ΓΙΑ ΤΑ ΡΟΣΤΕΡ ΣΟΥ",
+ "New gallery builds for your rosters each Monday": "Νέα build της συλλογής για τα ρόστερ σου κάθε Δευτέρα",
  "New group": "Νέα ομάδα",
  "New group (Rosters) · new build (champion)": "Νέα ομάδα (Ρόστερ) · νέο build (ήρωας)",
  "New group {0}": "Νέα ομάδα {0}",
@@ -1905,6 +1912,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Το League client δεν έδωσε ρόλο σε αυτόν τον παίκτη, οπότε δεν υπάρχει τίποτα να του προταθεί.",
  "The least {0} an item should have (empty for any)": "Το ελάχιστο {0} που πρέπει να έχει ένα αντικείμενο (κενό για οποιοδήποτε)",
  "The list is empty.": "Η λίστα είναι κενή.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Τα build με τις περισσότερες αντιγραφές που δημοσιεύτηκαν αυτή την εβδομάδα για champion των ρόστερ σου. Επιλέγονται σε αυτή τη συσκευή: τα ρόστερ σου δεν αποστέλλονται.",
  "The name shown on the team": "Το όνομα που εμφανίζεται στην ομάδα",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "Οι αλλαγές ηρώων του νεότερου patch υπολογίζονται λίγες ώρες μετά την κυκλοφορία του.",
  "The newest stats are from {0}. They're normally collected every night, ": "Τα νεότερα στατιστικά είναι από {0}. Κανονικά συλλέγονται κάθε βράδυ, ",

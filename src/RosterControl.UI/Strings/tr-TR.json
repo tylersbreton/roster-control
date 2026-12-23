@@ -208,6 +208,7 @@
   "one": "{0} dakika önce",
   "other": "{0} dakika önce"
  },
+ "{0} new builds in the gallery for your rosters this week.": "Bu hafta galeride kadroların için {0} yeni dizilim var.",
  "{0} new groups": {
   "one": "{0} yeni grup",
   "other": "{0} yeni grup"
@@ -944,6 +945,7 @@
  "Hide ranked": "Kademedekileri gizle",
  "Hide rostered": "Kadrodakileri gizle",
  "Hide this warning for this build (it's on purpose)": "Bu dizilim için bu uyarıyı gizle (bilerek yapıldı)",
+ "Hide until next week (Settings can turn these off)": "Gelecek haftaya kadar gizle (Ayarlar'dan kapatılabilir)",
  "Hide until the next start": "Bir sonraki açılışa kadar gizle",
  "Highest": "En yüksek",
  "Highest first": "Önce en yüksek",
@@ -1195,6 +1197,8 @@
  "New build (Ctrl+N)": "Yeni dizilim (Ctrl+N)",
  "New champion": "Yeni şampiyon",
  "New draft": "Yeni draft",
+ "NEW FOR YOUR ROSTERS": "KADROLARIN İÇİN YENİ",
+ "New gallery builds for your rosters each Monday": "Her pazartesi kadroların için yeni galeri dizilimleri",
  "New group": "Yeni grup",
  "New group (Rosters) · new build (champion)": "Yeni grup (Kadrolar) · yeni dizilim (şampiyon)",
  "New group {0}": "Yeni grup {0}",
@@ -1905,6 +1909,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "League istemcisi bu oyuncuya bir rol vermedi, bu yüzden onun için önerilecek bir şey yok.",
  "The least {0} an item should have (empty for any)": "Bir eşyanın sahip olması gereken en düşük {0} (herhangi biri için boş bırak)",
  "The list is empty.": "Liste boş.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Bu hafta kadrolarındaki şampiyonlar için yayımlanan en çok kopyalanan dizilimler. Bu cihazda seçilir: kadroların gönderilmez.",
  "The name shown on the team": "Takımda gösterilen ad",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "En yeni yamanın şampiyon değişiklikleri, yama çıktıktan birkaç saat sonra hesaplanır.",
  "The newest stats are from {0}. They're normally collected every night, ": "En yeni istatistikler {0} tarihli. Normalde her gece toplanırlar, ",

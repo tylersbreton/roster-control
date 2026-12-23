@@ -2,6 +2,10 @@
 
 Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, werden auf Englisch angezeigt (CHANGELOG.md).
 
+## 1.19.0
+
+- **Galerie-Builds für deine Kader** — jeden Montag erscheinen oben auf der Seite *Build-Galerie* die meistkopierten neuen Builds der Galerie für Champions in deinen Kadern (für die Rolle ihrer Kadergruppe), mit einem Hinweis, wenn es welche gibt. Sie werden auf deinem Gerät aus den neuen Builds der Woche ausgewählt, deine Kader werden also nirgendwohin gesendet. Blende sie mit × bis nächste Woche aus oder schalte sie in den *Einstellungen* ab.
+
 ## 1.18.0
 
 - **Build-Galerie** – teile deine Builds und kopiere die anderer. Veröffentliche einen Build über sein Menü im Tab *Builds* eines Champions (Rechtsklick, auf einem Touchscreen gedrückt halten) mit einer kurzen Beschreibung und, wenn du möchtest, einem Spitznamen; deine Notizen bleiben privat. Stöbere in der Galerie oben im Tab *Builds* oder auf der neuen Seite *Build-Galerie*: am häufigsten kopiert oder neueste, nach Rolle, aus diesem Patch und den zwei davor (oder auch ältere). *In meine Builds kopieren* speichert einen als deinen eigenen. Ändere einen veröffentlichten Build und aktualisiere ihn oder entferne ihn über dasselbe Menü. Jeder kann einen Build melden, und Meldungen werden geprüft. Kopierte Builds folgen ihrem Autor: Wenn er einen aktualisiert, steht auf seiner Karte, was sich geändert hat, und *Aktualisieren* übernimmt es; wenn du auch deine Kopie geändert hast, behalte deine und füge das Update als eigenen Build hinzu.

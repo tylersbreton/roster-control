@@ -2,6 +2,10 @@
 
 Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazují v angličtině (CHANGELOG.md).
 
+## 1.19.0
+
+- **Buildy z galerie pro tvé soupisky** — každé pondělí se nahoře na stránce *Galerie buildů* ukážou nejkopírovanější nové buildy z galerie pro šampiony z tvých soupisek (pro roli jejich skupiny) a když nějaké jsou, dostaneš upozornění. Vybírají se na tvém zařízení z nových buildů týdne, takže tvé soupisky se nikam neposílají. Skryj je do příštího týdne křížkem ×, nebo je vypni v *Nastavení*.
+
 ## 1.18.0
 
 - **Galerie buildů** — sdílej své buildy a kopíruj buildy ostatních. Zveřejni build z jeho nabídky na záložce *Buildy* šampiona (klikni pravým tlačítkem, na dotykové obrazovce stiskni a podrž) s krátkým popisem a případně i přezdívkou; tvé poznámky zůstanou soukromé. Galerii procházej shora na záložce *Buildy* nebo na nové stránce *Galerie buildů*: nejvíce kopírované nebo nejnovější, podle role, z tohoto patche a dvou předchozích (nebo i starší). *Kopírovat do mých buildů* uloží vybraný jako tvůj vlastní. Zveřejněný build můžeš změnit a aktualizovat, nebo ho odstranit ze stejné nabídky. Kdokoli může build nahlásit a hlášení se kontrolují. Zkopírované buildy sledují svého autora: když ho autor aktualizuje, jeho karta napíše, co se změnilo, a *Aktualizovat* aktualizaci přinese; pokud je upravená i tvá kopie, ponech si ji a aktualizaci přidej jako samostatný build.

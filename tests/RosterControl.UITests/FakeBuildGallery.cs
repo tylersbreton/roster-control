@@ -49,6 +49,14 @@ public sealed class FakeBuildGallery : IBuildGallery
         if (Offline) throw new GalleryException(GalleryFailure.Network, "Couldn't reach the build gallery.");
     }
 
+    public Task<IReadOnlyList<GalleryBuild>> WeekAsync(CancellationToken cancellationToken = default)
+    {
+        Check();
+        var since = DateTimeOffset.UtcNow.AddDays(-7);
+        return Task.FromResult<IReadOnlyList<GalleryBuild>>(_builds.Select(b => b.Build).Where(b => !b.Hidden && b.Copies > 0 && b.CreatedAt >= since)
+            .OrderByDescending(b => b.Copies).ThenByDescending(b => b.CreatedAt).Take(200).ToList());
+    }
+
     public Task<GalleryPage> ListAsync(GalleryQuery query, CancellationToken cancellationToken = default)
     {
         Check();

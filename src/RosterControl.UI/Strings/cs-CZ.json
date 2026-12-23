@@ -229,6 +229,12 @@
   "few": "před {0} minutami",
   "other": "před {0} minutami"
  },
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "Tento týden je v galerii {0} nový build pro tvé soupisky.",
+  "few": "Tento týden jsou v galerii {0} nové buildy pro tvé soupisky.",
+  "many": "Tento týden je v galerii {0} nového buildu pro tvé soupisky.",
+  "other": "Tento týden je v galerii {0} nových buildů pro tvé soupisky."
+ },
  "{0} new groups": {
   "one": "{0} nová skupina",
   "few": "{0} nové skupiny",
@@ -982,6 +988,7 @@
  "Hide ranked": "Skrýt zařazené",
  "Hide rostered": "Skrýt ze soupisky",
  "Hide this warning for this build (it's on purpose)": "Skrýt toto varování pro tento build (je to záměr)",
+ "Hide until next week (Settings can turn these off)": "Skrýt do příštího týdne (vypnout jde v Nastavení)",
  "Hide until the next start": "Skrýt do příštího spuštění",
  "Highest": "Nejvyšší",
  "Highest first": "Od nejvyššího",
@@ -1237,6 +1244,8 @@
  "New build (Ctrl+N)": "Nový build (Ctrl+N)",
  "New champion": "Nový šampion",
  "New draft": "Nový draft",
+ "NEW FOR YOUR ROSTERS": "NOVÉ PRO TVÉ SOUPISKY",
+ "New gallery builds for your rosters each Monday": "Každé pondělí nové buildy z galerie pro tvé soupisky",
  "New group": "Nová skupina",
  "New group (Rosters) · new build (champion)": "Nová skupina (Soupisky) · nový build (šampion)",
  "New group {0}": "Nová skupina {0}",
@@ -1952,6 +1961,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Klient League tomuto hráči nepřidělil roli, takže pro něj není co navrhnout.",
  "The least {0} an item should have (empty for any)": "Nejmenší {0}, které má předmět mít (prázdné pro libovolné)",
  "The list is empty.": "Seznam je prázdný.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Nejkopírovanější buildy zveřejněné tento týden pro šampiony z tvých soupisek. Vybírají se na tomto zařízení: tvé soupisky se nikam neposílají.",
  "The name shown on the team": "Jméno zobrazené v týmu",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "Změny šampionů v nejnovějším patchi se spočítají několik hodin po jeho vydání.",
  "The newest stats are from {0}. They're normally collected every night, ": "Nejnovější statistiky jsou z {0}. Obvykle se sbírají každou noc, ",

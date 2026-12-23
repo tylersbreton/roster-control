@@ -913,6 +913,13 @@
   ]
  },
  {
+  "key": "{0} new builds in the gallery for your rosters this week.",
+  "plural": "{0} new build in the gallery for your rosters this week.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GalleryPicks.cs"
+  ]
+ },
+ {
   "key": "{0} new groups",
   "plural": "{0} new group",
   "files": [
@@ -5241,6 +5248,12 @@
   ]
  },
  {
+  "key": "Hide until next week (Settings can turn these off)",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
   "key": "Hide until the next start",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -6749,6 +6762,18 @@
   "key": "New draft",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "NEW FOR YOUR ROSTERS",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "New gallery builds for your rosters each Monday",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -9843,6 +9868,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GalleryPicks.cs",
    "src/RosterControl.UI/ViewModels/RosterShareViewModel.cs"
   ]
  },
@@ -11055,6 +11081,12 @@
   "key": "The list is empty.",
   "files": [
    "src/RosterControl.UI/ViewModels/TierListsViewModel.cs"
+  ]
+ },
+ {
+  "key": "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
   ]
  },
  {

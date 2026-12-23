@@ -250,6 +250,12 @@
   "many": "{0} minut temu",
   "other": "{0} minut temu"
  },
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "W tym tygodniu w galerii jest {0} nowy build dla twoich składów.",
+  "few": "W tym tygodniu w galerii są {0} nowe buildy dla twoich składów.",
+  "many": "W tym tygodniu w galerii jest {0} nowych buildów dla twoich składów.",
+  "other": "W tym tygodniu w galerii jest {0} nowego buildu dla twoich składów."
+ },
  "{0} new groups": {
   "one": "{0} nowa grupa",
   "few": "{0} nowe grupy",
@@ -1020,6 +1026,7 @@
  "Hide ranked": "Ukryj umieszczonych",
  "Hide rostered": "Ukryj ze składu",
  "Hide this warning for this build (it's on purpose)": "Ukryj to ostrzeżenie dla tego buildu (to celowe)",
+ "Hide until next week (Settings can turn these off)": "Ukryj do przyszłego tygodnia (można wyłączyć w Ustawieniach)",
  "Hide until the next start": "Ukryj do następnego uruchomienia",
  "Highest": "Najwyższy",
  "Highest first": "Od najwyższego",
@@ -1279,6 +1286,8 @@
  "New build (Ctrl+N)": "Nowy build (Ctrl+N)",
  "New champion": "Nowy bohater",
  "New draft": "Nowy draft",
+ "NEW FOR YOUR ROSTERS": "NOWOŚCI DLA TWOICH SKŁADÓW",
+ "New gallery builds for your rosters each Monday": "Nowe buildy z galerii dla twoich składów w każdy poniedziałek",
  "New group": "Nowa grupa",
  "New group (Rosters) · new build (champion)": "Nowa grupa (Składy) · nowy build (bohater)",
  "New group {0}": "Nowa grupa {0}",
@@ -1999,6 +2008,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Klient League nie przypisał temu graczowi roli, więc nie ma nic do zaproponowania.",
  "The least {0} an item should have (empty for any)": "Minimum statystyki {0}, jakie powinien mieć przedmiot (puste = dowolnie)",
  "The list is empty.": "Lista jest pusta.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Najczęściej kopiowane buildy opublikowane w tym tygodniu dla bohaterów z twoich składów. Wybierane na tym urządzeniu: twoje składy nie są wysyłane.",
  "The name shown on the team": "Nazwa widoczna w drużynie",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "Zmiany bohaterów w najnowszym patchu są wyliczane kilka godzin po jego wydaniu.",
  "The newest stats are from {0}. They're normally collected every night, ": "Najnowsze statystyki są z {0}. Zwykle są zbierane co noc, ",

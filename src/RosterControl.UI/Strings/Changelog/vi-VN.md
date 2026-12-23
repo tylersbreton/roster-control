@@ -2,6 +2,10 @@
 
 Ghi chú của các phiên bản gần đây bằng tiếng Việt. Các phiên bản không có ở đây được hiển thị bằng tiếng Anh (CHANGELOG.md).
 
+## 1.19.0
+
+- **Build trong thư viện cho danh sách tướng của bạn** — mỗi thứ Hai, những build mới được sao chép nhiều nhất trong thư viện build cho các tướng trong danh sách của bạn (theo vai trò của nhóm chứa tướng đó) hiện ở đầu trang *Thư viện build*, kèm thông báo khi có. Chúng được chọn trên thiết bị của bạn từ các build mới trong tuần, nên danh sách tướng của bạn không được gửi đi đâu cả. Ẩn chúng đến tuần sau bằng ×, hoặc tắt trong *Cài đặt*.
+
 ## 1.18.0
 
 - **Thư viện build** — chia sẻ build của bạn và sao chép build của người khác. Đăng một build từ menu của nó trong tab *Build* của tướng (nhấp chuột phải, hoặc nhấn giữ trên màn hình cảm ứng) với mô tả ngắn và biệt danh nếu bạn muốn; ghi chú của bạn vẫn riêng tư. Duyệt thư viện từ đầu tab *Build* hoặc trang *Thư viện build* mới: sao chép nhiều nhất hoặc mới nhất, theo vai trò, từ phiên bản này và hai phiên bản trước (hoặc cả phiên bản cũ hơn). *Sao chép vào build của tôi* lưu một build thành của bạn. Chỉnh sửa build đã đăng rồi cập nhật, hoặc gỡ xuống, từ cùng menu. Ai cũng có thể báo cáo một build, và các báo cáo sẽ được xem xét. Các build bạn sao chép sẽ theo tác giả: khi họ cập nhật một build, thẻ của nó cho biết đã đổi gì và *Cập nhật* sẽ đưa thay đổi vào; nếu bạn cũng đã sửa bản sao của mình, hãy giữ bản của bạn và thêm bản cập nhật thành một build riêng.
