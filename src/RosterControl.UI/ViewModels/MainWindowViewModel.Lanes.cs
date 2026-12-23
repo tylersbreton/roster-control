@@ -38,17 +38,12 @@ public sealed partial class MainWindowViewModel
     public event EventHandler? LaneReportsChanged;
 
     /// <summary>
-    /// The timeline version a game needs: 5 (turret plates, gold on hand) for top, mid and the ADC, 4 (jungle CS, epic
-    /// monsters' places) for a jungler, 3 (positions, wards, the support quest, kills' places for the death map) for the
-    /// rest. Older ones on the device are fetched again (the server trims them again from what it kept).
+    /// The timeline version a game needs: 5 (turret plates, and the gold on hand chart and its Insights summary) for every
+    /// Summoner's Rift game with roles, 3 (positions, wards, kills' places for the death map) for the rest. Older ones on
+    /// the device are fetched again (the server trims them again from what it kept).
     /// </summary>
     internal static int WantedTimelineVersion(RiotMatch match, string? puuid) =>
-        puuid is null || !HasLanes(match) ? 3 : match.Player(puuid)?.Role switch
-        {
-            Core.Model.Position.Top or Core.Model.Position.Middle or Core.Model.Position.Bottom => 5,
-            Core.Model.Position.Jungle => 4,
-            _ => 3,
-        };
+        puuid is null || !HasLanes(match) || match.Player(puuid)?.Role is null ? 3 : 5;
 
     /// <summary>Summoner's Rift games with roles: the ones a lane report means something for.</summary>
     internal static bool HasLanes(RiotMatch match) => !match.Remake && match.Map == 11 && match.Players.Any(p => p.Role is not null);
@@ -61,12 +56,16 @@ public sealed partial class MainWindowViewModel
         var me = -1;
         for (var i = 0; i < match.Players.Count; i++)
             if (match.Players[i].Puuid == puuid) { me = i; break; }
-        return me < 0 ? null : new LaneReport(match, timeline, me, LaneReport.OpponentOf(match, me), IsLegendary(data));
+        return me < 0 ? null : new LaneReport(match, timeline, me, LaneReport.OpponentOf(match, me), IsLegendary(data), ItemLookup(data));
     }
 
     /// <summary>Whether an item (by id) is a finished legendary item, from the game data; null without it.</summary>
     internal static Func<int, bool>? IsLegendary(GameDataSnapshot? data) => data is null ? null
         : id => data.Item(id.ToString(System.Globalization.CultureInfo.InvariantCulture))?.Tier == ItemTier.Legendary;
+
+    /// <summary>An item by id, from the game data (its price and parts); null without it.</summary>
+    internal static Func<int, ItemInfo?>? ItemLookup(GameDataSnapshot? data) => data is null ? null
+        : id => data.Item(id.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     /// <summary>Whether a game's report (lane or ARAM) is in, from a new enough timeline.</summary>
     private bool HasReport(RiotMatch game, string puuid) => HasLanes(game)

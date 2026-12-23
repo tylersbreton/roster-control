@@ -256,6 +256,21 @@
           </StackPanel>
         </Border>
 
+        <!-- Gold on hand: deaths and trips to the shop holding enough for the next item -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowPurse}" Name="InsightsPurse">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="GOLD ON HAND" Classes="overline" />
+            <TextBlock Text="{Binding PurseText}" Classes="takeaway" />
+            <TextBlock Text="{Binding PurseCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="10" IsVisible="{Binding HasPurse}" Margin="0,6,0,0">
+              <ItemsControl ItemsSource="{Binding PurseTiles}" ItemTemplate="{StaticResource Tile}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl>
+              <TextBlock c:Tr.Text="An item's worth: enough for the next item you bought, at what it cost you then (less the parts you held). Gold on hand is estimated between Riot's once-a-minute figures; each game's own chart is on its Timeline." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
         <!-- Lead curves: the lead over the lane opponent minute by minute, in wins and in losses -->
         <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowQueueChips}" Name="RolesLeads">
           <StackPanel Spacing="4">

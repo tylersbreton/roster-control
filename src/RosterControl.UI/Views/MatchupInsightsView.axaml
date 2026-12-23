@@ -95,6 +95,63 @@
           </StackPanel>
         </Border>
 
+        <!-- Nemesis: enemy champions in any role you lose to most, and how they beat you -->
+        <Border Classes="card" Padding="16,12" Name="InsightsNemesis">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="NEMESIS" Classes="overline" />
+            <TextBlock Text="{Binding NemesisText}" Classes="takeaway" />
+            <TextBlock c:Tr.Text="Enemy champions in any role, not only your lane, in two or more of these games: the ones you lose to most first. Kills on you come from the games with a timeline; faded rows have under five games." Classes="caption" TextWrapping="Wrap" Margin="0,0,0,4" />
+            <ItemsControl ItemsSource="{Binding Nemeses}" Grid.IsSharedSizeScope="True" Name="NemesisList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InsightNemesisViewModel">
+                  <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,4" Command="{Binding OpenCommand}" Opacity="{Binding RowOpacity}"
+                          c:Tr.Tip="Open this champion's matchups">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="NemesisMeter" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="NemesisRecord" />
+                      </Grid.ColumnDefinitions>
+                      <c:AssetImage Source="{Binding IconUrl}" Width="28" Height="28" CornerRadius="6" Zoom="1.1" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Spacing="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding DetailText}" Classes="caption num" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <c:WinRateBar Grid.Column="2" Value="{Binding WinRate}" Games="{Binding Games}" Spread="0.5" Height="8" MinWidth="40" MaxWidth="80" Margin="12,0,0,0"
+                                    VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <TextBlock Text="{Binding RecordText}" Classes="caption num" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="SemiBold" Classes="num" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Duo partners: the champions beside you in the partner role (the ADC's supports, the mid's junglers…) -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding HasPartners}" Name="InsightsPartners">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="DUO PARTNERS" Classes="overline" />
+            <TextBlock Text="{Binding PartnersTitle}" Classes="secondary" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding PartnersText}" Classes="takeaway" />
+            <TextBlock c:Tr.Text="Your record with each champion your teammate played in that role, in two or more of these games. Pick a role above to see another." Classes="caption" TextWrapping="Wrap" Margin="0,0,0,4" />
+            <Grid ColumnDefinitions="*,16,*" c:Responsive.StackBelow="420">
+              <StackPanel Spacing="2">
+                <TextBlock c:Tr.Text="BEST BESIDE YOU" Classes="overline" />
+                <ItemsControl ItemsSource="{Binding BestPartners}" ItemTemplate="{StaticResource PartnerRow}" Name="BestPartners" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="2">
+                <TextBlock c:Tr.Text="HARDEST BESIDE YOU" Classes="overline" />
+                <ItemsControl ItemsSource="{Binding HardestPartners}" ItemTemplate="{StaticResource PartnerRow}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
         <!-- Played with: players on your team in two or more of these games; click for the games together -->
         <Border Classes="card" Padding="16,12" Name="InsightsPlayedWith">
           <StackPanel Spacing="4">
@@ -123,6 +180,49 @@
                           </ItemsControl>
                           <TextBlock Text="{Binding LastText}" Classes="caption" VerticalAlignment="Center" />
                         </StackPanel>
+                        <TextBlock Text="{Binding StatsText}" Classes="caption num" IsVisible="{Binding HasStats}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <c:WinRateBar Grid.Column="1" Value="{Binding WinRate}" Games="{Binding Games}" Spread="0.5" Height="8" MinWidth="40" MaxWidth="80" Margin="12,0,0,0"
+                                    VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding RecordText}" Foreground="{Binding WinRateBrush}" FontWeight="SemiBold" Classes="num"
+                                 VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Played against: players on the other team in two or more of these games; click for the games against them -->
+        <Border Classes="card" Padding="16,12" Name="InsightsPlayedAgainst">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="PLAYED AGAINST" Classes="overline" />
+            <TextBlock Text="{Binding RivalsText}" Classes="takeaway" />
+            <TextBlock c:Tr.Text="Everyone who was on the other team in two or more of these games; the record is yours against them." Classes="caption" TextWrapping="Wrap" Margin="0,0,0,4" />
+            <ItemsControl ItemsSource="{Binding Rivals}" Grid.IsSharedSizeScope="True">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InsightTeammateViewModel">
+                  <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,4" Command="{Binding OpenCommand}"
+                          c:Tr.Tip="Show your games against them in Match history">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="RivalMeter" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="RivalRecord" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding RiotId}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <ItemsControl ItemsSource="{Binding Champions}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:GameIconViewModel"><c:AssetImage Source="{Binding Url}" Width="18" Height="18" CornerRadius="4" Zoom="1.1" ToolTip.Tip="{Binding Name}" /></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Text="{Binding LastText}" Classes="caption" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding StatsText}" Classes="caption num" IsVisible="{Binding HasStats}" TextWrapping="Wrap" />
                       </StackPanel>
                       <c:WinRateBar Grid.Column="1" Value="{Binding WinRate}" Games="{Binding Games}" Spread="0.5" Height="8" MinWidth="40" MaxWidth="80" Margin="12,0,0,0"
                                     VerticalAlignment="Center" />

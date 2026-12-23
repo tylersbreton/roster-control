@@ -339,7 +339,9 @@ public sealed class GameTimelineViewModel
         GoldMarkers = aram?.Buildings.Select(b => new TrendMarker(b.T / 60.0, b.Ours, b.Inhibitor)).ToList()
             ?? Moments.Items.Select(m => m.Marker).ToList();
         Objectives = isAram ? [] : Core.Rules.Objectives.ForGame(match, me, report.Epics).Select(o => new GameObjectiveViewModel(o)).ToList();
-        EventRows = TimelineRows(game, match, GameEvents.For(match, timeline, me, MainWindowViewModel.IsLegendary(game)), NameOf);
+        var events = GameEvents.For(match, timeline, me, MainWindowViewModel.IsLegendary(game));
+        EventRows = TimelineRows(game, match, events, NameOf);
+        Purse = PurseViewModel.For(game, match, timeline, me, opponent, opponentName, events, NameOf);
         Duration = Math.Max(60, match.Duration);
         if (aram is not null)
         {
@@ -450,6 +452,9 @@ public sealed class GameTimelineViewModel
     /// <summary>The game on one time axis: your kills, deaths, objectives, items and ultimate levels.</summary>
     public IReadOnlyList<EventRow> EventRows { get; }
     public bool HasEventRows => EventRows.Any(r => r.Marks.Count > 0);
+    /// <summary>Your gold on hand through the game (timeline version 5).</summary>
+    public PurseViewModel? Purse { get; }
+    public bool HasPurse => Purse is not null;
     public double Duration { get; }
 
     private static IReadOnlyList<EventRow> TimelineRows(GameDataSnapshot game, RiotMatch match, IReadOnlyList<GameEvent> events, Func<int, string?> name)

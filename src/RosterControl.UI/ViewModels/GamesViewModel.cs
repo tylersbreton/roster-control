@@ -159,27 +159,33 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
 
     partial void OnDayChanged(DateOnly? value) => Refresh();
 
-    /// <summary>A teammate picked on Insights (Played with): only games they were on your team in.</summary>
+    /// <summary>
+    /// A player picked on Insights: a teammate (Played with), only games they were on your team in; or, with Against, an
+    /// opponent (Played against), only games they were on the other team in.
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasWithPlayer), nameof(WithPlayerText))]
-    private (string Puuid, string RiotId)? _withPlayer;
+    private (string Puuid, string RiotId, bool Against)? _withPlayer;
 
     public bool HasWithPlayer => WithPlayer is not null;
-    public string WithPlayerText => WithPlayer is { } w ? L.F("With {0}", w.RiotId) : "";
+    public string WithPlayerText => WithPlayer is { } w ? w.Against ? L.F("Against {0}", w.RiotId) : L.F("With {0}", w.RiotId) : "";
 
-    partial void OnWithPlayerChanged((string Puuid, string RiotId)? value) => Refresh();
+    partial void OnWithPlayerChanged((string Puuid, string RiotId, bool Against)? value) => Refresh();
 
     [RelayCommand]
     private void ClearWithPlayer() => WithPlayer = null;
 
-    /// <summary>Lists the games played with a teammate (from Insights → Played with), other filters cleared.</summary>
-    public void ShowWith(string puuid, string riotId)
+    /// <summary>
+    /// Lists the games played with a teammate (from Insights → Played with), or against an opponent (Played against),
+    /// other filters cleared.
+    /// </summary>
+    public void ShowWith(string puuid, string riotId, bool against = false)
     {
         ChampionQuery = "";
         Role = null;
         Queue = GamesQueue.All;
         Day = null;
-        WithPlayer = (puuid, riotId);
+        WithPlayer = (puuid, riotId, against);
     }
 
     partial void OnCalendarDaysChanged(IReadOnlyDictionary<DateOnly, CalendarDay> value) => OnPropertyChanged(nameof(HasCalendar));
@@ -333,7 +339,7 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
             var champion = _byKey.GetValueOrDefault(me.Champion);
             if (query.Length > 0 && champion?.Matches(ChampionQuery) != true) continue;
             if (Role is { } role && (RiotQueues.ModeOf(match.Queue) == RiotGameMode.Aram || me.Role != role)) continue;
-            if (WithPlayer is { } with && !match.Players.Any(p => p.Puuid == with.Puuid && p.Team == me.Team)) continue;
+            if (WithPlayer is { } with && !match.Players.Any(p => p.Puuid == with.Puuid && (p.Team == me.Team) != with.Against)) continue;
             shown.Add((match, me, champion));
         }
         // The calendar counts what the other filters leave; a picked day then narrows the list and the summary.

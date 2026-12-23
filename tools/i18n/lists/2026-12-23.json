@@ -1,0 +1,313 @@
+[
+ {
+  "key": "{0} · {1} gold on hand",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · about {1} gold on hand",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · Assist on {1} · {2} on hand",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · Bought {1} · {2} spent · {3} → {4} on hand",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · Killed by {1} · {2} on hand",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · Starting items: {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · You killed {1} · {2} on hand",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} of {1} deaths",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "{0} of {1} trips to the shop",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "{0} of their team's damage",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "about, on average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "Against {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "An item's worth: enough for the next item you bought, at what it cost you then (less the parts you held). Gold on hand is estimated between Riot's once-a-minute figures; each game's own chart is on its Timeline.",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "BEST BESIDE YOU",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Best beside you: {0} ({1}).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "Between Riot's once-a-minute figures the line is an estimate.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "Died holding an item's worth",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "DUO PARTNERS",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Enemy champions in any role, not only your lane, in two or more of these games: the ones you lose to most first. Kills on you come from the games with a timeline; faded rows have under five games.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "enough for {0} ({1})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "Everyone who was on the other team in two or more of these games; the record is yours against them.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "From {0} with gold on hand in the timeline.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "Gold line: you; grey line: {0}. Between Riot's once-a-minute figures the line is an estimate.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "GOLD ON HAND",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Gold on hand at a death",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "HARDEST BESIDE YOU",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Hardest beside you: {0} ({1}).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "Item icons: what you bought on each trip to the shop. Dots: your kills (rings: assists); crosses: deaths; diamonds and squares along the bottom: epic monsters and towers. A gold ring: holding enough for the next item you bought.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "KDA {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "killed you {0} a game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "killed you {0} a game (in {1} with a timeline)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "Left the shop with an item's worth",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "left with enough for {0} ({1})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "Mostly {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "NEMESIS",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "No deaths in these games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "No deaths.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "No enemy champion has beaten you in most of two or more games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "Nobody was on the other team in two or more of these games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "Open this champion's matchups",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsShared.axaml",
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "PLAYED AGAINST",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Show your games against them in Match history",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "The newer timelines for the rest are on the way.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "When you play {0}, by your teammate's champion in {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "You died holding enough for your next item {0} times out of {1}.",
+  "plural": "You died holding enough for your next item {0} time out of {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "You died holding enough for your next item in {0} of your deaths.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
+  ]
+ },
+ {
+  "key": "You left the shop with enough for your next item {0} times.",
+  "plural": "You left the shop with enough for your next item {0} time.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "You never died holding enough for your next item.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs",
+   "src/RosterControl.UI/ViewModels/PurseViewModel.cs"
+  ]
+ },
+ {
+  "key": "You've met {0} most: {1} against them.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "Your nemesis: {0}, {1} against it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs"
+  ]
+ },
+ {
+  "key": "Your record with each champion your teammate played in that role, in two or more of these games. Pick a role above to see another.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ }
+]

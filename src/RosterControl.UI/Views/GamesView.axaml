@@ -131,6 +131,17 @@
                           XFormat="{Binding Timeline.MinuteFormat, FallbackValue={x:Null}}" YFormat="{Binding Timeline.GoldFormat, FallbackValue={x:Null}}"
                           HighlightedMarker="{Binding Timeline.Moments.Hovered, FallbackValue=-1}" Name="GoldChart" />
 
+            <!-- Gold on hand: your line falling at each trip to the shop, the items along the top, kills and deaths on the line -->
+            <StackPanel Spacing="4" IsVisible="{Binding Timeline.HasPurse, FallbackValue=False}" Name="GoldOnHand">
+              <TextBlock c:Tr.Text="GOLD ON HAND" Classes="overline" Margin="0,4,0,0" />
+              <c:PurseChart Height="210" Points="{Binding Timeline.Purse.Points, FallbackValue={x:Null}}" ComparePoints="{Binding Timeline.Purse.ComparePoints, FallbackValue={x:Null}}"
+                            Marks="{Binding Timeline.Purse.Marks, FallbackValue={x:Null}}" Stops="{Binding Timeline.Purse.Stops, FallbackValue={x:Null}}"
+                            Duration="{Binding Timeline.Purse.Duration, FallbackValue=1800}" Name="PurseChart" />
+              <TextBlock Text="{Binding Timeline.Purse.Summary, FallbackValue=''}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Timeline.Purse.Legend, FallbackValue=''}" Classes="caption" TextWrapping="Wrap" />
+              <TextBlock c:Tr.Text="Item icons: what you bought on each trip to the shop. Dots: your kills (rings: assists); crosses: deaths; diamonds and squares along the bottom: epic monsters and towers. A gold ring: holding enough for the next item you bought." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+
             <!-- The game's turning points: each one marked on the chart above, and pointing at either lights up both -->
             <StackPanel Spacing="4" IsVisible="{Binding Timeline.HasMoments, FallbackValue=False}" Name="KeyMoments">
               <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">

@@ -162,7 +162,7 @@ public sealed class EventTimeline : HoverChart
     }
 
     /// <summary>The mark with a thin ring in the surface colour, so close marks stay apart.</summary>
-    private static void DrawMark(DrawingContext context, EventShape shape, Point at, double size, IBrush brush, IBrush surface)
+    internal static void DrawMark(DrawingContext context, EventShape shape, Point at, double size, IBrush brush, IBrush surface)
     {
         var ring = new Pen(surface, 1.5);
         switch (shape)

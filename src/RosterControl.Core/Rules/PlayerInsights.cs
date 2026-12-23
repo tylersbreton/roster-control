@@ -17,13 +17,31 @@ public sealed record ChampionPerformance(int Champion, int Games, int Wins, doub
 }
 
 /// <summary>
-/// A player who was on the player's team in several games: their Riot ID as of the newest of them, the games and wins
-/// together, when last, and the champions they played most (Riot keys).
+/// A player who was on the player's team in several games (or, for <see cref="PlayerInsights.Rivals"/>, on the other
+/// team): their Riot ID as of the newest of them, the games and the player's wins, when last, and the champions they
+/// played most (Riot keys); and their own numbers in those games: KDA, share of their team's damage, the role they
+/// played most.
 /// </summary>
 public sealed record Teammate(string Puuid, string Name, string Tag, int Games, int Wins, DateTimeOffset LastPlayed, IReadOnlyList<int> Champions)
 {
     public double WinRate => Games == 0 ? double.NaN : (double)Wins / Games;
     public string RiotId => Tag.Length == 0 ? Name : $"{Name}#{Tag}";
+    /// <summary>(Kills + assists) / deaths over these games (deaths at least 1).</summary>
+    public double Kda { get; init; } = double.NaN;
+    /// <summary>Their share of their team's damage to champions, on average; NaN without damage.</summary>
+    public double DamageShare { get; init; } = double.NaN;
+    /// <summary>The role they played most (null in ARAM).</summary>
+    public Position? Role { get; init; }
+}
+
+/// <summary>
+/// An enemy champion (any role) across the player's games: games against it and the player's wins, its KDA and share of
+/// its team's damage, the role it was played in most, and (from the games with a timeline) how often it killed the player.
+/// </summary>
+public sealed record Nemesis(int Champion, int Games, int Wins, double Kda, double DamageShare, Position? Role, double KillsOnYou, int TimelineGames)
+{
+    public int Losses => Games - Wins;
+    public double WinRate => Games == 0 ? double.NaN : (double)Wins / Games;
 }
 
 /// <summary>The win rate over the last few games, at one game.</summary>
@@ -168,14 +186,93 @@ public sealed class PlayerInsights
                 .Select(p => (g.Match, g.Me, Mate: p)))
             .GroupBy(x => x.Mate.Puuid)
             .Where(g => g.Count() >= atLeast)
-            .Select(g =>
-            {
-                var newest = g.MaxBy(x => x.Match.Start);
-                return new Teammate(g.Key, newest.Mate.Name, newest.Mate.Tag, g.Count(), g.Count(x => x.Me.Win), newest.Match.StartedAt,
-                    g.GroupBy(x => x.Mate.Champion).OrderByDescending(c => c.Count()).Select(c => c.Key).Take(3).ToList());
-            })
+            .Select(g => Person(g.Key, g.Select(x => (x.Match, x.Me, x.Mate)).ToList()))
             .OrderByDescending(t => t.Games).ThenByDescending(t => t.Wins).ThenByDescending(t => t.LastPlayed)
             .ToList();
+
+    /// <summary>
+    /// Players on the other team in at least <paramref name="atLeast"/> of these games, most games first; the wins are
+    /// the player's. Removed players are left out, as in <see cref="Teammates"/>.
+    /// </summary>
+    public IReadOnlyList<Teammate> Rivals(int atLeast = 2) =>
+        Games.SelectMany(g => g.Match.Players
+                .Where(p => p.Team != g.Me.Team && p.Puuid.Length > 0 && p.Puuid != _puuid && !p.Removed)
+                .Select(p => (g.Match, g.Me, Mate: p)))
+            .GroupBy(x => x.Mate.Puuid)
+            .Where(g => g.Count() >= atLeast)
+            .Select(g => Person(g.Key, g.Select(x => (x.Match, x.Me, x.Mate)).ToList()))
+            .OrderByDescending(t => t.Games).ThenBy(t => t.Wins).ThenByDescending(t => t.LastPlayed)
+            .ToList();
+
+    private static Teammate Person(string puuid, IReadOnlyList<(RiotMatch Match, RiotPlayer Me, RiotPlayer Mate)> games)
+    {
+        var newest = games.MaxBy(x => x.Match.Start);
+        return new Teammate(puuid, newest.Mate.Name, newest.Mate.Tag, games.Count, games.Count(x => x.Me.Win), newest.Match.StartedAt,
+            games.GroupBy(x => x.Mate.Champion).OrderByDescending(c => c.Count()).Select(c => c.Key).Take(3).ToList())
+        {
+            Kda = (double)games.Sum(x => x.Mate.Kills + x.Mate.Assists) / Math.Max(1, games.Sum(x => x.Mate.Deaths)),
+            DamageShare = Average(games.Select(x => Share(x.Match, x.Mate))),
+            Role = games.Where(x => x.Mate.Role is not null).GroupBy(x => x.Mate.Role).OrderByDescending(r => r.Count()).Select(r => r.Key).FirstOrDefault(),
+        };
+    }
+
+    /// <summary>A player's share of their team's damage to champions; NaN when the team did none.</summary>
+    private static double Share(RiotMatch match, RiotPlayer player)
+    {
+        var team = match.Players.Where(p => p.Team == player.Team).Sum(p => (double)p.Damage);
+        return team > 0 ? player.Damage / team : double.NaN;
+    }
+
+    private static double Average(IEnumerable<double> values)
+    {
+        var finite = values.Where(double.IsFinite).ToList();
+        return finite.Count == 0 ? double.NaN : finite.Average();
+    }
+
+    /// <summary>
+    /// Enemy champions in any role faced in at least <paramref name="atLeast"/> games, the ones the player loses to most
+    /// first (lowest win rate, then most games). <paramref name="killers"/>: for a game with a timeline, the players
+    /// (0-9) who killed the player at each death, for how often the champion did.
+    /// </summary>
+    public IReadOnlyList<Nemesis> Nemeses(Func<string, IReadOnlyList<int>?>? killers = null, int atLeast = 2) =>
+        Games.SelectMany(g => g.Match.Players.Select((p, i) => (g.Match, g.Me, Enemy: p, Index: i)).Where(x => x.Enemy.Team != g.Me.Team))
+            .GroupBy(x => x.Enemy.Champion)
+            .Where(g => g.Count() >= atLeast)
+            .Select(g =>
+            {
+                var list = g.ToList();
+                var timed = list.Select(x => (x, Killers: killers?.Invoke(x.Match.Id))).Where(x => x.Killers is not null).ToList();
+                return new Nemesis(g.Key, list.Count, list.Count(x => x.Me.Win),
+                    (double)list.Sum(x => x.Enemy.Kills + x.Enemy.Assists) / Math.Max(1, list.Sum(x => x.Enemy.Deaths)),
+                    Average(list.Select(x => Share(x.Match, x.Enemy))),
+                    list.Where(x => x.Enemy.Role is not null).GroupBy(x => x.Enemy.Role).OrderByDescending(r => r.Count()).Select(r => r.Key).FirstOrDefault(),
+                    timed.Count == 0 ? double.NaN : (double)timed.Sum(t => t.Killers!.Count(k => k == t.x.Index)) / timed.Count,
+                    timed.Count);
+            })
+            .OrderBy(n => n.WinRate).ThenByDescending(n => n.Games).ThenBy(n => n.Champion)
+            .ToList();
+
+    /// <summary>The role a duo partner plays beside yours: the support for the ADC and back, the jungler for top and mid, mid for the jungler.</summary>
+    public static Position? PartnerRole(Position? mine) => mine switch
+    {
+        Position.Bottom => Position.Support,
+        Position.Support => Position.Bottom,
+        Position.Top or Position.Middle => Position.Jungle,
+        Position.Jungle => Position.Middle,
+        _ => null,
+    };
+
+    /// <summary>
+    /// The champions your teammate played in <paramref name="role"/> (games where you weren't in it), with your record
+    /// beside each, most games first.
+    /// </summary>
+    public IReadOnlyList<Bucket<int>> Partners(Position role) =>
+        Games.Where(g => g.Me.Role != role)
+            .Select(g => (g.Me, Partner: g.Match.Players.FirstOrDefault(p => p.Team == g.Me.Team && p.Puuid != _puuid && p.Role == role)))
+            .Where(x => x.Partner is not null)
+            .GroupBy(x => x.Partner!.Champion)
+            .Select(g => new Bucket<int>(g.Key, g.Count(), g.Count(x => x.Me.Win)))
+            .OrderByDescending(b => b.Games).ThenByDescending(b => b.Wins).ToList();
 
     private Bucket<T> Count<T>(T key, Func<(RiotMatch Match, RiotPlayer Me), bool> where)
     {

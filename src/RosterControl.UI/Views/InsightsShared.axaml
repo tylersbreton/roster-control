@@ -110,6 +110,23 @@
     </Button>
   </DataTemplate>
 
+  <!-- A duo partner's champion (Matchups → Duo partners): like an opponent row, opening the champion's page -->
+  <DataTemplate x:Key="PartnerRow" x:DataType="vm:InsightOpponentViewModel">
+    <Button Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="2,3" Command="{Binding OpenCommand}"
+            c:Tr.Tip="Open this champion's matchups">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <c:AssetImage Source="{Binding IconUrl}" Width="22" Height="22" CornerRadius="5" Zoom="1.1" />
+        <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <c:WinRateBar Grid.Column="2" Value="{Binding WinRate}" Games="{Binding Games}" Spread="0.5" Height="8" MinWidth="36" MaxWidth="64" Margin="0,0,8,0"
+                      VerticalAlignment="Center" />
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="{Binding RecordText}" Classes="caption num" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontWeight="SemiBold" Classes="num" />
+        </StackPanel>
+      </Grid>
+    </Button>
+  </DataTemplate>
+
   <!-- Opponents you beat most and lose to most, side by side (stacked on narrow screens) -->
   <DataTemplate x:Key="Opponents" x:DataType="vm:InsightsViewModel">
     <StackPanel Spacing="6">

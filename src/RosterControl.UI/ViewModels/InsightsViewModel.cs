@@ -333,6 +333,7 @@ public partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPa
         Beats.Clear();
         Struggles.Clear();
         Teammates.Clear();
+        ClearPeople();
         Goals.Clear();
         if (main is null || stats?.History.Account is not { } account)
         {
@@ -448,6 +449,7 @@ public partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPa
         OnPropertyChanged(nameof(HasTeammates));
         TeammatesText = Teammates.Count == 0 ? L.T("Nobody was on your team in two or more of these games.")
             : L.F("You've played most with {0}: {1} together.", Teammates[0].RiotId, Teammates[0].RecordText);
+        RefreshPeople(main, insights, byKey, game);
 
         RefreshEarly();
 
@@ -514,8 +516,12 @@ public sealed partial class InsightOpponentViewModel(IShell shell, ChampionInfo 
 }
 
 /// <summary>A player who was on your team in several games; click lists those games in Match history.</summary>
-public sealed partial class InsightTeammateViewModel(MainWindowViewModel main, Teammate teammate, IReadOnlyList<GameIconViewModel> champions)
+public sealed partial class InsightTeammateViewModel(MainWindowViewModel main, Teammate teammate, IReadOnlyList<GameIconViewModel> champions, bool against = false)
 {
+    /// <summary>Their own numbers in your games: role, KDA, share of their team's damage.</summary>
+    public string StatsText { get; } = InsightsViewModel.PersonStats(teammate.Role, teammate.Kda, teammate.DamageShare);
+    public bool HasStats => StatsText.Length > 0;
+
     public string RiotId => teammate.RiotId;
     public string RecordText { get; } = PlayerStatsFormat.Record(teammate.Wins, teammate.Games - teammate.Wins) + " · " + PlayerStatsFormat.Percent(teammate.WinRate);
     public IBrush WinRateBrush { get; } = PlayerStatsFormat.Brush(teammate.WinRate);
@@ -528,6 +534,6 @@ public sealed partial class InsightTeammateViewModel(MainWindowViewModel main, T
     private async Task Open()
     {
         await main.NavigateAsync(Section.Games);
-        main.Games?.ShowWith(teammate.Puuid, teammate.RiotId);
+        main.Games?.ShowWith(teammate.Puuid, teammate.RiotId, against);
     }
 }

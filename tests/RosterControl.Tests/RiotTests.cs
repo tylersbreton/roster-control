@@ -652,6 +652,45 @@ public class RiotTests
         Assert.That(mates.Select(t => (t.Puuid, t.Games, t.Wins)), Is.EqualTo(new[] { ("duo-a", 3, 2) }), "once isn't 'played with'; removed players can't be told apart");
         Assert.That(mates[0].RiotId, Is.EqualTo("Friendduo-a#NA1"));
         Assert.That(mates[0].Champions, Is.EqualTo(new[] { 64 }));
+        // Their own numbers: 3/3/9 every game, in the jungle, half of the team's damage (20,000 each).
+        Assert.That((mates[0].Kda, mates[0].Role, mates[0].DamageShare), Is.EqualTo((4.0, Core.Model.Position.Jungle, 0.5)));
+
+        // Played against: the same opponent in all six games; the record is yours.
+        var rivals = new PlayerInsights(history, _ => true).Rivals();
+        Assert.That(rivals.Select(r => (r.Puuid, r.Games, r.Wins, r.Role)), Is.EqualTo(new[] { (Them, 6, 5, (Core.Model.Position?)Core.Model.Position.Middle) }));
+    }
+
+    [Test]
+    public void The_nemesis_list_puts_the_enemy_champions_you_lose_to_most_first_with_how_they_beat_you()
+    {
+        var history = History(Game(1, 420, 103, 238, win: false), Game(2, 420, 103, 238, win: false), Game(3, 420, 103, 238, win: true),
+            Game(4, 420, 103, 157, win: true), Game(5, 420, 103, 157, win: true), Game(6, 420, 103, 86, win: false));
+        // Only the first game has a timeline: the opponent (player 1) killed you twice, a tower once.
+        var killers = new Dictionary<string, IReadOnlyList<int>> { ["NA1_1"] = [1, 1, -1] };
+        var nemeses = new PlayerInsights(history, _ => true).Nemeses(id => killers.GetValueOrDefault(id));
+
+        Assert.That(nemeses.Select(n => (n.Champion, n.Games, n.Wins)), Is.EqualTo(new[] { (238, 3, 1), (157, 2, 2) }), "worst first; Garen once isn't enough");
+        var zed = nemeses[0];
+        Assert.That((zed.KillsOnYou, zed.TimelineGames), Is.EqualTo((2.0, 1)));
+        Assert.That((zed.Kda, zed.DamageShare, zed.Role), Is.EqualTo((0.6, 1.0, (Core.Model.Position?)Core.Model.Position.Middle)), "1/5/2; alone on their team");
+        Assert.That(new PlayerInsights(history, _ => true).Nemeses()[0].KillsOnYou, Is.NaN, "no timelines");
+    }
+
+    [Test]
+    public void Duo_partners_are_the_champions_beside_you_in_the_partner_role()
+    {
+        RiotMatch Bot(long n, bool win, int support)
+        {
+            var g = Game(n, 420, 103, 238, win, position: "BOTTOM");
+            return g with { Players = [.. g.Players, Player("sup" + n, "Sup", 100, "UTILITY", support, win, 0, 2, 12)] };
+        }
+        var history = History(Bot(1, true, 412), Bot(2, true, 412), Bot(3, false, 412), Bot(4, false, 89), Bot(5, false, 89));
+        var insights = new PlayerInsights(history, _ => true);
+
+        Assert.That(PlayerInsights.PartnerRole(Core.Model.Position.Bottom), Is.EqualTo(Core.Model.Position.Support));
+        Assert.That(PlayerInsights.PartnerRole(Core.Model.Position.Middle), Is.EqualTo(Core.Model.Position.Jungle));
+        Assert.That(PlayerInsights.PartnerRole(null), Is.Null);
+        Assert.That(insights.Partners(Core.Model.Position.Support).Select(b => (b.Key, b.Games, b.Wins)), Is.EqualTo(new[] { (412, 3, 2), (89, 2, 0) }));
     }
 
     [Test]

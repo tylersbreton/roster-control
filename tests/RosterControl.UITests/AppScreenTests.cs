@@ -4306,7 +4306,7 @@ public class AppScreenTests
             page.Matchups.SelectedRole = null;
             Assert.That(page.Matchups.HasPlayerVersus, Is.True);
             Assert.That(page.Matchups.PlayerVersus.Select(v => (v.Name, v.RecordText)).Take(3),
-                Is.EqualTo(new[] { ("Zed", "4W 1L"), ("Syndra", "2W 0L"), ("Yasuo", "1W 1L") }));
+                Is.EqualTo(new[] { ("Zed", "4W 1L"), ("Katarina", "0W 2L"), ("Syndra", "2W 0L") }));
             Assert.That(page.Matchups.PlayerVersusText, Is.EqualTo("From your 12 games on Summoner's Rift"));
             Capture("60-champion-your-games");
 
@@ -5271,6 +5271,14 @@ public class AppScreenTests
             roles.SetLeadStatCommand.Execute(LeadStat.Xp);
             Assert.That(roles.LeadTitle, Is.EqualTo("XP lead over your lane opponent"));
             roles.SetLeadStatCommand.Execute(LeadStat.Gold);
+            // Gold on hand over the role's games: deaths and trips holding enough for the next item.
+            Assert.That(roles.ShowPurse, Is.True);
+            Assert.That(roles.HasPurse, Is.True, roles.PurseText);
+            Assert.That(roles.PurseTiles.Select(t => t.Label), Is.EqualTo(new[] { "Died holding an item's worth", "Gold on hand at a death", "Left the shop with an item's worth" }));
+            Assert.That(roles.PurseCoverageText, Does.StartWith("From "));
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsPurse" && b.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(10);
+            Capture("88c-roles-gold-on-hand");
             window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsEarly" && b.IsEffectivelyVisible).BringIntoView();
             UiTestHost.Settle(10);
             Capture("74-insights-early-game");
@@ -5292,13 +5300,37 @@ public class AppScreenTests
             // Played with: the teammate in every third game; clicking lists those games.
             Assert.That(matchups.Teammates[0].RiotId, Is.EqualTo("Teammate1#NA1"));
             Assert.That(matchups.TeammatesText, Does.StartWith("You've played most with Teammate1#NA1"));
+            Assert.That(matchups.Teammates[0].StatsText, Does.Contain("KDA"), "their own numbers in your games");
+            // Nemesis, duo partners and played against.
+            Assert.That(matchups.NemesisText, Is.Not.Empty);
+            Assert.That(matchups.Nemeses.Select(n => n.WinRate), Is.All.LessThan(0.5));
+            Assert.That(matchups.Nemeses.Select(n => n.WinRate), Is.Ordered);
+            Assert.That((matchups.Nemeses[0].Name, matchups.Nemeses[0].RecordText), Is.EqualTo(("Katarina", "0W 2L")));
+            Assert.That(matchups.Nemeses[0].DetailText, Does.StartWith("Mostly Middle · killed you"));
+            Assert.That(matchups.Nemeses.Select(n => n.DetailText), Has.All.Contain("KDA"));
+            Assert.That(matchups.Rivals[0].RiotId, Is.EqualTo("Rival2#NA1"), "the opponent in every fourth game");
+            Assert.That(matchups.RivalsText, Does.StartWith("You've met Rival2#NA1 most"));
+            Assert.That(matchups.PartnersTitle, Does.StartWith("When you play Mid"));
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
             Capture("89-matchups");
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsNemesis" && b.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(10);
+            Capture("89b-matchups-nemesis");
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsPlayedAgainst" && b.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(10);
+            Capture("89c-matchups-played-against");
             UiTestHost.Run(() => matchups.Teammates[0].OpenCommand.ExecuteAsync(null));
             Assert.That(Vm.CurrentSection, Is.EqualTo(Section.Games));
             Assert.That(Vm.Games!.HasWithPlayer, Is.True);
             Assert.That(Vm.Games.Games.All(g => g.Match.Players.Any(p => p.Puuid == "duo-friend")), Is.True);
+            Assert.That(Vm.Games.Games.Count, Is.GreaterThanOrEqualTo(2));
+            Vm.Games.ClearWithPlayerCommand.Execute(null);
+            // Played against: the games against them.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.MatchupInsights));
+            UiTestHost.Run(() => Vm.MatchupInsights!.Rivals[0].OpenCommand.ExecuteAsync(null));
+            Assert.That(Vm.Games.WithPlayerText, Is.EqualTo("Against Rival2#NA1"));
+            Assert.That(Vm.Games.Games.All(g => g.Match.Players.Any(p => p.Puuid == "repeat-rival" && p.Team == 200)), Is.True);
             Assert.That(Vm.Games.Games.Count, Is.GreaterThanOrEqualTo(2));
             Vm.Games.ClearWithPlayerCommand.Execute(null);
             UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
@@ -5453,6 +5485,28 @@ public class AppScreenTests
                 window.MouseMove(events.TranslatePoint(new Point(x, 2 * 24 + 12), window)!.Value);
             Assert.That(events.HoverText, Does.Contain(" · "), "a mark's line");
             Capture("83c-games-timeline");
+            window.MouseMove(new Point(2, 2));
+            // Gold on hand: the line falling at each trip to the shop, the items along the top, kills and deaths on it.
+            Assert.That(timeline.HasPurse, Is.True, "a version 5 timeline");
+            var purse = timeline.Purse!;
+            Assert.That(purse.Stops[0].Detail, Does.Contain("Starting items"));
+            Assert.That(purse.Stops.Skip(1).Select(st => st.Detail), Has.All.Contain("Bought"));
+            Assert.That(purse.Marks.Any(m => m.Shape == EventShape.Cross), Is.True, "the deaths");
+            Assert.That(purse.Marks.Where(m => m.Shape == EventShape.Cross).Select(m => m.Detail), Has.All.Contain("Killed by"));
+            Assert.That(purse.Marks.Any(m => m.OnStrip), Is.True, "objectives along the bottom");
+            Assert.That(purse.ComparePoints, Is.Not.Empty, "the lane opponent's line");
+            Assert.That(purse.Summary, Is.Not.Empty);
+            var purseChart = window.GetVisualDescendants().OfType<PurseChart>().First(c => c.IsEffectivelyVisible && c.DataContext is GameRowViewModel g && g.Match.Id == game.Match.Id);
+            purseChart.BringIntoView();
+            UiTestHost.Settle(6);
+            // An item icon along the top shows its trip.
+            for (var x = 0.0; x < purseChart.Bounds.Width && !purseChart.HoverText.Contains("Bought"); x += 2)
+                window.MouseMove(purseChart.TranslatePoint(new Point(x, 14), window)!.Value);
+            Assert.That(purseChart.HoverText, Does.Contain("Bought"));
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "GoldOnHand" && sp.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(6);
+            Capture("83d-games-gold-on-hand");
             window.MouseMove(new Point(2, 2));
             // The key moments list is folded away: marked on the gold chart, listed on request.
             var momentsList = window.GetVisualDescendants().OfType<ItemsControl>().First(c => c.Name == "MomentsList" && c.DataContext is GameRowViewModel g && g.Match.Id == game.Match.Id);

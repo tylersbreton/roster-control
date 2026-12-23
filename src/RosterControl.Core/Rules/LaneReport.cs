@@ -47,7 +47,7 @@ public sealed class LaneReport
     /// <summary>"Early": before 14 minutes, when turret plating falls off and lanes usually break up.</summary>
     public const int EarlySeconds = 14 * 60;
 
-    public LaneReport(RiotMatch match, RiotTimeline timeline, int me, int opponent, Func<int, bool>? isLegendary = null)
+    public LaneReport(RiotMatch match, RiotTimeline timeline, int me, int opponent, Func<int, bool>? isLegendary = null, Func<int, ItemInfo?>? items = null)
     {
         Match = match;
         Me = me;
@@ -129,6 +129,8 @@ public sealed class LaneReport
         Duel = role is Position.Top or Position.Middle ? new LaneDuelReport(match, timeline, me, opponent) : null;
         Mid = role == Position.Middle ? new MidReport(match, timeline, me, opponent) : null;
         Adc = role == Position.Bottom ? new AdcReport(match, timeline, me, opponent, isLegendary) : null;
+        Purse = items is null || !Valid(me) ? null : GoldOnHand.For(timeline, me, items);
+        KilledBy = timeline.Events.Where(e => e.K == "kill" && e.Victim == me).OrderBy(e => e.T).Select(e => e.P).ToList();
         // Where the player died and got takedowns (the death map).
         Marks = new MapMarks(match, timeline, me);
 
@@ -151,6 +153,12 @@ public sealed class LaneReport
     public MidReport? Mid { get; }
     /// <summary>For the ADC: items, trips to the shop, deaths after laning; null otherwise.</summary>
     public AdcReport? Adc { get; }
+
+    /// <summary>Your gold on hand through the game (timeline version 5, with the game data's items); null otherwise.</summary>
+    public GoldOnHand? Purse { get; }
+
+    /// <summary>Who killed you at each death (players 0-9; -1 for a tower or minions), for the Nemesis list.</summary>
+    public IReadOnlyList<int> KilledBy { get; }
     /// <summary>Where the player died and got kills and assists.</summary>
     public MapMarks Marks { get; }
     public IReadOnlyList<LaneSnapshot> Snapshots { get; }

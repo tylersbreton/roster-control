@@ -54,6 +54,7 @@ public partial class InsightsViewModel
         RefreshTop();
         RefreshMid();
         RefreshAdc();
+        RefreshPurse();
         RefreshAram();
         RefreshDeathMap();
         RefreshObjectives();

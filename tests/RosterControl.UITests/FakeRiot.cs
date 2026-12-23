@@ -202,7 +202,7 @@ public sealed class FakeRiot : IRiotService
         {
             ("Ahri", "MIDDLE", "Zed", true, 420), ("Ahri", "MIDDLE", "Zed", true, 420), ("Ahri", "MIDDLE", "Zed", false, 400), ("Ahri", "MIDDLE", "Zed", true, 420),
             ("Ahri", "MIDDLE", "Yasuo", true, 420), ("Ahri", "MIDDLE", "Yasuo", false, 440), ("Ahri", "MIDDLE", "Syndra", true, 420), ("Ahri", "MIDDLE", "Syndra", true, 400),
-            ("Ahri", "MIDDLE", "Katarina", false, 420), ("Ahri", "MIDDLE", "Sylas", true, 420), ("Ahri", "MIDDLE", "Viktor", false, 420), ("Ahri", "MIDDLE", "Zed", true, 440),
+            ("Ahri", "MIDDLE", "Katarina", false, 420), ("Ahri", "MIDDLE", "Sylas", true, 420), ("Ahri", "MIDDLE", "Katarina", false, 420), ("Ahri", "MIDDLE", "Zed", true, 440),
             ("Orianna", "MIDDLE", "Zed", false, 420), ("Orianna", "MIDDLE", "Syndra", true, 420), ("Orianna", "MIDDLE", "Yasuo", true, 400), ("Orianna", "MIDDLE", "Galio", false, 420),
             ("Syndra", "MIDDLE", "Ahri", true, 420), ("Syndra", "MIDDLE", "Zed", false, 420),
             ("Viktor", "MIDDLE", "Zed", true, 420), ("Viktor", "MIDDLE", "Yasuo", true, 420), ("Viktor", "MIDDLE", "Ahri", false, 400),
@@ -251,7 +251,8 @@ public sealed class FakeRiot : IRiotService
                     || (carrying && others[o].Role == "BOTTOM") ? (Role: "MIDDLE", Ally: "Orianna", Enemy: "Syndra") : others[o];
                 // Teammate1 is the same player in every third game (Insights → Played with).
                 players.Add(P(o == 0 && i % 3 == 0 ? "duo-friend" : $"ally-{o}-{i}", $"Teammate{o + 1}", 100, aram ? null : other.Role, aram ? aramAllies[o] : other.Ally, win, 2 + o, 4, 7 + o, [3078, 3047, 3053, 0, 0, 0, 3364]));
-                players.Add(P($"enemy-{o}-{i}", $"Rival{o + 1}", 200, aram ? null : other.Role, aram ? aramEnemies[o] : other.Enemy, !win, 3 + o, 5, 6, [3071, 3111, 6333, 0, 0, 0, 3340]));
+                // Rival2 is the same player in every fourth game (Insights → Played against).
+                players.Add(P(o == 1 && i % 4 == 0 ? "repeat-rival" : $"enemy-{o}-{i}", $"Rival{o + 1}", 200, aram ? null : other.Role, aram ? aramEnemies[o] : other.Enemy, !win, 3 + o, 5, 6, [3071, 3111, 6333, 0, 0, 0, 3340]));
             }
             // The month's games keep their ids whatever NewerGames is; newer games get higher ones.
             var id = i < NewerGames ? 6_000_000_000L + NewerGames - i : 5_000_000_000L + i - NewerGames;
