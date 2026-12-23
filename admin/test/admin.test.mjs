@@ -6,6 +6,7 @@ import { verify, tokenOf, resetKeyCache, sameOrigin } from "../lib/access.mjs";
 import { foldRegions, placeRows, usage, live, storage, errors, gallery, galleryAction, cloudflare, part, rangeOf, MIN_REGION_REQUESTS } from "../lib/data.mjs";
 import { onRequest as middleware } from "../functions/_middleware.js";
 import { Budget, LIMITS, allowance, cached, meteredDb, forgetAnswers } from "../lib/budget.mjs";
+import { list as listFeedback, detail as feedbackDetail, act as feedbackAct, replies as savedReplies, saveReply, deleteReply, kindOf, splitBody } from "../lib/feedback.mjs";
 import { list as listData, count as countData, remove as removeData, log as removalLog, KINDS, PAGE } from "../lib/manage.mjs";
 
 const migrations = readdirSync(new URL("../../cloud/migrations/", import.meta.url)).filter(f => f.endsWith(".sql")).sort()
@@ -462,4 +463,109 @@ test("downloads a day: each release's own gain, new releases from zero, updating
   ]);
   const mac = computeDownloads(days, null, new Date("2026-12-03T20:00:00Z"), "mac").series;
   assert.deepEqual(mac.map(s => [s.day, s.installs, s.newInstalls]), [["2026-12-03", 3, 3]], "the Mac's first day after the first night counts from zero");
+});
+
+// ---- The Feedback tab ----
+
+/** A pretend GitHub: issues by number (labels as names), comments by issue; records what was asked. */
+function fakeGithub(issues, comments = {}) {
+  const calls = [];
+  const fetchFn = async (url, init = {}) => {
+    const path = url.replace("https://api.github.com/repos/tylersbreton/roster-control/", "");
+    const method = init.method ?? "GET";
+    calls.push({ method, path, body: init.body ? JSON.parse(init.body) : null, auth: init.headers?.Authorization });
+    const ok = body => new Response(JSON.stringify(body), { status: 200 });
+    const issueJson = i => ({ number: i.number, title: i.title, body: i.body ?? "", state: i.state ?? "open", state_reason: i.state_reason ?? null, labels: i.labels.map(name => ({ name })),
+      comments: (comments[i.number] ?? []).length, created_at: i.created ?? "2026-12-01T00:00:00Z", updated_at: i.updated ?? "2026-12-01T00:00:00Z", closed_at: null, html_url: `https://github.com/x/issues/${i.number}` });
+    if (method === "GET" && path.startsWith("issues?")) return ok(issues.filter(i => i.labels.includes("from app")).map(issueJson));
+    let m = /^issues\/(\d+)\/comments/.exec(path);
+    if (m) {
+      const n = Number(m[1]);
+      if (method === "POST") { (comments[n] ??= []).push({ id: 99, body: JSON.parse(init.body).body, created_at: "2026-12-22T00:00:00Z", user: { login: "owner" }, author_association: "OWNER" }); return ok({}); }
+      return ok(comments[n] ?? []);
+    }
+    m = /^issues\/(\d+)$/.exec(path);
+    const found = m && issues.find(i => i.number === Number(m[1]));
+    if (!found) return new Response(JSON.stringify({ message: "Not Found" }), { status: 404 });
+    if (method === "PATCH") Object.assign(found, JSON.parse(init.body));
+    return ok(issueJson(found));
+  };
+  return { fetchFn, calls };
+}
+
+test("the Feedback tab lists the app's feedback, open first, with whether an email was left", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(migrations);
+  const db = d1(sqlite);
+  sqlite.prepare(`INSERT INTO feedback_contacts (issue, email, created_at) VALUES (3, 'a@example.com', 1)`).run();
+  const { fetchFn, calls } = fakeGithub([
+    { number: 1, title: "Bug: old one", labels: ["bug", "from app"], state: "closed", state_reason: "completed", updated: "2026-12-20T00:00:00Z" },
+    { number: 2, title: "Mine", labels: ["bug"] },
+    { number: 3, title: "Idea: a thing", labels: ["enhancement", "from app", "fixed in 1.18.0"], updated: "2026-12-10T00:00:00Z" },
+  ]);
+  const { items } = await listFeedback({ GITHUB_TOKEN: "t" }, db, fetchFn);
+  assert.deepEqual(items.map(i => [i.issue, i.kind, i.title, i.state, i.hasEmail]), [[3, "idea", "a thing", "open", true], [1, "bug", "old one", "closed", false]]);
+  assert.equal(items[0].fixedIn, "1.18.0");
+  assert.equal(calls[0].auth, "Bearer t");
+  await assert.rejects(listFeedback({}, db, fetchFn), e => e.status === 503);
+  assert.deepEqual(kindOf("Feedback: hi"), { kind: "other", title: "hi" });
+  assert.deepEqual(splitBody("What I wrote\n\n---\n\n| | |\n|---|---|"), { text: "What I wrote", details: "| | |\n|---|---|" });
+});
+
+test("replying posts as the owner, can close after, and makes the Worker forget its kept answer; only app feedback", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(migrations);
+  const db = d1(sqlite);
+  sqlite.prepare(`INSERT INTO feedback_contacts (issue, email, created_at) VALUES (5, 'b@example.com', 1)`).run();
+  sqlite.prepare(`INSERT INTO feedback_status (issue, json, fetched_at) VALUES (5, '{}', 1)`).run();
+  const issues = [{ number: 5, title: "Bug: crash", body: "It crashed\n\n---\n\n| Version | 1.18.0 |", labels: ["bug", "from app"] }, { number: 6, title: "Not from the app", labels: ["bug"] }];
+  const { fetchFn, calls } = fakeGithub(issues, { 5: [{ id: 1, body: "+1", created_at: "2026-12-02T00:00:00Z", user: { login: "other" }, author_association: "NONE" }] });
+  const env = { GITHUB_TOKEN: "t" };
+
+  const before = await feedbackDetail(env, db, 5, fetchFn);
+  assert.equal(before.text, "It crashed");
+  assert.equal(before.details, "| Version | 1.18.0 |");
+  assert.equal(before.email, "b@example.com");
+  assert.deepEqual(before.thread.map(c => [c.by, c.yours]), [["other", false]]);
+
+  const after = await feedbackAct(env, db, { issue: 5, action: "reply", body: "  Fixed, thanks!  ", close: "completed" }, fetchFn);
+  assert.deepEqual(calls.filter(c => c.method !== "GET").map(c => [c.method, c.path, c.body]),
+    [["POST", "issues/5/comments", { body: "Fixed, thanks!" }], ["PATCH", "issues/5", { state: "closed", state_reason: "completed" }]]);
+  assert.equal(after.state, "closed");
+  assert.equal(after.reason, "completed");
+  assert.deepEqual(after.thread.map(c => [c.body, c.yours]), [["+1", false], ["Fixed, thanks!", true]]);
+  assert.equal(sqlite.prepare(`SELECT COUNT(*) AS n FROM feedback_status`).get().n, 0);
+
+  const reopened = await feedbackAct(env, db, { issue: 5, action: "reopen" }, fetchFn);
+  assert.equal(reopened.state, "open");
+  const notPlanned = await feedbackAct(env, db, { issue: 5, action: "close", reason: "not_planned" }, fetchFn);
+  assert.equal(notPlanned.reason, "not_planned");
+
+  const writes = calls.filter(c => c.method !== "GET").length;
+  await assert.rejects(feedbackAct(env, db, { issue: 6, action: "reply", body: "hi" }, fetchFn), e => e.status === 404);
+  await assert.rejects(feedbackDetail(env, db, 6, fetchFn), e => e.status === 404);
+  await assert.rejects(feedbackAct(env, db, { issue: 5, action: "reply", body: "   " }, fetchFn), /Write a reply/);
+  await assert.rejects(feedbackAct(env, db, { issue: 5, action: "close", reason: "duplicate" }, fetchFn), /done or not planned/);
+  await assert.rejects(feedbackAct(env, db, { issue: 5, action: "lock" }, fetchFn), /Unknown action/);
+  await assert.rejects(feedbackAct(env, db, { issue: 5, action: "reply", body: "x".repeat(4001) }, fetchFn), /under 4000/);
+  assert.equal(calls.filter(c => c.method !== "GET").length, writes, "nothing written to GitHub after a refusal");
+});
+
+test("saved replies are added, changed, listed by name and deleted, within their limits", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(migrations);
+  const db = d1(sqlite);
+  const a = await saveReply(db, { name: "Thanks", text: "Thanks for the report!" }, 10);
+  const b = await saveReply(db, { name: " Already fixed ", text: "Fixed in 1.18.0." }, 20);
+  assert.deepEqual((await savedReplies(db)).map(r => [r.id, r.name]), [[b, "Already fixed"], [a, "Thanks"]]);
+  assert.equal(await saveReply(db, { id: a, name: "Thanks", text: "Thank you!" }, 30), a);
+  assert.equal((await savedReplies(db)).find(r => r.id === a).text, "Thank you!");
+  await assert.rejects(saveReply(db, { id: 999, name: "x", text: "y" }), e => e.status === 404);
+  await assert.rejects(saveReply(db, { name: "", text: "y" }), /name/);
+  await assert.rejects(saveReply(db, { name: "x", text: " " }), /needs some text/);
+  await assert.rejects(saveReply(db, { name: "x".repeat(61), text: "y" }), /under 60/);
+  for (let i = 0; i < 48; i++) await saveReply(db, { name: `r${i}`, text: "t" });
+  await assert.rejects(saveReply(db, { name: "one too many", text: "t" }), /at most 50/);
+  await deleteReply(db, a);
+  assert.equal((await savedReplies(db)).length, 49);
 });

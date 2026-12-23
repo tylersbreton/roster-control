@@ -99,6 +99,22 @@ remove it: synced copies, share codes, feedback emails, app error reports, Worke
 - Removing a synced copy stops that sync on every device: each finds it gone and turns sync off. Removing a share code
   makes its code stop working; a game is fetched from Riot again the next time someone looks it up.
 
+## The Feedback tab
+
+**Feedback** in the top bar (or `#feedback`) lists what people sent with the app's Send feedback form: the GitHub
+issues labelled "from app", open ones first, then closed, the 100 changed most recently (`lib/feedback.mjs`).
+
+- **Reading one.** What the person wrote, the details the app added (diagnostics, the recent log) folded away, every
+  comment (yours marked: those are the ones the app shows the sender), and the email they left, if any, with an
+  Email button. The email comes from the Worker's database and never goes into the issue.
+- **Answering.** Reply, reply and close (as done or not planned), close without a reply, or reopen. A reply is a public
+  comment on the issue, posted as you with the `FEEDBACK_GITHUB_TOKEN` (the token the Worker files the issues with; the
+  workflow gives the dashboard a copy). The sender's app shows it, the state, and the "fixed in 1.x.y" label the next
+  release adds to issues closed as done. Anything done here makes the Worker forget its kept answer for the issue, so
+  the app sees it at its next check (at most once a day on its own, or right away with Check now).
+- **Saved replies.** Text you reuse ("Thanks, fixed in the next version"): pick one to put it in the reply box, save the
+  box's text as one, or delete one. They're kept in the Worker's database (`admin_replies`), so every browser has them.
+
 ## One-time setup
 
 You need four things in Cloudflare and three repository secrets. The workflow does the rest.
@@ -121,7 +137,8 @@ You need four things in Cloudflare and three repository secrets. The workflow do
    - `CLOUDFLARE_ANALYTICS_TOKEN`: the token from step 3
    - `ADMIN_EMAILS`: the admins' emails, comma-separated (yours first)
 
-   `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are already there for the Worker.
+   `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `FEEDBACK_GITHUB_TOKEN` (the Feedback tab answers with it) are
+   already there for the Worker.
 5. **Run it**: Actions → *Admin dashboard* → *Run workflow* (it also runs by itself when `admin/` or the Worker's code
    changes on main). It tests, sets up Access, creates the Pages project, deploys, and then checks that the dashboard's
    data can't be fetched without signing in.

@@ -10,6 +10,7 @@ import { h, fmt, timeChart, columns, bars, sparkline, table, countUp, legend } f
 import { drawMap, countryName } from "./map.js";
 import { computeDownloads } from "./downloads-model.js";
 import { dataTab } from "./data.js";
+import { feedbackTab } from "./feedback.js";
 
 const REPO = "tylersbreton/roster-control";
 const DEMO = new URLSearchParams(location.search).has("demo");
@@ -45,12 +46,16 @@ const idle = () => Date.now() - lastActive > IDLE.after;
 const pace = () => state.budget?.pace ?? 1;
 const RANGE_LABEL = { "1h": "the last hour", "24h": "the last 24 hours", "7d": "the last 7 days", "30d": "the last 30 days", "90d": "the last 90 days" };
 
+function viewOfHash() {
+  return location.hash === "#data" ? "data" : location.hash === "#feedback" ? "feedback" : "dashboard";
+}
+
 const state = {
   range: localStorage.getItem("admin.range") ?? "7d",
   auto: localStorage.getItem("admin.auto") !== "0",
   downloadsMode: localStorage.getItem("admin.downloadsMode") === "total" ? "total" : "daily",
   all: null, live: null, github: null,
-  view: location.hash === "#data" ? "data" : "dashboard",
+  view: viewOfHash(),
   mapGroup: "all", mapPlatform: "all", mapVersion: "all", country: null, usState: null, tables: new Set(), expandedError: null,
 };
 
@@ -867,20 +872,24 @@ auto.addEventListener("change", () => {
   if (state.auto) { loadLive(); loadAll(); } else restartCountdown();
   updateStatus();
 });
-document.getElementById("refresh").addEventListener("click", () => (state.view === "data" ? data.refresh() : (loadAll(), loadLive(), loadGithub())));
+document.getElementById("refresh").addEventListener("click", () => (state.view === "data" ? data.refresh() : state.view === "feedback" ? feedback.refresh() : (loadAll(), loadLive(), loadGithub())));
 
-// ---- Dashboard and Data tabs ----
+// ---- Dashboard, Data and Feedback tabs ----
 const data = dataTab({ getJson, post: postJson, demo });
+const feedback = feedbackTab({ getJson, post: postJson, demo });
 function showView(view) {
   const was = state.view;
   state.view = view;
-  if (location.hash !== (view === "data" ? "#data" : "")) history.replaceState(null, "", view === "data" ? "#data" : location.pathname + location.search);
+  const hash = view === "dashboard" ? "" : `#${view}`;
+  if (location.hash !== hash) history.replaceState(null, "", hash || location.pathname + location.search);
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
   document.getElementById("dashboard").hidden = view !== "dashboard";
   document.querySelector("main > .note").hidden = view !== "dashboard";
   document.getElementById("dataview").hidden = view !== "data";
+  document.getElementById("feedbackview").hidden = view !== "feedback";
   document.getElementById("ranges").hidden = view !== "dashboard";
   if (view === "data") data.show();
+  else if (view === "feedback") feedback.show();
   else if (was !== view) {
     // The charts were drawn (or skipped) while hidden: draw them at their size, and catch up if it's been a while.
     render();
@@ -889,7 +898,7 @@ function showView(view) {
   }
 }
 document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
-addEventListener("hashchange", () => showView(location.hash === "#data" ? "data" : "dashboard"));
+addEventListener("hashchange", () => showView(viewOfHash()));
 const every = (ms, idleMs, fn) => {
   let last = Date.now();
   setInterval(() => {
