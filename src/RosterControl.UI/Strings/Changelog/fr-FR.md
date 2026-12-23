@@ -2,7 +2,7 @@
 
 Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
 
-## 1.19.0
+## 1.20.0
 
 - **Vos parties** — ajoutez votre Riot ID et votre région dans *Paramètres → Compte Riot* (ni mot de passe ni connexion Riot) et la nouvelle page **Historique des parties** liste vos parties récentes en classée solo/duo, classée flexible, draft normale et ARAM : le résultat, votre champion, KDA, CS, objets, runes et adversaire de voie, avec le tableau des scores complet en un clic. Un résumé affiche votre bilan, votre KDA moyen et vos champions les plus joués, et vous pouvez filtrer par file, rôle et champion. Les parties s'actualisent au lancement de l'application, quand vous ouvrez *Historique des parties* (une barre au-dessus de la liste indique que de nouvelles parties sont récupérées), quand vous appuyez sur *Actualiser* et, sous Windows, quelques minutes après la fin d'une partie si l'intégration au client League est activée.
 - **Votre propre bilan partout** — la page d'un champion affiche séparément vos parties sur la Faille de l'invocateur et en ARAM, les cartes du roster indiquent combien de parties vous avez jouées avec chaque champion dans ce rôle, et Affrontements, Contres et Draft affichent votre bilan contre les ennemis. Rosters suggère des champions que vous jouez ou que vous maîtrisez bien et qui ne sont pas encore dans le roster. Les parties en ARAM ne comptent jamais dans vos statistiques de la Faille de l'invocateur.
@@ -25,6 +25,9 @@ Les notes des versions récentes en français. Les versions absentes d'ici s'aff
 - **Joué avec et contre** — Joué avec montre désormais le rôle, le KDA et la part des dégâts de chaque coéquipier dans vos parties communes, et une nouvelle liste Joué contre montre les joueurs rencontrés dans l'équipe adverse dans au moins deux parties, avec votre bilan contre eux ; cliquez sur l'un d'eux pour voir ces parties.
 - **Confidentialité** — vos parties viennent de Riot via le serveur de Roster Control, qui conserve chaque partie qu'il récupère (les Riot ID des joueurs, les champions et les résultats) pour ne la récupérer qu'une fois, et n'enregistre jamais qui l'a demandée. Retirer le compte dans les Paramètres supprime les parties enregistrées sur votre appareil. Le site a désormais des conditions d'utilisation, et la politique de confidentialité couvre les Riot ID. Un joueur peut demander que son Riot ID soit retiré des parties du serveur : il est remplacé par « Retiré à sa demande ».
 - Les champions dont Riot ne publie pas l'illustration large, comme Fiddlesticks, affichent désormais leur illustration normale sur la page du champion et dans Choix aléatoire au lieu d'un espace vide.
+
+## 1.19.0
+
 - **Builds de la galerie pour vos rosters** — chaque lundi, les nouvelles builds les plus copiées de la galerie pour les champions de vos rosters (pour le rôle de leur groupe) s'affichent en haut de la page *Galerie de builds*, avec un avis quand il y en a. Elles sont choisies sur votre appareil parmi les nouvelles builds de la semaine : vos rosters ne sont envoyés nulle part. Masquez-les jusqu'à la semaine prochaine avec ×, ou désactivez-les dans *Paramètres*.
 
 ## 1.18.0

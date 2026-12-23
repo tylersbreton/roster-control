@@ -2,7 +2,7 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
-## 1.19.0
+## 1.20.0
 
 - **Tus partidas** — añade tu Riot ID y tu región en *Configuración → Cuenta de Riot* (sin contraseña ni inicio de sesión de Riot) y la nueva página **Historial de partidas** muestra tus partidas recientes de clasificatoria solo/dúo, clasificatoria flexible, reclutamiento normal y ARAM: el resultado, tu campeón, KDA, CS, objetos, runas y rival de línea, con la tabla de resultados completa a un clic. Un resumen muestra tu historial, tu KDA promedio y tus campeones más jugados, y puedes filtrar por cola, rol y campeón. Las partidas se actualizan al abrir la app, al entrar en *Historial de partidas* (una barra sobre la lista indica que se están obteniendo partidas nuevas), al pulsar *Actualizar* y, en Windows, unos minutos después de terminar una partida si la integración con el cliente de League está activada.
 - **Tu propio historial en todas partes** — la página de un campeón muestra tus partidas de la Grieta del Invocador y de ARAM por separado, las tarjetas del roster muestran cuántas partidas has jugado con cada campeón en ese rol, y Enfrentamientos, Counters y Draft muestran tu historial contra los enemigos. Rosters sugiere campeones que juegas o con los que tienes mucha maestría y que aún no están en el roster. Las partidas de ARAM nunca cuentan para tus estadísticas de la Grieta del Invocador.
@@ -25,6 +25,9 @@ Las notas de las versiones recientes en español. Las versiones que no están aq
 - **Jugaste con y contra** — Jugaste con ahora muestra el rol, el KDA y la parte del daño de su equipo de cada compañero en sus partidas juntos, y una nueva lista Jugaste contra muestra a los jugadores que enfrentaste en el equipo contrario en dos o más partidas, con tu historial contra ellos; haz clic en uno para ver esas partidas.
 - **Privacidad** — tus partidas vienen de Riot a través del servidor de Roster Control, que guarda cada partida que descarga (los Riot ID de los jugadores, los campeones y los resultados) para descargarla una sola vez, y nunca registra quién la pidió. Quitar la cuenta en Configuración borra las partidas guardadas en tu dispositivo. El sitio web ahora tiene Términos del servicio, y la política de privacidad incluye los Riot ID. Un jugador puede pedir que se quite su Riot ID de las partidas del servidor: se reemplaza por “Eliminado por el usuario”.
 - Los campeones cuya ilustración ancha no publica Riot, como Fiddlesticks, ahora muestran su ilustración normal en la página del campeón y en Selección aleatoria en lugar de un espacio vacío.
+
+## 1.19.0
+
 - **Builds de la galería para tus rosters** — cada lunes, las builds nuevas más copiadas de la galería para los campeones de tus rosters (para el rol de su grupo) aparecen arriba en la página *Galería de builds*, con un aviso cuando hay alguna. Se eligen en tu dispositivo a partir de las builds nuevas de la semana, así que tus rosters no se envían a ninguna parte. Ocúltalas hasta la próxima semana con ×, o desactívalas en *Configuración*.
 
 ## 1.18.0

@@ -2,7 +2,7 @@
 
 Informacje o ostatnich wersjach po polsku. Wersje, których tu brakuje, są wyświetlane po angielsku (CHANGELOG.md).
 
-## 1.19.0
+## 1.20.0
 
 - **Twoje gry** — dodaj swoje Riot ID i region w *Ustawienia → Konto Riot* (bez hasła i logowania do Riot), a nowa strona **Historia meczów** pokaże twoje ostatnie gry rankingowe solo/duet, rankingowe flex, normalne z draftem i ARAM: wynik, twojego bohatera, KDA, CS, przedmioty, runy i rywala z linii, z pełną tabelą wyników o jedno kliknięcie dalej. Podsumowanie pokazuje twój bilans, średnie KDA i najczęściej granych bohaterów, a gry możesz filtrować według kolejki, roli i bohatera. Gry odświeżają się przy uruchomieniu aplikacji, po otwarciu *Historii meczów* (pasek nad listą pokazuje pobieranie nowych gier), po naciśnięciu *Odśwież* oraz w systemie Windows kilka minut po zakończeniu gry, jeśli integracja z klientem League jest włączona.
 - **Twój własny bilans wszędzie** — strona bohatera pokazuje osobno twoje gry na Summoner's Rift i w ARAM, karty składu pokazują, ile gier rozegrałeś każdym bohaterem na tej roli, a Pojedynki, Kontry i Draft pokazują twój bilans przeciw przeciwnikom. Składy proponują bohaterów, którymi grasz lub na których masz wysoką maestrię, a których nie ma jeszcze w składzie. Gry ARAM nigdy nie liczą się do statystyk z Summoner's Rift.
@@ -25,6 +25,9 @@ Informacje o ostatnich wersjach po polsku. Wersje, których tu brakuje, są wyś
 - **Grane z i przeciwko** — Grane z pokazuje teraz rolę, KDA i udział w obrażeniach drużyny każdego sojusznika w waszych wspólnych grach, a nowa lista Grane przeciwko pokazuje graczy, których spotkałeś w drużynie przeciwnej w co najmniej dwóch grach, wraz z twoim bilansem przeciwko nim; kliknij jednego, aby zobaczyć te gry.
 - **Prywatność** — twoje gry pochodzą od Riot przez serwer Roster Control, który przechowuje każdą pobraną grę (Riot ID graczy, bohaterów i wyniki), aby pobierać ją tylko raz, i nigdy nie zapisuje, kto o nią prosił. Usunięcie konta w Ustawieniach usuwa gry zapisane na twoim urządzeniu. Strona internetowa ma teraz Warunki korzystania, a polityka prywatności obejmuje Riot ID. Gracz może poprosić o usunięcie swojego Riot ID z gier na serwerze: zostanie zastąpione tekstem „Usunięte przez użytkownika”.
 - Bohaterowie, dla których Riot nie publikuje szerszej grafiki splash, jak Fiddlesticks, pokazują teraz zwykłą grafikę splash na stronie bohatera i w Losowym wyborze zamiast pustego miejsca.
+
+## 1.19.0
+
 - **Buildy z galerii dla twoich składów** — w każdy poniedziałek najczęściej kopiowane nowe buildy z galerii dla bohaterów z twoich składów (dla roli ich grupy) pojawiają się na górze strony *Galeria buildów*, a gdy jakieś są, dostajesz powiadomienie. Są wybierane na twoim urządzeniu spośród nowych buildów z tygodnia, więc twoje składy nigdzie nie są wysyłane. Ukryj je do przyszłego tygodnia przyciskiem × albo wyłącz w *Ustawieniach*.
 
 ## 1.18.0

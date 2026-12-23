@@ -2,7 +2,7 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
-## 1.19.0
+## 1.20.0
 
 - **Suas partidas** — adicione seu Riot ID e sua região em *Configurações → Conta da Riot* (sem senha nem login da Riot) e a nova página **Histórico de partidas** lista suas partidas recentes de ranqueada solo/duo, ranqueada flex, escolha alternada e ARAM: o resultado, seu campeão, KDA, CS, itens, runas e oponente de rota, com o placar completo a um clique. Um resumo mostra seu histórico, seu KDA médio e seus campeões mais jogados, e você pode filtrar por fila, rota e campeão. As partidas são atualizadas quando o app abre, quando você abre o *Histórico de partidas* (uma barra acima da lista mostra que partidas novas estão sendo buscadas), quando você toca em *Atualizar* e, no Windows, alguns minutos depois de uma partida terminar se a integração com o cliente do LoL estiver ativada.
 - **Seu próprio histórico em todo lugar** — a página de um campeão mostra suas partidas de Summoner's Rift e de ARAM separadas, os cards do elenco mostram quantas partidas você jogou com cada campeão naquela rota, e Confrontos, Counters e Draft mostram seu histórico contra os inimigos. Elencos sugere campeões que você joga ou em que tem maestria alta e que ainda não estão no elenco. Partidas de ARAM nunca contam para suas estatísticas de Summoner's Rift.
@@ -25,6 +25,9 @@ As notas das versões recentes em português. Versões que não estão aqui apar
 - **Jogou com e contra** — Jogou com agora mostra a rota, o KDA e a parte no dano do time de cada colega nas partidas que vocês jogaram juntos, e uma nova lista Jogou contra mostra os jogadores que você encontrou no time adversário em duas ou mais partidas, com seu retrospecto contra eles; clique em um para ver essas partidas.
 - **Privacidade** — suas partidas vêm da Riot pelo servidor do Roster Control, que guarda cada partida que baixa (os Riot IDs dos jogadores, campeões e resultados) para baixá-la só uma vez, e nunca registra quem pediu. Remover a conta nas Configurações apaga as partidas salvas no seu dispositivo. O site agora tem Termos de Serviço, e a política de privacidade inclui os Riot IDs. Um jogador pode pedir que o Riot ID dele seja tirado das partidas do servidor: ele é substituído por “Removido pelo usuário”.
 - Campeões cuja arte larga a Riot não publica, como Fiddlesticks, agora mostram a arte normal na página do campeão e na Escolha aleatória em vez de um espaço vazio.
+
+## 1.19.0
+
 - **Builds da galeria para seus elencos** — toda segunda-feira, as builds novas mais copiadas da galeria para os campeões dos seus elencos (para a rota do grupo deles) aparecem no topo da página *Galeria de builds*, com um aviso quando houver alguma. Elas são escolhidas no seu dispositivo a partir das builds novas da semana, então seus elencos não são enviados a lugar nenhum. Oculte-as até a próxima semana com × ou desative-as em *Configurações*.
 
 ## 1.18.0

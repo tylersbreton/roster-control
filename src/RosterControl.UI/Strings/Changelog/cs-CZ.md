@@ -2,7 +2,7 @@
 
 Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazují v angličtině (CHANGELOG.md).
 
-## 1.19.0
+## 1.20.0
 
 - **Tvé hry** — přidej své Riot ID a region v *Nastavení → Účet Riot* (bez hesla a bez přihlášení k Riotu) a nová stránka **Historie zápasů** vypíše tvé nedávné hry v hodnocené sólo/duo, hodnocené flex, normálním draftu a ARAM: výsledek, tvého šampiona, KDA, CS, předměty, runy a soupeře v linii, s úplnou tabulkou výsledků na jedno kliknutí. Shrnutí ukazuje tvou bilanci, průměrné KDA a nejhranější šampiony a filtrovat můžeš podle fronty, role a šampiona. Hry se obnovují při spuštění aplikace, při otevření *Historie zápasů* (pruh nad seznamem ukazuje stahování nových her), při stisknutí *Obnovit* a ve Windows pár minut po skončení hry, pokud je zapnuté propojení s klientem League.
 - **Tvá vlastní bilance všude** — stránka šampiona ukazuje tvé hry na Vyvolávačově žlebu a v ARAM zvlášť, karty soupisky ukazují, kolik her jsi za každého šampiona v dané roli odehrál, a Souboje, Kontry a Draft ukazují tvou bilanci proti soupeřům. Soupisky navrhují šampiony, které hraješ nebo na nich máš vysoké mistrovství a kteří v soupisce ještě nejsou. Hry v ARAM se nikdy nezapočítávají do tvých statistik z Vyvolávačova žlebu.
@@ -25,6 +25,9 @@ Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazu
 - **Hrál s a hrál proti** — Hrál s nově ukazuje roli každého spoluhráče, jeho KDA a podíl na poškození jeho týmu ve vašich společných hrách a nový seznam Hrál proti ukazuje hráče, které jsi potkal v nepřátelském týmu ve dvou či více hrách, s tvou bilancí proti nim; kliknutím na jednoho zobrazíš ty hry.
 - **Soukromí** — tvé hry přicházejí z Riotu přes server Roster Control, který si každou staženou hru uchovává (Riot ID hráčů, šampiony a výsledky), aby se stahovala jen jednou, a nikdy nezaznamenává, kdo se ptal. Odebráním účtu v Nastavení se smažou hry uložené ve tvém zařízení. Web má nyní Podmínky služby a zásady ochrany soukromí se vztahují i na Riot ID. Hráč může požádat o odstranění svého Riot ID z her na serveru: nahradí se textem „Odebráno uživatelem“.
 - Šampioni, jejichž širší úvodní obrázek Riot nezveřejňuje, jako Fiddlesticks, teď na stránce šampiona a v Náhodném výběru místo prázdného místa ukazují svůj běžný úvodní obrázek.
+
+## 1.19.0
+
 - **Buildy z galerie pro tvé soupisky** — každé pondělí se nahoře na stránce *Galerie buildů* ukážou nejkopírovanější nové buildy z galerie pro šampiony z tvých soupisek (pro roli jejich skupiny) a když nějaké jsou, dostaneš upozornění. Vybírají se na tvém zařízení z nových buildů týdne, takže tvé soupisky se nikam neposílají. Skryj je do příštího týdne křížkem ×, nebo je vypni v *Nastavení*.
 
 ## 1.18.0

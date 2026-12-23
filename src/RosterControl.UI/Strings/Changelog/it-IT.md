@@ -2,7 +2,7 @@
 
 Le note delle versioni recenti in italiano. Le versioni che non compaiono qui vengono mostrate in inglese (CHANGELOG.md).
 
-## 1.19.0
+## 1.20.0
 
 - **Le tue partite** — aggiungi il tuo Riot ID e la tua regione in *Impostazioni → Account Riot* (senza password né accesso Riot) e la nuova pagina **Cronologia partite** elenca le tue partite recenti in classificata Singolo/Coppia, classificata Flex, draft normale e ARAM: il risultato, il tuo campione, KDA, CS, oggetti, rune e avversario di corsia, con il tabellone completo a un clic di distanza. Un riepilogo mostra il tuo bilancio, il KDA medio e i campioni più giocati, e puoi filtrare per coda, ruolo e campione. Le partite si aggiornano all'avvio dell'app, quando apri *Cronologia partite* (una barra sopra l'elenco mostra le nuove partite in download), quando premi *Aggiorna* e, su Windows, qualche minuto dopo la fine di una partita se l'integrazione con il client di League è attiva.
 - **Il tuo bilancio ovunque** — la pagina di un campione mostra separate le tue partite nella Landa degli evocatori e in ARAM, le schede del roster mostrano quante partite hai giocato con ogni campione in quel ruolo, e Matchup, Counter pick e Draft mostrano il tuo bilancio contro i nemici. Roster suggerisce i campioni che giochi o con un'alta maestria che non sono ancora nel roster. Le partite ARAM non contano mai per le tue statistiche nella Landa degli evocatori.
@@ -25,6 +25,9 @@ Le note delle versioni recenti in italiano. Le versioni che non compaiono qui ve
 - **Giocato con e contro** — Hai giocato con ora mostra ruolo, KDA e quota di danno della squadra di ogni compagno nelle vostre partite insieme, e una nuova lista Hai giocato contro mostra i giocatori incontrati nella squadra avversaria in due o più partite, con il tuo record contro di loro; clicca su uno per vedere quelle partite.
 - **Privacy** — le tue partite arrivano da Riot tramite il server di Roster Control, che conserva ogni partita che scarica (i Riot ID dei giocatori, i campioni e i risultati) così la scarica una volta sola, e non registra mai chi l'ha richiesta. Rimuovere l'account nelle Impostazioni elimina le partite salvate sul tuo dispositivo. Il sito web ora ha i Termini di servizio, e l'informativa sulla privacy copre i Riot ID. Un giocatore può chiedere che il suo Riot ID venga tolto dalle partite del server: viene sostituito con “Rimosso dall'utente”.
 - I campioni di cui Riot non pubblica la splash art più ampia, come Fiddlesticks, ora mostrano la loro splash normale nella pagina del campione e in Scelta casuale invece di uno spazio vuoto.
+
+## 1.19.0
+
 - **Build della galleria per i tuoi roster** — ogni lunedì, le nuove build più copiate della galleria per i campioni dei tuoi roster (per il ruolo del loro gruppo) compaiono in cima alla pagina *Galleria delle build*, con un avviso quando ce ne sono. Vengono scelte sul tuo dispositivo tra le nuove build della settimana, quindi i tuoi roster non vengono inviati da nessuna parte. Nascondile fino alla settimana prossima con ×, oppure disattivale nelle *Impostazioni*.
 
 ## 1.18.0

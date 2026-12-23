@@ -2,7 +2,7 @@
 
 A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jelennek meg (CHANGELOG.md).
 
-## 1.19.0
+## 1.20.0
 
 - **A meccseid** — add meg a Riot ID-dat és a régiódat a *Beállítások → Riot-fiók* részben (jelszó és Riot-bejelentkezés nélkül), és az új **Meccselőzmények** oldal listázza a legutóbbi rangsorolt egyéni/páros, rangsorolt flex, normál draft és ARAM meccseidet: az eredményt, a hősödet, a KDA-t, a CS-t, a tárgyakat, a rúnákat és a sávellenfelet, a teljes eredménytábla pedig egy kattintásnyira van. Egy összefoglaló mutatja a mérlegedet, az átlagos KDA-dat és a legtöbbet játszott hőseidet, és szűrhetsz sor, szerep és hős szerint. A meccsek frissülnek az alkalmazás indításakor, a *Meccselőzmények* megnyitásakor (a lista fölötti sáv mutatja az új meccsek letöltését), a *Frissítés* megnyomásakor, valamint Windowson egy meccs vége után néhány perccel, ha a League kliens integráció be van kapcsolva.
 - **A saját mérleged mindenhol** — egy hős oldala külön mutatja az Idézők szurdoka és az ARAM meccseidet, a keretkártyák mutatják, hány meccset játszottál az adott hőssel abban a szerepben, a Párharcok, a Kontrák és a Draft pedig az ellenfelek elleni mérlegedet. A Keretek olyan hősöket javasol, akikkel játszol vagy magas a jártasságod, de még nincsenek a keretben. Az ARAM meccsek soha nem számítanak bele az Idézők szurdoka statjaidba.
@@ -25,6 +25,9 @@ A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jele
 - **Együtt és ellen játszott** — az Együtt játszott mostantól megmutatja minden csapattárs szerepét, KDA-ját és a csapata sebzéséből való részesedését a közös meccseitekben, az új Ellen játszott lista pedig azokat a játékosokat, akikkel legalább két meccsen az ellenfél csapatában találkoztál, az ellenük elért eredményeddel; kattints egyre, hogy lásd ezeket a meccseket.
 - **Adatvédelem** — a meccseid a Riottól érkeznek a Roster Control szerverén keresztül, amely megőriz minden letöltött meccset (a játékosok Riot ID-jait, hőseit és eredményeit), hogy csak egyszer kelljen letölteni, és soha nem rögzíti, ki kérte. A fiók eltávolítása a Beállításokban törli az eszközödön mentett meccseket. A weboldalon mostantól vannak Felhasználási feltételek, és az adatvédelmi irányelvek kiterjednek a Riot ID-kra. Egy játékos kérheti, hogy a Riot ID-ját vegyék ki a szerver meccseiből: ekkor a „Removed by user” (a felhasználó eltávolította) szöveg kerül a helyére.
 - Azok a hősök, akiknek szélesebb splash-képét a Riot nem teszi közzé, például Fiddlesticks, mostantól a szokásos splash-képüket mutatják a hős oldalán és a Véletlen választásban egy üres hely helyett.
+
+## 1.19.0
+
 - **Galériabuildek a kereteidhez** — minden hétfőn a *Buildgaléria* oldal tetején megjelennek a galéria legtöbbször másolt új buildjei a kereteid hőseihez (a keretcsoportjuk szerepére), és ha vannak ilyenek, értesítést kapsz. A hét új buildjei közül az eszközödön válogatjuk őket, így a kereteidet sehová sem küldjük el. Az × gombbal jövő hétig elrejtheted, vagy a *Beállításokban* kikapcsolhatod őket.
 
 ## 1.18.0

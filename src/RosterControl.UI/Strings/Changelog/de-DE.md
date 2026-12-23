@@ -2,7 +2,7 @@
 
 Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, werden auf Englisch angezeigt (CHANGELOG.md).
 
-## 1.19.0
+## 1.20.0
 
 - **Deine Spiele** – füge unter *Einstellungen → Riot-Konto* deine Riot ID und Region hinzu (kein Passwort und keine Riot-Anmeldung), und die neue Seite **Spielverlauf** listet deine letzten Spiele in Rangliste Solo/Duo, Rangliste Flex, normalem Draft und ARAM auf: Ergebnis, dein Champion, KDA, CS, Gegenstände, Runen und Lane-Gegner, mit der vollständigen Anzeigetafel nur einen Klick entfernt. Eine Zusammenfassung zeigt deine Bilanz, deinen durchschnittlichen KDA und deine meistgespielten Champions, und du kannst nach Warteschlange, Rolle und Champion filtern. Spiele werden aktualisiert, wenn die App startet, wenn du den *Spielverlauf* öffnest (ein Balken über der Liste zeigt, dass neue Spiele geladen werden), wenn du *Aktualisieren* drückst, und unter Windows einige Minuten nach Spielende, wenn die League-Client-Integration eingeschaltet ist.
 - **Deine eigene Bilanz überall** – die Seite eines Champions zeigt deine Spiele auf der Kluft der Beschwörer und in ARAM getrennt, Kaderkarten zeigen, wie viele Spiele du mit jedem Champion in dieser Rolle gespielt hast, und Matchups, Konterpicks und Draft zeigen deine Bilanz gegen die Gegner. Die Kader schlagen Champions vor, die du spielst oder mit hoher Meisterschaft hast und die noch nicht im Kader sind. ARAM-Spiele zählen nie zu deinen Werten auf der Kluft der Beschwörer.
@@ -25,6 +25,9 @@ Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, w
 - **Gespielt mit und gegen** – Gespielt mit zeigt jetzt Rolle, KDA und Schadensanteil jedes Mitspielers in euren gemeinsamen Spielen, und eine neue Liste „Gespielt gegen“ zeigt die Spieler, denen du in zwei oder mehr Spielen im gegnerischen Team begegnet bist, mit deiner Bilanz gegen sie; mit einem Klick siehst du diese Spiele.
 - **Datenschutz** – deine Spiele kommen von Riot über den Server von Roster Control, der jedes geladene Spiel speichert (die Riot IDs der Spieler, Champions und Ergebnisse), damit es nur einmal geladen wird, und nie erfasst, wer gefragt hat. Das Entfernen des Kontos in den Einstellungen löscht die auf deinem Gerät gespeicherten Spiele. Die Website hat jetzt Nutzungsbedingungen, und die Datenschutzerklärung deckt Riot IDs ab. Ein Spieler kann darum bitten, dass seine Riot ID aus den Spielen des Servers entfernt wird: Sie wird durch „Vom Nutzer entfernt“ ersetzt.
 - Champions, deren breitere Splash-Art Riot nicht veröffentlicht, etwa Fiddlesticks, zeigen auf der Champion-Seite und in der Zufallswahl jetzt ihre normale Splash-Art statt einer leeren Fläche.
+
+## 1.19.0
+
 - **Galerie-Builds für deine Kader** — jeden Montag erscheinen oben auf der Seite *Build-Galerie* die meistkopierten neuen Builds der Galerie für Champions in deinen Kadern (für die Rolle ihrer Kadergruppe), mit einem Hinweis, wenn es welche gibt. Sie werden auf deinem Gerät aus den neuen Builds der Woche ausgewählt, deine Kader werden also nirgendwohin gesendet. Blende sie mit × bis nächste Woche aus oder schalte sie in den *Einstellungen* ab.
 
 ## 1.18.0

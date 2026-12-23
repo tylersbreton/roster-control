@@ -413,6 +413,8 @@ rolls a random champion or team in your browser, filtered by role, class and the
   nickname; your notes stay private), browse everyone's by champion, role and patch (most copied or newest), and
   *Copy to my builds*. Copies follow their author: when they update a build, its card says what changed and *Update*
   brings it in (or keeps yours and adds the update as a new build). Builds can be reported for review.
+  Each Monday, *New for your rosters* at the top of the gallery shows the week's most-copied new builds for
+  champions in your rosters (picked on your device, so your rosters aren't sent); hide it with × or in *Settings*.
 - **Sync between devices** — rosters, builds, matchups, notes and tier lists stay the same on your PC, Mac, iPhone,
   iPad and Android. *Settings → Sync between devices*, then *Add a device* with a one-time code or QR; no account.
   Changes sync item by item a few seconds after you make them, encrypted on the device so the server can't read
