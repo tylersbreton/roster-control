@@ -3457,5 +3457,14 @@
  "Zoom": "Zoom",
  "Zoom in": "Mărește",
  "Zoom in · out · reset": "Mărește · micșorează · resetează",
- "Zoom out": "Micșorează"
+ "Zoom out": "Micșorează",
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "Săptămâna asta e {0} build nou în galerie pentru loturile tale.",
+  "few": "Săptămâna asta sunt {0} build-uri noi în galerie pentru loturile tale.",
+  "other": "Săptămâna asta sunt {0} de build-uri noi în galerie pentru loturile tale."
+ },
+ "Hide until next week (Settings can turn these off)": "Ascunde până săptămâna viitoare (se poate dezactiva din Setări)",
+ "NEW FOR YOUR ROSTERS": "NOU PENTRU LOTURILE TALE",
+ "New gallery builds for your rosters each Monday": "Build-uri noi din galerie pentru loturile tale în fiecare luni",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Cele mai copiate build-uri publicate săptămâna asta pentru campionii din loturile tale. Alese pe acest dispozitiv: loturile tale nu sunt trimise."
 }

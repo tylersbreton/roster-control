@@ -3459,5 +3459,15 @@
  "Zoom": "Přiblížení",
  "Zoom in": "Přiblížit",
  "Zoom in · out · reset": "Přiblížit · oddálit · obnovit",
- "Zoom out": "Oddálit"
+ "Zoom out": "Oddálit",
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "Tento týden je v galerii {0} nový build pro tvé soupisky.",
+  "few": "Tento týden jsou v galerii {0} nové buildy pro tvé soupisky.",
+  "many": "Tento týden je v galerii {0} nového buildu pro tvé soupisky.",
+  "other": "Tento týden je v galerii {0} nových buildů pro tvé soupisky."
+ },
+ "Hide until next week (Settings can turn these off)": "Skrýt do příštího týdne (vypnout jde v Nastavení)",
+ "NEW FOR YOUR ROSTERS": "NOVÉ PRO TVÉ SOUPISKY",
+ "New gallery builds for your rosters each Monday": "Každé pondělí nové buildy z galerie pro tvé soupisky",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Nejkopírovanější buildy zveřejněné tento týden pro šampiony z tvých soupisek. Vybírají se na tomto zařízení: tvé soupisky se nikam neposílají."
 }

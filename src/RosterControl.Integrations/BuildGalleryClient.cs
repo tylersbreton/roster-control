@@ -51,6 +51,12 @@ public sealed class BuildGalleryClient : IBuildGallery
         return all;
     }
 
+    public async Task<IReadOnlyList<GalleryBuild>> WeekAsync(CancellationToken cancellationToken = default)
+    {
+        var reply = await GetAsync<ListReply>("v1/gallery/week", cancellationToken).ConfigureAwait(false);
+        return reply.Builds.Select(ToBuild).ToList();
+    }
+
     public async Task<string> PublishAsync(GalleryUpload upload, string key, CancellationToken cancellationToken = default)
     {
         var reply = await PostAsync<IdReply>("v1/gallery/publish", Body(upload, null, key), cancellationToken).ConfigureAwait(false);
@@ -152,7 +158,7 @@ public sealed class BuildGalleryClient : IBuildGallery
         throw new GalleryException(failure, error ?? $"The build gallery answered {(int)response.StatusCode}.");
     }
 
-    private sealed record ListReply(List<BuildReply> Builds, bool More);
+    private sealed record ListReply(List<BuildReply> Builds, bool More = false);
     private sealed record BuildReply(string Id, string Champion, string? Role, string Patch, string Name, string? Description, string? Nickname, ContentReply Build, int Copies, long CreatedAt, long UpdatedAt, int Hidden);
     private sealed record ContentReply(Core.Model.RunePageData? Runes, Core.Model.ItemSetData? Items, List<string>? SummonerSpells, string? SkillOrder);
     private sealed record IdReply(string Id);

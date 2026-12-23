@@ -22,6 +22,7 @@ Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce göster
 - **Takvim ve kendi dizilimlerin** — Maç geçmişi oynadığın günlerin bir takvimini gösterir; kazandığın günler yeşil, kaybettiğin günler kırmızı; maçları için bir güne tıkla. Bir şampiyonun Dizilimler sekmesi maçlarında gerçekte ne dizdiğini kaydınla listeler ve *Dizilim olarak kaydet* birini saklar.
 - **Gizlilik** — maçların Riot'tan Roster Control'ün sunucusu aracılığıyla gelir; sunucu, aldığı her maçı (oyuncuların Riot ID'leri, şampiyonları ve sonuçları) yalnızca bir kez alınması için saklar ve kimin istediğini asla kaydetmez. Ayarlar'da hesabı kaldırmak cihazında kayıtlı maçları siler. Web sitesinde artık Hizmet Koşulları var ve gizlilik politikası Riot ID'leri kapsıyor. Bir oyuncu Riot ID'sinin sunucunun maçlarından çıkarılmasını isteyebilir: “Kullanıcı tarafından kaldırıldı” ile değiştirilir.
 - Fiddlesticks gibi Riot'un geniş açılış görselini yayımlamadığı şampiyonlar artık şampiyon sayfasında ve Rastgele seçim'de boş bir alan yerine normal açılış görsellerini gösteriyor.
+- **Kadroların için galeri dizilimleri** — her pazartesi, kadrolarındaki şampiyonlar için (kadro grubunun rolüne göre) dizilim galerisindeki en çok kopyalanan yeni dizilimler *Dizilim galerisi* sayfasının en üstünde gösterilir; varsa bir bildirim gelir. Haftanın yeni dizilimleri arasından cihazında seçilir, yani kadroların hiçbir yere gönderilmez. × ile gelecek haftaya kadar gizle ya da *Ayarlar*'dan kapat.
 
 ## 1.18.0
 

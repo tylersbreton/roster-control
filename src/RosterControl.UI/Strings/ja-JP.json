@@ -3117,5 +3117,10 @@
  "Zoom": "ズーム",
  "Zoom in": "拡大",
  "Zoom in · out · reset": "拡大 · 縮小 · リセット",
- "Zoom out": "縮小"
+ "Zoom out": "縮小",
+ "{0} new builds in the gallery for your rosters this week.": "今週、あなたのロスター向けにギャラリーに新しいビルドが{0}件あります。",
+ "Hide until next week (Settings can turn these off)": "来週まで非表示（設定でオフにできます）",
+ "NEW FOR YOUR ROSTERS": "あなたのロスター向けの新着",
+ "New gallery builds for your rosters each Monday": "毎週月曜日に、あなたのロスター向けの新しいギャラリービルド",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "今週公開された、あなたのロスターのチャンピオン向けで最もコピーされたビルド。この端末で選んでいるため、ロスターは送信されません。"
 }

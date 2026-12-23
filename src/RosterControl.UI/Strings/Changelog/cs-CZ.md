@@ -22,6 +22,7 @@ Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazu
 - **Kalendář a tvé vlastní buildy** — Historie zápasů ukazuje kalendář dní, kdy jsi hrál, zeleně dny s převahou výher a červeně ty s převahou proher; kliknutím na den zobrazíš jeho hry. Záložka Buildy šampiona vypisuje, co jsi ve svých hrách skutečně stavěl, s tvou bilancí, a *Uložit jako build* jeden z nich uchová.
 - **Soukromí** — tvé hry přicházejí z Riotu přes server Roster Control, který si každou staženou hru uchovává (Riot ID hráčů, šampiony a výsledky), aby se stahovala jen jednou, a nikdy nezaznamenává, kdo se ptal. Odebráním účtu v Nastavení se smažou hry uložené ve tvém zařízení. Web má nyní Podmínky služby a zásady ochrany soukromí se vztahují i na Riot ID. Hráč může požádat o odstranění svého Riot ID z her na serveru: nahradí se textem „Odebráno uživatelem“.
 - Šampioni, jejichž širší úvodní obrázek Riot nezveřejňuje, jako Fiddlesticks, teď na stránce šampiona a v Náhodném výběru místo prázdného místa ukazují svůj běžný úvodní obrázek.
+- **Buildy z galerie pro tvé soupisky** — každé pondělí se nahoře na stránce *Galerie buildů* ukážou nejkopírovanější nové buildy z galerie pro šampiony z tvých soupisek (pro roli jejich skupiny) a když nějaké jsou, dostaneš upozornění. Vybírají se na tvém zařízení z nových buildů týdne, takže tvé soupisky se nikam neposílají. Skryj je do příštího týdne křížkem ×, nebo je vypni v *Nastavení*.
 
 ## 1.18.0
 

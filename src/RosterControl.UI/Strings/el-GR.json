@@ -3365,5 +3365,13 @@
  "Zoom": "Ζουμ",
  "Zoom in": "Μεγέθυνση",
  "Zoom in · out · reset": "Μεγέθυνση · σμίκρυνση · επαναφορά",
- "Zoom out": "Σμίκρυνση"
+ "Zoom out": "Σμίκρυνση",
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "Αυτή την εβδομάδα υπάρχει {0} νέο build στη συλλογή για τα ρόστερ σου.",
+  "other": "Αυτή την εβδομάδα υπάρχουν {0} νέα build στη συλλογή για τα ρόστερ σου."
+ },
+ "Hide until next week (Settings can turn these off)": "Απόκρυψη ως την επόμενη εβδομάδα (απενεργοποιείται από τις Ρυθμίσεις)",
+ "NEW FOR YOUR ROSTERS": "ΝΕΑ ΓΙΑ ΤΑ ΡΟΣΤΕΡ ΣΟΥ",
+ "New gallery builds for your rosters each Monday": "Νέα build της συλλογής για τα ρόστερ σου κάθε Δευτέρα",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Τα build με τις περισσότερες αντιγραφές που δημοσιεύτηκαν αυτή την εβδομάδα για champion των ρόστερ σου. Επιλέγονται σε αυτή τη συσκευή: τα ρόστερ σου δεν αποστέλλονται."
 }

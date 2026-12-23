@@ -26,6 +26,8 @@ public enum NotificationKind
     Weekly,
     /// <summary>A reply to feedback sent from this device, or its issue closed (Settings → Your feedback); opens Settings.</summary>
     Feedback,
+    /// <summary>This week's gallery picks for your rosters (each Monday); opens the Build gallery page.</summary>
+    Gallery,
 }
 
 /// <summary>
@@ -168,6 +170,9 @@ public sealed partial class MainWindowViewModel
             case NotificationKind.Riot or NotificationKind.Feedback:
                 await NavigateAsync(Section.Settings);
                 break;
+            case NotificationKind.Gallery:
+                await NavigateAsync(Section.Gallery);
+                break;
             case NotificationKind.Suggestion when notification.Stored.Suggestion is { Kind: SuggestionKind.Matchup } s:
                 OpenChampion(s.Champion, ChampionTab.Matchups);
                 break;
@@ -223,6 +228,7 @@ public sealed partial class NotificationViewModel(StoredNotification stored) : O
         NotificationKind.Suggestion => "lightbulb",
         NotificationKind.Weekly => "chart-line",
         NotificationKind.Feedback => "message-square",
+        NotificationKind.Gallery => "globe",
         _ => "triangle-alert",
     };
 

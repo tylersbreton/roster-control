@@ -256,3 +256,44 @@ export function dataPost({ action, kind, pick, expect, rule, id }) {
 }
 const sum = list => list.reduce((a, b) => a + b, 0);
 export const dataLog = () => removals.length ? removals : [{ at: Date.now() - 3 * 86_400_000, admin: "you@example.com", kind: "games", label: "Riot games", scope: "older than 365 days", count: 1_204 }];
+
+// ---- The Feedback tab ----
+const day = 86_400_000;
+const iso = ago => new Date(Date.now() - ago).toISOString();
+const demoIssues = [
+  { issue: 214, kind: "bug", title: "Tier list image cuts off the last row", state: "open", reason: null, fixedIn: null, createdAt: iso(2 * 3_600_000), closedAt: null, email: "player@example.com",
+    text: "When I share a tier list with more than 6 rows, the image stops after the sixth one. Happens on iPhone and on Windows.",
+    details: "| | |\n|---|---|\n| Version | 1.18.0 |\n| Platform | iOS 26.2 |\n| Language | en-US |\n| Contact | Email left (kept private) |", thread: [] },
+  { issue: 211, kind: "idea", title: "Show the patch next to each gallery build", state: "open", reason: null, fixedIn: null, createdAt: iso(1.5 * day), closedAt: null, email: null,
+    text: "It would help to see which patch a build was made on before copying it.",
+    details: "| | |\n|---|---|\n| Version | 1.18.0 |\n| Platform | Windows 11 |", thread: [{ id: 9001, body: "Good idea, thanks! It's on the list.", at: iso(1.2 * day), by: "tylersbreton", yours: true }] },
+  { issue: 205, kind: "bug", title: "Sync stops after restoring a backup", state: "closed", reason: "completed", fixedIn: "1.18.0", createdAt: iso(6 * day), closedAt: iso(3 * day), email: null,
+    text: "After I restored an older backup, sync said it couldn't read the copy.", details: "| | |\n|---|---|\n| Version | 1.17.0 |\n| Platform | Android 16 |",
+    thread: [{ id: 8990, body: "Found it: fixed in the next version. Thanks for the report!", at: iso(3 * day), by: "tylersbreton", yours: true }] },
+  { issue: 198, kind: "other", title: "Can you add Arena?", state: "closed", reason: "not_planned", fixedIn: null, createdAt: iso(12 * day), closedAt: iso(10 * day), email: null,
+    text: "Arena mode support please", details: "", thread: [{ id: 8950, body: "+1 from me", at: iso(11 * day), by: "someone-else", yours: false }] },
+];
+let demoReplies = [{ id: 1, name: "Thanks, fixed next version", text: "Thanks for the report! It's fixed in the next version.", updatedAt: Date.now() - 5 * day },
+  { id: 2, name: "On the list", text: "Good idea, thanks! It's on the list.", updatedAt: Date.now() - 9 * day }];
+const asSummary = i => ({ issue: i.issue, url: `https://github.com/tylersbreton/roster-control/issues/${i.issue}`, kind: i.kind, title: i.title, state: i.state, reason: i.reason, fixedIn: i.fixedIn,
+  comments: i.thread.length, createdAt: i.createdAt, updatedAt: i.thread.at(-1)?.at ?? i.createdAt, closedAt: i.closedAt, hasEmail: !!i.email });
+export const feedbackList = () => ({ items: demoIssues.map(asSummary), replies: demoReplies });
+export function feedbackIssue(number) {
+  const i = demoIssues.find(x => x.issue === number);
+  if (!i) throw new Error("That issue wasn't sent from the app.");
+  return { ...asSummary(i), text: i.text, details: i.details, email: i.email, thread: i.thread };
+}
+export function feedbackPost({ issue, action, body, close, reason, reply, id }) {
+  if (action === "saveReply") {
+    if (!reply?.name?.trim()) throw new Error("Give the saved reply a name.");
+    demoReplies = [...demoReplies, { id: Math.max(0, ...demoReplies.map(r => r.id)) + 1, name: reply.name.trim(), text: reply.text.trim(), updatedAt: Date.now() }].sort((a, b) => a.name.localeCompare(b.name));
+    return { id: demoReplies.at(-1).id, replies: demoReplies };
+  }
+  if (action === "deleteReply") { demoReplies = demoReplies.filter(r => r.id !== id); return { replies: demoReplies }; }
+  const i = demoIssues.find(x => x.issue === issue);
+  if (action === "reply") i.thread.push({ id: Date.now(), body: body.trim(), at: new Date().toISOString(), by: "you", yours: true });
+  const closeAs = action === "close" ? reason : action === "reply" ? close : null;
+  if (closeAs) Object.assign(i, { state: "closed", reason: closeAs, closedAt: new Date().toISOString() });
+  if (action === "reopen") Object.assign(i, { state: "open", reason: null, closedAt: null, fixedIn: null });
+  return feedbackIssue(issue);
+}

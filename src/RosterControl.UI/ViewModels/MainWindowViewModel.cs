@@ -108,6 +108,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         _reduceMotion = preferences.Get(ReduceMotionKey, false);
         _reopenLast = preferences.Get(ReopenLastKey, false);
         _quickLookHotkeyEnabled = preferences.Get(QuickLookHotkeyEnabledKey, true);
+        _galleryPicksOn = preferences.Get(GalleryPicksOnKey, true);
         _quickLookHotkey = HotkeyText.TryParse(preferences.Get(QuickLookHotkeyKey, DefaultQuickLookHotkey), out var savedHotkey)
             ? HotkeyText.Format(savedHotkey)
             : DefaultQuickLookHotkey;
@@ -489,6 +490,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             DispatcherTimer.RunOnce(() => _ = CheckGalleryCopiesAsync(force: true), TimeSpan.FromSeconds(5));
             RefreshYourFeedback();
             DispatcherTimer.RunOnce(() => _ = CheckFeedbackAsync(), TimeSpan.FromSeconds(8));
+            // This week's gallery picks for your rosters, worked out once a week (from Monday).
+            DispatcherTimer.RunOnce(() => _ = CheckGalleryPicksAsync(), TimeSpan.FromSeconds(11));
         }
         catch (Exception ex)
         {

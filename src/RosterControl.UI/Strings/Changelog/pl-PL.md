@@ -22,6 +22,7 @@ Informacje o ostatnich wersjach po polsku. Wersje, których tu brakuje, są wyś
 - **Kalendarz i twoje własne buildy** — Historia meczów pokazuje kalendarz dni, w których grałeś: zielone to dni z przewagą zwycięstw, czerwone z przewagą porażek; kliknij dzień, aby zobaczyć jego gry. Karta Buildy bohatera pokazuje, co faktycznie budowałeś w swoich grach, z twoim bilansem, a *Zapisz jako build* zachowuje wybrany.
 - **Prywatność** — twoje gry pochodzą od Riot przez serwer Roster Control, który przechowuje każdą pobraną grę (Riot ID graczy, bohaterów i wyniki), aby pobierać ją tylko raz, i nigdy nie zapisuje, kto o nią prosił. Usunięcie konta w Ustawieniach usuwa gry zapisane na twoim urządzeniu. Strona internetowa ma teraz Warunki korzystania, a polityka prywatności obejmuje Riot ID. Gracz może poprosić o usunięcie swojego Riot ID z gier na serwerze: zostanie zastąpione tekstem „Usunięte przez użytkownika”.
 - Bohaterowie, dla których Riot nie publikuje szerszej grafiki splash, jak Fiddlesticks, pokazują teraz zwykłą grafikę splash na stronie bohatera i w Losowym wyborze zamiast pustego miejsca.
+- **Buildy z galerii dla twoich składów** — w każdy poniedziałek najczęściej kopiowane nowe buildy z galerii dla bohaterów z twoich składów (dla roli ich grupy) pojawiają się na górze strony *Galeria buildów*, a gdy jakieś są, dostajesz powiadomienie. Są wybierane na twoim urządzeniu spośród nowych buildów z tygodnia, więc twoje składy nigdzie nie są wysyłane. Ukryj je do przyszłego tygodnia przyciskiem × albo wyłącz w *Ustawieniach*.
 
 ## 1.18.0
 

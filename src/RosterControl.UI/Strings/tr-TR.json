@@ -3365,5 +3365,10 @@
  "Zoom": "Yakınlaştırma",
  "Zoom in": "Yakınlaştır",
  "Zoom in · out · reset": "Yakınlaştır · uzaklaştır · sıfırla",
- "Zoom out": "Uzaklaştır"
+ "Zoom out": "Uzaklaştır",
+ "{0} new builds in the gallery for your rosters this week.": "Bu hafta galeride kadroların için {0} yeni dizilim var.",
+ "Hide until next week (Settings can turn these off)": "Gelecek haftaya kadar gizle (Ayarlar'dan kapatılabilir)",
+ "NEW FOR YOUR ROSTERS": "KADROLARIN İÇİN YENİ",
+ "New gallery builds for your rosters each Monday": "Her pazartesi kadroların için yeni galeri dizilimleri",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Bu hafta kadrolarındaki şampiyonlar için yayımlanan en çok kopyalanan dizilimler. Bu cihazda seçilir: kadroların gönderilmez."
 }

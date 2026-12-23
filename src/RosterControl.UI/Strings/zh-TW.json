@@ -3117,5 +3117,10 @@
  "Zoom": "縮放",
  "Zoom in": "放大",
  "Zoom in · out · reset": "放大 · 縮小 · 重置",
- "Zoom out": "縮小"
+ "Zoom out": "縮小",
+ "{0} new builds in the gallery for your rosters this week.": "本週出裝庫中有 {0} 套適合你陣容的新出裝。",
+ "Hide until next week (Settings can turn these off)": "隱藏到下週（可在設定中關閉）",
+ "NEW FOR YOUR ROSTERS": "為你的陣容推薦",
+ "New gallery builds for your rosters each Monday": "每週一推薦適合你陣容的出裝庫新出裝",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "本週釋出的、針對你陣容中英雄的複製次數最多的出裝。在本裝置上挑選：你的陣容不會被傳送。"
 }

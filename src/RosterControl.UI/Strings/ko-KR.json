@@ -3117,5 +3117,10 @@
  "Zoom": "확대/축소",
  "Zoom in": "확대",
  "Zoom in · out · reset": "확대 · 축소 · 초기화",
- "Zoom out": "축소"
+ "Zoom out": "축소",
+ "{0} new builds in the gallery for your rosters this week.": "이번 주 내 로스터용 새 빌드가 갤러리에 {0}개 있습니다.",
+ "Hide until next week (Settings can turn these off)": "다음 주까지 숨기기(설정에서 끌 수 있음)",
+ "NEW FOR YOUR ROSTERS": "내 로스터를 위한 새 빌드",
+ "New gallery builds for your rosters each Monday": "매주 월요일 내 로스터용 새 갤러리 빌드",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "이번 주에 공개된 빌드 중 내 로스터 챔피언용으로 가장 많이 복사된 빌드입니다. 이 기기에서 고르므로 로스터는 전송되지 않습니다."
 }

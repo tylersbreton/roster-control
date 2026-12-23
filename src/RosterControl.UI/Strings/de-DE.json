@@ -3365,5 +3365,13 @@
  "Zoom": "Zoom",
  "Zoom in": "Vergrößern",
  "Zoom in · out · reset": "Vergrößern · Verkleinern · Zurücksetzen",
- "Zoom out": "Verkleinern"
+ "Zoom out": "Verkleinern",
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "{0} neuer Build in der Galerie für deine Kader diese Woche.",
+  "other": "{0} neue Builds in der Galerie für deine Kader diese Woche."
+ },
+ "Hide until next week (Settings can turn these off)": "Bis nächste Woche ausblenden (in den Einstellungen abschaltbar)",
+ "NEW FOR YOUR ROSTERS": "NEU FÜR DEINE KADER",
+ "New gallery builds for your rosters each Monday": "Jeden Montag neue Galerie-Builds für deine Kader",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Die meistkopierten Builds, die diese Woche für Champions in deinen Kadern veröffentlicht wurden. Auf diesem Gerät ausgewählt: Deine Kader werden nicht gesendet."
 }

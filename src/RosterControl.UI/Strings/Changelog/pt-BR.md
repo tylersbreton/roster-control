@@ -22,6 +22,7 @@ As notas das versões recentes em português. Versões que não estão aqui apar
 - **Calendário e suas próprias builds** — o Histórico de partidas mostra um calendário dos dias em que você jogou, verde para os dias de vitória e vermelho para os de derrota; clique em um dia para ver as partidas dele. A aba Builds de um campeão mostra o que você realmente montou nas suas partidas, com seu histórico, e *Salvar como build* guarda uma.
 - **Privacidade** — suas partidas vêm da Riot pelo servidor do Roster Control, que guarda cada partida que baixa (os Riot IDs dos jogadores, campeões e resultados) para baixá-la só uma vez, e nunca registra quem pediu. Remover a conta nas Configurações apaga as partidas salvas no seu dispositivo. O site agora tem Termos de Serviço, e a política de privacidade inclui os Riot IDs. Um jogador pode pedir que o Riot ID dele seja tirado das partidas do servidor: ele é substituído por “Removido pelo usuário”.
 - Campeões cuja arte larga a Riot não publica, como Fiddlesticks, agora mostram a arte normal na página do campeão e na Escolha aleatória em vez de um espaço vazio.
+- **Builds da galeria para seus elencos** — toda segunda-feira, as builds novas mais copiadas da galeria para os campeões dos seus elencos (para a rota do grupo deles) aparecem no topo da página *Galeria de builds*, com um aviso quando houver alguma. Elas são escolhidas no seu dispositivo a partir das builds novas da semana, então seus elencos não são enviados a lugar nenhum. Oculte-as até a próxima semana com × ou desative-as em *Configurações*.
 
 ## 1.18.0
 

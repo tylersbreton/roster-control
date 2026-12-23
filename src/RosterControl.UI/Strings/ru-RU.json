@@ -3549,5 +3549,15 @@
  "Zoom": "Масштаб",
  "Zoom in": "Увеличить",
  "Zoom in · out · reset": "Увеличить · уменьшить · сбросить",
- "Zoom out": "Уменьшить"
+ "Zoom out": "Уменьшить",
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "На этой неделе в галерее {0} новая сборка для ваших составов.",
+  "few": "На этой неделе в галерее {0} новые сборки для ваших составов.",
+  "many": "На этой неделе в галерее {0} новых сборок для ваших составов.",
+  "other": "На этой неделе в галерее {0} новой сборки для ваших составов."
+ },
+ "Hide until next week (Settings can turn these off)": "Скрыть до следующей недели (можно отключить в настройках)",
+ "NEW FOR YOUR ROSTERS": "НОВОЕ ДЛЯ ВАШИХ СОСТАВОВ",
+ "New gallery builds for your rosters each Monday": "Новые сборки из галереи для ваших составов каждый понедельник",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Самые копируемые сборки, опубликованные на этой неделе для чемпионов из ваших составов. Подбираются на этом устройстве: ваши составы никуда не отправляются."
 }

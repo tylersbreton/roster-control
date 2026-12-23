@@ -3390,5 +3390,13 @@
  "Zoom": "Zoom",
  "Zoom in": "Aumentar zoom",
  "Zoom in · out · reset": "Aumentar · diminuir · redefinir",
- "Zoom out": "Diminuir zoom"
+ "Zoom out": "Diminuir zoom",
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "{0} build nova na galeria para seus elencos esta semana.",
+  "other": "{0} builds novas na galeria para seus elencos esta semana."
+ },
+ "Hide until next week (Settings can turn these off)": "Ocultar até a próxima semana (dá para desativar em Configurações)",
+ "NEW FOR YOUR ROSTERS": "NOVO PARA SEUS ELENCOS",
+ "New gallery builds for your rosters each Monday": "Builds novas da galeria para seus elencos toda segunda-feira",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "As builds mais copiadas publicadas esta semana para campeões dos seus elencos. Escolhidas neste dispositivo: seus elencos não são enviados."
 }

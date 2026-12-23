@@ -22,6 +22,7 @@ What's new in each version of Roster Control. The app shows this after an update
 - **Calendar and your own builds** — Match history shows a calendar of the days you played, green for winning days and red for losing ones; click a day for its games. A champion's Builds tab lists what you actually built in your games, with your record, and *Save as build* keeps one.
 - **Privacy** — your games come from Riot through Roster Control's server, which keeps each game it fetches (the players' Riot IDs, champions and results) so it's fetched only once, and never records who asked. Removing the account in Settings deletes the games saved on your device. The website now has Terms of Service, and the privacy policy covers Riot IDs. A player can ask to have their Riot ID taken out of the server's games: it's replaced with “Removed by user”.
 - Champions whose wider splash art Riot doesn't publish, like Fiddlesticks, now show their regular splash on the champion page and in Random pick instead of an empty space.
+- **Gallery picks for your rosters** — each Monday, the most-copied new builds in the build gallery for champions in your rosters (for the role of their roster group) show at the top of the *Build gallery* page, with a notice when there are any. They're picked on your device from the week's new builds, so your rosters aren't sent anywhere. Hide them until next week with ×, or turn them off in *Settings*.
 
 ## 1.18.0
 

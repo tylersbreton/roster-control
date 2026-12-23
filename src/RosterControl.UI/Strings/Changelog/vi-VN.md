@@ -22,6 +22,7 @@ Ghi chú của các phiên bản gần đây bằng tiếng Việt. Các phiên 
 - **Lịch và build của chính bạn** — Lịch sử đấu hiện lịch các ngày bạn đã chơi, xanh lá cho ngày thắng và đỏ cho ngày thua; nhấn vào một ngày để xem các trận của ngày đó. Thẻ Build của một tướng liệt kê những gì bạn thực sự đã lên trong các trận, kèm thành tích, và *Lưu thành build* giữ lại một build.
 - **Quyền riêng tư** — các trận đấu của bạn đến từ Riot qua máy chủ của Roster Control, máy chủ này giữ lại mỗi trận nó tải (Riot ID, tướng và kết quả của người chơi) để mỗi trận chỉ phải tải một lần, và không bao giờ ghi lại ai đã yêu cầu. Gỡ tài khoản trong Cài đặt sẽ xóa các trận đã lưu trên thiết bị của bạn. Trang web giờ có Điều khoản dịch vụ, và chính sách quyền riêng tư đề cập đến Riot ID. Người chơi có thể yêu cầu xóa Riot ID của mình khỏi các trận trên máy chủ: nó sẽ được thay bằng “Đã bị người dùng gỡ”.
 - Các tướng mà Riot không công bố hình nền rộng hơn, như Fiddlesticks, giờ hiện hình nền thường trên trang tướng và trong Chọn ngẫu nhiên thay vì một khoảng trống.
+- **Build trong thư viện cho danh sách tướng của bạn** — mỗi thứ Hai, những build mới được sao chép nhiều nhất trong thư viện build cho các tướng trong danh sách của bạn (theo vai trò của nhóm chứa tướng đó) hiện ở đầu trang *Thư viện build*, kèm thông báo khi có. Chúng được chọn trên thiết bị của bạn từ các build mới trong tuần, nên danh sách tướng của bạn không được gửi đi đâu cả. Ẩn chúng đến tuần sau bằng ×, hoặc tắt trong *Cài đặt*.
 
 ## 1.18.0
 

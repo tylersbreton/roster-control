@@ -1,0 +1,15 @@
+{
+ "list": "2026-12-22-2",
+ "items": [
+  {
+   "one": "Tento týden je v galerii {0} nový build pro tvé soupisky.",
+   "few": "Tento týden jsou v galerii {0} nové buildy pro tvé soupisky.",
+   "many": "Tento týden je v galerii {0} nového buildu pro tvé soupisky.",
+   "other": "Tento týden je v galerii {0} nových buildů pro tvé soupisky."
+  },
+  "Skrýt do příštího týdne (vypnout jde v Nastavení)",
+  "NOVÉ PRO TVÉ SOUPISKY",
+  "Každé pondělí nové buildy z galerie pro tvé soupisky",
+  "Nejkopírovanější buildy zveřejněné tento týden pro šampiony z tvých soupisek. Vybírají se na tomto zařízení: tvé soupisky se nikam neposílají."
+ ]
+}

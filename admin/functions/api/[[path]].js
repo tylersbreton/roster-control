@@ -10,6 +10,10 @@
 //                          {action: "rule", rule: {id?, kind, days, hidden, enabled}}: add or change a cleanup rule
 //                          {action: "deleteRule", id}
 //                          {action: "testAlert"}: the Worker sends a test alert on its next run (within 10 minutes)
+// GET /api/feedback        the Feedback tab: feedback sent from the app (lib/feedback.mjs list) and the saved replies
+// GET /api/feedback?issue=12  one of them: what was sent, the comments, the email left with it
+// POST /api/feedback       {issue, action: "reply", body, close?} / {issue, action: "close", reason} / {issue, action: "reopen"}
+//                          {action: "saveReply", reply: {id?, name, text}} / {action: "deleteReply", id}
 //
 // Every part goes through lib/budget.mjs: answers are reused for a while, and nothing runs that would take the
 // dashboard past its share of Cloudflare's free daily allowances. Each answer says when it was worked out ("at"), and
@@ -17,6 +21,7 @@
 import { usage, live, cloudflare, storage, errors, downloads, gallery, galleryAction, rangeOf } from "../../lib/data.mjs";
 import { Budget, cached, forgetAnswer, meteredDb } from "../../lib/budget.mjs";
 import { sameOrigin } from "../../lib/access.mjs";
+import { list as listFeedback, detail as feedbackDetail, act as feedbackAct, replies as savedReplies, saveReply, deleteReply as deleteSavedReply } from "../../lib/feedback.mjs";
 import { list as listData, count as countData, remove as removeData, log as removalLog, rules as cleanupRules, saveRule, deleteRule } from "../../lib/manage.mjs";
 
 /** The alerts the Worker sent (src/alerts.js), and what it found set up on its last run. */
@@ -72,6 +77,11 @@ export async function onRequestGet({ request, env, params, data }) {
       : kind === "alerts" ? alertsOf(db)
       : listData(db, kind, { q: q.get("q") ?? "", region: q.get("region") ?? "", order: q.get("order") ?? "recent", page: q.get("page") ?? 0 })));
   }
+  if (name === "feedback") {
+    const issue = new URL(request.url).searchParams.get("issue");
+    return onData(env, Date.now(), async db => (issue ? feedbackDetail(env, db, Number(issue))
+      : { ...(await listFeedback(env, db)), replies: await savedReplies(db) }));
+  }
   if (name !== "live" && name !== "all") return new Response("Not found", { status: 404 });
   const now = Date.now();
   const range = rangeOf(new URL(request.url).searchParams.get("range"));
@@ -103,7 +113,7 @@ export async function onRequestGet({ request, env, params, data }) {
 
 export async function onRequestPost({ request, env, params, data }) {
   const name = [params.path ?? []].flat().join("/");
-  if (name !== "gallery" && name !== "data") return new Response("Not found", { status: 404 });
+  if (name !== "gallery" && name !== "data" && name !== "feedback") return new Response("Not found", { status: 404 });
   // Access has already let the admin in (_middleware.js); a change must also come from the dashboard's own page.
   if (!sameOrigin(request)) return json({ error: "Changes come only from the dashboard itself." }, 403);
   let body;
@@ -111,6 +121,12 @@ export async function onRequestPost({ request, env, params, data }) {
     body = await request.json();
   } catch {
     return json({ error: "Send JSON." }, 400);
+  }
+  if (name === "feedback") {
+    const now = Date.now();
+    if (body?.action === "saveReply") return onData(env, now, async db => ({ id: await saveReply(db, body.reply ?? {}, now), replies: await savedReplies(db) }));
+    if (body?.action === "deleteReply") return onData(env, now, async db => { await deleteSavedReply(db, body.id); return { replies: await savedReplies(db) }; });
+    return onData(env, now, db => feedbackAct(env, db, body ?? {}));
   }
   if (name === "data") {
     const now = Date.now();

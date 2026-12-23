@@ -154,6 +154,7 @@ public sealed partial class BuildGalleryViewModel : ObservableObject, IPage
 
     public async Task OnNavigatedToAsync()
     {
+        RefreshPicks();
         if (_loaded) return;
         _loaded = true;
         await LoadAsync();
@@ -197,6 +198,33 @@ public sealed partial class BuildGalleryViewModel : ObservableObject, IPage
 
     [RelayCommand]
     private Task LoadMoreAsync() => LoadAsync(more: true);
+
+    // ── New for your rosters (the gallery page only) ───────────────────────────────────────────────
+
+    /// <summary>This week's gallery picks for your rosters (MainWindowViewModel.CheckGalleryPicksAsync).</summary>
+    public ObservableCollection<GalleryCardViewModel> Picks { get; } = [];
+
+    public bool HasPicks => Picks.Count > 0;
+
+    /// <summary>Shows this week's picks, unless they're switched off, hidden, or from an earlier week.</summary>
+    public void RefreshPicks()
+    {
+        Picks.Clear();
+        var state = _shell.Preferences.Get(GalleryPicksState.Key, new GalleryPicksState());
+        if (IsPage && _shell.Preferences.Get(MainWindowViewModel.GalleryPicksOnKey, true) && !state.Hidden && state.Week == GalleryPicks.WeekOf(DateTime.Now))
+            foreach (var b in state.Builds) Picks.Add(new GalleryCardViewModel(_shell, b, showChampion: true, isMine: false, CopyAsync, ReportAsync));
+        OnPropertyChanged(nameof(HasPicks));
+    }
+
+    /// <summary>Hides the picks until next week's (Settings can switch them off for good).</summary>
+    [RelayCommand]
+    private void HidePicks()
+    {
+        var state = _shell.Preferences.Get(GalleryPicksState.Key, new GalleryPicksState());
+        state.Hidden = true;
+        _shell.Preferences.Set(GalleryPicksState.Key, state);
+        RefreshPicks();
+    }
 
     /// <summary>Saves a copy in your builds for its champion (counted in the gallery) and offers to open it.</summary>
     internal async Task CopyAsync(GalleryCardViewModel card)

@@ -9,6 +9,7 @@
 #                               Identity Providers, and Groups: Edit
 #   CLOUDFLARE_ANALYTICS_TOKEN  Account Analytics: Read (the dashboard reads Cloudflare's numbers with it; nothing else)
 #   ADMIN_EMAILS                the admins' emails, comma-separated
+#   FEEDBACK_GITHUB_TOKEN       (already there for the Worker's feedback form) the Feedback tab replies with it
 name: Admin dashboard
 
 on:
@@ -106,6 +107,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ANALYTICS: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          # The Feedback tab answers app feedback on GitHub with the token the Worker files it with (optional).
+          FEEDBACK_GITHUB_TOKEN: ${{ secrets.FEEDBACK_GITHUB_TOKEN }}
         run: |
           put() { printf '%s' "$2" | $WRANGLER pages secret put "$1" --project-name "$PROJECT" > /dev/null; }
           put CF_ACCOUNT_ID "$CLOUDFLARE_ACCOUNT_ID"
@@ -113,6 +116,7 @@ jobs:
           put DATABASE_ID "$DATABASE_ID"
           put ACCESS_TEAM_DOMAIN "${{ steps.access.outputs.team_domain }}"
           put ACCESS_AUD "${{ steps.access.outputs.aud }}"
+          if [ -n "$FEEDBACK_GITHUB_TOKEN" ]; then put GITHUB_TOKEN "$FEEDBACK_GITHUB_TOKEN"; else echo "::notice::No FEEDBACK_GITHUB_TOKEN secret: the Feedback tab can't reach GitHub."; fi
 
       - name: Deploy
         if: steps.secrets.outputs.go == 'true'

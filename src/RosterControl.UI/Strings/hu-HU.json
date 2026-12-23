@@ -3365,5 +3365,13 @@
  "Zoom": "Nagyítás",
  "Zoom in": "Nagyítás",
  "Zoom in · out · reset": "Nagyítás · kicsinyítés · visszaállítás",
- "Zoom out": "Kicsinyítés"
+ "Zoom out": "Kicsinyítés",
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "Ezen a héten {0} új build van a galériában a kereteidhez.",
+  "other": "Ezen a héten {0} új build van a galériában a kereteidhez."
+ },
+ "Hide until next week (Settings can turn these off)": "Elrejtés jövő hétig (a Beállításokban kikapcsolható)",
+ "NEW FOR YOUR ROSTERS": "ÚJ A KERETEIDHEZ",
+ "New gallery builds for your rosters each Monday": "Minden hétfőn új galériabuildek a kereteidhez",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Az ezen a héten a kereteid hőseihez közzétett, legtöbbször másolt buildek. Ezen az eszközön válogatjuk: a kereteidet nem küldjük el."
 }

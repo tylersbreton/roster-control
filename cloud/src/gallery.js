@@ -2,6 +2,8 @@
 //
 //   GET  /v1/gallery?champion=Ahri&role=Middle&patches=16.24,16.23&sort=copies|new&offset=0
 //        GET /v1/gallery?ids=a,b,c (your own published builds, by id)            → 200 {"builds": [...], "more": bool}
+//   GET  /v1/gallery/week       the week's new builds that someone copied, most copied first (at most 200): the app
+//                               picks the ones for its own rosters itself, so nothing about them is sent here → 200 {"builds"}
 //   POST /v1/gallery/publish    {key, champion, role, patch, name, description, nickname, build}  → 201 {"id"}
 //   POST /v1/gallery/update     {id, key, …the same}                                             → 200 {"id"}
 //   POST /v1/gallery/unpublish  {id, key}                                                        → 200 {}
@@ -145,6 +147,15 @@ export async function list(url, env) {
   return reply({ builds: rows.results.slice(0, PAGE).map(out), more: rows.results.length > PAGE }, 200, 60);
 }
 
+export const WEEK = { days: 7, max: 200 };
+
+/** Builds published in the last 7 days and copied at least once, most copied first: the same answer for everyone. */
+export async function week(env, now = Date.now()) {
+  const rows = await env.DB.prepare(`SELECT ${PUBLIC} FROM gallery_builds WHERE hidden = 0 AND copies > 0 AND created_at >= ?1 ORDER BY copies DESC, created_at DESC LIMIT ${WEEK.max}`)
+    .bind(now - WEEK.days * 86_400_000).all();
+  return reply({ builds: rows.results.map(out) }, 200, 3600);
+}
+
 export async function publish(request, env, now = Date.now()) {
   const { value, error } = await body(request);
   if (error) return error;
@@ -230,6 +241,7 @@ export async function report(request, env, now = Date.now()) {
 /** The gallery's routes, or null for another path. */
 export async function handleGallery(request, env, url) {
   if (url.pathname === "/v1/gallery" && (request.method === "GET" || request.method === "HEAD")) return list(url, env);
+  if (url.pathname === "/v1/gallery/week" && (request.method === "GET" || request.method === "HEAD")) return week(env);
   if (request.method !== "POST") return null;
   switch (url.pathname) {
     case "/v1/gallery/publish": return publish(request, env);

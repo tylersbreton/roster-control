@@ -3265,5 +3265,10 @@
  "Zoom": "Thu phóng",
  "Zoom in": "Phóng to",
  "Zoom in · out · reset": "Phóng to · thu nhỏ · đặt lại",
- "Zoom out": "Thu nhỏ"
+ "Zoom out": "Thu nhỏ",
+ "{0} new builds in the gallery for your rosters this week.": "Tuần này có {0} build mới trong thư viện cho danh sách tướng của bạn.",
+ "Hide until next week (Settings can turn these off)": "Ẩn đến tuần sau (có thể tắt trong Cài đặt)",
+ "NEW FOR YOUR ROSTERS": "MỚI CHO DANH SÁCH TƯỚNG CỦA BẠN",
+ "New gallery builds for your rosters each Monday": "Build mới trong thư viện cho danh sách tướng của bạn vào mỗi thứ Hai",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Những build được sao chép nhiều nhất đăng trong tuần này cho các tướng trong danh sách của bạn. Được chọn trên thiết bị này: danh sách tướng của bạn không được gửi đi."
 }
