@@ -179,6 +179,8 @@ public sealed class SyncEngine(RosterRepository repository, ISyncServer server, 
             var remote = space.Open(download.Data!);
             if (remote.Live().ContainsKey(SyncMoved.Key))
                 throw new SyncServerException(SyncFailure.Unauthorized, "That code is for a sync that moved. Ask the other device for a new code.");
+            // Merging: a roster here with the same name as a synced one (a new phone's first roster) becomes that one.
+            if (how == SyncJoin.Merge) await repository.AdoptSyncIdsAsync(remote.Live(), ct).ConfigureAwait(false);
             var mine = await repository.GetSyncItemsAsync(ct).ConfigureAwait(false);
             SyncState local;
             if (how == SyncJoin.Replace)

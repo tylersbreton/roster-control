@@ -26,6 +26,10 @@ Notele versiunilor recente în limba română. Versiunile care lipsesc de aici a
 - **Confidențialitate** — meciurile tale vin de la Riot prin serverul Roster Control, care păstrează fiecare meci pe care îl preia (Riot ID-urile jucătorilor, campionii și rezultatele) ca să fie preluat o singură dată și nu înregistrează niciodată cine a cerut. Eliminarea contului din Setări șterge meciurile salvate pe dispozitivul tău. Site-ul are acum Termeni și condiții, iar politica de confidențialitate acoperă Riot ID-urile. Un jucător poate cere ca Riot ID-ul lui să fie scos din meciurile de pe server: este înlocuit cu „Eliminat de utilizator”.
 - Campionii pentru care Riot nu publică imaginea splash lată, precum Fiddlesticks, arată acum imaginea splash obișnuită pe pagina campionului și în Alegere aleatorie, în loc de un spațiu gol.
 
+## 1.19.1
+
+- **Remedieri la sincronizare** — când te alături sincronizării pe un dispozitiv care are deja date, acum poți alege și *Înlocuiește datele acestui dispozitiv* lângă *Alătură-te și îmbină*, iar îmbinarea face loturile cu același nume unul singur (primul lot al unui telefon nou nu mai rămâne lângă cel sincronizat ca un al doilea *Lotul meu*). Un dispozitiv care se sincronizează nu se mai sincronizează din nou la câteva secunde (mesajul *Salvat* clipea întruna), iar pe iPhone Duo pliat meniul *Mai mult* derulează când rândurile nu încap.
+
 ## 1.19.0
 
 - **Build-uri din galerie pentru loturile tale** — în fiecare luni, cele mai copiate build-uri noi din galerie pentru campionii din loturile tale (pentru rolul grupului lor) apar în partea de sus a paginii *Galeria de build-uri*, cu o notificare când există. Sunt alese pe dispozitivul tău dintre build-urile noi ale săptămânii, așa că loturile tale nu sunt trimise nicăieri. Ascunde-le până săptămâna viitoare cu × sau dezactivează-le din *Setări*.

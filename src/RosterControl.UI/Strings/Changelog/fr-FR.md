@@ -26,6 +26,10 @@ Les notes des versions récentes en français. Les versions absentes d'ici s'aff
 - **Confidentialité** — vos parties viennent de Riot via le serveur de Roster Control, qui conserve chaque partie qu'il récupère (les Riot ID des joueurs, les champions et les résultats) pour ne la récupérer qu'une fois, et n'enregistre jamais qui l'a demandée. Retirer le compte dans les Paramètres supprime les parties enregistrées sur votre appareil. Le site a désormais des conditions d'utilisation, et la politique de confidentialité couvre les Riot ID. Un joueur peut demander que son Riot ID soit retiré des parties du serveur : il est remplacé par « Retiré à sa demande ».
 - Les champions dont Riot ne publie pas l'illustration large, comme Fiddlesticks, affichent désormais leur illustration normale sur la page du champion et dans Choix aléatoire au lieu d'un espace vide.
 
+## 1.19.1
+
+- **Corrections de la synchronisation** — rejoindre la synchronisation sur un appareil qui a déjà des données propose maintenant *Remplacer les données de cet appareil* à côté de *Rejoindre et fusionner*, et la fusion réunit les rosters du même nom en un seul (le premier roster d'un nouveau téléphone ne reste plus à côté du roster synchronisé comme un second *Mon roster*). Un appareil synchronisé ne se resynchronise plus toutes les quelques secondes (l'indication *Enregistré* clignotait sans arrêt), et sur l'iPhone Duo replié, le menu *Plus* défile quand ses lignes ne tiennent pas.
+
 ## 1.19.0
 
 - **Builds de la galerie pour vos rosters** — chaque lundi, les nouvelles builds les plus copiées de la galerie pour les champions de vos rosters (pour le rôle de leur groupe) s'affichent en haut de la page *Galerie de builds*, avec un avis quand il y en a. Elles sont choisies sur votre appareil parmi les nouvelles builds de la semaine : vos rosters ne sont envoyés nulle part. Masquez-les jusqu'à la semaine prochaine avec ×, ou désactivez-les dans *Paramètres*.

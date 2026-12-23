@@ -289,11 +289,11 @@ public sealed partial class MainWindowViewModel
         var how = SyncJoin.Replace;
         if (await _repository.HasOwnDataAsync())
         {
-            if (!await ConfirmAsync(L.T("Sync this device's data too?"),
-                    L.T("This device has its own rosters, builds or notes. They're added to the synced data, so every device gets them. Where both have notes for the same champion, the synced ones are kept.\n\nA backup of this device's data is saved first."),
-                    L.T("Join and merge"), danger: false))
-                return;
-            how = SyncJoin.Merge;
+            var choice = await ChooseAsync(L.T("Sync this device's data too?"),
+                L.T("This device has its own rosters, builds or notes. Merge adds them to the synced data, so every device gets them: rosters with the same name become one, and where both have notes for the same champion, the synced ones are kept. Replace swaps what's here for the synced data.\n\nA backup of this device's data is saved first."),
+                L.T("Join and merge"), L.T("Replace this device's data"), danger: false);
+            if (choice == DialogChoice.Cancel) return;
+            how = choice == DialogChoice.Alt ? SyncJoin.Replace : SyncJoin.Merge;
         }
         IsSyncBusy = true;
         try

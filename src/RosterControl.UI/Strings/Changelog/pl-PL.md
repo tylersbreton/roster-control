@@ -26,6 +26,10 @@ Informacje o ostatnich wersjach po polsku. Wersje, których tu brakuje, są wyś
 - **Prywatność** — twoje gry pochodzą od Riot przez serwer Roster Control, który przechowuje każdą pobraną grę (Riot ID graczy, bohaterów i wyniki), aby pobierać ją tylko raz, i nigdy nie zapisuje, kto o nią prosił. Usunięcie konta w Ustawieniach usuwa gry zapisane na twoim urządzeniu. Strona internetowa ma teraz Warunki korzystania, a polityka prywatności obejmuje Riot ID. Gracz może poprosić o usunięcie swojego Riot ID z gier na serwerze: zostanie zastąpione tekstem „Usunięte przez użytkownika”.
 - Bohaterowie, dla których Riot nie publikuje szerszej grafiki splash, jak Fiddlesticks, pokazują teraz zwykłą grafikę splash na stronie bohatera i w Losowym wyborze zamiast pustego miejsca.
 
+## 1.19.1
+
+- **Poprawki synchronizacji** — dołączając do synchronizacji na urządzeniu, które ma już dane, obok *Dołącz i scal* możesz teraz wybrać *Zastąp dane tego urządzenia*, a scalenie łączy składy o tej samej nazwie w jeden (pierwszy skład nowego telefonu nie zostaje już obok zsynchronizowanego jako drugi *Mój skład*). Synchronizowane urządzenie nie synchronizuje się już co kilka sekund (napis *Zapisano* ciągle migał), a na złożonym iPhonie Duo menu *Więcej* przewija się, gdy jego wiersze się nie mieszczą.
+
 ## 1.19.0
 
 - **Buildy z galerii dla twoich składów** — w każdy poniedziałek najczęściej kopiowane nowe buildy z galerii dla bohaterów z twoich składów (dla roli ich grupy) pojawiają się na górze strony *Galeria buildów*, a gdy jakieś są, dostajesz powiadomienie. Są wybierane na twoim urządzeniu spośród nowych buildów z tygodnia, więc twoje składy nigdzie nie są wysyłane. Ukryj je do przyszłego tygodnia przyciskiem × albo wyłącz w *Ustawieniach*.

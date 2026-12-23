@@ -26,6 +26,10 @@ Las notas de las versiones recientes en español. Las versiones que no están aq
 - **Privacidad** — tus partidas vienen de Riot a través del servidor de Roster Control, que guarda cada partida que descarga (los Riot ID de los jugadores, los campeones y los resultados) para descargarla una sola vez, y nunca registra quién la pidió. Quitar la cuenta en Configuración borra las partidas guardadas en tu dispositivo. El sitio web ahora tiene Términos del servicio, y la política de privacidad incluye los Riot ID. Un jugador puede pedir que se quite su Riot ID de las partidas del servidor: se reemplaza por “Eliminado por el usuario”.
 - Los campeones cuya ilustración ancha no publica Riot, como Fiddlesticks, ahora muestran su ilustración normal en la página del campeón y en Selección aleatoria en lugar de un espacio vacío.
 
+## 1.19.1
+
+- **Arreglos de la sincronización** — al unirse a la sincronización en un dispositivo que ya tiene datos, ahora se ofrece *Reemplazar los datos de este dispositivo* junto a *Unir y combinar*, y al combinar los rosters con el mismo nombre pasan a ser uno (el primer roster de un móvil nuevo ya no se queda junto al sincronizado como un segundo *Mi roster*). Un dispositivo que sincroniza ya no vuelve a sincronizar cada pocos segundos (el aviso *Guardado* no paraba de parpadear), y en el iPhone Duo plegado el menú *Más* se desplaza cuando sus filas no caben.
+
 ## 1.19.0
 
 - **Builds de la galería para tus rosters** — cada lunes, las builds nuevas más copiadas de la galería para los campeones de tus rosters (para el rol de su grupo) aparecen arriba en la página *Galería de builds*, con un aviso cuando hay alguna. Se eligen en tu dispositivo a partir de las builds nuevas de la semana, así que tus rosters no se envían a ninguna parte. Ocúltalas hasta la próxima semana con ×, o desactívalas en *Configuración*.

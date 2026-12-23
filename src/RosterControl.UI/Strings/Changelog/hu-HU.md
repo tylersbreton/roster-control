@@ -26,6 +26,10 @@ A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jele
 - **Adatvédelem** — a meccseid a Riottól érkeznek a Roster Control szerverén keresztül, amely megőriz minden letöltött meccset (a játékosok Riot ID-jait, hőseit és eredményeit), hogy csak egyszer kelljen letölteni, és soha nem rögzíti, ki kérte. A fiók eltávolítása a Beállításokban törli az eszközödön mentett meccseket. A weboldalon mostantól vannak Felhasználási feltételek, és az adatvédelmi irányelvek kiterjednek a Riot ID-kra. Egy játékos kérheti, hogy a Riot ID-ját vegyék ki a szerver meccseiből: ekkor a „Removed by user” (a felhasználó eltávolította) szöveg kerül a helyére.
 - Azok a hősök, akiknek szélesebb splash-képét a Riot nem teszi közzé, például Fiddlesticks, mostantól a szokásos splash-képüket mutatják a hős oldalán és a Véletlen választásban egy üres hely helyett.
 
+## 1.19.1
+
+- **Szinkronizálási javítások** — ha olyan eszközön csatlakozol a szinkronizáláshoz, amelyen már vannak adatok, a *Csatlakozás és egyesítés* mellett most *Az eszköz adatainak cseréje* is választható, és az egyesítés az azonos nevű kereteket eggyé teszi (egy új telefon első kerete már nem marad a szinkronizált mellett második *Keretem* néven). A szinkronizáló eszköz már nem szinkronizál újra pár másodpercenként (a *Mentve* felirat folyton villogott), és az összehajtott iPhone Duón a *Továbbiak* menü görgethető, ha nem fér ki minden sora.
+
 ## 1.19.0
 
 - **Galériabuildek a kereteidhez** — minden hétfőn a *Buildgaléria* oldal tetején megjelennek a galéria legtöbbször másolt új buildjei a kereteid hőseihez (a keretcsoportjuk szerepére), és ha vannak ilyenek, értesítést kapsz. A hét új buildjei közül az eszközödön válogatjuk őket, így a kereteidet sehová sem küldjük el. Az × gombbal jövő hétig elrejtheted, vagy a *Beállításokban* kikapcsolhatod őket.

@@ -1,0 +1,7 @@
+{
+ "list": "2026-12-23-sync",
+ "items": [
+  "Zastąp dane tego urządzenia",
+  "To urządzenie ma własne składy, buildy lub notatki. Scalenie doda je do zsynchronizowanych danych, więc dostanie je każde urządzenie: składy o tej samej nazwie staną się jednym, a gdy oba mają notatki do tego samego bohatera, zostaną te zsynchronizowane. Zastąpienie wymieni to, co jest tutaj, na zsynchronizowane dane.\n\nNajpierw zapisywana jest kopia zapasowa danych z tego urządzenia."
+ ]
+}

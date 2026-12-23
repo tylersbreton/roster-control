@@ -1,0 +1,7 @@
+{
+ "list": "2026-12-23-sync",
+ "items": [
+  "Daten dieses Geräts ersetzen",
+  "Dieses Gerät hat eigene Kader, Builds oder Notizen. Beim Zusammenführen werden sie zu den synchronisierten Daten hinzugefügt, sodass jedes Gerät sie bekommt: Kader mit demselben Namen werden zu einem, und wenn beide Notizen zum selben Champion haben, bleiben die synchronisierten erhalten. Beim Ersetzen wird das, was hier ist, durch die synchronisierten Daten ersetzt.\n\nZuerst wird eine Sicherung der Daten dieses Geräts gespeichert."
+ ]
+}

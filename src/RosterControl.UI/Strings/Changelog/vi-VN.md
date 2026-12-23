@@ -26,6 +26,10 @@ Ghi chú của các phiên bản gần đây bằng tiếng Việt. Các phiên 
 - **Quyền riêng tư** — các trận đấu của bạn đến từ Riot qua máy chủ của Roster Control, máy chủ này giữ lại mỗi trận nó tải (Riot ID, tướng và kết quả của người chơi) để mỗi trận chỉ phải tải một lần, và không bao giờ ghi lại ai đã yêu cầu. Gỡ tài khoản trong Cài đặt sẽ xóa các trận đã lưu trên thiết bị của bạn. Trang web giờ có Điều khoản dịch vụ, và chính sách quyền riêng tư đề cập đến Riot ID. Người chơi có thể yêu cầu xóa Riot ID của mình khỏi các trận trên máy chủ: nó sẽ được thay bằng “Đã bị người dùng gỡ”.
 - Các tướng mà Riot không công bố hình nền rộng hơn, như Fiddlesticks, giờ hiện hình nền thường trên trang tướng và trong Chọn ngẫu nhiên thay vì một khoảng trống.
 
+## 1.19.1
+
+- **Sửa lỗi đồng bộ** — khi tham gia đồng bộ trên thiết bị đã có dữ liệu, giờ có thêm *Thay dữ liệu của thiết bị này* bên cạnh *Tham gia và gộp*, và khi gộp, các danh sách cùng tên trở thành một (danh sách đầu tiên của điện thoại mới không còn nằm cạnh danh sách đã đồng bộ như một *Danh sách tướng của tôi* thứ hai). Thiết bị đang đồng bộ không còn đồng bộ lại sau mỗi vài giây (dòng *Đã lưu* cứ nhấp nháy), và trên iPhone Duo khi gập, menu *Thêm* cuộn được khi các dòng không vừa.
+
 ## 1.19.0
 
 - **Build trong thư viện cho danh sách tướng của bạn** — mỗi thứ Hai, những build mới được sao chép nhiều nhất trong thư viện build cho các tướng trong danh sách của bạn (theo vai trò của nhóm chứa tướng đó) hiện ở đầu trang *Thư viện build*, kèm thông báo khi có. Chúng được chọn trên thiết bị của bạn từ các build mới trong tuần, nên danh sách tướng của bạn không được gửi đi đâu cả. Ẩn chúng đến tuần sau bằng ×, hoặc tắt trong *Cài đặt*.

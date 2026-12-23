@@ -775,14 +775,17 @@ public sealed partial class RosterRepository
         System.Text.Json.JsonSerializer.Serialize(b.Runes), System.Text.Json.JsonSerializer.Serialize(b.Items),
         string.Join(",", b.SummonerSpells), b.SkillOrder ?? "");
 
-    private async Task<T> WriteAsync<T>(Func<RosterDbContext, Task<T>> action, CancellationToken ct)
+    private Task<T> WriteAsync<T>(Func<RosterDbContext, Task<T>> action, CancellationToken ct) => WriteAsync(action, null, ct);
+
+    /// <param name="changed">Whether the result means something was written (null: always); <see cref="Written"/> is raised only then.</param>
+    private async Task<T> WriteAsync<T>(Func<RosterDbContext, Task<T>> action, Func<T, bool>? changed, CancellationToken ct)
     {
         await _write.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             await using var db = await _factory.CreateDbContextAsync(ct).ConfigureAwait(false);
             var result = await action(db).ConfigureAwait(false);
-            Written?.Invoke(this, EventArgs.Empty);
+            if (changed?.Invoke(result) ?? true) Written?.Invoke(this, EventArgs.Empty);
             return result;
         }
         catch (Exception ex) when (ex is DbUpdateException or SqliteException)

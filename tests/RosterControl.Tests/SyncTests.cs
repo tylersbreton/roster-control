@@ -402,6 +402,10 @@ public class SyncTests
 
         var laptop = await NewDevice("laptop");
         await laptop.Repo.SaveBuildAsync(new Build { ChampionId = "Lux", Name = "Support" });
+        var laptopTop = (await laptop.Repo.GetGroupsAsync()).First(g => g.Role == Position.Top);
+        await laptop.Repo.AddEntryAsync(laptopTop.Id, "Jax", 4, ChampionPriority.Main);
+        await laptop.Repo.AddEntryAsync(laptopTop.Id, "Darius", 2, ChampionPriority.Secondary);
+        await laptop.Repo.AddRosterAsync("Clash", RosterTemplate.Roles);
         await laptop.Repo.SetMatchupAsync("Ahri", "Zed", MatchupKind.WeakAgainst, "My own note");
         Assert.That(await laptop.Repo.HasOwnDataAsync(), Is.True);
         await laptop.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Merge);
@@ -410,7 +414,12 @@ public class SyncTests
         foreach (var d in new[] { pc, laptop })
         {
             Assert.That((await Builds(d)).Single().ChampionId, Is.EqualTo("Lux"), "the laptop's build is added");
-            Assert.That((await d.Repo.GetRostersAsync()).Count, Is.EqualTo(2), "both rosters kept");
+            Assert.That((await d.Repo.GetRostersAsync()).Select(x => x.Name), Is.EquivalentTo(new[] { "My roster", "Clash" }),
+                "the laptop's first roster and the PC's have the same name: one roster; its other roster is added");
+            var top = (await AllGroups(d)).Where(g => g.Role == Position.Top && g.Entries.Count > 0).ToList();
+            Assert.That(top.Single().Entries.Select(e => e.ChampionId), Is.EquivalentTo(new[] { "Darius", "Jax" }),
+                "one Top group with both devices' champions, Darius once (the synced placement)");
+            Assert.That(top.Single().Entries.Single(e => e.ChampionId == "Darius").Proficiency, Is.EqualTo(5));
             var zed = (await d.Repo.GetMatchupsAsync("Ahri")).Single();
             Assert.That(zed.Note, Is.EqualTo("Hold E"), "one matchup, the synced one's note (it was there first)");
         }
@@ -428,6 +437,46 @@ public class SyncTests
         foreach (var d in new[] { pc, laptop })
             Assert.That((await AllGroups(d)).SelectMany(g => g.Entries).Count(e => e.ChampionId == "Garen"), Is.EqualTo(1));
         Assert.That(await laptop.Repo.GetSyncItemsAsync(), Is.EqualTo(await pc.Repo.GetSyncItemsAsync()));
+    }
+
+    [Test]
+    public async Task Joining_with_merge_folds_a_single_roster_into_the_synced_one_whatever_its_name()
+    {
+        var pc = await NewDevice("pc");
+        await pc.Sync.StartAsync();
+        var phone = await NewDevice("phone", "iPhone");
+        var roster = (await phone.Repo.GetRostersAsync()).Single();
+        await phone.Repo.RenameRosterAsync(roster.Id, "내 로스터");
+        var support = (await phone.Repo.GetGroupsAsync()).First(g => g.Role == Position.Support);
+        await phone.Repo.AddEntryAsync(support.Id, "Lulu", 3, ChampionPriority.Main);
+        await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Merge);
+        await pc.Sync.SyncAsync();
+        foreach (var d in new[] { pc, phone })
+        {
+            Assert.That((await d.Repo.GetRostersAsync()).Single().Name, Is.EqualTo("My roster"), "one roster each, the synced one's name");
+            Assert.That((await AllGroups(d)).Count(g => g.Role == Position.Support), Is.EqualTo(1));
+            Assert.That((await AllGroups(d)).Single(g => g.Role == Position.Support).Entries.Single().ChampionId, Is.EqualTo("Lulu"));
+        }
+    }
+
+    [Test]
+    public async Task A_sync_that_brings_nothing_is_not_a_change()
+    {
+        var pc = await NewDevice("pc");
+        await pc.Sync.StartAsync();
+        var phone = await NewDevice("phone", "iPhone");
+        await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+        await pc.Sync.SyncAsync();
+        var written = 0;
+        pc.Repo.Written += (_, _) => written++;
+        await pc.Sync.SyncAsync();
+        await pc.Sync.SyncAsync();
+        Assert.That(written, Is.Zero, "the app syncs again after each change: a sync raising it would sync forever");
+        var top = (await phone.Repo.GetGroupsAsync()).First(g => g.Role == Position.Top);
+        await phone.Repo.AddEntryAsync(top.Id, "Garen", 3, ChampionPriority.Main);
+        await phone.Sync.SyncAsync();
+        await pc.Sync.SyncAsync();
+        Assert.That(written, Is.EqualTo(1), "a sync that brought something is");
     }
 
     [Test]

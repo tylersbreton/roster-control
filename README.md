@@ -417,6 +417,7 @@ rolls a random champion or team in your browser, filtered by role, class and the
   champions in your rosters (picked on your device, so your rosters aren't sent); hide it with × or in *Settings*.
 - **Sync between devices** — rosters, builds, matchups, notes and tier lists stay the same on your PC, Mac, iPhone,
   iPad and Android. *Settings → Sync between devices*, then *Add a device* with a one-time code or QR; no account.
+  A device that already has data joins with *Join and merge* (rosters with the same name become one) or *Replace*.
   Changes sync item by item a few seconds after you make them, encrypted on the device so the server can't read
   them. Settings lists your devices to rename or remove (the others switch to a new key by themselves).
 - **Backup** — export/import all data as JSON; an automatic backup is written daily (last 10 kept).

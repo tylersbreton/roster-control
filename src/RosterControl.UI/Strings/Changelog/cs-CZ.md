@@ -26,6 +26,10 @@ Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazu
 - **Soukromí** — tvé hry přicházejí z Riotu přes server Roster Control, který si každou staženou hru uchovává (Riot ID hráčů, šampiony a výsledky), aby se stahovala jen jednou, a nikdy nezaznamenává, kdo se ptal. Odebráním účtu v Nastavení se smažou hry uložené ve tvém zařízení. Web má nyní Podmínky služby a zásady ochrany soukromí se vztahují i na Riot ID. Hráč může požádat o odstranění svého Riot ID z her na serveru: nahradí se textem „Odebráno uživatelem“.
 - Šampioni, jejichž širší úvodní obrázek Riot nezveřejňuje, jako Fiddlesticks, teď na stránce šampiona a v Náhodném výběru místo prázdného místa ukazují svůj běžný úvodní obrázek.
 
+## 1.19.1
+
+- **Opravy synchronizace** — připojení k synchronizaci na zařízení, které už má data, teď nabízí vedle *Připojit a sloučit* i *Nahradit data tohoto zařízení* a sloučení spojí soupisky se stejným názvem v jednu (první soupiska nového telefonu už nezůstane vedle synchronizované jako druhá *Má soupiska*). Synchronizované zařízení se už nesynchronizuje znovu každých pár sekund (nápis *Uloženo* pořád blikal) a na složeném iPhonu Duo se nabídka *Více* posouvá, když se do ní řádky nevejdou.
+
 ## 1.19.0
 
 - **Buildy z galerie pro tvé soupisky** — každé pondělí se nahoře na stránce *Galerie buildů* ukážou nejkopírovanější nové buildy z galerie pro šampiony z tvých soupisek (pro roli jejich skupiny) a když nějaké jsou, dostaneš upozornění. Vybírají se na tvém zařízení z nových buildů týdne, takže tvé soupisky se nikam neposílají. Skryj je do příštího týdne křížkem ×, nebo je vypni v *Nastavení*.

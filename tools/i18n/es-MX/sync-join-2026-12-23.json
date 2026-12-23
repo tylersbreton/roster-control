@@ -1,0 +1,7 @@
+{
+ "list": "2026-12-23-sync",
+ "items": [
+  "Reemplazar los datos de este dispositivo",
+  "Este dispositivo tiene sus propios rosters, builds o notas. Al combinar, se agregan a los datos sincronizados, así que todos los dispositivos los reciben: los rosters con el mismo nombre pasan a ser uno y, si ambos tienen notas del mismo campeón, se conservan las sincronizadas. Al reemplazar, lo que hay aquí se cambia por los datos sincronizados.\n\nAntes se guarda una copia de seguridad de los datos de este dispositivo."
+ ]
+}
