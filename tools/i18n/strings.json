@@ -3240,6 +3240,7 @@
  {
   "key": "All queues",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
