@@ -185,6 +185,7 @@
  "{0} minutes ago": {
   "other": "{0} phút trước"
  },
+ "{0} new builds in the gallery for your rosters this week.": "Tuần này có {0} build mới trong thư viện cho danh sách tướng của bạn.",
  "{0} new groups": {
   "other": "{0} nhóm mới"
  },
@@ -902,6 +903,7 @@
  "Hide ranked": "Ẩn tướng đã xếp bậc",
  "Hide rostered": "Ẩn tướng đã có",
  "Hide this warning for this build (it's on purpose)": "Ẩn cảnh báo này cho build này (cố ý)",
+ "Hide until next week (Settings can turn these off)": "Ẩn đến tuần sau (có thể tắt trong Cài đặt)",
  "Hide until the next start": "Ẩn đến lần khởi động sau",
  "Highest": "Cao nhất",
  "Highest first": "Cao nhất trước",
@@ -1149,6 +1151,8 @@
  "New build (Ctrl+N)": "Build mới (Ctrl+N)",
  "New champion": "Tướng mới",
  "New draft": "Lượt cấm chọn mới",
+ "NEW FOR YOUR ROSTERS": "MỚI CHO DANH SÁCH TƯỚNG CỦA BẠN",
+ "New gallery builds for your rosters each Monday": "Build mới trong thư viện cho danh sách tướng của bạn vào mỗi thứ Hai",
  "New group": "Nhóm mới",
  "New group (Rosters) · new build (champion)": "Nhóm mới (Danh sách tướng) · build mới (tướng)",
  "New group {0}": "Nhóm mới {0}",
@@ -1854,6 +1858,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Client Liên Minh Huyền Thoại không gán vai trò cho người chơi này, nên không có gì để gợi ý cho họ.",
  "The least {0} an item should have (empty for any)": "Mức {0} tối thiểu mà trang bị phải có (để trống nếu không giới hạn)",
  "The list is empty.": "Danh sách trống.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Những build được sao chép nhiều nhất đăng trong tuần này cho các tướng trong danh sách của bạn. Được chọn trên thiết bị này: danh sách tướng của bạn không được gửi đi.",
  "The name shown on the team": "Tên hiển thị trong đội",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "Thay đổi tướng của phiên bản mới nhất được tính vài giờ sau khi phiên bản ra mắt.",
  "The newest stats are from {0}. They're normally collected every night, ": "Số liệu mới nhất là từ {0}. Thông thường chúng được thu thập mỗi đêm, ",

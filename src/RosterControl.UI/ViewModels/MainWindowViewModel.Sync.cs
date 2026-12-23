@@ -107,6 +107,7 @@ public sealed partial class MainWindowViewModel
             _ = SyncNowAsync(quiet: true);
         if (!IsLoading) _ = CheckGalleryCopiesAsync();
         if (!IsLoading) _ = CheckFeedbackAsync();
+        if (!IsLoading) _ = CheckGalleryPicksAsync();
     }
 
     /// <summary>The app is going to the background (phones and tablets): send what changed while it can.</summary>

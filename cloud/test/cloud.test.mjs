@@ -1202,6 +1202,25 @@ test("a published build is listed, copied and counted, and only its device can c
   assert.equal((await handle(post("/v1/gallery/copy", { id }, "192.0.2.9"), env)).status, 404);
 });
 
+test("the week's new builds: copied at least once, published in the last 7 days, not taken down, most copied first", async () => {
+  const db = database();
+  const env = { DB: d1(db) };
+  const made = [];
+  for (const [i, name] of ["Old", "Uncopied", "Hidden", "Once", "Twice"].entries())
+    made.push((await (await handle(galleryPublish({ name, champion: ["Ahri", "Zed", "Lux", "Jinx", "Thresh"][i] }, `192.0.2.${10 + i}`), env)).json()).id);
+  const [old, , hidden, once, twice] = made;
+  for (const [id, ips] of [[old, ["198.51.100.1"]], [hidden, ["198.51.100.2"]], [once, ["198.51.100.3"]], [twice, ["198.51.100.4", "198.51.100.5"]]])
+    for (const ip of ips) await handle(post("/v1/gallery/copy", { id }, ip), env);
+  db.prepare("UPDATE gallery_builds SET created_at = ?1 WHERE id = ?2").run(Date.now() - 8 * 86_400_000, old);
+  db.prepare("UPDATE gallery_builds SET hidden = 1 WHERE id = ?1").run(hidden);
+  const response = await handle(new Request("https://worker.test/v1/gallery/week"), env);
+  assert.match(response.headers.get("Cache-Control"), /public, max-age=3600/, "the same for everyone, kept an hour");
+  const { builds } = await response.json();
+  assert.deepEqual(builds.map(b => [b.name, b.champion, b.copies]), [["Twice", "Thresh", 2], ["Once", "Jinx", 1]]);
+  assert.deepEqual(builds[0].build, galleryBuild);
+  assert.equal("owner" in builds[0], false);
+});
+
 test("gallery reports wait for review and nothing hides by itself", async () => {
   const db = database();
   const env = { DB: d1(db) };

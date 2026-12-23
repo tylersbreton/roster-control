@@ -2,6 +2,10 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.19.0
+
+- **Gallery picks for your rosters** — each Monday, the most-copied new builds in the build gallery for champions in your rosters (for the role of their roster group) show at the top of the *Build gallery* page, with a notice when there are any. They're picked on your device from the week's new builds, so your rosters aren't sent anywhere. Hide them until next week with ×, or turn them off in *Settings*.
+
 ## 1.18.0
 
 - **Build gallery** — share your builds and copy other people's. Publish a build from its menu on a champion's *Builds* tab (right-click it, or press and hold on a touchscreen) with a short description and, if you like, a nickname; your notes stay private. Browse the gallery from the top of the *Builds* tab or the new *Build gallery* page: most copied or newest, by role, from this patch and the two before (or older too). *Copy to my builds* saves one as your own. Change a published build and update it, or take it down, from the same menu. Anyone can report a build, and reports are reviewed. Builds you copy follow their author: when they update one, its card says what changed and *Update* brings it in; if you changed your copy too, keep yours and add the update as a separate build.

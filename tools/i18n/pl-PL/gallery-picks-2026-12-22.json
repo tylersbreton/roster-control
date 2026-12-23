@@ -1,0 +1,15 @@
+{
+ "list": "2026-12-22-2",
+ "items": [
+  {
+   "one": "W tym tygodniu w galerii jest {0} nowy build dla twoich składów.",
+   "few": "W tym tygodniu w galerii są {0} nowe buildy dla twoich składów.",
+   "many": "W tym tygodniu w galerii jest {0} nowych buildów dla twoich składów.",
+   "other": "W tym tygodniu w galerii jest {0} nowego buildu dla twoich składów."
+  },
+  "Ukryj do przyszłego tygodnia (można wyłączyć w Ustawieniach)",
+  "NOWOŚCI DLA TWOICH SKŁADÓW",
+  "Nowe buildy z galerii dla twoich składów w każdy poniedziałek",
+  "Najczęściej kopiowane buildy opublikowane w tym tygodniu dla bohaterów z twoich składów. Wybierane na tym urządzeniu: twoje składy nie są wysyłane."
+ ]
+}

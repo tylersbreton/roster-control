@@ -2,6 +2,10 @@
 
 Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce gösterilir (CHANGELOG.md).
 
+## 1.19.0
+
+- **Kadroların için galeri dizilimleri** — her pazartesi, kadrolarındaki şampiyonlar için (kadro grubunun rolüne göre) dizilim galerisindeki en çok kopyalanan yeni dizilimler *Dizilim galerisi* sayfasının en üstünde gösterilir; varsa bir bildirim gelir. Haftanın yeni dizilimleri arasından cihazında seçilir, yani kadroların hiçbir yere gönderilmez. × ile gelecek haftaya kadar gizle ya da *Ayarlar*'dan kapat.
+
 ## 1.18.0
 
 - **Dizilim galerisi** — dizilimlerini paylaş ve başkalarınınkini kopyala. Bir dizilimi, şampiyonun *Dizilimler* sekmesindeki menüsünden (sağ tıkla ya da dokunmatik ekranda basılı tut) kısa bir açıklama ve istersen bir takma adla yayınla; notların gizli kalır. Galeriye *Dizilimler* sekmesinin üstünden ya da yeni *Dizilim galerisi* sayfasından göz at: en çok kopyalanan veya en yeni, role göre, bu yamadan ve ondan önceki iki yamadan (ya da daha eskilerden de). *Dizilimlerime kopyala* birini kendi dizilimin olarak kaydeder. Yayınladığın bir dizilimi değiştirip güncelleyebilir ya da aynı menüden kaldırabilirsin. Herkes bir dizilimi bildirebilir ve bildirimler incelenir. Kopyaladığın dizilimler yazarını izler: yazar birini güncellediğinde kartında neyin değiştiği yazar ve *Güncelle* onu getirir; kopyanı da değiştirdiysen seninkini koru ve güncellemeyi ayrı bir dizilim olarak ekle.

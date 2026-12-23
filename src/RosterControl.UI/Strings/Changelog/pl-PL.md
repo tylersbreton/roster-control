@@ -2,6 +2,10 @@
 
 Informacje o ostatnich wersjach po polsku. Wersje, których tu brakuje, są wyświetlane po angielsku (CHANGELOG.md).
 
+## 1.19.0
+
+- **Buildy z galerii dla twoich składów** — w każdy poniedziałek najczęściej kopiowane nowe buildy z galerii dla bohaterów z twoich składów (dla roli ich grupy) pojawiają się na górze strony *Galeria buildów*, a gdy jakieś są, dostajesz powiadomienie. Są wybierane na twoim urządzeniu spośród nowych buildów z tygodnia, więc twoje składy nigdzie nie są wysyłane. Ukryj je do przyszłego tygodnia przyciskiem × albo wyłącz w *Ustawieniach*.
+
 ## 1.18.0
 
 - **Galeria buildów** — udostępniaj swoje buildy i kopiuj cudze. Opublikuj build z jego menu na karcie *Buildy* bohatera (kliknij prawym przyciskiem albo na ekranie dotykowym przytrzymaj) z krótkim opisem i, jeśli chcesz, pseudonimem; twoje notatki zostają prywatne. Przeglądaj galerię od góry karty *Buildy* albo na nowej stronie *Galeria buildów*: najczęściej kopiowane lub najnowsze, według roli, z tego patcha i dwóch poprzednich (lub także starszych). *Kopiuj do moich buildów* zapisuje wybrany jako twój własny. Zmień opublikowany build i zaktualizuj go albo usuń z galerii z tego samego menu. Każdy może zgłosić build, a zgłoszenia są sprawdzane. Skopiowane buildy podążają za autorem: gdy zaktualizuje jeden z nich, jego karta mówi, co się zmieniło, a *Zaktualizuj* to wprowadza; jeśli twoją kopię też zmieniono, zostaw swoją i dodaj aktualizację jako osobny build.

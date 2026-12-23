@@ -2,6 +2,10 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
+## 1.19.0
+
+- **Builds de la galería para tus rosters** — cada lunes, las builds nuevas más copiadas de la galería para los campeones de tus rosters (para el rol de su grupo) aparecen arriba en la página *Galería de builds*, con un aviso cuando hay alguna. Se eligen en tu dispositivo a partir de las builds nuevas de la semana, así que tus rosters no se envían a ningún lado. Ocúltalas hasta la próxima semana con ×, o desactívalas en *Configuración*.
+
 ## 1.18.0
 
 - **Galería de builds** — comparte tus builds y copia las de otras personas. Publica una build desde su menú en la pestaña *Builds* de un campeón (clic derecho, o mantén presionado en una pantalla táctil) con una descripción corta y, si quieres, un apodo; tus notas siguen siendo privadas. Explora la galería desde la parte superior de la pestaña *Builds* o en la nueva página *Galería de builds*: más copiadas o más recientes, por rol, del parche actual y los dos anteriores (o también de los anteriores). *Copiar en mis builds* guarda una como tuya. Cambia una build publicada y actualízala, o retírala, desde el mismo menú. Cualquiera puede reportar una build, y los reportes se revisan. Las builds que copias siguen a su autor: cuando actualiza una, su tarjeta dice qué cambió y *Actualizar* la trae; si también cambiaste tu copia, quédate con la tuya y agrega la actualización como una build aparte.

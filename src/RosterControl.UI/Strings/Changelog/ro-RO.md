@@ -2,6 +2,10 @@
 
 Notele versiunilor recente în limba română. Versiunile care lipsesc de aici apar în engleză (CHANGELOG.md).
 
+## 1.19.0
+
+- **Build-uri din galerie pentru loturile tale** — în fiecare luni, cele mai copiate build-uri noi din galerie pentru campionii din loturile tale (pentru rolul grupului lor) apar în partea de sus a paginii *Galeria de build-uri*, cu o notificare când există. Sunt alese pe dispozitivul tău dintre build-urile noi ale săptămânii, așa că loturile tale nu sunt trimise nicăieri. Ascunde-le până săptămâna viitoare cu × sau dezactivează-le din *Setări*.
+
 ## 1.18.0
 
 - **Galeria de build-uri** — partajează-ți build-urile și copiază-le pe ale altora. Publică un build din meniul lui, în fila *Build-uri* a unui campion (clic dreapta sau, pe un ecran tactil, apasă lung), cu o scurtă descriere și, dacă vrei, o poreclă; notițele tale rămân private. Răsfoiește galeria din partea de sus a filei *Build-uri* sau în noua pagină *Galeria de build-uri*: cele mai copiate sau cele mai noi, după rol, din acest patch și din cele două dinaintea lui (sau și din cele mai vechi). *Copiază în build-urile mele* salvează unul ca al tău. Modifică un build publicat și actualizează-l sau retrage-l din același meniu. Oricine poate raporta un build, iar rapoartele sunt verificate. Build-urile pe care le copiezi își urmează autorul: când îl actualizează pe unul, cardul lui spune ce s-a schimbat, iar *Actualizează* îl aduce; dacă ai modificat și copia ta, păstreaz-o pe a ta și adaugă actualizarea ca build separat.

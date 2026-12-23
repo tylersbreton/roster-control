@@ -15,6 +15,12 @@ public interface IBuildGallery
     /// <summary>Builds by id (your own published ones, to show their copies), hidden ones included and marked.</summary>
     Task<IReadOnlyList<GalleryBuild>> GetAsync(IReadOnlyList<string> ids, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The builds published in the last 7 days that someone copied, most copied first (at most 200). The same list for
+    /// everyone: the app picks the ones for its own rosters (<see cref="Rules.GalleryPicks"/>), so nothing is sent.
+    /// </summary>
+    Task<IReadOnlyList<GalleryBuild>> WeekAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Publishes a build; returns its gallery id. <paramref name="key"/> is the device's secret for it.</summary>
     Task<string> PublishAsync(GalleryUpload upload, string key, CancellationToken cancellationToken = default);
 

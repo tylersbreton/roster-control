@@ -208,6 +208,10 @@
   "one": "{0} perce",
   "other": "{0} perce"
  },
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "Ezen a héten {0} új build van a galériában a kereteidhez.",
+  "other": "Ezen a héten {0} új build van a galériában a kereteidhez."
+ },
  "{0} new groups": {
   "one": "{0} új csoport",
   "other": "{0} új csoport"
@@ -944,6 +948,7 @@
  "Hide ranked": "Besoroltak elrejtése",
  "Hide rostered": "Keretbeliek elrejtése",
  "Hide this warning for this build (it's on purpose)": "A figyelmeztetés elrejtése ennél a buildnél (szándékos)",
+ "Hide until next week (Settings can turn these off)": "Elrejtés jövő hétig (a Beállításokban kikapcsolható)",
  "Hide until the next start": "Elrejtés a következő indításig",
  "Highest": "Legmagasabb",
  "Highest first": "Legmagasabb elöl",
@@ -1195,6 +1200,8 @@
  "New build (Ctrl+N)": "Új build (Ctrl+N)",
  "New champion": "Új hős",
  "New draft": "Új draft",
+ "NEW FOR YOUR ROSTERS": "ÚJ A KERETEIDHEZ",
+ "New gallery builds for your rosters each Monday": "Minden hétfőn új galériabuildek a kereteidhez",
  "New group": "Új csoport",
  "New group (Rosters) · new build (champion)": "Új csoport (Keretek) · új build (hős)",
  "New group {0}": "Új csoport {0}",
@@ -1905,6 +1912,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "A League kliens nem adott szerepet ennek a játékosnak, így nincs mit javasolni neki.",
  "The least {0} an item should have (empty for any)": "A legkevesebb {0}, ami egy tárgyon legyen (üres: bármennyi)",
  "The list is empty.": "A lista üres.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Az ezen a héten a kereteid hőseihez közzétett, legtöbbször másolt buildek. Ezen az eszközön válogatjuk: a kereteidet nem küldjük el.",
  "The name shown on the team": "A csapatban megjelenő név",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "A legújabb patch hősváltozásai néhány órával a megjelenése után készülnek el.",
  "The newest stats are from {0}. They're normally collected every night, ": "A legújabb statok ekkoriak: {0}. Általában minden éjjel gyűjtjük őket, ",

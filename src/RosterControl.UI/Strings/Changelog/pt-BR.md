@@ -2,6 +2,10 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
+## 1.19.0
+
+- **Builds da galeria para seus elencos** — toda segunda-feira, as builds novas mais copiadas da galeria para os campeões dos seus elencos (para a rota do grupo deles) aparecem no topo da página *Galeria de builds*, com um aviso quando houver alguma. Elas são escolhidas no seu dispositivo a partir das builds novas da semana, então seus elencos não são enviados a lugar nenhum. Oculte-as até a próxima semana com × ou desative-as em *Configurações*.
+
 ## 1.18.0
 
 - **Galeria de builds** — compartilhe suas builds e copie as de outras pessoas. Publique uma build pelo menu dela na aba *Builds* de um campeão (clique com o botão direito, ou mantenha pressionado em uma tela sensível ao toque) com uma descrição curta e, se quiser, um apelido; suas notas continuam privadas. Navegue pela galeria no topo da aba *Builds* ou na nova página *Galeria de builds*: mais copiadas ou mais recentes, por rota, do patch atual e dos dois anteriores (ou também dos mais antigos). *Copiar para minhas builds* salva uma como sua. Altere uma build publicada e atualize-a, ou remova-a, pelo mesmo menu. Qualquer pessoa pode denunciar uma build, e as denúncias são analisadas. As builds que você copia seguem o autor: quando ele atualiza uma, o card dela diz o que mudou e *Atualizar* traz a mudança; se você também alterou sua cópia, mantenha a sua e adicione a atualização como uma build separada.

@@ -2,6 +2,10 @@
 
 A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jelennek meg (CHANGELOG.md).
 
+## 1.19.0
+
+- **Galériabuildek a kereteidhez** — minden hétfőn a *Buildgaléria* oldal tetején megjelennek a galéria legtöbbször másolt új buildjei a kereteid hőseihez (a keretcsoportjuk szerepére), és ha vannak ilyenek, értesítést kapsz. A hét új buildjei közül az eszközödön válogatjuk őket, így a kereteidet sehová sem küldjük el. Az × gombbal jövő hétig elrejtheted, vagy a *Beállításokban* kikapcsolhatod őket.
+
 ## 1.18.0
 
 - **Buildgaléria** — oszd meg a buildjeidet, és másold át másokét. Tegyél közzé egy buildet a hős *Buildek* fülén a menüjéből (jobb kattintás, érintőképernyőn nyomva tartás) rövid leírással és, ha szeretnéd, becenévvel; a jegyzeteid privátak maradnak. Böngészd a galériát a *Buildek* fül tetejéről vagy az új *Buildgaléria* oldalon: legtöbbet másolt vagy legújabb, szerep szerint, ebből a patchből és az előtte lévő kettőből (vagy a régebbiekből is). A *Másolás a buildjeimbe* a sajátodként menti el. A közzétett buildet módosíthatod és frissítheted, vagy leveheted ugyanabból a menüből. Bárki jelenthet buildet, a jelentéseket pedig átnézzük. A másolt buildek követik a készítőjüket: amikor frissíti az egyiket, a kártyáján ott van, mi változott, a *Frissítés* pedig behozza; ha a másolatodat is módosítottad, tartsd meg a sajátodat, és add hozzá a frissítést külön buildként.

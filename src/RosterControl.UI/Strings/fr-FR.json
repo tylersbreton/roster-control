@@ -208,6 +208,10 @@
   "one": "il y a {0} minute",
   "other": "il y a {0} minutes"
  },
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "{0} nouvelle build dans la galerie pour vos rosters cette semaine.",
+  "other": "{0} nouvelles builds dans la galerie pour vos rosters cette semaine."
+ },
  "{0} new groups": {
   "one": "{0} nouveau groupe",
   "other": "{0} nouveaux groupes"
@@ -946,6 +950,7 @@
  "Hide ranked": "Masquer les classés",
  "Hide rostered": "Masquer ceux du roster",
  "Hide this warning for this build (it's on purpose)": "Masquer cet avertissement pour cette build (c'est voulu)",
+ "Hide until next week (Settings can turn these off)": "Masquer jusqu'à la semaine prochaine (désactivable dans Paramètres)",
  "Hide until the next start": "Masquer jusqu'au prochain lancement",
  "Highest": "Le plus haut",
  "Highest first": "Du plus haut au plus bas",
@@ -1198,6 +1203,8 @@
  "New build (Ctrl+N)": "Nouvelle build (Ctrl+N)",
  "New champion": "Nouveau champion",
  "New draft": "Nouvelle draft",
+ "NEW FOR YOUR ROSTERS": "NOUVEAU POUR VOS ROSTERS",
+ "New gallery builds for your rosters each Monday": "Nouvelles builds de la galerie pour vos rosters chaque lundi",
  "New group": "Nouveau groupe",
  "New group (Rosters) · new build (champion)": "Nouveau groupe (Rosters) · nouvelle build (champion)",
  "New group {0}": "Nouveau groupe {0}",
@@ -1916,6 +1923,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Le client League n'a pas donné de rôle à ce joueur, il n'y a donc rien à lui suggérer.",
  "The least {0} an item should have (empty for any)": "Le minimum de {0} qu'un objet doit avoir (vide pour n'importe quelle valeur)",
  "The list is empty.": "La liste est vide.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Les builds les plus copiées publiées cette semaine pour les champions de vos rosters. Choisies sur cet appareil : vos rosters ne sont pas envoyés.",
  "The name shown on the team": "Le nom affiché dans l'équipe",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "Les changements des champions du dernier patch sont calculés quelques heures après sa sortie.",
  "The newest stats are from {0}. They're normally collected every night, ": "Les statistiques les plus récentes datent du {0}. Elles sont normalement collectées chaque nuit, ",

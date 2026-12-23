@@ -250,6 +250,12 @@
   "many": "{0} минут назад",
   "other": "{0} минуты назад"
  },
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "На этой неделе в галерее {0} новая сборка для ваших составов.",
+  "few": "На этой неделе в галерее {0} новые сборки для ваших составов.",
+  "many": "На этой неделе в галерее {0} новых сборок для ваших составов.",
+  "other": "На этой неделе в галерее {0} новой сборки для ваших составов."
+ },
  "{0} new groups": {
   "one": "{0} новая группа",
   "few": "{0} новые группы",
@@ -1020,6 +1026,7 @@
  "Hide ranked": "Скрыть распределённых",
  "Hide rostered": "Скрыть из состава",
  "Hide this warning for this build (it's on purpose)": "Скрыть это предупреждение для этой сборки (так задумано)",
+ "Hide until next week (Settings can turn these off)": "Скрыть до следующей недели (можно отключить в настройках)",
  "Hide until the next start": "Скрыть до следующего запуска",
  "Highest": "Наибольший",
  "Highest first": "По убыванию",
@@ -1279,6 +1286,8 @@
  "New build (Ctrl+N)": "Новая сборка (Ctrl+N)",
  "New champion": "Новый чемпион",
  "New draft": "Новый драфт",
+ "NEW FOR YOUR ROSTERS": "НОВОЕ ДЛЯ ВАШИХ СОСТАВОВ",
+ "New gallery builds for your rosters each Monday": "Новые сборки из галереи для ваших составов каждый понедельник",
  "New group": "Новая группа",
  "New group (Rosters) · new build (champion)": "Новая группа (Составы) · новая сборка (чемпион)",
  "New group {0}": "Новая группа {0}",
@@ -1999,6 +2008,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Клиент League не назначил этому игроку роль, поэтому предложить ему нечего.",
  "The least {0} an item should have (empty for any)": "Минимальное значение {0} у предмета (пусто — любое)",
  "The list is empty.": "Список пуст.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Самые копируемые сборки, опубликованные на этой неделе для чемпионов из ваших составов. Подбираются на этом устройстве: ваши составы никуда не отправляются.",
  "The name shown on the team": "Имя, которое будет показано в команде",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "Изменения чемпионов в последнем патче рассчитываются через несколько часов после его выхода.",
  "The newest stats are from {0}. They're normally collected every night, ": "Последняя статистика — от {0}. Обычно она собирается каждую ночь, ",

@@ -2,6 +2,10 @@
 
 Le note delle versioni recenti in italiano. Le versioni che non compaiono qui vengono mostrate in inglese (CHANGELOG.md).
 
+## 1.19.0
+
+- **Build della galleria per i tuoi roster** — ogni lunedì, le nuove build più copiate della galleria per i campioni dei tuoi roster (per il ruolo del loro gruppo) compaiono in cima alla pagina *Galleria delle build*, con un avviso quando ce ne sono. Vengono scelte sul tuo dispositivo tra le nuove build della settimana, quindi i tuoi roster non vengono inviati da nessuna parte. Nascondile fino alla settimana prossima con ×, oppure disattivale nelle *Impostazioni*.
+
 ## 1.18.0
 
 - **Galleria delle build** — condividi le tue build e copia quelle degli altri. Pubblica una build dal suo menu nella scheda *Build* di un campione (clic destro, o tieni premuto su un touchscreen) con una breve descrizione e, se vuoi, un nickname; le tue note restano private. Sfoglia la galleria dalla parte alta della scheda *Build* o dalla nuova pagina *Galleria delle build*: più copiate o più recenti, per ruolo, dalla patch attuale e dalle due precedenti (o anche più vecchie). *Copia nelle mie build* ne salva una come tua. Modifica una build pubblicata e aggiornala, o rimuovila, dallo stesso menu. Chiunque può segnalare una build, e le segnalazioni vengono controllate. Le build che copi seguono il loro autore: quando ne aggiorna una, la sua scheda dice cosa è cambiato e *Aggiorna* la porta con sé; se hai modificato anche la tua copia, tieni la tua e aggiungi l'aggiornamento come build separata.

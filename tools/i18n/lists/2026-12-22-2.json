@@ -1,0 +1,33 @@
+[
+ {
+  "key": "{0} new builds in the gallery for your rosters this week.",
+  "plural": "{0} new build in the gallery for your rosters this week.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.GalleryPicks.cs"
+  ]
+ },
+ {
+  "key": "Hide until next week (Settings can turn these off)",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "NEW FOR YOUR ROSTERS",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ },
+ {
+  "key": "New gallery builds for your rosters each Monday",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.",
+  "files": [
+   "src/RosterControl.UI/Views/BuildGalleryView.axaml"
+  ]
+ }
+]

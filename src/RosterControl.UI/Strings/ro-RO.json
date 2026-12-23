@@ -229,6 +229,11 @@
   "few": "acum {0} minute",
   "other": "acum {0} de minute"
  },
+ "{0} new builds in the gallery for your rosters this week.": {
+  "one": "Săptămâna asta e {0} build nou în galerie pentru loturile tale.",
+  "few": "Săptămâna asta sunt {0} build-uri noi în galerie pentru loturile tale.",
+  "other": "Săptămâna asta sunt {0} de build-uri noi în galerie pentru loturile tale."
+ },
  "{0} new groups": {
   "one": "{0} grup nou",
   "few": "{0} grupuri noi",
@@ -982,6 +987,7 @@
  "Hide ranked": "Ascunde clasații",
  "Hide rostered": "Ascunde cei din lot",
  "Hide this warning for this build (it's on purpose)": "Ascunde acest avertisment pentru acest build (e intenționat)",
+ "Hide until next week (Settings can turn these off)": "Ascunde până săptămâna viitoare (se poate dezactiva din Setări)",
  "Hide until the next start": "Ascunde până la următoarea pornire",
  "Highest": "Cel mai mare",
  "Highest first": "Descrescător",
@@ -1237,6 +1243,8 @@
  "New build (Ctrl+N)": "Build nou (Ctrl+N)",
  "New champion": "Campion nou",
  "New draft": "Draft nou",
+ "NEW FOR YOUR ROSTERS": "NOU PENTRU LOTURILE TALE",
+ "New gallery builds for your rosters each Monday": "Build-uri noi din galerie pentru loturile tale în fiecare luni",
  "New group": "Grup nou",
  "New group (Rosters) · new build (champion)": "Grup nou (Loturi) · build nou (campion)",
  "New group {0}": "Grup nou {0}",
@@ -1952,6 +1960,7 @@
  "The League client didn't give this player a role, so there's nothing to suggest for them.": "Clientul League nu i-a dat un rol acestui jucător, deci nu e nimic de sugerat pentru el.",
  "The least {0} an item should have (empty for any)": "Cel mai mic {0} pe care trebuie să-l aibă un obiect (gol pentru oricât)",
  "The list is empty.": "Lista e goală.",
+ "The most-copied builds published this week for champions in your rosters. Picked on this device: your rosters aren't sent.": "Cele mai copiate build-uri publicate săptămâna asta pentru campionii din loturile tale. Alese pe acest dispozitiv: loturile tale nu sunt trimise.",
  "The name shown on the team": "Numele afișat în echipă",
  "The newest patch's champion changes are worked out a few hours after it comes out.": "Schimbările la campioni din cel mai nou patch sunt calculate la câteva ore după lansare.",
  "The newest stats are from {0}. They're normally collected every night, ": "Cele mai noi statistici sunt din {0}. De obicei sunt colectate în fiecare noapte, ",
