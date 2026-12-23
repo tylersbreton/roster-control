@@ -1,0 +1,38 @@
+[
+ {
+  "key": "Add the enemy champions (tap or drag them from the list, or tap Add enemy). Your roster is ranked using the Good against / Weak against matchups recorded on each champion's page — including ones you noted from the enemy's side — and, for matchups you haven't noted, OP.GG's Emerald+ win rates.",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPicksView.axaml"
+  ]
+ },
+ {
+  "key": "Tab {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs"
+  ]
+ },
+ {
+  "key": "Tabs",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Tap a cell to level that ability at that level; tap again to clear.",
+  "files": [
+   "src/RosterControl.UI/Views/SpellsSkillsView.axaml"
+  ]
+ },
+ {
+  "key": "The four pages on the tab bar. Every other page is in More.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Use the default tabs",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ }
+]

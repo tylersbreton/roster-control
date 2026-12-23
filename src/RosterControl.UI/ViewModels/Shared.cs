@@ -164,25 +164,78 @@ public sealed record ItemDragData(string ItemId, ItemInfo? Item, string ImageUrl
     public string Label => Item?.Name ?? L.F("Item {0}", ItemId);
 }
 
-/// <summary>Colours that depend on data (priorities, roles, matchup kinds). Static colours live in Styles/Tokens.axaml.</summary>
+/// <summary>
+/// Colours that depend on data (priorities, roles, matchup kinds). Static colours live in Styles/Tokens.axaml. The values
+/// below are the dark theme's; <see cref="Hex"/> gives the theme's own: <see cref="Gold"/> and <see cref="GoldLight"/>
+/// follow the accent, and on the light theme every colour too faint to read there is darkened (same hue). Brushes
+/// handed out on the UI thread change with the theme and accent; ones asked for elsewhere keep the colours of the moment.
+/// <see cref="Fixed"/> is for places that stay dark whatever the theme (the rune page, share images, stream overlays).
+/// </summary>
 public static class Palette
 {
-    private static readonly Dictionary<string, IBrush> Cache = [];
+    private static readonly Dictionary<string, SolidColorBrush> Live = [];
+    private static readonly Dictionary<string, IBrush> Frozen = [];
+    private static readonly Dictionary<string, IBrush> FixedCache = [];
+    private static volatile bool _light;
+    private static AppTheme.Palette _accent = AppTheme.Derive(Color.Parse(AppTheme.DefaultAccent), dark: true);
 
+    /// <summary>The theme's brush for a colour (#RRGGBB or #AARRGGBB, given in its dark-theme value).</summary>
     public static IBrush Hex(string hex)
     {
-        lock (Cache)
+        if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
         {
-            if (!Cache.TryGetValue(hex, out var b)) Cache[hex] = b = new SolidColorBrush(Color.Parse(hex)).ToImmutable();
+            if (!Live.TryGetValue(hex, out var live)) Live[hex] = live = new SolidColorBrush(Themed(hex));
+            return live;
+        }
+        lock (Frozen)
+        {
+            var key = $"{(_light ? 'L' : 'D')}{_accent.Gold}{hex}";
+            if (!Frozen.TryGetValue(key, out var b)) Frozen[key] = b = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Themed(hex));
             return b;
         }
     }
 
-    public static IBrush Soft(string hex, byte alpha = 0x26)
+    public static IBrush Soft(string hex, byte alpha = 0x26) => Hex(WithAlpha(hex, alpha));
+
+    /// <summary>A brush that never changes with the theme, for surfaces that are dark in both.</summary>
+    public static IBrush Fixed(string hex)
+    {
+        lock (FixedCache)
+        {
+            if (!FixedCache.TryGetValue(hex, out var b)) FixedCache[hex] = b = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(hex));
+            return b;
+        }
+    }
+
+    public static IBrush FixedSoft(string hex, byte alpha = 0x26) => Fixed(WithAlpha(hex, alpha));
+
+    /// <summary>The theme's value of a colour given in its dark-theme value.</summary>
+    public static Color Themed(string hex)
     {
         var c = Color.Parse(hex);
-        return Hex($"#{alpha:X2}{c.R:X2}{c.G:X2}{c.B:X2}");
+        var rgb = Color.FromRgb(c.R, c.G, c.B);
+        var themed = rgb == GoldColor ? _accent.Gold
+            : rgb == GoldLightColor ? _accent.Light
+            : _light ? AppTheme.ForLightBackground(rgb) : rgb;
+        return Color.FromArgb(c.A, themed.R, themed.G, themed.B);
     }
+
+    /// <summary>Called on the UI thread when the theme or the accent changes: every live brush takes the new colours.</summary>
+    public static void Restyle(bool light)
+    {
+        _light = light;
+        _accent = AppTheme.Derive(AppTheme.Accent, dark: !light);
+        foreach (var (hex, brush) in Live) brush.Color = Themed(hex);
+    }
+
+    private static string WithAlpha(string hex, byte alpha)
+    {
+        var c = Color.Parse(hex);
+        return $"#{alpha:X2}{c.R:X2}{c.G:X2}{c.B:X2}";
+    }
+
+    private static readonly Color GoldColor = Color.Parse(Gold);
+    private static readonly Color GoldLightColor = Color.Parse(GoldLight);
 
     public const string Gold = "#C8AA6E";
     public const string GoldLight = "#F0E6D2";
@@ -277,6 +330,11 @@ public sealed partial class FilterOption : ObservableObject
     /// <summary>Translated when shown (option lists made in English, e.g. stat names, are translated here).</summary>
     public string Label => L.T(_label);
     public object? Value { get; }
+
+    /// <summary>A role: selected, its chip takes the role's colour (<see cref="Tint"/>, <see cref="TintSoft"/>).</summary>
+    public bool IsRole => Value is Position;
+    public IBrush? Tint => Value is Position p ? Palette.Hex(Palette.RoleHex(p)) : null;
+    public IBrush? TintSoft => Value is Position p ? Palette.Soft(Palette.RoleHex(p), 0x30) : null;
     public string? IconUrl { get; }
     public string? IconKind { get; }
     public bool HasIconUrl => IconUrl is not null;

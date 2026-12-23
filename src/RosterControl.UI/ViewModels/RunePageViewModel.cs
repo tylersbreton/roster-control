@@ -47,12 +47,12 @@ public sealed partial class RunePageViewModel : ObservableObject
     public string PrimaryName => PrimaryTree?.Name.ToUpperDisplay() ?? L.T("CHOOSE A PATH");
     public string PrimaryTagline => PrimaryTree?.Tagline ?? L.T("Select your primary path to begin.");
     public string? PrimaryIconUrl => PrimaryTree is { } t ? AssetUrls.Rune(t.IconPath) : null;
-    public IBrush PrimaryAccent => Palette.Hex(PrimaryTree?.Color ?? Palette.Gold);
-    public IBrush PrimaryAccentSoft => Palette.Soft(PrimaryTree?.Color ?? Palette.Gold, 0x40);
+    public IBrush PrimaryAccent => Palette.Fixed(PrimaryTree?.Color ?? Palette.Gold);
+    public IBrush PrimaryAccentSoft => Palette.FixedSoft(PrimaryTree?.Color ?? Palette.Gold, 0x40);
     public string SecondaryName => SubTree?.Name.ToUpperDisplay() ?? "SECONDARY";
     public string SecondaryTagline => SubTree?.Tagline ?? (HasPrimary ? L.T("Pick a secondary path.") : "");
     public string? SecondaryIconUrl => SubTree is { } t ? AssetUrls.Rune(t.IconPath) : null;
-    public IBrush SecondaryAccent => Palette.Hex(SubTree?.Color ?? Palette.Gold);
+    public IBrush SecondaryAccent => Palette.Fixed(SubTree?.Color ?? Palette.Gold);
     public string? BackgroundUrl => PrimaryTree?.BackgroundUrl(_page.SubStyleId, _page.PrimaryPerks.ElementAtOrDefault(0));
 
     public int SelectedCount => RunePageRules.SelectedCount(_page);
@@ -147,8 +147,8 @@ public sealed partial class TreeOptionViewModel : ObservableObject
     {
         Tree = tree;
         IconUrl = AssetUrls.Rune(tree.IconPath);
-        Accent = Palette.Hex(tree.Color);
-        AccentSoft = Palette.Soft(tree.Color, 0x55);
+        Accent = Palette.Fixed(tree.Color);
+        AccentSoft = Palette.FixedSoft(tree.Color, 0x55);
     }
 
     public RuneTreeInfo Tree { get; }
@@ -169,7 +169,7 @@ public sealed partial class RuneRowViewModel : ObservableObject
         Row = row;
         IsKeystoneRow = row == 0;
         Options = runes.Select(r => new RuneOptionViewModel(r, tree, isPrimary)).ToList();
-        Accent = Palette.Hex(tree.Color);
+        Accent = Palette.Fixed(tree.Color);
     }
 
     public int Row { get; }
@@ -207,7 +207,7 @@ public sealed partial class RuneOptionViewModel : ObservableObject
         Rune = rune;
         IsPrimary = isPrimary;
         IconUrl = AssetUrls.Rune(rune.IconPath);
-        Accent = Palette.Hex(tree.Color);
+        Accent = Palette.Fixed(tree.Color);
         Glow = BoxShadows.Parse($"0 0 16 1 #99{tree.Color.TrimStart('#')}");
         Size = rune.IsKeystone && isPrimary ? 58 : 40;
     }

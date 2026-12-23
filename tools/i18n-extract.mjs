@@ -43,7 +43,8 @@ for (const dir of srcDirs) {
     const text = readFileSync(path, "utf8");
     const rel = relative(root, path).replaceAll("\\", "/");
     if (path.endsWith(".axaml")) {
-      for (const m of text.matchAll(/c:Tr\.(?:Text|Tip|Header|Content|Placeholder|Title|Name)="([^"]*)"/g)) add(decodeXml(m[1]), rel);
+      // A binding ("{Binding Label}") is translated from the view model's English text, not here.
+      for (const m of text.matchAll(/c:Tr\.(?:Text|Tip|Header|Content|Placeholder|Title|Name)="([^"]*)"/g)) if (!m[1].startsWith("{")) add(decodeXml(m[1]), rel);
       // Translated StringFormats: Converter={x:Static c:Converters.TrFormat}, ConverterParameter='Open {0}'.
       for (const m of text.matchAll(/Converters\.TrFormat\},\s*ConverterParameter='([^']*)'/g)) add(decodeXml(m[1]).replace(/^\{\}/, ""), rel);
     } else {

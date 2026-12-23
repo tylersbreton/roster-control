@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RosterControl.UI.ViewModels"
         xmlns:c="using:RosterControl.UI.Controls">
 
   <!-- ── Typography ──────────────────────────────────────────────────────── -->
@@ -460,6 +461,15 @@
   <Style Selector="Button.chip.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Brush.GoldSelectedHover}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.GoldLight}" />
+  </Style>
+  <!-- A selected role chip (class role, on a FilterOption) takes the role's colour; "All" keeps the accent -->
+  <Style Selector="Button.chip.selected.role" x:DataType="vm:FilterOption">
+    <Setter Property="Background" Value="{Binding TintSoft}" />
+    <Setter Property="BorderBrush" Value="{Binding Tint}" />
+  </Style>
+  <Style Selector="Button.chip.selected.role:pointerover /template/ ContentPresenter#PART_ContentPresenter" x:DataType="vm:FilterOption">
+    <Setter Property="Background" Value="{Binding TintSoft}" />
+    <Setter Property="BorderBrush" Value="{Binding Tint}" />
   </Style>
 
   <!-- Segmented toggle (Summoner's Rift / ARAM) -->

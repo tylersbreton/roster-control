@@ -119,7 +119,8 @@ public sealed class LeadBar : Control
 /// <summary>One part of a <see cref="SegmentedBar"/>.</summary>
 /// <param name="Slot">Its colour, 0–4 in the series order; keep the same slot for the same thing everywhere.</param>
 /// <param name="ValueText">The number in the hover box (the share is added); empty shows the share alone.</param>
-public sealed record BarSegment(string Label, double Value, int Slot, string ValueText = "");
+/// <param name="Hex">The colour when the part has its own (a role's), else the series colour of <paramref name="Slot"/>.</param>
+public sealed record BarSegment(string Label, double Value, int Slot, string ValueText = "", string? Hex = null);
 
 /// <summary>
 /// How a whole splits into parts (damage by type, CS by lane and jungle, games by role): one bar of coloured parts with
@@ -170,6 +171,8 @@ public sealed class SegmentedBar : HoverChart
         var total = parts.Sum(p => p.Value);
         return parts.Select(p => total > 0 ? p.Value / total : 0).ToArray();
     }
+
+    private IBrush Ink(BarSegment part) => part.Hex is { } hex ? RosterControl.UI.ViewModels.Palette.Hex(hex) : ChartInk.Series(this, part.Slot);
 
     private List<(FormattedText Text, double X, int Row)> Legend(double width, IReadOnlyList<BarSegment> parts, IBrush ink)
     {
@@ -248,7 +251,7 @@ public sealed class SegmentedBar : HoverChart
         using (context.PushClip(new RoundedRect(new Rect(0, 0, Bounds.Width, BarHeight), 4)))
             for (var i = 0; i < parts.Count; i++)
             {
-                var brush = ChartInk.Series(this, parts[i].Slot);
+                var brush = Ink(parts[i]);
                 context.DrawRectangle(brush, null, rects[i], 1.5, 1.5);
                 if (_hover >= 0 && i != _hover)
                     context.FillRectangle(ChartInk.Brush(this, "Brush.ScrimSoft", "#99060A11"), rects[i]);
@@ -262,7 +265,7 @@ public sealed class SegmentedBar : HoverChart
             {
                 var (text, x, row) = legend[i];
                 var y = BarHeight + LegendGap + row * LegendRow;
-                context.DrawRectangle(ChartInk.Series(this, parts[i].Slot), null, new Rect(x, y + (LegendRow - Swatch) / 2 - 1, Swatch, Swatch), 2, 2);
+                context.DrawRectangle(Ink(parts[i]), null, new Rect(x, y + (LegendRow - Swatch) / 2 - 1, Swatch, Swatch), 2, 2);
                 context.DrawText(text, new Point(x + Swatch + 5, y + (LegendRow - text.Height) / 2 - 1));
             }
         }

@@ -3,6 +3,7 @@
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:v="using:RosterControl.UI.Views"
+             xmlns:s="using:RosterControl.UI.Services"
              x:Class="RosterControl.UI.Views.SpellsSkillsView"
              x:DataType="vm:SpellsSkillsViewModel">
   <ScrollViewer>
@@ -79,7 +80,8 @@
           <Grid ColumnDefinitions="Auto,*,Auto">
             <StackPanel Spacing="2">
               <TextBlock c:Tr.Text="SKILL ORDER" Classes="overline" />
-              <TextBlock c:Tr.Text="Click a cell to level that ability at that level; click again to clear." Classes="caption" />
+              <TextBlock c:Tr.Text="Click a cell to level that ability at that level; click again to clear." Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+              <TextBlock c:Tr.Text="Tap a cell to level that ability at that level; tap again to clear." Classes="caption" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center"
                         IsVisible="{Binding MaxOrderText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -171,7 +173,7 @@
                                 <Border Classes="cellbg" CornerRadius="4" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1" />
                                 <Border CornerRadius="4" Background="{Binding Accent}" IsVisible="{Binding IsSet}" BoxShadow="0 0 10 0 #40000000" />
                                 <Border CornerRadius="4" BorderBrush="{DynamicResource Brush.Bad}" BorderThickness="2" IsVisible="{Binding IsInvalid}" />
-                                <TextBlock Text="{Binding LevelText}" FontSize="11" FontWeight="Bold" Foreground="#060A11" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsSet}" />
+                                <TextBlock Text="{Binding LevelText}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Brush.OnColor}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsSet}" />
                               </Panel>
                             </Button>
                           </DataTemplate>

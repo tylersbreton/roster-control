@@ -137,7 +137,7 @@ public static class RosterImage
         Width = size,
         Height = size,
         CornerRadius = new CornerRadius(size / 2),
-        Background = Palette.Hex(Palette.PriorityHex(priority)),
+        Background = Palette.Fixed(Palette.PriorityHex(priority)),
         BorderBrush = Brush("#0E1622"),
         BorderThickness = new Thickness(size > 15 ? 2 : 0),
         Child = new LucideIcon { Kind = PriorityLegend.IconFor(priority), Width = size * 0.48, Height = size * 0.48, Foreground = Brush("#060A11"), StrokeWidth = 2.6 },
