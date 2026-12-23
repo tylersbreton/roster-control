@@ -1,0 +1,10 @@
+{
+ "list": "2026-12-23-riotui",
+ "items": [
+  "“Melhorou” e “Para melhorar” aparecem quando você tiver {0} ou mais partidas anteriores nas mesmas rotas para comparar.",
+  "“Melhorou” e “Para melhorar” aparecem quando você jogar {0} ou mais partidas no Summoner's Rift na semana.",
+  "Campeões que você joga e que não estão neste elenco. Toque em um para adicioná-lo ao grupo da rota dele, ou arraste-o para qualquer grupo.",
+  "Oponentes que você enfrentou na rota em duas ou mais partidas: sua vantagem média de ouro aos 15 min, do melhor para o pior, e um quadrado por partida (preenchido: vitória). Toque em um para ver suas anotações do confronto.",
+  "FILA"
+ ]
+}

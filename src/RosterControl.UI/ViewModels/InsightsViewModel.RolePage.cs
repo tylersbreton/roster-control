@@ -90,9 +90,10 @@ public partial class InsightsViewModel
                 StatTrends.Of(TrendStat.Kda, mine).ToString("0.0", L.Culture),
                 StatTrends.Of(TrendStat.GoldPerMinute, mine).ToString("N0", L.Culture),
                 StatTrends.Of(TrendStat.DamageShare, mine) is var share && double.IsFinite(share) ? share.ToString("P0", L.Culture) : "–",
-                position == Role, mine.Count < Few, rate));
-            // Each role keeps its colour wherever it shows (its place in the role order).
-            mix.Add(new BarSegment(position.DisplayName(), mine.Count, PositionInfo.All.ToList().IndexOf(position), L.P("{0} game", "{0} games", mine.Count)));
+                position == Role, mine.Count < Few, rate) { RoleBrush = Palette.Hex(Palette.RoleHex(position)) });
+            // Each role keeps its colour wherever it shows: the one its filter chip takes.
+            mix.Add(new BarSegment(position.DisplayName(), mine.Count, PositionInfo.All.ToList().IndexOf(position), L.P("{0} game", "{0} games", mine.Count),
+                Palette.RoleHex(position)));
         }
         RoleRows = rows;
         RoleMix = mix;
@@ -172,4 +173,7 @@ public sealed record RoleCompareRowViewModel(string Name, string IconUrl, int Ga
     string KdaText, string GoldText, string DamageText, bool IsPicked, bool Weak, double WinRate = double.NaN)
 {
     public double RowOpacity => Weak ? 0.6 : 1;
+
+    /// <summary>The role's colour, as on its filter chip and in the role mix.</summary>
+    public IBrush? RoleBrush { get; init; }
 }

@@ -256,6 +256,14 @@ public class AppScreenTests
         Assert.That(groups.Select(g => g.Name), Is.EqualTo(new[] { "Top", "Jungle", "Middle", "Bottom", "Support" }));
         Assert.That(groups.First(g => g.Name == "Middle").Entries.Select(e => e.ChampionId), Does.Contain("Ahri"));
         Capture("01-rosters-1600x960");
+        // Narrow columns: each card's priority is the whole word, on its own line when it doesn't fit beside the stars.
+        var tags = Window().GetVisualDescendants().OfType<Button>().Where(b => b.Name == "CardPriority" && b.IsEffectivelyVisible).ToList();
+        Assert.That(tags, Has.Count.EqualTo(groups.Sum(g => g.Entries.Count)), "every card shows its priority, the ones with a win rate too");
+        foreach (var tag in tags)
+        {
+            var text = (TextBlock)tag.Content!;
+            Assert.That(text.TextLayout.TextLines.Any(l => l.HasCollapsed), Is.False, $"{text.Text} isn't cut off");
+        }
     }
 
     [AvaloniaTest, Order(2)]
@@ -1536,6 +1544,36 @@ public class AppScreenTests
             Assert.That(window.TryFindResource("Brush.AppBackground", window.ActualThemeVariant, out var bg) && bg is ISolidColorBrush { Color.R: > 200 }, Is.True, "light background");
             UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
             Capture("40-light-rosters");
+
+            // A selected role filter takes the role's colour.
+            var pool = Vm.Rosters!.Pool;
+            var middle = pool.RoleOptions.First(o => o.Value is Position.Middle);
+            pool.SelectRoleCommand.Execute(middle);
+            UiTestHost.Settle(5);
+            var chip = window.GetVisualDescendants().OfType<Button>().First(b => ReferenceEquals(b.DataContext, middle) && b.Classes.Contains("chip"));
+            Assert.That(chip.BorderBrush, Is.SameAs(Palette.Hex(Palette.RoleHex(Position.Middle))), "Middle's colour");
+            Capture("40-light-role-filter");
+            pool.SelectRoleCommand.Execute(pool.RoleOptions[0]);
+            UiTestHost.Settle(5);
+
+            // Data colours (win/loss, roles, proficiencies, abilities) are chosen for dark backgrounds: on the light theme
+            // the same brushes darken until they're readable, and go back when the theme does.
+            var surface = Avalonia.Media.Color.Parse("#FAF8F3");
+            var good = (ISolidColorBrush)Palette.Hex(Palette.Good);
+            foreach (var hex in new[] { Palette.Good, Palette.Bad, Palette.RoleHex(Position.Bottom), Palette.PriorityHex(ChampionPriority.Main), "#E5C35C" })
+                Assert.That(AppTheme.Contrast(((ISolidColorBrush)Palette.Hex(hex)).Color, surface), Is.GreaterThanOrEqualTo(4.9), hex);
+            Assert.That(Palette.Fixed(Palette.Good) is ISolidColorBrush { Color: var fixedGood } && fixedGood == Avalonia.Media.Color.Parse(Palette.Good),
+                Is.True, "dark-only surfaces keep the bright colour");
+            foreach (var page in new[] { Section.Counters, Section.TierLists, Section.Draft })
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(page));
+                UiTestHost.Settle(10);
+                Capture($"40-light-{page.ToString().ToLowerInvariant()}");
+            }
+            Vm.OpenChampion("Ahri", ChampionTab.Abilities);
+            UiTestHost.Settle(20);
+            Capture("40-light-abilities");
+
             Vm.OpenChampion("Ahri", ChampionTab.Builds);
             UiTestHost.Settle(20);
             Capture("40-light-champion");
@@ -1560,6 +1598,9 @@ public class AppScreenTests
             Vm.IsDarkTheme = true;
             UiTestHost.Settle(5);
             Assert.That(app.ActualThemeVariant, Is.EqualTo(Avalonia.Styling.ThemeVariant.Dark));
+            Assert.That(good.Color, Is.EqualTo(Avalonia.Media.Color.Parse(Palette.Good)), "the same brush is bright again");
+            Assert.That(window.TryFindResource("Brush.Gold", window.ActualThemeVariant, out var accent) && accent is ISolidColorBrush accentBrush
+                && ((ISolidColorBrush)Palette.Hex(Palette.Gold)).Color == accentBrush.Color, Is.True, "gold follows the accent");
             UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
             Capture("40-dark-orange-accent");
 
@@ -3662,7 +3703,8 @@ public class AppScreenTests
 
                     Border? CardFor(RosterEntryViewModel entry) => view.GetVisualDescendants().OfType<Border>()
                         .FirstOrDefault(b => b.Classes.Contains("rostercard") && ReferenceEquals(b.DataContext, entry) && b.IsEffectivelyVisible);
-                    Point Centre(Border card) => card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value;
+                    // The name's line: on a narrow card the middle is the stars (a tap there rates), the priority on the line below.
+                    Point Centre(Border card) => card.TranslatePoint(new Point(card.Bounds.Width / 2, Math.Min(18, card.Bounds.Height / 2)), window)!.Value;
                     void Tap(Point at)
                     {
                         using var touch = window.TouchBegin(at);
@@ -3727,6 +3769,167 @@ public class AppScreenTests
     }
 
     /// <summary>
+    /// The phone's four tabs are chosen in Settings: a page put on a tab leaves More, the one it replaced joins More,
+    /// picking a page another tab has swaps the two, the bar, the Duo's capsules and More follow, and "Use the default
+    /// tabs" goes back. Settings offers it only where there's a tab bar.
+    /// </summary>
+    [AvaloniaTest, Order(57)]
+    public void Phone_tabs_are_chosen_in_settings()
+    {
+        var desktop = Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+        UiTestHost.Settle(10);
+        Assert.That(desktop.GetVisualDescendants().OfType<Border>().First(b => b.Name == "TabsCard").IsVisible, Is.False, "no tab bar on the desktop");
+        CloseWindow(_window);
+        _window = null;
+        DeviceInfo.IsTouch = true;
+        DeviceInfo.IsPhone = true;
+        try
+        {
+            foreach (var (name, w, h) in new[] { ("iphone", 402, 874), ("duo-folded", 466, 678) })
+            {
+                var view = new MainView { DataContext = Vm };
+                var window = new Window { Content = view, Width = w, Height = h };
+                window.Show();
+                try
+                {
+                    Vm.ResetTabsCommand.Execute(null);
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+                    UiTestHost.Settle(20);
+                    Assert.That(view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "TabsCard").IsVisible, Is.True, name);
+                    Assert.That(Vm.HasChosenTabs, Is.False);
+                    List<string> Shown() => [.. view.GetVisualDescendants().OfType<RadioButton>()
+                        .Where(r => (r.Classes.Contains("bottomtab") || r.Classes.Contains("capsuletab")) && r.IsEffectivelyVisible && r.Command == Vm.NavigateCommand)
+                        .Select(r => r.CommandParameter is Section s ? s.ToString() : "?")];
+                    Assert.That(Shown(), Is.EqualTo(new[] { "Rosters", "Champions", "Items", "Runes" }), name);
+
+                    // Draft on the third tab: Items moves to More.
+                    Vm.TabSlots[2].Page = MainWindowViewModel.TabPages.First(p => p.Section == Section.Draft);
+                    UiTestHost.Settle(5);
+                    Assert.That(Shown(), Is.EqualTo(new[] { "Rosters", "Champions", "Draft", "Runes" }), name);
+                    Assert.That(Vm.MoreRows.Select(r => r.Section), Does.Contain(Section.Items).And.Not.Contain(Section.Draft));
+                    Assert.That(Vm.Preferences.Get(MainWindowViewModel.TabsKey, ""), Is.EqualTo("Rosters,Champions,Draft,Runes"), "saved");
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
+                    UiTestHost.Settle(10);
+                    Assert.That(Vm.Tab3.IsSelected, Is.True, "Draft's tab is highlighted");
+                    Assert.That(Vm.IsMoreSection, Is.False, "not More");
+                    window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", $"{name}-chosen-tabs.png"));
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Items));
+                    UiTestHost.Settle(10);
+                    Assert.That(Vm.IsMoreSection, Is.True, "Items is in More now");
+
+                    // A page another tab has: the two swap.
+                    Vm.TabSlots[0].Page = MainWindowViewModel.TabPages.First(p => p.Section == Section.Draft);
+                    UiTestHost.Settle(5);
+                    Assert.That(Shown(), Is.EqualTo(new[] { "Draft", "Champions", "Rosters", "Runes" }), name);
+                    Assert.That(Vm.TabSlots.Select(s => s.Page!.Section), Is.EqualTo(new[] { Section.Draft, Section.Champions, Section.Rosters, Section.Runes }), "the pickers follow");
+
+                    UiTestHost.Run(() => Vm.NavigateAsync(Section.Settings));
+                    UiTestHost.Settle(10);
+                    view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "TabsCard").BringIntoView();
+                    UiTestHost.Settle(5);
+                    window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", $"{name}-settings-tabs.png"));
+                    Vm.ResetTabsCommand.Execute(null);
+                    UiTestHost.Settle(5);
+                    Assert.That(Shown(), Is.EqualTo(new[] { "Rosters", "Champions", "Items", "Runes" }), name + ": back to the default");
+                    Assert.That(Vm.HasChosenTabs, Is.False);
+                }
+                finally
+                {
+                    Vm.ResetTabsCommand.Execute(null);
+                    CloseWindow(window);
+                }
+            }
+        }
+        finally
+        {
+            DeviceInfo.IsTouch = false;
+            DeviceInfo.IsPhone = false;
+            Vm.SyncSelectionInNavigation();
+        }
+    }
+
+
+    /// <summary>
+    /// Phones with a Riot account: Match history and Insights take two of the tabs (until tabs are chosen), and the
+    /// history pages' queue and role fold into one line that opens them in a sheet.
+    /// </summary>
+    [AvaloniaTest, Order(57)]
+    public void History_tabs_and_filters_on_phones()
+    {
+        Window();
+        ConnectTestAccount();
+        CloseWindow(_window);
+        _window = null;
+        DeviceInfo.IsTouch = true;
+        DeviceInfo.IsPhone = true;
+        var view = new MainView { DataContext = Vm };
+        var window = new Window { Content = view, Width = 402, Height = 874 };
+        window.Show();
+        try
+        {
+            Vm.ResetTabsCommand.Execute(null);
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+            UiTestHost.Settle(20);
+            List<Section> Shown() => [.. view.GetVisualDescendants().OfType<RadioButton>()
+                .Where(r => r.Classes.Contains("bottomtab") && r.IsEffectivelyVisible && r.Command == Vm.NavigateCommand)
+                .Select(r => r.CommandParameter is Section s ? s : Section.Settings)];
+            Assert.That(Shown(), Is.EqualTo(new[] { Section.Rosters, Section.Champions, Section.Games, Section.Insights }), "history tabs with an account");
+            Assert.That(Vm.Tab4.IsSelected, Is.True);
+            Assert.That(Vm.MoreRows.Where(r => r.HasHeading).Select(r => r.Heading), Is.EqualTo(new[] { "PREPARE", "MY HISTORY", "LIBRARY" }));
+
+            // One line for the queue and role; the chips are in its sheet.
+            var insights = Vm.Insights!;
+            Assert.That(insights.FilterSummary, Is.EqualTo("Summoner's Rift · All roles"));
+            var summary = view.GetVisualDescendants().OfType<Button>().First(b => b.Name == "InsightsFilterSummary" && b.IsEffectivelyVisible);
+            Assert.That(view.GetVisualDescendants().OfType<ItemsControl>().Any(i => i.Name == "InsightsQueues" && i.IsEffectivelyVisible), Is.False, "no chips on the page");
+            summary.Command!.Execute(null);
+            UiTestHost.Settle(20);
+            Assert.That(insights.FiltersOpen, Is.True);
+            var middle = view.GetVisualDescendants().OfType<Button>()
+                .First(b => b.IsEffectivelyVisible && b.DataContext is FilterOption { Value: Position.Middle } && b.Classes.Contains("chip"));
+            middle.Command!.Execute(middle.CommandParameter);
+            UiTestHost.Settle(10);
+            Assert.That(insights.FilterSummary, Is.EqualTo("Summoner's Rift · Middle"));
+            Assert.That(middle.Classes.Contains("role") && middle.Classes.Contains("selected"), Is.True, "the role's colour");
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-history-filters.png"));
+            insights.FiltersOpen = false;
+            insights.SetRoleCommand.Execute(insights.RoleOptions[0]);
+            UiTestHost.Settle(10);
+            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-history-tabs.png"));
+
+            // Match history: the same line.
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            UiTestHost.Settle(20);
+            Assert.That(view.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "GamesFilterSummary" && b.IsEffectivelyVisible), Is.True);
+            Assert.That(Vm.Games!.FilterSummary, Is.EqualTo("All queues · All roles"));
+
+            // Chosen tabs win over the automatic ones.
+            Vm.TabSlots[3].Page = MainWindowViewModel.TabPages.First(p => p.Section == Section.Draft);
+            UiTestHost.Settle(5);
+            Assert.That(Shown(), Is.EqualTo(new[] { Section.Rosters, Section.Champions, Section.Games, Section.Draft }));
+            Vm.ResetTabsCommand.Execute(null);
+            UiTestHost.Settle(5);
+
+            // Without the account: the default tabs, and no My history group in More.
+            RemoveTestAccount();
+            UiTestHost.Settle(10);
+            Assert.That(Shown(), Is.EqualTo(new[] { Section.Rosters, Section.Champions, Section.Items, Section.Runes }));
+            Assert.That(Vm.MoreRows.Any(r => r.Section == Section.Insights), Is.False);
+        }
+        finally
+        {
+            Vm.ResetTabsCommand.Execute(null);
+            CloseWindow(window);
+            DeviceInfo.IsTouch = false;
+            DeviceInfo.IsPhone = false;
+            Vm.SyncSelectionInNavigation();
+            RemoveTestAccount();
+        }
+    }
+    /// <summary>
     /// Touch screens whose navigation isn't along the bottom (iPads): the selection bar floats over the bottom of the
     /// groups, so the cards don't move between taps, and a card it would cover scrolls clear of it.
     /// </summary>
@@ -3750,9 +3953,10 @@ public class AppScreenTests
             var bar = view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "SelectionBar");
             Border? CardFor(RosterEntryViewModel entry) => view.GetVisualDescendants().OfType<Border>()
                 .FirstOrDefault(b => b.Classes.Contains("rostercard") && ReferenceEquals(b.DataContext, entry) && b.IsEffectivelyVisible);
-            Point Centre(Border card) => card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value;
-            // The lowest card on screen: the bar appears over it.
-            var lowest = rosters.AllEntries.Select(e => (e, c: CardFor(e))).Where(x => x.c is not null && Centre(x.c).Y < 640)
+            // The name's line: on a narrow card the middle is the stars (a tap there rates), the priority on the line below.
+            Point Centre(Border card) => card.TranslatePoint(new Point(card.Bounds.Width / 2, Math.Min(18, card.Bounds.Height / 2)), window)!.Value;
+            // The lowest card on screen (columns scrolled off to the side don't count): the bar appears over it.
+            var lowest = rosters.AllEntries.Select(e => (e, c: CardFor(e))).Where(x => x.c is not null && Centre(x.c).Y < 640 && Centre(x.c).X < window.Bounds.Width)
                 .OrderByDescending(x => Centre(x.c!).Y).First();
             var at = Centre(lowest.c!);
             using (var touch = window.TouchBegin(at))
@@ -5578,6 +5782,14 @@ public class AppScreenTests
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
             Capture("85-insights-week");
+            // Wide: the days beside the tiles and stats. Games a week is a count, so its bars take the accent colour.
+            var body = window.GetVisualDescendants().OfType<SideBySide>().First(p => p.Name == "WeekBody");
+            Assert.That(body.Bounds.Width, Is.GreaterThanOrEqualTo(body.WideAt));
+            var (days, rest) = (body.Children[0], body.Children[1]);
+            Assert.That(rest.Bounds.X, Is.GreaterThanOrEqualTo(days.Bounds.Right), "side by side");
+            Assert.That(rest.Bounds.Y, Is.LessThan(days.Bounds.Bottom), "side by side");
+            Assert.That(insights.WeekBars.Select(b => b.ColorHex).Distinct(), Is.EqualTo(new[] { Palette.Gold }));
+            Assert.That(insights.FilterSummary, Is.EqualTo("Summoner's Rift · All roles"));
 
             // Monday: the week before, in a notification that opens it. (A newly connected account's week isn't news.)
             var prefs = UiTestHost.Services.GetRequiredService<PreferencesStore>();

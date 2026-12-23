@@ -97,6 +97,7 @@
                           <ColumnDefinition Width="Auto" SharedSizeGroup="RoleDamage" />
                         </Grid.ColumnDefinitions>
                         <DockPanel VerticalAlignment="Center">
+                          <Border Width="4" Height="18" CornerRadius="2" Background="{Binding RoleBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                           <c:AssetImage Source="{Binding IconUrl}" Width="18" Height="18" CornerRadius="0" ShowPlaceholder="False" Margin="0,0,8,0" />
                           <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </DockPanel>

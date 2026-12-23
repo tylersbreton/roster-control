@@ -3,6 +3,7 @@
              xmlns:vm="using:RosterControl.UI.ViewModels"
              xmlns:c="using:RosterControl.UI.Controls"
              xmlns:v="using:RosterControl.UI.Views"
+             xmlns:s="using:RosterControl.UI.Services"
              x:Class="RosterControl.UI.Views.MatchupInsightsView"
              x:DataType="vm:InsightsViewModel"
              c:Responsive.NarrowBelow="560">
@@ -53,9 +54,12 @@
         <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowRoles}" Name="MatchupsLanes">
           <StackPanel Spacing="4">
             <TextBlock c:Tr.Text="LANE OPPONENTS" Classes="overline" />
-            <TextBlock c:Tr.Text="Opponents you faced in your lane in two games or more: your average gold lead at 15, best first, and a square for each game (filled: won). Click one for your matchup notes." Classes="caption" TextWrapping="Wrap" />
+            <TextBlock c:Tr.Text="Opponents you faced in your lane in two games or more: your average gold lead at 15, best first, and a square for each game (filled: won). Click one for your matchup notes." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsMouse}" />
+            <TextBlock c:Tr.Text="Opponents you faced in your lane in two games or more: your average gold lead at 15, best first, and a square for each game (filled: won). Tap one for your matchup notes." Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsTouch}" />
             <TextBlock c:Tr.Text="None yet: an opponent shows here once you've faced them in two games whose timelines are on this device." Classes="secondary" TextWrapping="Wrap"
                        IsVisible="{Binding !HasLaneOpponents}" Margin="0,4,0,0" />
+            <!-- Up to 760 wide, from the left: on a wide screen the bar would otherwise pull the name and the lead far apart -->
+            <Grid IsVisible="{Binding HasLaneOpponents}"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="760" /></Grid.ColumnDefinitions>
             <ItemsControl ItemsSource="{Binding LaneOpponents}" Grid.IsSharedSizeScope="True" IsVisible="{Binding HasLaneOpponents}" Margin="0,4,0,0" Name="LaneOpponents">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:LaneOpponentViewModel">
@@ -84,6 +88,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </Grid>
           </StackPanel>
         </Border>
 

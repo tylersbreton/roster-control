@@ -325,6 +325,18 @@
   ]
  },
  {
+  "key": "“Better” and “To work on” show once you have {0} or more earlier games in the same roles to compare with.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
+  "key": "“Better” and “To work on” show once you've played {0} or more Summoner's Rift games in the week.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
   "key": "({0} already there)",
   "files": [
    "src/RosterControl.UI/ViewModels/RostersViewModel.Selection.cs"
@@ -2915,6 +2927,12 @@
   ]
  },
  {
+  "key": "Add the enemy champions (tap or drag them from the list, or tap Add enemy). Your roster is ranked using the Good against / Weak against matchups recorded on each champion's page — including ones you noted from the enemy's side — and, for matchups you haven't noted, OP.GG's Emerald+ win rates.",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPicksView.axaml"
+  ]
+ },
+ {
   "key": "Add the enemy picks — your champions are ranked by the matchups you've recorded and, where you have none, OP.GG's win rates.",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
@@ -4116,18 +4134,6 @@
   ]
  },
  {
-  "key": "Better and to work on need {0} or more earlier games in the same roles.",
-  "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
-  ]
- },
- {
-  "key": "Better and to work on need {0} or more Summoner's Rift games in the week.",
-  "files": [
-   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
-  ]
- },
- {
   "key": "BETTER HERE, OUTSIDE YOUR POOL",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -4328,7 +4334,7 @@
    "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.GalleryPicks.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/Views/BuildGalleryView.axaml",
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -4658,6 +4664,7 @@
    "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
@@ -4715,6 +4722,7 @@
    "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
@@ -4775,6 +4783,12 @@
  },
  {
   "key": "Champions you play that aren't in this roster. Click one to add it to its role's group, or drag it into any group.",
+  "files": [
+   "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Champions you play that aren't in this roster. Tap one to add it to its role's group, or drag it into any group.",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
   ]
@@ -5758,7 +5772,7 @@
    "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/CounterPicksViewModel.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
@@ -6454,7 +6468,7 @@
    "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
@@ -7361,6 +7375,8 @@
   "key": "Filters",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsShared.axaml",
    "src/RosterControl.UI/Views/ItemsView.axaml",
    "src/RosterControl.UI/Views/LibraryView.axaml",
    "src/RosterControl.UI/Views/PhoneFilterBar.axaml",
@@ -8735,7 +8751,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
@@ -8871,6 +8887,7 @@
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/NextPatchView.axaml",
    "src/RosterControl.UI/Views/PatchReviewView.axaml"
@@ -9280,7 +9297,7 @@
   "key": "Lane matchup",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/MatchupViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/MatchupView.axaml"
@@ -10257,7 +10274,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
  },
@@ -10296,7 +10313,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs",
    "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
@@ -10923,7 +10940,7 @@
   "key": "Next patch",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
@@ -12614,6 +12631,12 @@
   ]
  },
  {
+  "key": "Opponents you faced in your lane in two games or more: your average gold lead at 15, best first, and a square for each game (filled: won). Tap one for your matchup notes.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
   "key": "Options",
   "files": [
    "src/RosterControl.UI/Views/RandomPickView.axaml"
@@ -13420,6 +13443,13 @@
   ]
  },
  {
+  "key": "QUEUE",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsShared.axaml"
+  ]
+ },
+ {
   "key": "QUEUES",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
@@ -13464,7 +13494,7 @@
  {
   "key": "Random",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs"
   ]
  },
  {
@@ -13472,6 +13502,7 @@
   "files": [
    "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
@@ -13537,7 +13568,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
    "src/RosterControl.UI/ViewModels/RankViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -14320,6 +14351,8 @@
   "key": "ROLE",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsShared.axaml",
    "src/RosterControl.UI/Views/LibraryView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml"
   ]
@@ -14349,7 +14382,7 @@
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
@@ -14568,6 +14601,7 @@
   "files": [
    "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.Rosters.cs",
    "src/RosterControl.UI/ViewModels/RostersViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -14645,6 +14679,7 @@
    "src/RosterControl.Desktop/Services/MacMenu.cs",
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Gallery.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs",
    "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
@@ -16013,7 +16048,7 @@
  {
   "key": "Stats",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs",
    "src/RosterControl.UI/ViewModels/PatchImpactViewModel.cs"
   ]
@@ -16168,7 +16203,6 @@
  {
   "key": "Stream overlays",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
@@ -16451,6 +16485,12 @@
   ]
  },
  {
+  "key": "Tab {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs"
+  ]
+ },
+ {
   "key": "Table",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
@@ -16460,6 +16500,12 @@
   "key": "TABLE COLUMNS",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
+  ]
+ },
+ {
+  "key": "Tabs",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -16527,6 +16573,12 @@
   "key": "Tap",
   "files": [
    "src/RosterControl.UI/Services/DeviceInfo.cs"
+  ]
+ },
+ {
+  "key": "Tap a cell to level that ability at that level; tap again to clear.",
+  "files": [
+   "src/RosterControl.UI/Views/SpellsSkillsView.axaml"
   ]
  },
  {
@@ -16922,6 +16974,12 @@
   "key": "The first in {0} of {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
+  "key": "The four pages on the tab bar. Every other page is in More.",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {
@@ -17590,7 +17648,7 @@
   "key": "Tier lists",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Layout.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
    "src/RosterControl.UI/ViewModels/TierListsViewModel.cs",
    "src/RosterControl.UI/Views/MainView.axaml"
   ]
@@ -18077,6 +18135,12 @@
   "key": "Use the ⇄ button under an item above to compare it with other items.",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Use the default tabs",
+  "files": [
+   "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
  },
  {

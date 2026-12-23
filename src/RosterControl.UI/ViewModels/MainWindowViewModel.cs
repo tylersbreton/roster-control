@@ -128,6 +128,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         InitNotifications();
         InitOverlays();
         InitErrorReports();
+        BuildTabs();
     }
 
     /// <summary>Raised when every page is rebuilt (patch update, import) so cached views can be dropped.</summary>

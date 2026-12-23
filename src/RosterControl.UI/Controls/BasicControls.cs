@@ -4,7 +4,9 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using RosterControl.Core.Model;
 using RosterControl.UI.Services;
+using RosterControl.UI.ViewModels;
 
 namespace RosterControl.UI.Controls;
 
@@ -183,8 +185,8 @@ public sealed class StarRating : Control
         AvaloniaProperty.Register<StarRating, int>(nameof(Value), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
     public static readonly StyledProperty<double> StarSizeProperty = AvaloniaProperty.Register<StarRating, double>(nameof(StarSize), 12);
     public static readonly StyledProperty<bool> IsReadOnlyProperty = AvaloniaProperty.Register<StarRating, bool>(nameof(IsReadOnly));
-    public static readonly StyledProperty<IBrush?> FilledBrushProperty = AvaloniaProperty.Register<StarRating, IBrush?>(nameof(FilledBrush), new SolidColorBrush(Color.Parse("#E8C26A")));
-    public static readonly StyledProperty<IBrush?> EmptyBrushProperty = AvaloniaProperty.Register<StarRating, IBrush?>(nameof(EmptyBrush), new SolidColorBrush(Color.Parse("#3A4558")));
+    public static readonly StyledProperty<IBrush?> FilledBrushProperty = AvaloniaProperty.Register<StarRating, IBrush?>(nameof(FilledBrush));
+    public static readonly StyledProperty<IBrush?> EmptyBrushProperty = AvaloniaProperty.Register<StarRating, IBrush?>(nameof(EmptyBrush));
 
     private int _hover = -1;
 
@@ -198,6 +200,8 @@ public sealed class StarRating : Control
     {
         Cursor = new Cursor(StandardCursorType.Hand);
         ToolTip.SetTip(this, L.T("Proficiency — how good you are on this champion"));
+        // After the palette has restyled (the app hears the change too).
+        ActualThemeVariantChanged += (_, _) => Dispatcher.UIThread.Post(InvalidateVisual);
     }
 
     public int Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
@@ -248,8 +252,10 @@ public sealed class StarRating : Control
             var x = i * (StarSize + Gap);
             var geometry = Star(new Point(x + StarSize / 2, StarSize / 2), StarSize / 2, StarSize / 4.6);
             var filled = i < shown;
-            var brush = filled ? FilledBrush : EmptyBrush;
-            if (filled && _hover > 0 && _hover != Value) brush = new SolidColorBrush(Color.Parse("#B89B5C"));
+            // Unset: Main's gold and the theme's strong border, so the empty stars stay fainter than the filled ones on both themes.
+            var brush = filled ? FilledBrush ?? Palette.Hex(Palette.PriorityHex(ChampionPriority.Main))
+                : EmptyBrush ?? (this.TryFindResource("Brush.BorderStrong", ActualThemeVariant, out var e) && e is IBrush empty ? empty : Palette.Hex("#3A4558"));
+            if (filled && _hover > 0 && _hover != Value) brush = Palette.Hex("#B89B5C");
             context.DrawGeometry(brush, null, geometry);
         }
         // Transparent hit area so the gaps are clickable.

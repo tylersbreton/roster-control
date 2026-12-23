@@ -119,7 +119,7 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>Where the navigation capsules are, if the shell uses them (see <see cref="CapsulesFor"/>).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasCapsules), nameof(ShowBottomBar), nameof(ShowSelectionTools))]
+    [NotifyPropertyChangedFor(nameof(HasCapsules), nameof(ShowBottomBar), nameof(ShowSelectionTools), nameof(ShowTabSettings))]
     private NavCapsules _capsules;
 
     /// <summary>Navigation, back and search are in floating capsules (not the title bar or a tab bar).</summary>
@@ -152,7 +152,7 @@ public sealed partial class MainWindowViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCompact), nameof(IsExpanded), nameof(IsTabs), nameof(ShowSidebar), nameof(ShowSidebarLabels),
-        nameof(ShowSidebarHeadings), nameof(IsRail), nameof(SidebarWidth), nameof(ShowShortcutHints), nameof(ShowTitleDetails), nameof(ShowSidebarButton), nameof(ShowBottomBar), nameof(ShowSelectionTools))]
+        nameof(ShowSidebarHeadings), nameof(IsRail), nameof(SidebarWidth), nameof(ShowShortcutHints), nameof(ShowTitleDetails), nameof(ShowSidebarButton), nameof(ShowBottomBar), nameof(ShowSelectionTools), nameof(ShowTabSettings))]
     private ShellLayout _layout = ShellLayout.Expanded;
 
     /// <summary>The phone "More" sheet (pages that aren't on the bottom tab bar).</summary>
@@ -176,7 +176,7 @@ public sealed partial class MainWindowViewModel
     public bool ShowSidebarLabels => ShowSidebarHeadings || IsRail;
 
     /// <summary>The bottom tab bar's "More" is highlighted while one of its pages is open.</summary>
-    public bool IsMoreSection => CurrentSection is Section.Draft or Section.Games or Section.Rank or Section.Insights or Section.RoleInsights or Section.MatchupInsights or Section.Overlays or Section.Counters or Section.Matchup or Section.Stats or Section.Random or Section.TierLists or Section.Gallery or Section.NextPatch or Section.Settings;
+    public bool IsMoreSection => CurrentSection == Section.Settings || MoreRows.Any(r => r.Section == CurrentSection);
 
     partial void OnLayoutChanged(ShellLayout value)
     {
@@ -187,30 +187,12 @@ public sealed partial class MainWindowViewModel
     partial void OnCurrentPageChanged(object? value) => OnPropertyChanged(nameof(ShowSelectionTools));
 
     /// <summary>The top tab bar's last tab: the More page that's open, else "More".</summary>
-    public string MoreTabText => CurrentSection switch
-    {
-        Section.Draft => L.T("Draft"),
-        Section.Games => L.T("Match history"),
-        Section.Rank => L.T("Rank"),
-        Section.Insights => L.T("Insights"),
-        Section.RoleInsights => L.T("Roles"),
-        Section.MatchupInsights => L.T("Matchups"),
-        Section.Overlays => L.T("Stream overlays"),
-        Section.Counters => L.T("Counter Picks"),
-        Section.Stats => L.T("Stats"),
-        Section.Random => L.T("Random"),
-        Section.TierLists => L.T("Tier lists"),
-        Section.Gallery => L.T("Build gallery"),
-        Section.Matchup => L.T("Lane matchup"),
-        Section.NextPatch => L.T("Next patch"),
-        Section.Settings => L.T("Settings"),
-        _ => L.T("More"),
-    };
+    public string MoreTabText => CurrentSection == Section.Settings ? L.T("Settings")
+        : MoreRows.FirstOrDefault(r => r.Section == CurrentSection) is { } row ? L.T(row.Page.Short) : L.T("More");
 
     partial void OnCurrentSectionChanged(Section value)
     {
-        OnPropertyChanged(nameof(IsMoreSection));
-        OnPropertyChanged(nameof(MoreTabText));
+        SyncTabs();
         IsMoreOpen = false;
     }
 

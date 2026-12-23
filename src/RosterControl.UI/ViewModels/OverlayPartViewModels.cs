@@ -1057,7 +1057,7 @@ public sealed partial class OverlayStyleViewModel : ObservableObject
     public string OpacityText => L.F("{0}%", (int)BackgroundOpacity);
     public string RadiusText => L.F("{0} px", (int)Radius);
 
-    private static IBrush Swatch(string hex) => OverlayColors.Normalize(hex, "") is { Length: 7 } color ? Palette.Hex(color) : Brushes.Transparent;
+    private static IBrush Swatch(string hex) => OverlayColors.Normalize(hex, "") is { Length: 7 } color ? Palette.Fixed(color) : Brushes.Transparent; // the colour as the stream shows it
 
     // ── The preview: the page's sizes (CSS px at 100%), scaled down to fit the overlays page ─────────
 

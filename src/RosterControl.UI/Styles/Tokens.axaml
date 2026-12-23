@@ -55,6 +55,9 @@
       <SolidColorBrush x:Key="Brush.Placeholder" Color="#152031" />
       <SolidColorBrush x:Key="Brush.PrimaryButtonHover" Color="#262C33" />
       <SolidColorBrush x:Key="Brush.Glow" Color="#1A0AC8B9" />
+      <!-- Text and icons on a data colour (a tier, a proficiency, an ability): dark on the bright dark-theme colours, white on the light theme's darker ones -->
+      <SolidColorBrush x:Key="Brush.OnColor" Color="#060A11" />
+      <SolidColorBrush x:Key="Brush.SideBlue" Color="#4A9DF0" />
       <!-- Chart series, in this order (checked for colour blindness as neighbours): blue, orange, aqua, yellow, magenta -->
       <SolidColorBrush x:Key="Brush.Series1" Color="#338CED" />
       <SolidColorBrush x:Key="Brush.Series2" Color="#E76624" />
@@ -116,7 +119,7 @@
       <Color x:Key="Color.Surface">#FAF8F3</Color>
       <Color x:Key="Color.SurfaceElevated">#FFFFFF</Color>
       <Color x:Key="Color.TextPrimary">#1E2328</Color>
-      <Color x:Key="Color.Teal">#0A857C</Color>
+      <Color x:Key="Color.Teal">#06786F</Color>
 
       <SolidColorBrush x:Key="Brush.AppBackground" Color="#EFEBE2" />
       <SolidColorBrush x:Key="Brush.Surface" Color="#FAF8F3" />
@@ -129,19 +132,19 @@
       <SolidColorBrush x:Key="Brush.BorderStrong" Color="#BDB3A0" />
       <SolidColorBrush x:Key="Brush.TextPrimary" Color="#1E2328" />
       <SolidColorBrush x:Key="Brush.TextSecondary" Color="#55534D" />
-      <SolidColorBrush x:Key="Brush.TextMuted" Color="#8A867C" />
-      <SolidColorBrush x:Key="Brush.Teal" Color="#0A857C" />
+      <SolidColorBrush x:Key="Brush.TextMuted" Color="#747068" />
+      <SolidColorBrush x:Key="Brush.Teal" Color="#06786F" />
       <SolidColorBrush x:Key="Brush.TealText" Color="#05514B" />
       <SolidColorBrush x:Key="Brush.TealButton" Color="#DDF2EF" />
       <SolidColorBrush x:Key="Brush.TealButtonHover" Color="#CBEBE7" />
-      <SolidColorBrush x:Key="Brush.Good" Color="#1E9254" />
-      <SolidColorBrush x:Key="Brush.Bad" Color="#C9384E" />
-      <SolidColorBrush x:Key="Brush.Warning" Color="#A7791F" />
+      <SolidColorBrush x:Key="Brush.Good" Color="#1A7A44" />
+      <SolidColorBrush x:Key="Brush.Bad" Color="#C3354B" />
+      <SolidColorBrush x:Key="Brush.Warning" Color="#8C6415" />
       <SolidColorBrush x:Key="Brush.WarningText" Color="#5E4310" />
       <SolidColorBrush x:Key="Brush.WarningBorder" Color="#80D9A945" />
-      <SolidColorBrush x:Key="Brush.TealSoft" Color="#0A857C" Opacity="0.1" />
-      <SolidColorBrush x:Key="Brush.GoodSoft" Color="#1E9254" Opacity="0.1" />
-      <SolidColorBrush x:Key="Brush.BadSoft" Color="#C9384E" Opacity="0.1" />
+      <SolidColorBrush x:Key="Brush.TealSoft" Color="#06786F" Opacity="0.1" />
+      <SolidColorBrush x:Key="Brush.GoodSoft" Color="#1A7A44" Opacity="0.1" />
+      <SolidColorBrush x:Key="Brush.BadSoft" Color="#C3354B" Opacity="0.1" />
       <SolidColorBrush x:Key="Brush.WarningSoft" Color="#D9A945" Opacity="0.16" />
       <SolidColorBrush x:Key="Brush.DangerBg" Color="#FBE6E9" />
       <SolidColorBrush x:Key="Brush.DangerBgHover" Color="#F7D5DB" />
@@ -155,6 +158,9 @@
       <SolidColorBrush x:Key="Brush.Placeholder" Color="#E2DCCF" />
       <SolidColorBrush x:Key="Brush.PrimaryButtonHover" Color="#FFFFFF" />
       <SolidColorBrush x:Key="Brush.Glow" Color="#140A857C" />
+      <!-- Text and icons on a data colour (a tier, a proficiency, an ability): dark on the bright dark-theme colours, white on the light theme's darker ones -->
+      <SolidColorBrush x:Key="Brush.OnColor" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Brush.SideBlue" Color="#106BC7" />
       <SolidColorBrush x:Key="Brush.Series1" Color="#257DE0" />
       <SolidColorBrush x:Key="Brush.Series2" Color="#F47230" />
       <SolidColorBrush x:Key="Brush.Series3" Color="#00B894" />

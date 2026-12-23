@@ -1,0 +1,10 @@
+{
+ "list": "2026-12-23-riotui",
+ "items": [
+  "“Mejor” y “A mejorar” aparecen cuando tienes {0} o más partidas anteriores en los mismos roles para comparar.",
+  "“Mejor” y “A mejorar” aparecen cuando juegas {0} o más partidas en la Grieta del Invocador durante la semana.",
+  "Campeones que juegas y que no están en este roster. Toca uno para agregarlo al grupo de su rol, o arrástralo a cualquier grupo.",
+  "Rivales a los que enfrentaste en tu línea en dos partidas o más: tu ventaja de oro promedio a los 15, los mejores primero, y un cuadrado por partida (relleno: victoria). Toca uno para ver tus notas del enfrentamiento.",
+  "COLA"
+ ]
+}

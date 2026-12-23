@@ -90,7 +90,26 @@ public partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPa
     {
         foreach (var o in RoleOptions)
             o.IsSelected = o.Value is string ? IsAramPicked : !IsAramPicked && Equals(o.Value as Position?, Role);
+        OnPropertyChanged(nameof(FilterSummary));
     }
+
+    /// <summary>Phones: the queue and role picked, on the button that opens them in a sheet.</summary>
+    public string FilterSummary
+    {
+        get
+        {
+            var queue = QueueOptions.FirstOrDefault(q => q.Queue == Queue)?.Label ?? L.T("ARAM");
+            if (IsAramPicked || !ShowRoleFilter) return queue;
+            var role = RoleOptions.FirstOrDefault(o => o.IsSelected)?.Label ?? L.T("All roles");
+            return queue + " · " + role;
+        }
+    }
+
+    [ObservableProperty]
+    private bool _filtersOpen;
+
+    [RelayCommand]
+    private void OpenFilters() => FiltersOpen = true;
 
     /// <summary>Any stat over time: CS a minute, KDA, vision, damage share, kill participation or gold, for one champion or all.</summary>
     public StatTrendViewModel Trend { get; }
@@ -225,6 +244,7 @@ public partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPa
     {
         foreach (var q in QueueOptions) q.IsSelected = q.Queue == value;
         OnPropertyChanged(nameof(ShowRoleFilter));
+        OnPropertyChanged(nameof(FilterSummary));
         OnPropertyChanged(nameof(IsAramPicked));
         OnPropertyChanged(nameof(ShowQueueChips));
         // ARAM has no roles: a picked role goes (and refreshes the page), else refresh here. The Roles page keeps its
@@ -391,7 +411,7 @@ public partial class InsightsViewModel : ObservableObject, IPage, IPlayerStatsPa
         var shownWeeks = weeks.TakeLast(16).ToList();
         WeekBars = shownWeeks.Select(w => new BarItem(L.MonthDay(w.Key.ToDateTime(TimeOnly.MinValue)), w.Games, w.Games.ToString(L.Culture),
             L.F("Week of {0} · {1}", L.MonthDay(w.Key.ToDateTime(TimeOnly.MinValue)), w.Games == 0 ? L.T("No games")
-                : L.P("{0} game", "{0} games", w.Games) + " · " + PlayerStatsFormat.Record(w.Wins, w.Losses)), Hex(w.WinRate), w.Games < Few)).ToList();
+                : L.P("{0} game", "{0} games", w.Games) + " · " + PlayerStatsFormat.Record(w.Wins, w.Losses)), Palette.Gold, w.Games < Few)).ToList();
         var played = weeks.Where(w => w.Games > 0).ToList();
         WeeksText = played.Count == 0 ? "" : L.F("About {0} games a week; your busiest week had {1}.",
             Math.Round(played.Average(w => w.Games)).ToString(L.Culture), played.Max(w => w.Games));

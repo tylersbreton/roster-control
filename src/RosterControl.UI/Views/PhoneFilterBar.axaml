@@ -32,7 +32,7 @@
         </StackPanel>
       </Button>
     </Grid>
-    <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding #Bar.HasChips}">
+    <ScrollViewer HorizontalScrollBarVisibility="Hidden" c:ScrollFade.Edges="True" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding #Bar.HasChips}">
       <ItemsControl ItemsSource="{Binding #Bar.Chips}" Name="ChipList">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>

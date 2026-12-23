@@ -129,8 +129,8 @@ public partial class InsightsViewModel
         OnPropertyChanged(nameof(HasWeekStats));
         var before = review.Stats.FirstOrDefault()?.BeforeGames ?? 0;
         WeekNote = review.RiftGames < WeeklyReview.MinWeekGames
-            ? L.F("Better and to work on need {0} or more Summoner's Rift games in the week.", WeeklyReview.MinWeekGames)
-            : before == 0 ? L.F("Better and to work on need {0} or more earlier games in the same roles.", WeeklyReview.MinBeforeGames)
+            ? L.F("“Better” and “To work on” show once you've played {0} or more Summoner's Rift games in the week.", WeeklyReview.MinWeekGames)
+            : before == 0 ? L.F("“Better” and “To work on” show once you have {0} or more earlier games in the same roles to compare with.", WeeklyReview.MinBeforeGames)
             : stats.Count == 0 ? L.F("Summoner's Rift: your stats were close to your last {0} games in the same roles.", before)
             : L.F("Summoner's Rift, against your last {0} games in the same roles. All queues count for games, LP and champions.", before);
     }

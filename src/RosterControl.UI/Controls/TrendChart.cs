@@ -257,7 +257,7 @@ public sealed class TrendChart : HoverChart
             var m = allMarkers[mi];
             if (m.X < minX || m.X > maxX) continue;
             var lit = mi == highlighted;
-            var c = Color.Parse(m.Good ? Palette.Good : Palette.Bad);
+            var c = Palette.Themed(m.Good ? Palette.Good : Palette.Bad);
             var x = Px(m.X);
             context.DrawLine(lit ? new Pen(new SolidColorBrush(c), 1.5) : new Pen(new SolidColorBrush(Color.FromArgb(0x70, c.R, c.G, c.B)), 1, new DashStyle([2, 3], 0)),
                 new Point(x, Top), new Point(x, Top + PlotHeight));
@@ -276,10 +276,10 @@ public sealed class TrendChart : HoverChart
         // Fill to the baseline (a lead in the good colour, a deficit in the bad one), then the line. Two lines to compare:
         // no fill, the first in the good colour and the second in the bad one.
         var compare = Clean(ComparePoints);
-        var line = compare.Count > 0 ? (IBrush)new SolidColorBrush(Color.Parse(Palette.Good)) : Brush("Brush.Gold", "#C8AA6E");
+        var line = compare.Count > 0 ? (IBrush)new SolidColorBrush(Palette.Themed(Palette.Good)) : Brush("Brush.Gold", "#C8AA6E");
         if (compare.Count > 1)
         {
-            var bad = new Pen(new SolidColorBrush(Color.Parse(Palette.Bad)), 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+            var bad = new Pen(new SolidColorBrush(Palette.Themed(Palette.Bad)), 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
             for (var i = 1; i < compare.Count; i++)
                 context.DrawLine(bad, new Point(Px(compare[i - 1].X), Y(compare[i - 1].Y)), new Point(Px(compare[i].X), Y(compare[i].Y)));
         }
@@ -289,8 +289,8 @@ public sealed class TrendChart : HoverChart
         {
             var baseY = Y(Baseline);
             context.DrawLine(new Pen(Brush("Brush.BorderStrong", "#5B5A56"), 1, new DashStyle([4, 4], 0)), new Point(left, baseY), new Point(left + width, baseY));
-            var good = Color.Parse(Palette.Good);
-            var bad = Color.Parse(Palette.Bad);
+            var good = Palette.Themed(Palette.Good);
+            var bad = Palette.Themed(Palette.Bad);
             for (var i = 1; i < points.Count; i++)
             {
                 var a = points[i - 1];

@@ -129,7 +129,7 @@
                                     <Border IsVisible="{Binding IsNew}" CornerRadius="3" Background="{DynamicResource Brush.Gold}" Padding="4,0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-3,-4,0,0" c:Tr.Tip="New this patch"><TextBlock c:Tr.Text="NEW" FontSize="8.5" FontWeight="Bold" LetterSpacing="0.6" Foreground="#060A11" /></Border>
                       <Border IsVisible="{Binding IsInRoster}" Width="17" Height="17" CornerRadius="9" Background="{DynamicResource Brush.Teal}" BorderBrush="{DynamicResource Brush.AppBackground}" BorderThickness="2"
                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4" c:Tr.Tip="In your roster">
-                        <c:LucideIcon Kind="check" Width="10" Height="10" Foreground="#04121A" StrokeWidth="3.4" />
+                        <c:LucideIcon Kind="check" Width="10" Height="10" Foreground="{DynamicResource Brush.OnColor}" StrokeWidth="3.4" />
                       </Border>
                     </Panel>
                     <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Classes="secondary" />
@@ -251,7 +251,7 @@
               <DataTemplate x:DataType="vm:PriorityLegend">
                 <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="{Binding Description}">
                   <Border Width="16" Height="16" CornerRadius="8" Background="{Binding Brush}">
-                    <c:LucideIcon Kind="{Binding Icon}" Width="9" Height="9" Foreground="#060A11" StrokeWidth="2.6" />
+                    <c:LucideIcon Kind="{Binding Icon}" Width="9" Height="9" Foreground="{DynamicResource Brush.OnColor}" StrokeWidth="2.6" />
                   </Border>
                   <TextBlock Text="{Binding Label}" Classes="caption" VerticalAlignment="Center" />
                 </StackPanel>
@@ -335,8 +335,12 @@
                 <c:LucideIcon Kind="chevron-up" Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding ShowSuggestions}" />
               </StackPanel>
             </Button>
-            <TextBlock Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding ShowSuggestions}"
-                       c:Tr.Text="Champions you play that aren't in this roster. Click one to add it to its role's group, or drag it into any group." />
+            <Panel VerticalAlignment="Center" IsVisible="{Binding ShowSuggestions}">
+              <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsMouse}"
+                         c:Tr.Text="Champions you play that aren't in this roster. Click one to add it to its role's group, or drag it into any group." />
+              <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{x:Static s:DeviceInfo.IsTouch}"
+                         c:Tr.Text="Champions you play that aren't in this roster. Tap one to add it to its role's group, or drag it into any group." />
+            </Panel>
           </StackPanel>
           <ItemsControl ItemsSource="{Binding Suggestions}" IsVisible="{Binding ShowSuggestions}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -599,7 +603,7 @@
                                   <!-- Priority badge (click to change) -->
                                   <Button Classes="plain" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-6" ToolTip.Tip="{Binding PriorityTooltip}">
                                     <Border Width="19" Height="19" CornerRadius="10" Background="{Binding PriorityBrush}" BorderBrush="{DynamicResource Brush.SurfaceElevated}" BorderThickness="2">
-                                      <c:LucideIcon Kind="{Binding PriorityIcon}" Width="9" Height="9" Foreground="#060A11" StrokeWidth="2.6" />
+                                      <c:LucideIcon Kind="{Binding PriorityIcon}" Width="9" Height="9" Foreground="{DynamicResource Brush.OnColor}" StrokeWidth="2.6" />
                                     </Border>
                                     <Button.Flyout>
                                       <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -613,10 +617,11 @@
                                 </Panel>
                                 <Grid Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="5">
                                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                  <!-- Stars, priority (trimmed when the column is narrow) and the win rate share the row -->
-                                  <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                  <!-- Stars and priority share the row with the win rate; the priority drops to its own line when the whole word doesn't fit -->
+                                  <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <WrapPanel Name="StarsAndPriority" VerticalAlignment="Center" ItemSpacing="8" LineSpacing="4">
                                     <c:StarRating Value="{Binding Proficiency}" StarSize="10" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Classes="plain" VerticalAlignment="Center" HorizontalAlignment="Left" c:Tr.Tip="Change priority">
+                                    <Button Classes="plain" VerticalAlignment="Center" HorizontalAlignment="Left" c:Tr.Tip="Change priority" Name="CardPriority">
                                       <TextBlock Text="{Binding PriorityLabel}" FontSize="8.5" FontWeight="Bold" LetterSpacing="0.2" Foreground="{Binding PriorityBrush}" Opacity="0.85" TextTrimming="CharacterEllipsis" />
                                       <Button.Flyout>
                                       <MenuFlyout Placement="BottomEdgeAlignedLeft">
@@ -627,7 +632,8 @@
                                       </MenuFlyout>
                                       </Button.Flyout>
                                     </Button>
-                                    <Button Grid.Column="2" Classes="plain" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding ShowWinRate}"
+                                    </WrapPanel>
+                                    <Button Grid.Column="1" Classes="plain" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding ShowWinRate}"
                                             Command="{Binding OpenMetaCommand}" ToolTip.Tip="{Binding WinRateTip}" Name="CardWinRate">
                                       <Border CornerRadius="4" Padding="4,0" Background="{DynamicResource Brush.SurfaceDeep}">
                                         <TextBlock Text="{Binding WinRateText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding WinRateBrush}" Classes="num" />

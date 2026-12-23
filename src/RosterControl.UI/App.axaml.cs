@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -41,6 +42,8 @@ public sealed class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         AppTheme.Apply(this, ThemeMode.Dark, AppTheme.DefaultAccent); // replaced by the saved choice once preferences load
+        // "Match Windows" switches without a call to Apply: data colours follow.
+        ActualThemeVariantChanged += (_, _) => Palette.Restyle(ActualThemeVariant == ThemeVariant.Light);
     }
 
     public override void OnFrameworkInitializationCompleted()

@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using RosterControl.UI.ViewModels;
 
 namespace RosterControl.UI.Controls;
 
@@ -107,7 +108,7 @@ public sealed class RowBarChart : HoverChart
             var label = labels[i];
             using (context.PushClip(new Rect(0, top, labelWidth, RowHeight)))
                 context.DrawText(label, new Point(labelWidth - Math.Min(label.Width, labelWidth), top + (RowHeight - label.Height) / 2));
-            var c = Color.Parse(row.ColorHex);
+            var c = Palette.Themed(row.ColorHex);
             var fill = new SolidColorBrush(Color.FromArgb(row.Strong || i == _hover ? (byte)0xFF : (byte)0xB0, c.R, c.G, c.B));
             var length = Math.Max(2, Math.Clamp(row.Value / max, 0, 1) * width);
             context.DrawRectangle(fill, null, new Rect(left, top + 6, length, RowHeight - 12), 3, 3);

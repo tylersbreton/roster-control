@@ -73,6 +73,7 @@ public static class AppTheme
         };
         app.Resources.ThemeDictionaries[ThemeVariant.Dark] = AccentResources(Accent, dark: true);
         app.Resources.ThemeDictionaries[ThemeVariant.Light] = AccentResources(Accent, dark: false);
+        ViewModels.Palette.Restyle(app.ActualThemeVariant == ThemeVariant.Light);
     }
 
     /// <summary>The accent-derived resources for one theme.</summary>
@@ -169,11 +170,39 @@ public static class AppTheme
         return FromHsl(h, s, Math.Clamp(l + delta, 0, 1));
     }
 
-    /// <summary>A colour made readable on a light background (same hue, darker), for text colours chosen for dark backgrounds.</summary>
+    /// <summary>The light theme's card surface, which colours are measured against.</summary>
+    private static readonly Color LightSurface = Color.FromRgb(0xFA, 0xF8, 0xF3);
+
+    /// <summary>
+    /// A colour made readable on the light theme's surfaces: kept if it already reaches 5:1 against them (4.5:1 on the
+    /// inset ones too), otherwise the same hue and saturation, as light as still reaches it. For colours chosen for dark
+    /// backgrounds (win/loss, roles, abilities, a group's own colour).
+    /// </summary>
     public static Color ForLightBackground(Color c)
     {
+        const double ratio = 5.0;
+        if (Contrast(c, LightSurface) >= ratio) return c;
         var (h, s, l) = ToHsl(c);
-        return l <= 0.42 ? c : FromHsl(h, Math.Min(1, s * (s < 0.15 ? 1 : 1.1)), s < 0.15 ? Math.Min(l, 0.3) : 0.38);
+        double lo = 0, hi = l;
+        for (var i = 0; i < 24; i++)
+        {
+            var mid = (lo + hi) / 2;
+            if (Contrast(FromHsl(h, s, mid), LightSurface) >= ratio) lo = mid;
+            else hi = mid;
+        }
+        return FromHsl(h, s, lo);
+    }
+
+    /// <summary>The WCAG contrast ratio of two colours (1 to 21).</summary>
+    public static double Contrast(Color a, Color b)
+    {
+        static double Luminance(Color c)
+        {
+            static double Channel(byte v) => v / 255.0 is var x && x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4);
+            return 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
+        }
+        double la = Luminance(a), lb = Luminance(b);
+        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
     }
 
     public static (double H, double S, double L) ToHsl(Color c)

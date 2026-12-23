@@ -91,6 +91,42 @@
         </Grid>
       </Border>
 
+      <!-- The tab bar (phones, the Duo's capsules, a portrait iPad's top tabs): which four pages it has -->
+      <Border Classes="card" Padding="18,16" Name="TabsCard" IsVisible="{Binding Shell.ShowTabSettings}">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource Brush.GoldSoft}" VerticalAlignment="Top" Margin="0,0,14,0">
+            <c:LucideIcon Kind="panel-bottom" Width="18" Height="18" Foreground="{DynamicResource Brush.Gold}" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="10">
+            <StackPanel Spacing="2">
+              <TextBlock c:Tr.Text="Tabs" Classes="title" />
+              <TextBlock c:Tr.Text="The four pages on the tab bar. Every other page is in More." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Shell.TabSlots}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TabSlotViewModel">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <TextBlock Text="{Binding Title}" Classes="secondary" VerticalAlignment="Center" MinWidth="52" />
+                    <ComboBox Grid.Column="1" Name="TabPicker" ItemsSource="{Binding Pages}" SelectedItem="{Binding Page}" HorizontalAlignment="Stretch" MaxWidth="320">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:NavPage">
+                          <StackPanel Orientation="Horizontal" Spacing="10">
+                            <c:LucideIcon Kind="{Binding Icon}" Width="15" Height="15" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
+                            <TextBlock c:Tr.Text="{Binding Label}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="small" Command="{Binding Shell.ResetTabsCommand}" IsVisible="{Binding Shell.HasChosenTabs}" c:Tr.Content="Use the default tabs" HorizontalAlignment="Left" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
       <!-- Game data -->
       <Border Classes="card" Padding="18,16">
         <Grid ColumnDefinitions="Auto,*">

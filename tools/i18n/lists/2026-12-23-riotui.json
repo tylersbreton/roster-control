@@ -1,0 +1,33 @@
+[
+ {
+  "key": "“Better” and “To work on” show once you have {0} or more earlier games in the same roles to compare with.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
+  "key": "“Better” and “To work on” show once you've played {0} or more Summoner's Rift games in the week.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Week.cs"
+  ]
+ },
+ {
+  "key": "Champions you play that aren't in this roster. Tap one to add it to its role's group, or drag it into any group.",
+  "files": [
+   "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Opponents you faced in your lane in two games or more: your average gold lead at 15, best first, and a square for each game (filled: won). Tap one for your matchup notes.",
+  "files": [
+   "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "QUEUE",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/InsightsShared.axaml"
+  ]
+ }
+]

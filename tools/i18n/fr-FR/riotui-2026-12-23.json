@@ -1,0 +1,10 @@
+{
+ "list": "2026-12-23-riotui",
+ "items": [
+  "« En progrès » et « À travailler » s'affichent dès que vous avez {0} parties ou plus avant, dans les mêmes rôles, pour comparer.",
+  "« En progrès » et « À travailler » s'affichent dès que vous avez joué {0} parties ou plus sur la Faille de l'invocateur dans la semaine.",
+  "Des champions que vous jouez et qui ne sont pas dans ce roster. Touchez l'un d'eux pour l'ajouter au groupe de son rôle, ou faites-le glisser dans n'importe quel groupe.",
+  "Adversaires affrontés dans votre voie en au moins deux parties : votre avance d'or moyenne à 15, les meilleurs d'abord, et un carré par partie (plein : victoire). Touchez l'un d'eux pour vos notes d'affrontement.",
+  "FILE"
+ ]
+}

@@ -309,7 +309,7 @@
           <Grid Grid.Row="2" ColumnDefinitions="*,20,*">
             <StackPanel Spacing="8">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock c:Tr.Text="BLUE SIDE" Classes="overline sidelabel" Foreground="#4A9DF0" VerticalAlignment="Center" />
+                <TextBlock c:Tr.Text="BLUE SIDE" Classes="overline sidelabel" Foreground="{DynamicResource Brush.SideBlue}" VerticalAlignment="Center" />
                 <ItemsControl Grid.Column="1" ItemsSource="{Binding BlueBans}" ItemTemplate="{StaticResource BanSlot}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
@@ -342,7 +342,7 @@
               <TextBlock Text="{Binding AllyMixText}" Classes="caption" />
               <TextBlock Text="{Binding EnemyMixText}" Classes="caption" />
             </WrapPanel>
-            <Border CornerRadius="8" Padding="10,7" Background="#22E5C35C" BorderBrush="#66E5C35C" BorderThickness="1" IsVisible="{Binding HasMixWarning}">
+            <Border CornerRadius="8" Padding="10,7" Background="{DynamicResource Brush.WarningSoft}" BorderBrush="{DynamicResource Brush.WarningBorder}" BorderThickness="1" IsVisible="{Binding HasMixWarning}">
               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                 <c:LucideIcon Kind="triangle-alert" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Text="{Binding MixWarning}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Name="DraftMixWarning" />

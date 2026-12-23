@@ -3,35 +3,70 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:vm="using:RosterControl.UI.ViewModels"
                     xmlns:c="using:RosterControl.UI.Controls">
-  <!-- Queue chips, role chips (the Roles page's ARAM chip is text) and what the page counts -->
+  <!-- Queue chips and role chips (the Roles page's ARAM chip is text); the commands go through the list's view model, so
+       they work in the phone sheet too (a sheet's content draws above the page) -->
+  <DataTemplate x:Key="InsightsQueueChips" x:DataType="vm:InsightsViewModel">
+    <ItemsControl ItemsSource="{Binding QueueOptions}" IsVisible="{Binding ShowQueueChips}" VerticalAlignment="Center" Name="InsightsQueues">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:InsightsQueueChoice">
+          <Button Classes="chip" Classes.selected="{Binding IsSelected}" Height="30" Content="{Binding Label}"
+                  Command="{Binding $parent[ItemsControl].((vm:InsightsViewModel)DataContext).SetQueueCommand}" CommandParameter="{Binding}" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </DataTemplate>
+  <DataTemplate x:Key="InsightsRoleChips" x:DataType="vm:InsightsViewModel">
+    <ItemsControl ItemsSource="{Binding RoleOptions}" IsVisible="{Binding ShowRoleFilter}" VerticalAlignment="Center" Name="InsightsRoles">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:FilterOption">
+          <Button Classes="chip" Classes.selected="{Binding IsSelected}" Classes.role="{Binding IsRole}" ToolTip.Tip="{Binding Label}" Height="30" MinWidth="40"
+                  Command="{Binding $parent[ItemsControl].((vm:InsightsViewModel)DataContext).SetRoleCommand}" CommandParameter="{Binding}">
+            <Panel>
+              <c:AssetImage Source="{Binding IconUrl}" Width="17" Height="17" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIconUrl}" />
+              <TextBlock c:Tr.Text="All" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding HasIconKind}" Foreground="{Binding $parent[Button].Foreground}" />
+              <TextBlock Text="{Binding Label}" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding IsTextOnly}" Foreground="{Binding $parent[Button].Foreground}" />
+            </Panel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </DataTemplate>
+
+  <!-- The filters and what the page counts. Phones: the queue and role on one line, which opens them in a sheet -->
   <DataTemplate x:Key="InsightsFilters" x:DataType="vm:InsightsViewModel">
-    <WrapPanel ItemSpacing="10" LineSpacing="8">
-      <ItemsControl ItemsSource="{Binding QueueOptions}" IsVisible="{Binding ShowQueueChips}" VerticalAlignment="Center" Name="InsightsQueues">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:InsightsQueueChoice">
-            <Button Classes="chip" Classes.selected="{Binding IsSelected}" Height="30" Content="{Binding Label}"
-                    Command="{Binding $parent[UserControl].((vm:InsightsViewModel)DataContext).SetQueueCommand}" CommandParameter="{Binding}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-      <ItemsControl ItemsSource="{Binding RoleOptions}" IsVisible="{Binding ShowRoleFilter}" VerticalAlignment="Center" Name="InsightsRoles">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:FilterOption">
-            <Button Classes="chip" Classes.selected="{Binding IsSelected}" ToolTip.Tip="{Binding Label}" Height="30" MinWidth="40"
-                    Command="{Binding $parent[UserControl].((vm:InsightsViewModel)DataContext).SetRoleCommand}" CommandParameter="{Binding}">
-              <Panel>
-                <c:AssetImage Source="{Binding IconUrl}" Width="17" Height="17" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasIconUrl}" />
-                <TextBlock c:Tr.Text="All" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding HasIconKind}" Foreground="{Binding $parent[Button].Foreground}" />
-                <TextBlock Text="{Binding Label}" FontSize="11.5" VerticalAlignment="Center" IsVisible="{Binding IsTextOnly}" Foreground="{Binding $parent[Button].Foreground}" />
-              </Panel>
-            </Button>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-      <TextBlock Text="{Binding SummaryText}" Classes="caption num" VerticalAlignment="Center" IsVisible="{Binding HasGames}" />
-    </WrapPanel>
+    <Panel>
+      <WrapPanel ItemSpacing="10" LineSpacing="8" IsVisible="{Binding !$parent[Panel].(c:ShellInfo.IsCompact)}">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InsightsQueueChips}" VerticalAlignment="Center" />
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InsightsRoleChips}" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding SummaryText}" Classes="caption num" VerticalAlignment="Center" IsVisible="{Binding HasGames}" />
+      </WrapPanel>
+      <StackPanel Spacing="6" IsVisible="{Binding $parent[Panel].(c:ShellInfo.IsCompact)}">
+        <Button Classes="filterbutton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Command="{Binding OpenFiltersCommand}"
+                c:Tr.Name="Filters" Name="InsightsFilterSummary">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <c:LucideIcon Kind="sliders-horizontal" Width="16" Height="16" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+            <TextBlock Grid.Column="1" Text="{Binding FilterSummary}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                       Foreground="{Binding $parent[Button].Foreground}" />
+            <c:LucideIcon Grid.Column="2" Kind="chevron-down" Width="16" Height="16" VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+          </Grid>
+        </Button>
+        <TextBlock Text="{Binding SummaryText}" Classes="caption num" TextWrapping="Wrap" IsVisible="{Binding HasGames}" />
+      </StackPanel>
+      <c:Sheet PhoneOnly="True" IsOpen="{Binding FiltersOpen, Mode=TwoWay}" c:Tr.Title="Filters" Name="InsightsFiltersSheet">
+        <StackPanel Classes="filterform">
+          <StackPanel IsVisible="{Binding ShowQueueChips}">
+            <TextBlock c:Tr.Text="QUEUE" Classes="overline" />
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InsightsQueueChips}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowRoleFilter}">
+            <TextBlock c:Tr.Text="ROLE" Classes="overline" />
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InsightsRoleChips}" />
+          </StackPanel>
+        </StackPanel>
+      </c:Sheet>
+    </Panel>
   </DataTemplate>
 
   <DataTemplate x:Key="Tile" x:DataType="vm:InsightTileViewModel">

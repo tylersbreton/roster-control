@@ -54,19 +54,22 @@
             </StackPanel>
           </Grid>
           <TextBlock Text="{Binding WeekText}" Classes="takeaway" Name="WeekText" />
-          <!-- The week at a glance: a column per day, a square per game (filled: won), oldest at the bottom -->
-          <ItemsControl ItemsSource="{Binding WeekDays}" Margin="0,4,0,6" MaxWidth="520" HorizontalAlignment="Left" Name="WeekDays">
+          <!-- The week at a glance beside its tiles and stats on wide screens, above them on narrow ones -->
+          <c:SideBySide Share="0.42" Spacing="20" WideAt="760" Margin="0,4,0,0" Name="WeekBody">
+          <!-- A column per day, a square per game (filled: won), oldest at the bottom -->
+          <ItemsControl ItemsSource="{Binding WeekDays}" Margin="0,0,0,6" MaxWidth="560" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Name="WeekDays">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:WeekDayViewModel">
                 <Grid RowDefinitions="*,Auto,Auto" Margin="2,0" MinWidth="30">
-                  <c:PipStrip Pips="{Binding Pips}" Vertical="True" Size="11" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+                  <c:PipStrip Pips="{Binding Pips}" Vertical="True" Size="12" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
                   <TextBlock Grid.Row="1" Text="{Binding DayText}" Classes="caption" HorizontalAlignment="Center" Margin="0,4,0,0" />
-                  <TextBlock Grid.Row="2" Text="{Binding RecordText}" Classes="caption num" FontSize="10.5" HorizontalAlignment="Center" />
+                  <TextBlock Grid.Row="2" Text="{Binding RecordText}" Classes="num" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          <StackPanel Spacing="8">
           <WrapPanel ItemSpacing="8" LineSpacing="8">
             <ItemsControl ItemsSource="{Binding WeekTiles}" ItemTemplate="{StaticResource Tile}">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -94,7 +97,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </WrapPanel>
-          <ItemsControl ItemsSource="{Binding WeekStats}" IsVisible="{Binding HasWeekStats}" Margin="0,4,0,0" Name="WeekStats">
+          <ItemsControl ItemsSource="{Binding WeekStats}" IsVisible="{Binding HasWeekStats}" Name="WeekStats">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:WeekStatViewModel">
@@ -106,6 +109,8 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          </StackPanel>
+          </c:SideBySide>
           <TextBlock Text="{Binding WeekNote}" Classes="caption" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
@@ -127,7 +132,7 @@
       </Border>
 
       <StackPanel Spacing="12" IsVisible="{Binding HasGames}">
-        <!-- Form: the last 20 games' win rate at each game, and games a week -->
+        <!-- Form: the last 20 games' win rate at each game, and games a week (a count, so in the accent colour) -->
         <Border Classes="card" Padding="16,12" Name="InsightsForm">
           <StackPanel Spacing="4">
             <TextBlock c:Tr.Text="FORM" Classes="overline" />

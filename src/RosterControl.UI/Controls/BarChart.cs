@@ -94,7 +94,7 @@ public sealed class BarChart : HoverChart
         {
             var b = bars[i];
             var x = slot * i + (slot - width) / 2;
-            var color = Color.Parse(b.ColorHex);
+            var color = Palette.Themed(b.ColorHex);
             var fill = new SolidColorBrush(Color.FromArgb((byte)(b.Weak ? 0x55 : i == _hover ? 0xFF : 0xD0), color.R, color.G, color.B));
             var end = Y(b.Value);
             var (top, bottom) = b.Value >= 0 ? (end, zero) : (zero, end);

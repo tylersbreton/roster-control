@@ -125,7 +125,7 @@
 
       <!-- Editor tabs -->
       <Grid Grid.Row="2" RowDefinitions="Auto,Auto" Margin="16,4,16,0">
-        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+        <ScrollViewer HorizontalScrollBarVisibility="Hidden" c:ScrollFade.Edges="True" VerticalScrollBarVisibility="Disabled">
         <StackPanel Orientation="Horizontal" Spacing="24">
           <RadioButton Classes="tab" GroupName="editorTabs" IsChecked="{Binding IsRunesTab}">
             <TextBlock c:Tr.Text="RUNES" LetterSpacing="1.2" FontWeight="Bold" FontSize="12" Foreground="{Binding $parent[RadioButton].Foreground}" />

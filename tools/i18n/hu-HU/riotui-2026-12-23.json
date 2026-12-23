@@ -1,0 +1,10 @@
+{
+ "list": "2026-12-23-riotui",
+ "items": [
+  "A „Jobb” és a „Fejlesztendő” akkor jelenik meg, ha van legalább {0} korábbi meccsed ugyanazokban a szerepekben az összehasonlításhoz.",
+  "A „Jobb” és a „Fejlesztendő” akkor jelenik meg, ha a héten legalább {0} Idézők szurdoka meccset játszottál.",
+  "Hősök, akikkel játszol, de nincsenek ebben a keretben. Koppints egyre, hogy a szerepének megfelelő csoportba kerüljön, vagy húzd bármelyik csoportba.",
+  "Ellenfelek, akikkel a sávodban legalább két meccsen találkoztál: az átlagos aranyelőnyöd 15-nél, a legjobbak elöl, és egy négyzet meccsenként (kitöltött: győzelem). Koppints egyre a párharc-jegyzeteidért.",
+  "SOR"
+ ]
+}

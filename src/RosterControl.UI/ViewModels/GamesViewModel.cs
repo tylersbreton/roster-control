@@ -203,14 +203,33 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
     {
         foreach (var q in QueueOptions) q.IsSelected = q.Queue == value;
         OnPropertyChanged(nameof(ShowRoles));
+        OnPropertyChanged(nameof(FilterSummary));
         Refresh();
     }
 
     partial void OnRoleChanged(Position? value)
     {
         foreach (var o in RoleOptions) o.IsSelected = Equals(o.Value as Position?, value);
+        OnPropertyChanged(nameof(FilterSummary));
         Refresh();
     }
+
+    /// <summary>Phones: the queue and role picked, on the button that opens them in a sheet.</summary>
+    public string FilterSummary
+    {
+        get
+        {
+            var queue = Queue == GamesQueue.All ? L.T("All queues") : QueueOptions.FirstOrDefault(q => q.Queue == Queue)?.Label ?? "";
+            if (!ShowRoles) return queue;
+            return queue + " · " + (RoleOptions.FirstOrDefault(o => o.IsSelected)?.Label ?? L.T("All roles"));
+        }
+    }
+
+    [ObservableProperty]
+    private bool _filtersOpen;
+
+    [RelayCommand]
+    private void OpenFilters() => FiltersOpen = true;
 
     partial void OnChampionQueryChanged(string value) => Refresh();
 

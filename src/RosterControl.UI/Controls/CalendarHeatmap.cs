@@ -123,8 +123,8 @@ public sealed class CalendarHeatmap : HoverChart
         var days = Days ?? new Dictionary<DateOnly, CalendarDay>();
         var muted = Brush("Brush.TextMuted", "#7D7A70");
         var empty = Brush("Brush.SurfaceHover", "#1A2433");
-        var good = Color.Parse(Palette.Good);
-        var bad = Color.Parse(Palette.Bad);
+        var good = Palette.Themed(Palette.Good);
+        var bad = Palette.Themed(Palette.Bad);
         var mostGames = Math.Max(1, days.Values.Select(d => d.Games).DefaultIfEmpty(1).Max());
 
         // Weekday initials on the left (Mon, Wed, Fri), month names along the top where a month starts.
