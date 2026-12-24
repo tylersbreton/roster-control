@@ -2,7 +2,7 @@
 
 Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, werden auf Englisch angezeigt (CHANGELOG.md).
 
-## 1.20.0
+## 1.21.0
 
 - **Deine Spiele** – füge unter *Einstellungen → Riot-Konto* deine Riot ID und Region hinzu (kein Passwort und keine Riot-Anmeldung), und die neue Seite **Spielverlauf** listet deine letzten Spiele in Rangliste Solo/Duo, Rangliste Flex, normalem Draft und ARAM auf: Ergebnis, dein Champion, KDA, CS, Gegenstände, Runen und Lane-Gegner, mit der vollständigen Anzeigetafel nur einen Klick entfernt. Eine Zusammenfassung zeigt deine Bilanz, deinen durchschnittlichen KDA und deine meistgespielten Champions, und du kannst nach Warteschlange, Rolle und Champion filtern. Spiele werden aktualisiert, wenn die App startet, wenn du den *Spielverlauf* öffnest (ein Balken über der Liste zeigt, dass neue Spiele geladen werden), wenn du *Aktualisieren* drückst, und unter Windows einige Minuten nach Spielende, wenn die League-Client-Integration eingeschaltet ist.
 - **Deine eigene Bilanz überall** – die Seite eines Champions zeigt deine Spiele auf der Kluft der Beschwörer und in ARAM getrennt, Kaderkarten zeigen, wie viele Spiele du mit jedem Champion in dieser Rolle gespielt hast, und Matchups, Konterpicks und Draft zeigen deine Bilanz gegen die Gegner. Die Kader schlagen Champions vor, die du spielst oder mit hoher Meisterschaft hast und die noch nicht im Kader sind. ARAM-Spiele zählen nie zu deinen Werten auf der Kluft der Beschwörer.
@@ -25,6 +25,13 @@ Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, w
 - **Gespielt mit und gegen** – Gespielt mit zeigt jetzt Rolle, KDA und Schadensanteil jedes Mitspielers in euren gemeinsamen Spielen, und eine neue Liste „Gespielt gegen“ zeigt die Spieler, denen du in zwei oder mehr Spielen im gegnerischen Team begegnet bist, mit deiner Bilanz gegen sie; mit einem Klick siehst du diese Spiele.
 - **Datenschutz** – deine Spiele kommen von Riot über den Server von Roster Control, der jedes geladene Spiel speichert (die Riot IDs der Spieler, Champions und Ergebnisse), damit es nur einmal geladen wird, und nie erfasst, wer gefragt hat. Das Entfernen des Kontos in den Einstellungen löscht die auf deinem Gerät gespeicherten Spiele. Die Website hat jetzt Nutzungsbedingungen, und die Datenschutzerklärung deckt Riot IDs ab. Ein Spieler kann darum bitten, dass seine Riot ID aus den Spielen des Servers entfernt wird: Sie wird durch „Vom Nutzer entfernt“ ersetzt.
 - Champions, deren breitere Splash-Art Riot nicht veröffentlicht, etwa Fiddlesticks, zeigen auf der Champion-Seite und in der Zufallswahl jetzt ihre normale Splash-Art statt einer leeren Fläche.
+
+## 1.20.0
+
+- **Tränen-Gegenstände und was aus ihnen wird** — Stab des Erzengels, Manamune, Nahender Winter und Flüsterreif zeigen jetzt beim Darüberfahren den Gegenstand, in den sie sich verwandeln (Umarmung des Seraphen, Muramana, Fimbulwinter, Diadem der Lieder), mit seiner vollen Beschreibung, da er sich nicht kaufen lässt. Der Fähigkeitenrechner, die Stärkekurve, *Vergleichen* und der Tab *Werte* eines Builds zählen das Mana der Träne beim Stapeln und danach den verbesserten Gegenstand, ausgehend von einer Schätzung von etwa 6 Stufen nach der Träne (gekauft bei deiner ersten Rückkehr, sofern der Build sie nicht früher hat). Du kannst das pro Build unter der Stärkekurve ändern. Der Flüsterreif wird jetzt auch als nächster Gegenstand vorgeschlagen.
+- **Ein gut lesbares helles Design** — im hellen Design werden die Farben für Siege und Niederlagen, Rollen, Können und Fähigkeiten abgedunkelt, bis sie gut lesbar sind (und beim Zurückschalten wieder heller), und deine Akzentfarbe zieht sich jetzt durch die ganze App, während *Main* sein Gold behält.
+- **Wähle deine Tabs** — auf dem iPhone und dem Duo wählst du unter *Einstellungen → Tabs* die vier Seiten der Tab-Leiste; der Rest bleibt unter *Mehr*.
+- **Kleinigkeiten** — ein gewählter Rollenfilter nimmt die Farbe der Rolle an, das Prioritätskennzeichen einer Kaderkarte rutscht in eine eigene Zeile, statt abgeschnitten zu werden, seitlich scrollende Zeilen blenden an den Rändern aus, und Hinweise sagen auf Touchscreens *tippe auf*.
 
 ## 1.19.1
 

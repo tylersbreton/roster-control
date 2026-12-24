@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0}, {2}. seviyeden itibaren {1} sayılır.",
+  " {0} için {2} manadan {1} kadarı birikti ({4}. seviyede {3} olacak).",
+  " Gözyaşı birikimleri bir tahmindir: ne zaman dönüşeceğini güç eğrisinden değiştir.",
+  " Bu seviyeler bir tahmindir: Gözyaşı ilk geri dönüşünde alınır, yaklaşık 6 seviye sonra birikir.",
+  "{0} ({1} itibarıyla, tahmini)",
+  "{2}. seviyede {1} manadan {0} birikti (tahmin); {4}. seviyede {3} olacak.",
+  "{0}, {1}. seviyeden itibaren mana biriktirir ve {3}. seviyeden itibaren {2} sayılır.",
+  "{0}: {3} mana birikince {2}. seviyede {1} olur (tahmin: Gözyaşı alındıktan sonra yaklaşık {4} seviye boyunca birikir).",
+  "DÖNÜŞÜR",
+  "Satın alınamaz: mana birikince {0} buna dönüşür.",
+  "{1}. seviyeden itibaren {0} sayılır: {2} mananın ne zaman biriktiğine dair bir tahmin (güç eğrisinden değiştir).",
+  "{0} mana birikince (Gözyaşı'ndan) buna dönüşür.",
+  "Gözyaşı eşyaları, Gözyaşı alındığından itibaren mana biriktirir ve sonra geliştirilmiş eşyaya dönüşür (eşyanın altında). Zamanı bir tahmindir: Gözyaşı'ndan yaklaşık 6 seviye sonra; dizilimde yoksa ilk geri dönüşte (5. seviye) alınır. Maçlarına uyacak şekilde değiştir.",
+  "Bir seviye erken dönüşür",
+  "Bir seviye geç dönüşür"
+ ]
+}

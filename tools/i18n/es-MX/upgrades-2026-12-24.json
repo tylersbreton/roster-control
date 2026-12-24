@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0} cuenta como {1} desde el nivel {2}.",
+  " {0} lleva {1} de {2} de maná acumulado (se convierte en {3} en el nivel {4}).",
+  " Las cargas de la Lágrima son una estimación: cambia cuándo se transforma bajo la curva de poder.",
+  " Estos niveles son una estimación: la Lágrima en tu primera vuelta a la base, acumulada unos 6 niveles después.",
+  "{0} (desde {1}, estimado)",
+  "{0} de {1} de maná acumulado en el nivel {2} (una estimación); se convierte en {3} en el nivel {4}.",
+  "{0} acumula maná desde el nivel {1} y cuenta como {2} desde el nivel {3}.",
+  "{0}: se convierte en {1} en el nivel {2}, una vez acumulado su maná ({3}) (una estimación: la Lágrima acumula durante unos {4} niveles tras comprarla).",
+  "SE CONVIERTE EN",
+  "No se puede comprar: {0} se transforma en él una vez acumulado su maná.",
+  "Cuenta como {0} desde el nivel {1}: una estimación de cuándo se acumula su maná ({2}) (cámbiala bajo la curva de poder).",
+  "Una vez acumulado {0} de maná (de la Lágrima), se transforma en esto.",
+  "Los objetos de Lágrima acumulan maná desde que compras la Lágrima y luego se convierten en su objeto mejorado (debajo del objeto). El momento es una estimación: unos 6 niveles después de la Lágrima, comprada en tu primera vuelta a la base (nivel 5), a menos que la build la tenga antes. Cámbialo para que coincida con tus partidas.",
+  "Se transforma un nivel antes",
+  "Se transforma un nivel después"
+ ]
+}

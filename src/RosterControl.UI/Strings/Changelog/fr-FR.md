@@ -2,7 +2,7 @@
 
 Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
 
-## 1.20.0
+## 1.21.0
 
 - **Vos parties** — ajoutez votre Riot ID et votre région dans *Paramètres → Compte Riot* (ni mot de passe ni connexion Riot) et la nouvelle page **Historique des parties** liste vos parties récentes en classée solo/duo, classée flexible, draft normale et ARAM : le résultat, votre champion, KDA, CS, objets, runes et adversaire de voie, avec le tableau des scores complet en un clic. Un résumé affiche votre bilan, votre KDA moyen et vos champions les plus joués, et vous pouvez filtrer par file, rôle et champion. Les parties s'actualisent au lancement de l'application, quand vous ouvrez *Historique des parties* (une barre au-dessus de la liste indique que de nouvelles parties sont récupérées), quand vous appuyez sur *Actualiser* et, sous Windows, quelques minutes après la fin d'une partie si l'intégration au client League est activée.
 - **Votre propre bilan partout** — la page d'un champion affiche séparément vos parties sur la Faille de l'invocateur et en ARAM, les cartes du roster indiquent combien de parties vous avez jouées avec chaque champion dans ce rôle, et Affrontements, Contres et Draft affichent votre bilan contre les ennemis. Rosters suggère des champions que vous jouez ou que vous maîtrisez bien et qui ne sont pas encore dans le roster. Les parties en ARAM ne comptent jamais dans vos statistiques de la Faille de l'invocateur.
@@ -25,6 +25,13 @@ Les notes des versions récentes en français. Les versions absentes d'ici s'aff
 - **Joué avec et contre** — Joué avec montre désormais le rôle, le KDA et la part des dégâts de chaque coéquipier dans vos parties communes, et une nouvelle liste Joué contre montre les joueurs rencontrés dans l'équipe adverse dans au moins deux parties, avec votre bilan contre eux ; cliquez sur l'un d'eux pour voir ces parties.
 - **Confidentialité** — vos parties viennent de Riot via le serveur de Roster Control, qui conserve chaque partie qu'il récupère (les Riot ID des joueurs, les champions et les résultats) pour ne la récupérer qu'une fois, et n'enregistre jamais qui l'a demandée. Retirer le compte dans les Paramètres supprime les parties enregistrées sur votre appareil. Le site a désormais des conditions d'utilisation, et la politique de confidentialité couvre les Riot ID. Un joueur peut demander que son Riot ID soit retiré des parties du serveur : il est remplacé par « Retiré à sa demande ».
 - Les champions dont Riot ne publie pas l'illustration large, comme Fiddlesticks, affichent désormais leur illustration normale sur la page du champion et dans Choix aléatoire au lieu d'un espace vide.
+
+## 1.20.0
+
+- **Les objets de la Larme et ce qu'ils deviennent** — le Bâton de l'archange, Manamune, Approche de l'hiver et le Diadème des murmures montrent maintenant, au survol, l'objet en lequel ils se transforment (Étreinte du séraphin, Muramana, Fimbulvetr, Diadème musical) avec sa description complète, puisqu'il ne peut pas s'acheter. Le calculateur de sorts, la courbe de puissance, *Comparer* et l'onglet *Statistiques* d'une build comptent le mana de la Larme pendant qu'il s'accumule, puis l'objet amélioré, à partir d'une estimation d'environ 6 niveaux après la Larme (achetée à ton premier retour, sauf si la build l'a avant). Tu peux la changer par build sous la courbe de puissance. Le Diadème des murmures est aussi proposé comme objet suivant.
+- **Un thème clair lisible** — sur le thème clair, les couleurs des victoires et défaites, des rôles, de la maîtrise et des sorts s'assombrissent jusqu'à être faciles à lire (et se rééclaircissent quand tu rebascules), et ta couleur d'accent traverse maintenant toute l'appli, tandis que *Principal* garde son or.
+- **Choisis tes onglets** — sur iPhone et sur le Duo, *Paramètres → Onglets* choisit les quatre pages de la barre d'onglets ; les autres restent sous *Plus*.
+- **Petites touches** — un filtre de rôle sélectionné prend la couleur du rôle, l'étiquette de priorité d'une carte de roster passe sur sa propre ligne au lieu d'être coupée, les lignes qui défilent sur le côté s'estompent sur les bords, et les indications disent *touchez* sur les écrans tactiles.
 
 ## 1.19.1
 

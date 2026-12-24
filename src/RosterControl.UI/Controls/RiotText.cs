@@ -100,7 +100,9 @@ public static partial class RiotText
         var darkArea = tb.ActualThemeVariant == ThemeVariant.Dark && Application.Current?.ActualThemeVariant == ThemeVariant.Light;
         foreach (var inline in Parse(markup))
         {
-            if (inline.Foreground is ISolidColorBrush { Color: var c })
+            // Only runs the markup coloured: an uncoloured run reads back the default (black) and must keep inheriting
+            // the TextBlock's own colour.
+            if (inline.IsSet(TextElement.ForegroundProperty) && inline.Foreground is ISolidColorBrush { Color: var c })
             {
                 var hex = $"#{c.R:X2}{c.G:X2}{c.B:X2}";
                 inline.Foreground = darkArea ? ViewModels.Palette.Fixed(hex) : ViewModels.Palette.Hex(hex);

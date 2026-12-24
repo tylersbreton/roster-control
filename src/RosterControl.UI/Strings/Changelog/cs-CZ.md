@@ -2,7 +2,7 @@
 
 Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazují v angličtině (CHANGELOG.md).
 
-## 1.20.0
+## 1.21.0
 
 - **Tvé hry** — přidej své Riot ID a region v *Nastavení → Účet Riot* (bez hesla a bez přihlášení k Riotu) a nová stránka **Historie zápasů** vypíše tvé nedávné hry v hodnocené sólo/duo, hodnocené flex, normálním draftu a ARAM: výsledek, tvého šampiona, KDA, CS, předměty, runy a soupeře v linii, s úplnou tabulkou výsledků na jedno kliknutí. Shrnutí ukazuje tvou bilanci, průměrné KDA a nejhranější šampiony a filtrovat můžeš podle fronty, role a šampiona. Hry se obnovují při spuštění aplikace, při otevření *Historie zápasů* (pruh nad seznamem ukazuje stahování nových her), při stisknutí *Obnovit* a ve Windows pár minut po skončení hry, pokud je zapnuté propojení s klientem League.
 - **Tvá vlastní bilance všude** — stránka šampiona ukazuje tvé hry na Vyvolávačově žlebu a v ARAM zvlášť, karty soupisky ukazují, kolik her jsi za každého šampiona v dané roli odehrál, a Souboje, Kontry a Draft ukazují tvou bilanci proti soupeřům. Soupisky navrhují šampiony, které hraješ nebo na nich máš vysoké mistrovství a kteří v soupisce ještě nejsou. Hry v ARAM se nikdy nezapočítávají do tvých statistik z Vyvolávačova žlebu.
@@ -25,6 +25,13 @@ Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazu
 - **Hrál s a hrál proti** — Hrál s nově ukazuje roli každého spoluhráče, jeho KDA a podíl na poškození jeho týmu ve vašich společných hrách a nový seznam Hrál proti ukazuje hráče, které jsi potkal v nepřátelském týmu ve dvou či více hrách, s tvou bilancí proti nim; kliknutím na jednoho zobrazíš ty hry.
 - **Soukromí** — tvé hry přicházejí z Riotu přes server Roster Control, který si každou staženou hru uchovává (Riot ID hráčů, šampiony a výsledky), aby se stahovala jen jednou, a nikdy nezaznamenává, kdo se ptal. Odebráním účtu v Nastavení se smažou hry uložené ve tvém zařízení. Web má nyní Podmínky služby a zásady ochrany soukromí se vztahují i na Riot ID. Hráč může požádat o odstranění svého Riot ID z her na serveru: nahradí se textem „Odebráno uživatelem“.
 - Šampioni, jejichž širší úvodní obrázek Riot nezveřejňuje, jako Fiddlesticks, teď na stránce šampiona a v Náhodném výběru místo prázdného místa ukazují svůj běžný úvodní obrázek.
+
+## 1.20.0
+
+- **Předměty ze Slzy a to, v co se promění** — Archandělova hůl, Manamune, Nástup zimy a Šepotající čelenka teď po najetí myší ukazují předmět, v který se promění (Andělská náruč, Muramana, Obrozima, Diadém písní), s jeho úplným popisem, protože ho nejde koupit. Kalkulačka schopností, křivka síly, *Porovnat* i karta *Atributy* sestavy počítají manu ze Slzy, jak se stackuje, a potom vylepšený předmět, z odhadu asi 6 úrovní po Slze (koupené při prvním návratu do základny, pokud ji sestava nemá dřív). Změníš to pro každou sestavu pod křivkou síly. Šepotající čelenka se teď nabízí i jako další předmět.
+- **Čitelný světlý motiv** — na světlém motivu se barvy výher a proher, rolí, zběhlosti a schopností ztmaví, aby se dobře četly (a po přepnutí zpět se zase zesvětlí), a tvoje barva zvýraznění teď prochází celou aplikací, zatímco *Hlavní* si drží své zlato.
+- **Vyber si karty** — na iPhonu a Duo vybereš v *Nastavení → Karty* čtyři stránky na liště karet; ostatní zůstanou pod *Více*.
+- **Drobnosti** — vybraný filtr role dostane barvu role, štítek priority karty soupisky se přesune na vlastní řádek místo aby byl uříznutý, řádky, které se posouvají do strany, na okrajích slábnou a nápovědy na dotykových displejích říkají *klepni*.
 
 ## 1.19.1
 

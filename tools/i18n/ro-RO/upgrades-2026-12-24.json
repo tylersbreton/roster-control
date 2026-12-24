@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0} contează ca {1} de la nivelul {2}.",
+  " {0} are {1} din {2} de mană acumulată (devine {3} la nivelul {4}).",
+  " Acumulările Lacrimii sunt o estimare: schimbă când se transformă, la curba de putere.",
+  " Aceste niveluri sunt o estimare: Lacrima la prima ta întoarcere, acumulată cam 6 niveluri mai târziu.",
+  "{0} (de la {1}, estimat)",
+  "{0} din {1} de mană acumulată la nivelul {2} (o estimare); devine {3} la nivelul {4}.",
+  "{0} acumulează mană de la nivelul {1} și contează ca {2} de la nivelul {3}.",
+  "{0}: devine {1} la nivelul {2}, odată ce are {3} de mană acumulată (o estimare: Lacrima acumulează cam {4} niveluri după ce e cumpărată).",
+  "DEVINE",
+  "Nu poate fi cumpărat: {0} se transformă în el odată ce mana e acumulată.",
+  "Contează ca {0} de la nivelul {1}: o estimare a momentului în care are {2} de mană acumulată (schimbă la curba de putere).",
+  "Odată ce are {0} de mană acumulată (de la Lacrimă), se transformă în acesta.",
+  "Obiectele din Lacrimă acumulează mană din momentul în care Lacrima e cumpărată, apoi devin obiectul îmbunătățit (sub obiect). Momentul e o estimare: cam 6 niveluri după Lacrimă, cumpărată la prima ta întoarcere (nivelul 5), dacă build-ul nu o are deja. Schimb-o ca să se potrivească cu partidele tale.",
+  "Se transformă cu un nivel mai devreme",
+  "Se transformă cu un nivel mai târziu"
+ ]
+}

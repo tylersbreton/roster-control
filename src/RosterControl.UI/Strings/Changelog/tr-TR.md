@@ -2,7 +2,7 @@
 
 Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce gösterilir (CHANGELOG.md).
 
-## 1.20.0
+## 1.21.0
 
 - **Maçların** — *Ayarlar → Riot hesabı* içinden Riot ID'ni ve bölgeni ekle (şifre veya Riot girişi yok); yeni **Maç geçmişi** sayfası son dereceli tek/çift, dereceli esnek, normal seçmeli ve ARAM maçlarını listeler: sonuç, şampiyonun, KDA, CS, eşyalar, rünler ve koridor rakibi; tam skor tablosu bir tık uzağında. Bir özet kaydını, ortalama KDA'nı ve en çok oynadığın şampiyonları gösterir; sıraya, role ve şampiyona göre filtreleyebilirsin. Maçlar uygulama açıldığında, *Maç geçmişi*'ni açtığında (listenin üstündeki bir çubuk yeni maçların alındığını gösterir), *Yenile*'ye bastığında ve Windows'ta League istemcisi entegrasyonu açıksa bir maç bittikten birkaç dakika sonra yenilenir.
 - **Her yerde kendi kaydın** — bir şampiyonun sayfası Sihirdar Vadisi ve ARAM maçlarını ayrı gösterir, kadro kartları her şampiyonu o rolde kaç maç oynadığını gösterir ve Eşleşmeler, Karşı Seçimler ve Draft rakiplere karşı kaydını gösterir. Kadrolar, oynadığın veya ustalığın yüksek olan ama henüz kadroda olmayan şampiyonları önerir. ARAM maçları Sihirdar Vadisi istatistiklerine asla sayılmaz.
@@ -25,6 +25,13 @@ Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce göster
 - **Birlikte ve karşısında oynananlar** — Birlikte oynananlar artık ortak oyunlarınızda her takım arkadaşının rolünü, KDA'sını ve takımın hasarındaki payını gösteriyor; yeni Karşısında oynanan listesi de iki veya daha fazla oyunda rakip takımda karşılaştığın oyuncuları, onlara karşı kaydınla birlikte gösteriyor; o oyunları görmek için birine tıkla.
 - **Gizlilik** — maçların Riot'tan Roster Control'ün sunucusu aracılığıyla gelir; sunucu, aldığı her maçı (oyuncuların Riot ID'leri, şampiyonları ve sonuçları) yalnızca bir kez alınması için saklar ve kimin istediğini asla kaydetmez. Ayarlar'da hesabı kaldırmak cihazında kayıtlı maçları siler. Web sitesinde artık Hizmet Koşulları var ve gizlilik politikası Riot ID'leri kapsıyor. Bir oyuncu Riot ID'sinin sunucunun maçlarından çıkarılmasını isteyebilir: “Kullanıcı tarafından kaldırıldı” ile değiştirilir.
 - Fiddlesticks gibi Riot'un geniş açılış görselini yayımlamadığı şampiyonlar artık şampiyon sayfasında ve Rastgele seçim'de boş bir alan yerine normal açılış görsellerini gösteriyor.
+
+## 1.20.0
+
+- **Gözyaşı eşyaları ve neye dönüştükleri** — Başmelek Asası, Manaveren, Yaklaşan Kış ve Fısıldayan Taç artık üzerine geldiğinde dönüştükleri eşyayı (Seraph'ın Şefkati, Muramana, Son Kış, Ezgi Diyademi) tam açıklamasıyla gösteriyor, çünkü o eşya satın alınamıyor. Yetenek hesaplayıcı, güç eğrisi, *Karşılaştır* ve bir dizilimin *Nitelikler* sekmesi, Gözyaşı'nın manasını biriktikçe, sonra da yükseltilmiş eşyayı sayıyor; bunun için Gözyaşı'ndan yaklaşık 6 seviye sonrasına dair bir tahmin kullanılıyor (dizilimde yoksa ilk geri dönüşte alınır). Bunu her dizilim için güç eğrisinden değiştirebilirsin. Fısıldayan Taç artık sonraki eşya olarak da öneriliyor.
+- **Okunaklı bir açık tema** — açık temada galibiyet ve mağlubiyet, rol, ustalık ve yetenek renkleri rahat okunana kadar koyulaşıyor (geri geçince yine açılıyor) ve vurgu rengin artık tüm uygulamadan geçiyor; *Ana* altın rengini koruyor.
+- **Sekmelerini seç** — iPhone'da ve Duo'da *Ayarlar → Sekmeler* sekme çubuğundaki dört sayfayı seçer; kalanlar *Daha fazla* altında durur.
+- **Küçük dokunuşlar** — seçili rol filtresi rolün rengini alıyor, kadro kartındaki öncelik etiketi kesilmek yerine kendi satırına geçiyor, yana kayan satırlar kenarlarda sönükleşiyor ve dokunmatik ekranlarda ipuçları *dokun* diyor.
 
 ## 1.19.1
 

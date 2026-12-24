@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0} được tính là {1} từ cấp {2}.",
+  " {0} đã tích {1}/{2} năng lượng (thành {3} ở cấp {4}).",
+  " Điểm tích của Nước Mắt chỉ là ước tính: đổi lúc nó biến đổi trong đường sức mạnh.",
+  " Các cấp này chỉ là ước tính: mua Nước Mắt ở lần về nhà đầu tiên, tích đủ sau khoảng 6 cấp.",
+  "{0} (từ {1}, ước tính)",
+  "Đã tích {0}/{1} năng lượng ở cấp {2} (ước tính); thành {3} ở cấp {4}.",
+  "{0} tích năng lượng từ cấp {1} và được tính là {2} từ cấp {3}.",
+  "{0}: thành {1} ở cấp {2}, khi đã tích đủ {3} năng lượng (ước tính: Nước Mắt tích trong khoảng {4} cấp sau khi mua).",
+  "TRỞ THÀNH",
+  "Không thể mua: {0} biến đổi thành món này khi đã tích đủ năng lượng.",
+  "Được tính là {0} từ cấp {1}: ước tính lúc đã tích đủ {2} năng lượng (đổi trong đường sức mạnh).",
+  "Khi đã tích đủ {0} năng lượng (từ Nước Mắt), nó biến đổi thành món này.",
+  "Trang bị Nước Mắt tích năng lượng từ khi mua Nước Mắt rồi trở thành trang bị nâng cấp (bên dưới trang bị). Thời điểm chỉ là ước tính: khoảng 6 cấp sau Nước Mắt, mua ở lần về nhà đầu tiên (cấp 5) nếu build chưa có. Hãy đổi cho khớp với các trận của bạn.",
+  "Biến đổi sớm hơn một cấp",
+  "Biến đổi muộn hơn một cấp"
+ ]
+}

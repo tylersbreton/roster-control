@@ -266,6 +266,10 @@ rolls a random champion or team in your browser, filtered by role, class and the
   and each item counts from the level you finish it (a starting guess spreads the core items over levels 6–17; adjust
   each with ‹ ›, saved per build). On **Compare**, both builds' curves share one chart (stats for two champions, ability
   numbers too for two builds of one champion).
+  **Tear items** (Archangel's Staff, Manamune, Winter's Approach, Whispering Circlet) count their stacked mana as it
+  grows and then the item they become (Seraph's Embrace, Muramana, Fimbulwinter, Diadem of Songs): an estimate of about
+  6 levels after the Tear, shown under the item on the curve's timeline and changeable per build. Their tooltips show
+  the upgraded item's full description, since it can't be bought.
 - **Build warnings** — the build editor flags likely mistakes: two pairs of boots, items whose unique passives don't
   stack (two Lifeline or Spellblade items), duplicate legendaries, more than six core items, no boots, items from
   another map, Smite / jungle companion / support item in the wrong role, an unfinished rune page and gaps in the skill

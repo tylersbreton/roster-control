@@ -2,7 +2,7 @@
 
 Le note delle versioni recenti in italiano. Le versioni che non compaiono qui vengono mostrate in inglese (CHANGELOG.md).
 
-## 1.20.0
+## 1.21.0
 
 - **Le tue partite** — aggiungi il tuo Riot ID e la tua regione in *Impostazioni → Account Riot* (senza password né accesso Riot) e la nuova pagina **Cronologia partite** elenca le tue partite recenti in classificata Singolo/Coppia, classificata Flex, draft normale e ARAM: il risultato, il tuo campione, KDA, CS, oggetti, rune e avversario di corsia, con il tabellone completo a un clic di distanza. Un riepilogo mostra il tuo bilancio, il KDA medio e i campioni più giocati, e puoi filtrare per coda, ruolo e campione. Le partite si aggiornano all'avvio dell'app, quando apri *Cronologia partite* (una barra sopra l'elenco mostra le nuove partite in download), quando premi *Aggiorna* e, su Windows, qualche minuto dopo la fine di una partita se l'integrazione con il client di League è attiva.
 - **Il tuo bilancio ovunque** — la pagina di un campione mostra separate le tue partite nella Landa degli evocatori e in ARAM, le schede del roster mostrano quante partite hai giocato con ogni campione in quel ruolo, e Matchup, Counter pick e Draft mostrano il tuo bilancio contro i nemici. Roster suggerisce i campioni che giochi o con un'alta maestria che non sono ancora nel roster. Le partite ARAM non contano mai per le tue statistiche nella Landa degli evocatori.
@@ -25,6 +25,13 @@ Le note delle versioni recenti in italiano. Le versioni che non compaiono qui ve
 - **Giocato con e contro** — Hai giocato con ora mostra ruolo, KDA e quota di danno della squadra di ogni compagno nelle vostre partite insieme, e una nuova lista Hai giocato contro mostra i giocatori incontrati nella squadra avversaria in due o più partite, con il tuo record contro di loro; clicca su uno per vedere quelle partite.
 - **Privacy** — le tue partite arrivano da Riot tramite il server di Roster Control, che conserva ogni partita che scarica (i Riot ID dei giocatori, i campioni e i risultati) così la scarica una volta sola, e non registra mai chi l'ha richiesta. Rimuovere l'account nelle Impostazioni elimina le partite salvate sul tuo dispositivo. Il sito web ora ha i Termini di servizio, e l'informativa sulla privacy copre i Riot ID. Un giocatore può chiedere che il suo Riot ID venga tolto dalle partite del server: viene sostituito con “Rimosso dall'utente”.
 - I campioni di cui Riot non pubblica la splash art più ampia, come Fiddlesticks, ora mostrano la loro splash normale nella pagina del campione e in Scelta casuale invece di uno spazio vuoto.
+
+## 1.20.0
+
+- **Gli oggetti della Lacrima e ciò che diventano** — lo Scettro dell'arcangelo, Manamune, Avvento dell'Inverno e la Diadema del Sussurro ora mostrano, passandoci sopra, l'oggetto in cui si trasformano (Abbraccio serafico, Muramana, Fimbulvinter, Diadema del canto) con la sua descrizione completa, dato che non si può acquistare. Il calcolatore delle abilità, la curva di potenza, *Confronta* e la scheda *Statistiche* di una build contano il mana della Lacrima mentre si accumula e poi l'oggetto potenziato, partendo da una stima di circa 6 livelli dopo la Lacrima (acquistata al tuo primo ritorno, a meno che la build non la abbia prima). Puoi cambiarla per ogni build sotto la curva di potenza. La Diadema del Sussurro viene ora proposta anche come oggetto successivo.
+- **Un tema chiaro leggibile** — sul tema chiaro, i colori di vittorie e sconfitte, ruoli, competenza e abilità si scuriscono finché non sono facili da leggere (e si schiariscono di nuovo quando torni indietro), e il tuo colore d'accento ora attraversa tutta l'app, mentre *Main* mantiene il suo oro.
+- **Scegli le tue schede** — su iPhone e Duo, *Impostazioni → Schede* sceglie le quattro pagine della barra delle schede; le altre restano sotto *Altro*.
+- **Piccoli ritocchi** — un filtro di ruolo selezionato prende il colore del ruolo, l'etichetta di priorità di una scheda del roster va su una riga tutta sua invece di essere tagliata, le righe che scorrono di lato sfumano ai bordi e i suggerimenti dicono *tocca* sugli schermi touch.
 
 ## 1.19.1
 

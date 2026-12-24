@@ -21,6 +21,8 @@
   <StreamGeometry x:Key="Icon.chevron-right">M9 18 l6 -6 -6 -6</StreamGeometry>
   <StreamGeometry x:Key="Icon.chevron-left">M15 18 l-6 -6 6 -6</StreamGeometry>
   <StreamGeometry x:Key="Icon.chevron-up">M18 15 l-6 -6 -6 6</StreamGeometry>
+  <StreamGeometry x:Key="Icon.chevrons-up">M17 11 l-5 -5 -5 5 M17 18 l-5 -5 -5 5</StreamGeometry>
+  <StreamGeometry x:Key="Icon.chevrons-down">M7 6 l5 5 5 -5 M7 13 l5 5 5 -5</StreamGeometry>
   <StreamGeometry x:Key="Icon.pencil">M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z M15 5 l4 4</StreamGeometry>
   <StreamGeometry x:Key="Icon.copy">M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2</StreamGeometry>
   <StreamGeometry x:Key="Icon.ellipsis">M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z</StreamGeometry>

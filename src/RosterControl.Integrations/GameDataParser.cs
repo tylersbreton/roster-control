@@ -81,12 +81,26 @@ public static class GameDataParser
         var items = new List<ItemInfo>();
         var shopCandidates = new List<ItemInfo>();
         if (!root.TryGetProperty("data", out var data)) return (items, []);
+        // Items that transform: the upgraded item (Seraph's Embrace) names the one it comes from in specialRecipe. Only
+        // the Tear's items count (their mana stacks), and the upgrade isn't something the item "builds into".
+        var upgradeOf = new Dictionary<string, string>();
+        var upgradedFrom = new Dictionary<string, string>();
+        foreach (var prop in data.EnumerateObject())
+        {
+            if (!prop.Value.TryGetProperty("specialRecipe", out var sr)) continue;
+            var baseId = sr.ValueKind == JsonValueKind.Number ? sr.GetInt32().ToString(CultureInfo.InvariantCulture) : sr.ValueKind == JsonValueKind.String ? sr.GetString() : null;
+            if (baseId is null || !data.TryGetProperty(baseId, out var baseItem)) continue;
+            if (!StrArray(baseItem, "from").Any(ItemUpgrades.IsTear)) continue;
+            upgradeOf[baseId] = prop.Name;
+            upgradedFrom[prop.Name] = baseId;
+        }
         foreach (var prop in data.EnumerateObject())
         {
             var i = prop.Value;
             var tags = StrArray(i, "tags");
             var from = StrArray(i, "from");
             var into = StrArray(i, "into");
+            if (upgradeOf.TryGetValue(prop.Name, out var upgradeId)) into = into.Where(id => id != upgradeId).ToList();
             var maps = i.TryGetProperty("maps", out var m) ? m : default;
             bool OnMap(string map) => maps.ValueKind == JsonValueKind.Object && maps.TryGetProperty(map, out var v) && v.ValueKind == JsonValueKind.True;
             var gold = i.TryGetProperty("gold", out var g) ? g : default;
@@ -106,7 +120,11 @@ public static class GameDataParser
                 OnMap(SummonersRiftMap),
                 OnMap(AramMap),
                 ItemCatalog.Classify(tags, from, into),
-                combine);
+                combine)
+            {
+                UpgradeId = upgradeOf.GetValueOrDefault(prop.Name),
+                UpgradedFromId = upgradedFrom.GetValueOrDefault(prop.Name),
+            };
             items.Add(item);
 
             var inStore = !i.TryGetProperty("inStore", out var s) || s.ValueKind != JsonValueKind.False;

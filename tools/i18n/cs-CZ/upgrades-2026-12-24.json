@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0} se počítá jako {1} od úrovně {2}.",
+  " {0} má nastackováno {1} z {2} many (od úrovně {4} se změní na {3}).",
+  " Stacky Slzy jsou odhad: změň, kdy se promění, pod křivkou síly.",
+  " Tyto úrovně jsou odhad: Slza při prvním návratu do základny, nastackovaná asi o 6 úrovní později.",
+  "{0} (od {1}, odhad)",
+  "{0} z {1} many nastackováno na úrovni {2} (odhad); na úrovni {4} se změní na {3}.",
+  "{0} stackuje manu od úrovně {1} a od úrovně {3} se počítá jako {2}.",
+  "{0}: na úrovni {2} se změní na {1}, jakmile je nastackováno {3} many (odhad: Slza stackuje asi {4} úrovní po koupi).",
+  "PROMĚNÍ SE V",
+  "Nelze koupit: {0} se v něj promění, jakmile se nastackuje mana.",
+  "Od úrovně {1} se počítá jako {0}: odhad, kdy je nastackováno {2} many (změň to pod křivkou síly).",
+  "Jakmile je nastackováno {0} many (ze Slzy), promění se v tento předmět.",
+  "Předměty ze Slzy stackují manu od koupě Slzy a pak se promění ve svou vylepšenou verzi (pod předmětem). Kdy se to stane, je odhad: asi 6 úrovní po Slze, kterou koupíš při prvním návratu do základny (úroveň 5), pokud ji sestava nemá dřív. Uprav to podle svých her.",
+  "Proměna o úroveň dřív",
+  "Proměna o úroveň později"
+ ]
+}

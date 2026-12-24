@@ -2,7 +2,7 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
-## 1.20.0
+## 1.21.0
 
 - **Suas partidas** — adicione seu Riot ID e sua região em *Configurações → Conta da Riot* (sem senha nem login da Riot) e a nova página **Histórico de partidas** lista suas partidas recentes de ranqueada solo/duo, ranqueada flex, escolha alternada e ARAM: o resultado, seu campeão, KDA, CS, itens, runas e oponente de rota, com o placar completo a um clique. Um resumo mostra seu histórico, seu KDA médio e seus campeões mais jogados, e você pode filtrar por fila, rota e campeão. As partidas são atualizadas quando o app abre, quando você abre o *Histórico de partidas* (uma barra acima da lista mostra que partidas novas estão sendo buscadas), quando você toca em *Atualizar* e, no Windows, alguns minutos depois de uma partida terminar se a integração com o cliente do LoL estiver ativada.
 - **Seu próprio histórico em todo lugar** — a página de um campeão mostra suas partidas de Summoner's Rift e de ARAM separadas, os cards do elenco mostram quantas partidas você jogou com cada campeão naquela rota, e Confrontos, Counters e Draft mostram seu histórico contra os inimigos. Elencos sugere campeões que você joga ou em que tem maestria alta e que ainda não estão no elenco. Partidas de ARAM nunca contam para suas estatísticas de Summoner's Rift.
@@ -25,6 +25,13 @@ As notas das versões recentes em português. Versões que não estão aqui apar
 - **Jogou com e contra** — Jogou com agora mostra a rota, o KDA e a parte no dano do time de cada colega nas partidas que vocês jogaram juntos, e uma nova lista Jogou contra mostra os jogadores que você encontrou no time adversário em duas ou mais partidas, com seu retrospecto contra eles; clique em um para ver essas partidas.
 - **Privacidade** — suas partidas vêm da Riot pelo servidor do Roster Control, que guarda cada partida que baixa (os Riot IDs dos jogadores, campeões e resultados) para baixá-la só uma vez, e nunca registra quem pediu. Remover a conta nas Configurações apaga as partidas salvas no seu dispositivo. O site agora tem Termos de Serviço, e a política de privacidade inclui os Riot IDs. Um jogador pode pedir que o Riot ID dele seja tirado das partidas do servidor: ele é substituído por “Removido pelo usuário”.
 - Campeões cuja arte larga a Riot não publica, como Fiddlesticks, agora mostram a arte normal na página do campeão e na Escolha aleatória em vez de um espaço vazio.
+
+## 1.20.0
+
+- **Itens da Lágrima e no que eles viram** — Cajado do Arcanjo, Manamune, Aproximação Invernal e Tiara Sussurrante agora mostram o item em que se transformam (Abraço de Seraph, Muramana, Fimbulwinter, Diadema de Canções) com a descrição completa ao passar o mouse, já que ele não pode ser comprado. A calculadora de habilidades, a curva de poder, *Comparar* e a aba *Atributos* de uma build contam a mana da Lágrima enquanto ela acumula e depois o item melhorado, a partir de uma estimativa de cerca de 6 níveis depois da Lágrima (comprada na sua primeira volta, a menos que a build já a tenha). Mude isso por build na curva de poder. A Tiara Sussurrante agora também é sugerida como próximo item.
+- **Um tema claro legível** — no tema claro, as cores de vitórias e derrotas, rotas, proficiência e habilidades escurecem até ficarem fáceis de ler (e clareiam de novo quando você troca), e a sua cor de destaque agora percorre o app inteiro, enquanto *Principal* mantém o dourado.
+- **Escolha as suas abas** — no iPhone e no Duo, *Configurações → Abas* escolhe as quatro páginas da barra de abas; o resto fica em *Mais*.
+- **Pequenos toques** — um filtro de rota selecionado ganha a cor da rota, a etiqueta de prioridade de um card do elenco vai para a própria linha em vez de ser cortada, linhas que rolam para o lado esmaecem nas bordas, e as dicas dizem *toque em* nas telas sensíveis ao toque.
 
 ## 1.19.1
 

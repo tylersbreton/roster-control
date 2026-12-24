@@ -2,7 +2,7 @@
 
 A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jelennek meg (CHANGELOG.md).
 
-## 1.20.0
+## 1.21.0
 
 - **A meccseid** — add meg a Riot ID-dat és a régiódat a *Beállítások → Riot-fiók* részben (jelszó és Riot-bejelentkezés nélkül), és az új **Meccselőzmények** oldal listázza a legutóbbi rangsorolt egyéni/páros, rangsorolt flex, normál draft és ARAM meccseidet: az eredményt, a hősödet, a KDA-t, a CS-t, a tárgyakat, a rúnákat és a sávellenfelet, a teljes eredménytábla pedig egy kattintásnyira van. Egy összefoglaló mutatja a mérlegedet, az átlagos KDA-dat és a legtöbbet játszott hőseidet, és szűrhetsz sor, szerep és hős szerint. A meccsek frissülnek az alkalmazás indításakor, a *Meccselőzmények* megnyitásakor (a lista fölötti sáv mutatja az új meccsek letöltését), a *Frissítés* megnyomásakor, valamint Windowson egy meccs vége után néhány perccel, ha a League kliens integráció be van kapcsolva.
 - **A saját mérleged mindenhol** — egy hős oldala külön mutatja az Idézők szurdoka és az ARAM meccseidet, a keretkártyák mutatják, hány meccset játszottál az adott hőssel abban a szerepben, a Párharcok, a Kontrák és a Draft pedig az ellenfelek elleni mérlegedet. A Keretek olyan hősöket javasol, akikkel játszol vagy magas a jártasságod, de még nincsenek a keretben. Az ARAM meccsek soha nem számítanak bele az Idézők szurdoka statjaidba.
@@ -25,6 +25,13 @@ A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jele
 - **Együtt és ellen játszott** — az Együtt játszott mostantól megmutatja minden csapattárs szerepét, KDA-ját és a csapata sebzéséből való részesedését a közös meccseitekben, az új Ellen játszott lista pedig azokat a játékosokat, akikkel legalább két meccsen az ellenfél csapatában találkoztál, az ellenük elért eredményeddel; kattints egyre, hogy lásd ezeket a meccseket.
 - **Adatvédelem** — a meccseid a Riottól érkeznek a Roster Control szerverén keresztül, amely megőriz minden letöltött meccset (a játékosok Riot ID-jait, hőseit és eredményeit), hogy csak egyszer kelljen letölteni, és soha nem rögzíti, ki kérte. A fiók eltávolítása a Beállításokban törli az eszközödön mentett meccseket. A weboldalon mostantól vannak Felhasználási feltételek, és az adatvédelmi irányelvek kiterjednek a Riot ID-kra. Egy játékos kérheti, hogy a Riot ID-ját vegyék ki a szerver meccseiből: ekkor a „Removed by user” (a felhasználó eltávolította) szöveg kerül a helyére.
 - Azok a hősök, akiknek szélesebb splash-képét a Riot nem teszi közzé, például Fiddlesticks, mostantól a szokásos splash-képüket mutatják a hős oldalán és a Véletlen választásban egy üres hely helyett.
+
+## 1.20.0
+
+- **A Könnycsepp-tárgyak és amivé válnak** — az Arkangyal pálcája, a Manamún, a Közelgő tél és a Suttogó fejdísz most ráhúzáskor megmutatja azt a tárgyat, amivé átalakul (A szeráf ölelése, Muramana, Hármastél, Dalok diadémja) a teljes leírásával, mivel nem megvehető. A képességkalkulátor, az erőgörbe, az *Összehasonlítás* és a build *Statok* lapja a Könnycsepp manáját számolja, ahogy halmozódik, majd a fejlesztett tárgyat, a Könnycsepp utáni nagyjából 6 szintes becslésből (az első visszatéréskor megvéve, hacsak a build nem tartalmazza korábban). Buildenként állíthatod az erőgörbe alatt. A Suttogó fejdísz mostantól következő tárgyként is felajánlható.
+- **Olvasható világos téma** — a világos témán a győzelmek és vereségek, a szerepek, a jártasság és a képességek színei addig sötétednek, amíg jól olvashatók (és visszakapcsoláskor újra világosodnak), a kiemelőszíned pedig mostantól az egész appon végigvonul, miközben a *Fő* megtartja az aranyát.
+- **Válaszd ki a lapjaidat** — iPhone-on és a Duón a *Beállítások → Lapok* adja meg a lapsáv négy oldalát; a többi a *Továbbiak* alatt marad.
+- **Apróságok** — a kiválasztott szerepszűrő felveszi a szerep színét, a keretkártya prioritáscímkéje külön sorba kerül ahelyett, hogy levágnák, az oldalra görgethető sorok a szélein elhalványulnak, és a súgók érintőképernyőn azt mondják: *koppints*.
 
 ## 1.19.1
 

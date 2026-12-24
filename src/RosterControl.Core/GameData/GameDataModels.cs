@@ -77,6 +77,15 @@ public sealed record ItemInfo(
     /// <summary>The description item stats are parsed from: always English.</summary>
     public string StatsDescription => EnglishDescription ?? Description;
 
+    /// <summary>
+    /// The item this one becomes once the Tear it's built from has stacked its mana (Seraph's Embrace for Archangel's
+    /// Staff): it can't be bought, so it's only reached through this item. Null for every other item.
+    /// </summary>
+    public string? UpgradeId { get; init; }
+
+    /// <summary>The item this one was before it transformed (Archangel's Staff for Seraph's Embrace); null for others.</summary>
+    public string? UpgradedFromId { get; init; }
+
     /// <summary>The English name when the game data is in another language (null in English), also searched.</summary>
     public string? EnglishName
     {

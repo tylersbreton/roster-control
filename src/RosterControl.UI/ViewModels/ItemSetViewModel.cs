@@ -513,7 +513,25 @@ public sealed class ItemDetailsViewModel
         var recipe = ItemCatalog.BuildRecipe(item, game.Items);
         Recipe = new RecipeNodeViewModel(recipe, game.Version, isRoot: true, isFirst: true, isLast: true);
         BuildsInto = ItemCatalog.BuildsInto(item, game.Items, game.ShopItemIds).Select(i => new IntoItemViewModel(i, game.Version)).ToList();
+        // A Tear item becomes an item that can't be bought: its description is only seen here.
+        if (ItemUpgrades.UpgradeOf(game, item) is { } upgrade)
+        {
+            UpgradeName = upgrade.Name;
+            UpgradeIconUrl = AssetUrls.Item(game.Version, upgrade.Id);
+            UpgradeDescription = upgrade.Description;
+            UpgradeText = L.F("Once {0} mana is stacked (from the Tear), it transforms into this.", ChampionMath.Number(ItemUpgrades.TransformMana(item), 0));
+        }
+        if (item.UpgradedFromId is { } fromId && game.Item(fromId) is { } from)
+            UpgradedFromText = L.F("Can't be bought: {0} transforms into it once its mana is stacked.", from.Name);
     }
+
+    public bool HasUpgrade => UpgradeName.Length > 0;
+    public string UpgradeName { get; } = "";
+    public string UpgradeIconUrl { get; } = "";
+    public string UpgradeDescription { get; } = "";
+    public string UpgradeText { get; } = "";
+    public string UpgradedFromText { get; } = "";
+    public bool HasUpgradedFrom => UpgradedFromText.Length > 0;
 
     public ItemInfo Item { get; }
     public string IconUrl { get; }
