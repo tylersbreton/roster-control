@@ -2,6 +2,13 @@
 
 Informacje o ostatnich wersjach po polsku. Wersje, których tu brakuje, są wyświetlane po angielsku (CHANGELOG.md).
 
+## 1.20.0
+
+- **Przedmioty ze Łzy i to, w co się zmieniają** — Kostur Archanioła, Manamune, Nadejście Zimy i Szepczący Diadem pokazują teraz po najechaniu przedmiot, w który się zmieniają (Uścisk Serafina, Muramana, Wielka Zima, Diadem Pieśni), z pełnym opisem, bo nie można go kupić. Kalkulator umiejętności, Krzywa mocy, *Porównaj* i karta *Statystyki* builda liczą manę Łzy w miarę zbierania, a potem ulepszony przedmiot, na podstawie szacunku około 6 poziomów po Łzie (kupionej przy pierwszym powrocie, chyba że build ją ma). Zmienisz to dla każdego builda pod Krzywą mocy. Szepczący Diadem jest teraz też proponowany jako następny przedmiot.
+- **Czytelny jasny motyw** — w jasnym motywie kolory zwycięstw i porażek, ról, biegłości i umiejętności ciemnieją, aż będą dobrze czytelne (i znów jaśnieją po przełączeniu), a twój kolor akcentu przechodzi przez całą aplikację, podczas gdy *Main* zachowuje swoje złoto.
+- **Wybierz swoje karty** — na iPhonie i Duo w *Ustawienia → Karty* wybierasz cztery strony na pasku kart; reszta zostaje pod *Więcej*.
+- **Drobne usprawnienia** — wybrany filtr roli przybiera kolor roli, znacznik priorytetu na karcie składu przechodzi do własnego wiersza zamiast być ucinany, wiersze przewijane w bok zanikają na brzegach, a podpowiedzi na ekranach dotykowych mówią *dotknij*.
+
 ## 1.19.1
 
 - **Poprawki synchronizacji** — dołączając do synchronizacji na urządzeniu, które ma już dane, obok *Dołącz i scal* możesz teraz wybrać *Zastąp dane tego urządzenia*, a scalenie łączy składy o tej samej nazwie w jeden (pierwszy skład nowego telefonu nie zostaje już obok zsynchronizowanego jako drugi *Mój skład*). Synchronizowane urządzenie nie synchronizuje się już co kilka sekund (napis *Zapisano* ciągle migał), a na złożonym iPhonie Duo menu *Więcej* przewija się, gdy jego wiersze się nie mieszczą.

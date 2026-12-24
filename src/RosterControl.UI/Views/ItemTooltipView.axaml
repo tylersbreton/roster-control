@@ -42,7 +42,24 @@
       </StackPanel>
     </Grid>
     <TextBlock Text="{Binding PlainText}" Classes="caption" FontStyle="Italic" TextWrapping="Wrap" IsVisible="{Binding HasPlainText}" />
+    <TextBlock Text="{Binding UpgradedFromText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasUpgradedFrom}" />
     <TextBlock c:RiotText.Markup="{Binding Description}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" LineHeight="17" />
+
+    <!-- Transforms into (Archangel's Staff → Seraph's Embrace): the upgraded item can't be bought, so it's shown here -->
+    <StackPanel Spacing="6" IsVisible="{Binding HasUpgrade}" Name="ItemUpgrade">
+      <Border Classes="goldline" Margin="0,2,0,0" />
+      <TextBlock c:Tr.Text="BECOMES" Classes="overline" FontSize="10" />
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Classes="itemframe" Margin="0,0,10,0" VerticalAlignment="Top">
+          <c:AssetImage Source="{Binding UpgradeIconUrl}" Width="30" Height="30" CornerRadius="2" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="{Binding UpgradeName}" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource Brush.GoldLight}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding UpgradeText}" Classes="caption" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+      <TextBlock c:RiotText.Markup="{Binding UpgradeDescription}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" LineHeight="17" />
+    </StackPanel>
 
     <!-- Build path -->
     <StackPanel Spacing="6" IsVisible="{Binding HasRecipe}">

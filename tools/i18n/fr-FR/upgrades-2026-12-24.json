@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0} compte comme {1} à partir du niveau {2}.",
+  " {0} a {1} de mana accumulé sur {2} (devient {3} au niveau {4}).",
+  " Les charges de la Larme sont une estimation : change le moment de la transformation sous la courbe de puissance.",
+  " Ces niveaux sont une estimation : la Larme à ton premier retour, accumulée environ 6 niveaux plus tard.",
+  "{0} (à partir de {1}, estimé)",
+  "{0} de mana accumulé sur {1} au niveau {2} (une estimation) ; devient {3} au niveau {4}.",
+  "{0} accumule du mana à partir du niveau {1} et compte comme {2} à partir du niveau {3}.",
+  "{0} : devient {1} au niveau {2}, une fois ses {3} de mana accumulés (une estimation : la Larme s'accumule pendant environ {4} niveaux après son achat).",
+  "DEVIENT",
+  "Impossible à acheter : {0} se transforme en cet objet une fois son mana accumulé.",
+  "Compte comme {0} à partir du niveau {1} : une estimation du moment où ses {2} de mana sont accumulés (change-la sous la courbe de puissance).",
+  "Une fois {0} de mana accumulé (grâce à la Larme), il se transforme en cet objet.",
+  "Les objets de Larme accumulent du mana dès l'achat de la Larme, puis deviennent leur objet amélioré (sous l'objet). Le moment est une estimation : environ 6 niveaux après la Larme, achetée à ton premier retour (niveau 5), sauf si la build l'a avant. Change-le pour qu'il corresponde à tes parties.",
+  "Se transforme un niveau plus tôt",
+  "Se transforme un niveau plus tard"
+ ]
+}

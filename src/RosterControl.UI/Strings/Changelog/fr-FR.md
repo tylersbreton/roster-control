@@ -2,6 +2,13 @@
 
 Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
 
+## 1.20.0
+
+- **Les objets de la Larme et ce qu'ils deviennent** — le Bâton de l'archange, Manamune, Approche de l'hiver et le Diadème des murmures montrent maintenant, au survol, l'objet en lequel ils se transforment (Étreinte du séraphin, Muramana, Fimbulvetr, Diadème musical) avec sa description complète, puisqu'il ne peut pas s'acheter. Le calculateur de sorts, la courbe de puissance, *Comparer* et l'onglet *Statistiques* d'une build comptent le mana de la Larme pendant qu'il s'accumule, puis l'objet amélioré, à partir d'une estimation d'environ 6 niveaux après la Larme (achetée à ton premier retour, sauf si la build l'a avant). Tu peux la changer par build sous la courbe de puissance. Le Diadème des murmures est aussi proposé comme objet suivant.
+- **Un thème clair lisible** — sur le thème clair, les couleurs des victoires et défaites, des rôles, de la maîtrise et des sorts s'assombrissent jusqu'à être faciles à lire (et se rééclaircissent quand tu rebascules), et ta couleur d'accent traverse maintenant toute l'appli, tandis que *Principal* garde son or.
+- **Choisis tes onglets** — sur iPhone et sur le Duo, *Paramètres → Onglets* choisit les quatre pages de la barre d'onglets ; les autres restent sous *Plus*.
+- **Petites touches** — un filtre de rôle sélectionné prend la couleur du rôle, l'étiquette de priorité d'une carte de roster passe sur sa propre ligne au lieu d'être coupée, les lignes qui défilent sur le côté s'estompent sur les bords, et les indications disent *touchez* sur les écrans tactiles.
+
 ## 1.19.1
 
 - **Corrections de la synchronisation** — rejoindre la synchronisation sur un appareil qui a déjà des données propose maintenant *Remplacer les données de cet appareil* à côté de *Rejoindre et fusionner*, et la fusion réunit les rosters du même nom en un seul (le premier roster d'un nouveau téléphone ne reste plus à côté du roster synchronisé comme un second *Mon roster*). Un appareil synchronisé ne se resynchronise plus toutes les quelques secondes (l'indication *Enregistré* clignotait sans arrêt), et sur l'iPhone Duo replié, le menu *Plus* défile quand ses lignes ne tiennent pas.

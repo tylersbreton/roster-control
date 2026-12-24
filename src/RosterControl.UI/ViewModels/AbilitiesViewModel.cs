@@ -203,7 +203,31 @@ public sealed partial class CalculatorItem(string itemId, string name, string ic
     public string ItemId { get; } = itemId;
     public string Name { get; } = name;
     public string IconUrl { get; } = iconUrl;
-    public string Tip => L.F("{0} ({1:N0} gold) — click to count it or not", Name, gold);
+
+    public string Tip => L.F("{0} ({1:N0} gold) — click to count it or not", Name, gold) + (UpgradeNote.Length > 0 ? "\n" + UpgradeNote : "");
+
+    /// <summary>The icon shown: the upgraded item's once a Tear item has transformed at the calculator's level.</summary>
+    [ObservableProperty]
+    private string _shownIconUrl = iconUrl;
+
+    /// <summary>A Tear item that has transformed at the calculator's level (the tile shows the upgraded item).</summary>
+    [ObservableProperty]
+    private bool _isUpgraded;
+
+    /// <summary>"Counts as Seraph's Embrace from level 11 (an estimate)…"; empty for other items.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Tip))]
+    private string _upgradeNote = "";
+
+    /// <summary>Shows the item as it is at <paramref name="level"/> under <paramref name="plan"/> (null: not a Tear item).</summary>
+    public void ShowAt(UpgradePlan? plan, int level, string version)
+    {
+        IsUpgraded = plan?.IsUpgradedAt(level) == true;
+        ShownIconUrl = IsUpgraded ? AssetUrls.Item(version, plan!.Upgrade.Id) : IconUrl;
+        UpgradeNote = plan is null ? ""
+            : IsUpgraded ? L.F("Counts as {0} from level {1}: an estimate of when its {2} mana is stacked (change it under the power curve).", plan.Upgrade.Name, plan.Level, ChampionMath.Number(plan.Mana, 0))
+            : L.F("{0} of {1} mana stacked at level {2} (an estimate); becomes {3} at level {4}.", ChampionMath.Number(plan.StacksAt(level), 0), ChampionMath.Number(plan.Mana, 0), level, plan.Upgrade.Name, plan.Level);
+    }
 
     [ObservableProperty]
     private bool _isOn;
@@ -265,6 +289,11 @@ public sealed partial class AbilityCalculatorViewModel : ObservableObject
         public Dictionary<int, List<string>> Items { get; set; } = [];
         /// <summary>Level each item is finished, per build id and item id (absent = <see cref="ItemTimeline.DefaultLevels"/>).</summary>
         public Dictionary<int, Dictionary<string, int>> Timeline { get; set; } = [];
+        /// <summary>
+        /// Level each Tear item transforms (Archangel's Staff into Seraph's Embrace), per build id and item id (absent =
+        /// <see cref="ItemUpgrades.DefaultLevel"/>). Older saved settings have none.
+        /// </summary>
+        public Dictionary<int, Dictionary<string, int>> Upgrades { get; set; } = [];
         /// <summary>The number best-next and swap rank items by (a <see cref="CalcMetric.Key"/>).</summary>
         public string? Focus { get; set; }
         /// <summary>The number the power curve shows.</summary>
@@ -291,6 +320,10 @@ public sealed partial class AbilityCalculatorViewModel : ObservableObject
         var saved = build is not null && prefs.Timeline.TryGetValue(build.Id, out var t) ? t : null;
         return items.Select((item, i) => (item, saved is not null && saved.TryGetValue(item.Id, out var level) ? Math.Clamp(level, 1, ChampionMath.MaxLevel) : defaults[i])).ToList();
     }
+
+    /// <summary>When each Tear item on the timeline transforms: saved levels, otherwise the estimate.</summary>
+    internal static IReadOnlyDictionary<string, UpgradePlan> UpgradesFor(Build? build, IReadOnlyList<(ItemInfo Item, int Level)> timeline, CalculatorPrefs prefs, GameDataSnapshot game) =>
+        ItemUpgrades.Plans(timeline, game, build is not null && prefs.Upgrades.TryGetValue(build.Id, out var saved) ? saved : null);
 
     [ObservableProperty]
     private IReadOnlyList<CalculatorBuildChoice> _buildChoices = [];
@@ -450,9 +483,14 @@ public sealed partial class AbilityCalculatorViewModel : ObservableObject
         var game = _shell.Game;
         var build = SelectedChoice?.Build?.Model;
         var ticked = Items.Where(i => i.IsOn).ToList();
+        var tickedItems = ticked.Select(i => game.Item(i.ItemId)).OfType<ItemInfo>().ToList();
+        // Tear items count their stacked mana at this level, or the item they've become.
+        _upgrades = UpgradesFor(build, TimelineFor(build, tickedItems, _prefs), _prefs, game);
         var bonuses = new List<StatTotal>();
-        foreach (var i in ticked)
-            if (game.Item(i.ItemId) is { } item) bonuses.AddRange(ItemStats.Parse(item.StatsDescription));
+        foreach (var item in tickedItems)
+            bonuses.AddRange(BuildCalculator.StatsOf(item, Level, _upgrades));
+        foreach (var i in Items)
+            i.ShowAt(i.IsOn ? _upgrades.GetValueOrDefault(i.ItemId) : null, Level, game.Version);
 
         var shards = build?.Runes.Shards.Where(id => id != 0).Select(game.Shard).ToList() ?? [];
         HasShards = shards.Any(s => s is not null);
@@ -479,9 +517,13 @@ public sealed partial class AbilityCalculatorViewModel : ObservableObject
 
         Stats = StatRows(stats);
         Runes = RuneRows(build, stats);
-        UpdatePlanning(baseStats, stats, ranks, maxRanks, shards, ticked.Select(i => game.Item(i.ItemId)).OfType<ItemInfo>().ToList());
+        UpdatePlanning(baseStats, stats, ranks, maxRanks, shards, tickedItems);
         var notCounted = stats.NotCounted.Count > 0 ? L.F(" Not counted: {0}.", string.Join(", ", stats.NotCounted)) : "";
-        Footnote = L.T("Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist.") + notCounted;
+        var upgraded = _upgrades.Values.Select(p => p.IsUpgradedAt(Level)
+            ? L.F(" {0} counts as {1} from level {2}.", p.Item.Name, p.Upgrade.Name, p.Level)
+            : L.F(" {0} has {1} of {2} mana stacked (becomes {3} at level {4}).", p.Item.Name, ChampionMath.Number(p.StacksAt(Level), 0), ChampionMath.Number(p.Mana, 0), p.Upgrade.Name, p.Level));
+        var upgrades = _upgrades.Count == 0 ? "" : string.Concat(upgraded) + L.T(" Tear stacks are an estimate: change when it transforms under the power curve.");
+        Footnote = L.T("Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist.") + upgrades + notCounted;
     }
 
     private static IReadOnlyList<CalculatorStat> StatRows(ChampionStatBlock s)

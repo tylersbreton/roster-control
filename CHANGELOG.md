@@ -2,6 +2,13 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.20.0
+
+- **Tear items and what they become** — Archangel's Staff, Manamune, Winter's Approach and Whispering Circlet now show the item they transform into (Seraph's Embrace, Muramana, Fimbulwinter, Diadem of Songs) with its full description when you point at them, since it can't be bought. The ability calculator, the power curve, *Compare* and a build's *Stats* tab count the Tear's mana as it stacks and then the upgraded item, from an estimate of about 6 levels after the Tear (bought at your first back unless the build has it). Change it per build under the power curve. Whispering Circlet is also offered as a next item now.
+- **A readable light theme** — on the light theme, colours for wins and losses, roles, proficiency and abilities darken until they're easy to read (and brighten again when you switch back), and your accent colour now runs through the whole app, while *Main* keeps its gold.
+- **Choose your tabs** — on iPhone and the Duo, *Settings → Tabs* picks the four pages on the tab bar; the rest stay under *More*.
+- **Smaller touches** — a selected role filter takes the role's colour, a roster card's priority tag moves to its own line instead of being cut off, rows that scroll sideways fade at the edges, and hints say *tap* on touch screens.
+
 ## 1.19.1
 
 - **Sync fixes** — joining sync on a device that already has data now offers *Replace this device's data* next to *Join and merge*, and merging makes rosters with the same name one roster (a new phone's first roster no longer stays beside the synced one as a second *My roster*). A device that syncs no longer syncs again every few seconds (the *Saved* sign kept flashing), and on the folded iPhone Duo the *More* menu scrolls when its rows don't fit.

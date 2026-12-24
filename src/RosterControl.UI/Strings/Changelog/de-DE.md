@@ -2,6 +2,13 @@
 
 Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, werden auf Englisch angezeigt (CHANGELOG.md).
 
+## 1.20.0
+
+- **Tränen-Gegenstände und was aus ihnen wird** — Stab des Erzengels, Manamune, Nahender Winter und Flüsterreif zeigen jetzt beim Darüberfahren den Gegenstand, in den sie sich verwandeln (Umarmung des Seraphen, Muramana, Fimbulwinter, Diadem der Lieder), mit seiner vollen Beschreibung, da er sich nicht kaufen lässt. Der Fähigkeitenrechner, die Stärkekurve, *Vergleichen* und der Tab *Werte* eines Builds zählen das Mana der Träne beim Stapeln und danach den verbesserten Gegenstand, ausgehend von einer Schätzung von etwa 6 Stufen nach der Träne (gekauft bei deiner ersten Rückkehr, sofern der Build sie nicht früher hat). Du kannst das pro Build unter der Stärkekurve ändern. Der Flüsterreif wird jetzt auch als nächster Gegenstand vorgeschlagen.
+- **Ein gut lesbares helles Design** — im hellen Design werden die Farben für Siege und Niederlagen, Rollen, Können und Fähigkeiten abgedunkelt, bis sie gut lesbar sind (und beim Zurückschalten wieder heller), und deine Akzentfarbe zieht sich jetzt durch die ganze App, während *Main* sein Gold behält.
+- **Wähle deine Tabs** — auf dem iPhone und dem Duo wählst du unter *Einstellungen → Tabs* die vier Seiten der Tab-Leiste; der Rest bleibt unter *Mehr*.
+- **Kleinigkeiten** — ein gewählter Rollenfilter nimmt die Farbe der Rolle an, das Prioritätskennzeichen einer Kaderkarte rutscht in eine eigene Zeile, statt abgeschnitten zu werden, seitlich scrollende Zeilen blenden an den Rändern aus, und Hinweise sagen auf Touchscreens *tippe auf*.
+
 ## 1.19.1
 
 - **Sync-Korrekturen** — beim Beitreten auf einem Gerät, das schon Daten hat, gibt es neben *Beitreten und zusammenführen* jetzt auch *Daten dieses Geräts ersetzen*, und beim Zusammenführen werden Kader mit demselben Namen zu einem (der erste Kader eines neuen Handys bleibt nicht mehr als zweiter *Mein Kader* neben dem synchronisierten). Ein synchronisiertes Gerät synchronisiert nicht mehr alle paar Sekunden erneut (die Anzeige *Gespeichert* blinkte ständig), und auf dem zugeklappten iPhone Duo lässt sich das Menü *Mehr* scrollen, wenn nicht alle Zeilen passen.

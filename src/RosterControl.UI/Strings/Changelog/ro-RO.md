@@ -2,6 +2,13 @@
 
 Notele versiunilor recente în limba română. Versiunile care lipsesc de aici apar în engleză (CHANGELOG.md).
 
+## 1.20.0
+
+- **Obiectele din Lacrimă și ce devin** — Toiagul arhanghelului, Manamune, Apropierea iernii și Diadema șoaptelor arată acum obiectul în care se transformă (Îmbrățișarea serafimului, Muramana, Măreția iernii, Diadema cântecelor) cu descrierea completă când treci cu mouse-ul peste ele, fiindcă nu poate fi cumpărat. Calculatorul de abilități, curba de putere, *Compară* și fila *Statistici* a unui build numără mana Lacrimii pe măsură ce se acumulează și apoi obiectul îmbunătățit, pornind de la o estimare de cam 6 niveluri după Lacrimă (cumpărată la prima ta întoarcere, dacă build-ul nu o are). Schimb-o pentru fiecare build la curba de putere. Diadema șoaptelor e acum propusă și ca obiect următor.
+- **O temă luminoasă ușor de citit** — pe tema luminoasă, culorile pentru victorii și înfrângeri, roluri, măiestrie și abilități se întunecă până se citesc ușor (și se luminează la loc când comuți), iar culoarea ta de accent trece acum prin toată aplicația, în timp ce *Principal* își păstrează auriul.
+- **Alege-ți filele** — pe iPhone și Duo, *Setări → File* alege cele patru pagini din bara de file; restul rămân sub *Mai mult*.
+- **Mici retușuri** — un filtru de rol selectat preia culoarea rolului, eticheta de prioritate a unui card din lot trece pe propriul rând în loc să fie tăiată, rândurile care derulează lateral se estompează la margini, iar indiciile spun *atinge* pe ecranele tactile.
+
 ## 1.19.1
 
 - **Remedieri la sincronizare** — când te alături sincronizării pe un dispozitiv care are deja date, acum poți alege și *Înlocuiește datele acestui dispozitiv* lângă *Alătură-te și îmbină*, iar îmbinarea face loturile cu același nume unul singur (primul lot al unui telefon nou nu mai rămâne lângă cel sincronizat ca un al doilea *Lotul meu*). Un dispozitiv care se sincronizează nu se mai sincronizează din nou la câteva secunde (mesajul *Salvat* clipea întruna), iar pe iPhone Duo pliat meniul *Mai mult* derulează când rândurile nu încap.

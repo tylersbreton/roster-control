@@ -23,6 +23,8 @@
  " (no build: base stats)": " (χωρίς build: βασικά στατιστικά)",
  " (or press R).": " (ή πατήστε R).",
  " (patch {0}).": " (patch {0}).",
+ " {0} counts as {1} from level {2}.": " Το {0} μετράει ως {1} από το επίπεδο {2}.",
+ " {0} has {1} of {2} mana stacked (becomes {3} at level {4}).": " Το {0} έχει συσσωρεύσει {1} από {2} μάνα (γίνεται {3} στο επίπεδο {4}).",
  " avg vs these": " μ.ό. απέναντί τους",
  " in {0}": " σε {0}",
  " Not counted: {0}.": " Δεν υπολογίζονται: {0}.",
@@ -30,6 +32,8 @@
  " per 1k gold": " ανά 1k χρυσού",
  " Roles marked estimate are worked out from their matchups.": " Οι ρόλοι με την ένδειξη εκτίμηση υπολογίζονται από τις αναμετρήσεις τους.",
  " since this build was saved on patch {0}": " από τότε που αποθηκεύτηκε αυτό το build στο patch {0}",
+ " Tear stacks are an estimate: change when it transforms under the power curve.": " Οι συσσωρεύσεις του Δακρύου είναι εκτίμηση: άλλαξε πότε μεταμορφώνεται κάτω από την καμπύλη ισχύος.",
+ " These levels are an estimate: the Tear at your first back, stacked about 6 levels later.": " Αυτά τα επίπεδα είναι εκτίμηση: το Δάκρυ στην πρώτη σου επιστροφή, με συσσώρευση περίπου 6 επίπεδα αργότερα.",
  " with {0} builds": {
   "one": " με {0} build",
   "other": " με {0} build"
@@ -104,6 +108,7 @@
  "{0} ({1})": "{0} ({1})",
  "{0} ({1}{2})": "{0} ({1}{2})",
  "{0} (copy)": "{0} (αντίγραφο)",
+ "{0} (from {1}, estimated)": "{0} (από {1}, εκτίμηση)",
  "{0} (guess) · click to set": "{0} (εκτίμηση) · κάντε κλικ για ορισμό",
  "{0} (in your roster) — open the Abilities tab": "{0} (στο ρόστερ σας) — άνοιγμα της καρτέλας Ικανότητες",
  "{0} (passive)": "{0} (παθητική)",
@@ -220,6 +225,7 @@
   "one": "{0} νέα θέση",
   "other": "{0} νέες θέσεις"
  },
+ "{0} of {1} mana stacked at level {2} (an estimate); becomes {3} at level {4}.": "{0} από {1} μάνα συσσωρευμένο στο επίπεδο {2} (εκτίμηση)· γίνεται {3} στο επίπεδο {4}.",
  "{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).": "{0} από τους αγώνες του {1} είναι σε ρόλους για τους οποίους το OP.GG δεν δημοσιεύει στατιστικά (πολύ λίγοι αγώνες).",
  "{0} of {1}'s ranked games are played in {2}": "{0} από τους αγώνες κατάταξης του {1} παίζονται σε {2}",
  "{0} of your champions beat it": {
@@ -265,6 +271,7 @@
  "{0} sent data that couldn't be read; try again later.": "Το {0} έστειλε δεδομένα που δεν ήταν δυνατό να διαβαστούν· δοκιμάστε ξανά αργότερα.",
  "{0} share the {1} passive": "Τα {0} μοιράζονται την παθητική {1}",
  "{0} shows or hides this window from anywhere": "Το {0} εμφανίζει ή κρύβει αυτό το παράθυρο από οπουδήποτε",
+ "{0} stacks mana from level {1} and counts as {2} from level {3}.": "Το {0} συσσωρεύει μάνα από το επίπεδο {1} και μετράει ως {2} από το επίπεδο {3}.",
  "{0} stat shards": {
   "one": "{0} θραύσμα στατιστικών",
   "other": "{0} θραύσματα στατιστικών"
@@ -297,6 +304,7 @@
  "{0}: {1}": "{0}: {1}",
  "{0}: {1} at level {2} → {3} at 18": "{0}: {1} στο επίπεδο {2} → {3} στο 18",
  "{0}: {1} of the likely lane opponents' picks": "{0}: {1} από τις επιλογές των πιθανών αντιπάλων λωρίδας",
+ "{0}: becomes {1} at level {2}, once its {3} mana is stacked (an estimate: the Tear stacks for about {4} levels after it's bought).": "{0}: γίνεται {1} στο επίπεδο {2}, μόλις συσσωρευτεί το μάνα του ({3}) (εκτίμηση: το Δάκρυ συσσωρεύει για περίπου {4} επίπεδα μετά την αγορά του).",
  "{0}: finished at level {1}": "{0}: ολοκληρώθηκε στο επίπεδο {1}",
  "{0}: open the champion page": "{0}: άνοιγμα της σελίδας του ήρωα",
  "{0}.{1}": "{0}.{1}",
@@ -478,6 +486,7 @@
  "Basic Items": "Βασικά αντικείμενα",
  "Beaten by ": "Τον νικούν: ",
  "BEATEN BY YOUR POOL  {0}": "ΤΟΥΣ ΝΙΚΑ Η ΓΚΑΜΑ ΣΑΣ  {0}",
+ "BECOMES": "ΓΙΝΕΤΑΙ",
  "BENEFITS": "ΟΦΕΛΗ",
  "Best and worst matchups first": "Πρώτα οι καλύτερες και οι χειρότερες αναμετρήσεις",
  "BEST NEXT ITEM": "ΚΑΛΥΤΕΡΟ ΕΠΟΜΕΝΟ ΑΝΤΙΚΕΙΜΕΝΟ",
@@ -526,6 +535,7 @@
  "By class": "Ανά κατηγορία",
  "Calculating…": "Υπολογισμός…",
  "CALCULATOR": "ΥΠΟΛΟΓΙΣΤΗΣ",
+ "Can't be bought: {0} transforms into it once its mana is stacked.": "Δεν αγοράζεται: το {0} μεταμορφώνεται σε αυτό μόλις συσσωρευτεί το μάνα του.",
  "Can't decide? Roll one champion from the groups you tick (from any roster) or from every champion, or roll a whole team. Press R to roll again.": "Δεν μπορείτε να αποφασίσετε; Τραβήξτε έναν ήρωα από τις ομάδες που επιλέγετε (από οποιοδήποτε ρόστερ) ή από όλους τους ήρωες, ή τραβήξτε μια ολόκληρη ομάδα. Πατήστε R για νέα κλήρωση.",
  "Can't reach {0}. Check your internet connection.": "Δεν είναι δυνατή η σύνδεση με το {0}. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο.",
  "Cancel": "Ακύρωση",
@@ -703,6 +713,7 @@
   "one": "Κάνει κόντερ σε {0} δικό σας",
   "other": "Κάνει κόντερ σε {0} δικούς σας"
  },
+ "Counts as {0} from level {1}: an estimate of when its {2} mana is stacked (change it under the power curve).": "Μετράει ως {0} από το επίπεδο {1}: εκτίμηση για το πότε συσσωρεύεται το μάνα του ({2}) (άλλαξέ το κάτω από την καμπύλη ισχύος).",
  "Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist.": "Υπολογίζει τα στατιστικά των επιλεγμένων αντικειμένων και των θραυσμάτων στατιστικών. Οι παθητικές των αντικειμένων και οι ενισχύσεις δεν περιλαμβάνονται, και η ζημιά είναι πριν από τη θωράκιση ή την αντίσταση μαγείας του στόχου.",
  "Courage": "Θάρρος",
  "Create first build": "Δημιουργία πρώτου build",
@@ -1324,6 +1335,7 @@
  "On top": "Στην κορυφή",
  "On-hit": "Κατά το χτύπημα",
  "On-Hit Effects": "Εφέ κατά το χτύπημα",
+ "Once {0} mana is stacked (from the Tear), it transforms into this.": "Μόλις συσσωρευτεί {0} μάνα (από το Δάκρυ), μεταμορφώνεται σε αυτό.",
  "One champion": "Ένας ήρωας",
  "One day so far. A point is added every night, up to the last 30 days.": "Μία ημέρα μέχρι στιγμής. Προστίθεται ένα σημείο κάθε βράδυ, έως τις τελευταίες 30 ημέρες.",
  "One group per role": "Μία ομάδα ανά ρόλο",
@@ -1867,6 +1879,7 @@
  "Team of 1: just you": "Ομάδα 1: μόνο εσείς",
  "Team of 5: one per role": "Ομάδα 5: ένας ανά ρόλο",
  "Team roll": "Κλήρωση ομάδας",
+ "Tear items stack mana from when the Tear is bought and then become their upgraded item (below the item). When is an estimate: about 6 levels after the Tear, bought at your first back (level 5) unless the build has it. Change it to match your games.": "Τα αντικείμενα του Δακρύου συσσωρεύουν μάνα από την αγορά του Δακρύου και μετά γίνονται το αναβαθμισμένο τους αντικείμενο (κάτω από το αντικείμενο). Το πότε είναι εκτίμηση: περίπου 6 επίπεδα μετά το Δάκρυ, που αγοράζεται στην πρώτη σου επιστροφή (επίπεδο 5), εκτός αν το περιλαμβάνει το build. Άλλαξέ το ώστε να ταιριάζει στα παιχνίδια σου.",
  "Tell us anything.": "Πείτε μας οτιδήποτε.",
  "Tenacity": "Εμμονή",
  "Test build checked {0} · last changed {1}": "Η δοκιμαστική έκδοση ελέγχθηκε {0} · τελευταία αλλαγή {1}",
@@ -2006,6 +2019,8 @@
  "Top, Jungle, Middle, Bottom and Support each roll from every champion who usually plays that role. No champion comes up twice.": "Οι Πάνω, Ζούγκλα, Μέση, Κάτω και Υποστήριξη κληρώνονται ο καθένας από όλους τους ήρωες που συνήθως παίζουν αυτόν τον ρόλο. Κανένας ήρωας δεν εμφανίζεται δύο φορές.",
  "Total cost of this block": "Συνολικό κόστος αυτής της ενότητας",
  "Track it": "Παρακολούθηση",
+ "Transforms one level earlier": "Μεταμορφώνεται ένα επίπεδο νωρίτερα",
+ "Transforms one level later": "Μεταμορφώνεται ένα επίπεδο αργότερα",
  "Trinkets": "Μπιχλιμπίδια",
  "Troubleshooting": "Αντιμετώπιση προβλημάτων",
  "Try again": "Δοκιμάστε ξανά",

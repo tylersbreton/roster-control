@@ -1,0 +1,92 @@
+[
+ {
+  "key": " {0} counts as {1} from level {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": " {0} has {1} of {2} mana stacked (becomes {3} at level {4}).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": " Tear stacks are an estimate: change when it transforms under the power curve.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": " These levels are an estimate: the Tear at your first back, stacked about 6 levels later.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} (from {1}, estimated)",
+  "files": [
+   "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
+  ]
+ },
+ {
+  "key": "{0} of {1} mana stacked at level {2} (an estimate); becomes {3} at level {4}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} stacks mana from level {1} and counts as {2} from level {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0}: becomes {1} at level {2}, once its {3} mana is stacked (an estimate: the Tear stacks for about {4} levels after it's bought).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/AbilityCalculatorViewModel.Planning.cs"
+  ]
+ },
+ {
+  "key": "BECOMES",
+  "files": [
+   "src/RosterControl.UI/Views/ItemTooltipView.axaml"
+  ]
+ },
+ {
+  "key": "Can't be bought: {0} transforms into it once its mana is stacked.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
+  ]
+ },
+ {
+  "key": "Counts as {0} from level {1}: an estimate of when its {2} mana is stacked (change it under the power curve).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Once {0} mana is stacked (from the Tear), it transforms into this.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/ItemSetViewModel.cs"
+  ]
+ },
+ {
+  "key": "Tear items stack mana from when the Tear is bought and then become their upgraded item (below the item). When is an estimate: about 6 levels after the Tear, bought at your first back (level 5) unless the build has it. Change it to match your games.",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Transforms one level earlier",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ },
+ {
+  "key": "Transforms one level later",
+  "files": [
+   "src/RosterControl.UI/Views/ChampionView.axaml"
+  ]
+ }
+]

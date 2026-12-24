@@ -1597,6 +1597,20 @@ public class AppScreenTests
             Assert.That(good.Color, Is.EqualTo(Avalonia.Media.Color.Parse(Palette.Good)), "the same brush is bright again");
             Assert.That(window.TryFindResource("Brush.Gold", window.ActualThemeVariant, out var accent) && accent is ISolidColorBrush accentBrush
                 && ((ISolidColorBrush)Palette.Hex(Palette.Gold)).Color == accentBrush.Color, Is.True, "gold follows the accent");
+
+            // Ability descriptions: the plain words keep the text's own colour (they once turned black on the dark theme),
+            // and only the words Riot coloured get a colour of their own.
+            Vm.OpenChampion("Ahri", ChampionTab.Abilities);
+            UiTestHost.Settle(20);
+            var descriptions = window.GetVisualDescendants().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(RiotText.GetMarkup(t)) && t.Inlines is { Count: > 0 }).ToList();
+            Assert.That(descriptions, Is.Not.Empty, "ability descriptions");
+            var plain = descriptions.SelectMany(t => t.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => (t, r)))
+                .Where(x => !x.r.IsSet(Avalonia.Controls.Documents.TextElement.ForegroundProperty)).ToList();
+            Assert.That(plain, Is.Not.Empty, "plain words inherit the text colour");
+            foreach (var (text, run) in plain)
+                Assert.That(run.Foreground is ISolidColorBrush { Color: var ink } && AppTheme.Contrast(ink, Avalonia.Media.Color.Parse("#1E2328")) >= 4.5, Is.True,
+                    $"readable on dark: {run.Text}");
+            Capture("40-dark-abilities");
             UiTestHost.Run(() => Vm.NavigateAsync(Section.Rosters));
             Capture("40-dark-orange-accent");
 
@@ -1726,6 +1740,86 @@ public class AppScreenTests
         UiTestHost.Settle(2);
         Assert.That(calc.Timeline[0].Level, Is.EqualTo(6));
         Assert.That(calc.TimelineIsCustom, Is.False);
+    }
+
+    [AvaloniaTest, Order(42)]
+    public void Tear_items_become_their_upgrade_in_the_calculator_and_tooltip()
+    {
+        var window = Window(1600, 1000);
+        var (_, calc) = OpenCalculator();
+        var build = calc.SelectedChoice!.Build!.Model;
+        var buildId = build.Id;
+        var block = build.Items.Blocks.Last();
+        block.Items.Add("3003"); // Archangel's Staff, only for this test
+        try
+        {
+            calc.RefreshBuilds();
+            UiTestHost.Settle(3);
+            var archangels = calc.Items.Single(i => i.ItemId == "3003");
+            archangels.IsOn = true;
+            calc.CurveMetric = calc.Metrics.First(m => m.Key == "stat:mana");
+            UiTestHost.Settle(3);
+
+            // Finished at 9: the Tear at the first back (5) stacks for 6 levels, so it becomes Seraph's Embrace at 11.
+            var row = calc.Timeline.Single(t => t.ItemId == "3003");
+            row.Level = 9;
+            UiTestHost.Settle(3);
+            row = calc.Timeline.Single(t => t.ItemId == "3003");
+            Assert.That(calc.HasUpgrades, Is.True);
+            Assert.That((row.HasUpgrade, row.UpgradeName, row.UpgradeLevel), Is.EqualTo((true, "Seraph's Embrace", 11)));
+            Assert.That(calc.Timeline.Where(t => t.ItemId != "3003").All(t => !t.HasUpgrade), Is.True, "other items don't transform");
+
+            calc.Level = 10;
+            UiTestHost.Settle(3);
+            Assert.That(archangels.IsUpgraded, Is.False);
+            Assert.That(archangels.ShownIconUrl, Is.EqualTo(archangels.IconUrl));
+            Assert.That(archangels.UpgradeNote, Does.StartWith("300 of 360 mana stacked at level 10"));
+            Assert.That(calc.Footnote, Does.Contain("Archangel's Staff has 300 of 360 mana stacked (becomes Seraph's Embrace at level 11)."));
+
+            calc.Level = 11;
+            UiTestHost.Settle(3);
+            Assert.That(archangels.IsUpgraded, Is.True);
+            Assert.That(archangels.ShownIconUrl, Does.Contain("3040"), "the tile shows Seraph's Embrace");
+            Assert.That(calc.Footnote, Does.Contain("Archangel's Staff counts as Seraph's Embrace from level 11."));
+            var values = calc.CurveSeries[0].Values;
+            Assert.That(values[10] - values[9], Is.GreaterThan(90), "the mana jumps to Seraph's 1,000");
+            Assert.That(calc.CurveMarkers.Any(m => m.Level == 11 && m.Label.StartsWith("Seraph's Embrace")), Is.True);
+
+            // A later transform, saved for this build; it can't go before the item is finished.
+            row.UpgradeLaterCommand.Execute(null);
+            UiTestHost.Settle(3);
+            Assert.That(Vm.Preferences.Get(AbilityCalculatorPrefsKey, new AbilityCalculatorViewModel.CalculatorPrefs()).Upgrades[buildId]["3003"], Is.EqualTo(12));
+            Assert.That(archangels.IsUpgraded, Is.False, "not yet at 11");
+            Assert.That(calc.TimelineIsCustom, Is.True);
+            row = calc.Timeline.Single(t => t.ItemId == "3003");
+            for (var i = 0; i < 6; i++) row.UpgradeEarlierCommand.Execute(null);
+            UiTestHost.Settle(3);
+            Assert.That(calc.Timeline.Single(t => t.ItemId == "3003").UpgradeLevel, Is.EqualTo(9), "no earlier than finished");
+            calc.Timeline.Single(t => t.ItemId == "3003").UpgradeLevel = 11;
+            UiTestHost.Settle(3);
+
+            Named<Control>(window, "CalculatorCurve").BringIntoView();
+            UiTestHost.Settle(8);
+            Assert.That(Named<Control>(window, "TimelineUpgrade").IsEffectivelyVisible, Is.True);
+            Capture("42-tear-upgrade");
+
+            // The tooltip shows both: Archangel's Staff, then what it becomes.
+            var details = new ItemDetailsViewModel(Game, Game.Item("3003")!);
+            Assert.That((details.HasUpgrade, details.UpgradeName), Is.EqualTo((true, "Seraph's Embrace")));
+            Assert.That(details.UpgradeDescription, Does.Contain("Lifeline"));
+            Assert.That(new ItemDetailsViewModel(Game, Game.Item("3040")!).UpgradedFromText, Does.Contain("Archangel's Staff"));
+            Assert.That(new ItemDetailsViewModel(Game, Game.Item("3089")!).HasUpgrade, Is.False);
+            UiTestHost.Run(() => Vm.OpenItemAsync("3003"));
+            UiTestHost.Settle(10);
+            Assert.That(Named<Control>(window, "ItemUpgrade").IsEffectivelyVisible, Is.True);
+            Capture("42-archangels-item");
+        }
+        finally
+        {
+            block.Items.Remove("3003");
+            calc.ResetTimelineCommand.Execute(null);
+            calc.RefreshBuilds();
+        }
     }
 
     [AvaloniaTest, Order(43)]

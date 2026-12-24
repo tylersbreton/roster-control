@@ -2,6 +2,13 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
+## 1.20.0
+
+- **Itens da Lágrima e no que eles viram** — Cajado do Arcanjo, Manamune, Aproximação Invernal e Tiara Sussurrante agora mostram o item em que se transformam (Abraço de Seraph, Muramana, Fimbulwinter, Diadema de Canções) com a descrição completa ao passar o mouse, já que ele não pode ser comprado. A calculadora de habilidades, a curva de poder, *Comparar* e a aba *Atributos* de uma build contam a mana da Lágrima enquanto ela acumula e depois o item melhorado, a partir de uma estimativa de cerca de 6 níveis depois da Lágrima (comprada na sua primeira volta, a menos que a build já a tenha). Mude isso por build na curva de poder. A Tiara Sussurrante agora também é sugerida como próximo item.
+- **Um tema claro legível** — no tema claro, as cores de vitórias e derrotas, rotas, proficiência e habilidades escurecem até ficarem fáceis de ler (e clareiam de novo quando você troca), e a sua cor de destaque agora percorre o app inteiro, enquanto *Principal* mantém o dourado.
+- **Escolha as suas abas** — no iPhone e no Duo, *Configurações → Abas* escolhe as quatro páginas da barra de abas; o resto fica em *Mais*.
+- **Pequenos toques** — um filtro de rota selecionado ganha a cor da rota, a etiqueta de prioridade de um card do elenco vai para a própria linha em vez de ser cortada, linhas que rolam para o lado esmaecem nas bordas, e as dicas dizem *toque em* nas telas sensíveis ao toque.
+
 ## 1.19.1
 
 - **Correções da sincronização** — entrar na sincronização em um dispositivo que já tem dados agora oferece *Substituir os dados deste dispositivo* ao lado de *Entrar e mesclar*, e mesclar transforma elencos com o mesmo nome em um só (o primeiro elenco de um celular novo não fica mais ao lado do sincronizado como um segundo *Meu elenco*). Um dispositivo que sincroniza não sincroniza mais de novo a cada poucos segundos (o aviso *Salvo* ficava piscando), e no iPhone Duo dobrado o menu *Mais* rola quando as linhas não cabem.

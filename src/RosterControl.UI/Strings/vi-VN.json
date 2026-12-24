@@ -23,6 +23,8 @@
  " (no build: base stats)": " (không có build: chỉ số cơ bản)",
  " (or press R).": " (hoặc nhấn R).",
  " (patch {0}).": " (phiên bản {0}).",
+ " {0} counts as {1} from level {2}.": " {0} được tính là {1} từ cấp {2}.",
+ " {0} has {1} of {2} mana stacked (becomes {3} at level {4}).": " {0} đã tích {1}/{2} năng lượng (thành {3} ở cấp {4}).",
  " avg vs these": " trung bình trước nhóm này",
  " in {0}": " ở {0}",
  " Not counted: {0}.": " Không tính: {0}.",
@@ -30,6 +32,8 @@
  " per 1k gold": " mỗi 1k vàng",
  " Roles marked estimate are worked out from their matchups.": " Vai trò ghi \"ước tính\" được suy ra từ các cặp đối đầu.",
  " since this build was saved on patch {0}": " kể từ khi build này được lưu ở phiên bản {0}",
+ " Tear stacks are an estimate: change when it transforms under the power curve.": " Điểm tích của Nước Mắt chỉ là ước tính: đổi lúc nó biến đổi trong đường sức mạnh.",
+ " These levels are an estimate: the Tear at your first back, stacked about 6 levels later.": " Các cấp này chỉ là ước tính: mua Nước Mắt ở lần về nhà đầu tiên, tích đủ sau khoảng 6 cấp.",
  " with {0} builds": {
   "other": " với {0} build"
  },
@@ -98,6 +102,7 @@
  "{0} ({1})": "{0} ({1})",
  "{0} ({1}{2})": "{0} ({1}{2})",
  "{0} (copy)": "{0} (bản sao)",
+ "{0} (from {1}, estimated)": "{0} (từ {1}, ước tính)",
  "{0} (guess) · click to set": "{0} (đoán) · nhấn để đặt",
  "{0} (in your roster) — open the Abilities tab": "{0} (trong danh sách tướng của bạn) — mở thẻ Kỹ năng",
  "{0} (passive)": "{0} (nội tại)",
@@ -192,6 +197,7 @@
  "{0} new placements": {
   "other": "{0} vị trí mới"
  },
+ "{0} of {1} mana stacked at level {2} (an estimate); becomes {3} at level {4}.": "Đã tích {0}/{1} năng lượng ở cấp {2} (ước tính); thành {3} ở cấp {4}.",
  "{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).": "{0} trong số các trận của {1} thuộc vai trò mà OP.GG không công bố số liệu (quá ít trận).",
  "{0} of {1}'s ranked games are played in {2}": "{0} số trận xếp hạng của {1} được chơi ở {2}",
  "{0} of your champions beat it": {
@@ -229,6 +235,7 @@
  "{0} sent data that couldn't be read; try again later.": "{0} gửi dữ liệu không đọc được; hãy thử lại sau.",
  "{0} share the {1} passive": "{0} có chung nội tại {1}",
  "{0} shows or hides this window from anywhere": "{0} hiện hoặc ẩn cửa sổ này từ bất cứ đâu",
+ "{0} stacks mana from level {1} and counts as {2} from level {3}.": "{0} tích năng lượng từ cấp {1} và được tính là {2} từ cấp {3}.",
  "{0} stat shards": {
   "other": "{0} mảnh chỉ số"
  },
@@ -254,6 +261,7 @@
  "{0}: {1}": "{0}: {1}",
  "{0}: {1} at level {2} → {3} at 18": "{0}: {1} ở cấp {2} → {3} ở cấp 18",
  "{0}: {1} of the likely lane opponents' picks": "{0}: {1} trong số lựa chọn có thể của đối thủ cùng đường",
+ "{0}: becomes {1} at level {2}, once its {3} mana is stacked (an estimate: the Tear stacks for about {4} levels after it's bought).": "{0}: thành {1} ở cấp {2}, khi đã tích đủ {3} năng lượng (ước tính: Nước Mắt tích trong khoảng {4} cấp sau khi mua).",
  "{0}: finished at level {1}": "{0}: hoàn tất ở cấp {1}",
  "{0}: open the champion page": "{0}: mở trang tướng",
  "{0}.{1}": "{0}.{1}",
@@ -435,6 +443,7 @@
  "Basic Items": "Trang bị cơ bản",
  "Beaten by ": "Bị khắc chế bởi ",
  "BEATEN BY YOUR POOL  {0}": "BỊ KHO TƯỚNG CỦA BẠN KHẮC CHẾ  {0}",
+ "BECOMES": "TRỞ THÀNH",
  "BENEFITS": "LỢI ÍCH",
  "Best and worst matchups first": "Cặp đối đầu tốt nhất và tệ nhất trước",
  "BEST NEXT ITEM": "TRANG BỊ TIẾP THEO TỐT NHẤT",
@@ -483,6 +492,7 @@
  "By class": "Theo lớp tướng",
  "Calculating…": "Đang tính…",
  "CALCULATOR": "MÁY TÍNH",
+ "Can't be bought: {0} transforms into it once its mana is stacked.": "Không thể mua: {0} biến đổi thành món này khi đã tích đủ năng lượng.",
  "Can't decide? Roll one champion from the groups you tick (from any roster) or from every champion, or roll a whole team. Press R to roll again.": "Phân vân? Quay ngẫu nhiên một tướng từ các nhóm bạn đánh dấu (từ bất kỳ danh sách tướng nào) hoặc từ mọi tướng, hoặc quay cả một đội. Nhấn R để quay lại.",
  "Can't reach {0}. Check your internet connection.": "Không kết nối được {0}. Hãy kiểm tra kết nối internet của bạn.",
  "Cancel": "Hủy",
@@ -658,6 +668,7 @@
  "Counters {0} of yours": {
   "other": "Khắc chế {0} tướng của bạn"
  },
+ "Counts as {0} from level {1}: an estimate of when its {2} mana is stacked (change it under the power curve).": "Được tính là {0} từ cấp {1}: ước tính lúc đã tích đủ {2} năng lượng (đổi trong đường sức mạnh).",
  "Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist.": "Tính các chỉ số ghi trên trang bị được đánh dấu và mảnh chỉ số. Nội tại trang bị và hiệu ứng cường hóa không được tính, và sát thương là trước giáp hoặc kháng phép của mục tiêu.",
  "Courage": "Dũng Khí",
  "Create first build": "Tạo build đầu tiên",
@@ -1275,6 +1286,7 @@
  "On top": "Luôn trên cùng",
  "On-hit": "Trên đòn đánh",
  "On-Hit Effects": "Hiệu Ứng Trên Đòn Đánh",
+ "Once {0} mana is stacked (from the Tear), it transforms into this.": "Khi đã tích đủ {0} năng lượng (từ Nước Mắt), nó biến đổi thành món này.",
  "One champion": "Một tướng",
  "One day so far. A point is added every night, up to the last 30 days.": "Mới có một ngày. Mỗi đêm sẽ thêm một điểm, tối đa 30 ngày gần nhất.",
  "One group per role": "Mỗi vai trò một nhóm",
@@ -1814,6 +1826,7 @@
  "Team of 1: just you": "Đội 1 người: chỉ mình bạn",
  "Team of 5: one per role": "Đội 5 người: mỗi vai trò một người",
  "Team roll": "Quay đội",
+ "Tear items stack mana from when the Tear is bought and then become their upgraded item (below the item). When is an estimate: about 6 levels after the Tear, bought at your first back (level 5) unless the build has it. Change it to match your games.": "Trang bị Nước Mắt tích năng lượng từ khi mua Nước Mắt rồi trở thành trang bị nâng cấp (bên dưới trang bị). Thời điểm chỉ là ước tính: khoảng 6 cấp sau Nước Mắt, mua ở lần về nhà đầu tiên (cấp 5) nếu build chưa có. Hãy đổi cho khớp với các trận của bạn.",
  "Tell us anything.": "Hãy nói với chúng tôi bất cứ điều gì.",
  "Tenacity": "Kháng Hiệu Ứng",
  "Test build checked {0} · last changed {1}": "Bản thử nghiệm được kiểm tra {0} · thay đổi lần cuối {1}",
@@ -1951,6 +1964,8 @@
  "Top, Jungle, Middle, Bottom and Support each roll from every champion who usually plays that role. No champion comes up twice.": "Đường trên, Đi rừng, Đường giữa, Đường dưới và Hỗ Trợ mỗi vai trò được quay từ mọi tướng thường chơi vai trò đó. Không tướng nào xuất hiện hai lần.",
  "Total cost of this block": "Tổng chi phí của khối này",
  "Track it": "Theo dõi",
+ "Transforms one level earlier": "Biến đổi sớm hơn một cấp",
+ "Transforms one level later": "Biến đổi muộn hơn một cấp",
  "Trinkets": "Phụ kiện",
  "Troubleshooting": "Khắc phục sự cố",
  "Try again": "Thử lại",

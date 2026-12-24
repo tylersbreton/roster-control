@@ -2,6 +2,13 @@
 
 Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce gösterilir (CHANGELOG.md).
 
+## 1.20.0
+
+- **Gözyaşı eşyaları ve neye dönüştükleri** — Başmelek Asası, Manaveren, Yaklaşan Kış ve Fısıldayan Taç artık üzerine geldiğinde dönüştükleri eşyayı (Seraph'ın Şefkati, Muramana, Son Kış, Ezgi Diyademi) tam açıklamasıyla gösteriyor, çünkü o eşya satın alınamıyor. Yetenek hesaplayıcı, güç eğrisi, *Karşılaştır* ve bir dizilimin *Nitelikler* sekmesi, Gözyaşı'nın manasını biriktikçe, sonra da yükseltilmiş eşyayı sayıyor; bunun için Gözyaşı'ndan yaklaşık 6 seviye sonrasına dair bir tahmin kullanılıyor (dizilimde yoksa ilk geri dönüşte alınır). Bunu her dizilim için güç eğrisinden değiştirebilirsin. Fısıldayan Taç artık sonraki eşya olarak da öneriliyor.
+- **Okunaklı bir açık tema** — açık temada galibiyet ve mağlubiyet, rol, ustalık ve yetenek renkleri rahat okunana kadar koyulaşıyor (geri geçince yine açılıyor) ve vurgu rengin artık tüm uygulamadan geçiyor; *Ana* altın rengini koruyor.
+- **Sekmelerini seç** — iPhone'da ve Duo'da *Ayarlar → Sekmeler* sekme çubuğundaki dört sayfayı seçer; kalanlar *Daha fazla* altında durur.
+- **Küçük dokunuşlar** — seçili rol filtresi rolün rengini alıyor, kadro kartındaki öncelik etiketi kesilmek yerine kendi satırına geçiyor, yana kayan satırlar kenarlarda sönükleşiyor ve dokunmatik ekranlarda ipuçları *dokun* diyor.
+
 ## 1.19.1
 
 - **Eşitleme düzeltmeleri** — zaten verisi olan bir cihazda eşitlemeye katılırken artık *Katıl ve birleştir*in yanında *Bu cihazın verilerini değiştir* de var ve birleştirme aynı adlı kadroları tek kadro yapıyor (yeni bir telefonun ilk kadrosu artık eşitlenen kadronun yanında ikinci bir *Kadrom* olarak kalmıyor). Eşitlenen bir cihaz artık birkaç saniyede bir yeniden eşitlemiyor (*Kaydedildi* yazısı sürekli yanıp sönüyordu) ve katlanmış iPhone Duo'da *Daha fazla* menüsü satırları sığmadığında kayıyor.
