@@ -460,8 +460,13 @@
                         <StackPanel Spacing="3">
                           <ToggleButton Classes="calcitem" IsChecked="{Binding IsOn}" ToolTip.Tip="{Binding Tip}" Padding="0">
                             <Panel Width="38" Height="38">
-                              <c:AssetImage Source="{Binding IconUrl}" CornerRadius="4" />
+                              <c:AssetImage Source="{Binding ShownIconUrl}" CornerRadius="4" />
                               <Border CornerRadius="4" Background="{DynamicResource Brush.Overlay}" IsVisible="{Binding !IsOn}" />
+                              <!-- A Tear item that has transformed at this level -->
+                              <Border IsVisible="{Binding IsUpgraded}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1,1" CornerRadius="3" Padding="1"
+                                      Background="{DynamicResource Brush.Scrim}">
+                                <c:LucideIcon Kind="chevrons-up" Width="11" Height="11" Foreground="{DynamicResource Brush.Gold}" />
+                              </Border>
                             </Panel>
                           </ToggleButton>
                           <ToggleButton Classes="chip" IsChecked="{Binding IsSwapSource, Mode=OneWay}" IsEnabled="{Binding IsOn}" Height="20" Padding="0" HorizontalAlignment="Stretch"
@@ -622,10 +627,27 @@
                             <c:LucideIcon Kind="chevron-right" Width="11" Height="11" />
                           </Button>
                         </StackPanel>
+                        <!-- A Tear item: the level it becomes the upgraded item (an estimate until changed) -->
+                        <StackPanel Spacing="2" IsVisible="{Binding HasUpgrade}" ToolTip.Tip="{Binding UpgradeTip}" Name="TimelineUpgrade">
+                          <c:LucideIcon Kind="chevrons-down" Width="11" Height="11" Foreground="{DynamicResource Brush.Gold}" HorizontalAlignment="Center" />
+                          <Border Classes="itemframe" HorizontalAlignment="Center">
+                            <c:AssetImage Source="{Binding UpgradeIconUrl}" Width="26" Height="26" CornerRadius="2" />
+                          </Border>
+                          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Button Classes="ghost icon" Padding="2" Command="{Binding UpgradeEarlierCommand}" c:Tr.Tip="Transforms one level earlier">
+                              <c:LucideIcon Kind="chevron-left" Width="11" Height="11" />
+                            </Button>
+                            <TextBlock Text="{Binding UpgradeLevel}" Classes="num" FontWeight="SemiBold" FontSize="12" MinWidth="18" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Gold}" />
+                            <Button Classes="ghost icon" Padding="2" Command="{Binding UpgradeLaterCommand}" c:Tr.Tip="Transforms one level later">
+                              <c:LucideIcon Kind="chevron-right" Width="11" Height="11" />
+                            </Button>
+                          </StackPanel>
+                        </StackPanel>
                       </StackPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <TextBlock c:Tr.Text="Tear items stack mana from when the Tear is bought and then become their upgraded item (below the item). When is an estimate: about 6 levels after the Tear, bought at your first back (level 5) unless the build has it. Change it to match your games." Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasUpgrades}" />
               </StackPanel>
               <TextBlock c:Tr.Text="Tick items in the calculator to add them to the curve." Classes="caption" IsVisible="{Binding !HasTimeline}" />
             </StackPanel>

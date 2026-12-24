@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0} conta como {1} a partir do nível {2}.",
+  " {0} tem {1} de {2} de mana acumulada (vira {3} no nível {4}).",
+  " Os acúmulos da Lágrima são uma estimativa: mude quando ela se transforma na curva de poder.",
+  " Esses níveis são uma estimativa: a Lágrima na sua primeira volta, acumulada cerca de 6 níveis depois.",
+  "{0} (a partir de {1}, estimado)",
+  "{0} de {1} de mana acumulada no nível {2} (estimativa); vira {3} no nível {4}.",
+  "{0} acumula mana a partir do nível {1} e conta como {2} a partir do nível {3}.",
+  "{0}: vira {1} no nível {2}, quando acumular {3} de mana (estimativa: a Lágrima acumula por cerca de {4} níveis depois de comprada).",
+  "VIRA",
+  "Não pode ser comprado: {0} se transforma nele quando acumular a mana.",
+  "Conta como {0} a partir do nível {1}: uma estimativa de quando acumula {2} de mana (mude na curva de poder).",
+  "Quando acumular {0} de mana (da Lágrima), se transforma nisto.",
+  "Itens da Lágrima acumulam mana desde que ela é comprada e depois viram o item melhorado (abaixo do item). O momento é uma estimativa: cerca de 6 níveis depois da Lágrima, comprada na sua primeira volta (nível 5), a menos que a build já a tenha. Mude para combinar com as suas partidas.",
+  "Transforma um nível antes",
+  "Transforma um nível depois"
+ ]
+}

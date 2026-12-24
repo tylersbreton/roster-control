@@ -2,6 +2,13 @@
 
 Le note delle versioni recenti in italiano. Le versioni che non compaiono qui vengono mostrate in inglese (CHANGELOG.md).
 
+## 1.20.0
+
+- **Gli oggetti della Lacrima e ciò che diventano** — lo Scettro dell'arcangelo, Manamune, Avvento dell'Inverno e la Diadema del Sussurro ora mostrano, passandoci sopra, l'oggetto in cui si trasformano (Abbraccio serafico, Muramana, Fimbulvinter, Diadema del canto) con la sua descrizione completa, dato che non si può acquistare. Il calcolatore delle abilità, la curva di potenza, *Confronta* e la scheda *Statistiche* di una build contano il mana della Lacrima mentre si accumula e poi l'oggetto potenziato, partendo da una stima di circa 6 livelli dopo la Lacrima (acquistata al tuo primo ritorno, a meno che la build non la abbia prima). Puoi cambiarla per ogni build sotto la curva di potenza. La Diadema del Sussurro viene ora proposta anche come oggetto successivo.
+- **Un tema chiaro leggibile** — sul tema chiaro, i colori di vittorie e sconfitte, ruoli, competenza e abilità si scuriscono finché non sono facili da leggere (e si schiariscono di nuovo quando torni indietro), e il tuo colore d'accento ora attraversa tutta l'app, mentre *Main* mantiene il suo oro.
+- **Scegli le tue schede** — su iPhone e Duo, *Impostazioni → Schede* sceglie le quattro pagine della barra delle schede; le altre restano sotto *Altro*.
+- **Piccoli ritocchi** — un filtro di ruolo selezionato prende il colore del ruolo, l'etichetta di priorità di una scheda del roster va su una riga tutta sua invece di essere tagliata, le righe che scorrono di lato sfumano ai bordi e i suggerimenti dicono *tocca* sugli schermi touch.
+
 ## 1.19.1
 
 - **Correzioni alla sincronizzazione** — unendosi alla sincronizzazione su un dispositivo che ha già dei dati, ora c'è anche *Sostituisci i dati di questo dispositivo* accanto a *Unisciti e fondi i dati*, e la fusione rende un solo roster quelli con lo stesso nome (il primo roster di un nuovo telefono non resta più accanto a quello sincronizzato come un secondo *Il mio roster*). Un dispositivo sincronizzato non si sincronizza più ogni pochi secondi (la scritta *Salvato* continuava a lampeggiare) e sull'iPhone Duo chiuso il menu *Altro* scorre quando le righe non ci stanno.

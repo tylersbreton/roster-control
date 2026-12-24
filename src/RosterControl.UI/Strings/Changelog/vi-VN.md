@@ -2,6 +2,13 @@
 
 Ghi chú của các phiên bản gần đây bằng tiếng Việt. Các phiên bản không có ở đây được hiển thị bằng tiếng Anh (CHANGELOG.md).
 
+## 1.20.0
+
+- **Trang bị Nước Mắt và thứ chúng trở thành** — Quyền Trượng Thiên Thần, Kiếm Manamune, Băng Giáp và Vòng Thì Thầm giờ hiện trang bị mà chúng biến đổi thành (Quyền Trượng Đại Thiên Sứ, Thần Kiếm Muramana, Băng Giáp Vĩnh Cửu, Vương Miện Khúc Ca) cùng mô tả đầy đủ khi bạn trỏ chuột vào, vì món đó không thể mua. Máy tính kỹ năng, đường sức mạnh, *So sánh* và thẻ *Chỉ số* của một build tính năng lượng của Nước Mắt khi nó tích dần rồi tính trang bị nâng cấp, dựa trên ước tính khoảng 6 cấp sau Nước Mắt (mua ở lần về nhà đầu tiên nếu build chưa có). Đổi cho từng build trong đường sức mạnh. Vòng Thì Thầm giờ cũng được gợi ý làm trang bị tiếp theo.
+- **Giao diện sáng dễ đọc** — ở giao diện sáng, màu của thắng và thua, vai trò, độ thành thạo và kỹ năng tối dần cho đến khi dễ đọc (và sáng lại khi bạn đổi), còn màu nhấn của bạn giờ chạy khắp ứng dụng, trong khi *Chủ lực* vẫn giữ màu vàng.
+- **Chọn thẻ của bạn** — trên iPhone và Duo, *Cài đặt → Thẻ* chọn bốn trang trên thanh thẻ; các trang còn lại nằm trong *Thêm*.
+- **Những chỉnh sửa nhỏ** — bộ lọc vai trò đang chọn lấy màu của vai trò, nhãn ưu tiên của thẻ danh sách chuyển xuống dòng riêng thay vì bị cắt, các hàng cuộn ngang mờ dần ở mép, và gợi ý trên màn hình cảm ứng nói *chạm*.
+
 ## 1.19.1
 
 - **Sửa lỗi đồng bộ** — khi tham gia đồng bộ trên thiết bị đã có dữ liệu, giờ có thêm *Thay dữ liệu của thiết bị này* bên cạnh *Tham gia và gộp*, và khi gộp, các danh sách cùng tên trở thành một (danh sách đầu tiên của điện thoại mới không còn nằm cạnh danh sách đã đồng bộ như một *Danh sách tướng của tôi* thứ hai). Thiết bị đang đồng bộ không còn đồng bộ lại sau mỗi vài giây (dòng *Đã lưu* cứ nhấp nháy), và trên iPhone Duo khi gập, menu *Thêm* cuộn được khi các dòng không vừa.

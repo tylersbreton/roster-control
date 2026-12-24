@@ -93,9 +93,13 @@ public sealed record ItemSetSummary(
     int Levels,
     IReadOnlyList<StatLine> Lines,
     IReadOnlyList<StatLine> Benefits,
-    IReadOnlyList<SetAbility> Abilities)
+    IReadOnlyList<SetAbility> Abilities,
+    IReadOnlyList<UpgradePlan>? Upgrades = null)
 {
     public bool IsEmpty => ItemCount == 0;
+
+    /// <summary>The set's Tear items and when they're estimated to transform (counted in the base stats by level).</summary>
+    public IReadOnlyList<UpgradePlan> UpgradePlans => Upgrades ?? [];
 }
 
 /// <summary>Item set totals level by level, item passives and actives, and the differences between two sets.</summary>
@@ -165,18 +169,27 @@ public static partial class ItemSetStats
 
     /// <summary>
     /// What <paramref name="itemIds"/> add up to for <paramref name="champion"/>. With <paramref name="includeBase"/> and
-    /// a champion, the base stats are the champion's at each level plus the items'; otherwise the items' alone.
+    /// a champion, the base stats are the champion's at each level plus the items'; otherwise the items' alone. By level,
+    /// Tear items stack mana and then count as the item they become (<paramref name="upgrades"/>, else the estimate), and
+    /// the passives and actives include the upgraded item's.
     /// </summary>
-    public static ItemSetSummary Of(IEnumerable<string> itemIds, GameDataSnapshot game, ChampionStats? champion, bool includeBase)
+    public static ItemSetSummary Of(IEnumerable<string> itemIds, GameDataSnapshot game, ChampionStats? champion, bool includeBase,
+        IReadOnlyDictionary<string, UpgradePlan>? upgrades = null)
     {
         var ids = itemIds.ToList();
         var totals = ItemStats.Sum(ids, game);
         var items = ids.Select(game.Item).OfType<ItemInfo>().ToList();
+        var plans = upgrades ?? ItemUpgrades.DefaultPlans(items, game);
         var sources = Sources(items);
         var withBase = includeBase && champion is not null;
-        var lines = withBase ? WithBase(champion!, totals.Stats) : ItemsAlone(totals.Stats.Where(s => IsBaseStat(s.Name)), sources);
+        Func<int, IReadOnlyList<StatTotal>> statsAt = plans.Count == 0
+            ? _ => totals.Stats
+            : level => items.SelectMany(i => BuildCalculator.StatsOf(i, level, plans)).ToList();
+        var lines = withBase ? WithBase(champion!, statsAt) : ItemsAlone(totals.Stats.Where(s => IsBaseStat(s.Name)), sources);
         var benefits = ItemsAlone(totals.Stats.Where(s => !IsBaseStat(s.Name)), sources).Concat(PassiveStatLines(items)).ToList();
-        return new ItemSetSummary(totals.Gold, totals.ItemCount, totals.MissingItems, withBase ? ChampionMath.MaxLevel : 1, lines, benefits, SetAbilities(items));
+        var upgraded = items.Select(i => plans.TryGetValue(i.Id, out var p) ? p.Upgrade : null).OfType<ItemInfo>();
+        return new ItemSetSummary(totals.Gold, totals.ItemCount, totals.MissingItems, withBase ? ChampionMath.MaxLevel : 1, lines, benefits,
+            SetAbilities([.. items, .. upgraded]), items.Select(i => plans.GetValueOrDefault(i.Id)).OfType<UpgradePlan>().DistinctBy(p => p.Item.Id).ToList());
     }
 
     /// <summary>The items listing each stat, by stat.</summary>
@@ -199,9 +212,9 @@ public static partial class ItemSetStats
 
     private static string ItemKey(StatTotal s) => $"item:{s.Name}|{(s.IsPercent ? "%" : "")}".ToLowerInvariant();
 
-    private static List<StatLine> WithBase(ChampionStats champion, IReadOnlyList<StatTotal> stats)
+    private static List<StatLine> WithBase(ChampionStats champion, Func<int, IReadOnlyList<StatTotal>> statsAt)
     {
-        var blocks = Enumerable.Range(1, ChampionMath.MaxLevel).Select(level => ChampionMath.Compute(champion, level, stats)).ToList();
+        var blocks = Enumerable.Range(1, ChampionMath.MaxLevel).Select(level => ChampionMath.Compute(champion, level, statsAt(level))).ToList();
         var lines = new List<StatLine>();
         void Add(string key, string name, Func<ChampionStatBlock, double> value, StatUnit unit, bool always = true)
         {

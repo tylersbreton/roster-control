@@ -1,0 +1,792 @@
+{
+ "type": "item",
+ "version": "16.24.1",
+ "data": {
+  "1028": {
+   "name": "Ruby Crystal",
+   "description": "<mainText><stats><attention>150</attention> Health</stats><br><br></mainText>",
+   "colloq": ";red",
+   "plaintext": "Increases Health",
+   "into": [
+    "3742",
+    "1011",
+    "3068",
+    "2021",
+    "323222",
+    "323075",
+    "326617",
+    "323107",
+    "3012",
+    "3147",
+    "3067",
+    "3211",
+    "2502",
+    "322526",
+    "2526",
+    "3023",
+    "3044",
+    "3053",
+    "3066",
+    "3075",
+    "3152",
+    "3161",
+    "3801",
+    "3803",
+    "4401",
+    "4635",
+    "6035",
+    "6660",
+    "6662"
+   ],
+   "image": {
+    "full": "1028.png",
+    "sprite": "item0.png",
+    "group": "item",
+    "x": 336,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 400,
+    "purchasable": true,
+    "total": 400,
+    "sell": 280
+   },
+   "tags": [
+    "Health"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatHPPoolMod": 150
+   }
+  },
+  "1036": {
+   "name": "Long Sword",
+   "description": "<mainText><stats><attention>10</attention> Attack Damage</stats><br><br></mainText>",
+   "colloq": ";",
+   "plaintext": "Slightly increases Attack Damage",
+   "into": [
+    "1053",
+    "4003",
+    "6701",
+    "2015",
+    "2019",
+    "2021",
+    "3077",
+    "6670",
+    "3133",
+    "2517",
+    "323004",
+    "3142",
+    "3004",
+    "2523",
+    "3032",
+    "3035",
+    "3044",
+    "3051",
+    "3155",
+    "6690",
+    "3123",
+    "3134",
+    "6699",
+    "6671",
+    "6692"
+   ],
+   "image": {
+    "full": "1036.png",
+    "sprite": "item0.png",
+    "group": "item",
+    "x": 96,
+    "y": 48,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 350,
+    "purchasable": true,
+    "total": 350,
+    "sell": 245
+   },
+   "tags": [
+    "Damage",
+    "Lane"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatPhysicalDamageMod": 10
+   }
+  },
+  "2526": {
+   "name": "Whispering Circlet",
+   "description": "<mainText><stats><attention>200</attention> Health<br><attention>8%</attention> Heal and Shield Power<br><attention>75%</attention> Base Mana Regen<br><attention>300</attention> Mana</stats><br><br><passive>Harmony</passive><br>Gain % Heal and Shield Power.<br><br><passive>Manaflow</passive> (8s, max 5 charges)<br>Landing Abilities grants <scaleMana>4 max Mana</scaleMana> (doubled vs. champions).<br>Transforms into <rarityLegendary>Diadem of Songs</rarityLegendary> at <scaleMana>360 max Mana</scaleMana>.</mainText>",
+   "colloq": "",
+   "plaintext": "",
+   "from": [
+    "3114",
+    "1028",
+    "3070"
+   ],
+   "into": [
+    "2530"
+   ],
+   "image": {
+    "full": "2526.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 144,
+    "y": 48,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 850,
+    "purchasable": true,
+    "total": 2250,
+    "sell": 1575
+   },
+   "tags": [
+    "Health",
+    "Mana",
+    "ManaRegen"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatMPPoolMod": 300,
+    "FlatHPPoolMod": 200
+   },
+   "depth": 3
+  },
+  "2530": {
+   "name": "Diadem of Songs",
+   "description": "<mainText><stats><attention>200</attention> Health<br><attention>8%</attention> Heal and Shield Power<br><attention>1000</attention> Mana<br><attention>100%</attention> Base Mana Regen</stats><br><br><passive>Harmony</passive><br>Gain % Heal and Shield Power.<br><br><passive>Consonance</passive><br>While you or any ally you've healed or shielded in the last 3 seconds is in combat with champions, each second, heal the lowest health nearby ally champion.</mainText>",
+   "colloq": "",
+   "plaintext": "",
+   "specialRecipe": 2526,
+   "inStore": false,
+   "image": {
+    "full": "2530.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 192,
+    "y": 48,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 2250,
+    "purchasable": false,
+    "total": 2250,
+    "sell": 1575
+   },
+   "tags": [
+    "Health",
+    "Mana",
+    "ManaRegen",
+    "AbilityHaste"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatMPPoolMod": 1000,
+    "FlatHPPoolMod": 200
+   }
+  },
+  "3003": {
+   "name": "Archangel's Staff",
+   "description": "<mainText><stats><attention>70</attention> Ability Power<br><attention>600</attention> Mana<br><attention>25</attention> Ability Haste</stats><br><br><passive>Awe</passive><br>Gain Ability Power equal to <scaleMana>1% bonus Mana.</scaleMana><br><br><passive>Manaflow</passive> (8s, max 5 charges)<br>Landing Abilities grants <scaleMana>5 max Mana</scaleMana> (doubled vs. champions).<br>Transforms into <rarityLegendary>Seraph's Embrace</rarityLegendary> at <scaleMana>360 max Mana</scaleMana>.</mainText>",
+   "colloq": "",
+   "plaintext": "Increases Ability Power based on maximum Mana",
+   "from": [
+    "3070",
+    "3802",
+    "3108"
+   ],
+   "image": {
+    "full": "3003.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 336,
+    "y": 48,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 450,
+    "purchasable": true,
+    "total": 2900,
+    "sell": 2030
+   },
+   "tags": [
+    "SpellDamage",
+    "Mana",
+    "AbilityHaste"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatMPPoolMod": 600,
+    "FlatMagicDamageMod": 70
+   },
+   "depth": 3
+  },
+  "3004": {
+   "name": "Manamune",
+   "description": "<mainText><stats><attention>35</attention> Attack Damage<br><attention>500</attention> Mana<br><attention>15</attention> Ability Haste</stats><br><br><passive>Awe</passive><br>Gain <scaleAD> bonus Attack Damage</scaleAD>.<br><br><passive>Manaflow</passive> (8s, max 4 charges)<br>Landing Attacks and Abilities grants <scaleMana>3 max Mana</scaleMana> (doubled vs. champions).<br>Transforms into <rarityLegendary>Muramana</rarityLegendary> at <scaleMana>360 max Mana</scaleMana>.</mainText>",
+   "colloq": "",
+   "plaintext": "Increases Attack Damage based on maximum Mana",
+   "from": [
+    "3070",
+    "3133",
+    "1036"
+   ],
+   "image": {
+    "full": "3004.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 384,
+    "y": 48,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 1100,
+    "purchasable": true,
+    "total": 2900,
+    "sell": 2030
+   },
+   "tags": [
+    "Damage",
+    "Mana",
+    "CooldownReduction",
+    "OnHit",
+    "AbilityHaste"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatMPPoolMod": 500,
+    "FlatPhysicalDamageMod": 35
+   },
+   "depth": 3
+  },
+  "3040": {
+   "name": "Seraph's Embrace",
+   "description": "<mainText><stats><attention>70</attention> Ability Power<br><attention>1000</attention> Mana<br><attention>25</attention> Ability Haste</stats><br><br><passive>Awe</passive><br>Gain <scaleAP> Ability Power</scaleAP>.<br><br><passive>Lifeline</passive> (0s)<br>Taking damage that would reduce your Health below 30% grants a <shield> Shield</shield> for 3 seconds.</mainText>",
+   "colloq": "",
+   "plaintext": "",
+   "specialRecipe": 3003,
+   "inStore": false,
+   "image": {
+    "full": "3040.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 336,
+    "y": 144,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 2900,
+    "purchasable": false,
+    "total": 2900,
+    "sell": 2030
+   },
+   "tags": [
+    "SpellDamage",
+    "Mana",
+    "AbilityHaste"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatMPPoolMod": 1000,
+    "FlatMagicDamageMod": 70
+   }
+  },
+  "3042": {
+   "name": "Muramana",
+   "description": "<mainText><stats><attention>35</attention> Attack Damage<br><attention>1000</attention> Mana<br><attention>15</attention> Ability Haste</stats><br><br><passive>Awe</passive><br>Gain <scaleAD>2% max Mana as bonus Attack Damage</scaleAD>.<br><br><passive>Shock</passive><br>Attacks against champions deal <physicalDamage>1.2% max Mana as bonus physical damage</physicalDamage> <OnHit>On-Hit</OnHit>. <br>Damaging Abilities against champions deal <physicalDamage>3% - 4% max Mana as bonus physical damage</physicalDamage>.</mainText>",
+   "colloq": "",
+   "plaintext": "",
+   "specialRecipe": 3004,
+   "inStore": false,
+   "image": {
+    "full": "3042.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 432,
+    "y": 144,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 2900,
+    "purchasable": false,
+    "total": 2900,
+    "sell": 2030
+   },
+   "tags": [
+    "Damage",
+    "Mana",
+    "CooldownReduction",
+    "OnHit",
+    "ArmorPenetration"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatMPPoolMod": 1000,
+    "FlatPhysicalDamageMod": 35
+   }
+  },
+  "3070": {
+   "name": "Tear of the Goddess",
+   "description": "<mainText><stats><attention>240</attention> Mana</stats><br><br><passive>Manaflow</passive> (8s, max 4 charges)<br>Landing Abilities grants <scaleMana>3 max Mana</scaleMana> (doubled vs. champions), up to <scaleMana>360</scaleMana>.<br><br><passive>Helping Hand</passive><br>Attacks deal an additional <physicalDamage>5 physical damage</physicalDamage> to minions.</mainText>",
+   "colloq": "",
+   "plaintext": "Increases maximum Mana as Mana is spent",
+   "into": [
+    "3003",
+    "3004",
+    "2526",
+    "3119"
+   ],
+   "image": {
+    "full": "3070.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 48,
+    "y": 240,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 400,
+    "purchasable": true,
+    "total": 400,
+    "sell": 280
+   },
+   "tags": [
+    "Mana",
+    "ManaRegen"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatMPPoolMod": 240
+   }
+  },
+  "3108": {
+   "name": "Fiendish Codex",
+   "description": "<mainText><stats><attention>25</attention> Ability Power<br><attention>10</attention> Ability Haste</stats><br><br></mainText>",
+   "colloq": ";",
+   "plaintext": "Increases Ability Power and Cooldown Reduction",
+   "from": [
+    "1052",
+    "2022"
+   ],
+   "into": [
+    "123430",
+    "4636",
+    "323003",
+    "3115",
+    "3003",
+    "326616",
+    "3107",
+    "3128",
+    "3137",
+    "8010",
+    "6616",
+    "4628",
+    "4629",
+    "4633"
+   ],
+   "image": {
+    "full": "3108.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 192,
+    "y": 336,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 200,
+    "purchasable": true,
+    "total": 850,
+    "sell": 595
+   },
+   "tags": [
+    "SpellDamage",
+    "CooldownReduction",
+    "AbilityHaste"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatMagicDamageMod": 25
+   },
+   "effect": {
+    "Effect1Amount": "-0.1"
+   },
+   "depth": 2
+  },
+  "3114": {
+   "name": "Forbidden Idol",
+   "description": "<mainText><stats><attention>50%</attention> Base Mana Regen<br><attention>8%</attention> Heal and Shield Power</stats><br><br></mainText>",
+   "colloq": ";",
+   "plaintext": "Increases Heal and Shield Power, Mana Regeneration, and Cooldown Reduction",
+   "from": [
+    "1004"
+   ],
+   "into": [
+    "124011",
+    "326621",
+    "223011",
+    "323222",
+    "323107",
+    "322526",
+    "2526",
+    "3011",
+    "326616",
+    "3107",
+    "3222",
+    "323504",
+    "3504",
+    "6616",
+    "6621"
+   ],
+   "image": {
+    "full": "3114.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 0,
+    "y": 384,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 400,
+    "purchasable": true,
+    "total": 600,
+    "sell": 420
+   },
+   "tags": [
+    "ManaRegen"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {},
+   "depth": 2
+  },
+  "3133": {
+   "name": "Caulfield's Warhammer",
+   "description": "<mainText><stats><attention>20</attention> Attack Damage<br><attention>10</attention> Ability Haste</stats><br><br></mainText>",
+   "colloq": ";",
+   "plaintext": "Attack Damage and Cooldown Reduction",
+   "stacks": 0,
+   "from": [
+    "1036",
+    "2022",
+    "1036"
+   ],
+   "into": [
+    "6333",
+    "126697",
+    "6697",
+    "4402",
+    "3156",
+    "2517",
+    "323004",
+    "6693",
+    "3004",
+    "3508",
+    "3074",
+    "3179",
+    "6691",
+    "6609",
+    "6610",
+    "6632",
+    "6692",
+    "6694",
+    "6696"
+   ],
+   "image": {
+    "full": "3133.png",
+    "sprite": "item3.png",
+    "group": "item",
+    "x": 48,
+    "y": 432,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 100,
+    "purchasable": true,
+    "total": 1050,
+    "sell": 735
+   },
+   "tags": [
+    "Damage",
+    "CooldownReduction",
+    "AbilityHaste"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatPhysicalDamageMod": 20
+   },
+   "depth": 2
+  },
+  "3802": {
+   "name": "Lost Chapter",
+   "description": "<mainText><stats><attention>40</attention> Ability Power<br><attention>300</attention> Mana<br><attention>10</attention> Ability Haste</stats><br><br><passive>Enlighten</passive><br>Levelling up restores <scaleMana>20% max Mana</scaleMana> over 3 seconds.</mainText>",
+   "colloq": ";",
+   "plaintext": "Restores Mana upon levelling up.",
+   "from": [
+    "1052",
+    "1027",
+    "2022"
+   ],
+   "into": [
+    "2522",
+    "323003",
+    "6656",
+    "3003",
+    "6655",
+    "2503",
+    "3118",
+    "4644"
+   ],
+   "image": {
+    "full": "3802.png",
+    "sprite": "item4.png",
+    "group": "item",
+    "x": 96,
+    "y": 336,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 250,
+    "purchasable": true,
+    "total": 1200,
+    "sell": 840
+   },
+   "tags": [
+    "SpellDamage",
+    "Mana",
+    "ManaRegen",
+    "CooldownReduction",
+    "AbilityHaste"
+   ],
+   "maps": {
+    "11": true,
+    "12": true,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatMPPoolMod": 300,
+    "FlatMagicDamageMod": 40
+   },
+   "depth": 2
+  },
+  "3865": {
+   "name": "World Atlas",
+   "description": "",
+   "colloq": "",
+   "plaintext": "",
+   "image": {
+    "full": "3865.png",
+    "sprite": "item4.png",
+    "group": "item",
+    "x": 336,
+    "y": 384,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 400,
+    "purchasable": true,
+    "total": 400,
+    "sell": 160
+   },
+   "tags": [
+    "Health",
+    "ManaRegen",
+    "Vision",
+    "GoldPer",
+    "Lane"
+   ],
+   "maps": {
+    "11": true,
+    "12": false,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {},
+   "effect": {
+    "Effect1Amount": "3"
+   }
+  },
+  "3866": {
+   "name": "Runic Compass",
+   "description": "<mainText><stats><attention>60</attention> Health<br><attention>75%</attention> Base Health Regen<br><attention>50%</attention> Base Mana Regen<br><attention>5</attention> Gold Per 10 Seconds</stats><br><br><passive>Support Quest</passive><br>Earn <keywordMajor>0</keywordMajor> gold from this item to transform it into <rarityGeneric>Bounty of Worlds</rarityGeneric>. <br><br><passive>Shared Riches</passive> (0s, max 0 charges)<br>While near an ally champion, damage enemy champions or kill minions to gain gold.<active>Active</active> (3 charges)<br>Places an <keyword>Invisible</keyword> Stealth Ward that grants vision.</mainText>",
+   "colloq": "",
+   "plaintext": "",
+   "specialRecipe": 3865,
+   "inStore": false,
+   "image": {
+    "full": "3866.png",
+    "sprite": "item4.png",
+    "group": "item",
+    "x": 384,
+    "y": 384,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 400,
+    "purchasable": false,
+    "total": 400,
+    "sell": 160
+   },
+   "tags": [
+    "SpellDamage",
+    "ManaRegen",
+    "Vision",
+    "GoldPer",
+    "Lane"
+   ],
+   "maps": {
+    "11": true,
+    "12": false,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatHPPoolMod": 60
+   },
+   "effect": {
+    "Effect1Amount": "5"
+   }
+  },
+  "3867": {
+   "name": "Bounty of Worlds",
+   "description": "<mainText><stats><attention>5</attention> Gold Per 10 Seconds<br><attention>75%</attention> Base Health Regen<br><attention>75%</attention> Base Mana Regen<br><attention>200</attention> Health</stats><br><br><passive>Upgrade</passive> <br>This item can be upgraded into <rarityLegendary>Bloodsong</rarityLegendary>, <rarityLegendary>Celestial Opposition</rarityLegendary>, <rarityLegendary>Dream Maker</rarityLegendary>, <rarityLegendary>Zaz'Zak's Realmspike</rarityLegendary>, or <rarityLegendary>Solstice Sleigh</rarityLegendary> for free.<active>Active</active> (4 charges)<br>Places an <keyword>Invisible</keyword> Stealth Ward that grants vision.</mainText>",
+   "colloq": "",
+   "plaintext": "",
+   "specialRecipe": 3866,
+   "inStore": false,
+   "into": [
+    "3869",
+    "3870",
+    "3871",
+    "3876",
+    "3877"
+   ],
+   "image": {
+    "full": "3867.png",
+    "sprite": "item4.png",
+    "group": "item",
+    "x": 432,
+    "y": 384,
+    "w": 48,
+    "h": 48
+   },
+   "gold": {
+    "base": 400,
+    "purchasable": false,
+    "total": 400,
+    "sell": 160
+   },
+   "tags": [
+    "SpellDamage",
+    "ManaRegen",
+    "Vision",
+    "GoldPer",
+    "Lane"
+   ],
+   "maps": {
+    "11": true,
+    "12": false,
+    "22": false,
+    "30": false,
+    "453": true
+   },
+   "stats": {
+    "FlatHPPoolMod": 200
+   },
+   "effect": {
+    "Effect1Amount": "5"
+   }
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " Od poziomu {2} przedmiot {0} liczy się jako {1}.",
+  " {0} ma {1} z {2} zebranej many (zmienia się w {3} na poziomie {4}).",
+  " Ładunki Łzy to szacunek: zmień moment przemiany pod Krzywą mocy.",
+  " Te poziomy to szacunek: Łza kupiona przy pierwszym powrocie, ładunki zebrane około 6 poziomów później.",
+  "{0} (od {1}, szacunkowo)",
+  "{0} z {1} many zebrane na poziomie {2} (szacunek); zmienia się w {3} na poziomie {4}.",
+  "{0} zbiera manę od poziomu {1} i liczy się jako {2} od poziomu {3}.",
+  "{0}: zmienia się w {1} na poziomie {2}, gdy zbierze {3} many (szacunek: Łza zbiera ładunki przez około {4} poziomów po kupieniu).",
+  "ZMIENIA SIĘ W",
+  "Nie można kupić: {0} zmienia się w ten przedmiot, gdy zbierze manę.",
+  "Od poziomu {1} liczy się jako {0}: szacunek, kiedy zbierze {2} many (zmień to pod Krzywą mocy).",
+  "Gdy zbierze {0} many (z Łzy), zmienia się w ten przedmiot.",
+  "Przedmioty z Łzy zbierają manę od kupienia Łzy, a potem zmieniają się w ulepszony przedmiot (pod przedmiotem). Moment jest szacunkiem: około 6 poziomów po Łzie, kupionej przy pierwszym powrocie (poziom 5), chyba że build ją ma. Zmień to, żeby pasowało do twoich gier.",
+  "Przemiana o poziom wcześniej",
+  "Przemiana o poziom później"
+ ]
+}

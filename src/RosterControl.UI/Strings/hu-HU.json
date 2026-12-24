@@ -23,6 +23,8 @@
  " (no build: base stats)": " (nincs build: alapstatok)",
  " (or press R).": " (vagy nyomd meg az R-t).",
  " (patch {0}).": " ({0} patch).",
+ " {0} counts as {1} from level {2}.": " {0} a(z) {2}. szinttől {1}-ként számít.",
+ " {0} has {1} of {2} mana stacked (becomes {3} at level {4}).": " {0} {2} manából {1}-t halmozott fel (a(z) {4}. szinten {3} lesz belőle).",
  " avg vs these": " átlag ezek ellen",
  " in {0}": " – {0}",
  " Not counted: {0}.": " Nem számolva: {0}.",
@@ -30,6 +32,8 @@
  " per 1k gold": " / 1000 arany",
  " Roles marked estimate are worked out from their matchups.": " A becsültként jelölt szerepek a párharcaikból vannak kiszámolva.",
  " since this build was saved on patch {0}": " amióta ezt a buildet a(z) {0} patch idején mentetted",
+ " Tear stacks are an estimate: change when it transforms under the power curve.": " A Könnycsepp töltései becslések: az erőgörbe alatt átállíthatod, mikor alakul át.",
+ " These levels are an estimate: the Tear at your first back, stacked about 6 levels later.": " Ezek a szintek becslések: a Könnycsepp az első visszatéréskor, nagyjából 6 szinttel később felhalmozva.",
  " with {0} builds": {
   "one": " {0} builddel",
   "other": " {0} builddel"
@@ -104,6 +108,7 @@
  "{0} ({1})": "{0} ({1})",
  "{0} ({1}{2})": "{0} ({1}{2})",
  "{0} (copy)": "{0} (másolat)",
+ "{0} (from {1}, estimated)": "{0} (innen: {1}, becsült)",
  "{0} (guess) · click to set": "{0} (becslés) · kattints a beállításhoz",
  "{0} (in your roster) — open the Abilities tab": "{0} (a keretedben) — a Képességek fül megnyitása",
  "{0} (passive)": "{0} (passzív)",
@@ -220,6 +225,7 @@
   "one": "{0} új hely",
   "other": "{0} új hely"
  },
+ "{0} of {1} mana stacked at level {2} (an estimate); becomes {3} at level {4}.": "{1} manából {0} felhalmozva a(z) {2}. szinten (becslés); a(z) {4}. szinten {3} lesz belőle.",
  "{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).": "{1} meccseiből {0} olyan szerepben zajlik, amelyről az OP.GG nem közöl statisztikát (túl kevés meccs).",
  "{0} of {1}'s ranked games are played in {2}": "{1} rangsorolt meccseiből {0} ebben a szerepben: {2}",
  "{0} of your champions beat it": {
@@ -265,6 +271,7 @@
  "{0} sent data that couldn't be read; try again later.": "{0} olvashatatlan adatot küldött; próbáld újra később.",
  "{0} share the {1} passive": "{0}: közös a(z) {1} passzív",
  "{0} shows or hides this window from anywhere": "{0}: ablak megjelenítése vagy elrejtése bárhonnan",
+ "{0} stacks mana from level {1} and counts as {2} from level {3}.": "{0} a(z) {1}. szinttől halmoz fel manát, és a(z) {3}. szinttől {2}-ként számít.",
  "{0} stat shards": {
   "one": "{0} statszilánk",
   "other": "{0} statszilánk"
@@ -297,6 +304,7 @@
  "{0}: {1}": "{0}: {1}",
  "{0}: {1} at level {2} → {3} at 18": "{0}: {1} a(z) {2}. szinten → {3} a 18. szinten",
  "{0}: {1} of the likely lane opponents' picks": "{0}: a valószínű sávellenfelek választásaiból {1}",
+ "{0}: becomes {1} at level {2}, once its {3} mana is stacked (an estimate: the Tear stacks for about {4} levels after it's bought).": "{0}: a(z) {2}. szinten {1} lesz belőle, ha felhalmozódott a(z) {3} mana (becslés: a Könnycsepp a megvétele után nagyjából {4} szinten át halmoz).",
  "{0}: finished at level {1}": "{0}: kész a(z) {1}. szinten",
  "{0}: open the champion page": "{0}: a hős oldalának megnyitása",
  "{0}.{1}": "{0}.{1}",
@@ -478,6 +486,7 @@
  "Basic Items": "Alaptárgyak",
  "Beaten by ": "Legyőzi: ",
  "BEATEN BY YOUR POOL  {0}": "A HŐSKÉSZLETED LEGYŐZI  {0}",
+ "BECOMES": "ÁTALAKUL",
  "BENEFITS": "ELŐNYÖK",
  "Best and worst matchups first": "A legjobb és legrosszabb párharcok elöl",
  "BEST NEXT ITEM": "LEGJOBB KÖVETKEZŐ TÁRGY",
@@ -526,6 +535,7 @@
  "By class": "Kaszt szerint",
  "Calculating…": "Számítás…",
  "CALCULATOR": "KALKULÁTOR",
+ "Can't be bought: {0} transforms into it once its mana is stacked.": "Nem megvehető: {0} ebbe alakul át, ha felhalmozódott a mana.",
  "Can't decide? Roll one champion from the groups you tick (from any roster) or from every champion, or roll a whole team. Press R to roll again.": "Nem tudsz dönteni? Sorsolj egy hőst a bejelölt csoportokból (bármelyik keretből) vagy az összes hős közül, vagy sorsolj egy egész csapatot. Újrasorsoláshoz nyomd meg az R-t.",
  "Can't reach {0}. Check your internet connection.": "{0} nem érhető el. Ellenőrizd az internetkapcsolatot.",
  "Cancel": "Mégse",
@@ -703,6 +713,7 @@
   "one": "{0} hősödet kontrázza",
   "other": "{0} hősödet kontrázza"
  },
+ "Counts as {0} from level {1}: an estimate of when its {2} mana is stacked (change it under the power curve).": "A(z) {1}. szinttől {0}-ként számít: becslés arra, mikor halmozódik fel a(z) {2} mana (az erőgörbe alatt átállíthatod).",
  "Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist.": "A bejelölt tárgyakon és a statszilánkokon szereplő statokat számolja. A tárgyak passzívjai és a buffok nincsenek benne, a sebzés pedig a célpont páncélja vagy varázsellenállása előtti érték.",
  "Courage": "Bátorság",
  "Create first build": "Első build létrehozása",
@@ -1324,6 +1335,7 @@
  "On top": "Felül",
  "On-hit": "Találatkor",
  "On-Hit Effects": "Találati hatások",
+ "Once {0} mana is stacked (from the Tear), it transforms into this.": "Ha felhalmozódott {0} mana (a Könnycseppből), ebbe alakul át.",
  "One champion": "Egy hős",
  "One day so far. A point is added every night, up to the last 30 days.": "Eddig egy nap. Minden éjjel egy új pont kerül hozzá, legfeljebb az utolsó 30 napig.",
  "One group per role": "Szerepenként egy csoport",
@@ -1867,6 +1879,7 @@
  "Team of 1: just you": "1 fős csapat: csak te",
  "Team of 5: one per role": "5 fős csapat: szerepenként egy",
  "Team roll": "Csapatsorsolás",
+ "Tear items stack mana from when the Tear is bought and then become their upgraded item (below the item). When is an estimate: about 6 levels after the Tear, bought at your first back (level 5) unless the build has it. Change it to match your games.": "A Könnycsepp-tárgyak a Könnycsepp megvétele után halmoznak manát, majd a fejlesztett tárgyukká alakulnak (a tárgy alatt). Hogy mikor, az becslés: nagyjából 6 szinttel a Könnycsepp után, amelyet az első visszatéréskor (5. szint) veszel meg, hacsak a build nem tartalmazza korábban. Állítsd a játékaidhoz.",
  "Tell us anything.": "Írj nekünk bármit.",
  "Tenacity": "Kitartás",
  "Test build checked {0} · last changed {1}": "Tesztbuild ellenőrizve: {0} · utoljára módosult: {1}",
@@ -2006,6 +2019,8 @@
  "Top, Jungle, Middle, Bottom and Support each roll from every champion who usually plays that role. No champion comes up twice.": "A Felső, Dzsungel, Középső, Alsó és Támogató szerep mind azok közül a hősök közül sorsol, akik általában azt játsszák. Egy hős sem jön ki kétszer.",
  "Total cost of this block": "A blokk teljes költsége",
  "Track it": "Követés",
+ "Transforms one level earlier": "Egy szinttel korábban alakul át",
+ "Transforms one level later": "Egy szinttel később alakul át",
  "Trinkets": "Talizmánok",
  "Troubleshooting": "Hibaelhárítás",
  "Try again": "Újra",

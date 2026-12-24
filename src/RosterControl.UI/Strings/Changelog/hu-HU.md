@@ -2,6 +2,13 @@
 
 A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jelennek meg (CHANGELOG.md).
 
+## 1.20.0
+
+- **A Könnycsepp-tárgyak és amivé válnak** — az Arkangyal pálcája, a Manamún, a Közelgő tél és a Suttogó fejdísz most ráhúzáskor megmutatja azt a tárgyat, amivé átalakul (A szeráf ölelése, Muramana, Hármastél, Dalok diadémja) a teljes leírásával, mivel nem megvehető. A képességkalkulátor, az erőgörbe, az *Összehasonlítás* és a build *Statok* lapja a Könnycsepp manáját számolja, ahogy halmozódik, majd a fejlesztett tárgyat, a Könnycsepp utáni nagyjából 6 szintes becslésből (az első visszatéréskor megvéve, hacsak a build nem tartalmazza korábban). Buildenként állíthatod az erőgörbe alatt. A Suttogó fejdísz mostantól következő tárgyként is felajánlható.
+- **Olvasható világos téma** — a világos témán a győzelmek és vereségek, a szerepek, a jártasság és a képességek színei addig sötétednek, amíg jól olvashatók (és visszakapcsoláskor újra világosodnak), a kiemelőszíned pedig mostantól az egész appon végigvonul, miközben a *Fő* megtartja az aranyát.
+- **Válaszd ki a lapjaidat** — iPhone-on és a Duón a *Beállítások → Lapok* adja meg a lapsáv négy oldalát; a többi a *Továbbiak* alatt marad.
+- **Apróságok** — a kiválasztott szerepszűrő felveszi a szerep színét, a keretkártya prioritáscímkéje külön sorba kerül ahelyett, hogy levágnák, az oldalra görgethető sorok a szélein elhalványulnak, és a súgók érintőképernyőn azt mondják: *koppints*.
+
 ## 1.19.1
 
 - **Szinkronizálási javítások** — ha olyan eszközön csatlakozol a szinkronizáláshoz, amelyen már vannak adatok, a *Csatlakozás és egyesítés* mellett most *Az eszköz adatainak cseréje* is választható, és az egyesítés az azonos nevű kereteket eggyé teszi (egy új telefon első kerete már nem marad a szinkronizált mellett második *Keretem* néven). A szinkronizáló eszköz már nem szinkronizál újra pár másodpercenként (a *Mentve* felirat folyton villogott), és az összehajtott iPhone Duón a *Továbbiak* menü görgethető, ha nem fér ki minden sora.

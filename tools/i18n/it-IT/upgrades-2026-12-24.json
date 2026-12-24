@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0} conta come {1} dal livello {2}.",
+  " {0} ha accumulato {1} di {2} mana (diventa {3} al livello {4}).",
+  " Le cariche della Lacrima sono una stima: cambia quando si trasforma sotto la curva di potenza.",
+  " Questi livelli sono una stima: la Lacrima al tuo primo ritorno, accumulata circa 6 livelli dopo.",
+  "{0} (da {1}, stimato)",
+  "{0} di {1} mana accumulato al livello {2} (una stima); diventa {3} al livello {4}.",
+  "{0} accumula mana dal livello {1} e conta come {2} dal livello {3}.",
+  "{0}: diventa {1} al livello {2}, una volta accumulato il suo mana ({3}) (una stima: la Lacrima accumula per circa {4} livelli dopo l'acquisto).",
+  "DIVENTA",
+  "Non acquistabile: {0} si trasforma in questo oggetto una volta accumulato il mana.",
+  "Conta come {0} dal livello {1}: una stima di quando è accumulato il suo mana ({2}) (cambiala sotto la curva di potenza).",
+  "Una volta accumulato {0} di mana (dalla Lacrima), si trasforma in questo.",
+  "Gli oggetti della Lacrima accumulano mana dall'acquisto della Lacrima e poi diventano il loro oggetto potenziato (sotto l'oggetto). Il momento è una stima: circa 6 livelli dopo la Lacrima, acquistata al tuo primo ritorno (livello 5) a meno che la build non la abbia prima. Cambialo in base alle tue partite.",
+  "Si trasforma un livello prima",
+  "Si trasforma un livello dopo"
+ ]
+}

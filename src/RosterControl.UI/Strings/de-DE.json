@@ -23,6 +23,8 @@
  " (no build: base stats)": " (kein Build: Grundwerte)",
  " (or press R).": " (oder drücke R).",
  " (patch {0}).": " (Patch {0}).",
+ " {0} counts as {1} from level {2}.": " {0} zählt ab Stufe {2} als {1}.",
+ " {0} has {1} of {2} mana stacked (becomes {3} at level {4}).": " {0} hat {1} von {2} Mana gestapelt (wird auf Stufe {4} zu {3}).",
  " avg vs these": " im Schnitt gegen diese",
  " in {0}": " in {0}",
  " Not counted: {0}.": " Nicht gezählt: {0}.",
@@ -30,6 +32,8 @@
  " per 1k gold": " pro 1.000 Gold",
  " Roles marked estimate are worked out from their matchups.": " Als Schätzung markierte Rollen werden aus ihren Matchups berechnet.",
  " since this build was saved on patch {0}": " seit dieser Build auf Patch {0} gespeichert wurde",
+ " Tear stacks are an estimate: change when it transforms under the power curve.": " Die Stapel der Träne sind eine Schätzung: Ändere unter der Stärkekurve, wann sie sich verwandelt.",
+ " These levels are an estimate: the Tear at your first back, stacked about 6 levels later.": " Diese Stufen sind eine Schätzung: die Träne bei deiner ersten Rückkehr, etwa 6 Stufen später gestapelt.",
  " with {0} builds": {
   "one": " mit {0} Build",
   "other": " mit {0} Builds"
@@ -104,6 +108,7 @@
  "{0} ({1})": "{0} ({1})",
  "{0} ({1}{2})": "{0} ({1}{2})",
  "{0} (copy)": "{0} (Kopie)",
+ "{0} (from {1}, estimated)": "{0} (ab {1}, geschätzt)",
  "{0} (guess) · click to set": "{0} (geschätzt) · klicke zum Festlegen",
  "{0} (in your roster) — open the Abilities tab": "{0} (in deinem Kader) — Fähigkeiten-Tab öffnen",
  "{0} (passive)": "{0} (passiv)",
@@ -220,6 +225,7 @@
   "one": "{0} neuer Platz",
   "other": "{0} neue Plätze"
  },
+ "{0} of {1} mana stacked at level {2} (an estimate); becomes {3} at level {4}.": "{0} von {1} Mana auf Stufe {2} gestapelt (eine Schätzung); wird auf Stufe {4} zu {3}.",
  "{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).": "{0} der Spiele von {1} sind in Rollen, für die OP.GG keine Statistiken veröffentlicht (zu wenige Spiele).",
  "{0} of {1}'s ranked games are played in {2}": "{0} der Ranglistenspiele von {1} werden als {2} gespielt",
  "{0} of your champions beat it": {
@@ -265,6 +271,7 @@
  "{0} sent data that couldn't be read; try again later.": "{0} hat Daten gesendet, die nicht gelesen werden konnten; versuche es später erneut.",
  "{0} share the {1} passive": "{0} teilen sich die Passive {1}",
  "{0} shows or hides this window from anywhere": "{0} zeigt oder versteckt dieses Fenster von überall",
+ "{0} stacks mana from level {1} and counts as {2} from level {3}.": "{0} stapelt Mana ab Stufe {1} und zählt ab Stufe {3} als {2}.",
  "{0} stat shards": {
   "one": "{0} Wertesplitter",
   "other": "{0} Wertesplitter"
@@ -297,6 +304,7 @@
  "{0}: {1}": "{0}: {1}",
  "{0}: {1} at level {2} → {3} at 18": "{0}: {1} auf Stufe {2} → {3} auf Stufe 18",
  "{0}: {1} of the likely lane opponents' picks": "{0}: {1} der wahrscheinlichen Picks der Lane-Gegner",
+ "{0}: becomes {1} at level {2}, once its {3} mana is stacked (an estimate: the Tear stacks for about {4} levels after it's bought).": "{0}: wird auf Stufe {2} zu {1}, sobald die {3} Mana gestapelt sind (eine Schätzung: Die Träne stapelt etwa {4} Stufen nach dem Kauf).",
  "{0}: finished at level {1}": "{0}: fertig auf Stufe {1}",
  "{0}: open the champion page": "{0}: Champion-Seite öffnen",
  "{0}.{1}": "{0}.{1}",
@@ -478,6 +486,7 @@
  "Basic Items": "Basisgegenstände",
  "Beaten by ": "Geschlagen von ",
  "BEATEN BY YOUR POOL  {0}": "VON DEINEM POOL GESCHLAGEN  {0}",
+ "BECOMES": "WIRD ZU",
  "BENEFITS": "VORTEILE",
  "Best and worst matchups first": "Beste und schlechteste Matchups zuerst",
  "BEST NEXT ITEM": "BESTER NÄCHSTER GEGENSTAND",
@@ -526,6 +535,7 @@
  "By class": "Nach Klasse",
  "Calculating…": "Wird berechnet…",
  "CALCULATOR": "RECHNER",
+ "Can't be bought: {0} transforms into it once its mana is stacked.": "Nicht kaufbar: {0} verwandelt sich in diesen Gegenstand, sobald sein Mana gestapelt ist.",
  "Can't decide? Roll one champion from the groups you tick (from any roster) or from every champion, or roll a whole team. Press R to roll again.": "Unentschlossen? Lose einen Champion aus den angehakten Gruppen (aus jedem Kader) oder aus allen Champions aus, oder lose ein ganzes Team aus. Drücke R, um erneut zu losen.",
  "Can't reach {0}. Check your internet connection.": "{0} ist nicht erreichbar. Prüfe deine Internetverbindung.",
  "Cancel": "Abbrechen",
@@ -703,6 +713,7 @@
   "one": "Kontert {0} von deinen",
   "other": "Kontert {0} von deinen"
  },
+ "Counts as {0} from level {1}: an estimate of when its {2} mana is stacked (change it under the power curve).": "Zählt ab Stufe {1} als {0}: eine Schätzung, wann seine {2} Mana gestapelt sind (änderbar unter der Stärkekurve).",
  "Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist.": "Zählt die Werte der angehakten Gegenstände und der Wertesplitter. Passive Effekte und Buffs von Gegenständen sind nicht enthalten, und der Schaden gilt vor Rüstung oder Magieresistenz des Ziels.",
  "Courage": "Mut",
  "Create first build": "Ersten Build erstellen",
@@ -1324,6 +1335,7 @@
  "On top": "Im Vordergrund",
  "On-hit": "Bei Treffer",
  "On-Hit Effects": "Treffereffekte",
+ "Once {0} mana is stacked (from the Tear), it transforms into this.": "Sobald {0} Mana gestapelt sind (von der Träne), verwandelt sie sich in diesen Gegenstand.",
  "One champion": "Ein Champion",
  "One day so far. A point is added every night, up to the last 30 days.": "Bisher ein Tag. Jede Nacht kommt ein Punkt hinzu, bis zu den letzten 30 Tagen.",
  "One group per role": "Eine Gruppe pro Rolle",
@@ -1867,6 +1879,7 @@
  "Team of 1: just you": "Team aus 1: nur du",
  "Team of 5: one per role": "Team aus 5: einer pro Rolle",
  "Team roll": "Team losen",
+ "Tear items stack mana from when the Tear is bought and then become their upgraded item (below the item). When is an estimate: about 6 levels after the Tear, bought at your first back (level 5) unless the build has it. Change it to match your games.": "Tränen-Gegenstände stapeln Mana ab dem Kauf der Träne und werden dann zu ihrem verbesserten Gegenstand (unter dem Gegenstand). Wann das passiert, ist eine Schätzung: etwa 6 Stufen nach der Träne, gekauft bei deiner ersten Rückkehr (Stufe 5), sofern der Build sie nicht früher hat. Passe es an deine Spiele an.",
  "Tell us anything.": "Sag uns, was du willst.",
  "Tenacity": "Zähigkeit",
  "Test build checked {0} · last changed {1}": "Test-Build geprüft am {0} · zuletzt geändert am {1}",
@@ -2006,6 +2019,8 @@
  "Top, Jungle, Middle, Bottom and Support each roll from every champion who usually plays that role. No champion comes up twice.": "Oben, Dschungel, Mitte, Unten und Unterstützer werden jeweils aus allen Champions gelost, die diese Rolle üblicherweise spielen. Kein Champion kommt zweimal vor.",
  "Total cost of this block": "Gesamtkosten dieses Blocks",
  "Track it": "Verfolgen",
+ "Transforms one level earlier": "Verwandelt sich eine Stufe früher",
+ "Transforms one level later": "Verwandelt sich eine Stufe später",
  "Trinkets": "Schmuckstücke",
  "Troubleshooting": "Fehlerbehebung",
  "Try again": "Erneut versuchen",

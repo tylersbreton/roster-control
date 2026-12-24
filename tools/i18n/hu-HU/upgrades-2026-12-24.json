@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0} a(z) {2}. szinttől {1}-ként számít.",
+  " {0} {2} manából {1}-t halmozott fel (a(z) {4}. szinten {3} lesz belőle).",
+  " A Könnycsepp töltései becslések: az erőgörbe alatt átállíthatod, mikor alakul át.",
+  " Ezek a szintek becslések: a Könnycsepp az első visszatéréskor, nagyjából 6 szinttel később felhalmozva.",
+  "{0} (innen: {1}, becsült)",
+  "{1} manából {0} felhalmozva a(z) {2}. szinten (becslés); a(z) {4}. szinten {3} lesz belőle.",
+  "{0} a(z) {1}. szinttől halmoz fel manát, és a(z) {3}. szinttől {2}-ként számít.",
+  "{0}: a(z) {2}. szinten {1} lesz belőle, ha felhalmozódott a(z) {3} mana (becslés: a Könnycsepp a megvétele után nagyjából {4} szinten át halmoz).",
+  "ÁTALAKUL",
+  "Nem megvehető: {0} ebbe alakul át, ha felhalmozódott a mana.",
+  "A(z) {1}. szinttől {0}-ként számít: becslés arra, mikor halmozódik fel a(z) {2} mana (az erőgörbe alatt átállíthatod).",
+  "Ha felhalmozódott {0} mana (a Könnycseppből), ebbe alakul át.",
+  "A Könnycsepp-tárgyak a Könnycsepp megvétele után halmoznak manát, majd a fejlesztett tárgyukká alakulnak (a tárgy alatt). Hogy mikor, az becslés: nagyjából 6 szinttel a Könnycsepp után, amelyet az első visszatéréskor (5. szint) veszel meg, hacsak a build nem tartalmazza korábban. Állítsd a játékaidhoz.",
+  "Egy szinttel korábban alakul át",
+  "Egy szinttel később alakul át"
+ ]
+}

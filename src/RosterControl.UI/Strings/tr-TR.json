@@ -23,6 +23,8 @@
  " (no build: base stats)": " (dizilim yok: taban nitelikler)",
  " (or press R).": " (veya R'ye bas).",
  " (patch {0}).": " (yama {0}).",
+ " {0} counts as {1} from level {2}.": " {0}, {2}. seviyeden itibaren {1} sayılır.",
+ " {0} has {1} of {2} mana stacked (becomes {3} at level {4}).": " {0} için {2} manadan {1} kadarı birikti ({4}. seviyede {3} olacak).",
  " avg vs these": " bunlara karşı ort.",
  " in {0}": " {0} içinde",
  " Not counted: {0}.": " Sayılmayanlar: {0}.",
@@ -30,6 +32,8 @@
  " per 1k gold": " 1 bin altın başına",
  " Roles marked estimate are worked out from their matchups.": " Tahmini olarak işaretlenen roller eşleşmelerinden hesaplanır.",
  " since this build was saved on patch {0}": " (bu dizilim {0} yamasında kaydedildiğinden beri)",
+ " Tear stacks are an estimate: change when it transforms under the power curve.": " Gözyaşı birikimleri bir tahmindir: ne zaman dönüşeceğini güç eğrisinden değiştir.",
+ " These levels are an estimate: the Tear at your first back, stacked about 6 levels later.": " Bu seviyeler bir tahmindir: Gözyaşı ilk geri dönüşünde alınır, yaklaşık 6 seviye sonra birikir.",
  " with {0} builds": {
   "one": " ({0} dizilimle)",
   "other": " ({0} dizilimle)"
@@ -104,6 +108,7 @@
  "{0} ({1})": "{0} ({1})",
  "{0} ({1}{2})": "{0} ({1}{2})",
  "{0} (copy)": "{0} (kopya)",
+ "{0} (from {1}, estimated)": "{0} ({1} itibarıyla, tahmini)",
  "{0} (guess) · click to set": "{0} (tahmin) · belirlemek için tıkla",
  "{0} (in your roster) — open the Abilities tab": "{0} (kadronda) — Yetenekler sekmesini aç",
  "{0} (passive)": "{0} (pasif)",
@@ -217,6 +222,7 @@
   "one": "{0} yeni yerleşim",
   "other": "{0} yeni yerleşim"
  },
+ "{0} of {1} mana stacked at level {2} (an estimate); becomes {3} at level {4}.": "{2}. seviyede {1} manadan {0} birikti (tahmin); {4}. seviyede {3} olacak.",
  "{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).": "{1} maçlarının {0} kadarı OP.GG'nin istatistik yayınlamadığı rollerde (çok az maç).",
  "{0} of {1}'s ranked games are played in {2}": "{1} dereceli maçlarının {0} kadarı {2} rolünde oynanıyor",
  "{0} of your champions beat it": {
@@ -262,6 +268,7 @@
  "{0} sent data that couldn't be read; try again later.": "{0} okunamayan veri gönderdi; daha sonra tekrar dene.",
  "{0} share the {1} passive": "{0} aynı {1} pasifini paylaşıyor",
  "{0} shows or hides this window from anywhere": "{0} bu pencereyi her yerden gösterir veya gizler",
+ "{0} stacks mana from level {1} and counts as {2} from level {3}.": "{0}, {1}. seviyeden itibaren mana biriktirir ve {3}. seviyeden itibaren {2} sayılır.",
  "{0} stat shards": {
   "one": "{0} nitelik parçacığı",
   "other": "{0} nitelik parçacığı"
@@ -294,6 +301,7 @@
  "{0}: {1}": "{0}: {1}",
  "{0}: {1} at level {2} → {3} at 18": "{0}: {2}. seviyede {1} → 18. seviyede {3}",
  "{0}: {1} of the likely lane opponents' picks": "{0}: olası koridor rakiplerinin seçimlerinden {1}",
+ "{0}: becomes {1} at level {2}, once its {3} mana is stacked (an estimate: the Tear stacks for about {4} levels after it's bought).": "{0}: {3} mana birikince {2}. seviyede {1} olur (tahmin: Gözyaşı alındıktan sonra yaklaşık {4} seviye boyunca birikir).",
  "{0}: finished at level {1}": "{0}: {1}. seviyede tamamlandı",
  "{0}: open the champion page": "{0}: şampiyon sayfasını aç",
  "{0}.{1}": "{0}.{1}",
@@ -475,6 +483,7 @@
  "Basic Items": "Temel Eşyalar",
  "Beaten by ": "Yenildiği: ",
  "BEATEN BY YOUR POOL  {0}": "HAVUZUNUN YENDİKLERİ  {0}",
+ "BECOMES": "DÖNÜŞÜR",
  "BENEFITS": "FAYDALAR",
  "Best and worst matchups first": "Önce en iyi ve en kötü eşleşmeler",
  "BEST NEXT ITEM": "EN İYİ SONRAKİ EŞYA",
@@ -523,6 +532,7 @@
  "By class": "Sınıfa göre",
  "Calculating…": "Hesaplanıyor…",
  "CALCULATOR": "HESAPLAYICI",
+ "Can't be bought: {0} transforms into it once its mana is stacked.": "Satın alınamaz: mana birikince {0} buna dönüşür.",
  "Can't decide? Roll one champion from the groups you tick (from any roster) or from every champion, or roll a whole team. Press R to roll again.": "Karar veremiyor musun? İşaretlediğin gruplardan (herhangi bir kadrodan) veya tüm şampiyonlardan bir şampiyon çek ya da bütün bir takım çek. Tekrar çekmek için R'ye bas.",
  "Can't reach {0}. Check your internet connection.": "{0} adresine ulaşılamıyor. İnternet bağlantını kontrol et.",
  "Cancel": "İptal",
@@ -700,6 +710,7 @@
   "one": "Seninkilerden {0} tanesine karşı etkili",
   "other": "Seninkilerden {0} tanesine karşı etkili"
  },
+ "Counts as {0} from level {1}: an estimate of when its {2} mana is stacked (change it under the power curve).": "{1}. seviyeden itibaren {0} sayılır: {2} mananın ne zaman biriktiğine dair bir tahmin (güç eğrisinden değiştir).",
  "Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist.": "İşaretli eşyalarda ve nitelik parçacıklarında listelenen nitelikleri sayar. Eşya pasifleri ve güçlendirmeler dahil değildir; hasar, hedefin zırhı veya büyü direncinden önceki değerdir.",
  "Courage": "Cesaret",
  "Create first build": "İlk dizilimi oluştur",
@@ -1321,6 +1332,7 @@
  "On top": "Üstte",
  "On-hit": "İsabet anı",
  "On-Hit Effects": "İsabet Anı Etkileri",
+ "Once {0} mana is stacked (from the Tear), it transforms into this.": "{0} mana birikince (Gözyaşı'ndan) buna dönüşür.",
  "One champion": "Tek şampiyon",
  "One day so far. A point is added every night, up to the last 30 days.": "Şimdilik bir gün. Her gece bir nokta eklenir, son 30 güne kadar.",
  "One group per role": "Rol başına bir grup",
@@ -1864,6 +1876,7 @@
  "Team of 1: just you": "1 kişilik takım: yalnızca sen",
  "Team of 5: one per role": "5 kişilik takım: rol başına bir kişi",
  "Team roll": "Takım çekilişi",
+ "Tear items stack mana from when the Tear is bought and then become their upgraded item (below the item). When is an estimate: about 6 levels after the Tear, bought at your first back (level 5) unless the build has it. Change it to match your games.": "Gözyaşı eşyaları, Gözyaşı alındığından itibaren mana biriktirir ve sonra geliştirilmiş eşyaya dönüşür (eşyanın altında). Zamanı bir tahmindir: Gözyaşı'ndan yaklaşık 6 seviye sonra; dizilimde yoksa ilk geri dönüşte (5. seviye) alınır. Maçlarına uyacak şekilde değiştir.",
  "Tell us anything.": "Bize her şeyi anlat.",
  "Tenacity": "Sıvışma",
  "Test build checked {0} · last changed {1}": "Test sürümü {0} kontrol edildi · son değişiklik {1}",
@@ -2003,6 +2016,8 @@
  "Top, Jungle, Middle, Bottom and Support each roll from every champion who usually plays that role. No champion comes up twice.": "Üst, Orman, Orta, Alt ve Destek; her biri o rolü genellikle oynayan tüm şampiyonlar arasından çekilir. Hiçbir şampiyon iki kez çıkmaz.",
  "Total cost of this block": "Bu bloğun toplam bedeli",
  "Track it": "Takip et",
+ "Transforms one level earlier": "Bir seviye erken dönüşür",
+ "Transforms one level later": "Bir seviye geç dönüşür",
  "Trinkets": "Tılsımlar",
  "Troubleshooting": "Sorun giderme",
  "Try again": "Tekrar dene",

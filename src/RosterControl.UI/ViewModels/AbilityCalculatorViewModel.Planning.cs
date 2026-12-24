@@ -23,6 +23,8 @@ public sealed partial class AbilityCalculatorViewModel
     private IReadOnlyDictionary<char, int> _planMaxRanks = new Dictionary<char, int>();
     private IReadOnlyList<StatShardInfo?> _planShards = [];
     private List<ItemInfo> _planItems = [];
+    /// <summary>When the counted Tear items transform (Archangel's Staff into Seraph's Embrace), from the timeline.</summary>
+    private IReadOnlyDictionary<string, UpgradePlan> _upgrades = new Dictionary<string, UpgradePlan>();
     private ChampionStatBlock? _planBlock;
     private string _metricSignature = "";
     private bool _settingMetrics;
@@ -89,6 +91,10 @@ public sealed partial class AbilityCalculatorViewModel
     [ObservableProperty]
     private bool _timelineIsCustom;
 
+    /// <summary>A counted Tear item is on the timeline (its transform level shows under it).</summary>
+    [ObservableProperty]
+    private bool _hasUpgrades;
+
     [ObservableProperty]
     private IReadOnlyList<ChartSeries> _curveSeries = [];
 
@@ -145,9 +151,8 @@ public sealed partial class AbilityCalculatorViewModel
     [RelayCommand]
     private void ResetTimeline()
     {
-        if (SelectedChoice?.Build?.Model is { } build && _prefs.Timeline.Remove(build.Id)) SavePrefs();
-        LoadTimeline();
-        UpdateCurve();
+        if (SelectedChoice?.Build?.Model is { } build && (_prefs.Timeline.Remove(build.Id) | _prefs.Upgrades.Remove(build.Id))) SavePrefs();
+        Recalculate();
     }
 
     private void UpdatePlanning(ChampionStats baseStats, ChampionStatBlock block, IReadOnlyDictionary<char, int> ranks, IReadOnlyDictionary<char, int> maxRanks,
@@ -206,7 +211,7 @@ public sealed partial class AbilityCalculatorViewModel
         ?? list.FirstOrDefault();
 
     private double Evaluate(CalcMetric metric, IReadOnlyList<ItemInfo> items, int level, IReadOnlyDictionary<char, int> ranks) =>
-        _planStats is { } s ? metric.Value(BuildCalculator.StatsAt(s, level, items, _planShards, IncludeShards), ranks) : double.NaN;
+        _planStats is { } s ? metric.Value(BuildCalculator.StatsAt(s, level, items, _planShards, IncludeShards, _upgrades), ranks) : double.NaN;
 
     /// <summary>Lists the items worth buying next, or the ones that could replace <see cref="SwapFrom"/>.</summary>
     private void UpdateChoices()
@@ -250,7 +255,7 @@ public sealed partial class AbilityCalculatorViewModel
         var game = _shell.Game;
         var replacing = SwapFrom is { } swap ? game.Item(swap.ItemId) : null;
         List<ItemInfo> after = replacing is null ? [.. _planItems, choice.Item] : [.. BuildCalculator.RemoveOne(_planItems, replacing), choice.Item];
-        var afterBlock = BuildCalculator.StatsAt(s, Level, after, _planShards, IncludeShards);
+        var afterBlock = BuildCalculator.StatsAt(s, Level, after, _planShards, IncludeShards, _upgrades);
         PreviewRows = BuildCalculator.Changes(Metrics, before, afterBlock, _planRanks).Select(c => new MetricChangeRow(c)).ToList();
         PreviewTitle = replacing is null ? L.F("Adding {0} at level {1}", choice.Item.Name, Level) : L.F("{0} → {1} at level {2}", replacing.Name, choice.Item.Name, Level);
         var gold = choice.Item.TotalGold - (replacing?.TotalGold ?? 0);
@@ -264,14 +269,21 @@ public sealed partial class AbilityCalculatorViewModel
         var build = SelectedChoice?.Build?.Model;
         var timeline = TimelineFor(build, _planItems, _prefs);
         var version = _shell.Game.Version;
+        TimelineIsCustom = build is not null && (_prefs.Timeline.ContainsKey(build.Id) || _prefs.Upgrades.ContainsKey(build.Id));
+        HasUpgrades = _upgrades.Count > 0;
+        int? UpgradeLevel(ItemInfo item) => _upgrades.TryGetValue(item.Id, out var p) ? p.Level : null;
         // Keep the rows when nothing changed, so the level buttons don't lose focus while clicking.
-        if (Timeline.Count == timeline.Count && Timeline.Select(t => (t.ItemId, t.Level)).SequenceEqual(timeline.Select(t => (t.Item.Id, t.Level))))
+        if (Timeline.Count == timeline.Count && Timeline.Select(t => (t.ItemId, t.Level, t.HasUpgrade ? t.UpgradeLevel : (int?)null))
+                .SequenceEqual(timeline.Select(t => (t.Item.Id, t.Level, UpgradeLevel(t.Item)))))
             return;
         Timeline.Clear();
         foreach (var (item, level) in timeline)
-            Timeline.Add(new TimelineItemViewModel(item.Id, item.Name, AssetUrls.Item(version, item.Id), level, TimelineChanged));
+        {
+            var row = new TimelineItemViewModel(item.Id, item.Name, AssetUrls.Item(version, item.Id), level, TimelineChanged);
+            if (_upgrades.TryGetValue(item.Id, out var plan)) row.SetUpgrade(plan, AssetUrls.Item(version, plan.Upgrade.Id), UpgradeChanged);
+            Timeline.Add(row);
+        }
         TimelineCount = Timeline.Count;
-        TimelineIsCustom = build is not null && _prefs.Timeline.ContainsKey(build.Id);
     }
 
     private void TimelineChanged(TimelineItemViewModel row)
@@ -282,7 +294,19 @@ public sealed partial class AbilityCalculatorViewModel
         foreach (var t in Timeline) saved[t.ItemId] = t.Level;
         SavePrefs();
         TimelineIsCustom = true;
-        UpdateCurve();
+        // The finish level moves an estimated transform with it, which can change the numbers at this level too.
+        Recalculate();
+    }
+
+    private void UpgradeChanged(TimelineItemViewModel row)
+    {
+        if (SelectedChoice?.Build?.Model is not { } build) return;
+        if (!_prefs.Upgrades.TryGetValue(build.Id, out var saved)) _prefs.Upgrades[build.Id] = saved = [];
+        // Only this item's: the others stay estimates that follow their finish levels.
+        saved[row.ItemId] = row.UpgradeLevel;
+        SavePrefs();
+        TimelineIsCustom = true;
+        Recalculate();
     }
 
     private void UpdateCurve()
@@ -297,9 +321,14 @@ public sealed partial class AbilityCalculatorViewModel
         var game = _shell.Game;
         var timeline = Timeline.Select(t => (Item: game.Item(t.ItemId), t.Level)).Where(t => t.Item is not null).Select(t => (t.Item!, t.Level)).ToList();
         var order = SelectedChoice?.Build?.Model.SkillOrder;
-        var values = BuildCalculator.Curve(s, timeline, _planShards, IncludeShards, order, _planMaxRanks, metric);
+        var upgrades = UpgradesFor(SelectedChoice?.Build?.Model, timeline, _prefs, game);
+        var values = BuildCalculator.Curve(s, timeline, _planShards, IncludeShards, order, _planMaxRanks, metric, upgrades);
         CurveSeries = [new ChartSeries(metric.Label, values, "Brush.Gold", metric.Format)];
-        CurveMarkers = timeline.Select(t => new ChartMarker(t.Level, t.Item1.Name, "Brush.Gold")).ToList();
+        CurveMarkers =
+        [
+            .. timeline.Select(t => new ChartMarker(t.Level, t.Item1.Name, "Brush.Gold")),
+            .. upgrades.Values.Select(p => new ChartMarker(p.Level, L.F("{0} (from {1}, estimated)", p.Upgrade.Name, p.Item.Name), "Brush.Gold")),
+        ];
         var first = values.FirstOrDefault(v => !double.IsNaN(v));
         var last = values[^1];
         CurveSummary = double.IsNaN(last) ? "" : L.F("{0}: {1} at level {2} → {3} at 18", metric.Label, metric.Format(first), Array.FindIndex(values, v => !double.IsNaN(v)) + 1, metric.Format(last));
@@ -377,4 +406,43 @@ public sealed partial class TimelineItemViewModel : ObservableObject
 
     [RelayCommand]
     private void Later() => Level = Math.Min(ChampionMath.MaxLevel, Level + 1);
+
+    private Action<TimelineItemViewModel>? _upgradeChanged;
+    private bool _settingUpgrade;
+
+    /// <summary>A Tear item: what it becomes and when (an estimate until changed).</summary>
+    public bool HasUpgrade { get; private set; }
+    public string UpgradeName { get; private set; } = "";
+    public string UpgradeIconUrl { get; private set; } = "";
+    public string UpgradeTip => L.F("{0}: becomes {1} at level {2}, once its {3} mana is stacked (an estimate: the Tear stacks for about {4} levels after it's bought).",
+        Name, UpgradeName, UpgradeLevel, ChampionMath.Number(_mana, 0), ItemUpgrades.LevelsToStack);
+    private double _mana = ItemUpgrades.DefaultStackMana;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpgradeTip))]
+    private int _upgradeLevel;
+
+    internal void SetUpgrade(UpgradePlan plan, string iconUrl, Action<TimelineItemViewModel> changed)
+    {
+        HasUpgrade = true;
+        UpgradeName = plan.Upgrade.Name;
+        UpgradeIconUrl = iconUrl;
+        _mana = plan.Mana;
+        _settingUpgrade = true;
+        UpgradeLevel = plan.Level;
+        _settingUpgrade = false;
+        _upgradeChanged = changed;
+    }
+
+    partial void OnUpgradeLevelChanged(int value)
+    {
+        if (!_settingUpgrade) _upgradeChanged?.Invoke(this);
+    }
+
+    /// <summary>Not before the item is finished.</summary>
+    [RelayCommand]
+    private void UpgradeEarlier() => UpgradeLevel = Math.Max(Level, UpgradeLevel - 1);
+
+    [RelayCommand]
+    private void UpgradeLater() => UpgradeLevel = Math.Min(ChampionMath.MaxLevel, UpgradeLevel + 1);
 }

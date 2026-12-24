@@ -2,6 +2,13 @@
 
 Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazují v angličtině (CHANGELOG.md).
 
+## 1.20.0
+
+- **Předměty ze Slzy a to, v co se promění** — Archandělova hůl, Manamune, Nástup zimy a Šepotající čelenka teď po najetí myší ukazují předmět, v který se promění (Andělská náruč, Muramana, Obrozima, Diadém písní), s jeho úplným popisem, protože ho nejde koupit. Kalkulačka schopností, křivka síly, *Porovnat* i karta *Atributy* sestavy počítají manu ze Slzy, jak se stackuje, a potom vylepšený předmět, z odhadu asi 6 úrovní po Slze (koupené při prvním návratu do základny, pokud ji sestava nemá dřív). Změníš to pro každou sestavu pod křivkou síly. Šepotající čelenka se teď nabízí i jako další předmět.
+- **Čitelný světlý motiv** — na světlém motivu se barvy výher a proher, rolí, zběhlosti a schopností ztmaví, aby se dobře četly (a po přepnutí zpět se zase zesvětlí), a tvoje barva zvýraznění teď prochází celou aplikací, zatímco *Hlavní* si drží své zlato.
+- **Vyber si karty** — na iPhonu a Duo vybereš v *Nastavení → Karty* čtyři stránky na liště karet; ostatní zůstanou pod *Více*.
+- **Drobnosti** — vybraný filtr role dostane barvu role, štítek priority karty soupisky se přesune na vlastní řádek místo aby byl uříznutý, řádky, které se posouvají do strany, na okrajích slábnou a nápovědy na dotykových displejích říkají *klepni*.
+
 ## 1.19.1
 
 - **Opravy synchronizace** — připojení k synchronizaci na zařízení, které už má data, teď nabízí vedle *Připojit a sloučit* i *Nahradit data tohoto zařízení* a sloučení spojí soupisky se stejným názvem v jednu (první soupiska nového telefonu už nezůstane vedle synchronizované jako druhá *Má soupiska*). Synchronizované zařízení se už nesynchronizuje znovu každých pár sekund (nápis *Uloženo* pořád blikal) a na složeném iPhonu Duo se nabídka *Více* posouvá, když se do ní řádky nevejdou.

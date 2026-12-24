@@ -2,6 +2,13 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
+## 1.20.0
+
+- **Objetos de Lágrima y en qué se convierten** — el Báculo del Arcángel, Manamune, Umbral del Invierno y la Tiara Susurrante ahora muestran, al pasar el cursor, el objeto en el que se transforman (Abrazo del Serafín, Muramaná, Invierno Nórdico, Diadema Musical) con su descripción completa, porque no se puede comprar. La calculadora de habilidades, la curva de poder, *Comparar* y la pestaña *Estadísticas* de una build cuentan el maná de la Lágrima mientras se acumula y luego el objeto mejorado, a partir de una estimación de unos 6 niveles después de la Lágrima (comprada en tu primera vuelta a la base, a menos que la build la tenga antes). Lo cambias por build bajo la curva de poder. La Tiara Susurrante también se ofrece ahora como siguiente objeto.
+- **Un tema claro legible** — en el tema claro, los colores de victorias y derrotas, roles, dominio y habilidades se oscurecen hasta que se leen bien (y se aclaran de nuevo al volver), y tu color de acento ahora recorre toda la app, mientras que *Principal* conserva su dorado.
+- **Elige tus pestañas** — en el iPhone y el Duo, *Configuración → Pestañas* elige las cuatro páginas de la barra de pestañas; el resto se queda en *Más*.
+- **Pequeños detalles** — un filtro de rol seleccionado toma el color del rol, la etiqueta de prioridad de una tarjeta del roster pasa a su propia línea en lugar de cortarse, las filas que se desplazan hacia los lados se desvanecen en los bordes y las pistas dicen *toca* en las pantallas táctiles.
+
 ## 1.19.1
 
 - **Arreglos de la sincronización** — al unirse a la sincronización en un dispositivo que ya tiene datos, ahora se ofrece *Reemplazar los datos de este dispositivo* junto a *Unir y combinar*, y al combinar los rosters con el mismo nombre pasan a ser uno (el primer roster de un celular nuevo ya no se queda junto al sincronizado como un segundo *Mi roster*). Un dispositivo que sincroniza ya no vuelve a sincronizar cada pocos segundos (el aviso *Guardado* no dejaba de parpadear), y en el iPhone Duo plegado el menú *Más* se desplaza cuando sus filas no caben.

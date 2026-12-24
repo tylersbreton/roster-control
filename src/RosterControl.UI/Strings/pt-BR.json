@@ -23,6 +23,8 @@
  " (no build: base stats)": " (sem build: atributos base)",
  " (or press R).": " (ou pressione R).",
  " (patch {0}).": " (patch {0}).",
+ " {0} counts as {1} from level {2}.": " {0} conta como {1} a partir do nível {2}.",
+ " {0} has {1} of {2} mana stacked (becomes {3} at level {4}).": " {0} tem {1} de {2} de mana acumulada (vira {3} no nível {4}).",
  " avg vs these": " em média contra estes",
  " in {0}": " em {0}",
  " Not counted: {0}.": " Não contados: {0}.",
@@ -30,6 +32,8 @@
  " per 1k gold": " a cada 1 mil de ouro",
  " Roles marked estimate are worked out from their matchups.": " Rotas marcadas como estimativa são calculadas a partir dos confrontos.",
  " since this build was saved on patch {0}": " desde que esta build foi salva no patch {0}",
+ " Tear stacks are an estimate: change when it transforms under the power curve.": " Os acúmulos da Lágrima são uma estimativa: mude quando ela se transforma na curva de poder.",
+ " These levels are an estimate: the Tear at your first back, stacked about 6 levels later.": " Esses níveis são uma estimativa: a Lágrima na sua primeira volta, acumulada cerca de 6 níveis depois.",
  " with {0} builds": {
   "one": " com {0} build",
   "other": " com {0} builds"
@@ -104,6 +108,7 @@
  "{0} ({1})": "{0} ({1})",
  "{0} ({1}{2})": "{0} ({1}{2})",
  "{0} (copy)": "{0} (cópia)",
+ "{0} (from {1}, estimated)": "{0} (a partir de {1}, estimado)",
  "{0} (guess) · click to set": "{0} (palpite) · clique para definir",
  "{0} (in your roster) — open the Abilities tab": "{0} (no seu elenco) — abrir a aba Habilidades",
  "{0} (passive)": "{0} (passiva)",
@@ -220,6 +225,7 @@
   "one": "{0} posição nova",
   "other": "{0} posições novas"
  },
+ "{0} of {1} mana stacked at level {2} (an estimate); becomes {3} at level {4}.": "{0} de {1} de mana acumulada no nível {2} (estimativa); vira {3} no nível {4}.",
  "{0} of {1}'s games are in roles OP.GG doesn't publish stats for (too few games).": "{0} das partidas de {1} são em rotas das quais o OP.GG não publica estatísticas (poucas partidas).",
  "{0} of {1}'s ranked games are played in {2}": "{0} das partidas ranqueadas de {1} são jogadas na rota {2}",
  "{0} of your champions beat it": {
@@ -265,6 +271,7 @@
  "{0} sent data that couldn't be read; try again later.": "{0} enviou dados que não puderam ser lidos; tente novamente mais tarde.",
  "{0} share the {1} passive": "{0} compartilham a passiva {1}",
  "{0} shows or hides this window from anywhere": "{0} mostra ou oculta esta janela de qualquer lugar",
+ "{0} stacks mana from level {1} and counts as {2} from level {3}.": "{0} acumula mana a partir do nível {1} e conta como {2} a partir do nível {3}.",
  "{0} stat shards": {
   "one": "{0} fragmento de atributo",
   "other": "{0} fragmentos de atributo"
@@ -297,6 +304,7 @@
  "{0}: {1}": "{0}: {1}",
  "{0}: {1} at level {2} → {3} at 18": "{0}: {1} no nível {2} → {3} no 18",
  "{0}: {1} of the likely lane opponents' picks": "{0}: {1} das escolhas prováveis dos oponentes de rota",
+ "{0}: becomes {1} at level {2}, once its {3} mana is stacked (an estimate: the Tear stacks for about {4} levels after it's bought).": "{0}: vira {1} no nível {2}, quando acumular {3} de mana (estimativa: a Lágrima acumula por cerca de {4} níveis depois de comprada).",
  "{0}: finished at level {1}": "{0}: finalizado no nível {1}",
  "{0}: open the champion page": "{0}: abrir a página do campeão",
  "{0}.{1}": "{0}.{1}",
@@ -478,6 +486,7 @@
  "Basic Items": "Itens básicos",
  "Beaten by ": "Vencido por ",
  "BEATEN BY YOUR POOL  {0}": "VENCIDOS PELA SUA LISTA  {0}",
+ "BECOMES": "VIRA",
  "BENEFITS": "BENEFÍCIOS",
  "Best and worst matchups first": "Melhores e piores confrontos primeiro",
  "BEST NEXT ITEM": "MELHOR PRÓXIMO ITEM",
@@ -526,6 +535,7 @@
  "By class": "Por classe",
  "Calculating…": "Calculando…",
  "CALCULATOR": "CALCULADORA",
+ "Can't be bought: {0} transforms into it once its mana is stacked.": "Não pode ser comprado: {0} se transforma nele quando acumular a mana.",
  "Can't decide? Roll one champion from the groups you tick (from any roster) or from every champion, or roll a whole team. Press R to roll again.": "Não consegue decidir? Sorteie um campeão dos grupos que você marcar (de qualquer elenco) ou de todos os campeões, ou sorteie um time inteiro. Pressione R para sortear de novo.",
  "Can't reach {0}. Check your internet connection.": "Não foi possível acessar {0}. Verifique sua conexão com a internet.",
  "Cancel": "Cancelar",
@@ -703,6 +713,7 @@
   "one": "Countera {0} dos seus",
   "other": "Countera {0} dos seus"
  },
+ "Counts as {0} from level {1}: an estimate of when its {2} mana is stacked (change it under the power curve).": "Conta como {0} a partir do nível {1}: uma estimativa de quando acumula {2} de mana (mude na curva de poder).",
  "Counts the stats listed on the ticked items and the stat shards. Item passives and buffs aren't included, and damage is before the target's armor or magic resist.": "Conta os atributos listados nos itens marcados e os fragmentos de atributo. Passivas e bônus de itens não entram, e o dano é antes da armadura ou resistência mágica do alvo.",
  "Courage": "Coragem",
  "Create first build": "Criar a primeira build",
@@ -1329,6 +1340,7 @@
  "On top": "Sempre visível",
  "On-hit": "Ao atingir",
  "On-Hit Effects": "Efeitos Ao Atingir",
+ "Once {0} mana is stacked (from the Tear), it transforms into this.": "Quando acumular {0} de mana (da Lágrima), se transforma nisto.",
  "One champion": "Um campeão",
  "One day so far. A point is added every night, up to the last 30 days.": "Um dia até agora. Um ponto é adicionado toda noite, até os últimos 30 dias.",
  "One group per role": "Um grupo por rota",
@@ -1877,6 +1889,7 @@
  "Team of 1: just you": "Time de 1: só você",
  "Team of 5: one per role": "Time de 5: um por rota",
  "Team roll": "Time sorteado",
+ "Tear items stack mana from when the Tear is bought and then become their upgraded item (below the item). When is an estimate: about 6 levels after the Tear, bought at your first back (level 5) unless the build has it. Change it to match your games.": "Itens da Lágrima acumulam mana desde que ela é comprada e depois viram o item melhorado (abaixo do item). O momento é uma estimativa: cerca de 6 níveis depois da Lágrima, comprada na sua primeira volta (nível 5), a menos que a build já a tenha. Mude para combinar com as suas partidas.",
  "Tell us anything.": "Conte qualquer coisa.",
  "Tenacity": "Tenacidade",
  "Test build checked {0} · last changed {1}": "Build de testes verificada em {0} · última mudança em {1}",
@@ -2017,6 +2030,8 @@
  "Top, Jungle, Middle, Bottom and Support each roll from every champion who usually plays that role. No champion comes up twice.": "Topo, Selva, Meio, Inferior e Suporte sorteiam entre todos os campeões que costumam jogar ali. Nenhum campeão aparece duas vezes.",
  "Total cost of this block": "Custo total deste bloco",
  "Track it": "Acompanhar",
+ "Transforms one level earlier": "Transforma um nível antes",
+ "Transforms one level later": "Transforma um nível depois",
  "Trinkets": "Berloques",
  "Troubleshooting": "Solução de problemas",
  "Try again": "Tentar de novo",

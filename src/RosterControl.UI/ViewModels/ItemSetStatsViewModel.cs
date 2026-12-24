@@ -147,6 +147,11 @@ public sealed partial class ItemSetStatsViewModel : ObservableObject
         if (!IsPerLevel) notes.Add(IncludeBase ? L.T("No champion stats to add: the items' own stats, the same at every level.") : L.T("The items' own stats, the same at every level."));
         var missing = left.MissingItems + (right?.MissingItems ?? 0);
         if (missing > 0) notes.Add(L.P("{0} item no longer in the game isn't counted.", "{0} items no longer in the game aren't counted.", missing));
+        // Tear items: by level they stack mana, then count as the item they become (an estimate).
+        var upgrades = left.UpgradePlans.Concat(right?.UpgradePlans ?? []).DistinctBy(p => p.Item.Id).ToList();
+        if (IsPerLevel && upgrades.Count > 0)
+            notes.Add(string.Join(" ", upgrades.Select(p => L.F("{0} stacks mana from level {1} and counts as {2} from level {3}.", p.Item.Name, p.TearLevel, p.Upgrade.Name, p.Level)))
+                      + L.T(" These levels are an estimate: the Tear at your first back, stacked about 6 levels later."));
         Note = string.Join(" ", notes);
     }
 }

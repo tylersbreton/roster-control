@@ -111,7 +111,8 @@ public sealed partial class CompareViewModel
             var items = build is null ? [] : AbilityCalculatorViewModel.CountedItems(build, game, prefs);
             var timeline = AbilityCalculatorViewModel.TimelineFor(build, items, prefs);
             var shards = build?.Runes.Shards.Where(id => id != 0).Select(game.Shard).ToList() ?? [];
-            var values = BuildCalculator.Curve(stats, timeline, shards, prefs.Shards, build?.SkillOrder, _maxRanks, metric);
+            var upgrades = AbilityCalculatorViewModel.UpgradesFor(build, timeline, prefs, game);
+            var values = BuildCalculator.Curve(stats, timeline, shards, prefs.Shards, build?.SkillOrder, _maxRanks, metric, upgrades);
             markers.AddRange(timeline.Select(t => new ChartMarker(t.Level, L.F("{0} ({1}{2})", t.Item.Name, champion.Name, (build is null ? "" : " · " + build.Name)), colorKey)));
             var name = left.Id == right.Id ? build?.Name ?? L.T("No build") : champion.Name + (build is null ? L.T(" (no build: base stats)") : " · " + build.Name);
             return new ChartSeries(name, values, colorKey, metric.Format);

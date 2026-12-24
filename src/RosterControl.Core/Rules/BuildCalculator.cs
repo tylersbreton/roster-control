@@ -159,10 +159,18 @@ public static class BuildCalculator
     /// <summary>The stats listed on an item (cached; descriptions don't change within a patch).</summary>
     public static IReadOnlyList<StatTotal> StatsOf(ItemInfo item) => StatCache.GetValue(item, i => ItemStats.Parse(i.StatsDescription));
 
-    /// <summary>Champion stats at <paramref name="level"/> with <paramref name="items"/> and (optionally) the stat shards.</summary>
-    public static ChampionStatBlock StatsAt(ChampionStats champion, int level, IEnumerable<ItemInfo> items, IReadOnlyList<StatShardInfo?> shards, bool includeShards)
+    /// <summary>An item's stats at <paramref name="level"/>: a Tear item's follow its plan (stacked mana, then the upgraded item).</summary>
+    public static IReadOnlyList<StatTotal> StatsOf(ItemInfo item, int level, IReadOnlyDictionary<string, UpgradePlan>? upgrades) =>
+        upgrades is not null && upgrades.TryGetValue(item.Id, out var plan) ? plan.StatsAt(level) : StatsOf(item);
+
+    /// <summary>
+    /// Champion stats at <paramref name="level"/> with <paramref name="items"/> and (optionally) the stat shards. Tear
+    /// items in <paramref name="upgrades"/> count their stacked mana, or the item they've become.
+    /// </summary>
+    public static ChampionStatBlock StatsAt(ChampionStats champion, int level, IEnumerable<ItemInfo> items, IReadOnlyList<StatShardInfo?> shards, bool includeShards,
+        IReadOnlyDictionary<string, UpgradePlan>? upgrades = null)
     {
-        var bonuses = items.SelectMany(StatsOf).ToList();
+        var bonuses = items.SelectMany(i => StatsOf(i, level, upgrades)).ToList();
         if (includeShards) bonuses.AddRange(ChampionMath.ShardStats(shards, level));
         return ChampionMath.Compute(champion, level, bonuses);
     }
@@ -239,16 +247,17 @@ public static class BuildCalculator
 
     /// <summary>
     /// <paramref name="metric"/> at levels 1–18: items count from the level they're finished, stat shards grow with level and
-    /// ability ranks follow the skill order. NaN where the metric doesn't apply (an ability not learned yet).
+    /// ability ranks follow the skill order. NaN where the metric doesn't apply (an ability not learned yet). Tear items in
+    /// <paramref name="upgrades"/> stack mana, then become the upgraded item.
     /// </summary>
     public static double[] Curve(ChampionStats champion, IReadOnlyList<(ItemInfo Item, int Level)> timeline, IReadOnlyList<StatShardInfo?> shards,
-        bool includeShards, string? skillOrder, IReadOnlyDictionary<char, int> maxRanks, CalcMetric metric)
+        bool includeShards, string? skillOrder, IReadOnlyDictionary<char, int> maxRanks, CalcMetric metric, IReadOnlyDictionary<string, UpgradePlan>? upgrades = null)
     {
         var values = new double[ChampionMath.MaxLevel];
         for (var level = 1; level <= ChampionMath.MaxLevel; level++)
         {
             var items = timeline.Where(t => t.Level <= level).Select(t => t.Item);
-            var stats = StatsAt(champion, level, items, shards, includeShards);
+            var stats = StatsAt(champion, level, items, shards, includeShards, upgrades);
             values[level - 1] = metric.Value(stats, ChampionMath.RanksAt(skillOrder, level, maxRanks));
         }
         return values;

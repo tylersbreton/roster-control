@@ -1,0 +1,20 @@
+{
+ "list": "2026-12-24-upgrades",
+ "items": [
+  " {0} zählt ab Stufe {2} als {1}.",
+  " {0} hat {1} von {2} Mana gestapelt (wird auf Stufe {4} zu {3}).",
+  " Die Stapel der Träne sind eine Schätzung: Ändere unter der Stärkekurve, wann sie sich verwandelt.",
+  " Diese Stufen sind eine Schätzung: die Träne bei deiner ersten Rückkehr, etwa 6 Stufen später gestapelt.",
+  "{0} (ab {1}, geschätzt)",
+  "{0} von {1} Mana auf Stufe {2} gestapelt (eine Schätzung); wird auf Stufe {4} zu {3}.",
+  "{0} stapelt Mana ab Stufe {1} und zählt ab Stufe {3} als {2}.",
+  "{0}: wird auf Stufe {2} zu {1}, sobald die {3} Mana gestapelt sind (eine Schätzung: Die Träne stapelt etwa {4} Stufen nach dem Kauf).",
+  "WIRD ZU",
+  "Nicht kaufbar: {0} verwandelt sich in diesen Gegenstand, sobald sein Mana gestapelt ist.",
+  "Zählt ab Stufe {1} als {0}: eine Schätzung, wann seine {2} Mana gestapelt sind (änderbar unter der Stärkekurve).",
+  "Sobald {0} Mana gestapelt sind (von der Träne), verwandelt sie sich in diesen Gegenstand.",
+  "Tränen-Gegenstände stapeln Mana ab dem Kauf der Träne und werden dann zu ihrem verbesserten Gegenstand (unter dem Gegenstand). Wann das passiert, ist eine Schätzung: etwa 6 Stufen nach der Träne, gekauft bei deiner ersten Rückkehr (Stufe 5), sofern der Build sie nicht früher hat. Passe es an deine Spiele an.",
+  "Verwandelt sich eine Stufe früher",
+  "Verwandelt sich eine Stufe später"
+ ]
+}
