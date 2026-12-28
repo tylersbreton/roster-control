@@ -40,9 +40,13 @@ public partial class InsightsViewModel
 
     internal void RefreshEarly()
     {
-        // The overview has none of the timelines' cards; Matchups only the lane opponents.
-        if (IsOverview) return;
+        // The overview has only the champions' ranges (the gold lead at 15 from the timelines); Matchups only the lane opponents.
         if (Main is { } watched) WatchLanes(watched);
+        if (IsOverview)
+        {
+            RefreshRanges();
+            return;
+        }
         if (IsMatchupsPage)
         {
             RefreshLaneOpponents();
@@ -55,6 +59,7 @@ public partial class InsightsViewModel
         RefreshMid();
         RefreshAdc();
         RefreshPurse();
+        RefreshGameStats();
         RefreshAram();
         RefreshDeathMap();
         RefreshObjectives();

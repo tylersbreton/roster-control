@@ -123,7 +123,7 @@ public sealed class FakeRiot : IRiotService
         {
             new(10, "buy", 0, Item: 1056), new(11, "buy", 0, Item: 2003), new(12, "buy", 0, Item: 2003), new(13, "undo", 0, Item: 2003),
             new(480, "buy", 0, Item: 1052), new(482, "buy", 0, Item: 1052), new(900, "buy", 0, Item: 6655), new(1200, "buy", 0, Item: 3020), new(1500, "buy", 0, Item: 3089),
-            new(400, "kill", 0, Victim: 1, Assists: [2], X: 7_300, Y: 7_500), new(700, "monster", 2, Team: 100, Monster: "DRAGON", Sub: "FIRE_DRAGON", X: 9_866, Y: 4_414),
+            new(400, "kill", 0, Victim: 1, Assists: [2], X: 7_300, Y: 7_500, Bounty: 400), new(700, "monster", 2, Team: 100, Monster: "DRAGON", Sub: "FIRE_DRAGON", X: 9_866, Y: 4_414, Bounty: 25),
         };
         string[] order = ["Q", "W", "E", "Q", "Q", "R", "Q", "W", "Q", "W", "R", "W", "W", "E", "E", "R", "E", "E"];
         events.AddRange(order.Select((k, level) => new RiotTimelineEvent(60 + level * 80, "skill", 0, Slot: "QWER".IndexOf(k, StringComparison.Ordinal) + 1)));
@@ -168,10 +168,10 @@ public sealed class FakeRiot : IRiotService
                 new(480, "kill", 1, Victim: 0, Assists: [5], X: 7_500, Y: 7_300),
                 new(200, "kill", 4, Victim: 5, Assists: [], X: 4_000, Y: 9_000),
                 new(300, "plate", 0, Team: 200, Lane: "MID_LANE"), new(330, "plate", -1, Team: 200, Lane: "MID_LANE"), new(520, "plate", 1, Team: 100, Lane: "MID_LANE"),
-                new(780, "building", Team: 200, Building: "TOWER_BUILDING", Lane: "MID_LANE")]);
+                new(780, "building", 0, Assists: [4], Team: 200, Building: "TOWER_BUILDING", Lane: "MID_LANE", Bounty: 250)]);
         if (laning && lane == "top")
             events.AddRange([
-                new(250, "kill", 0, Victim: 1, Assists: [], X: 1_500, Y: 10_000), new(560, "kill", 0, Victim: 1, Assists: [4], X: 1_400, Y: 10_200),
+                new(250, "kill", 0, Victim: 1, Assists: [], X: 1_500, Y: 10_000, Bounty: 300), new(560, "kill", 0, Victim: 1, Assists: [4], X: 1_400, Y: 10_200, Bounty: 300, Shutdown: 150),
                 new(600, "kill", 1, Victim: 0, Assists: [5], X: 1_500, Y: 10_100),
                 new(300, "plate", 0, Team: 200, Lane: "TOP_LANE"), new(520, "plate", 1, Team: 100, Lane: "TOP_LANE"), new(540, "plate", -1, Team: 100, Lane: "TOP_LANE"),
                 new(800, "building", Team: 100, Building: "TOWER_BUILDING", Lane: "TOP_LANE")]);
@@ -182,7 +182,7 @@ public sealed class FakeRiot : IRiotService
                 new(1440, "kill", 7, Victim: 6, Assists: [], X: 10_100, Y: 4_000)]);
         // ARAM kills along the one lane, from your side towards theirs as the game goes.
         if (aram) events = events.Select(e => e.K == "kill" && e.X == 0 ? e with { X = 2_000 + e.T * 7, Y = 2_300 + e.T * 7 } : e).ToList();
-        return new RiotTimeline(5, matchId, frames, events);
+        return new RiotTimeline(6, matchId, frames, events);
     }
 
     public Task ClearAsync(CancellationToken cancellationToken)

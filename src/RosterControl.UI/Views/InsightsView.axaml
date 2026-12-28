@@ -192,6 +192,23 @@
           </StackPanel>
         </Border>
 
+        <!-- Your champions with ranges: each one's figure against its games, and the range it's likely in -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowRanges}" Name="InsightsRanges">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="YOUR CHAMPIONS, WITH RANGES" Classes="overline" />
+            <WrapPanel ItemSpacing="4" LineSpacing="4">
+              <Button Classes="chip" Classes.selected="{Binding IsRangeWinRate}" Height="28" Command="{Binding SetRangeStatCommand}" CommandParameter="win" c:Tr.Content="Win rate" Name="RangeWinRate" />
+              <Button Classes="chip" Classes.selected="{Binding IsRangeKda}" Height="28" Command="{Binding SetRangeStatCommand}" CommandParameter="kda" c:Tr.Content="KDA" Name="RangeKda" />
+              <Button Classes="chip" Classes.selected="{Binding IsRangeGoldLead}" Height="28" Command="{Binding SetRangeStatCommand}" CommandParameter="gold" c:Tr.Content="Gold lead at 15" Name="RangeGoldLead" />
+            </WrapPanel>
+            <TextBlock Text="{Binding RangeText}" Classes="takeaway" Name="RangeText" />
+            <c:RangeChart Height="220" Points="{Binding RangePoints}" Reference="{Binding RangeReference}" YFormat="{Binding RangeFormat}"
+                          Floor="{Binding RangeFloor}" Ceiling="{Binding RangeCeiling}" Name="RangeChart" />
+            <TextBlock c:Tr.Text="Across: games played. Up: the figure." Classes="caption" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding RangeCaption}" Classes="caption" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
         <!-- When you play: weekday, time of day, game of a sitting (side by side, stacked on narrow screens) -->
         <Border Classes="card" Padding="16,12" Name="InsightsWhen">
           <StackPanel Spacing="4">

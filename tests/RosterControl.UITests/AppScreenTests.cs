@@ -3945,6 +3945,68 @@ public class AppScreenTests
 
 
     /// <summary>
+    /// The timelines' statistics on a phone: the champions' ranges on Insights, and where your gold comes from, CS efficiency
+    /// and where you spend your time on Roles, each fitting the narrow screen (the heat map above its zone bars). Last in its
+    /// process: it fetches the games and their timelines, which later tests don't expect.
+    /// </summary>
+    [AvaloniaTest, Order(65)]
+    public void Game_statistics_fit_a_phone()
+    {
+        Window();
+        ConnectTestAccount();
+        MainWindowViewModel.FetchTimelinesInBackground = true;
+        try
+        {
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            var rift = Vm.RiotHistory.Matches.Count(MainWindowViewModel.HasLanes);
+            WaitFor(() => Vm.LaneReports.Count == rift && Vm.TimelinesPending == 0);
+        }
+        finally
+        {
+            MainWindowViewModel.FetchTimelinesInBackground = false;
+        }
+        CloseWindow(_window);
+        _window = null;
+        DeviceInfo.IsTouch = true;
+        DeviceInfo.IsPhone = true;
+        var view = new MainView { DataContext = Vm };
+        var window = new Window { Content = view, Width = 402, Height = 874 };
+        window.Show();
+        void Shot(string card, string name)
+        {
+            view.GetVisualDescendants().OfType<Border>().First(b => b.Name == card && b.IsEffectivelyVisible).BringIntoView();
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(10);
+            WaitForImages(12);
+            window.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", $"iphone-{name}.png"));
+        }
+        try
+        {
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Insights));
+            UiTestHost.Settle(20);
+            Assert.That(Vm.Insights!.RangePoints, Is.Not.Empty);
+            Shot("InsightsRanges", "champion-ranges");
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.RoleInsights));
+            UiTestHost.Settle(20);
+            var roles = Vm.RoleInsights!;
+            Assert.That((roles.GoldSources is not null, roles.HasFarm, roles.MapTime is not null), Is.EqualTo((true, true, true)), roles.MapTimeText);
+            Shot("InsightsGoldSources", "gold-sources");
+            Shot("InsightsFarm", "cs-efficiency");
+            Shot("InsightsMapTime", "time-on-map");
+            // Narrow: the heat map above the zone bars, both as wide as the card.
+            var heat = view.GetVisualDescendants().OfType<MapHeat>().First(h => h.Name == "MapHeat" && h.IsEffectivelyVisible);
+            var zones = view.GetVisualDescendants().OfType<RowBarChart>().First(z => z.Name == "MapZones" && z.IsEffectivelyVisible);
+            Assert.That(zones.TranslatePoint(default, heat)!.Value.Y, Is.GreaterThanOrEqualTo(heat.Bounds.Height - 1), "stacked");
+        }
+        finally
+        {
+            DeviceInfo.IsTouch = false;
+            DeviceInfo.IsPhone = false;
+            CloseWindow(window);
+        }
+    }
+
+    /// <summary>
     /// Phones with a Riot account: Match history and Insights take two of the tabs (until tabs are chosen), and the
     /// history pages' queue and role fold into one line that opens them in a sheet.
     /// </summary>
@@ -4625,6 +4687,11 @@ public class AppScreenTests
             var yours = page.Meta;
             WaitFor(() => yours.HasYourGames);
             Assert.That(yours.YourGamesTitle, Is.EqualTo("YOUR GAMES ON AHRI"));
+            // Your record and the range your win rate is likely in.
+            Assert.That(yours.YourRecordText, Does.StartWith("Your record: "));
+            Assert.That(yours.YourRangeText, Does.StartWith("Likely ").Or.StartWith("One game"));
+            Assert.That(yours.YourRangeLow, Is.LessThanOrEqualTo(yours.YourWinRate));
+            Assert.That(yours.YourRangeHigh, Is.GreaterThanOrEqualTo(yours.YourWinRate));
             Assert.That(yours.YourGames.Stats.Select(x => x.Label), Is.EqualTo(new[] { "Win rate", "CS/min", "KDA" }));
             var me = Vm.RiotAccount!.Puuid;
             var riftGames = Vm.RiotHistory.Matches.Where(m => !m.Remake && RiotQueues.ModeOf(m.Queue) == RiotGameMode.Rift && m.Player(me) is not null)
@@ -5527,6 +5594,21 @@ public class AppScreenTests
             Vm.Toasts.Clear();
             UiTestHost.Settle(10);
             Capture("65-insights");
+            // Your champions with ranges: each one's win rate (or KDA) against its games, and where it would likely land.
+            Assert.That(insights.ShowRanges, Is.True);
+            Assert.That(insights.RangePoints, Is.Not.Empty, insights.RangeText);
+            Assert.That(insights.RangePoints.All(p => p.Low <= p.Value && p.Value <= p.High), Is.True);
+            Assert.That(insights.RangePoints[0].Detail, Does.Contain("likely"));
+            Assert.That(insights.RangePoints[0].Labelled, Is.True, "the most played is named");
+            Assert.That(insights.RangeText, Is.Not.Empty);
+            insights.SetRangeStatCommand.Execute("kda");
+            Assert.That((insights.IsRangeKda, insights.RangePoints.Count > 0), Is.EqualTo((true, true)));
+            insights.SetRangeStatCommand.Execute("win");
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsRanges" && b.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("65d-insights-ranges");
+            window.GetVisualDescendants().OfType<ScrollViewer>().Where(v => v.IsEffectivelyVisible).ToList().ForEach(v => v.Offset = default);
+            UiTestHost.Settle(4);
             // The other two pages, from the overview's own buttons.
             UiTestHost.Run(() => insights.OpenRolesCommand.ExecuteAsync(null));
             Assert.That(Vm.CurrentSection, Is.EqualTo(Section.RoleInsights));
@@ -5590,6 +5672,45 @@ public class AppScreenTests
             window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsPurse" && b.IsEffectivelyVisible).BringIntoView();
             UiTestHost.Settle(10);
             Capture("88c-roles-gold-on-hand");
+            // Where your gold comes from, CS efficiency by phase, and where you spend your time (mid: a lane's minions).
+            Assert.That(roles.ShowGoldSources, Is.True);
+            Assert.That(roles.GoldSources, Is.Not.Null, roles.GoldSourcesText);
+            Assert.That(roles.GoldSources!.Mine.Select(p => p.Label), Is.EqualTo(new[] { "Minions and camps", "Kills and shutdowns", "Objectives", "Gold over time", "The rest" }));
+            Assert.That(roles.GoldSources.HasTheirs, Is.True, "the lane opponents' beside yours");
+            Assert.That(roles.GoldSources.Caption, Does.Contain("Riot's figures"));
+            Assert.That(roles.HasFarm, Is.True, roles.FarmText);
+            Assert.That(roles.FarmText, Does.StartWith("One lane's minions you took:"));
+            Assert.That(roles.FarmRows.Count(r => r.Strong), Is.EqualTo(3), "three phases");
+            Assert.That(roles.FarmTrend, Is.Not.Empty);
+            Assert.That(roles.FarmChampions[0].Label, Is.EqualTo("All champions"));
+            Assert.That(roles.MapTime, Is.Not.Null, roles.MapTimeText);
+            Assert.That(roles.MapTime!.Heat, Is.Not.Empty);
+            Assert.That(roles.MapTime.Zones.Count(z => z.Strong), Is.EqualTo(7), "every zone");
+            Assert.That(roles.MapTimeText, Does.StartWith("You spent"));
+            roles.SetTimePhaseCommand.Execute("early");
+            Assert.That((roles.IsTimeEarly, roles.IsTimeWholeGame), Is.EqualTo((true, false)));
+            Assert.That(roles.MapTime, Is.Not.Null, "laning");
+            roles.SetTimeGamesCommand.Execute("losses");
+            Assert.That(roles.IsTimeLosses, Is.True);
+            Assert.That(roles.MapTimeText, Is.Not.Empty);
+            roles.SetTimeGamesCommand.Execute("all");
+            roles.SetTimePhaseCommand.Execute("all");
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsGoldSources" && b.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(8);
+            Capture("88d-roles-gold-sources");
+            window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsFarm" && b.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(8);
+            Capture("88e-roles-cs-efficiency");
+            var heat = window.GetVisualDescendants().OfType<MapHeat>().First(h => h.Name == "MapHeat" && h.IsEffectivelyVisible);
+            heat.BringIntoView();
+            UiTestHost.Settle(8);
+            var hottest = roles.MapTime.Heat.MaxBy(c => c.Weight)!;
+            var cellSize = heat.Bounds.Width / MapTimeTrends.Cells;
+            window.MouseMove(heat.TranslatePoint(new Point((hottest.Column + 0.5) * cellSize, (hottest.Row + 0.5) * cellSize), window)!.Value);
+            UiTestHost.Settle(2);
+            Assert.That(heat.HoverIndex, Is.GreaterThanOrEqualTo(0), "a cell's text");
+            Capture("88f-roles-time-on-map");
+            window.MouseMove(new Point(2, 2));
             window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "InsightsEarly" && b.IsEffectivelyVisible).BringIntoView();
             UiTestHost.Settle(10);
             Capture("74-insights-early-game");
@@ -5819,6 +5940,20 @@ public class AppScreenTests
             UiTestHost.Settle(6);
             Capture("83d-games-gold-on-hand");
             window.MouseMove(new Point(2, 2));
+            // Where your gold came from, CS efficiency by phase, and where you spent your time, beside your lane opponent.
+            Assert.That(timeline.HasGoldSources, Is.True);
+            Assert.That(timeline.GoldSources!.Mine.Sum(p => p.Value), Is.GreaterThan(0));
+            Assert.That(timeline.GoldSources.HasTheirs, Is.True);
+            Assert.That(timeline.HasFarm, Is.True);
+            Assert.That(timeline.FarmSummary, Is.Not.Empty);
+            Assert.That(timeline.HasMapTime, Is.True);
+            Assert.That(timeline.MapTime!.Summary, Does.StartWith("You spent"));
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "GameGoldSources" && sp.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("83e-games-gold-and-farm");
+            window.GetVisualDescendants().OfType<StackPanel>().First(sp => sp.Name == "GameMapTime" && sp.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(6);
+            Capture("83f-games-time-on-map");
             // The key moments list is folded away: marked on the gold chart, listed on request.
             var momentsList = window.GetVisualDescendants().OfType<ItemsControl>().First(c => c.Name == "MomentsList" && c.DataContext is GameRowViewModel g && g.Match.Id == game.Match.Id);
             var listed = ((GameRowViewModel)momentsList.DataContext!).Timeline!.Moments;

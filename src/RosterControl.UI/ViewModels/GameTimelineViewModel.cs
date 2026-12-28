@@ -342,6 +342,19 @@ public sealed class GameTimelineViewModel
         var events = GameEvents.For(match, timeline, me, MainWindowViewModel.IsLegendary(game));
         EventRows = TimelineRows(game, match, events, NameOf);
         Purse = PurseViewModel.For(game, match, timeline, me, opponent, opponentName, events, NameOf);
+        // The Rift: where you spent your time, how much of the farm you took, and where your gold came from, beside your lane opponent.
+        if (!isAram && report.Time is { Samples.Count: > 0 } time)
+            MapTime = new MapTimeViewModel(game.Version, new MapTimeTrends([(time, lane ? report.OpponentTime : null, match.Players[me].Win)], blueSide: false),
+                opponentName, opponentName, false);
+        if (!isAram && report.Farm is { } farm)
+        {
+            var mine = farm.Phases.Select(p => p.Share).ToList();
+            FarmRows = CsEfficiencyRows.Rows(mine, lane ? report.OpponentFarm?.Phases.Select(p => p.Share).ToList() : null, opponentName);
+            FarmSummary = CsEfficiencyRows.Summary(mine, farm.IsJungle);
+            FarmCaption = CsEfficiencyRows.Caption(farm.IsJungle);
+        }
+        if (!isAram && report.Gold is { Earned: > 0 } earned)
+            GoldSources = new GoldSourcesViewModel(s => earned[s], lane && report.OpponentGold is { } theirGold ? s => theirGold[s] : null, opponentName, opponentName, 1, earned.FromRiot ? 1 : 0);
         Duration = Math.Max(60, match.Duration);
         if (aram is not null)
         {
@@ -455,6 +468,17 @@ public sealed class GameTimelineViewModel
     /// <summary>Your gold on hand through the game (timeline version 5).</summary>
     public PurseViewModel? Purse { get; }
     public bool HasPurse => Purse is not null;
+    /// <summary>Where you were at each minute mark, beside your lane opponent (the Rift, timeline version 3 on).</summary>
+    public MapTimeViewModel? MapTime { get; }
+    public bool HasMapTime => MapTime is not null;
+    /// <summary>How much of one lane's minions (or your side's camps) you took, by phase; not for supports.</summary>
+    public IReadOnlyList<RowBarItem> FarmRows { get; } = [];
+    public bool HasFarm => FarmRows.Count > 0;
+    public string FarmSummary { get; } = "";
+    public string FarmCaption { get; } = "";
+    /// <summary>Where your gold came from, beside your lane opponent's.</summary>
+    public GoldSourcesViewModel? GoldSources { get; }
+    public bool HasGoldSources => GoldSources is not null;
     public double Duration { get; }
 
     private static IReadOnlyList<EventRow> TimelineRows(GameDataSnapshot game, RiotMatch match, IReadOnlyList<GameEvent> events, Func<int, string?> name)

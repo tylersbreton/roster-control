@@ -272,6 +272,73 @@
           </StackPanel>
         </Border>
 
+        <!-- Where your gold comes from: your average game's parts beside your lane opponents' -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowGoldSources}" Name="InsightsGoldSources">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="WHERE YOUR GOLD COMES FROM" Classes="overline" />
+            <TextBlock Text="{Binding GoldSourcesText}" Classes="takeaway" />
+            <TextBlock Text="{Binding GoldSourcesCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="4" IsVisible="{Binding GoldSources, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,6,0,0">
+              <StackPanel Spacing="2">
+                <TextBlock c:Tr.Text="You" Classes="caption" FontWeight="SemiBold" />
+                <c:SegmentedBar Segments="{Binding GoldSources.Mine, FallbackValue={x:Null}}" Margin="0,0,0,6" Name="GoldSourcesMine" />
+                <TextBlock Text="{Binding GoldSources.TheirLabel, FallbackValue=''}" Classes="caption" IsVisible="{Binding GoldSources.HasTheirs, FallbackValue=False}" />
+                <c:SegmentedBar Segments="{Binding GoldSources.Theirs, FallbackValue={x:Null}}" IsVisible="{Binding GoldSources.HasTheirs, FallbackValue=False}" />
+              </StackPanel>
+              <TextBlock Text="{Binding GoldSources.Caption, FallbackValue=''}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- CS efficiency: how much of one lane's minions (or your side's camps) you took by phase, and over your last 20 games -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowFarm}" Name="InsightsFarm">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="CS EFFICIENCY" Classes="overline" />
+            <TextBlock Text="{Binding FarmText}" Classes="takeaway" />
+            <TextBlock Text="{Binding FarmCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <StackPanel Spacing="8" IsVisible="{Binding HasFarm}" Margin="0,6,0,0">
+              <c:RowBarChart Items="{Binding FarmRows}" MaxWidth="620" HorizontalAlignment="Stretch" Name="FarmRows" />
+              <TextBlock Text="{Binding FarmCaption}" Classes="caption" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0" c:Responsive.StackBelow="480">
+                <TextBlock Text="{Binding FarmTrendText}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Name="FarmTrendText" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding FarmChampions}" SelectedItem="{Binding FarmChampion}" MinWidth="150" MaxWidth="240" Height="30"
+                          c:Tr.Tip="Narrow the chart to one champion" Name="FarmChampion" />
+              </Grid>
+              <c:TrendChart Height="140" Points="{Binding FarmTrend}" MinSpan="0.2" YFormat="{Binding PercentFormat}" XFormat="{Binding GameNumberFormat}" Name="FarmTrend" />
+              <TextBlock c:Tr.Text="Each game's share over the whole game, oldest of your last 20 on the left." Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Where you spend your time: a heat map and each zone's share beside your lane opponents', by phase and for wins or losses -->
+        <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowMapTime}" Name="InsightsMapTime">
+          <StackPanel Spacing="4">
+            <TextBlock c:Tr.Text="WHERE YOU SPEND YOUR TIME" Classes="overline" />
+            <TextBlock Text="{Binding MapTimeText}" Classes="takeaway" Name="MapTimeText" />
+            <TextBlock Text="{Binding MapTimeCoverageText}" Classes="caption" TextWrapping="Wrap" />
+            <WrapPanel ItemSpacing="4" LineSpacing="4" Margin="0,4,0,0">
+              <Button Classes="chip" Classes.selected="{Binding IsTimeWholeGame}" Height="28" Command="{Binding SetTimePhaseCommand}" CommandParameter="all" c:Tr.Content="Whole game" Name="TimeWholeGame" />
+              <Button Classes="chip" Classes.selected="{Binding IsTimeEarly}" Height="28" Command="{Binding SetTimePhaseCommand}" CommandParameter="early" c:Tr.Content="Laning (0–14)" Name="TimeEarly" />
+              <Button Classes="chip" Classes.selected="{Binding IsTimeMid}" Height="28" Command="{Binding SetTimePhaseCommand}" CommandParameter="mid" c:Tr.Content="14–25 min" Name="TimeMid" />
+              <Button Classes="chip" Classes.selected="{Binding IsTimeLate}" Height="28" Command="{Binding SetTimePhaseCommand}" CommandParameter="late" c:Tr.Content="After 25 min" Name="TimeLate" />
+              <Border Width="8" />
+              <Button Classes="chip" Classes.selected="{Binding IsTimeAllGames}" Height="28" Command="{Binding SetTimeGamesCommand}" CommandParameter="all" c:Tr.Content="All games" Name="TimeAllGames" />
+              <Button Classes="chip" Classes.selected="{Binding IsTimeWins}" Height="28" Command="{Binding SetTimeGamesCommand}" CommandParameter="wins" c:Tr.Content="Wins" Name="TimeWins" />
+              <Button Classes="chip" Classes.selected="{Binding IsTimeLosses}" Height="28" Command="{Binding SetTimeGamesCommand}" CommandParameter="losses" c:Tr.Content="Losses" Name="TimeLosses" />
+            </WrapPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding MapTime, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,6,0,0">
+              <c:SideBySide Share="0.45" Spacing="16" WideAt="640">
+                <Panel HorizontalAlignment="Left" MaxWidth="400" VerticalAlignment="Top">
+                  <c:AssetImage Source="{Binding MapTime.MapUrl, FallbackValue={x:Null}}" DecodeWidth="512" CornerRadius="6" />
+                  <c:MapHeat Heat="{Binding MapTime.Heat, FallbackValue={x:Null}}" Name="MapHeat" />
+                </Panel>
+                <c:RowBarChart Items="{Binding MapTime.Zones, FallbackValue={x:Null}}" VerticalAlignment="Top" Name="MapZones" />
+              </c:SideBySide>
+              <TextBlock Text="{Binding MapTime.Legend, FallbackValue=''}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
         <!-- Lead curves: the lead over the lane opponent minute by minute, in wins and in losses -->
         <Border Classes="card" Padding="16,12" IsVisible="{Binding ShowQueueChips}" Name="RolesLeads">
           <StackPanel Spacing="4">
