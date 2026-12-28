@@ -77,6 +77,14 @@
         </Border.IsVisible>
         <StackPanel Spacing="4">
           <TextBlock Text="{Binding YourGamesTitle}" Classes="overline" />
+          <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,4" c:Responsive.StackBelow="420">
+            <StackPanel Spacing="0" Margin="0,0,14,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding YourRecordText}" FontWeight="SemiBold" Classes="num" />
+              <TextBlock Text="{Binding YourRangeText}" Classes="caption" TextWrapping="Wrap" MaxWidth="360" />
+            </StackPanel>
+            <c:RangeBar Grid.Column="1" Value="{Binding YourWinRate}" Low="{Binding YourRangeLow}" High="{Binding YourRangeHigh}" MaxWidth="260" MinWidth="120"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Center" c:Tr.Tip="Your win rate, the range it's likely in, and 50%" />
+          </Grid>
           <v:StatTrendView DataContext="{Binding YourGames}" />
         </StackPanel>
       </Border>
@@ -161,6 +169,14 @@
         <Border Classes="card" Padding="16,14" IsVisible="{Binding HasYourGames}" Name="MetaYourGames">
           <StackPanel Spacing="4">
             <TextBlock Text="{Binding YourGamesTitle}" Classes="overline" />
+            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,4" c:Responsive.StackBelow="420">
+              <StackPanel Spacing="0" Margin="0,0,14,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding YourRecordText}" FontWeight="SemiBold" Classes="num" />
+                <TextBlock Text="{Binding YourRangeText}" Classes="caption" TextWrapping="Wrap" MaxWidth="360" />
+              </StackPanel>
+              <c:RangeBar Grid.Column="1" Value="{Binding YourWinRate}" Low="{Binding YourRangeLow}" High="{Binding YourRangeHigh}" MaxWidth="260" MinWidth="120"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Center" c:Tr.Tip="Your win rate, the range it's likely in, and 50%" />
+            </Grid>
             <v:StatTrendView DataContext="{Binding YourGames}" />
           </StackPanel>
         </Border>

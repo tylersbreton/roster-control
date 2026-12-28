@@ -520,6 +520,12 @@
   ]
  },
  {
+  "key": "{0} · {1} · {2} (likely {3} to {4})",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
   "key": "{0} · {1} · {2} gold at 15",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Matchups.cs"
@@ -580,6 +586,12 @@
   ]
  },
  {
+  "key": "{0} · {1} of what there was",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
+  ]
+ },
+ {
   "key": "{0} · {1} over the last {2} games",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
@@ -589,6 +601,12 @@
   "key": "{0} · {1} over the last {2} games · this game {3} ({4})",
   "files": [
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} · {1}: {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -726,6 +744,12 @@
   ]
  },
  {
+  "key": "{0} · you: {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "{0} ({1:N0} gold) — click to count it or not",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
@@ -800,7 +824,8 @@
  {
   "key": "{0} {1}",
   "files": [
-   "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+   "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -1101,6 +1126,12 @@
   ]
  },
  {
+  "key": "{0} from shutdowns",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "{0} frontline",
   "plural": "{0} frontline",
   "files": [
@@ -1122,10 +1153,12 @@
    "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Matchups.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs",
@@ -1171,6 +1204,7 @@
  {
   "key": "{0} gold",
   "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs",
    "src/RosterControl.UI/ViewModels/GamesViewModel.Scoreboard.cs"
   ]
  },
@@ -1681,6 +1715,12 @@
   ]
  },
  {
+  "key": "{0} of your minute marks here",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "{0} of your team's damage",
   "files": [
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
@@ -2165,6 +2205,18 @@
   ]
  },
  {
+  "key": "{0}: {1} of your gold, {2} for {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "{0}: {1} of your gold.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "{0}: {1} with it, {2} won",
   "files": [
    "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
@@ -2404,6 +2456,12 @@
   ]
  },
  {
+  "key": "0–10 min",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "1 game",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
@@ -2416,15 +2474,33 @@
   ]
  },
  {
+  "key": "10–20 min",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "100% (default)",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
   ]
  },
  {
+  "key": "14–25 min",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
   "key": "14:00–25:00",
   "files": [
    "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
+  ]
+ },
+ {
+  "key": "20 min on",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -2438,6 +2514,12 @@
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+  ]
+ },
+ {
+  "key": "50%",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
   ]
  },
  {
@@ -2713,6 +2795,12 @@
   "key": "ace",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Across: games played. Up: the figure.",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -3139,6 +3227,12 @@
   ]
  },
  {
+  "key": "After 25 min",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
   "key": "After 25:00",
   "files": [
    "src/RosterControl.UI/ViewModels/DeathMapViewModel.cs"
@@ -3232,6 +3326,7 @@
  {
   "key": "All champions",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs",
    "src/RosterControl.UI/Views/RandomPickView.axaml"
   ]
@@ -3258,7 +3353,8 @@
   "key": "All games",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
-   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
+   "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -3840,6 +3936,12 @@
   "key": "Average a game",
   "files": [
    "src/RosterControl.UI/Views/YourRunesView.axaml"
+  ]
+ },
+ {
+  "key": "Average a game, from {0} with a timeline.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
   ]
  },
  {
@@ -5167,6 +5269,24 @@
   ]
  },
  {
+  "key": "Clearly above {0}: {1}. Clearly below: {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
+  "key": "Clearly above {0}: {1}. The others' ranges cross it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
+  "key": "Clearly below {0}: {1}. The others' ranges cross it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
   "key": "click",
   "files": [
    "src/RosterControl.UI/Services/DeviceInfo.cs"
@@ -5996,6 +6116,13 @@
   ]
  },
  {
+  "key": "CS EFFICIENCY",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
   "key": "CS lead at 10",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
@@ -6699,9 +6826,21 @@
   ]
  },
  {
+  "key": "Each game's share over the whole game, oldest of your last 20 on the left.",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
   "key": "each in its main role",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionStatsViewModel.Movers.cs"
+  ]
+ },
+ {
+  "key": "Each line is where the figure would likely land (9 times in 10) over many more games: long with few games, short with many.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
   ]
  },
  {
@@ -7390,6 +7529,7 @@
   "key": "Fetching your games' timelines…",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.RolePage.cs"
   ]
@@ -7710,6 +7850,18 @@
   ]
  },
  {
+  "key": "From {0} with minion and camp CS in the timeline.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
+  ]
+ },
+ {
+  "key": "From {0} with places in the timeline.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
+  ]
+ },
+ {
   "key": "From {0}, {1} of them with timelines.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
@@ -7752,6 +7904,24 @@
   "key": "From the game files (patch {0}, via Community Dragon). The Abilities tab's calculator works these out for a champion, level and items.",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "From the games with a timeline that got to 15 minutes with a lane opponent. The dashed line: no lead.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
+  "key": "From where you were at each minute mark of the timeline: a sample, not every second.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "From where you were at each minute mark of the timelines: a sample, not every second. Red side games are turned around so your base is at the bottom left.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -8017,6 +8187,12 @@
   ]
  },
  {
+  "key": "Gold bars: you; grey bars: {0}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "GOLD EFF.",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemsViewModel.cs"
@@ -8037,7 +8213,8 @@
  {
   "key": "Gold lead at 15",
   "files": [
-   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -8105,6 +8282,12 @@
   "key": "Gold on hand needs the newer timelines, which are on the way.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "Gold over time",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -8411,6 +8594,13 @@
   "key": "Heat",
   "files": [
    "src/RosterControl.Core/Localization/GameTerms.cs"
+  ]
+ },
+ {
+  "key": "Here at {0} minute marks",
+  "plural": "Here at {0} minute mark",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -9203,6 +9393,7 @@
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
+   "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
@@ -9312,9 +9503,33 @@
   ]
  },
  {
+  "key": "Kills and shutdowns",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "Kills are worked out from the victims' levels; shutdowns and objectives are in the rest (the timeline is older).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "kills on your opponent and theirs on you before 14:00, a game · {0} of yours alone",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "Kills, shutdowns and objectives are Riot's figures in {0} of {1} games; in the older ones kills are worked out and the others are in the rest.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "Kills, shutdowns and objectives are Riot's figures.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -9395,6 +9610,12 @@
   ]
  },
  {
+  "key": "Lane opponent",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "LANE OPPONENT",
   "files": [
    "src/RosterControl.UI/ViewModels/MatchupViewModel.cs",
@@ -9410,6 +9631,7 @@
  {
   "key": "Lane opponents",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
   ]
  },
@@ -9435,6 +9657,12 @@
   "key": "Language: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Language.cs"
+  ]
+ },
+ {
+  "key": "Laning (0–14)",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -9785,6 +10013,24 @@
   "key": "Light",
   "files": [
    "src/RosterControl.UI/Views/SettingsView.axaml"
+  ]
+ },
+ {
+  "key": "Likely {0} to {1} over many more games: clearly above 50%.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.YourGames.cs"
+  ]
+ },
+ {
+  "key": "Likely {0} to {1} over many more games: clearly below 50%.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.YourGames.cs"
+  ]
+ },
+ {
+  "key": "Likely {0} to {1} over many more games: too few games to say it's above or below 50%.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.YourGames.cs"
   ]
  },
  {
@@ -10513,6 +10759,24 @@
   ]
  },
  {
+  "key": "minions {0}, camps {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "Minions and camps",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "Minions, camps and the gold over time are worked out from the game's gold values.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "Mitigated",
   "files": [
    "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs"
@@ -10800,6 +11064,7 @@
  {
   "key": "Narrow the chart to one champion",
   "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml",
    "src/RosterControl.UI/Views/StatTrendView.axaml"
   ]
  },
@@ -11133,6 +11398,12 @@
   ]
  },
  {
+  "key": "No champion is clearly above or below {0} yet: every range crosses it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
   "key": "No champion stats to add: the items' own stats, the same at every level.",
   "files": [
    "src/RosterControl.UI/ViewModels/ItemSetStatsViewModel.cs"
@@ -11274,6 +11545,12 @@
   ]
  },
  {
+  "key": "No games got this far.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
+  ]
+ },
+ {
   "key": "No games in this queue and period.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
@@ -11407,6 +11684,12 @@
   ]
  },
  {
+  "key": "no lead",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
   "key": "No links. Anyone can report a build; reported builds are reviewed and may be taken down.",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -11416,6 +11699,12 @@
   "key": "No longer applies",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Notifications.cs"
+  ]
+ },
+ {
+  "key": "No losses with places in these games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
   ]
  },
  {
@@ -11472,6 +11761,12 @@
   "key": "No pages yet: add one.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "No places in these timelines.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -11618,6 +11913,12 @@
   "key": "No timelines",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
+  "key": "No wins with places in these games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
   ]
  },
  {
@@ -11952,6 +12253,7 @@
  {
   "key": "Objectives",
   "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs",
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
   ]
  },
@@ -12203,9 +12505,21 @@
   ]
  },
  {
+  "key": "One game: too few for a range.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.YourGames.cs"
+  ]
+ },
+ {
   "key": "One group per role",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "One lane's minions you took:",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -13255,10 +13569,17 @@
   ]
  },
  {
+  "key": "Play a champion at least twice for this to say something.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
   "key": "Play a few more games for this to say something.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs",
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.People.cs",
@@ -14369,6 +14690,12 @@
   "key": "RISKY PICKS",
   "files": [
    "src/RosterControl.UI/Views/CounterPicksView.axaml"
+  ]
+ },
+ {
+  "key": "River",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -16996,6 +17323,18 @@
   ]
  },
  {
+  "key": "The dashed line: 50%.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
+  "key": "The dashed line: your KDA over all these games.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
   "key": "The developer replied to your feedback \"{0}\".",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
@@ -17155,6 +17494,7 @@
  {
   "key": "The newer timelines for the rest are on the way.",
   "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs",
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Purse.cs"
   ]
  },
@@ -17250,9 +17590,21 @@
   ]
  },
  {
+  "key": "The rest",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "The rest are on the way.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Aram.cs"
+  ]
+ },
+ {
+  "key": "The rest is assists, turret plates, the team's gold for towers and monsters, items that make gold, and what the estimates are off by.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -17360,9 +17712,21 @@
   ]
  },
  {
+  "key": "Their base",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "Their champion…",
   "files": [
    "src/RosterControl.UI/ViewModels/MatchupViewModel.cs"
+  ]
+ },
+ {
+  "key": "Their jungle",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -17375,6 +17739,12 @@
   "key": "Their pick: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Their side's lanes",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -18581,9 +18951,33 @@
   ]
  },
  {
+  "key": "WHERE YOU SPEND YOUR TIME",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "WHERE YOU SPENT YOUR TIME",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Where you were least: {0}, there for {1} of your team's.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Objectives.cs"
+  ]
+ },
+ {
+  "key": "WHERE YOUR GOLD CAME FROM",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
+  "key": "WHERE YOUR GOLD COMES FROM",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -18611,6 +19005,12 @@
   ]
  },
  {
+  "key": "Whole game",
+  "files": [
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
+  ]
+ },
+ {
   "key": "Win {0} of my last {1} games{2}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Goals.cs"
@@ -18627,6 +19027,7 @@
    "src/RosterControl.UI/ViewModels/Shared.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
+   "src/RosterControl.UI/Views/InsightsView.axaml",
    "src/RosterControl.UI/Views/MetaView.axaml",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
@@ -18894,7 +19295,9 @@
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs",
    "src/RosterControl.UI/ViewModels/RandomPickViewModel.Team.cs",
-   "src/RosterControl.UI/Views/RandomPickView.axaml"
+   "src/RosterControl.UI/Views/GamesView.axaml",
+   "src/RosterControl.UI/Views/RandomPickView.axaml",
+   "src/RosterControl.UI/Views/RoleInsightsView.axaml"
   ]
  },
  {
@@ -19036,6 +19439,18 @@
   "key": "You out-vision the enemy support by {0} on average.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
+  ]
+ },
+ {
+  "key": "You spent {0} of your time on their half of the map, {1} {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "You spent {0} of your time on their half of the map.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -19252,6 +19667,18 @@
   ]
  },
  {
+  "key": "your average",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.Ranges.cs"
+  ]
+ },
+ {
+  "key": "Your base",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "Your best CS per minute on {0}: {1}.",
   "files": [
    "src/RosterControl.Core/Rules/GameRecaps.cs"
@@ -19279,6 +19706,12 @@
   "key": "YOUR BUILDS AFFECTED · {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your camp CS against your side's six camps taken the moment each is up (4 CS each), so a full clear every time is 100%; invading can take you past it. The Rift Scuttler and epic monsters aren't counted.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -19315,6 +19748,12 @@
   "key": "YOUR CHAMPIONS",
   "files": [
    "src/RosterControl.UI/Views/PatchReviewView.axaml"
+  ]
+ },
+ {
+  "key": "YOUR CHAMPIONS, WITH RANGES",
+  "files": [
+   "src/RosterControl.UI/Views/InsightsView.axaml"
   ]
  },
  {
@@ -19451,6 +19890,12 @@
   ]
  },
  {
+  "key": "Your jungle",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
   "key": "Your jungle games' timelines are on the way.",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Jungle.cs"
@@ -19475,9 +19920,33 @@
   ]
  },
  {
+  "key": "your lane opponents",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
+  ]
+ },
+ {
   "key": "your lane opponents: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Roles.cs"
+  ]
+ },
+ {
+  "key": "Your last {0} games: about the same, {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
+  ]
+ },
+ {
+  "key": "Your last {0} games: down from {1} to {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
+  ]
+ },
+ {
+  "key": "Your last {0} games: up from {1} to {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/InsightsViewModel.GameStats.cs"
   ]
  },
  {
@@ -19502,6 +19971,12 @@
   "key": "YOUR MATCHUP NOTES",
   "files": [
    "src/RosterControl.UI/Views/MatchupOverviewView.axaml"
+  ]
+ },
+ {
+  "key": "Your minion CS against one lane's minions (the waves come on a fixed schedule), so last-hitting every minion of your lane is 100%; taking other lanes' waves can take you past it. Super minions aren't counted.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -19607,6 +20082,12 @@
   ]
  },
  {
+  "key": "Your record: {0} · {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MetaViewModel.YourGames.cs"
+  ]
+ },
+ {
   "key": "Your role, and the roster group your picks come from",
   "files": [
    "src/RosterControl.UI/Views/DraftView.axaml"
@@ -19652,6 +20133,18 @@
   "key": "Your runes, items, summoner spells and skill order",
   "files": [
    "src/RosterControl.UI/Views/QuickLookView.axaml"
+  ]
+ },
+ {
+  "key": "Your side's camp CS you took:",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "Your side's lanes",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
   ]
  },
  {
@@ -19835,6 +20328,12 @@
   "key": "Your week: {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
+  ]
+ },
+ {
+  "key": "Your win rate, the range it's likely in, and 50%",
+  "files": [
+   "src/RosterControl.UI/Views/MetaView.axaml"
   ]
  },
  {

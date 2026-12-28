@@ -38,12 +38,13 @@ public sealed partial class MainWindowViewModel
     public event EventHandler? LaneReportsChanged;
 
     /// <summary>
-    /// The timeline version a game needs: 5 (turret plates, and the gold on hand chart and its Insights summary) for every
-    /// Summoner's Rift game with roles, 3 (positions, wards, kills' places for the death map) for the rest. Older ones on
-    /// the device are fetched again (the server trims them again from what it kept).
+    /// The timeline version a game needs: 6 (Riot's gold for kills, shutdowns and objectives, for where your gold comes from;
+    /// 5 added turret plates and gold on hand) for every Summoner's Rift game with roles, 3 (positions, wards, kills' places
+    /// for the death map) for the rest. Older ones on the device are fetched again (the server trims them again from what
+    /// it kept, without asking Riot).
     /// </summary>
     internal static int WantedTimelineVersion(RiotMatch match, string? puuid) =>
-        puuid is null || !HasLanes(match) || match.Player(puuid)?.Role is null ? 3 : 5;
+        puuid is null || !HasLanes(match) || match.Player(puuid)?.Role is null ? 3 : 6;
 
     /// <summary>Summoner's Rift games with roles: the ones a lane report means something for.</summary>
     internal static bool HasLanes(RiotMatch match) => !match.Remake && match.Map == 11 && match.Players.Any(p => p.Role is not null);

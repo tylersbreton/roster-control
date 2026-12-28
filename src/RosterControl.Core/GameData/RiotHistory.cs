@@ -182,7 +182,7 @@ public sealed record RiotPlayer(
 }
 
 /// <summary>
-/// A game's timeline, as the Worker keeps it (cloud/src/riot.js trimTimeline, version 1 to 5), fetched in the background
+/// A game's timeline, as the Worker keeps it (cloud/src/riot.js trimTimeline, version 1 to 6), fetched in the background
 /// for the lane report and when the game is opened. Players are numbered 0-9 in <see cref="RiotMatch.Players"/>' order; times are seconds from the start.
 /// </summary>
 public sealed record RiotTimeline(int V, string Id, IReadOnlyList<RiotTimelineFrame> Frames, IReadOnlyList<RiotTimelineEvent> Events)
@@ -219,7 +219,9 @@ public sealed record RiotTimelineFrame(int T, IReadOnlyList<IReadOnlyList<int>> 
 /// destroyed a <see cref="Ward"/>: trinket, sight, control, blue) and "gone" (a support quest <see cref="Item"/>
 /// upgraded); kills then carry their place (<see cref="X"/>, <see cref="Y"/>), and from version 4 epic monsters carry
 /// theirs and who helped (<see cref="Assists"/>), and from version 5 "plate" (<see cref="Team"/> lost a turret plate in
-/// <see cref="Lane"/>: TOP_LANE, MID_LANE, BOT_LANE; <see cref="P"/> took it). <see cref="P"/> is -1 when no player did it.
+/// <see cref="Lane"/>: TOP_LANE, MID_LANE, BOT_LANE; <see cref="P"/> took it), and from version 6 Riot's gold for a kill
+/// (<see cref="Bounty"/>, and <see cref="Shutdown"/> for ending a streak), an epic monster and a building (who took a building
+/// in <see cref="P"/>, who helped in <see cref="Assists"/>). <see cref="P"/> is -1 when no player did it.
 /// </summary>
 public sealed record RiotTimelineEvent(
     int T,
@@ -238,7 +240,9 @@ public sealed record RiotTimelineEvent(
     int Level = 0,
     string? Ward = null,
     int X = 0,
-    int Y = 0);
+    int Y = 0,
+    int Bounty = 0,
+    int Shutdown = 0);
 
 /// <summary>A ranked queue's standing (RANKED_SOLO_5x5, RANKED_FLEX_SR).</summary>
 public sealed record RiotRank(string Queue, string Tier, string Division, int Lp, int Wins, int Losses);

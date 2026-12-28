@@ -133,6 +133,13 @@ public sealed class LaneReport
         KilledBy = timeline.Events.Where(e => e.K == "kill" && e.Victim == me).OrderBy(e => e.T).Select(e => e.P).ToList();
         // Where the player died and got takedowns (the death map).
         Marks = new MapMarks(match, timeline, me);
+        // Where they spent their time, how much of the farm they took, and where their gold came from; their opponent's too.
+        Time = Valid(me) && timeline.V >= 3 ? new MapTime(match, timeline, me) : null;
+        OpponentTime = Valid(opponent) && timeline.V >= 3 ? new MapTime(match, timeline, opponent) : null;
+        Farm = CsEfficiency.For(match, timeline, me);
+        OpponentFarm = Valid(opponent) ? CsEfficiency.For(match, timeline, opponent) : null;
+        Gold = GoldSources.For(match, timeline, me);
+        OpponentGold = Valid(opponent) ? GoldSources.For(match, timeline, opponent) : null;
 
         bool Valid(int p) => p >= 0 && p < players.Count;
     }
@@ -161,6 +168,15 @@ public sealed class LaneReport
     public IReadOnlyList<int> KilledBy { get; }
     /// <summary>Where the player died and got kills and assists.</summary>
     public MapMarks Marks { get; }
+    /// <summary>Where the player (and their lane opponent) were at each minute mark (timeline version 3 on); null before.</summary>
+    public MapTime? Time { get; }
+    public MapTime? OpponentTime { get; }
+    /// <summary>How much of the farm the player (and their lane opponent) took by phase; null for supports and before version 4.</summary>
+    public CsEfficiency? Farm { get; }
+    public CsEfficiency? OpponentFarm { get; }
+    /// <summary>Where the player's (and their lane opponent's) gold came from.</summary>
+    public GoldSources? Gold { get; }
+    public GoldSources? OpponentGold { get; }
     public IReadOnlyList<LaneSnapshot> Snapshots { get; }
     public LaneSnapshot? At(int minute) => Snapshots.FirstOrDefault(s => s.Minute == minute);
 

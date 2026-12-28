@@ -142,6 +142,41 @@
               <TextBlock c:Tr.Text="Item icons: what you bought on each trip to the shop. Dots: your kills (rings: assists); crosses: deaths; diamonds and squares along the bottom: epic monsters and towers. A gold ring: holding enough for the next item you bought." Classes="caption" TextWrapping="Wrap" />
             </StackPanel>
 
+            <!-- Where your gold came from: your parts beside your lane opponent's -->
+            <StackPanel Spacing="4" IsVisible="{Binding Timeline.HasGoldSources, FallbackValue=False}" Name="GameGoldSources">
+              <TextBlock c:Tr.Text="WHERE YOUR GOLD CAME FROM" Classes="overline" Margin="0,4,0,0" />
+              <TextBlock Text="{Binding Timeline.GoldSources.Summary, FallbackValue=''}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <StackPanel Spacing="2">
+                <TextBlock c:Tr.Text="You" Classes="caption" FontWeight="SemiBold" />
+                <c:SegmentedBar Segments="{Binding Timeline.GoldSources.Mine, FallbackValue={x:Null}}" Margin="0,0,0,6" Name="GameGoldMine" />
+                <TextBlock Text="{Binding Timeline.GoldSources.TheirLabel, FallbackValue=''}" Classes="caption" IsVisible="{Binding Timeline.GoldSources.HasTheirs, FallbackValue=False}" />
+                <c:SegmentedBar Segments="{Binding Timeline.GoldSources.Theirs, FallbackValue={x:Null}}" IsVisible="{Binding Timeline.GoldSources.HasTheirs, FallbackValue=False}" />
+              </StackPanel>
+              <TextBlock Text="{Binding Timeline.GoldSources.Caption, FallbackValue=''}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- How much of the farm you took, by phase, beside your lane opponent -->
+            <StackPanel Spacing="4" IsVisible="{Binding Timeline.HasFarm, FallbackValue=False}" Name="GameFarm">
+              <TextBlock c:Tr.Text="CS EFFICIENCY" Classes="overline" Margin="0,4,0,0" />
+              <TextBlock Text="{Binding Timeline.FarmSummary, FallbackValue=''}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <c:RowBarChart Items="{Binding Timeline.FarmRows, FallbackValue={x:Null}}" MaxWidth="560" HorizontalAlignment="Stretch" Name="GameFarmRows" />
+              <TextBlock Text="{Binding Timeline.FarmCaption, FallbackValue=''}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Where you spent your time: a heat map of your minute marks, and each zone's share beside your lane opponent's -->
+            <StackPanel Spacing="4" IsVisible="{Binding Timeline.HasMapTime, FallbackValue=False}" Name="GameMapTime">
+              <TextBlock c:Tr.Text="WHERE YOU SPENT YOUR TIME" Classes="overline" Margin="0,4,0,0" />
+              <TextBlock Text="{Binding Timeline.MapTime.Summary, FallbackValue=''}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <c:SideBySide Share="0.45" Spacing="16" WideAt="640">
+                <Panel HorizontalAlignment="Left" MaxWidth="360" VerticalAlignment="Top">
+                  <c:AssetImage Source="{Binding Timeline.MapTime.MapUrl, FallbackValue={x:Null}}" DecodeWidth="512" CornerRadius="6" />
+                  <c:MapHeat Heat="{Binding Timeline.MapTime.Heat, FallbackValue={x:Null}}" Name="GameMapHeat" />
+                </Panel>
+                <c:RowBarChart Items="{Binding Timeline.MapTime.Zones, FallbackValue={x:Null}}" VerticalAlignment="Top" Name="GameZones" />
+              </c:SideBySide>
+              <TextBlock Text="{Binding Timeline.MapTime.Legend, FallbackValue=''}" Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+
             <!-- The game's turning points: each one marked on the chart above, and pointing at either lights up both -->
             <StackPanel Spacing="4" IsVisible="{Binding Timeline.HasMoments, FallbackValue=False}" Name="KeyMoments">
               <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
