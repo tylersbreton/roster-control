@@ -51,7 +51,12 @@ const ROWS_PER_INSERT = 5;            // 40 values a statement (8 a game), well 
 export const MATCH_VERSION = 6;
 
 const PUUID = /^[A-Za-z0-9_-]{60,100}$/;
-const TIMELINE_VERSION = 5;
+/**
+ * The trimmed timeline's format: 2 added levels 6/11/16, 3 positions, wards and support quest upgrades, 4 jungle CS and
+ * epic monsters' place and helpers, 5 gold on hand and turret plates, 6 Riot's gold for kills (bounty, shutdown),
+ * objectives and towers (who took a tower and who helped). Older rows are trimmed again from the whole answer kept beside them.
+ */
+const TIMELINE_VERSION = 6;
 /** The support quest items (World Atlas, Runic Compass, Bounty of Worlds and the finished ones): their upgrades are kept. */
 const QUEST_ITEMS = new Set([3865, 3866, 3867, 3869, 3870, 3871, 3872, 3873, 3874, 3875, 3876, 3877]);
 /** Riot's ward types, shortened; other types (UNDEFINED, Teemo's mushrooms…) aren't kept. */
@@ -147,6 +152,15 @@ export function trimMatch(match) {
  * [gold, CS, XP, level, x, y, jungle CS, gold on hand]) and turret plates ("plate": the team that lost it, the lane, and
  * who took it, -1 for minions).
  */
+// Riot's gold for a kill, objective or tower (version 6): the bounty the killer got and, for a champion, the shutdown on
+// top. Left out when 0, to keep timelines small.
+function gold(bounty, shutdown) {
+  const out = {};
+  if (Number.isFinite(bounty) && bounty > 0) out.bounty = Math.round(bounty);
+  if (Number.isFinite(shutdown) && shutdown > 0) out.shutdown = Math.round(shutdown);
+  return out;
+}
+
 export function trimTimeline(raw) {
   const info = raw?.info;
   if (!info || !Array.isArray(info.frames) || info.frames.length === 0) return null;
@@ -171,14 +185,16 @@ export function trimTimeline(raw) {
         case "ITEM_SOLD": events.push({ t, k: "sell", p: who(e.participantId), item: e.itemId }); break;
         case "ITEM_UNDO": events.push({ t, k: "undo", p: who(e.participantId), item: e.beforeId ?? 0, after: e.afterId ?? 0 }); break;
         case "SKILL_LEVEL_UP": if (e.levelUpType !== "EVOLVE") events.push({ t, k: "skill", p: who(e.participantId), slot: e.skillSlot }); break;
-        case "CHAMPION_KILL": events.push({ t, k: "kill", p: who(e.killerId), victim: who(e.victimId), assists: (e.assistingParticipantIds ?? []).map(who), x: e.position?.x ?? 0, y: e.position?.y ?? 0 }); break;
+        case "CHAMPION_KILL": events.push({ t, k: "kill", p: who(e.killerId), victim: who(e.victimId), assists: (e.assistingParticipantIds ?? []).map(who), x: e.position?.x ?? 0, y: e.position?.y ?? 0,
+          ...gold(e.bounty, e.shutdownBounty) }); break;
         case "WARD_PLACED": if (WARDS[e.wardType]) events.push({ t, k: "ward", p: who(e.creatorId), ward: WARDS[e.wardType] }); break;
         case "WARD_KILL": if (WARDS[e.wardType]) events.push({ t, k: "unward", p: who(e.killerId), ward: WARDS[e.wardType] }); break;
         case "ITEM_DESTROYED": if (QUEST_ITEMS.has(e.itemId)) events.push({ t, k: "gone", p: who(e.participantId), item: e.itemId }); break;
         case "ELITE_MONSTER_KILL": events.push({ t, k: "monster", p: who(e.killerId), team: e.killerTeamId ?? 0, monster: e.monsterType ?? "", sub: e.monsterSubType ?? null,
-          assists: (e.assistingParticipantIds ?? []).map(who), x: e.position?.x ?? 0, y: e.position?.y ?? 0 }); break;
+          assists: (e.assistingParticipantIds ?? []).map(who), x: e.position?.x ?? 0, y: e.position?.y ?? 0, ...gold(e.bounty) }); break;
         case "LEVEL_UP": if ([6, 11, 16].includes(e.level)) events.push({ t, k: "level", p: who(e.participantId), level: e.level }); break;
-        case "BUILDING_KILL": events.push({ t, k: "building", team: e.teamId ?? 0, building: e.buildingType ?? "", lane: e.laneType ?? null }); break;
+        case "BUILDING_KILL": events.push({ t, k: "building", team: e.teamId ?? 0, building: e.buildingType ?? "", lane: e.laneType ?? null,
+          ...(who(e.killerId) >= 0 ? { p: who(e.killerId), assists: (e.assistingParticipantIds ?? []).map(who) } : {}), ...gold(e.bounty) }); break;
         case "TURRET_PLATE_DESTROYED": events.push({ t, k: "plate", p: who(e.killerId), team: e.teamId ?? 0, lane: e.laneType ?? null }); break;
       }
     }
