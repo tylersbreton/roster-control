@@ -5,7 +5,8 @@
 //   errors.worker  5+ of the Worker's own errors within 10 minutes
 //   test           asked for from the dashboard (its Send a test alert button)
 //   allowance      75% of one of Cloudflare's free daily allowances used (Workers requests, D1 rows read or
-//                  written; the whole account, app and dashboard), at most once a day per allowance
+//                  written; the whole account, app and dashboard) at two checks in a row, at most once a day per
+//                  allowance; a database meter past 100% is ignored as a bad estimate (see allowance below)
 // Each morning (DIGEST_HOUR UTC): the build gallery's reports since the last digest, and what the cleanup rules removed.
 // Nightly (CLEANUP_HOUR UTC): the cleanup rules the admin switched on (src/manage.js runRules).
 //
@@ -116,15 +117,33 @@ export async function usageToday(env, now, fetcher = fetch) {
   return { requests: num(a.workers?.[0]?.sum?.requests), rowsRead: num(a.d1?.[0]?.sum?.rowsRead), rowsWritten: num(a.d1?.[0]?.sum?.rowsWritten) };
 }
 
+/**
+ * Cloudflare's numbers are estimates from sampled analytics, and one big burst (the nightly upload's 1,200 queries) can
+ * come out several times too high. So an allowance is only reported when two checks in a row (30 minutes apart) are
+ * over the line, and a database meter past 100% is ignored: D1 refuses reads and writes past its allowance, and this
+ * job has just read the database and is about to write to it.
+ */
+const PAST_LIMIT_IMPOSSIBLE = new Set(["rowsRead", "rowsWritten"]);
+
 async function allowance(env, state, now, fetcher) {
   const used = await usageToday(env, now, fetcher);
   if (!used) return null;
   const day = new Date(now).toISOString().slice(0, 10);
   const lines = [];
   for (const [meter, limit] of Object.entries(FREE)) {
-    if (used[meter] < limit * ALLOWANCE_SHARE || state[`allowance.${meter}`] === day) continue;
+    const over = used[meter] >= limit * ALLOWANCE_SHARE;
+    const impossible = PAST_LIMIT_IMPOSSIBLE.has(meter) && used[meter] > limit;
+    if (impossible) console.log(`allowance: ignored ${meter} = ${used[meter]} (past the limit while the database still works)`);
+    const seen = `allowance.seen.${meter}`;
+    if (!over || impossible) {
+      if (state[seen]) await saveState(env.DB, seen, null);
+      continue;
+    }
+    if (state[`allowance.${meter}`] === day) continue;
+    // The first reading over the line is only noted; the next check confirms it.
+    if (state[seen] !== day) { await saveState(env.DB, seen, day); continue; }
     await saveState(env.DB, `allowance.${meter}`, day);
-    lines.push(`${FREE_LABEL[meter]}: ${fmt(used[meter])} of ${fmt(limit)} today (${Math.round((used[meter] / limit) * 100)}%). At 100% Cloudflare refuses requests until 00:00 UTC, the app's included.`);
+    lines.push(`${FREE_LABEL[meter]}: about ${fmt(used[meter])} of ${fmt(limit)} today (${Math.round((used[meter] / limit) * 100)}%, Cloudflare's estimate, over the line at two checks in a row). At 100% Cloudflare refuses requests until 00:00 UTC, the app's included.`);
   }
   return lines.length ? `Free allowance running low.\n${lines.join("\n")}\n${DASHBOARD}` : null;
 }

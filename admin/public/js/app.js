@@ -834,7 +834,7 @@ function allowances() {
   if (b) for (const m of Object.values(b.meters)) rows.push(meter(`Dashboard: ${m.label}`, m.used, m.limit, `capped at ${fmt.pct(m.limit / m.free)} of the free ${fmt.compact(m.free)}`));
   if (!rows.length) return "";
   return h("div", { class: "allowances" },
-    h("div", { class: "sub" }, `Cloudflare's free daily allowances${b ? ` (UTC day; resets ${fmt.time(b.resets)})` : ""}. The free plan never bills: a used-up allowance stops the app until the reset, so the dashboard keeps to a small share and holds back anything over it.`),
+    h("div", { class: "sub" }, `Cloudflare's free daily allowances${b ? ` (UTC day; resets ${fmt.time(b.resets)})` : ""}. The free plan never bills: a used-up allowance stops the app until the reset, so the dashboard keeps to a small share and holds back anything over it. The account's numbers are Cloudflare's estimates from sampled analytics and can read high for a while after the nightly upload.`),
     h("ul", { class: "checks" }, rows));
 }
 
