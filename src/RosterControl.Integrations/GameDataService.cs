@@ -454,6 +454,10 @@ public static class IntegrationsServiceCollectionExtensions
         services.AddSingleton<IFeedbackService>(sp => new FeedbackClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<FeedbackClient>>()));
+        services.AddHttpClient("discord", c => c.DefaultRequestHeaders.UserAgent.ParseAdd(ClientIdentity.PlainUserAgent));
+        services.AddSingleton<IDiscordWebhook>(sp => new DiscordWebhookClient(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient("discord"),
+            sp.GetRequiredService<ILogger<DiscordWebhookClient>>()));
         services.AddSingleton<IErrorReportService>(sp => new ErrorReportClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("share"),
             sp.GetRequiredService<ILogger<ErrorReportClient>>()));

@@ -1030,6 +1030,7 @@
   "key": "{0} CS",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Discord.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
@@ -2344,6 +2345,7 @@
   "key": "* Estimated: the app's rank checks spanned several games.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Discord.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs"
   ]
  },
@@ -4261,6 +4263,12 @@
   ]
  },
  {
+  "key": "Best stat of the game",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
   "key": "Best:",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -4695,6 +4703,7 @@
   "key": "Cancel",
   "files": [
    "src/RosterControl.UI/ViewModels/Shared.cs",
+   "src/RosterControl.UI/Views/DiscordView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RankView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
@@ -4856,6 +4865,12 @@
   ]
  },
  {
+  "key": "Champion, result, KDA and the LP change are always there. The rank shows on your newest game in that queue only. LP marked * is an estimate: the app's rank checks spanned several games.",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
   "key": "Champion…",
   "files": [
    "src/RosterControl.UI/Views/GamesView.axaml"
@@ -4971,7 +4986,8 @@
  {
   "key": "Change",
   "files": [
-   "src/RosterControl.UI/Views/CompareView.axaml"
+   "src/RosterControl.UI/Views/CompareView.axaml",
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -5021,6 +5037,12 @@
   "key": "Changes this patch",
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs"
+  ]
+ },
+ {
+  "key": "CHANNEL WEBHOOK",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -5366,6 +5388,12 @@
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/MainView.axaml",
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Close to what Discord shows. Send a test post to see the real thing.",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -5866,6 +5894,12 @@
   ]
  },
  {
+  "key": "Couldn't reach Discord. Games waiting are posted after the next refresh.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs"
+  ]
+ },
+ {
   "key": "Couldn't reach the build gallery. Check the internet connection and try again.",
   "files": [
    "src/RosterControl.UI/ViewModels/BuildGalleryViewModel.cs"
@@ -6084,6 +6118,7 @@
   "files": [
    "src/RosterControl.UI/Controls/GameCardImage.cs",
    "src/RosterControl.UI/ViewModels/BreakdownViewModel.cs",
+   "src/RosterControl.UI/Views/DiscordView.axaml",
    "src/RosterControl.UI/Views/GamesView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml"
@@ -6406,7 +6441,8 @@
  {
   "key": "Defeat as {0}",
   "files": [
-   "src/RosterControl.Core/Rules/GameRecaps.cs"
+   "src/RosterControl.Core/Rules/GameRecaps.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Discord.cs"
   ]
  },
  {
@@ -6583,6 +6619,39 @@
   "key": "Died in a fight, after a teammate",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Discord",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs"
+  ]
+ },
+ {
+  "key": "Discord integration",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Discord integration — post your finished games to a Discord channel",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Discord says this webhook no longer exists. Make a new one in the channel's settings and paste it here.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs"
+  ]
+ },
+ {
+  "key": "Discord turned the last post down. The next game will be tried as usual.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs"
   ]
  },
  {
@@ -6823,6 +6892,12 @@
   "key": "EACH DAY",
   "files": [
    "src/RosterControl.UI/Views/RankView.axaml"
+  ]
+ },
+ {
+  "key": "Each finished game goes to a Discord channel as a card: champion, result, KDA and LP. Posts go straight from this device while the app is open here; it picks up new games when it refreshes.",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -8006,6 +8081,7 @@
  {
   "key": "Game length",
   "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
@@ -8051,6 +8127,12 @@
   "key": "Games that count",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "GAMES TO POST",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -8725,6 +8807,12 @@
   ]
  },
  {
+  "key": "Highest vision score in the game: {0}",
+  "files": [
+   "src/RosterControl.Core/Rules/DiscordPosts.cs"
+  ]
+ },
+ {
   "key": "History starts",
   "files": [
    "src/RosterControl.UI/ViewModels/RankViewModel.cs"
@@ -8788,6 +8876,12 @@
   "key": "HP Regen",
   "files": [
    "src/RosterControl.Core/Rules/BuildTotals.cs"
+  ]
+ },
+ {
+  "key": "https://discord.com/api/webhooks/…",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -8890,6 +8984,12 @@
   ]
  },
  {
+  "key": "In Discord: open the channel's settings (the gear by its name), then Integrations → Webhooks → New Webhook. Pick the channel, choose Copy Webhook URL and paste it here.",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
   "key": "In lane",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs",
@@ -8919,6 +9019,12 @@
   "key": "In OBS, in the Sources box of your scene, press + and choose Browser. Name it (for example \"W/L counter\") and press OK.",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "In on {0} of the team's kills",
+  "files": [
+   "src/RosterControl.Core/Rules/DiscordPosts.cs"
   ]
  },
  {
@@ -9772,6 +9878,12 @@
   "key": "Last played {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "Last post: {0}, {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs"
   ]
  },
  {
@@ -10827,9 +10939,27 @@
   ]
  },
  {
+  "key": "Most CS in the game: {0}",
+  "files": [
+   "src/RosterControl.Core/Rules/DiscordPosts.cs"
+  ]
+ },
+ {
+  "key": "Most damage in the game: {0}",
+  "files": [
+   "src/RosterControl.Core/Rules/DiscordPosts.cs"
+  ]
+ },
+ {
   "key": "Most early deaths: {0} ({1} of {2}).",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Early.cs"
+  ]
+ },
+ {
+  "key": "Most kills in the game: {0}",
+  "files": [
+   "src/RosterControl.Core/Rules/DiscordPosts.cs"
   ]
  },
  {
@@ -12331,6 +12461,12 @@
   ]
  },
  {
+  "key": "Off: nothing is posted.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs"
+  ]
+ },
+ {
   "key": "Off: turn it on and press Save to use the links in OBS.",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs"
@@ -12474,6 +12610,12 @@
   ]
  },
  {
+  "key": "On: your next game in these queues is posted when the app picks it up.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs"
+  ]
+ },
+ {
   "key": "On. {0} overlays are open (OBS or a browser).",
   "plural": "On. {0} overlay is open (OBS or a browser).",
   "files": [
@@ -12562,6 +12704,12 @@
   "key": "Only champions in the active roster",
   "files": [
    "src/RosterControl.UI/Views/ChampionStatsView.axaml"
+  ]
+ },
+ {
+  "key": "Only games that end after you switch posting on are posted, each once, and never remakes. After time away, only the newest 5.",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -13185,6 +13333,12 @@
   ]
  },
  {
+  "key": "Page · post your finished games to a Discord channel",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
   "key": "Page · rank champions in S–D tiers and share the list as an image",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -13284,6 +13438,12 @@
   ]
  },
  {
+  "key": "Paste a webhook link to start.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs"
+  ]
+ },
+ {
   "key": "Paste build code",
   "files": [
    "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
@@ -13366,6 +13526,12 @@
   ]
  },
  {
+  "key": "Pentakill",
+  "files": [
+   "src/RosterControl.Core/Rules/DiscordPosts.cs"
+  ]
+ },
+ {
   "key": "Per 1,000 gold",
   "files": [
    "src/RosterControl.UI/Views/ItemsView.axaml"
@@ -13441,6 +13607,7 @@
  {
   "key": "Pick at least one queue.",
   "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml"
   ]
  },
@@ -13694,6 +13861,12 @@
   ]
  },
  {
+  "key": "Post my games to Discord",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
   "key": "POWER CURVE",
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml",
@@ -13722,6 +13895,12 @@
   "key": "PREVIEW",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
+  ]
+ },
+ {
+  "key": "PREVIEW: YOUR NEWEST GAME",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -13824,6 +14003,12 @@
   ]
  },
  {
+  "key": "Quadra kill",
+  "files": [
+   "src/RosterControl.Core/Rules/DiscordPosts.cs"
+  ]
+ },
+ {
   "key": "Quest in time",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.Support.cs"
@@ -13832,6 +14017,7 @@
  {
   "key": "Queue",
   "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RankView.axaml"
   ]
@@ -13978,6 +14164,12 @@
   "key": "Rank {0} of {1} at level {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/AbilitiesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Rank after the game",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -14262,6 +14454,7 @@
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.SyncDevices.cs",
    "src/RosterControl.UI/ViewModels/OverlaysViewModel.cs",
    "src/RosterControl.UI/Views/CounterPicksView.axaml",
+   "src/RosterControl.UI/Views/DiscordView.axaml",
    "src/RosterControl.UI/Views/DraftView.axaml",
    "src/RosterControl.UI/Views/ItemSetView.axaml",
    "src/RosterControl.UI/Views/MatchupsView.axaml",
@@ -14633,6 +14826,12 @@
   ]
  },
  {
+  "key": "Riot ID",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
   "key": "Riot is busy right now. Try again in a minute.",
   "files": [
    "src/RosterControl.Integrations/RiotClient.cs"
@@ -14740,6 +14939,7 @@
   "files": [
    "src/RosterControl.UI/ViewModels/CsvExports.cs",
    "src/RosterControl.UI/Views/ChampionStatsView.axaml",
+   "src/RosterControl.UI/Views/DiscordView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/RankView.axaml",
    "src/RosterControl.UI/Views/RoleInsightsView.axaml",
@@ -15137,6 +15337,7 @@
  {
   "key": "Save",
   "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml",
    "src/RosterControl.UI/Views/OverlaysView.axaml",
    "src/RosterControl.UI/Views/SettingsView.axaml"
   ]
@@ -15484,6 +15685,12 @@
   ]
  },
  {
+  "key": "Send a test post",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
   "key": "Send feedback",
   "files": [
    "src/RosterControl.UI/Views/MainView.axaml"
@@ -15523,6 +15730,12 @@
   "key": "Sent",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.FeedbackReplies.cs"
+  ]
+ },
+ {
+  "key": "Sent. Have a look in your channel.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs"
   ]
  },
  {
@@ -16521,6 +16734,12 @@
   ]
  },
  {
+  "key": "Stole an epic monster",
+  "files": [
+   "src/RosterControl.Core/Rules/DiscordPosts.cs"
+  ]
+ },
+ {
   "key": "Stop after {0} losses in a row",
   "plural": "Stop after {0} loss in a row",
   "files": [
@@ -17118,6 +17337,12 @@
   ]
  },
  {
+  "key": "Test post from Roster Control",
+  "files": [
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Discord.cs"
+  ]
+ },
+ {
   "key": "Test roll",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -17230,6 +17455,12 @@
   "key": "That game isn't in your match history any more.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.GameCard.cs"
+  ]
+ },
+ {
+  "key": "That isn't a Discord webhook link. It starts with https://discord.com/api/webhooks/.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DiscordViewModel.cs"
   ]
  },
  {
@@ -17465,6 +17696,12 @@
   "key": "The line: your last {0} games at each game (fewer at the start). Dashed: your average over {1}, green above it and red below.",
   "files": [
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs"
+  ]
+ },
+ {
+  "key": "The link stays on this device: it isn't in backups, sync or share codes. Anyone with it can post to the channel, so keep it to yourself.",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {
@@ -18513,6 +18750,12 @@
   ]
  },
  {
+  "key": "Up to {0} CS ahead of your lane opponent",
+  "files": [
+   "src/RosterControl.Core/Rules/DiscordPosts.cs"
+  ]
+ },
+ {
   "key": "Up to date. {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/PageViewModels.cs"
@@ -18664,7 +18907,8 @@
  {
   "key": "Victory as {0}",
   "files": [
-   "src/RosterControl.Core/Rules/GameRecaps.cs"
+   "src/RosterControl.Core/Rules/GameRecaps.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Discord.cs"
   ]
  },
  {
@@ -18841,6 +19085,12 @@
   "key": "Week of {0} · {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/InsightsViewModel.cs"
+  ]
+ },
+ {
+  "key": "WHAT A POST SHOWS",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {

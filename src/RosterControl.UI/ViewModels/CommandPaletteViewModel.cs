@@ -195,6 +195,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
             yield return new PaletteItem(L.T("Insights"), L.T("Page · patterns in your games: your week, form, champions, when you play"), null, "chart-line", () => _ = _main.NavigateAsync(Section.Insights));
             yield return new PaletteItem(L.T("Roles"), L.T("Page · each role's games: early game, objectives, leads, champions, deaths"), null, "layers", () => _ = _main.NavigateAsync(Section.RoleInsights));
             yield return new PaletteItem(L.T("Matchups"), L.T("Page · the champions you face in lane and the players you play with"), null, "crosshair", () => _ = _main.NavigateAsync(Section.MatchupInsights));
+            yield return new PaletteItem(L.T("Discord integration"), L.T("Page · post your finished games to a Discord channel"), null, "send", () => _ = _main.NavigateAsync(Section.Discord));
         }
         yield return new PaletteItem(L.T("Items"), L.T("Page · Ctrl+5 · gold efficiency and your builds per item"), null, "shopping-bag", () => _ = _main.NavigateAsync(Section.Items));
         yield return new PaletteItem(L.T("Runes"), L.T("Page · Ctrl+6 · formulas and your builds per rune"), null, "sparkles", () => _ = _main.NavigateAsync(Section.Runes));

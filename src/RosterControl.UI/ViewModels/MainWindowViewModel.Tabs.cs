@@ -84,6 +84,7 @@ public partial class MainWindowViewModel
         new(Section.Insights, "chart-line", L.N("Insights"), L.N("Insights"), HistoryGroup),
         new(Section.RoleInsights, "layers", L.N("Roles"), L.N("Roles"), HistoryGroup),
         new(Section.MatchupInsights, "crosshair", L.N("Matchups"), L.N("Matchups"), HistoryGroup),
+        new(Section.Discord, "send", L.N("Discord integration"), L.N("Discord"), HistoryGroup),
         new(Section.Champions, "library-big", L.N("Champions"), L.N("Champions"), LibraryGroup),
         new(Section.Items, "shopping-bag", L.N("Items"), L.N("Items"), LibraryGroup),
         new(Section.Runes, "sparkles", L.N("Runes"), L.N("Runes"), LibraryGroup),

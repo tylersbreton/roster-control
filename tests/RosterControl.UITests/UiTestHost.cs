@@ -74,6 +74,7 @@ public static class UiTestHost
             services.AddSingleton<RosterControl.UI.Services.IHomeWidgets>(new FakeHomeWidgets());
             services.AddSingleton<RosterControl.UI.Services.ILeagueClient>(new FakeLeagueClient());
             services.AddSingleton<IRiotService>(new FakeRiot());
+            services.AddSingleton<IDiscordWebhook>(new FakeDiscord());
         });
         App.Host = _host;
         // Timelines in the background only where a test checks them (and then without waiting between them).

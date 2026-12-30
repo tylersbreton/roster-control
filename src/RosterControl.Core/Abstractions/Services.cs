@@ -221,3 +221,29 @@ public interface IErrorReportService
     /// <summary>False when it couldn't be sent (no connection, limited); never throws.</summary>
     Task<bool> SendAsync(ErrorReport report, CancellationToken cancellationToken = default);
 }
+
+/// <summary>
+/// A Discord card (an embed): Color is 0xRRGGBB; Thumbnail an https image (the champion's icon); Author the line above the
+/// title (the Riot ID); Footer the small line under it.
+/// </summary>
+public sealed record DiscordEmbed(string Title, string Description, int Color, string? Thumbnail = null, string? Author = null, string? Footer = null,
+    DateTimeOffset? Timestamp = null);
+
+public enum DiscordPostResult
+{
+    Sent,
+    /// <summary>Discord says the webhook doesn't exist (deleted, or the link was changed).</summary>
+    Gone,
+    /// <summary>Discord turned the post down (400): kept as an error, not tried again.</summary>
+    Rejected,
+    /// <summary>Discord asked to wait longer than the app does: tried again at the next refresh.</summary>
+    RateLimited,
+    /// <summary>Discord couldn't be reached: tried again at the next refresh.</summary>
+    Offline,
+}
+
+/// <summary>Posts to a Discord channel's webhook, straight from the device (Discord game results).</summary>
+public interface IDiscordWebhook
+{
+    Task<DiscordPostResult> PostAsync(string webhook, DiscordEmbed embed, CancellationToken cancellationToken = default);
+}
