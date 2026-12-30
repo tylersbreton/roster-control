@@ -4000,7 +4000,13 @@ public class AppScreenTests
             UiTestHost.Run(() => page.SendTestCommand.ExecuteAsync(null));
             Assert.That(discord.Posts, Has.Count.EqualTo(1));
             Assert.That(discord.Posts[0].Webhook, Is.EqualTo(hook));
-            Assert.That(discord.Posts[0].Embed.Footer, Is.EqualTo("Test post from Roster Control"));
+            // The game card picture by default (Save as image's), a PNG, with a line saying it's a test.
+            static bool Png(byte[]? b) => b is { Length: > 1000 } && b[0] == 0x89 && b[1] == (byte)'P' && b[2] == (byte)'N' && b[3] == (byte)'G';
+            Assert.That(page.IsImageStyle, Is.True);
+            Assert.That(page.PreviewCard, Is.Not.Null, "the picture's preview");
+            Assert.That(Png(discord.Posts[0].Message.Image), Is.True);
+            Assert.That(discord.Posts[0].Message.Embed, Is.Null);
+            Assert.That(discord.Posts[0].Message.Content, Does.StartWith("-# Test post from Roster Control"));
             Assert.That(page.TestText, Does.StartWith("Sent."));
 
             // On: the games already there aren't posted; two new ones are, oldest first, then never again.
@@ -4012,19 +4018,31 @@ public class AppScreenTests
             Riot.NewerGames = 2;
             UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
             WaitFor(() => discord.Posts.Count == 3);
-            var games = discord.Posts.Skip(1).Select(p => p.Embed).ToList();
-            Assert.That(games.All(e => e.Title.StartsWith("Victory as Ahri", StringComparison.Ordinal)), Is.True, string.Join(" | ", games.Select(e => e.Title)));
-            Assert.That(games[0].Timestamp, Is.LessThan(games[1].Timestamp), "oldest first");
-            Assert.That(games[1].Description, Does.Contain("Ranked Solo/Duo"));
-            Assert.That(games[1].Color, Is.EqualTo(MainWindowViewModel.DiscordWin));
+            Assert.That(discord.Posts.Skip(1).All(p => Png(p.Message.Image)), Is.True, "both as pictures");
             UiTestHost.Settle(5);
             Assert.That(page.StatusText, Does.StartWith("Last post: Victory as Ahri"));
+            Assert.That(discord.Posts[2].Message.Content, Does.Contain("Gold II"), "the rank after the newest game, under the picture");
             UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
             UiTestHost.Settle(5);
             Assert.That(discord.Posts, Has.Count.EqualTo(3), "each game once");
             Vm.Toasts.Clear();
             UiTestHost.Settle(3);
+            WaitForImages(12);
             CaptureWindow(window, "89-discord");
+
+            // The text card instead: the same two games again, as embeds, oldest first.
+            page.SetStyleCommand.Execute("text");
+            UiTestHost.Settle(3);
+            Assert.That((page.IsImageStyle, Vm.DiscordSettings.Style), Is.EqualTo((false, "text")));
+            Vm.DiscordSettings.PostedThrough = 0;
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            WaitFor(() => discord.Posts.Count == 5);
+            var games = discord.Posts.Skip(3).Select(p => p.Message.Embed!).ToList();
+            Assert.That(games.All(e => e.Title.StartsWith("Victory as Ahri", StringComparison.Ordinal)), Is.True, string.Join(" | ", games.Select(e => e.Title)));
+            Assert.That(games[0].Timestamp, Is.LessThan(games[1].Timestamp), "oldest first");
+            Assert.That(games[1].Description, Does.Contain("Ranked Solo/Duo"));
+            Assert.That(games[1].Color, Is.EqualTo(MainWindowViewModel.DiscordWin));
+            CaptureWindow(window, "89-discord-text");
 
             // The webhook was deleted in Discord: said on the page.
             discord.Next = RosterControl.Core.Abstractions.DiscordPostResult.Gone;
@@ -4034,10 +4052,10 @@ public class AppScreenTests
             UiTestHost.Settle(5);
             Assert.That(page.StatusIsError, Is.True, page.StatusText);
             Assert.That(page.StatusText, Does.Contain("no longer exists"));
-            Assert.That(discord.Posts, Has.Count.EqualTo(4), "stops at the first: the rest wait for a new webhook");
+            Assert.That(discord.Posts, Has.Count.EqualTo(6), "stops at the first: the rest wait for a new webhook");
             discord.Next = RosterControl.Core.Abstractions.DiscordPostResult.Sent;
             Vm.DiscordSettings.LastError = null;
-            Vm.SaveDiscordSettings();
+            page.SetStyleCommand.Execute("image");
 
             // On a phone: the cards one under another, nothing cut off.
             CloseWindow(_window);
@@ -4049,6 +4067,7 @@ public class AppScreenTests
             phone.Show();
             try
             {
+                Directory.CreateDirectory(Path.Combine(UiTestHost.ScreenshotDirectory, "devices"));
                 UiTestHost.Run(() => Vm.NavigateAsync(Section.Discord));
                 Vm.Toasts.Clear();
                 UiTestHost.Settle(10);

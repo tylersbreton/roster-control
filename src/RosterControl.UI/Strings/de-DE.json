@@ -1503,6 +1503,7 @@
  "Full screen · leave full screen": "Vollbild · Vollbild beenden",
  "Fury": "Wut",
  "Game card - {0}.png": "Spielkarte - {0}.png",
+ "Game card image": "Spielkarte als Bild",
  "Game cards: up to {0}": "Spielkarten: bis zu {0}",
  "Game data": "Spieldaten",
  "Game data is up to date (patch {0})": "Spieldaten sind aktuell (Patch {0})",
@@ -3024,6 +3025,7 @@
  "Test roll": "Testlosen",
  "Text": "Text",
  "Text back to live on {0}": "Text am {0} wieder wie auf Live",
+ "Text card": "Textkarte",
  "Text changed on {0}": "Text geändert am {0}",
  "Text shadow": "Textschatten",
  "than everyone else's average": "als der Schnitt aller anderen",
@@ -3116,6 +3118,7 @@
   "other": "den Kader „{1}“ mit {0} Builds"
  },
  "The rune page isn't finished": "Die Runenseite ist nicht fertig",
+ "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.": "Dasselbe Bild wie „Als Bild speichern“ im Spielverlauf: Ergebnis, Warteschlange und Dauer, KDA, CS, Schaden, Gold, Gegenstände, Runen und die LP-Änderung. Rang und beste Statistik des Spiels stehen in einer Textzeile darunter.",
  "The same role again goes back to guessing.": "Dieselbe Rolle noch einmal kehrt zur Schätzung zurück.",
  "The same summoner spell twice": "Zweimal derselbe Beschwörerzauber",
  "The saved stats couldn't be deleted: ": "Die gespeicherten Statistiken konnten nicht gelöscht werden: ",

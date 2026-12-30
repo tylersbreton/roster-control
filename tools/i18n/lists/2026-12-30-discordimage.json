@@ -1,0 +1,20 @@
+[
+ {
+  "key": "Game card image",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
+  "key": "Text card",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
+  "key": "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ }
+]

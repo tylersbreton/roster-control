@@ -1657,6 +1657,7 @@
  "Full screen · leave full screen": "Полный экран · выйти из полноэкранного режима",
  "Fury": "Ярость",
  "Game card - {0}.png": "Карточка матча - {0}.png",
+ "Game card image": "Изображение карточки игры",
  "Game cards: up to {0}": "Карточек игр: до {0}",
  "Game data": "Игровые данные",
  "Game data is up to date (patch {0})": "Игровые данные актуальны (патч {0})",
@@ -3202,6 +3203,7 @@
  "Test roll": "Тестовый выбор",
  "Text": "Текст",
  "Text back to live on {0}": "Текст вернулся как на live {0}",
+ "Text card": "Текстовая карточка",
  "Text changed on {0}": "Текст изменён {0}",
  "Text shadow": "Тень текста",
  "than everyone else's average": "чем в среднем у остальных",
@@ -3298,6 +3300,7 @@
   "other": "состав «{1}» с {0} сборками"
  },
  "The rune page isn't finished": "Страница рун не заполнена",
+ "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.": "То же изображение, что и «Сохранить как изображение» в Истории матчей: результат, очередь и длительность, KDA, CS, урон, золото, предметы, руны и изменение LP. Ранг и лучший показатель игры идут строкой текста под ним.",
  "The same role again goes back to guessing.": "Повторный выбор той же роли возвращает к предположению.",
  "The same summoner spell twice": "Одно и то же заклинание призывателя дважды",
  "The saved stats couldn't be deleted: ": "Не удалось удалить сохранённую статистику: ",

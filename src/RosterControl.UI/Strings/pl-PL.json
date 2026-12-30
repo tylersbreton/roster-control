@@ -1657,6 +1657,7 @@
  "Full screen · leave full screen": "Pełny ekran · wyjdź z pełnego ekranu",
  "Fury": "Furia",
  "Game card - {0}.png": "Karta meczu - {0}.png",
+ "Game card image": "Obraz karty meczu",
  "Game cards: up to {0}": "Karty gier: do {0}",
  "Game data": "Dane gry",
  "Game data is up to date (patch {0})": "Dane gry są aktualne (patch {0})",
@@ -3202,6 +3203,7 @@
  "Test roll": "Testowe losowanie",
  "Text": "Tekst",
  "Text back to live on {0}": "Tekst jak na live od {0}",
+ "Text card": "Karta tekstowa",
  "Text changed on {0}": "Tekst zmieniony {0}",
  "Text shadow": "Cień tekstu",
  "than everyone else's average": "niż średnia wszystkich pozostałych",
@@ -3298,6 +3300,7 @@
   "other": "skład „{1}” z {0} buildami"
  },
  "The rune page isn't finished": "Strona run nie jest dokończona",
+ "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.": "Ten sam obraz co Zapisz jako obraz w Historii meczów: wynik, kolejka i czas gry, KDA, CS, obrażenia, złoto, przedmioty, runy i zmiana LP. Ranga i najlepsza statystyka gry trafiają do linijki tekstu pod nim.",
  "The same role again goes back to guessing.": "Ponowny wybór tej samej roli przywraca zgadywanie.",
  "The same summoner spell twice": "Ten sam czar przywoływacza dwa razy",
  "The saved stats couldn't be deleted: ": "Nie udało się usunąć zapisanych statystyk: ",

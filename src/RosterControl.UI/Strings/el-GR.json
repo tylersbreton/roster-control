@@ -1503,6 +1503,7 @@
  "Full screen · leave full screen": "Πλήρης οθόνη · έξοδος από πλήρη οθόνη",
  "Fury": "Μανία",
  "Game card - {0}.png": "Κάρτα αγώνα - {0}.png",
+ "Game card image": "Εικόνα κάρτας αγώνα",
  "Game cards: up to {0}": "Κάρτες παιχνιδιών: έως {0}",
  "Game data": "Δεδομένα παιχνιδιού",
  "Game data is up to date (patch {0})": "Τα δεδομένα του παιχνιδιού είναι ενημερωμένα (patch {0})",
@@ -3024,6 +3025,7 @@
  "Test roll": "Δοκιμαστική κλήρωση",
  "Text": "Κείμενο",
  "Text back to live on {0}": "Το κείμενο επέστρεψε όπως στο live στις {0}",
+ "Text card": "Κάρτα κειμένου",
  "Text changed on {0}": "Το κείμενο άλλαξε στις {0}",
  "Text shadow": "Σκιά κειμένου",
  "than everyone else's average": "από τον μέσο όρο όλων των άλλων",
@@ -3116,6 +3118,7 @@
   "other": "το ρόστερ «{1}» με {0} build"
  },
  "The rune page isn't finished": "Η σελίδα ρούνων δεν έχει ολοκληρωθεί",
+ "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.": "Η ίδια εικόνα με την Αποθήκευση ως εικόνα στο Ιστορικό αγώνων: αποτέλεσμα, ουρά και διάρκεια, KDA, CS, ζημιά, χρυσός, αντικείμενα, ρούνοι και η αλλαγή LP. Η κατάταξη και το καλύτερο στατιστικό του αγώνα μπαίνουν σε μια γραμμή κειμένου από κάτω.",
  "The same role again goes back to guessing.": "Ο ίδιος ρόλος ξανά επιστρέφει στην εκτίμηση.",
  "The same summoner spell twice": "Το ίδιο ξόρκι επικαλεστή δύο φορές",
  "The saved stats couldn't be deleted: ": "Δεν ήταν δυνατή η διαγραφή των αποθηκευμένων στατιστικών: ",

@@ -91,16 +91,24 @@
       <Border Classes="card" Padding="20,16">
         <StackPanel Spacing="10">
           <TextBlock c:Tr.Text="WHAT A POST SHOWS" Classes="overline" />
+          <WrapPanel ItemSpacing="4" LineSpacing="4" Name="DiscordStyle">
+            <ToggleButton Classes="chip" IsChecked="{Binding IsImageStyle, Mode=OneWay}" Height="30" Command="{Binding SetStyleCommand}" CommandParameter="image"
+                          c:Tr.Content="Game card image" Name="DiscordStyleImage" />
+            <ToggleButton Classes="chip" IsChecked="{Binding IsTextStyle, Mode=OneWay}" Height="30" Command="{Binding SetStyleCommand}" CommandParameter="text"
+                          c:Tr.Content="Text card" Name="DiscordStyleText" />
+          </WrapPanel>
           <WrapPanel ItemSpacing="16" LineSpacing="4" Name="DiscordParts">
             <CheckBox IsChecked="{Binding ShowRiotId}" c:Tr.Content="Riot ID" />
-            <CheckBox IsChecked="{Binding ShowRole}" c:Tr.Content="Role" />
-            <CheckBox IsChecked="{Binding ShowQueue}" c:Tr.Content="Queue" />
-            <CheckBox IsChecked="{Binding ShowCs}" c:Tr.Content="CS" />
-            <CheckBox IsChecked="{Binding ShowDuration}" c:Tr.Content="Game length" />
+            <CheckBox IsChecked="{Binding ShowRole}" c:Tr.Content="Role" IsVisible="{Binding IsTextStyle}" />
+            <CheckBox IsChecked="{Binding ShowQueue}" c:Tr.Content="Queue" IsVisible="{Binding IsTextStyle}" />
+            <CheckBox IsChecked="{Binding ShowCs}" c:Tr.Content="CS" IsVisible="{Binding IsTextStyle}" />
+            <CheckBox IsChecked="{Binding ShowDuration}" c:Tr.Content="Game length" IsVisible="{Binding IsTextStyle}" />
             <CheckBox IsChecked="{Binding ShowRank}" c:Tr.Content="Rank after the game" />
             <CheckBox IsChecked="{Binding ShowBestStat}" c:Tr.Content="Best stat of the game" />
           </WrapPanel>
-          <TextBlock Classes="caption" TextWrapping="Wrap"
+          <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsImageStyle}"
+                     c:Tr.Text="The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it." />
+          <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsTextStyle}"
                      c:Tr.Text="Champion, result, KDA and the LP change are always there. The rank shows on your newest game in that queue only. LP marked * is an estimate: the app's rank checks spanned several games." />
         </StackPanel>
       </Border>
@@ -109,7 +117,15 @@
       <Border Classes="card" Padding="20,16" IsVisible="{Binding HasPreview}">
         <StackPanel Spacing="10">
           <TextBlock c:Tr.Text="PREVIEW: YOUR NEWEST GAME" Classes="overline" />
-          <Border Classes="discordcard" Name="DiscordPreview">
+          <StackPanel Spacing="6" IsVisible="{Binding IsImageStyle}" Name="DiscordImagePreview">
+            <TextBlock Text="{Binding PreviewImageLine}" IsVisible="{Binding PreviewImageLine, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+            <Border CornerRadius="8" ClipToBounds="True" HorizontalAlignment="Left" MaxWidth="600">
+              <Viewbox Stretch="Uniform" StretchDirection="Both">
+                <ContentControl Content="{Binding PreviewCard}" ContentTemplate="{x:Static c:GameCardImage.Template}" />
+              </Viewbox>
+            </Border>
+          </StackPanel>
+          <Border Classes="discordcard" Name="DiscordPreview" IsVisible="{Binding IsTextStyle}">
             <Grid ColumnDefinitions="4,*,Auto">
               <Border Classes="edge" Classes.win="{Binding PreviewWin}" />
               <StackPanel Grid.Column="1" Spacing="4" Margin="14,12,8,12">

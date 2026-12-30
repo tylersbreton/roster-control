@@ -23,6 +23,12 @@ public sealed class DiscordSettings
     /// <summary>The queues posted (<see cref="OverlayQueues.Other"/>: every queue not listed by name).</summary>
     public List<int> Queues { get; set; } = [RiotQueues.RankedSolo, RiotQueues.RankedFlex];
 
+    /// <summary>
+    /// <see cref="DiscordStyles.Image"/>: the game card picture (as Match history's Save as image makes it), with the rank
+    /// and best stat in a line of text; <see cref="DiscordStyles.Text"/>: a text card.
+    /// </summary>
+    public string Style { get; set; } = DiscordStyles.Image;
+
     public bool ShowRiotId { get; set; } = true;
     public bool ShowRole { get; set; } = true;
     public bool ShowQueue { get; set; } = true;
@@ -37,6 +43,11 @@ public sealed class DiscordSettings
 
     /// <summary>Why the last try failed, for the page (null when it worked); "gone" when Discord says the webhook was deleted.</summary>
     public string? LastError { get; set; }
+}
+
+public static class DiscordStyles
+{
+    public const string Image = "image", Text = "text";
 }
 
 public static class DiscordWebhook

@@ -3,6 +3,7 @@ using RosterControl.Core.Abstractions;
 using RosterControl.Core.GameData;
 using RosterControl.Core.Model;
 using RosterControl.Core.Rules;
+using RosterControl.UI.Controls;
 
 namespace RosterControl.UI.ViewModels;
 
@@ -72,14 +73,14 @@ public sealed partial class MainWindowViewModel
             {
                 if (i > 0) await Task.Delay(DiscordPause);
                 var match = games[i];
-                if (DiscordEmbedFor(match, account, history, settings, lp) is not { } embed) continue;
-                var result = await _discord.PostAsync(settings.Webhook, embed);
+                if (await DiscordMessageFor(match, account, history, settings, lp) is not { } post) continue;
+                var result = await _discord.PostAsync(settings.Webhook, post.Message);
                 switch (result)
                 {
                     case DiscordPostResult.Sent:
                         settings.PostedThrough = Math.Max(settings.PostedThrough, match.Start);
                         settings.LastPostAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                        settings.LastPostTitle = embed.Title;
+                        settings.LastPostTitle = post.Title;
                         settings.LastError = null;
                         break;
                     case DiscordPostResult.Rejected:
@@ -109,9 +110,11 @@ public sealed partial class MainWindowViewModel
     internal async Task<DiscordPostResult> SendDiscordTestAsync()
     {
         var settings = DiscordSettings;
-        var embed = DiscordPreview() ?? new DiscordEmbed(L.F("Victory as {0}", "Ahri"), "**8 / 2 / 11**", DiscordWin);
-        embed = embed with { Footer = L.T("Test post from Roster Control") };
-        var result = await _discord.PostAsync(settings.Webhook, embed);
+        var note = L.T("Test post from Roster Control");
+        var newest = NewestDiscordGame();
+        var post = RiotAccount is { } account && newest is not null ? await DiscordMessageFor(newest, account, RiotHistory, settings, LpByMatch(), note) : null;
+        var message = post?.Message ?? new DiscordMessage(new DiscordEmbed(L.F("Victory as {0}", "Ahri"), "**8 / 2 / 11**", DiscordWin, Footer: note));
+        var result = await _discord.PostAsync(settings.Webhook, message);
         settings.LastError = result switch
         {
             DiscordPostResult.Sent => null,
@@ -123,12 +126,64 @@ public sealed partial class MainWindowViewModel
         return result;
     }
 
-    /// <summary>The card for your newest game with the page's choices (the page's preview and the test post); null without one.</summary>
-    internal DiscordEmbed? DiscordPreview()
+    /// <summary>Your newest game that isn't a remake: the page's preview and the test post.</summary>
+    private RiotMatch? NewestDiscordGame() => RiotAccount is { } account
+        ? RiotHistory.Matches.Where(m => !m.Remake && m.Player(account.Puuid) is not null).MaxBy(m => m.Start)
+        : null;
+
+    /// <summary>The text card for your newest game with the page's choices (the page's preview); null without one.</summary>
+    internal DiscordEmbed? DiscordPreview() =>
+        RiotAccount is { } account && NewestDiscordGame() is { } match ? DiscordEmbedFor(match, account, RiotHistory, DiscordSettings, LpByMatch()) : null;
+
+    /// <summary>The picture for your newest game (the page's preview of the image style), and the line under it.</summary>
+    internal (GameCardInfo Card, string? Line)? DiscordImagePreview()
     {
-        if (RiotAccount is not { } account) return null;
-        var match = RiotHistory.Matches.Where(m => !m.Remake && m.Player(account.Puuid) is not null).MaxBy(m => m.Start);
-        return match is null ? null : DiscordEmbedFor(match, account, RiotHistory, DiscordSettings, LpByMatch());
+        if (RiotAccount is not { } account || NewestDiscordGame() is not { } match || GameCardFor(match, account.Puuid) is not { } card) return null;
+        return (card with { ShowRiotId = DiscordSettings.ShowRiotId }, DiscordImageLine(match, account, RiotHistory, DiscordSettings));
+    }
+
+    /// <summary>
+    /// One game's post: the game card picture (as Save as image makes it) with the rank and best stat in a line of text,
+    /// or the text card (the text style, or when the picture can't be made). <paramref name="note"/> goes with it (a test post).
+    /// </summary>
+    internal async Task<(DiscordMessage Message, string Title)?> DiscordMessageFor(RiotMatch match, RiotAccount account, RiotHistory history,
+        DiscordSettings settings, IReadOnlyDictionary<string, GameLp> lpByMatch, string? note = null)
+    {
+        if (DiscordEmbedFor(match, account, history, settings, lpByMatch) is not { } embed) return null;
+        if (settings.Style == DiscordStyles.Image && RenderImage is { } render && GameCardFor(match, account.Puuid) is { } card)
+        {
+            try
+            {
+                using var bitmap = await render(GameCardImage.Build(card with { ShowRiotId = settings.ShowRiotId }));
+                using var png = new MemoryStream();
+                bitmap.Save(png);
+                var lines = new[] { note is null ? null : "-# " + note, DiscordImageLine(match, account, history, settings) }.OfType<string>().ToList();
+                return (new DiscordMessage(Image: png.ToArray(), Content: lines.Count > 0 ? string.Join("\n", lines) : null), embed.Title);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "The game card for Discord couldn't be made; posting the text card");
+            }
+        }
+        return (new DiscordMessage(note is null ? embed : embed with { Footer = note }), embed.Title);
+    }
+
+    /// <summary>The line under the picture: the game's best stat and the rank after it, as picked; null when neither.</summary>
+    internal static string? DiscordImageLine(RiotMatch match, RiotAccount account, RiotHistory history, DiscordSettings settings)
+    {
+        var parts = new List<string>();
+        if (settings.ShowBestStat && match.Player(account.Puuid) is { } me && GameHighlight.For(match, me) is { } best) parts.Add("★ " + best);
+        if (DiscordRankAfter(match, account, history, settings) is { } rank) parts.Add(rank);
+        return parts.Count > 0 ? string.Join(" · ", parts) : null;
+    }
+
+    /// <summary>The rank after the game: the rank now, only on your newest game in that queue (when picked).</summary>
+    private static string? DiscordRankAfter(RiotMatch match, RiotAccount account, RiotHistory history, DiscordSettings settings)
+    {
+        var queue = match.Queue == RiotQueues.RankedSolo ? "RANKED_SOLO_5x5" : match.Queue == RiotQueues.RankedFlex ? "RANKED_FLEX_SR" : null;
+        if (!settings.ShowRank || queue is null) return null;
+        if (history.Matches.Where(m => m.Queue == match.Queue && m.Player(account.Puuid) is not null).MaxBy(m => m.Start) != match) return null;
+        return history.Ranks.FirstOrDefault(r => r.Queue == queue && r.Tier.Length > 0) is { } rank ? RankText(rank) : null;
     }
 
     /// <summary>One game's card: "Victory as Ahri · Mid", the numbers, the queue with LP and rank, and the game's best stat.</summary>
@@ -154,12 +209,7 @@ public sealed partial class MainWindowViewModel
             second.Add(PlayerStatsFormat.LpChange(lp.Change, lp.Estimated));
             estimated = lp.Estimated;
         }
-        // The rank now is the rank after this game only when it's your newest game in that queue.
-        var queue = match.Queue == RiotQueues.RankedSolo ? "RANKED_SOLO_5x5" : match.Queue == RiotQueues.RankedFlex ? "RANKED_FLEX_SR" : null;
-        if (settings.ShowRank && queue is not null
-            && history.Matches.Where(m => m.Queue == match.Queue && m.Player(account.Puuid) is not null).MaxBy(m => m.Start) == match
-            && history.Ranks.FirstOrDefault(r => r.Queue == queue && r.Tier.Length > 0) is { } rank)
-            second.Add(RankText(rank));
+        if (DiscordRankAfter(match, account, history, settings) is { } rank) second.Add(rank);
         if (second.Count > 0) lines.Add(string.Join(" · ", second));
 
         if (settings.ShowBestStat && GameHighlight.For(match, me) is { } best) lines.Add("★ " + best);

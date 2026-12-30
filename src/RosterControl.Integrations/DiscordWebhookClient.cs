@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using RosterControl.Core.Abstractions;
@@ -17,13 +16,18 @@ public sealed class DiscordWebhookClient(HttpClient http, ILogger<DiscordWebhook
     /// <summary>Discord asking to wait up to this long is waited out once; longer, and the post waits for the next refresh.</summary>
     private static readonly TimeSpan MaxWait = TimeSpan.FromSeconds(5);
 
-    public async Task<DiscordPostResult> PostAsync(string webhook, DiscordEmbed embed, CancellationToken cancellationToken = default)
+    /// <summary>The picture's file name in the post.</summary>
+    internal const string ImageName = "game.png";
+
+    public async Task<DiscordPostResult> PostAsync(string webhook, DiscordMessage message, CancellationToken cancellationToken = default)
     {
+        var embed = message.Embed;
         var body = new
         {
             username = "Roster Control",
+            content = message.Content is { } c ? Cut(c, 2000) : null,
             allowed_mentions = new { parse = Array.Empty<string>() },
-            embeds = new[]
+            embeds = embed is null ? null : new[]
             {
                 new
                 {
@@ -36,7 +40,9 @@ public sealed class DiscordWebhookClient(HttpClient http, ILogger<DiscordWebhook
                     timestamp = embed.Timestamp?.ToUniversalTime().ToString("o"),
                 },
             },
+            attachments = message.Image is null ? null : new[] { new { id = 0, filename = ImageName } },
         };
+        var json = JsonSerializer.Serialize(body, Json);
         for (var attempt = 0; ; attempt++)
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -44,7 +50,9 @@ public sealed class DiscordWebhookClient(HttpClient http, ILogger<DiscordWebhook
             HttpResponseMessage response;
             try
             {
-                response = await http.PostAsJsonAsync(webhook.Trim(), body, Json, timeout.Token).ConfigureAwait(false);
+                // A picture goes as a file beside the message (multipart); otherwise the message alone.
+                using HttpContent content = message.Image is { } image ? Multipart(json, image) : new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                response = await http.PostAsync(webhook.Trim(), content, timeout.Token).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
             {
@@ -75,6 +83,15 @@ public sealed class DiscordWebhookClient(HttpClient http, ILogger<DiscordWebhook
     }
 
     private static readonly JsonSerializerOptions Json = new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
+
+    private static MultipartFormDataContent Multipart(string json, byte[] image)
+    {
+        var form = new MultipartFormDataContent { { new StringContent(json, System.Text.Encoding.UTF8, "application/json"), "payload_json" } };
+        var file = new ByteArrayContent(image);
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+        form.Add(file, "files[0]", ImageName);
+        return form;
+    }
 
     private static string Cut(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + "…";
 

@@ -1500,6 +1500,7 @@
  "Full screen · leave full screen": "Tam ekran · tam ekrandan çık",
  "Fury": "Öfke",
  "Game card - {0}.png": "Maç kartı - {0}.png",
+ "Game card image": "Maç kartı görseli",
  "Game cards: up to {0}": "Oyun kartları: en fazla {0}",
  "Game data": "Oyun verileri",
  "Game data is up to date (patch {0})": "Oyun verileri güncel (yama {0})",
@@ -3021,6 +3022,7 @@
  "Test roll": "Deneme çekilişi",
  "Text": "Metin",
  "Text back to live on {0}": "Metin {0} tarihinde canlı sunucudaki hâline döndü",
+ "Text card": "Metin kartı",
  "Text changed on {0}": "Metin {0} tarihinde değişti",
  "Text shadow": "Metin gölgesi",
  "than everyone else's average": "diğer herkesin ortalamasından",
@@ -3113,6 +3115,7 @@
   "other": "{0} dizilimli \"{1}\" kadrosu"
  },
  "The rune page isn't finished": "Rün sayfası tamamlanmadı",
+ "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.": "Maç geçmişindeki Görsel olarak kaydet ile aynı görsel: sonuç, sıra ve süre, KDA, CS, hasar, altın, eşyalar, rünler ve LP değişimi. Kademe ve maçın en iyi istatistiği altında bir metin satırında yer alır.",
  "The same role again goes back to guessing.": "Aynı role tekrar tıklamak tahmine geri döndürür.",
  "The same summoner spell twice": "Aynı sihirdar büyüsü iki kez",
  "The saved stats couldn't be deleted: ": "Kaydedilen istatistikler silinemedi: ",
