@@ -479,6 +479,7 @@
     <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
     <DataTemplate DataType="vm:GamesViewModel"><v:GamesView /></DataTemplate>
     <DataTemplate DataType="vm:RankViewModel"><v:RankView /></DataTemplate>
+    <DataTemplate DataType="vm:DiscordViewModel"><v:DiscordView /></DataTemplate>
     <!-- The Insights pages' own view models come first: they're InsightsViewModels too -->
     <DataTemplate DataType="vm:RoleInsightsViewModel"><v:RoleInsightsView /></DataTemplate>
     <DataTemplate DataType="vm:MatchupInsightsViewModel"><v:MatchupInsightsView /></DataTemplate>
@@ -773,6 +774,13 @@
                   <StackPanel Classes="navitem">
                     <Border Classes="navicon"><c:LucideIcon Kind="monitor" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                     <TextBlock c:Tr.Text="Stream overlays" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton Classes="nav" GroupName="nav" IsChecked="{Binding IsDiscordSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Discord}"
+                             c:Tr.Tip="Discord integration — post your finished games to a Discord channel" Name="NavDiscord">
+                  <StackPanel Classes="navitem">
+                    <Border Classes="navicon"><c:LucideIcon Kind="send" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
+                    <TextBlock c:Tr.Text="Discord integration" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                   </StackPanel>
                 </RadioButton>
               </StackPanel>

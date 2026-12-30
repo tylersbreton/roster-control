@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RosterControl.UI.ViewModels"
+             xmlns:c="using:RosterControl.UI.Controls"
+             x:Class="RosterControl.UI.Views.DiscordView"
+             x:DataType="vm:DiscordViewModel">
+  <UserControl.Styles>
+    <!-- The preview: close to how Discord shows the card (a colored edge on the left, the icon at the top right) -->
+    <Style Selector="Border.discordcard">
+      <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.edge"><Setter Property="Background" Value="{DynamicResource Brush.Bad}" /></Style>
+    <Style Selector="Border.edge.win"><Setter Property="Background" Value="{DynamicResource Brush.Good}" /></Style>
+  </UserControl.Styles>
+  <ScrollViewer>
+    <StackPanel Margin="20,16,20,24" Spacing="12" MaxWidth="820">
+
+      <!-- On or off, and how it's going -->
+      <Border Classes="card" Padding="20,16">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Classes="icontile small" Margin="0,0,12,0" VerticalAlignment="Top"><c:LucideIcon Kind="send" /></Border>
+          <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+            <TextBlock c:Tr.Text="Post my games to Discord" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Classes="caption" TextWrapping="Wrap"
+                       c:Tr.Text="Each finished game goes to a Discord channel as a card: champion, result, KDA and LP. Posts go straight from this device while the app is open here; it picks up new games when it refreshes." />
+            <TextBlock Text="{Binding StatusText}" Classes="caption" TextWrapping="Wrap" Classes.warning="{Binding StatusIsError}" FontWeight="SemiBold" Name="DiscordStatus" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="2" IsChecked="{Binding Enabled}" IsEnabled="{Binding HasWebhook}" OnContent="{x:Null}" OffContent="{x:Null}"
+                        VerticalAlignment="Center" Margin="12,0,0,0" Name="DiscordToggle" />
+        </Grid>
+      </Border>
+
+      <!-- The channel's webhook -->
+      <Border Classes="card" Padding="20,16">
+        <StackPanel Spacing="10">
+          <TextBlock c:Tr.Text="CHANNEL WEBHOOK" Classes="overline" />
+          <StackPanel Spacing="10" IsVisible="{Binding IsEditingWebhook}">
+            <TextBlock Classes="secondary" TextWrapping="Wrap"
+                       c:Tr.Text="In Discord: open the channel's settings (the gear by its name), then Integrations → Webhooks → New Webhook. Pick the channel, choose Copy Webhook URL and paste it here." />
+            <TextBox Text="{Binding WebhookInput}" PasswordChar="•" c:Tr.Placeholder="https://discord.com/api/webhooks/…" Name="DiscordWebhook" />
+            <TextBlock Text="{Binding WebhookError}" IsVisible="{Binding WebhookError, Converter={x:Static ObjectConverters.IsNotNull}}" Classes="caption"
+                       Foreground="{DynamicResource Brush.WarningText}" TextWrapping="Wrap" />
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+              <Button Classes="primary" Command="{Binding SaveWebhookCommand}" c:Tr.Content="Save" Name="DiscordSave" />
+              <Button Command="{Binding CancelChangeCommand}" c:Tr.Content="Cancel" IsVisible="{Binding HasWebhook}" />
+            </WrapPanel>
+          </StackPanel>
+          <StackPanel Spacing="10" IsVisible="{Binding !IsEditingWebhook}">
+            <TextBlock Text="{Binding MaskedWebhook}" Classes="num" TextWrapping="Wrap" Name="DiscordMasked" />
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+              <Button Classes="primary" Command="{Binding SendTestCommand}" Name="DiscordTest">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:LucideIcon Kind="send" Width="13" Height="13" />
+                  <TextBlock c:Tr.Text="Send a test post" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding ChangeWebhookCommand}" c:Tr.Content="Change" />
+              <Button Classes="danger" Command="{Binding RemoveWebhookCommand}" c:Tr.Content="Remove" />
+            </WrapPanel>
+            <TextBlock Text="{Binding TestText}" IsVisible="{Binding TestText, Converter={x:Static ObjectConverters.IsNotNull}}" Classes="caption"
+                       Classes.warning="{Binding TestFailed}" TextWrapping="Wrap" Name="DiscordTestResult" />
+          </StackPanel>
+          <TextBlock Classes="caption" TextWrapping="Wrap"
+                     c:Tr.Text="The link stays on this device: it isn't in backups, sync or share codes. Anyone with it can post to the channel, so keep it to yourself." />
+        </StackPanel>
+      </Border>
+
+      <!-- Which games -->
+      <Border Classes="card" Padding="20,16">
+        <StackPanel Spacing="10">
+          <TextBlock c:Tr.Text="GAMES TO POST" Classes="overline" />
+          <ItemsControl ItemsSource="{Binding Queues}" Name="DiscordQueues">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:OverlayQueueChoice">
+                <ToggleButton Classes="chip" IsChecked="{Binding IsSelected}" Height="30" Content="{Binding Label}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock c:Tr.Text="Pick at least one queue." Classes="caption" Foreground="{DynamicResource Brush.WarningText}" IsVisible="{Binding NoQueuePicked}" />
+          <TextBlock Classes="caption" TextWrapping="Wrap"
+                     c:Tr.Text="Only games that end after you switch posting on are posted, each once, and never remakes. After time away, only the newest 5." />
+        </StackPanel>
+      </Border>
+
+      <!-- What a post shows -->
+      <Border Classes="card" Padding="20,16">
+        <StackPanel Spacing="10">
+          <TextBlock c:Tr.Text="WHAT A POST SHOWS" Classes="overline" />
+          <WrapPanel ItemSpacing="16" LineSpacing="4" Name="DiscordParts">
+            <CheckBox IsChecked="{Binding ShowRiotId}" c:Tr.Content="Riot ID" />
+            <CheckBox IsChecked="{Binding ShowRole}" c:Tr.Content="Role" />
+            <CheckBox IsChecked="{Binding ShowQueue}" c:Tr.Content="Queue" />
+            <CheckBox IsChecked="{Binding ShowCs}" c:Tr.Content="CS" />
+            <CheckBox IsChecked="{Binding ShowDuration}" c:Tr.Content="Game length" />
+            <CheckBox IsChecked="{Binding ShowRank}" c:Tr.Content="Rank after the game" />
+            <CheckBox IsChecked="{Binding ShowBestStat}" c:Tr.Content="Best stat of the game" />
+          </WrapPanel>
+          <TextBlock Classes="caption" TextWrapping="Wrap"
+                     c:Tr.Text="Champion, result, KDA and the LP change are always there. The rank shows on your newest game in that queue only. LP marked * is an estimate: the app's rank checks spanned several games." />
+        </StackPanel>
+      </Border>
+
+      <!-- Preview: your newest game -->
+      <Border Classes="card" Padding="20,16" IsVisible="{Binding HasPreview}">
+        <StackPanel Spacing="10">
+          <TextBlock c:Tr.Text="PREVIEW: YOUR NEWEST GAME" Classes="overline" />
+          <Border Classes="discordcard" Name="DiscordPreview">
+            <Grid ColumnDefinitions="4,*,Auto">
+              <Border Classes="edge" Classes.win="{Binding PreviewWin}" />
+              <StackPanel Grid.Column="1" Spacing="4" Margin="14,12,8,12">
+                <TextBlock Text="{Binding PreviewAuthor}" IsVisible="{Binding PreviewAuthor, Converter={x:Static ObjectConverters.IsNotNull}}" Classes="caption" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding PreviewTitle}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding PreviewLines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DiscordPreviewLine">
+                      <TextBlock TextWrapping="Wrap">
+                        <Run Text="{Binding Strong}" FontWeight="Bold" /><Run Text="{Binding Rest}" />
+                      </TextBlock>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding PreviewFooter}" Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0" />
+              </StackPanel>
+              <c:AssetImage Grid.Column="2" Source="{Binding PreviewIcon}" Width="64" Height="64" CornerRadius="6" Margin="0,12,12,12" VerticalAlignment="Top" />
+            </Grid>
+          </Border>
+          <TextBlock Classes="caption" TextWrapping="Wrap" c:Tr.Text="Close to what Discord shows. Send a test post to see the real thing." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

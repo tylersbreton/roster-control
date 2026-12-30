@@ -62,7 +62,7 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    private static string Ago(DateTimeOffset when)
+    internal static string Ago(DateTimeOffset when)
     {
         var span = DateTimeOffset.UtcNow - when;
         if (span < TimeSpan.FromMinutes(1)) return L.T("just now");

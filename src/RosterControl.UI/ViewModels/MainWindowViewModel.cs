@@ -46,6 +46,8 @@ public enum Section
     Matchup = 20,
     /// <summary>The build gallery: builds people published, every champion (1.18).</summary>
     Gallery = 21,
+    /// <summary>My history → Discord integration: finished games posted to a channel (riot-match-history; main's next new page is 23).</summary>
+    Discord = 22,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -74,9 +76,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
 
     public MainWindowViewModel(IGameDataService gameData, RosterRepository repository, SaveCoordinator saves, BackupService backups,
         PreferencesStore preferences, IAppPaths paths, IAppUpdater updates, ISystemLauncher launcher, IFileSharer sharer, IMetaStatsService meta, IShareCodeService shares, IFeedbackService feedback, ITipJar tips, IHomeWidgets homeWidgets, ILeagueClient leagueClient, IRiotService riot, IErrorReportService errorReports, ILogger<MainWindowViewModel> logger,
-        IPatchChangesService patchChanges, INextPatchService nextPatch, IBuildGallery gallery, SyncEngine syncEngine)
+        IPatchChangesService patchChanges, INextPatchService nextPatch, IBuildGallery gallery, SyncEngine syncEngine, IDiscordWebhook discord)
     {
         _syncEngine = syncEngine;
+        _discord = discord;
         Gallery = gallery;
         _patchChanges = patchChanges;
         _nextPatch = nextPatch;
@@ -192,7 +195,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsRoleInsightsSection), nameof(IsMatchupInsightsSection), nameof(IsOverlaysSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsMatchupSection), nameof(IsSettingsSection), nameof(IsGallerySection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsGamesSection), nameof(IsRankSection), nameof(IsInsightsSection), nameof(IsRoleInsightsSection), nameof(IsMatchupInsightsSection), nameof(IsOverlaysSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsMatchupSection), nameof(IsSettingsSection), nameof(IsGallerySection), nameof(IsDiscordSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -238,6 +241,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsRoleInsightsSection => CurrentSection == Section.RoleInsights;
     public bool IsMatchupInsightsSection => CurrentSection == Section.MatchupInsights;
     public bool IsOverlaysSection => CurrentSection == Section.Overlays;
+    public bool IsDiscordSection => CurrentSection == Section.Discord;
     public bool IsTierListsSection => CurrentSection == Section.TierLists;
     public bool IsMatchupSection => CurrentSection == Section.Matchup;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
@@ -428,7 +432,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         page is not null && (ReferenceEquals(page, Rosters) || ReferenceEquals(page, Library) || ReferenceEquals(page, _items) ||
             ReferenceEquals(page, Runes) || ReferenceEquals(page, Stats) || ReferenceEquals(page, RandomPick) || ReferenceEquals(page, Counters) ||
             ReferenceEquals(page, Draft) || ReferenceEquals(page, Games) || ReferenceEquals(page, Rank) || ReferenceEquals(page, Insights) ||
-            ReferenceEquals(page, RoleInsights) || ReferenceEquals(page, MatchupInsights) || ReferenceEquals(page, Overlays) ||
+            ReferenceEquals(page, RoleInsights) || ReferenceEquals(page, MatchupInsights) || ReferenceEquals(page, Overlays) || ReferenceEquals(page, DiscordPage) ||
             ReferenceEquals(page, TierLists) || ReferenceEquals(page, Settings));
 
     /// <summary>Pages opened on top of a section (not restored at startup, not remembered).</summary>
@@ -537,6 +541,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         RoleInsights = new RoleInsightsViewModel(this);
         MatchupInsights = new MatchupInsightsViewModel(this);
         Overlays = OverlaysSupported ? new OverlaysViewModel(this) : null;
+        DiscordPage = new DiscordViewModel(this);
         TierLists = new TierListsViewModel(this);
         Matchup = new MatchupViewModel(this);
         GalleryPage = new BuildGalleryViewModel(this);
@@ -611,6 +616,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.RoleInsights => RoleInsights,
             Section.MatchupInsights => MatchupInsights,
             Section.Overlays => ShowOverlays ? Overlays : null,
+            Section.Discord => ShowDiscord ? DiscordPage : null,
             Section.TierLists => TierLists,
             Section.Matchup => Matchup,
             Section.Gallery => GalleryPage,

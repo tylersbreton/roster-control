@@ -3945,6 +3945,139 @@ public class AppScreenTests
 
 
     /// <summary>
+    /// Discord integration: in My history with a Riot account; a webhook link (checked, then shown without its token), on
+    /// and off, a preview that follows the choices, a test post, new games posted once each, and a deleted webhook told
+    /// apart. Then the page on a phone. Late in its process: it closes the window for the phone's.
+    /// </summary>
+    [AvaloniaTest, Order(64)]
+    public void Discord_integration_posts_your_finished_games()
+    {
+        var window = Window();
+        var discord = (FakeDiscord)UiTestHost.Services.GetRequiredService<RosterControl.Core.Abstractions.IDiscordWebhook>();
+        discord.Posts.Clear();
+        discord.Next = RosterControl.Core.Abstractions.DiscordPostResult.Sent;
+        var pause = MainWindowViewModel.DiscordPause;
+        MainWindowViewModel.DiscordPause = TimeSpan.Zero;
+        const string hook = "https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz_0123456789-ABCD";
+        Assert.That(Vm.ShowDiscord, Is.False, "only with a Riot account");
+        ConnectTestAccount();
+        try
+        {
+            Assert.That(window.GetVisualDescendants().OfType<RadioButton>().First(b => b.Name == "NavDiscord").IsEffectivelyVisible, Is.True);
+            Assert.That(Vm.AvailablePages.Any(p => p.Section == Section.Discord), Is.True, "in the phone's More too");
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Discord));
+            UiTestHost.Settle(5);
+            var page = Vm.DiscordPage!;
+            Assert.That(Vm.CurrentPage, Is.SameAs(page));
+            Assert.That((page.HasWebhook, page.Enabled), Is.EqualTo((false, false)));
+            Assert.That(window.GetVisualDescendants().OfType<ToggleSwitch>().First(t => t.Name == "DiscordToggle").IsEnabled, Is.False, "nothing to post to yet");
+
+            // A link that isn't a webhook is turned down; a webhook is kept, and shown without its token.
+            page.WebhookInput = "https://discord.com/channels/123/456";
+            Assert.That((page.WebhookError, page.SaveWebhookCommand.CanExecute(null)), Is.EqualTo((page.WebhookError, false)));
+            Assert.That(page.WebhookError, Is.Not.Null);
+            page.WebhookInput = hook;
+            Assert.That(page.WebhookError, Is.Null);
+            page.SaveWebhookCommand.Execute(null);
+            UiTestHost.Settle(3);
+            Assert.That(page.HasWebhook, Is.True);
+            Assert.That(page.MaskedWebhook, Does.Not.Contain("abcdefghij"));
+            Assert.That(UiTestHost.Services.GetRequiredService<PreferencesStore>().GetJson("discord"), Does.Contain(hook), "kept on this device");
+            Assert.That(RosterControl.Data.BackupService.HistoryKeys, Does.Not.Contain("discord"), "not in backups");
+
+            // The preview: the newest game, following the choices.
+            Assert.That(page.HasPreview, Is.True);
+            Assert.That(page.PreviewTitle, Does.Match("^(Victory|Defeat) as "));
+            Assert.That(page.PreviewAuthor, Is.EqualTo("TBiggs#1414"));
+            Assert.That(page.PreviewLines[0].Strong, Does.Match(@"^\d+ / \d+ / \d+$"));
+            page.ShowRiotId = false;
+            UiTestHost.Settle(3);
+            Assert.That(page.PreviewAuthor, Is.Null);
+            page.ShowRiotId = true;
+            UiTestHost.Settle(3);
+
+            // A test post goes out now, marked as one.
+            UiTestHost.Run(() => page.SendTestCommand.ExecuteAsync(null));
+            Assert.That(discord.Posts, Has.Count.EqualTo(1));
+            Assert.That(discord.Posts[0].Webhook, Is.EqualTo(hook));
+            Assert.That(discord.Posts[0].Embed.Footer, Is.EqualTo("Test post from Roster Control"));
+            Assert.That(page.TestText, Does.StartWith("Sent."));
+
+            // On: the games already there aren't posted; two new ones are, oldest first, then never again.
+            page.Enabled = true;
+            UiTestHost.Settle(3);
+            Assert.That(Vm.DiscordSettings.Enabled, Is.True);
+            Assert.That(page.StatusText, Does.StartWith("On:"));
+            Vm.DiscordSettings.EnabledAt = DateTimeOffset.UtcNow.AddHours(-3).ToUnixTimeMilliseconds(); // the made-up newer games ended minutes ago
+            Riot.NewerGames = 2;
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            WaitFor(() => discord.Posts.Count == 3);
+            var games = discord.Posts.Skip(1).Select(p => p.Embed).ToList();
+            Assert.That(games.All(e => e.Title.StartsWith("Victory as Ahri", StringComparison.Ordinal)), Is.True, string.Join(" | ", games.Select(e => e.Title)));
+            Assert.That(games[0].Timestamp, Is.LessThan(games[1].Timestamp), "oldest first");
+            Assert.That(games[1].Description, Does.Contain("Ranked Solo/Duo"));
+            Assert.That(games[1].Color, Is.EqualTo(MainWindowViewModel.DiscordWin));
+            UiTestHost.Settle(5);
+            Assert.That(page.StatusText, Does.StartWith("Last post: Victory as Ahri"));
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            UiTestHost.Settle(5);
+            Assert.That(discord.Posts, Has.Count.EqualTo(3), "each game once");
+            Vm.Toasts.Clear();
+            UiTestHost.Settle(3);
+            CaptureWindow(window, "89-discord");
+
+            // The webhook was deleted in Discord: said on the page.
+            discord.Next = RosterControl.Core.Abstractions.DiscordPostResult.Gone;
+            Vm.DiscordSettings.PostedThrough = 0; // the two games again, as if they were new
+            UiTestHost.Run(() => Vm.RefreshRiotCommand.ExecuteAsync(null));
+            WaitFor(() => Vm.DiscordSettings.LastError == "gone");
+            UiTestHost.Settle(5);
+            Assert.That(page.StatusIsError, Is.True, page.StatusText);
+            Assert.That(page.StatusText, Does.Contain("no longer exists"));
+            Assert.That(discord.Posts, Has.Count.EqualTo(4), "stops at the first: the rest wait for a new webhook");
+            discord.Next = RosterControl.Core.Abstractions.DiscordPostResult.Sent;
+            Vm.DiscordSettings.LastError = null;
+            Vm.SaveDiscordSettings();
+
+            // On a phone: the cards one under another, nothing cut off.
+            CloseWindow(_window);
+            _window = null;
+            DeviceInfo.IsTouch = true;
+            DeviceInfo.IsPhone = true;
+            var view = new MainView { DataContext = Vm };
+            var phone = new Window { Content = view, Width = 402, Height = 874 };
+            phone.Show();
+            try
+            {
+                UiTestHost.Run(() => Vm.NavigateAsync(Section.Discord));
+                Vm.Toasts.Clear();
+                UiTestHost.Settle(10);
+                WaitForImages(12);
+                phone.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-discord.png"));
+                var preview = view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "DiscordPreview");
+                preview.BringIntoView();
+                UiTestHost.Settle(5);
+                WaitForImages(12);
+                Assert.That(preview.Bounds.Width, Is.LessThanOrEqualTo(402));
+                phone.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-discord-preview.png"));
+            }
+            finally
+            {
+                DeviceInfo.IsTouch = false;
+                DeviceInfo.IsPhone = false;
+                CloseWindow(phone);
+            }
+        }
+        finally
+        {
+            MainWindowViewModel.DiscordPause = pause;
+            Vm.DiscordPage?.RemoveWebhookCommand.Execute(null);
+            discord.Posts.Clear();
+            RemoveTestAccount();
+        }
+    }
+
+    /// <summary>
     /// The timelines' statistics on a phone: the champions' ranges on Insights, and where your gold comes from, CS efficiency
     /// and where you spend your time on Roles, each fitting the narrow screen (the heat map above its zone bars). Last in its
     /// process: it fetches the games and their timelines, which later tests don't expect.

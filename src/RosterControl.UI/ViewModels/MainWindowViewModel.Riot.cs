@@ -30,7 +30,7 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>The connected account; null when none.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasRiotAccount), nameof(RiotAccountText))]
+    [NotifyPropertyChangedFor(nameof(HasRiotAccount), nameof(RiotAccountText), nameof(ShowDiscord))]
     private RiotAccount? _riotAccount;
 
     /// <summary>The account's games as last read; pages show <see cref="PlayerStats"/>.</summary>
@@ -431,6 +431,7 @@ public sealed partial class MainWindowViewModel
                 Notify(NotificationKind.Rank, title, text);
             }
         }
+        PostNewGamesToDiscord(account, history);
         CheckWeeklyReview(account, history);
         CheckHabits(account);
         GoalsChanged();
