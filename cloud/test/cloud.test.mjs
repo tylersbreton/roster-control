@@ -1396,11 +1396,39 @@ test("alerts: hello once, new app errors right away, then at most once an hour w
   assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM alert_log WHERE sent = 1`).get().n, posts.length, "every alert is logged for the dashboard");
 });
 
+test("alerts: a database meter past 100% is a bad estimate, and a reading that drops back under starts over", async () => {
+  const db = database();
+  const usage = { rowsWritten: 204_100 };
+  const { env, posts, fetcher } = alertEnv(db, usage);
+  const allowances = () => posts.filter(p => /Free allowance/.test(p.body.content)).length;
+  await runAlerts(env, at(10), { fetcher });
+  await runAlerts(env, at(10, 30), { fetcher });
+  assert.equal(allowances(), 0, "D1 refuses writes past its allowance, and this job still wrote: the number is wrong");
+
+  usage.rowsWritten = 80_000;
+  await runAlerts(env, at(11), { fetcher });
+  usage.rowsWritten = 40_000;
+  await runAlerts(env, at(11, 30), { fetcher });
+  usage.rowsWritten = 80_000;
+  await runAlerts(env, at(12), { fetcher });
+  assert.equal(allowances(), 0, "over, under, over: never two in a row");
+  await runAlerts(env, at(12, 30), { fetcher });
+  assert.equal(allowances(), 1);
+
+  const requests = database();
+  const r = alertEnv(requests, { requests: 150_000 });
+  await runAlerts(r.env, at(10), { fetcher: r.fetcher });
+  await runAlerts(r.env, at(10, 30), { fetcher: r.fetcher });
+  assert.ok(r.posts.some(p => /Workers requests: about 150,000/.test(p.body.content)), "requests past the limit still count: the scheduled job runs anyway");
+});
+
 test("alerts: a failing Worker, the free allowances once a day, a test from the dashboard, and no webhook", async () => {
   const db = database();
   const { env, posts, fetcher } = alertEnv(db, { rowsWritten: 80_000 });
   await runAlerts(env, at(10), { fetcher });
-  assert.ok(posts.some(p => /D1 rows written: 80,000 of 100,000 today \(80%\)/.test(p.body.content)));
+  assert.ok(!posts.some(p => /Free allowance/.test(p.body.content)), "one reading over the line is only noted");
+  await runAlerts(env, at(10, 30), { fetcher });
+  assert.ok(posts.some(p => /D1 rows written: about 80,000 of 100,000 today \(80%, Cloudflare's estimate/.test(p.body.content)), "the next check confirms it");
   const n = posts.length;
   await runAlerts(env, at(12), { fetcher });
   assert.equal(posts.filter(p => /Free allowance/.test(p.body.content)).length, 1, "once a day per allowance");
