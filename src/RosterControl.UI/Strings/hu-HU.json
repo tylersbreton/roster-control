@@ -1503,6 +1503,7 @@
  "Full screen · leave full screen": "Teljes képernyő · kilépés a teljes képernyőből",
  "Fury": "Düh",
  "Game card - {0}.png": "Meccskártya - {0}.png",
+ "Game card image": "Meccskártya képként",
  "Game cards: up to {0}": "Meccskártyák: legfeljebb {0}",
  "Game data": "Játékadatok",
  "Game data is up to date (patch {0})": "A játékadatok naprakészek ({0} patch)",
@@ -3024,6 +3025,7 @@
  "Test roll": "Tesztsorsolás",
  "Text": "Szöveg",
  "Text back to live on {0}": "A szöveg visszaállt az élő változatra: {0}",
+ "Text card": "Szöveges kártya",
  "Text changed on {0}": "A szöveg módosult: {0}",
  "Text shadow": "Szövegárnyék",
  "than everyone else's average": "mint mindenki más átlaga",
@@ -3116,6 +3118,7 @@
   "other": "a(z) „{1}” keret {0} builddel"
  },
  "The rune page isn't finished": "A rúnalap nincs befejezve",
+ "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.": "Ugyanaz a kép, mint a Meccselőzmények Mentés képként funkciója: eredmény, várólista és hossz, KDA, CS, sebzés, arany, tárgyak, rúnák és az LP-változás. A rang és a meccs legjobb statja egy szövegsorban kerül alá.",
  "The same role again goes back to guessing.": "Ugyanaz a szerep újra visszaáll a becslésre.",
  "The same summoner spell twice": "Kétszer ugyanaz az idézői varázslat",
  "The saved stats couldn't be deleted: ": "A mentett statokat nem sikerült törölni: ",

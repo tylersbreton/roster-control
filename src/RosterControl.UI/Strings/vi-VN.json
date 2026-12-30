@@ -1416,6 +1416,7 @@
  "Full screen · leave full screen": "Toàn màn hình · thoát toàn màn hình",
  "Fury": "Nộ",
  "Game card - {0}.png": "Thẻ trận - {0}.png",
+ "Game card image": "Ảnh thẻ trận đấu",
  "Game cards: up to {0}": "Thẻ trận: tối đa {0}",
  "Game data": "Dữ liệu game",
  "Game data is up to date (patch {0})": "Dữ liệu game đã cập nhật (phiên bản {0})",
@@ -2923,6 +2924,7 @@
  "Test roll": "Quay thử",
  "Text": "Chữ",
  "Text back to live on {0}": "Văn bản trở về như bản chính thức vào {0}",
+ "Text card": "Thẻ văn bản",
  "Text changed on {0}": "Văn bản thay đổi vào {0}",
  "Text shadow": "Bóng chữ",
  "than everyone else's average": "so với trung bình của những người khác",
@@ -3013,6 +3015,7 @@
   "other": "danh sách tướng \"{1}\" với {0} build"
  },
  "The rune page isn't finished": "Bảng ngọc chưa hoàn tất",
+ "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.": "Cùng ảnh với Lưu thành ảnh trong Lịch sử đấu: kết quả, hàng chờ và thời lượng, KDA, CS, sát thương, vàng, trang bị, ngọc và thay đổi LP. Hạng và chỉ số nổi bật nhất trận nằm trong một dòng chữ bên dưới.",
  "The same role again goes back to guessing.": "Chọn lại cùng vai trò sẽ trở về chế độ đoán.",
  "The same summoner spell twice": "Cùng một phép bổ trợ hai lần",
  "The saved stats couldn't be deleted: ": "Không xóa được số liệu đã lưu: ",

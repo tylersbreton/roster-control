@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RosterControl.Core.Abstractions;
 using RosterControl.Core.Rules;
+using RosterControl.UI.Controls;
 
 namespace RosterControl.UI.ViewModels;
 
@@ -99,6 +100,20 @@ public sealed partial class DiscordViewModel : ObservableObject, IPage, IPlayerS
         if (!_loading) _main.SetDiscordEnabled(value);
     }
 
+    /// <summary>The game card picture (Save as image's) or the text card.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTextStyle))]
+    private bool _isImageStyle;
+
+    public bool IsTextStyle => !IsImageStyle;
+
+    [RelayCommand]
+    private void SetStyle(string style)
+    {
+        Settings.Style = style == DiscordStyles.Text ? DiscordStyles.Text : DiscordStyles.Image;
+        _main.SaveDiscordSettings();
+    }
+
     [ObservableProperty] private bool _showRiotId;
     [ObservableProperty] private bool _showRole;
     [ObservableProperty] private bool _showQueue;
@@ -131,6 +146,10 @@ public sealed partial class DiscordViewModel : ObservableObject, IPage, IPlayerS
     [ObservableProperty] private string _previewFooter = "";
     [ObservableProperty] private bool _previewWin;
     [ObservableProperty] private IReadOnlyList<DiscordPreviewLine> _previewLines = [];
+
+    /// <summary>The image style's preview: the picture, and the line of text under it.</summary>
+    [ObservableProperty] private GameCardInfo? _previewCard;
+    [ObservableProperty] private string? _previewImageLine;
 
     // ---- Status and the test post ----
 
@@ -183,6 +202,7 @@ public sealed partial class DiscordViewModel : ObservableObject, IPage, IPlayerS
         _loading = true;
         var s = Settings;
         Enabled = s.Enabled && HasWebhook;
+        IsImageStyle = s.Style != DiscordStyles.Text;
         ShowRiotId = s.ShowRiotId;
         ShowRole = s.ShowRole;
         ShowQueue = s.ShowQueue;
@@ -203,6 +223,9 @@ public sealed partial class DiscordViewModel : ObservableObject, IPage, IPlayerS
 
         var embed = _main.DiscordPreview();
         HasPreview = embed is not null;
+        var image = IsImageStyle ? _main.DiscordImagePreview() : null;
+        PreviewCard = image?.Card;
+        PreviewImageLine = image?.Line;
         if (embed is not null)
         {
             PreviewTitle = embed.Title;

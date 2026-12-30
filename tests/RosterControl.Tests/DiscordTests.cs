@@ -116,7 +116,7 @@ public class DiscordTests
         var logs = new ListLogger();
         var client = new DiscordWebhookClient(new HttpClient(handler), logs);
         var embed = new DiscordEmbed("Victory as Ahri · Mid", "**8 / 2 / 11** · 214 CS", 0x2EA043, "https://ddragon.example/ahri.png", "Me#NA1", "Roster Control", Noon);
-        Assert.That(await client.PostAsync(Hook, embed), Is.EqualTo(DiscordPostResult.Sent));
+        Assert.That(await client.PostAsync(Hook, new DiscordMessage(embed)), Is.EqualTo(DiscordPostResult.Sent));
         using (var json = JsonDocument.Parse(body!))
         {
             var root = json.RootElement;
@@ -129,15 +129,49 @@ public class DiscordTests
         }
 
         status = HttpStatusCode.NotFound;
-        Assert.That(await client.PostAsync(Hook, embed), Is.EqualTo(DiscordPostResult.Gone));
+        Assert.That(await client.PostAsync(Hook, new DiscordMessage(embed)), Is.EqualTo(DiscordPostResult.Gone));
         status = HttpStatusCode.BadRequest;
-        Assert.That(await client.PostAsync(Hook, embed), Is.EqualTo(DiscordPostResult.Rejected));
+        Assert.That(await client.PostAsync(Hook, new DiscordMessage(embed)), Is.EqualTo(DiscordPostResult.Rejected));
         status = HttpStatusCode.BadGateway;
-        Assert.That(await client.PostAsync(Hook, embed), Is.EqualTo(DiscordPostResult.Offline));
+        Assert.That(await client.PostAsync(Hook, new DiscordMessage(embed)), Is.EqualTo(DiscordPostResult.Offline));
 
         var offline = new DiscordWebhookClient(new HttpClient(new Stub(_ => throw new HttpRequestException("offline"))), logs);
-        Assert.That(await offline.PostAsync(Hook, embed), Is.EqualTo(DiscordPostResult.Offline));
+        Assert.That(await offline.PostAsync(Hook, new DiscordMessage(embed)), Is.EqualTo(DiscordPostResult.Offline));
         Assert.That(logs.Lines, Has.None.Contains("abcdefghijklmnopqrstuvwxyz"), "the link is a secret: never logged");
+    }
+
+    [Test]
+    public async Task A_picture_goes_as_a_file_beside_the_message()
+    {
+        string? type = null, payload = null, fileName = null;
+        byte[]? file = null;
+        var handler = new Stub(async request =>
+        {
+            type = request.Content!.Headers.ContentType?.MediaType;
+            var form = (MultipartFormDataContent)request.Content;
+            foreach (var part in form)
+            {
+                var name = part.Headers.ContentDisposition?.Name?.Trim('"');
+                if (name == "payload_json") payload = await part.ReadAsStringAsync();
+                else if (name == "files[0]")
+                {
+                    file = await part.ReadAsByteArrayAsync();
+                    fileName = part.Headers.ContentDisposition?.FileName?.Trim('"');
+                }
+            }
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+        var client = new DiscordWebhookClient(new HttpClient(handler), new ListLogger());
+        byte[] png = [0x89, (byte)'P', (byte)'N', (byte)'G', 1, 2, 3];
+        Assert.That(await client.PostAsync(Hook, new DiscordMessage(Image: png, Content: "★ Pentakill · Gold II, 64 LP")), Is.EqualTo(DiscordPostResult.Sent));
+        Assert.That(type, Is.EqualTo("multipart/form-data"));
+        Assert.That(file, Is.EqualTo(png));
+        Assert.That(fileName, Is.EqualTo("game.png"));
+        using var json = JsonDocument.Parse(payload!);
+        Assert.That(json.RootElement.GetProperty("content").GetString(), Is.EqualTo("★ Pentakill · Gold II, 64 LP"));
+        Assert.That(json.RootElement.GetProperty("attachments")[0].GetProperty("filename").GetString(), Is.EqualTo("game.png"));
+        Assert.That(json.RootElement.TryGetProperty("embeds", out _), Is.False);
+        Assert.That(json.RootElement.GetProperty("allowed_mentions").GetProperty("parse").GetArrayLength(), Is.Zero);
     }
 
     [Test]
@@ -152,14 +186,14 @@ public class DiscordTests
             return Task.FromResult(response);
         });
         var client = new DiscordWebhookClient(new HttpClient(handler), new ListLogger());
-        Assert.That(await client.PostAsync(Hook, new DiscordEmbed("t", "d", 0)), Is.EqualTo(DiscordPostResult.Sent));
+        Assert.That(await client.PostAsync(Hook, new DiscordMessage(new DiscordEmbed("t", "d", 0))), Is.EqualTo(DiscordPostResult.Sent));
         Assert.That(calls, Is.EqualTo(2));
 
         var slow = new DiscordWebhookClient(new HttpClient(new Stub(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.TooManyRequests)
         {
             Content = new StringContent("{\"retry_after\": 60}"),
         }))), new ListLogger());
-        Assert.That(await slow.PostAsync(Hook, new DiscordEmbed("t", "d", 0)), Is.EqualTo(DiscordPostResult.RateLimited));
+        Assert.That(await slow.PostAsync(Hook, new DiscordMessage(new DiscordEmbed("t", "d", 0))), Is.EqualTo(DiscordPostResult.RateLimited));
     }
 
     private sealed class Stub(Func<HttpRequestMessage, Task<HttpResponseMessage>> send) : HttpMessageHandler

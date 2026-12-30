@@ -1583,6 +1583,7 @@
  "Full screen · leave full screen": "Celá obrazovka · opustit celou obrazovku",
  "Fury": "Zuřivost",
  "Game card - {0}.png": "Karta hry - {0}.png",
+ "Game card image": "Obrázek karty hry",
  "Game cards: up to {0}": "Karty her: až {0}",
  "Game data": "Herní data",
  "Game data is up to date (patch {0})": "Herní data jsou aktuální (patch {0})",
@@ -3117,6 +3118,7 @@
  "Test roll": "Zkušební losování",
  "Text": "Text",
  "Text back to live on {0}": "Text zpět jako na živém serveru od {0}",
+ "Text card": "Textová karta",
  "Text changed on {0}": "Text změněn {0}",
  "Text shadow": "Stín textu",
  "than everyone else's average": "než průměr všech ostatních",
@@ -3211,6 +3213,7 @@
   "other": "soupiska „{1}“ s {0} buildy"
  },
  "The rune page isn't finished": "Runová stránka není dokončená",
+ "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.": "Stejný obrázek jako Uložit jako obrázek v Historii zápasů: výsledek, fronta a délka, KDA, CS, poškození, zlato, předměty, runy a změna LP. Rank a nejlepší statistika hry jsou v řádku textu pod ním.",
  "The same role again goes back to guessing.": "Stejná role znovu vrátí odhadování.",
  "The same summoner spell twice": "Dvakrát stejné vyvolávačovo kouzlo",
  "The saved stats couldn't be deleted: ": "Uložené statistiky se nepodařilo smazat: ",

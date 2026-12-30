@@ -8061,6 +8061,12 @@
   ]
  },
  {
+  "key": "Game card image",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
   "key": "Game cards: up to {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
@@ -17361,6 +17367,12 @@
   ]
  },
  {
+  "key": "Text card",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
+  ]
+ },
+ {
   "key": "Text changed on {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/NextPatchViewModel.cs"
@@ -17861,6 +17873,12 @@
   "key": "The rune page isn't finished",
   "files": [
    "src/RosterControl.Core/Rules/BuildWarnings.cs"
+  ]
+ },
+ {
+  "key": "The same picture as Save as image in Match history: result, queue and length, KDA, CS, damage, gold, items, runes and the LP change. The rank and the game's best stat go in a line of text under it.",
+  "files": [
+   "src/RosterControl.UI/Views/DiscordView.axaml"
   ]
  },
  {

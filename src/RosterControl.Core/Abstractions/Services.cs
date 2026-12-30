@@ -242,8 +242,14 @@ public enum DiscordPostResult
     Offline,
 }
 
+/// <summary>
+/// One Discord post: an embed (the text card), or a picture (a PNG, the game card image) with an optional line of text
+/// under the name (Content, Discord markdown).
+/// </summary>
+public sealed record DiscordMessage(DiscordEmbed? Embed = null, byte[]? Image = null, string? Content = null);
+
 /// <summary>Posts to a Discord channel's webhook, straight from the device (Discord game results).</summary>
 public interface IDiscordWebhook
 {
-    Task<DiscordPostResult> PostAsync(string webhook, DiscordEmbed embed, CancellationToken cancellationToken = default);
+    Task<DiscordPostResult> PostAsync(string webhook, DiscordMessage message, CancellationToken cancellationToken = default);
 }
