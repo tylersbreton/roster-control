@@ -30,7 +30,7 @@ const KIND_LABELS = {
   "sync.get": "Sync: checked for changes", "sync.put": "Sync: changes sent", "sync.delete": "Sync: stopped everywhere",
   "gallery.list": "Build gallery: browsed", "gallery.week": "Build gallery: this week's picks", "gallery.publish": "Build gallery: published", "gallery.update": "Build gallery: updated",
   "gallery.unpublish": "Build gallery: taken down by its owner", "gallery.copy": "Build gallery: copied", "gallery.report": "Build gallery: reported", feedback: "Feedback sent", "feedback.status": "Feedback: status checked", errors: "Error report sent",
-  "riot.account": "Riot ID looked up", "riot.match-ids": "Riot: list of games", "riot.matches": "Riot: games", "riot.profile": "Riot: rank and mastery",
+  "riot.account": "Riot ID looked up", "riot.match-ids": "Riot: list of games", "riot.matches": "Riot: games", "riot.profile": "Riot: rank and mastery", "riot.ranks": "Riot: players' ranks",
   "riot.timeline": "Riot: game timeline", index: "API index", admin: "Admin tools", preflight: "Browser preflight", other: "Unknown address",
 };
 const PLATFORM_LABELS = { windows: "Windows", ios: "iPhone and iPad", android: "Android", "android-test": "Android (Google test devices)", androidtestlab: "Android (Google test devices)", macos: "Mac", linux: "Linux", app: "App (1.16 or older)", browser: "Web browser", other: "Other" };
