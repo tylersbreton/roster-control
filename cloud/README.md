@@ -156,6 +156,7 @@ asks `src/riot.js`, which asks Riot's API with the Worker secret `RIOT_API_KEY`.
 | `/v1/riot/match-ids {platform, puuid, queues, count, startTime?}` | MATCH-V5 ids per queue (420, 440, 400, 450) | No |
 | `/v1/riot/matches {platform, ids, self?}` (up to 10) | MATCH-V5 match, only for ids not in D1 | Yes: `riot_matches` |
 | `/v1/riot/profile {platform, puuid}` | LEAGUE-V4 + CHAMPION-MASTERY-V4 by PUUID | No (the app keeps its own LP history) |
+| `/v1/riot/ranks {platform, puuids}` (up to 10) | LEAGUE-V4 by PUUID, each player's ranks now: an opened game's scoreboard | No |
 | `/v1/riot/timeline {platform, id}` | MATCH-V5 timeline, only if not in D1; asked for the player's games in the background and when a game is opened | Yes: `riot_timelines` |
 
 - **The game store.** Every game fetched is trimmed (`trimMatch`: from ~80 KB to ~5 KB: each player's PUUID and Riot ID

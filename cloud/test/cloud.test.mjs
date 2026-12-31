@@ -916,6 +916,36 @@ test("rank and mastery come from the platform host", async () => {
   assert.ok(calls.every(c => c.url.startsWith("https://euw1.api.riotgames.com/")));
 });
 
+test("ranks: each player's ranked entries now, with Riot's flags; never stored; Riot's limit leaves the rest pending", async () => {
+  const { fetchFn, calls } = fakeRiot([
+    [new RegExp(`by-puuid/${PUUID_A}$`), [{ queueType: "RANKED_SOLO_5x5", tier: "GOLD", rank: "II", leaguePoints: 64, wins: 30, losses: 25, hotStreak: true, veteran: false, freshBlood: true, inactive: false, puuid: PUUID_A }]],
+    [new RegExp(`by-puuid/${PUUID_B}$`), []],
+  ]);
+  const db = database();
+  const env = { DB: d1(db), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn };
+  const r = await riotPost(env, "/v1/riot/ranks", { platform: "kr", puuids: [PUUID_A, PUUID_B, PUUID_A] });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, {
+    players: {
+      [PUUID_A]: [{ queue: "RANKED_SOLO_5x5", tier: "GOLD", division: "II", lp: 64, wins: 30, losses: 25, hotStreak: true, veteran: false, freshBlood: true, inactive: false }],
+      [PUUID_B]: [],
+    },
+    pending: [],
+  });
+  assert.equal(calls.length, 2, "each player asked once");
+  assert.ok(calls.every(c => c.url.startsWith("https://kr.api.riotgames.com/lol/league/v4/entries/by-puuid/")));
+
+  const busy = new Response("{}", { status: 429, headers: { "Retry-After": "7" } });
+  const limited = fakeRiot([[new RegExp(`by-puuid/${PUUID_A}$`), []], [new RegExp(`by-puuid/${PUUID_B}$`), () => busy.clone()]]);
+  const some = await riotPost({ ...env, RIOT_FETCH: limited.fetchFn }, "/v1/riot/ranks", { platform: "kr", puuids: [PUUID_A, PUUID_B] });
+  assert.deepEqual([some.status, some.body.pending, some.body.retryAfter, Object.keys(some.body.players)], [200, [PUUID_B], 7, [PUUID_A]]);
+  const none = await riotPost({ ...env, RIOT_FETCH: limited.fetchFn }, "/v1/riot/ranks", { platform: "kr", puuids: [PUUID_B] });
+  assert.deepEqual([none.status, none.body.code, none.body.retryAfter], [429, "rate_limited", 7]);
+
+  for (const puuids of [[], Array.from({ length: 11 }, (_, i) => String(i).repeat(78)), ["removed"]])
+    assert.equal((await riotPost(env, "/v1/riot/ranks", { platform: "kr", puuids })).status, 400);
+});
+
 test("Riot lookups are limited per IP", async () => {
   const { fetchFn } = fakeRiot([[/by-riot-id/, { puuid: PUUID_A, gameName: "A", tagLine: "B" }]]);
   const env = { DB: d1(database()), RIOT_API_KEY: "k", RIOT_FETCH: fetchFn };
