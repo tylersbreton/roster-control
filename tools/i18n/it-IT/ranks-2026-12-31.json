@@ -1,0 +1,34 @@
+{
+ "list": "2026-12-31-ranks",
+ "items": [
+  "{0} · {1} in questa stagione",
+  {
+   "one": "{0} partita contro di te",
+   "other": "{0} partite contro di te"
+  },
+  {
+   "one": "{0} partita nella tua squadra",
+   "other": "{0} partite nella tua squadra"
+  },
+  "100 o più partite in questa lega",
+  "Copia Riot ID",
+  "Impossibile cercare i gradi. {0}",
+  "Dalle partite salvate su questo dispositivo, inclusa questa. I bilanci sono le tue vittorie e sconfitte.",
+  "Non gioca classificate da un po', quindi il suo grado può scendere",
+  "Inattività",
+  "Ricerca dei gradi…",
+  "Passato in questa lega di recente",
+  "Nuovo in questa lega",
+  "Nessuna partita contro di te",
+  "Nessuna partita nella tua squadra",
+  "Ha giocato {0} in questa partita",
+  "Giocatore",
+  "Dettagli rapidi: grado e partite insieme",
+  "GRADO ORA",
+  "I gradi sono quelli attuali di ogni giocatore in {0}, non quelli che aveva in questa partita.",
+  "Il suo grado in questo momento, non quello che aveva in questa partita. Vittorie e sconfitte sono di questa stagione.",
+  "Veterano",
+  "Ha vinto 3 o più partite di fila",
+  "LE TUE PARTITE CON QUESTO GIOCATORE"
+ ]
+}

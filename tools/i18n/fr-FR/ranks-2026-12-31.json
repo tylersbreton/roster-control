@@ -1,0 +1,34 @@
+{
+ "list": "2026-12-31-ranks",
+ "items": [
+  "{0} · {1} cette saison",
+  {
+   "one": "{0} partie contre vous",
+   "other": "{0} parties contre vous"
+  },
+  {
+   "one": "{0} partie dans votre équipe",
+   "other": "{0} parties dans votre équipe"
+  },
+  "100 parties ou plus dans cette ligue",
+  "Copier le Riot ID",
+  "Impossible de rechercher les rangs. {0}",
+  "D'après les parties enregistrées sur cet appareil, celle-ci comprise. Les bilans sont vos victoires et vos défaites.",
+  "N'a pas joué en classé depuis un moment, son rang peut donc baisser",
+  "Inactif",
+  "Recherche des rangs…",
+  "Arrivé récemment dans cette ligue",
+  "Nouveau dans cette ligue",
+  "Aucune partie contre vous",
+  "Aucune partie dans votre équipe",
+  "A joué {0} dans cette partie",
+  "Joueur",
+  "Aperçu rapide : rang et vos parties ensemble",
+  "RANG ACTUEL",
+  "Les rangs affichés sont le rang {0} actuel de chaque joueur, pas celui qu'il avait dans cette partie.",
+  "Son rang en ce moment, pas celui qu'il avait dans cette partie. Les victoires et défaites sont celles de cette saison.",
+  "Vétéran",
+  "A gagné 3 parties d'affilée ou plus",
+  "VOS PARTIES AVEC CE JOUEUR"
+ ]
+}

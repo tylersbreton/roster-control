@@ -1,0 +1,32 @@
+{
+ "list": "2026-12-31-ranks",
+ "items": [
+  "{0} · {1} mùa này",
+  {
+   "other": "{0} trận đối đầu với bạn"
+  },
+  {
+   "other": "{0} trận cùng đội với bạn"
+  },
+  "Từ 100 trận trở lên ở giải này",
+  "Sao chép Riot ID",
+  "Không tra cứu được hạng. {0}",
+  "Từ các trận được lưu trên thiết bị này, kể cả trận này. Thành tích là số trận thắng và thua của bạn.",
+  "Đã lâu không đánh xếp hạng nên hạng có thể bị giảm",
+  "Không hoạt động",
+  "Đang tra cứu hạng…",
+  "Mới chuyển vào giải này gần đây",
+  "Mới vào giải này",
+  "Chưa có trận nào đối đầu với bạn",
+  "Chưa có trận nào cùng đội với bạn",
+  "Đã chơi {0} trong trận này",
+  "Người chơi",
+  "Thông tin nhanh: hạng và các trận hai bạn cùng chơi",
+  "HẠNG HIỆN TẠI",
+  "Đây là hạng {0} hiện tại của mỗi người chơi, không phải hạng của họ trong trận này.",
+  "Hạng của họ ngay lúc này, không phải hạng trong trận này. Số trận thắng và thua là của mùa này.",
+  "Kỳ cựu",
+  "Thắng 3 trận liên tiếp trở lên",
+  "CÁC TRẬN CỦA BẠN VỚI HỌ"
+ ]
+}

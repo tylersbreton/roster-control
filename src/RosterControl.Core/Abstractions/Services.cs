@@ -191,6 +191,13 @@ public interface IRiotService
     /// </summary>
     Task<RiotTimeline> GetTimelineAsync(string platform, string matchId, CancellationToken cancellationToken, int minVersion = 0);
 
+    /// <summary>
+    /// Players' ranked entries now (an opened game's scoreboard and a player's quick details), by PUUID; an unranked
+    /// player has none. Kept only in memory, for a few minutes. Players Riot was too busy for are left out. Throws
+    /// <see cref="RiotException"/> with a message for the user.
+    /// </summary>
+    Task<IReadOnlyDictionary<string, IReadOnlyList<RiotRank>>> GetRanksAsync(string platform, IReadOnlyCollection<string> puuids, CancellationToken cancellationToken = default);
+
     /// <summary>A game's timeline if it's on the device already (null otherwise); never asks the server.</summary>
     RiotTimeline? GetSavedTimeline(string matchId);
 

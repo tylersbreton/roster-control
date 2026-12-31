@@ -244,8 +244,15 @@ public sealed record RiotTimelineEvent(
     int Bounty = 0,
     int Shutdown = 0);
 
-/// <summary>A ranked queue's standing (RANKED_SOLO_5x5, RANKED_FLEX_SR).</summary>
-public sealed record RiotRank(string Queue, string Tier, string Division, int Lp, int Wins, int Losses);
+/// <summary>
+/// A ranked queue's standing (RANKED_SOLO_5x5, RANKED_FLEX_SR). The flags come only with other players' ranks (an opened
+/// game's scoreboard): on a run of wins, 100+ games in their league, new to it, or inactive (decaying).
+/// </summary>
+public sealed record RiotRank(string Queue, string Tier, string Division, int Lp, int Wins, int Losses,
+    bool HotStreak = false, bool Veteran = false, bool FreshBlood = false, bool Inactive = false)
+{
+    public const string Solo = "RANKED_SOLO_5x5", Flex = "RANKED_FLEX_SR";
+}
 
 /// <summary>Champion mastery for one champion (Riot's numeric key); <see cref="LastPlayed"/> is epoch milliseconds.</summary>
 public sealed record RiotMastery(int Champion, int Level, int Points, long LastPlayed);

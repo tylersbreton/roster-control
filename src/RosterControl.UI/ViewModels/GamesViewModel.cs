@@ -90,6 +90,23 @@ public sealed partial class GamesViewModel : ObservableObject, IPage, IPlayerSta
 
     public bool HasAccount => _shell.PlayerStats is not null;
 
+    /// <summary>The player whose name was clicked in an opened game (a card; a bottom sheet on phones).</summary>
+    [ObservableProperty]
+    private PlayerDetailsViewModel? _playerDetails;
+
+    [ObservableProperty]
+    private bool _isPlayerDetailsOpen;
+
+    internal void ShowPlayer(GameRowViewModel row, GamePlayerViewModel player)
+    {
+        var together = player.IsYou || Main is not { } main ? null
+            : PlayerTogether.For(main.RiotHistory.Matches, row.Me.Player.Puuid, player.Player.Puuid);
+        PlayerDetails = new PlayerDetailsViewModel(row, player, together, _shell);
+        IsPlayerDetailsOpen = true;
+        // Ranks not in yet (or they failed): asked for again.
+        if (player.Ranks is null && !row.IsRanksLoading) _ = row.LoadRanksAsync();
+    }
+
     [ObservableProperty]
     private GamesQueue _queue;
 
@@ -562,7 +579,7 @@ public sealed partial class GameRowViewModel : ObservableObject
     public IReadOnlyList<GameTeamViewModel> Teams => _teams ??= Match.Players
         .GroupBy(p => p.Team)
         .OrderBy(g => g.Any(p => p.Puuid == _puuid) ? 0 : 1)
-        .Select(g => new GameTeamViewModel(_game, Match, g.Key, g.OrderBy(p => RoleOrder(p.Role)).ToList(), _byKey, _puuid))
+        .Select(g => new GameTeamViewModel(_game, Match, g.Key, g.OrderBy(p => RoleOrder(p.Role)).ToList(), _byKey, _puuid, this))
         .ToList();
 
     /// <summary>The opened game's view model for its details (timeline, scoreboard): null until it is first opened, so a
@@ -586,7 +603,62 @@ public sealed partial class GameRowViewModel : ObservableObject
         OnPropertyChanged(nameof(HasBreakdowns));
         // The timeline is a big extra request, so it's only fetched when a game is opened (and then kept).
         _ = LoadTimelineAsync();
+        // The players' ranks now, at each opening (reused for a few minutes).
+        _ = LoadRanksAsync();
     }
+
+    /// <summary>The queue whose rank the scoreboard shows: Flex for Flex games, otherwise Solo/Duo.</summary>
+    public string RankQueue => Match.Queue == 440 ? RiotRank.Flex : RiotRank.Solo;
+
+    /// <summary>Over the scoreboard once ranks are in: they're today's, not the game's.</summary>
+    public string RanksNote => L.F("Ranks are each player's current {0} rank, not the rank they had in this game.",
+        RankQueue == RiotRank.Flex ? L.T("Flex") : L.T("Solo/Duo"));
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowRanksLoading))]
+    private bool _isRanksLoading;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowRanksLoading))]
+    private bool _hasRanks;
+
+    /// <summary>"Looking up ranks…" the first time (a later opening keeps the ranks shown while they're checked).</summary>
+    public bool ShowRanksLoading => IsRanksLoading && !HasRanks;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRanksError), nameof(RanksErrorText))]
+    private string? _ranksError;
+
+    public bool HasRanksError => RanksError is not null;
+    public string RanksErrorText => RanksError is { } e ? L.F("Couldn't look up ranks. {0}", e) : "";
+
+    [RelayCommand]
+    private Task RetryRanks() => LoadRanksAsync();
+
+    internal async Task LoadRanksAsync()
+    {
+        if (IsRanksLoading || _owner.Main is not { } main) return;
+        IsRanksLoading = true;
+        RanksError = null;
+        try
+        {
+            var ranks = await main.LoadRanksAsync(Match);
+            foreach (var player in Teams.SelectMany(t => t.Players))
+                player.SetRanks(ranks.TryGetValue(player.Player.Puuid, out var found) ? found : null, RankQueue);
+            HasRanks = true;
+        }
+        catch (RiotException ex)
+        {
+            RanksError = ex.Message;
+        }
+        finally
+        {
+            IsRanksLoading = false;
+        }
+    }
+
+    /// <summary>A player's name clicked: their quick details.</summary>
+    internal void ShowPlayer(GamePlayerViewModel player) => _owner.ShowPlayer(this, player);
 
     /// <summary>The game's timeline (lane, gold lead, skill order, purchases), once loaded.</summary>
     [ObservableProperty]
@@ -652,11 +724,12 @@ public sealed partial class GameRowViewModel : ObservableObject
 /// <summary>A team in the scoreboard.</summary>
 public sealed class GameTeamViewModel
 {
-    public GameTeamViewModel(GameDataSnapshot game, RiotMatch match, int team, IReadOnlyList<RiotPlayer> players, IReadOnlyDictionary<int, ChampionInfo> byKey, string puuid)
+    public GameTeamViewModel(GameDataSnapshot game, RiotMatch match, int team, IReadOnlyList<RiotPlayer> players, IReadOnlyDictionary<int, ChampionInfo> byKey, string puuid,
+        GameRowViewModel? row = null)
     {
         var info = match.Teams.FirstOrDefault(t => t.Id == team);
         Win = info?.Win ?? players.FirstOrDefault()?.Win ?? false;
-        Players = players.Select(p => new GamePlayerViewModel(game, match, p, byKey, p.Puuid == puuid)).ToList();
+        Players = players.Select(p => new GamePlayerViewModel(game, match, p, byKey, p.Puuid == puuid, row)).ToList();
         Bans = (info?.Bans ?? []).Select(b => byKey.GetValueOrDefault(b)).OfType<ChampionInfo>()
             .Select(c => new GameIconViewModel(AssetUrls.ChampionSquare(game.Version, c.ImageFile), c.Name)).ToList();
         IsYours = players.Any(p => p.Puuid == puuid);
@@ -682,10 +755,14 @@ public sealed record GameIconViewModel(string? Url, string Name)
 }
 
 /// <summary>One player's line: champion, Riot ID, KDA, CS, damage, gold, items, spells and runes.</summary>
-public sealed class GamePlayerViewModel
+public sealed partial class GamePlayerViewModel : ObservableObject
 {
-    public GamePlayerViewModel(GameDataSnapshot game, RiotMatch match, RiotPlayer player, IReadOnlyDictionary<int, ChampionInfo> byKey, bool isYou)
+    private readonly GameRowViewModel? _row;
+
+    public GamePlayerViewModel(GameDataSnapshot game, RiotMatch match, RiotPlayer player, IReadOnlyDictionary<int, ChampionInfo> byKey, bool isYou,
+        GameRowViewModel? row = null)
     {
+        _row = row;
         Player = player;
         IsYou = isYou;
         Champion = byKey.GetValueOrDefault(player.Champion);
@@ -728,4 +805,96 @@ public sealed class GamePlayerViewModel
     public GameIconViewModel? SecondaryTree { get; }
     public bool HasRunes => Keystone is not null;
     public FontWeight NameWeight => IsYou ? FontWeight.Bold : FontWeight.Normal;
+
+    /// <summary>The name opens the player's quick details (not for players taken out at their request).</summary>
+    public bool CanShowDetails => _row is not null && !(Player.Removed && !IsYou);
+
+    [RelayCommand]
+    private void ShowDetails()
+    {
+        if (CanShowDetails) _row!.ShowPlayer(this);
+    }
+
+    /// <summary>Their ranked entries now (null until looked up, or when Riot didn't answer for them; empty: unranked).</summary>
+    public IReadOnlyList<RiotRank>? Ranks { get; private set; }
+
+    /// <summary>"Gold II, 64 LP" or "Unranked" in the game's queue, under the name; null until looked up.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRank))]
+    private string? _rankText;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RankOpacity))]
+    private bool _isUnranked;
+
+    public bool HasRank => RankText is not null;
+    public double RankOpacity => IsUnranked ? 0.6 : 1;
+
+    /// <summary>Solo/Duo, then Flex: the quick details' rank lines.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<PlayerRankLineViewModel> _rankLines = [];
+
+    internal void SetRanks(IReadOnlyList<RiotRank>? ranks, string queue)
+    {
+        Ranks = ranks;
+        if (ranks is null)
+        {
+            RankText = null;
+            RankLines = [];
+            return;
+        }
+        var rank = ranks.FirstOrDefault(r => r.Queue == queue);
+        IsUnranked = rank is null;
+        RankText = rank is null ? L.T("Unranked") : MainWindowViewModel.RankText(rank.Tier, rank.Division, rank.Lp);
+        RankLines = [PlayerRankLineViewModel.For(RiotRank.Solo, ranks), PlayerRankLineViewModel.For(RiotRank.Flex, ranks)];
+    }
+}
+
+/// <summary>One queue's rank in a player's quick details: tier and LP, this season's record and Riot's flags.</summary>
+public sealed record PlayerRankLineViewModel(string Queue, string RankText, bool IsUnranked, string RecordText, IReadOnlyList<PlayerRankTag> Tags)
+{
+    public double Opacity => IsUnranked ? 0.6 : 1;
+    public bool HasRecord => RecordText.Length > 0;
+    public bool HasTags => Tags.Count > 0;
+
+    internal static PlayerRankLineViewModel For(string queue, IReadOnlyList<RiotRank> ranks)
+    {
+        var name = MainWindowViewModel.QueueName(queue);
+        if (ranks.FirstOrDefault(r => r.Queue == queue) is not { } r) return new(name, L.T("Unranked"), true, "", []);
+        var games = r.Wins + r.Losses;
+        var record = games == 0 ? "" : L.F("{0} · {1} this season", PlayerStatsFormat.Record(r.Wins, r.Losses), PlayerStatsFormat.Percent((double)r.Wins / games));
+        var tags = new List<PlayerRankTag>();
+        if (r.HotStreak) tags.Add(new(L.T("Win streak"), L.T("Won 3 or more games in a row")));
+        if (r.FreshBlood) tags.Add(new(L.T("New to this league"), L.T("Moved into this league recently")));
+        if (r.Veteran) tags.Add(new(L.T("Veteran"), L.T("100 or more games in this league")));
+        if (r.Inactive) tags.Add(new(L.T("Inactive"), L.T("Hasn't played ranked in a while, so their rank can drop")));
+        return new(name, MainWindowViewModel.RankText(r.Tier, r.Division, r.Lp), false, record, tags);
+    }
+}
+
+/// <summary>A flag Riot gives with a rank ("Win streak"), with what it means.</summary>
+public sealed record PlayerRankTag(string Text, string Tip);
+
+/// <summary>A player's quick details (their name clicked in an opened game): ranks now, your games with them, Copy Riot ID.</summary>
+public sealed partial class PlayerDetailsViewModel(GameRowViewModel row, GamePlayerViewModel player, PlayerTogether? together, IShell shell) : ObservableObject
+{
+    public GameRowViewModel Row { get; } = row;
+    public GamePlayerViewModel Player { get; } = player;
+    public string Title => Player.RiotId;
+    public string PlayedText => L.F("Played {0} in this game", Player.ChampionName);
+    public bool HasTogether => together is not null;
+    public string WithText => together is { WithGames: > 0 } t
+        ? L.F("{0} · {1}", L.P("{0} game on your team", "{0} games on your team", t.WithGames), PlayerStatsFormat.Record(t.WithWins, t.WithGames - t.WithWins))
+        : L.T("No games on your team");
+    public string AgainstText => together is { AgainstGames: > 0 } t
+        ? L.F("{0} · {1}", L.P("{0} game against you", "{0} games against you", t.AgainstGames), PlayerStatsFormat.Record(t.AgainstWins, t.AgainstGames - t.AgainstWins))
+        : L.T("No games against you");
+    public bool CanCopy => Player.Player.Name.Length > 0;
+
+    [RelayCommand]
+    private async Task CopyRiotIdAsync()
+    {
+        if (await shell.CopyTextAsync(Player.RiotId)) shell.ShowToast(L.F("Copied {0}", Player.RiotId), ToastKind.Success);
+        else shell.ShowToast(L.T("Couldn't access the clipboard."), ToastKind.Error);
+    }
 }

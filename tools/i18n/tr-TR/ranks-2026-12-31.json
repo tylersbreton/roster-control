@@ -1,0 +1,34 @@
+{
+ "list": "2026-12-31-ranks",
+ "items": [
+  "Bu sezon {0} · {1}",
+  {
+   "one": "Sana karşı {0} maç",
+   "other": "Sana karşı {0} maç"
+  },
+  {
+   "one": "Senin takımında {0} maç",
+   "other": "Senin takımında {0} maç"
+  },
+  "Bu ligde 100 veya daha fazla maç",
+  "Riot ID'yi kopyala",
+  "Kademeler sorgulanamadı. {0}",
+  "Bu maç dahil, bu cihazda kayıtlı maçlardan. Galibiyet ve yenilgiler senin sonuçlarındır.",
+  "Bir süredir dereceli oynamadı, bu yüzden kademesi düşebilir",
+  "Aktif değil",
+  "Kademeler sorgulanıyor…",
+  "Bu lige yakın zamanda geçti",
+  "Bu ligde yeni",
+  "Sana karşı maç yok",
+  "Senin takımında maç yok",
+  "Bu maçta {0} oynadı",
+  "Oyuncu",
+  "Hızlı bilgiler: kademe ve birlikte oynadığınız maçlar",
+  "ŞU ANKİ KADEME",
+  "Gösterilen kademeler her oyuncunun güncel {0} kademesidir, bu maçtaki kademesi değil.",
+  "Şu anki kademesi; bu maçtaki kademesi değil. Galibiyet ve yenilgiler bu sezona ait.",
+  "Kıdemli",
+  "Art arda 3 veya daha fazla maç kazandı",
+  "ONUNLA OYNADIĞIN MAÇLAR"
+ ]
+}

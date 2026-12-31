@@ -4097,6 +4097,108 @@ public class AppScreenTests
     }
 
     /// <summary>
+    /// An opened game shows each player's rank now (the game's queue; you too) with a note that it's current, and a name
+    /// opens the player's quick details: both queues with Riot's flags, your games with them, Copy Riot ID. Desktop and phone.
+    /// </summary>
+    [AvaloniaTest, Order(64)]
+    public void Opened_game_shows_ranks_and_player_quick_details()
+    {
+        var window = Window();
+        ConnectTestAccount();
+        try
+        {
+            var connected = Vm.PlayerStats;
+            WaitFor(() => Vm.PlayerStats is { } stats && stats != connected && !Vm.IsRiotBusy, 400);
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.Games));
+            var games = Vm.Games!;
+            UiTestHost.Settle(2);
+            var game = games.Games.First(g => g.Match.Players.Any(p => p.Puuid == "duo-friend") && g.Match.Players.Any(p => p.Puuid == "repeat-rival") && g.Match.Queue == 420);
+            var asked = Riot.RankLookups.Count;
+            game.IsExpanded = true;
+            WaitFor(() => game.HasRanks);
+            Assert.That(Riot.RankLookups, Has.Count.EqualTo(asked + 1), "one lookup for the game");
+            Assert.That(Riot.RankLookups[^1], Has.Count.EqualTo(10), "all ten, you included");
+            var players = game.Teams.SelectMany(t => t.Players).ToList();
+            Assert.That(players.Single(p => p.IsYou).RankText, Is.EqualTo("Gold II, 64 LP"));
+            Assert.That(players.Single(p => p.Player.Puuid == "repeat-rival").RankText, Is.EqualTo("Diamond III, 41 LP"));
+            var unranked = players.Single(p => p.Player.Puuid.StartsWith("ally-1-", StringComparison.Ordinal));
+            Assert.That((unranked.RankText, unranked.RankOpacity), Is.EqualTo(("Unranked", 0.6)));
+            Assert.That(game.RanksNote, Is.EqualTo("Ranks are each player's current Solo/Duo rank, not the rank they had in this game."));
+            UiTestHost.Settle(5);
+            Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(s => s.Name == "GameRanksNote" && s.IsEffectivelyVisible), Is.True);
+
+            // A name opens their quick details.
+            var friend = players.Single(p => p.Player.Puuid == "duo-friend");
+            friend.ShowDetailsCommand.Execute(null);
+            var details = games.PlayerDetails!;
+            Assert.That(games.IsPlayerDetailsOpen, Is.True);
+            Assert.That(details.Title, Is.EqualTo(friend.RiotId));
+            Assert.That(details.Player.RankLines.Select(l => (l.Queue, l.RankText)),
+                Is.EqualTo(new[] { ("Ranked Solo/Duo", "Platinum IV, 23 LP"), ("Ranked Flex", "Gold I, 70 LP") }));
+            Assert.That(details.Player.RankLines[0].RecordText, Is.EqualTo("88W 80L · 52% this season"));
+            Assert.That(details.Player.RankLines[0].Tags.Select(t => t.Text), Is.EqualTo(new[] { "Win streak", "Veteran" }));
+            Assert.That(details.HasTogether, Is.True);
+            Assert.That(details.WithText, Does.Match(@"^\d+ games on your team · \d+W \d+L$"));
+            Assert.That(details.AgainstText, Is.EqualTo("No games against you"));
+            var rival = players.Single(p => p.Player.Puuid == "repeat-rival");
+            rival.ShowDetailsCommand.Execute(null);
+            Assert.That(games.PlayerDetails!.Player.RankLines.Select(l => l.RankText), Is.EqualTo(new[] { "Diamond III, 41 LP", "Unranked" }));
+            Assert.That(games.PlayerDetails.Player.RankLines[0].Tags.Select(t => t.Text), Is.EqualTo(new[] { "Inactive" }));
+            Assert.That(games.PlayerDetails.AgainstText, Does.Match(@"^\d+ games against you · \d+W \d+L$"));
+            // You: no "games with them".
+            players.Single(p => p.IsYou).ShowDetailsCommand.Execute(null);
+            Assert.That(games.PlayerDetails.HasTogether, Is.False);
+            friend.ShowDetailsCommand.Execute(null);
+            UiTestHost.Settle(10);
+            WaitForImages(12);
+            Assert.That(window.GetVisualDescendants().OfType<StackPanel>().Any(s => s.Name == "PlayerDetails" && s.IsEffectivelyVisible), Is.True, "the card shows");
+            Capture("62f-player-details");
+            games.IsPlayerDetailsOpen = false;
+            UiTestHost.Settle(2);
+            window.GetVisualDescendants().OfType<ItemsControl>().First(c => c.Name == "GameTeams" && c.IsEffectivelyVisible).BringIntoView();
+            UiTestHost.Settle(10);
+            WaitForImages(12);
+            Capture("62e-game-ranks");
+
+            // On a phone: the rank under each name, the details as a bottom sheet.
+            CloseWindow(_window);
+            _window = null;
+            DeviceInfo.IsTouch = true;
+            DeviceInfo.IsPhone = true;
+            var view = new MainView { DataContext = Vm };
+            var phone = new Window { Content = view, Width = 402, Height = 874 };
+            phone.Show();
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(UiTestHost.ScreenshotDirectory, "devices"));
+                Vm.Toasts.Clear();
+                UiTestHost.Settle(10);
+                view.GetVisualDescendants().OfType<ItemsControl>().First(c => c.Name == "GameTeams" && c.IsEffectivelyVisible).BringIntoView();
+                UiTestHost.Settle(5);
+                WaitForImages(12);
+                phone.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-game-ranks.png"));
+                friend.ShowDetailsCommand.Execute(null);
+                UiTestHost.Settle(15);
+                WaitForImages(12);
+                phone.CaptureRenderedFrame()?.Save(Path.Combine(UiTestHost.ScreenshotDirectory, "devices", "iphone-player-details.png"));
+                games.IsPlayerDetailsOpen = false;
+                UiTestHost.Settle(5);
+            }
+            finally
+            {
+                DeviceInfo.IsTouch = false;
+                DeviceInfo.IsPhone = false;
+                CloseWindow(phone);
+            }
+            game.IsExpanded = false;
+        }
+        finally
+        {
+            RemoveTestAccount();
+        }
+    }
+
+    /// <summary>
     /// The timelines' statistics on a phone: the champions' ranges on Insights, and where your gold comes from, CS efficiency
     /// and where you spend your time on Roles, each fitting the narrow screen (the heat map above its zone bars). Last in its
     /// process: it fetches the games and their timelines, which later tests don't expect.

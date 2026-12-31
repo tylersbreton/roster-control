@@ -1,0 +1,38 @@
+{
+ "list": "2026-12-31-ranks",
+ "items": [
+  "{0} · {1} w tym sezonie",
+  {
+   "one": "{0} gra przeciwko tobie",
+   "few": "{0} gry przeciwko tobie",
+   "many": "{0} gier przeciwko tobie",
+   "other": "{0} gier przeciwko tobie"
+  },
+  {
+   "one": "{0} gra w twojej drużynie",
+   "few": "{0} gry w twojej drużynie",
+   "many": "{0} gier w twojej drużynie",
+   "other": "{0} gier w twojej drużynie"
+  },
+  "Co najmniej 100 gier w tej lidze",
+  "Kopiuj Riot ID",
+  "Nie udało się sprawdzić rang. {0}",
+  "Na podstawie gier zapisanych na tym urządzeniu, łącznie z tą. Bilanse to twoje zwycięstwa i porażki.",
+  "Od jakiegoś czasu bez gier rankingowych, więc ranga może spaść",
+  "Brak aktywności",
+  "Sprawdzanie rang…",
+  "Niedawno w tej lidze",
+  "Nowość w tej lidze",
+  "Brak gier przeciwko tobie",
+  "Brak gier w twojej drużynie",
+  "Postać w tej grze: {0}",
+  "Gracz",
+  "Szczegóły: ranga i wasze wspólne gry",
+  "RANGA TERAZ",
+  "Rangi to obecna ranga {0} każdego gracza, a nie ta, którą miał w tej grze.",
+  "Obecna ranga tego gracza, a nie ta z tej gry. Zwycięstwa i porażki są z tego sezonu.",
+  "Weteran",
+  "Co najmniej 3 zwycięstwa z rzędu",
+  "TWOJE GRY Z TYM GRACZEM"
+ ]
+}
