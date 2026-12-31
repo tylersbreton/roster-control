@@ -72,6 +72,25 @@ public sealed class FakeRiot : IRiotService
     }
 
     /// <summary>A made-up 25 minutes: you (player 0) a little ahead of your lane opponent (player 1), your build and skill order.</summary>
+    /// <summary>The players asked for in each rank lookup (an opened game's scoreboard).</summary>
+    public List<IReadOnlyCollection<string>> RankLookups { get; } = [];
+
+    /// <summary>Ranks now: you as the refresh says, Teammate1 (duo-friend) on a hot streak, Rival2 (repeat-rival) inactive, Teammate2s unranked.</summary>
+    public Task<IReadOnlyDictionary<string, IReadOnlyList<RiotRank>>> GetRanksAsync(string platform, IReadOnlyCollection<string> puuids, CancellationToken cancellationToken = default)
+    {
+        RankLookups.Add(puuids);
+        IReadOnlyList<RiotRank> For(string puuid) => puuid switch
+        {
+            Puuid => [Solo, new RiotRank(RiotRank.Flex, "SILVER", "I", 12, 9, 7)],
+            "duo-friend" => [new RiotRank(RiotRank.Solo, "PLATINUM", "IV", 23, 88, 80, HotStreak: true, Veteran: true), new RiotRank(RiotRank.Flex, "GOLD", "I", 70, 12, 10)],
+            "repeat-rival" => [new RiotRank(RiotRank.Solo, "DIAMOND", "III", 41, 140, 120, Inactive: true)],
+            _ when puuid.StartsWith("ally-1-", StringComparison.Ordinal) => [],
+            _ when puuid.StartsWith("enemy-mid-", StringComparison.Ordinal) => [new RiotRank(RiotRank.Solo, "GOLD", "I", 80, 50, 44, FreshBlood: true)],
+            _ => [new RiotRank(RiotRank.Solo, "SILVER", "II", 35, 30, 31)],
+        };
+        return Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<RiotRank>>>(puuids.Distinct().ToDictionary(p => p, For));
+    }
+
     /// <summary>Timelines "on the device": the ones fetched so far.</summary>
     public Dictionary<string, RiotTimeline> SavedTimelines { get; } = [];
 

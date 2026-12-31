@@ -1,0 +1,34 @@
+{
+ "list": "2026-12-31-ranks",
+ "items": [
+  "{0} · {1} nesta temporada",
+  {
+   "one": "{0} partida contra você",
+   "other": "{0} partidas contra você"
+  },
+  {
+   "one": "{0} partida no seu time",
+   "other": "{0} partidas no seu time"
+  },
+  "100 ou mais partidas nesta liga",
+  "Copiar Riot ID",
+  "Não foi possível consultar os elos. {0}",
+  "Com base nas partidas salvas neste dispositivo, incluindo esta. Os retrospectos são as suas vitórias e derrotas.",
+  "Não joga ranqueadas há um tempo, então o elo pode cair",
+  "Inativo",
+  "Consultando elos…",
+  "Entrou nesta liga recentemente",
+  "Novo nesta liga",
+  "Nenhuma partida contra você",
+  "Nenhuma partida no seu time",
+  "Jogou de {0} nesta partida",
+  "Jogador",
+  "Detalhes rápidos: elo e partidas juntos",
+  "ELO ATUAL",
+  "Os elos são o elo {0} atual de cada jogador, não o que ele tinha nesta partida.",
+  "O elo desse jogador agora, não o que ele tinha nesta partida. Vitórias e derrotas são desta temporada.",
+  "Veterano",
+  "Venceu 3 ou mais partidas seguidas",
+  "SUAS PARTIDAS COM ESSE JOGADOR"
+ ]
+}

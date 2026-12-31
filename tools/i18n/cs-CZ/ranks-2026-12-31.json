@@ -1,0 +1,36 @@
+{
+ "list": "2026-12-31-ranks",
+ "items": [
+  "{0} · {1} v této sezóně",
+  {
+   "one": "{0} hra proti tobě",
+   "few": "{0} hry proti tobě",
+   "other": "{0} her proti tobě"
+  },
+  {
+   "one": "{0} hra ve tvém týmu",
+   "few": "{0} hry ve tvém týmu",
+   "other": "{0} her ve tvém týmu"
+  },
+  "100 a více her v této lize",
+  "Kopírovat Riot ID",
+  "Hodnocení se nepodařilo vyhledat. {0}",
+  "Z her uložených v tomto zařízení, včetně této. Bilance jsou tvé výhry a prohry.",
+  "Delší dobu bez hodnocené hry, takže hodnocení může klesnout",
+  "Neaktivní",
+  "Vyhledávání hodnocení…",
+  "V této lize teprve krátce",
+  "Nově v této lize",
+  "Žádné hry proti tobě",
+  "Žádné hry ve tvém týmu",
+  "V této hře za šampiona {0}",
+  "Hráč",
+  "Rychlé detaily: hodnocení a vaše společné hry",
+  "HODNOCENÍ TEĎ",
+  "Hodnocení jsou aktuální hodnocení hráčů ve frontě {0}, ne ta, která měli v této hře.",
+  "Hodnocení právě teď, ne to z této hry. Výhry a prohry jsou z této sezóny.",
+  "Veterán",
+  "3 nebo více výher v řadě",
+  "TVÉ HRY S TÍMTO HRÁČEM"
+ ]
+}

@@ -604,6 +604,12 @@
   ]
  },
  {
+  "key": "{0} · {1} this season",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "{0} · {1}: {2}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
@@ -1172,6 +1178,20 @@
    "src/RosterControl.UI/ViewModels/RostersViewModel.Suggestions.cs",
    "src/RosterControl.UI/ViewModels/StatTrendViewModel.cs",
    "src/RosterControl.UI/ViewModels/YourRunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} games against you",
+  "plural": "{0} game against you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} games on your team",
+  "plural": "{0} game on your team",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -2479,6 +2499,12 @@
   "key": "10–20 min",
   "files": [
    "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
+  ]
+ },
+ {
+  "key": "100 or more games in this league",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -5604,6 +5630,7 @@
  {
   "key": "Copied {0}",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/ShareCodeViewModel.cs"
   ]
  },
@@ -5693,6 +5720,12 @@
   "key": "Copy of this roster",
   "files": [
    "src/RosterControl.UI/Views/RostersView.axaml"
+  ]
+ },
+ {
+  "key": "Copy Riot ID",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {
@@ -5835,6 +5868,7 @@
   "key": "Couldn't access the clipboard.",
   "files": [
    "src/RosterControl.UI/ViewModels/ChampionDetailViewModel.cs",
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/PageViewModels.cs",
    "src/RosterControl.UI/ViewModels/Shared.cs"
   ]
@@ -5885,6 +5919,12 @@
   "key": "Couldn't load the tips. Check your connection and try again.",
   "files": [
    "src/RosterControl.UI/ViewModels/TipJarViewModel.cs"
+  ]
+ },
+ {
+  "key": "Couldn't look up ranks. {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -7815,6 +7855,7 @@
  {
   "key": "Flex",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
@@ -7979,6 +8020,12 @@
   "key": "From the game files (patch {0}, via Community Dragon). The Abilities tab's calculator works these out for a champion, level and items.",
   "files": [
    "src/RosterControl.UI/ViewModels/RunesViewModel.cs"
+  ]
+ },
+ {
+  "key": "From the games saved on this device, this one included. Records are your wins and losses.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {
@@ -8560,6 +8607,12 @@
   ]
  },
  {
+  "key": "Hasn't played ranked in a while, so their rank can drop",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "HEAD TO HEAD",
   "files": [
    "src/RosterControl.UI/Views/CompareView.axaml"
@@ -9089,6 +9142,12 @@
   "files": [
    "src/RosterControl.UI/Views/ChampionView.axaml",
    "src/RosterControl.UI/Views/CompareView.axaml"
+  ]
+ },
+ {
+  "key": "Inactive",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -10324,6 +10383,12 @@
   ]
  },
  {
+  "key": "Looking up ranks…",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Losing streaks too",
   "files": [
    "src/RosterControl.UI/Views/OverlaysView.axaml"
@@ -11118,6 +11183,12 @@
   ]
  },
  {
+  "key": "Moved into this league recently",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "Movement",
   "files": [
    "src/RosterControl.Core/Rules/ItemCatalog.cs"
@@ -11375,6 +11446,12 @@
   "key": "NEW TIER LIST",
   "files": [
    "src/RosterControl.UI/Views/TierListsView.axaml"
+  ]
+ },
+ {
+  "key": "New to this league",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -11669,6 +11746,12 @@
   ]
  },
  {
+  "key": "No games against you",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "No games as {0} against {1} yet. With your other champions: {2}.",
   "files": [
    "src/RosterControl.UI/ViewModels/MatchupOverviewViewModel.History.cs"
@@ -11712,6 +11795,12 @@
  },
  {
   "key": "No games match these filters.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "No games on your team",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
@@ -13765,6 +13854,12 @@
   ]
  },
  {
+  "key": "Played {0} in this game",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
   "key": "PLAYED AGAINST",
   "files": [
    "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
@@ -13774,6 +13869,12 @@
   "key": "PLAYED WITH",
   "files": [
    "src/RosterControl.UI/Views/MatchupInsightsView.axaml"
+  ]
+ },
+ {
+  "key": "Player",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {
@@ -14042,6 +14143,12 @@
   ]
  },
  {
+  "key": "Quick details: rank and your games together",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Quick look",
   "files": [
    "src/RosterControl.Desktop/Services/MacMenu.cs",
@@ -14215,6 +14322,12 @@
   ]
  },
  {
+  "key": "RANK NOW",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Ranked Flex",
   "files": [
    "src/RosterControl.UI/Controls/GameCardImage.cs",
@@ -14256,6 +14369,12 @@
   "key": "Ranks above {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Ranks are each player's current {0} rank, not the rank they had in this game.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -16429,6 +16548,7 @@
  {
   "key": "Solo/Duo",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Riot.cs"
@@ -17997,6 +18117,12 @@
   ]
  },
  {
+  "key": "Their rank right now, not the one they had in this game. Wins and losses are this season's.",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
+  ]
+ },
+ {
   "key": "Their side's lanes",
   "files": [
    "src/RosterControl.UI/ViewModels/GameStatsViewModels.cs"
@@ -18735,6 +18861,7 @@
  {
   "key": "Unranked",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.HomeWidgets.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
@@ -18906,6 +19033,12 @@
   "key": "Version {0} ready",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Updates.cs"
+  ]
+ },
+ {
+  "key": "Veteran",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -19387,6 +19520,7 @@
  {
   "key": "Win streak",
   "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs",
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Overlays.cs",
    "src/RosterControl.UI/ViewModels/OverlayPartViewModels.cs"
   ]
@@ -19517,6 +19651,12 @@
   "key": "won {0}, lost {1}",
   "files": [
    "src/RosterControl.UI/ViewModels/GameTimelineViewModel.cs"
+  ]
+ },
+ {
+  "key": "Won 3 or more games in a row",
+  "files": [
+   "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
   ]
  },
  {
@@ -20131,6 +20271,12 @@
   "key": "YOUR GAMES ON {0}",
   "files": [
    "src/RosterControl.UI/ViewModels/MetaViewModel.YourGames.cs"
+  ]
+ },
+ {
+  "key": "YOUR GAMES WITH THEM",
+  "files": [
+   "src/RosterControl.UI/Views/GamesView.axaml"
   ]
  },
  {

@@ -1,0 +1,34 @@
+{
+ "list": "2026-12-31-ranks",
+ "items": [
+  "{0} · {1} ebben a szezonban",
+  {
+   "one": "{0} meccs ellened",
+   "other": "{0} meccs ellened"
+  },
+  {
+   "one": "{0} meccs a csapatodban",
+   "other": "{0} meccs a csapatodban"
+  },
+  "100 vagy több meccs ebben a ligában",
+  "Riot ID másolása",
+  "Nem sikerült lekérni a rangokat. {0}",
+  "Az ezen az eszközön mentett meccsekből, ezt is beleértve. A mérleg a te győzelmeidet és vereségeidet mutatja.",
+  "Egy ideje nem játszott rangsorolt meccset, ezért csökkenhet a rangja",
+  "Inaktív",
+  "Rangok lekérése…",
+  "Nemrég került ebbe a ligába",
+  "Új ebben a ligában",
+  "Nincs meccs ellened",
+  "Nincs meccs a csapatodban",
+  "Ezen a meccsen ezzel játszott: {0}",
+  "Játékos",
+  "Gyors részletek: rang és közös meccseitek",
+  "JELENLEGI RANG",
+  "A rangok a játékosok jelenlegi {0} rangját mutatják, nem azt, amit ezen a meccsen viseltek.",
+  "A jelenlegi rangja, nem az, ami ezen a meccsen volt. A győzelmek és vereségek az idei szezonból valók.",
+  "Veterán",
+  "Legalább 3 meccset nyert zsinórban",
+  "KÖZÖS MECCSEITEK"
+ ]
+}

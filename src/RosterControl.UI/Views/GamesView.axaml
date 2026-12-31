@@ -528,7 +528,16 @@
           </StackPanel>
         </Grid>
       </Panel>
-      <ItemsControl ItemsSource="{Binding Teams}">
+      <!-- Ranks: each player's rank now, looked up when the game is opened -->
+      <StackPanel Name="GameRanksNote" Spacing="4" IsVisible="{Binding !Remake}">
+        <TextBlock Text="{Binding RanksNote}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasRanks}" />
+        <TextBlock c:Tr.Text="Looking up ranks…" Classes="caption" IsVisible="{Binding ShowRanksLoading}" />
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasRanksError}">
+          <TextBlock Text="{Binding RanksErrorText}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="small" Margin="10,0,0,0" Command="{Binding RetryRanksCommand}" c:Tr.Content="Try again" />
+        </Grid>
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding Teams}" Name="GameTeams">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:GameTeamViewModel">
@@ -558,11 +567,15 @@
                         <c:AssetImage Source="{Binding ChampionIconUrl}" Width="30" Height="30" CornerRadius="5" Zoom="1.1" FallbackText="{Binding ChampionName}" ToolTip.Tip="{Binding ChampionName}" />
                       </Panel>
                       <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0">
-                        <TextBlock Text="{Binding RiotId}" FontWeight="{Binding NameWeight}" TextTrimming="CharacterEllipsis" />
+                        <Button Classes="plain playername" Command="{Binding ShowDetailsCommand}" HorizontalAlignment="Left"
+                                c:Tr.Tip="Quick details: rank and your games together">
+                          <TextBlock Text="{Binding RiotId}" FontWeight="{Binding NameWeight}" TextTrimming="CharacterEllipsis" />
+                        </Button>
                         <StackPanel Orientation="Horizontal" Spacing="4">
                           <c:AssetImage Source="{Binding RoleIconUrl}" Width="12" Height="12" CornerRadius="0" ShowPlaceholder="False" IsVisible="{Binding HasRole}" VerticalAlignment="Center" />
                           <TextBlock Text="{Binding ChampionName}" Classes="caption" VerticalAlignment="Center" />
                         </StackPanel>
+                        <TextBlock Text="{Binding RankText}" Classes="caption" FontWeight="SemiBold" Opacity="{Binding RankOpacity}" IsVisible="{Binding HasRank}" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
                       <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="78">
                         <TextBlock Text="{Binding KdaText}" Classes="num" FontWeight="SemiBold" HorizontalAlignment="Right" />
@@ -686,6 +699,13 @@
     </DataTemplate>
   </UserControl.Resources>
   <UserControl.Styles>
+    <!-- A scoreboard player's name: opens their quick details -->
+    <Style Selector="Button.playername">
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.playername:pointerover TextBlock">
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
     <!-- Phones and narrow windows: the scoreboard's CS and damage columns give the names room -->
     <Style Selector="v|GamesView.narrow :is(Control).wideonly">
       <Setter Property="IsVisible" Value="False" />
@@ -830,6 +850,68 @@
       <!-- Filters: queue, role (not for ARAM), champion -->
       <!-- Phones: the queue and role on one line, which opens them in a sheet -->
       <Panel IsVisible="{Binding HasAccount}">
+      <!-- A player's quick details (their name clicked in an opened game): a card, a bottom sheet on phones -->
+      <c:Sheet InlineWhenWide="False" CardWidth="420" IsOpen="{Binding IsPlayerDetailsOpen, Mode=TwoWay}" c:Tr.Title="Player" Name="PlayerDetailsSheet">
+        <ContentControl Content="{Binding PlayerDetails}">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="vm:PlayerDetailsViewModel">
+              <StackPanel Spacing="14" Margin="18,0,18,18" Name="PlayerDetails">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <c:AssetImage Source="{Binding Player.ChampionIconUrl}" Width="40" Height="40" CornerRadius="6" Zoom="1.1" FallbackText="{Binding Player.ChampionName}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding PlayedText}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="small" Command="{Binding CopyRiotIdCommand}" IsVisible="{Binding CanCopy}" VerticalAlignment="Center" Name="CopyRiotId">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:LucideIcon Kind="copy" Width="13" Height="13" VerticalAlignment="Center" />
+                      <TextBlock c:Tr.Text="Copy Riot ID" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <StackPanel Spacing="6">
+                  <TextBlock c:Tr.Text="RANK NOW" Classes="overline" />
+                  <TextBlock c:Tr.Text="Looking up ranks…" Classes="caption" IsVisible="{Binding Row.IsRanksLoading}" />
+                  <TextBlock Text="{Binding Row.RanksErrorText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding Row.HasRanksError}" />
+                  <ItemsControl ItemsSource="{Binding Player.RankLines}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PlayerRankLineViewModel">
+                        <Border CornerRadius="8" Padding="12,8" Background="{DynamicResource Brush.SurfaceSunken}">
+                          <StackPanel Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{Binding Queue}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="1" Text="{Binding RankText}" FontWeight="SemiBold" Opacity="{Binding Opacity}" Margin="10,0,0,0" />
+                            </Grid>
+                            <TextBlock Text="{Binding RecordText}" Classes="caption" IsVisible="{Binding HasRecord}" HorizontalAlignment="Right" />
+                            <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding HasTags}">
+                              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PlayerRankTag">
+                                  <Border CornerRadius="10" Padding="8,2" Background="{DynamicResource Brush.SurfaceHover}" ToolTip.Tip="{Binding Tip}">
+                                    <TextBlock Text="{Binding Text}" Classes="caption" />
+                                  </Border>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock c:Tr.Text="Their rank right now, not the one they had in this game. Wins and losses are this season's." Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Spacing="4" IsVisible="{Binding HasTogether}">
+                  <TextBlock c:Tr.Text="YOUR GAMES WITH THEM" Classes="overline" />
+                  <TextBlock Text="{Binding WithText}" />
+                  <TextBlock Text="{Binding AgainstText}" />
+                  <TextBlock c:Tr.Text="From the games saved on this device, this one included. Records are your wins and losses." Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
+      </c:Sheet>
       <c:Sheet PhoneOnly="True" IsOpen="{Binding FiltersOpen, Mode=TwoWay}" c:Tr.Title="Filters" Name="GamesFiltersSheet">
         <StackPanel Classes="filterform">
           <StackPanel>

@@ -177,6 +177,11 @@ public sealed partial class MainWindowViewModel
         return timeline;
     }
 
+    /// <summary>An opened game's players' ranks now (the Riot client reuses them for a few minutes).</summary>
+    public Task<IReadOnlyDictionary<string, IReadOnlyList<RiotRank>>> LoadRanksAsync(RiotMatch match, CancellationToken cancellationToken = default) =>
+        _riot.GetRanksAsync(match.Platform.Length > 0 ? match.Platform : RiotAccount?.Platform ?? "na1",
+            match.Players.Select(p => p.Puuid).Where(p => p.Length > 0).ToList(), cancellationToken);
+
     private void InitRiot(IRiotService riot)
     {
         _riot = riot;

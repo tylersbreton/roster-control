@@ -304,6 +304,60 @@ public sealed class RiotClient : IRiotService
         }
     }
 
+    /// <summary>How long a player's rank is reused before it's asked for again.</summary>
+    internal static readonly TimeSpan RanksFor = TimeSpan.FromMinutes(10);
+    private readonly Dictionary<string, (DateTimeOffset At, IReadOnlyList<RiotRank> Ranks)> _ranks = [];
+    private static readonly System.Text.RegularExpressions.Regex PuuidPattern = new("^[A-Za-z0-9_-]{60,100}$");
+
+    public async Task<IReadOnlyDictionary<string, IReadOnlyList<RiotRank>>> GetRanksAsync(string platform, IReadOnlyCollection<string> puuids, CancellationToken cancellationToken = default)
+    {
+        var found = new Dictionary<string, IReadOnlyList<RiotRank>>();
+        var ask = new List<string>();
+        var now = _time.GetUtcNow();
+        lock (_ranks)
+        {
+            foreach (var puuid in puuids.Distinct())
+            {
+                // Players taken out at their request have no PUUID left to ask with.
+                if (!PuuidPattern.IsMatch(puuid)) continue;
+                if (_ranks.TryGetValue(platform + "/" + puuid, out var kept) && now - kept.At < RanksFor && now >= kept.At) found[puuid] = kept.Ranks;
+                else ask.Add(puuid);
+            }
+        }
+        // Riot's rate limit: the players not asked yet are asked once more after a short wait.
+        for (var attempt = 0; ask.Count > 0; attempt++)
+        {
+            using var response = await PostAsync("v1/riot/ranks", new { platform, puuids = ask }, cancellationToken).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await ErrorAsync(response, cancellationToken).ConfigureAwait(false);
+                if (response.StatusCode == HttpStatusCode.TooManyRequests && error is { Code: "rate_limited" } busy && attempt == 0 && (busy.RetryAfter ?? 10) <= 15)
+                {
+                    await _delay(TimeSpan.FromSeconds(Math.Max(1, busy.RetryAfter ?? 10)), cancellationToken).ConfigureAwait(false);
+                    continue;
+                }
+                // Still busy on the second try: the players found so far show, the rest don't.
+                if (response.StatusCode == HttpStatusCode.TooManyRequests && found.Count > 0) break;
+                throw Failure(response, error);
+            }
+            var reply = await response.Content.ReadFromJsonAsync<RanksReply>(Json, cancellationToken).ConfigureAwait(false);
+            var at = _time.GetUtcNow();
+            lock (_ranks)
+            {
+                foreach (var (puuid, ranks) in reply?.Players ?? [])
+                {
+                    if (!ask.Contains(puuid)) continue;
+                    found[puuid] = ranks ?? [];
+                    _ranks[platform + "/" + puuid] = (at, found[puuid]);
+                }
+            }
+            ask = (reply?.Pending ?? []).Where(ask.Contains).ToList();
+            if (ask.Count == 0 || attempt > 0 || (reply?.RetryAfter ?? 10) > 15) break;
+            await _delay(TimeSpan.FromSeconds(Math.Max(1, reply?.RetryAfter ?? 10)), cancellationToken).ConfigureAwait(false);
+        }
+        return found;
+    }
+
     private async Task<RiotTimeline> FetchTimelineAsync(string platform, string matchId, CancellationToken cancellationToken)
     {
         var path = TimelinePath(matchId);
@@ -467,9 +521,14 @@ public sealed class RiotClient : IRiotService
     private async Task ThrowIfFailedAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         if (response.IsSuccessStatusCode) return;
-        var error = await ErrorAsync(response, cancellationToken).ConfigureAwait(false);
+        throw Failure(response, await ErrorAsync(response, cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <summary>A failed request (its error already read) as a message for the user.</summary>
+    private RiotException Failure(HttpResponseMessage response, ErrorReply? error)
+    {
         _logger.LogWarning("Riot request failed: {Status} {Code}", (int)response.StatusCode, error?.Code);
-        throw new RiotException((response.StatusCode, error?.Code) switch
+        return new RiotException((response.StatusCode, error?.Code) switch
         {
             (HttpStatusCode.TooManyRequests, "limited") => L.T("Too many Riot lookups from this network. Try again in a few minutes."),
             (HttpStatusCode.TooManyRequests, _) => L.T("Riot is busy right now. Try again in a minute."),
@@ -483,6 +542,7 @@ public sealed class RiotClient : IRiotService
     private sealed record AccountReply(string? Puuid, string? GameName, string? TagLine);
     private sealed record IdsReply(Dictionary<string, List<string>>? Ids);
     private sealed record MatchesReply(List<RiotMatch>? Matches, List<string>? Pending, int? RetryAfter);
+    private sealed record RanksReply(Dictionary<string, List<RiotRank>?>? Players, List<string>? Pending, int? RetryAfter);
     private sealed record ProfileReply(List<RiotRank>? Ranks, List<RiotMastery>? Mastery);
     private sealed record ErrorReply(string? Error, string? Code, int? RetryAfter);
     private sealed record TimelineReply(RiotTimeline? Timeline);

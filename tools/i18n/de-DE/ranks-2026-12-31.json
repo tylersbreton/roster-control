@@ -1,0 +1,34 @@
+{
+ "list": "2026-12-31-ranks",
+ "items": [
+  "{0} · {1} in dieser Saison",
+  {
+   "one": "{0} Spiel gegen dich",
+   "other": "{0} Spiele gegen dich"
+  },
+  {
+   "one": "{0} Spiel in deinem Team",
+   "other": "{0} Spiele in deinem Team"
+  },
+  "100 oder mehr Spiele in dieser Liga",
+  "Riot ID kopieren",
+  "Ränge konnten nicht abgefragt werden. {0}",
+  "Aus den auf diesem Gerät gespeicherten Spielen, dieses eingeschlossen. Die Bilanzen sind deine Siege und Niederlagen.",
+  "Hat länger nicht in der Rangliste gespielt, daher kann der Rang sinken",
+  "Inaktiv",
+  "Ränge werden abgefragt …",
+  "Vor Kurzem in diese Liga gekommen",
+  "Neu in dieser Liga",
+  "Keine Spiele gegen dich",
+  "Keine Spiele in deinem Team",
+  "Hat in diesem Spiel {0} gespielt",
+  "Spieler",
+  "Kurzinfo: Rang und eure gemeinsamen Spiele",
+  "RANG JETZT",
+  "Die Ränge sind der aktuelle {0}-Rang jedes Spielers, nicht der Rang in diesem Spiel.",
+  "Der Rang dieses Spielers im Moment, nicht der in diesem Spiel. Siege und Niederlagen sind die dieser Saison.",
+  "Veteran",
+  "3 oder mehr Siege in Folge",
+  "DEINE SPIELE MIT DIESEM SPIELER"
+ ]
+}

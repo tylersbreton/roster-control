@@ -415,6 +415,75 @@ public class RiotTests
         Assert.That(Directory.Exists(client.CacheFolder), Is.False);
     }
 
+    private sealed class MovableClock(DateTimeOffset now) : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = now;
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    [Test]
+    public async Task Players_ranks_are_asked_for_together_and_reused_for_ten_minutes()
+    {
+        var asked = new List<string>();
+        _http.Routes[Base + "v1/riot/ranks"] = request =>
+        {
+            asked.Add(request.Content!.ReadAsStringAsync().Result);
+            return Ok(new
+            {
+                players = new Dictionary<string, object[]>
+                {
+                    [Me] = [new { queue = "RANKED_SOLO_5x5", tier = "GOLD", division = "II", lp = 64, wins = 30, losses = 25, hotStreak = true, veteran = false, freshBlood = false, inactive = false }],
+                    [Them] = [],
+                },
+                pending = Array.Empty<string>(),
+            });
+        };
+        var clock = new MovableClock(DateTimeOffset.UtcNow);
+        var client = Client(clock);
+
+        var ranks = await client.GetRanksAsync("na1", [Me, Them, "removed"]);
+        Assert.That(ranks[Me].Single(), Is.EqualTo(new RiotRank("RANKED_SOLO_5x5", "GOLD", "II", 64, 30, 25, HotStreak: true)));
+        Assert.That(ranks[Them], Is.Empty, "unranked");
+        Assert.That(ranks.ContainsKey("removed"), Is.False, "a player taken out has no PUUID to ask with");
+        Assert.That(asked.Single(), Does.Not.Contain("removed"));
+
+        clock.Now += TimeSpan.FromMinutes(9);
+        await client.GetRanksAsync("na1", [Me, Them]);
+        Assert.That(asked, Has.Count.EqualTo(1), "reused within ten minutes");
+        clock.Now += TimeSpan.FromMinutes(2);
+        await client.GetRanksAsync("na1", [Me]);
+        Assert.That(asked, Has.Count.EqualTo(2), "asked again after");
+        Assert.That(_http.Requests.All(r => !r.RequestUri!.ToString().Contains(Me)), Is.True, "PUUIDs only in the body");
+    }
+
+    [Test]
+    public async Task Players_Riot_was_too_busy_for_are_asked_once_more_then_left_out()
+    {
+        var rounds = 0;
+        _http.Routes[Base + "v1/riot/ranks"] = _ => ++rounds == 1
+            ? Ok(new { players = new Dictionary<string, object[]> { [Me] = [] }, pending = new[] { Them }, retryAfter = 3 })
+            : new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("{\"code\":\"rate_limited\",\"retryAfter\":3}") };
+        var ranks = await Client().GetRanksAsync("na1", [Me, Them]);
+        Assert.That(ranks.Keys, Is.EqualTo(new[] { Me }));
+        Assert.That((rounds, _waits.Single()), Is.EqualTo((2, TimeSpan.FromSeconds(3))));
+
+        _http.Routes[Base + "v1/riot/ranks"] = _ => new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("{\"code\":\"limited\"}") };
+        await Assert.ThrowsAsync<RiotException>(() => Client().GetRanksAsync("na1", [Them]));
+    }
+
+    [Test]
+    public void Your_games_with_a_player_count_beside_and_against_you_without_remakes()
+    {
+        RiotMatch With(long n, bool win, bool together, bool remake = false)
+        {
+            var game = Game(n, RiotQueues.RankedSolo, 103, 238, win, remake: remake);
+            return game with { Players = [game.Players[0], game.Players[1] with { Team = together ? 100 : 200 }] };
+        }
+        var matches = new[] { With(1, true, true), With(2, false, true), With(3, true, false), With(4, true, false, remake: true), Game(5, RiotQueues.RankedSolo, 103, 238, true) with { Players = [Game(5, 420, 103, 238, true).Players[0]] } };
+        Assert.That(PlayerTogether.For(matches, Me, Them), Is.EqualTo(new PlayerTogether(2, 1, 1, 1)));
+        Assert.That(PlayerTogether.For(matches, Me, Me), Is.EqualTo(new PlayerTogether(0, 0, 0, 0)), "not with yourself");
+    }
+
     // ── Post-game summaries, LP history, timelines, removed players ─────────────────────────────────
 
     private static readonly Dictionary<int, string> Names = new() { [103] = "Ahri", [238] = "Zed", [157] = "Yasuo", [86] = "Garen" };
