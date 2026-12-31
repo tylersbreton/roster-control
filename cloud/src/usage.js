@@ -25,7 +25,7 @@ const KINDS = {
   "/v1/sync/get": "sync.get", "/v1/sync/put": "sync.put", "/v1/sync/delete": "sync.delete",
   "/v1/feedback": "feedback", "/v1/feedback/status": "feedback.status", "/v1/errors": "errors",
   "/v1/riot/account": "riot.account", "/v1/riot/match-ids": "riot.match-ids", "/v1/riot/matches": "riot.matches",
-  "/v1/riot/profile": "riot.profile", "/v1/riot/timeline": "riot.timeline",
+  "/v1/riot/profile": "riot.profile", "/v1/riot/ranks": "riot.ranks", "/v1/riot/timeline": "riot.timeline",
 };
 
 /** What a request asked for, as a short name (unknown paths are "other", so the counts can't fill up with junk). */

@@ -9,11 +9,13 @@
 //                                                                                     → {matches: [...], pending: [...],
 //                                                                                        retryAfter?: <seconds>}
 //   POST /v1/riot/profile    {"platform", "puuid"}                                    → {ranks: [...], mastery: [...]}
+//   POST /v1/riot/ranks      {"platform", "puuids": [up to 10 PUUIDs]}                → {players: {<puuid>: [...]},
+//                                                                                        pending: [...], retryAfter?}
 //   POST /v1/riot/timeline   {"platform", "id": <match id>}                           → {timeline: {...}}
 //
 // Every game fetched is kept in D1 (riot_matches, trimmed by trimMatch), so a game is fetched from Riot once, however
 // many players of the app were in it; so is a game's timeline (riot_timelines, trimTimeline), which the app asks for in
-// the background for its player's games and when a game is opened. Rank and mastery are never stored here (the privacy policy says so): the app keeps its own. Riot
+// the background for its player's games and when a game is opened. Rank and mastery are never stored here (the privacy policy says so): the app keeps its own, and other players' ranks (asked for when a game is opened in the app) aren't kept anywhere. Riot
 // IDs, PUUIDs and match ids travel in POST bodies, never in URLs, so request logs don't show who asked for what;
 // nothing here stores who asked. Requests are limited per IP (hashed, as for share codes), and when Riot's own rate
 // limit is reached, the games not fetched yet come back as "pending" with Riot's retry time.
@@ -37,7 +39,8 @@ const accountCluster = platform => PLATFORMS[platform] === "sea" ? "asia" : PLAT
 
 /** The queues the app reads: ranked solo/duo, ranked flex, normal draft (Summoner's Rift) and ARAM, kept apart. */
 export const QUEUES = [420, 440, 400, 450];
-export const MAX_IDS = 10;            // match ids per /v1/riot/matches request (each is parsed, trimmed and gzipped: CPU)
+export const MAX_IDS = 10;
+export const MAX_RANKS = 10;          // players per /v1/riot/ranks request: one game's ten            // match ids per /v1/riot/matches request (each is parsed, trimmed and gzipped: CPU)
 export const MAX_COUNT = 100;         // match ids per queue per /v1/riot/match-ids request (Riot's own maximum)
 export const RIOT_LIMIT = { windowMs: 10 * 60 * 1000, max: 120 }; // requests per IP per 10 minutes
 const ROWS_PER_INSERT = 5;            // 40 values a statement (8 a game), well under D1's 100 bound values
@@ -316,7 +319,7 @@ async function readBody(request) {
 
 /** The routes above. Returns null for any other path. */
 export async function handleRiot(request, env, path, now = Date.now()) {
-  const route = { "/v1/riot/account": account, "/v1/riot/match-ids": matchIds, "/v1/riot/matches": matches, "/v1/riot/profile": profile, "/v1/riot/timeline": timeline }[path];
+  const route = { "/v1/riot/account": account, "/v1/riot/match-ids": matchIds, "/v1/riot/matches": matches, "/v1/riot/profile": profile, "/v1/riot/ranks": ranks, "/v1/riot/timeline": timeline }[path];
   if (!route) return null;
   if (request.method !== "POST") return reply({ error: "Only POST is supported here." }, 405);
   if (!env.RIOT_API_KEY) return reply({ error: "Riot lookups aren't set up on this server.", code: "unavailable" }, 503);
@@ -424,6 +427,33 @@ async function profile(body, platform, env) {
     mastery: (mastery ?? []).map(m => ({ champion: m.championId, level: m.championLevel, points: m.championPoints, lastPlayed: m.lastPlayTime })),
   });
 }
+
+/**
+ * Each player's ranked entries now (Solo/Duo and Flex): an opened game's scoreboard and a player's quick details. Never
+ * stored. Riot's rate limit reached: the players not asked yet come back as "pending" with Riot's retry time.
+ */
+async function ranks(body, platform, env) {
+  const puuids = Array.isArray(body.puuids) ? [...new Set(body.puuids)] : [];
+  if (puuids.length === 0 || puuids.length > MAX_RANKS || puuids.some(p => typeof p !== "string" || !PUUID.test(p)))
+    return reply({ error: `Ask for 1 to ${MAX_RANKS} players.` }, 400);
+  const answers = await Promise.allSettled(puuids.map(p => riot(env, platform, `/lol/league/v4/entries/by-puuid/${p}`)));
+  const players = {}, pending = [];
+  let retryAfter = null;
+  answers.forEach((a, i) => {
+    if (a.status === "fulfilled") { players[puuids[i]] = (a.value ?? []).map(rankEntry); return; }
+    if (!(a.reason instanceof RiotError) || a.reason.status !== 429) throw a.reason;
+    retryAfter = Math.max(retryAfter ?? 0, a.reason.retryAfter ?? 10);
+    pending.push(puuids[i]);
+  });
+  // Nobody answered: as any other Riot refusal.
+  if (pending.length === puuids.length) throw new RiotError(429, retryAfter);
+  return reply({ players, pending, ...(retryAfter !== null ? { retryAfter } : {}) });
+}
+
+const rankEntry = r => ({
+  queue: r.queueType, tier: r.tier, division: r.rank, lp: r.leaguePoints, wins: r.wins, losses: r.losses,
+  hotStreak: !!r.hotStreak, veteran: !!r.veteran, freshBlood: !!r.freshBlood, inactive: !!r.inactive,
+});
 
 async function timeline(body, platform, env, now) {
   const id = typeof body.id === "string" ? body.id : "";
