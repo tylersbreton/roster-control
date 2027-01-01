@@ -2583,6 +2583,105 @@ public class AppScreenTests
         Assert.That(Vm.CanGoBack, Is.True);
     }
 
+    [AvaloniaTest, Order(65)]
+    public void Counter_plan_lists_your_answers_per_role_and_draft_shows_them()
+    {
+        var window = Window();
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.CounterPlan));
+        var page = Vm.CounterPlan!;
+        Assert.That(Vm.CurrentPage, Is.SameAs(page));
+        WaitFor(() => page.SourceText.StartsWith("Win rates"));
+        page.Roles.Single(r => r.Role == Position.Middle).IsSelected = true;
+        Assert.That(page.Role, Is.EqualTo(Position.Middle));
+        Assert.That(page.Rows.Count, Is.EqualTo(Vm.Game.Champions.Count), "every champion");
+        Assert.That(page.Summary, Does.StartWith("0 of "));
+
+        // Katarina: OP.GG suggests Galio (56%); Orianna loses to her, so she isn't suggested.
+        page.Search = "kat";
+        var kat = page.Rows.Single(r => r.Enemy.Id == "Katarina");
+        kat.ToggleCommand.Execute(null);
+        Assert.That(kat.IsExpanded, Is.True);
+        var galio = kat.Suggestions.First(s => s.Name == "Galio");
+        Assert.That(galio.WinRateText, Is.EqualTo(MetaFormat.Percent(0.56)));
+        Assert.That(kat.Suggestions.Any(s => s.Name == "Orianna"), Is.False);
+        UiTestHost.Run(async () => { await galio.AddCommand.ExecuteAsync(null); return true; });
+        kat.Query = "anni";
+        UiTestHost.Run(async () => { await kat.PickFirstCommand.ExecuteAsync(null); return true; });
+        Assert.That(kat.Answers.Select(a => a.Name), Is.EqualTo(new[] { "Galio", "Annie" }), "added last");
+        Assert.That(kat.Suggestions.Any(s => s.Name == "Galio"), Is.False, "an answer isn't suggested again");
+        Assert.That(kat.Answers[0].WinRateText, Is.EqualTo(MetaFormat.Percent(0.56)));
+        kat.Answers[0].Note = "Taunt her ult";
+
+        // Reorder, remove and undo.
+        UiTestHost.Run(async () => { await kat.Answers[1].MoveUpCommand.ExecuteAsync(null); return true; });
+        Assert.That(kat.Answers.Select(a => a.Name), Is.EqualTo(new[] { "Annie", "Galio" }));
+        UiTestHost.Run(async () => { await kat.Answers[0].RemoveCommand.ExecuteAsync(null); return true; });
+        Assert.That(kat.Answers.Select(a => a.Name), Is.EqualTo(new[] { "Galio" }));
+        WaitFor(() => Vm.Toasts.Any(t => t.ActionText == "Undo"));
+        Assert.That(Vm.Toasts.Last().Message, Is.EqualTo("Removed Annie from your answers to Katarina."));
+        UiTestHost.Run(async () => { await Vm.Toasts.Last(t => t.ActionText == "Undo").Action!(); return true; });
+        Assert.That(kat.Answers.Select(a => a.Name), Is.EqualTo(new[] { "Annie", "Galio" }), "back in first place");
+        UiTestHost.Run(async () => { await kat.Answers[0].MoveDownCommand.ExecuteAsync(null); return true; });
+        UiTestHost.Run(async () => { await Vm.Saves.FlushAsync(); return true; });
+        var stored = UiTestHost.Run(() => Vm.Repository.GetCounterAnswersAsync(Position.Middle));
+        Assert.That(stored.Select(a => (a.ChampionId, a.Note)), Is.EqualTo(new[] { ("Galio", "Taunt her ult"), ("Annie", "") }));
+
+        // Ahri too, then only the planned ones.
+        page.Search = "";
+        var ahri = page.Rows.Single(r => r.Enemy.Id == "Ahri");
+        ahri.ToggleCommand.Execute(null);
+        Assert.That(ahri.Suggestions.Select(s => s.Name), Does.Contain("Annie"), "51.8% against her");
+        UiTestHost.Run(async () => { await ahri.Suggestions.First(s => s.Name == "Annie").AddCommand.ExecuteAsync(null); return true; });
+        ahri.ToggleCommand.Execute(null);
+        page.PlannedOnly = true;
+        Assert.That(page.Rows.Select(r => r.Enemy.Id), Is.EqualTo(new[] { "Ahri", "Katarina" }), "only the planned ones");
+        Assert.That(page.Summary, Does.StartWith("2 of "));
+        UiTestHost.Settle(5);
+        WaitForImages(12);
+        Capture("72-counter-plan");
+
+        // Another role has its own plan.
+        page.Roles.Single(r => r.Role == Position.Top).IsSelected = true;
+        Assert.That(page.HasRows, Is.False);
+        Assert.That(page.EmptyText, Does.StartWith("No answers for Top yet"));
+        page.PlannedOnly = false;
+        page.Roles.Single(r => r.Role == Position.Middle).IsSelected = true;
+
+        // Draft: Katarina locks in for Middle; your plan shows first, and its picks are marked.
+        UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft));
+        var draft = Vm.Draft!;
+        WaitFor(() => draft.HasMeta);
+        draft.NewDraftCommand.Execute(null);
+        draft.IsBlue = true;
+        draft.SeatNumber = 4;
+        draft.SelectedGroup = draft.Groups.Single(g => g.Label == "Middle");
+        draft.SkipBansCommand.Execute(null);
+        draft.AddChampionCommand.Execute(draft.Picker.Find("Jinx")!);
+        draft.AddChampionCommand.Execute(draft.Picker.Find("Katarina")!);
+        draft.RedPicks[0].SetRoleCommand.Execute(Position.Middle);
+        draft.AddChampionCommand.Execute(draft.Picker.Find("Annie")!);
+        Assert.That(draft.LaneText, Does.StartWith("Lane opponent: Katarina"));
+        Assert.That(draft.PlanHeader, Is.EqualTo("YOUR PLAN INTO KATARINA"));
+        Assert.That(draft.Plan.Select(p => (p.Name, p.Note, p.Unavailable)), Is.EqualTo(new[] { ("Galio", "Taunt her ult", ""), ("Annie", "", "Taken") }));
+        Assert.That(draft.Options.Concat(draft.Outside).Where(o => o.Name == "Galio").Select(o => o.PlanText), Is.All.EqualTo("Plan #1"));
+        UiTestHost.Settle(5);
+        WaitForImages(12);
+        Capture("72b-draft-plan");
+
+        // Edit plan: the Counter plan opens on Katarina in Middle; Back returns to the draft.
+        draft.OpenPlanCommand.Execute(null);
+        WaitFor(() => Vm.CurrentSection == Section.CounterPlan);
+        Assert.That(page.Rows.Single().Enemy.Id, Is.EqualTo("Katarina"), "found by name");
+        Assert.That(page.Rows.Single().IsExpanded, Is.True);
+        Assert.That(page.Role, Is.EqualTo(Position.Middle));
+        Assert.That(Vm.CanGoBack, Is.True);
+        draft.NewDraftCommand.Execute(null);
+
+        // Leave nothing behind for later tests.
+        foreach (var a in UiTestHost.Run(() => Vm.Repository.GetCounterAnswersAsync()))
+            UiTestHost.Run(() => Vm.Repository.DeleteCounterAnswerAsync(a.Id));
+    }
+
     [AvaloniaTest, Order(50)]
     public void Stats_items_rosters_and_matchups_export_as_csv()
     {
@@ -3473,6 +3572,13 @@ public class AppScreenTests
             ("counters", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Counters))),
             ("counters-picker", w => Check(w, "PickerSheet")),
             ("matchup", _ => UiTestHost.Run(() => Vm.OpenMatchupAsync("Ahri", "Zed"))),
+            ("counter-plan", _ =>
+            {
+                UiTestHost.Run(() => Vm.Repository.AddCounterAnswerAsync(Position.Middle, "Katarina", "Galio", "Taunt her ult"));
+                UiTestHost.Run(() => Vm.Repository.AddCounterAnswerAsync(Position.Middle, "Katarina", "Annie"));
+                Vm.CounterPlan!.PlannedOnly = false;
+                UiTestHost.Run(() => Vm.OpenCounterPlanAsync(Position.Middle, "Katarina"));
+            }),
             ("draft", _ => UiTestHost.Run(() => Vm.NavigateAsync(Section.Draft))),
             ("draft-picker", w => Check(w, "PickerSheet")),
             ("gallery", _ =>

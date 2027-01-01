@@ -2,6 +2,10 @@
 
 What's new in each version of Roster Control. The app shows this after an update (also under Settings → About).
 
+## 1.21.0
+
+- **Counter plan** — a new page for the champions you answer each enemy with: pick a role, open any champion and add your answers, first choice first, each with a note and OP.GG's win rate for the pair. Suggestions from OP.GG help fill one in (your roster's champions for the role first). In *Draft*, your plan shows when your lane opponent locks in and its picks are marked; *Edit plan* opens it. The plan is in your backups and syncs between your devices.
+
 ## 1.20.0
 
 - **Tear items and what they become** — Archangel's Staff, Manamune, Winter's Approach and Whispering Circlet now show the item they transform into (Seraph's Embrace, Muramana, Fimbulwinter, Diadem of Songs) with its full description when you point at them, since it can't be bought. The ability calculator, the power curve, *Compare* and a build's *Stats* tab count the Tear's mana as it stacks and then the upgraded item, from an estimate of about 6 levels after the Tear (bought at your first back unless the build has it). Change it per build under the power curve. Whispering Circlet is also offered as a next item now.

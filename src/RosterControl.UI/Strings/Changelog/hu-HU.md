@@ -2,6 +2,10 @@
 
 A legutóbbi verziók jegyzetei magyarul. Az itt hiányzó verziók angolul jelennek meg (CHANGELOG.md).
 
+## 1.21.0
+
+- **Kontraterv** — új oldal arra, hogy melyik ellenfélre mely hősökkel válaszolsz: válassz szerepet, nyiss meg egy hőst, és add hozzá a válaszaidat, az első választást elöl, mindegyiknél jegyzettel és a páros OP.GG győzelmi arányával. Az OP.GG javaslatai segítenek a kitöltésben (elsőként a kereted hősei az adott szerephez). A *Draft* oldalon a terved akkor jelenik meg, amikor a sávellenfeled lezárja a választását, és a tervben szereplő választások meg vannak jelölve; a *Terv szerkesztése* megnyitja. A terv bekerül a biztonsági mentéseidbe, és szinkronizálódik az eszközeid között.
+
 ## 1.20.0
 
 - **A Könnycsepp-tárgyak és amivé válnak** — az Arkangyal pálcája, a Manamún, a Közelgő tél és a Suttogó fejdísz most ráhúzáskor megmutatja azt a tárgyat, amivé átalakul (A szeráf ölelése, Muramana, Hármastél, Dalok diadémja) a teljes leírásával, mivel nem megvehető. A képességkalkulátor, az erőgörbe, az *Összehasonlítás* és a build *Statok* lapja a Könnycsepp manáját számolja, ahogy halmozódik, majd a fejlesztett tárgyat, a Könnycsepp utáni nagyjából 6 szintes becslésből (az első visszatéréskor megvéve, hacsak a build nem tartalmazza korábban). Buildenként állíthatod az erőgörbe alatt. A Suttogó fejdísz mostantól következő tárgyként is felajánlható.

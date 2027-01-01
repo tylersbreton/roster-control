@@ -2,6 +2,10 @@
 
 Informacje o ostatnich wersjach po polsku. Wersje, których tu brakuje, są wyświetlane po angielsku (CHANGELOG.md).
 
+## 1.21.0
+
+- **Plan kontr** — nowa strona z bohaterami, którymi odpowiadasz na każdego rywala: wybierz rolę, otwórz dowolnego bohatera i dodaj swoje odpowiedzi, od pierwszego wyboru, każdą z notatką i współczynnikiem zwycięstw OP.GG dla tej pary. Propozycje z OP.GG pomagają go wypełnić (najpierw bohaterowie z twojego składu na tę rolę). W *Draft* twój plan pojawia się, gdy rywal z linii zatwierdzi wybór, a bohaterowie z planu są oznaczeni; *Edytuj plan* otwiera go. Plan jest w twoich kopiach zapasowych i synchronizuje się między twoimi urządzeniami.
+
 ## 1.20.0
 
 - **Przedmioty ze Łzy i to, w co się zmieniają** — Kostur Archanioła, Manamune, Nadejście Zimy i Szepczący Diadem pokazują teraz po najechaniu przedmiot, w który się zmieniają (Uścisk Serafina, Muramana, Wielka Zima, Diadem Pieśni), z pełnym opisem, bo nie można go kupić. Kalkulator umiejętności, Krzywa mocy, *Porównaj* i karta *Statystyki* builda liczą manę Łzy w miarę zbierania, a potem ulepszony przedmiot, na podstawie szacunku około 6 poziomów po Łzie (kupionej przy pierwszym powrocie, chyba że build ją ma). Zmienisz to dla każdego builda pod Krzywą mocy. Szepczący Diadem jest teraz też proponowany jako następny przedmiot.

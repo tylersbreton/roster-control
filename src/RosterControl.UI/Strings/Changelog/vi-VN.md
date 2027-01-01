@@ -2,6 +2,10 @@
 
 Ghi chú của các phiên bản gần đây bằng tiếng Việt. Các phiên bản không có ở đây được hiển thị bằng tiếng Anh (CHANGELOG.md).
 
+## 1.21.0
+
+- **Kế hoạch khắc chế** — một trang mới ghi lại những tướng bạn dùng để đáp trả từng tướng địch: chọn vai trò, mở một tướng bất kỳ và thêm các tướng đáp trả, lựa chọn đầu tiên đứng trước, mỗi tướng có ghi chú và tỉ lệ thắng của cặp đấu theo OP.GG. Gợi ý từ OP.GG giúp bạn điền nhanh (ưu tiên tướng trong danh sách của bạn cho vai trò đó). Trong *Cấm chọn*, kế hoạch hiện ra khi đối thủ cùng đường khóa tướng và các lựa chọn trong kế hoạch được đánh dấu; *Sửa kế hoạch* để mở. Kế hoạch nằm trong bản sao lưu và đồng bộ giữa các thiết bị của bạn.
+
 ## 1.20.0
 
 - **Trang bị Nước Mắt và thứ chúng trở thành** — Quyền Trượng Thiên Thần, Kiếm Manamune, Băng Giáp và Vòng Thì Thầm giờ hiện trang bị mà chúng biến đổi thành (Quyền Trượng Đại Thiên Sứ, Thần Kiếm Muramana, Băng Giáp Vĩnh Cửu, Vương Miện Khúc Ca) cùng mô tả đầy đủ khi bạn trỏ chuột vào, vì món đó không thể mua. Máy tính kỹ năng, đường sức mạnh, *So sánh* và thẻ *Chỉ số* của một build tính năng lượng của Nước Mắt khi nó tích dần rồi tính trang bị nâng cấp, dựa trên ước tính khoảng 6 cấp sau Nước Mắt (mua ở lần về nhà đầu tiên nếu build chưa có). Đổi cho từng build trong đường sức mạnh. Vòng Thì Thầm giờ cũng được gợi ý làm trang bị tiếp theo.

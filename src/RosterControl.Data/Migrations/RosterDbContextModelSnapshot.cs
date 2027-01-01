@@ -129,6 +129,51 @@ namespace RosterControl.Data.Migrations
                     b.ToTable("ChampionProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("RosterControl.Core.Model.CounterAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ChampionId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EnemyId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SyncId");
+
+                    b.HasIndex("Role", "EnemyId", "ChampionId")
+                        .IsUnique();
+
+                    b.ToTable("CounterAnswers", (string)null);
+                });
+
             modelBuilder.Entity("RosterControl.Core.Model.Matchup", b =>
                 {
                     b.Property<int>("Id")

@@ -2,6 +2,10 @@
 
 Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
 
+## 1.21.0
+
+- **Plan de contres** — une nouvelle page pour les champions avec lesquels tu réponds à chaque ennemi : choisis un rôle, ouvre n'importe quel champion et ajoute tes réponses, le premier choix en tête, chacune avec une note et le taux de victoire d'OP.GG pour le duel. Les suggestions d'OP.GG t'aident à le remplir (les champions de ton roster pour le rôle d'abord). Dans la *Draft*, ton plan s'affiche quand ton adversaire de voie verrouille son champion et ses choix sont signalés ; *Modifier le plan* l'ouvre. Le plan est dans tes sauvegardes et se synchronise entre tes appareils.
+
 ## 1.20.0
 
 - **Les objets de la Larme et ce qu'ils deviennent** — le Bâton de l'archange, Manamune, Approche de l'hiver et le Diadème des murmures montrent maintenant, au survol, l'objet en lequel ils se transforment (Étreinte du séraphin, Muramana, Fimbulvetr, Diadème musical) avec sa description complète, puisqu'il ne peut pas s'acheter. Le calculateur de sorts, la courbe de puissance, *Comparer* et l'onglet *Statistiques* d'une build comptent le mana de la Larme pendant qu'il s'accumule, puis l'objet amélioré, à partir d'une estimation d'environ 6 niveaux après la Larme (achetée à ton premier retour, sauf si la build l'a avant). Tu peux la changer par build sous la courbe de puissance. Le Diadème des murmures est aussi proposé comme objet suivant.

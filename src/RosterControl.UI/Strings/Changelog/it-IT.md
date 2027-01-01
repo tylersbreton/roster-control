@@ -2,6 +2,10 @@
 
 Le note delle versioni recenti in italiano. Le versioni che non compaiono qui vengono mostrate in inglese (CHANGELOG.md).
 
+## 1.21.0
+
+- **Piano counter** — una nuova pagina per i campioni con cui rispondi a ogni nemico: scegli un ruolo, apri un campione qualsiasi e aggiungi le tue risposte, la prima scelta per prima, ognuna con una nota e la percentuale di vittorie di OP.GG per il matchup. I suggerimenti di OP.GG aiutano a compilarlo (prima i campioni del tuo roster per quel ruolo). Nel *Draft*, il tuo piano compare quando il tuo avversario di corsia blocca il campione e le sue scelte sono evidenziate; *Modifica piano* lo apre. Il piano è nei tuoi backup e si sincronizza tra i tuoi dispositivi.
+
 ## 1.20.0
 
 - **Gli oggetti della Lacrima e ciò che diventano** — lo Scettro dell'arcangelo, Manamune, Avvento dell'Inverno e la Diadema del Sussurro ora mostrano, passandoci sopra, l'oggetto in cui si trasformano (Abbraccio serafico, Muramana, Fimbulvinter, Diadema del canto) con la sua descrizione completa, dato che non si può acquistare. Il calcolatore delle abilità, la curva di potenza, *Confronta* e la scheda *Statistiche* di una build contano il mana della Lacrima mentre si accumula e poi l'oggetto potenziato, partendo da una stima di circa 6 livelli dopo la Lacrima (acquistata al tuo primo ritorno, a meno che la build non la abbia prima). Puoi cambiarla per ogni build sotto la curva di potenza. La Diadema del Sussurro viene ora proposta anche come oggetto successivo.

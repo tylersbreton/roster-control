@@ -469,6 +469,7 @@
     </DataTemplate>
     <DataTemplate DataType="vm:NextPatchViewModel"><v:NextPatchView /></DataTemplate>
     <DataTemplate DataType="vm:MatchupViewModel"><v:MatchupView /></DataTemplate>
+    <DataTemplate DataType="vm:CounterPlanViewModel"><v:CounterPlanView /></DataTemplate>
     <DataTemplate DataType="vm:CounterPicksViewModel"><v:CounterPicksView /></DataTemplate>
     <DataTemplate DataType="vm:DraftViewModel"><v:DraftView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
@@ -721,6 +722,12 @@
                 <StackPanel Classes="navitem">
                   <Border Classes="navicon"><c:LucideIcon Kind="swords" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
                   <TextBlock c:Tr.Text="Counter Picks" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Name="CounterPlanNav" Classes="nav" GroupName="nav" IsChecked="{Binding IsCounterPlanSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.CounterPlan}" c:Tr.Tip="Counter plan — when they play a champion, the champions you answer with">
+                <StackPanel Classes="navitem">
+                  <Border Classes="navicon"><c:LucideIcon Kind="clipboard-list" Width="18" Height="18" Foreground="{Binding $parent[RadioButton].Foreground}" /></Border>
+                  <TextBlock c:Tr.Text="Counter plan" IsVisible="{Binding ShowSidebarLabels}" Foreground="{Binding $parent[RadioButton].Foreground}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Name="MatchupNav" Classes="nav" GroupName="nav" IsChecked="{Binding IsMatchupSection, Mode=OneWay}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Section.Matchup}" c:Tr.Tip="Lane matchup — your lane opponent's abilities, cooldowns and base stats">

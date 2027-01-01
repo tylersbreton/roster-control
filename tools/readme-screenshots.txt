@@ -40,6 +40,8 @@ lang-ja-JP-champion
 89-compare-item-stats
 71b-matchup-compare
 91-next-patch
+72-counter-plan
+72b-draft-plan
 17a-patch-review-champions
 46b-champion-stats-movers
 52b-counter-picks-chart
