@@ -34,6 +34,10 @@
                       <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                       <TextBlock Text="{Binding WinRateText}" Foreground="{Binding WinRateBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
                                  IsVisible="{Binding HasWinRate}" ToolTip.Tip="{Binding WinRateTip}" />
+                      <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" IsVisible="{Binding HasRecord}" ToolTip.Tip="{Binding RecordTip}" Background="Transparent">
+                        <c:LucideIcon Kind="user" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextMuted}" />
+                        <TextBlock Text="{Binding RecordText}" Foreground="{Binding RecordBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                       <Button Classes="ghost icon" Width="28" Height="28" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" c:Tr.Tip="Move up">
@@ -70,6 +74,27 @@
                   <StackPanel Orientation="Horizontal" Spacing="10">
                     <c:AssetImage Source="{Binding IconUrl}" Width="26" Height="26" CornerRadius="4" Zoom="1.08" />
                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- With a Riot account: the champions you've beaten them with in lane in this role -->
+        <StackPanel Spacing="6" IsVisible="{Binding ShowGameSuggestions}">
+          <TextBlock c:Tr.Text="FROM YOUR GAMES" Classes="overline muted" />
+          <TextBlock Text="{Binding GameSuggestionsEmptyText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasGameSuggestions}" />
+          <ItemsControl ItemsSource="{Binding GameSuggestions}" Name="CounterGameSuggestions">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CounterGameSuggestionViewModel">
+                <Button Classes="chip" Command="{Binding AddCommand}" ToolTip.Tip="{Binding Tip}" Padding="4,3,8,3">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:AssetImage Source="{Binding IconUrl}" Width="22" Height="22" CornerRadius="4" Zoom="1.08" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding RecordText}" Foreground="{Binding RecordBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <c:LucideIcon Kind="plus" Width="12" Height="12" VerticalAlignment="Center" />
                   </StackPanel>
                 </Button>
               </DataTemplate>

@@ -2686,6 +2686,57 @@ public class AppScreenTests
             UiTestHost.Run(() => Vm.Repository.DeleteCounterAnswerAsync(a.Id));
     }
 
+    /// <summary>
+    /// The Counter plan with a Riot account: the champions you've beaten the enemy with in lane in that role are
+    /// suggested (won at least as many as lost), and each answer shows your record with it against them.
+    /// </summary>
+    [AvaloniaTest]
+    public void Counter_plan_shows_your_lane_record_and_suggests_from_your_games()
+    {
+        try
+        {
+            var window = Window();
+            UiTestHost.Run(() => Vm.NavigateAsync(Section.CounterPlan));
+            var page = Vm.CounterPlan!;
+            page.PlannedOnly = false;
+            page.Search = "";
+            var zed0 = page.Rows.First(r => r.Enemy.Id == "Zed");
+            Assert.That(zed0.ShowGameSuggestions, Is.False, "no Riot account yet");
+
+            ConnectTestAccount();
+            UiTestHost.Run(async () => { await Vm.OpenCounterPlanAsync(Position.Middle, "Zed"); return true; });
+            WaitFor(() => Vm.CurrentSection == Section.CounterPlan && page.SourceText.StartsWith("Win rates"));
+            WaitFor(() => page.HasHistory);
+            var zed = page.Rows.Single(r => r.Enemy.Id == "Zed");
+            Assert.That(zed.IsExpanded && zed.ShowGameSuggestions, Is.True);
+            // Against Zed in Middle: Viktor 1W 0L, Ahri 4W 1L; Orianna and Syndra lost theirs.
+            Assert.That(zed.GameSuggestions.Select(s => (s.Name, s.RecordText)), Is.EqualTo(new[] { ("Viktor", "1W 0L"), ("Ahri", "4W 1L") }));
+            Assert.That(zed.GameSuggestions[1].Tip, Is.EqualTo("Add Ahri: your record in lane against Zed with it is 4W 1L."));
+
+            UiTestHost.Run(async () => { await zed.GameSuggestions[1].AddCommand.ExecuteAsync(null); return true; });
+            var ahri = zed.Answers.Single();
+            Assert.That((ahri.Name, ahri.HasRecord, ahri.RecordText), Is.EqualTo(("Ahri", true, "4W 1L")));
+            Assert.That(ahri.RecordTip, Is.EqualTo("Your games as Ahri against Zed in lane (Middle): 4W 1L."));
+            Assert.That(zed.GameSuggestions.Select(s => s.Name), Is.EqualTo(new[] { "Viktor" }), "an answer isn't suggested again");
+            UiTestHost.Settle(5);
+            Vm.Toasts.Clear();
+            WaitForImages(8);
+            Capture("72c-counter-plan-your-games");
+
+            // No games against them: the section says so; another role has none of these games.
+            UiTestHost.Run(() => page.ShowAsync(Position.Top, "Zed"));
+            var topZed = page.Rows.Single(r => r.Enemy.Id == "Zed");
+            Assert.That(topZed.HasGameSuggestions, Is.False);
+            Assert.That(topZed.GameSuggestionsEmptyText, Is.EqualTo("No lane games against Zed in Top that you won more than you lost."));
+        }
+        finally
+        {
+            foreach (var a in UiTestHost.Run(() => Vm.Repository.GetCounterAnswersAsync()))
+                UiTestHost.Run(() => Vm.Repository.DeleteCounterAnswerAsync(a.Id));
+            RemoveTestAccount();
+        }
+    }
+
     [AvaloniaTest, Order(50)]
     public void Stats_items_rosters_and_matchups_export_as_csv()
     {

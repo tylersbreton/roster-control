@@ -1,0 +1,8 @@
+{
+ "list": "2027-01-01-counterplan-riot",
+ "items": [
+  "Agregar a {0}: tu récord en línea contra {1} con este campeón es {2}.",
+  "No hay partidas en línea contra {0} en {1} que hayas ganado más de lo que perdiste.",
+  "Tus partidas como {0} contra {1} en línea ({2}): {3}."
+ ]
+}

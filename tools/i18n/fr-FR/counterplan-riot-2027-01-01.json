@@ -1,0 +1,8 @@
+{
+ "list": "2027-01-01-counterplan-riot",
+ "items": [
+  "Ajouter {0} : votre bilan en lane contre {1} avec ce champion est de {2}.",
+  "Aucune partie en lane contre {0} en {1} avec plus de victoires que de défaites.",
+  "Vos parties avec {0} contre {1} en lane ({2}) : {3}."
+ ]
+}

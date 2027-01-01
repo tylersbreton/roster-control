@@ -1,0 +1,8 @@
+{
+ "list": "2027-01-01-counterplan-riot",
+ "items": [
+  "Aggiungi {0}: il tuo record in corsia contro {1} con questo campione è {2}.",
+  "Nessuna partita in corsia contro {0} in {1} che hai vinto più di quanto hai perso.",
+  "Le tue partite con {0} contro {1} in corsia ({2}): {3}."
+ ]
+}

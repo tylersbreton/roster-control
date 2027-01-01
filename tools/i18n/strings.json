@@ -2955,6 +2955,12 @@
   ]
  },
  {
+  "key": "Add {0}: your record in lane against {1} with it is {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.History.cs"
+  ]
+ },
+ {
   "key": "Add a champion…",
   "files": [
    "src/RosterControl.UI/Views/CounterPlanView.axaml"
@@ -8120,7 +8126,8 @@
  {
   "key": "FROM YOUR GAMES",
   "files": [
-   "src/RosterControl.UI/Views/ChampionView.axaml"
+   "src/RosterControl.UI/Views/ChampionView.axaml",
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
   ]
  },
  {
@@ -11990,6 +11997,12 @@
   "key": "No lane figures yet: they come from game timelines, which the app fetches in the background.",
   "files": [
    "src/RosterControl.UI/ViewModels/MainWindowViewModel.Dashboard.cs"
+  ]
+ },
+ {
+  "key": "No lane games against {0} in {1} that you won more than you lost.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.History.cs"
   ]
  },
  {
@@ -20443,6 +20456,12 @@
   "key": "Your games are being fetched…",
   "files": [
    "src/RosterControl.UI/ViewModels/GamesViewModel.cs"
+  ]
+ },
+ {
+  "key": "Your games as {0} against {1} in lane ({2}): {3}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.History.cs"
   ]
  },
  {

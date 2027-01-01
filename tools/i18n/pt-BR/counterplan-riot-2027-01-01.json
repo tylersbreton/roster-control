@@ -1,0 +1,8 @@
+{
+ "list": "2027-01-01-counterplan-riot",
+ "items": [
+  "Adicionar {0}: seu histórico na rota contra {1} com ele é {2}.",
+  "Nenhuma partida na rota contra {0} em {1} com mais vitórias do que derrotas.",
+  "Suas partidas de {0} contra {1} na rota ({2}): {3}."
+ ]
+}

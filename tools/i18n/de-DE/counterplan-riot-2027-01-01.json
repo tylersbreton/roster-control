@@ -1,0 +1,8 @@
+{
+ "list": "2027-01-01-counterplan-riot",
+ "items": [
+  "{0} hinzufügen: Deine Bilanz in der Lane gegen {1} damit ist {2}.",
+  "Keine Lane-Spiele gegen {0} auf {1}, die du öfter gewonnen als verloren hast.",
+  "Deine Spiele als {0} gegen {1} in der Lane ({2}): {3}."
+ ]
+}
