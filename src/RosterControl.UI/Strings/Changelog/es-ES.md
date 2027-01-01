@@ -2,6 +2,10 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
+## 1.21.0
+
+- **Plan de counters** — una página nueva para los campeones con los que respondes a cada enemigo: elige un rol, abre cualquier campeón y añade tus respuestas, primero tu primera opción, cada una con una nota y el porcentaje de victorias de OP.GG para el enfrentamiento. Las sugerencias de OP.GG ayudan a completarlo (primero los campeones de tu roster para ese rol). En *Draft*, tu plan aparece cuando tu rival de línea confirma su selección y sus opciones quedan marcadas; *Editar plan* lo abre. El plan está en tus copias de seguridad y se sincroniza entre tus dispositivos.
+
 ## 1.20.0
 
 - **Objetos de Lágrima y en qué se convierten** — el Báculo del Arcángel, Manamune, Umbral del Invierno y la Tiara Susurrante ahora muestran, al pasar el cursor, el objeto en el que se transforman (Abrazo del Serafín, Muramaná, Invierno Nórdico, Diadema Musical) con su descripción completa, porque no se puede comprar. La calculadora de habilidades, la curva de poder, *Comparar* y la pestaña *Estadísticas* de una build cuentan el maná de la Lágrima mientras se acumula y luego el objeto mejorado, a partir de una estimación de unos 6 niveles después de la Lágrima (comprada en tu primera vuelta a la base, a menos que la build la tenga antes). Lo cambias por build bajo la curva de poder. La Tiara Susurrante también se ofrece ahora como siguiente objeto.

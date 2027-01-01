@@ -2,6 +2,10 @@
 
 Notele versiunilor recente în limba română. Versiunile care lipsesc de aici apar în engleză (CHANGELOG.md).
 
+## 1.21.0
+
+- **Plan de contracarare** — o pagină nouă pentru campionii cu care răspunzi fiecărui inamic: alege un rol, deschide orice campion și adaugă răspunsurile tale, prima alegere la început, fiecare cu o notiță și rata de victorie de pe OP.GG pentru pereche. Sugestiile de pe OP.GG te ajută să îl completezi (mai întâi campionii din lotul tău pentru acel rol). În *Draft*, planul tău apare când adversarul tău de pe culoar își blochează campionul, iar alegerile din plan sunt marcate; *Editează planul* îl deschide. Planul e inclus în copiile de rezervă și se sincronizează între dispozitivele tale.
+
 ## 1.20.0
 
 - **Obiectele din Lacrimă și ce devin** — Toiagul arhanghelului, Manamune, Apropierea iernii și Diadema șoaptelor arată acum obiectul în care se transformă (Îmbrățișarea serafimului, Muramana, Măreția iernii, Diadema cântecelor) cu descrierea completă când treci cu mouse-ul peste ele, fiindcă nu poate fi cumpărat. Calculatorul de abilități, curba de putere, *Compară* și fila *Statistici* a unui build numără mana Lacrimii pe măsură ce se acumulează și apoi obiectul îmbunătățit, pornind de la o estimare de cam 6 niveluri după Lacrimă (cumpărată la prima ta întoarcere, dacă build-ul nu o are). Schimb-o pentru fiecare build la curba de putere. Diadema șoaptelor e acum propusă și ca obiect următor.

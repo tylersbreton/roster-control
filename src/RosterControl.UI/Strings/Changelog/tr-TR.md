@@ -2,6 +2,10 @@
 
 Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce gösterilir (CHANGELOG.md).
 
+## 1.21.0
+
+- **Karşı plan** — her rakip şampiyona hangi şampiyonlarla karşılık verdiğin için yeni bir sayfa: bir rol seç, bir şampiyon aç ve karşılıklarını ilk tercih en başta olacak şekilde ekle; her birinde bir not ve o ikilinin OP.GG kazanma oranı var. OP.GG önerileri doldurmana yardımcı olur (önce kadrondaki o role ait şampiyonlar). *Draft* sayfasında, koridor rakibin seçimini kilitlediğinde planın görünür ve plandaki seçimler işaretlenir; *Planı düzenle* planı açar. Plan yedeklerine dahildir ve cihazların arasında eşitlenir.
+
 ## 1.20.0
 
 - **Gözyaşı eşyaları ve neye dönüştükleri** — Başmelek Asası, Manaveren, Yaklaşan Kış ve Fısıldayan Taç artık üzerine geldiğinde dönüştükleri eşyayı (Seraph'ın Şefkati, Muramana, Son Kış, Ezgi Diyademi) tam açıklamasıyla gösteriyor, çünkü o eşya satın alınamıyor. Yetenek hesaplayıcı, güç eğrisi, *Karşılaştır* ve bir dizilimin *Nitelikler* sekmesi, Gözyaşı'nın manasını biriktikçe, sonra da yükseltilmiş eşyayı sayıyor; bunun için Gözyaşı'ndan yaklaşık 6 seviye sonrasına dair bir tahmin kullanılıyor (dizilimde yoksa ilk geri dönüşte alınır). Bunu her dizilim için güç eğrisinden değiştirebilirsin. Fısıldayan Taç artık sonraki eşya olarak da öneriliyor.

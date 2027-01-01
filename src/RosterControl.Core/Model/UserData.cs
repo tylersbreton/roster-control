@@ -226,6 +226,24 @@ public sealed class TierList
     ];
 }
 
+/// <summary>
+/// One answer in the counter plan: "when they play <see cref="EnemyId"/> in <see cref="Role"/>, I play
+/// <see cref="ChampionId"/>". An enemy's answers are ordered by <see cref="SortOrder"/> (first = the pick you want most).
+/// Separate from matchup notes. One per role, enemy and champion.
+/// </summary>
+public sealed class CounterAnswer
+{
+    public int Id { get; set; }
+    /// <summary>The same item on every synced device (random; see Core/Sync). Never copied to a new item.</summary>
+    public string SyncId { get; set; } = SyncIds.New();
+    public Position Role { get; set; }
+    public string EnemyId { get; set; } = "";
+    public string ChampionId { get; set; } = "";
+    public string Note { get; set; } = "";
+    public int SortOrder { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 /// <summary>One row of a tier list.</summary>
 public sealed class TierData
 {

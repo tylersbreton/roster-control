@@ -319,6 +319,37 @@ public class SyncTests
         Assert.That((await pc.Sync.SyncAsync()).Sent, Is.False);
     }
 
+    [Test]
+    public async Task The_counter_plan_syncs_and_the_same_answer_added_on_both_becomes_one()
+    {
+        var pc = await NewDevice("pc");
+        await pc.Repo.AddCounterAnswerAsync(Position.Top, "Darius", "Vayne", "Kite him");
+        await pc.Sync.StartAsync();
+        var phone = await NewDevice("phone");
+        await phone.Sync.JoinAsync(pc.Sync.Secret!, SyncJoin.Replace);
+        var synced = (await phone.Repo.GetCounterAnswersAsync()).Single();
+        Assert.That((synced.Role, synced.EnemyId, synced.ChampionId, synced.Note), Is.EqualTo((Position.Top, "Darius", "Vayne", "Kite him")));
+
+        // Both add Malphite against Darius before syncing: one answer stays.
+        await pc.Repo.AddCounterAnswerAsync(Position.Top, "Darius", "Malphite");
+        await pc.Sync.StampAsync();
+        await phone.Repo.AddCounterAnswerAsync(Position.Top, "Darius", "Malphite", "Armor first");
+        await phone.Sync.StampAsync();
+        await pc.Sync.SyncAsync();
+        await phone.Sync.SyncAsync();
+        await pc.Sync.SyncAsync();
+        foreach (var device in new[] { pc, phone })
+            Assert.That((await device.Repo.GetCounterAnswersAsync()).Select(a => a.ChampionId).Order(), Is.EqualTo(new[] { "Malphite", "Vayne" }));
+        Assert.That(await phone.Repo.GetSyncItemsAsync(), Is.EqualTo(await pc.Repo.GetSyncItemsAsync()), "the same plan, item for item");
+
+        // A removal travels.
+        var vayne = (await pc.Repo.GetCounterAnswersAsync()).Single(a => a.ChampionId == "Vayne");
+        await pc.Repo.DeleteCounterAnswerAsync(vayne.Id);
+        await pc.Sync.SyncAsync();
+        await phone.Sync.SyncAsync();
+        Assert.That((await phone.Repo.GetCounterAnswersAsync()).Select(a => a.ChampionId), Is.EqualTo(new[] { "Malphite" }));
+    }
+
     private static GalleryBuildContent Content(string skills, params string[] core) => new(
         new RunePageData { PrimaryStyleId = 8100, SubStyleId = 8200, PrimaryPerks = [8112, 8139, 8138, 8135], SubPerks = [8226, 8210], Shards = [5008, 5008, 5001] },
         new ItemSetData { Blocks = [new ItemBlockData { Name = "Core Build", Items = [.. core] }] }, ["SummonerFlash", "SummonerDot"], skills);

@@ -40,6 +40,9 @@ public enum Section
     Matchup = 20,
     /// <summary>The build gallery: builds people published, every champion (1.18).</summary>
     Gallery = 21,
+    // 22 is My history → Discord integration on riot-match-history.
+    /// <summary>The counter plan: when they play a champion in a role, the champions you answer with (1.21).</summary>
+    CounterPlan = 23,
 }
 
 /// <summary>Application shell: loading, navigation, keyboard shortcuts, search palette, dialogs and toasts.</summary>
@@ -178,7 +181,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     private object? _currentPage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsMatchupSection), nameof(IsGallerySection), nameof(IsSettingsSection))]
+    [NotifyPropertyChangedFor(nameof(IsRostersSection), nameof(IsChampionsSection), nameof(IsItemsSection), nameof(IsRunesSection), nameof(IsStatsSection), nameof(IsRandomSection), nameof(IsCountersSection), nameof(IsDraftSection), nameof(IsTierListsSection), nameof(IsNextPatchSection), nameof(IsMatchupSection), nameof(IsGallerySection), nameof(IsCounterPlanSection), nameof(IsSettingsSection))]
     private Section _currentSection;
 
     [ObservableProperty]
@@ -220,6 +223,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public bool IsDraftSection => CurrentSection == Section.Draft;
     public bool IsTierListsSection => CurrentSection == Section.TierLists;
     public bool IsMatchupSection => CurrentSection == Section.Matchup;
+    public bool IsCounterPlanSection => CurrentSection == Section.CounterPlan;
     public bool IsSettingsSection => CurrentSection == Section.Settings;
     public string PatchText => _game is null ? "" : L.F("Patch data {0}", _game.Version);
 
@@ -279,6 +283,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
     public DraftViewModel? Draft { get; private set; }
     public TierListsViewModel? TierLists { get; private set; }
     public MatchupViewModel? Matchup { get; private set; }
+    public CounterPlanViewModel? CounterPlan { get; private set; }
     public SettingsViewModel? Settings { get; private set; }
 
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
@@ -490,6 +495,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         Draft = new DraftViewModel(this);
         TierLists = new TierListsViewModel(this);
         Matchup = new MatchupViewModel(this);
+        CounterPlan = new CounterPlanViewModel(this);
         GalleryPage = new BuildGalleryViewModel(this);
         NextPatchPage = new NextPatchViewModel(this, _nextPatch, MarkNextPatchSeen);
         Settings = new SettingsViewModel(this, _paths, _backups);
@@ -556,6 +562,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
             Section.Draft => Draft,
             Section.TierLists => TierLists,
             Section.Matchup => Matchup,
+            Section.CounterPlan => CounterPlan,
             Section.Gallery => GalleryPage,
             Section.NextPatch => NextPatchPage,
             Section.Settings => Settings,
@@ -585,6 +592,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IShell
         await Matchup.ShowAsync(mineId, theirsId);
         await NavigateAsync(Section.Matchup, pushHistory: true);
         CanGoBack = _history.Count > 0;
+    }
+
+    public void OpenCounterPlan(Position role, string enemyId) => _ = OpenCounterPlanAsync(role, enemyId);
+
+    /// <summary>Opens the Counter plan on one enemy in a role (Back returns to where it was opened from).</summary>
+    public async Task OpenCounterPlanAsync(Position role, string enemyId)
+    {
+        if (CounterPlan is null || _game is null) return;
+        if (CurrentPage is not null && !ReferenceEquals(CurrentPage, CounterPlan)) _history.Push((CurrentSection, CurrentPage));
+        await NavigateAsync(Section.CounterPlan, pushHistory: true);
+        CanGoBack = _history.Count > 0;
+        await CounterPlan.ShowAsync(role, enemyId);
     }
 
     public async Task OpenTierListAsync(int listId)

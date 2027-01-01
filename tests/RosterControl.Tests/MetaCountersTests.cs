@@ -35,6 +35,25 @@ public class MetaCountersTests
     }
 
     [Test]
+    public void Counter_plan_suggests_winners_into_the_enemy_with_your_roster_first()
+    {
+        var top = Position.Top;
+        var meta = Index([S("Darius", top), S("Vayne", top), S("Malphite", top), S("Ornn", top), S("Garen", top), S("Teemo", top), S("Quinn", top)],
+        [
+            V("Darius", top, "Vayne", 0.42),     // Vayne 58%, from Darius's list turned around
+            V("Malphite", top, "Darius", 0.53),
+            V("Ornn", top, "Darius", 0.51),      // in your roster: first, though Vayne and Malphite win more
+            V("Garen", top, "Darius", 0.48),     // loses: never suggested
+            new MetaMatchup("Teemo", top, "Darius", 60, 45), // 75% over 60 games: too few
+            V("Quinn", top, "Darius", 0.52),     // already one of your answers
+        ]);
+        var suggested = CounterPlanner.Suggest(meta, top, "Darius", roster: ["Ornn", "Garen"], exclude: ["Quinn"]);
+        Assert.That(suggested.Select(s => (s.ChampionId, s.InRoster)), Is.EqualTo(new[] { ("Ornn", true), ("Vayne", false), ("Malphite", false) }));
+        Assert.That(suggested[1].WinRate, Is.EqualTo(0.58).Within(1e-9));
+        Assert.That(CounterPlanner.Suggest(meta, Position.Middle, "Darius", [], []), Is.Empty, "no numbers in that role");
+    }
+
+    [Test]
     public void Published_roles_beat_bigger_estimated_ones_for_the_main_role()
     {
         var meta = Index([S("Brand", Position.Support, 40000), S("Brand", Position.Bottom, 90000, estimated: true)], []);

@@ -73,6 +73,7 @@ public partial class MainWindowViewModel
         new(Section.Runes, "sparkles", L.N("Runes"), L.N("Runes")),
         new(Section.Draft, "list-ordered", L.N("Draft"), L.N("Draft")),
         new(Section.Counters, "swords", L.N("Counter Picks"), L.N("Counter Picks")),
+        new(Section.CounterPlan, "clipboard-list", L.N("Counter plan"), L.N("Counter plan")),
         new(Section.Matchup, "target", L.N("Lane matchup"), L.N("Lane matchup")),
         new(Section.Stats, "table", L.N("Champion stats"), L.N("Stats")),
         new(Section.NextPatch, "flask-conical", L.N("Next patch"), L.N("Next patch")),

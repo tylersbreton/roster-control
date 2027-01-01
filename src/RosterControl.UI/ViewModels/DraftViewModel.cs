@@ -96,6 +96,57 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
     [ObservableProperty]
     private string _laneText = "";
 
+    // ── Your counter plan for the lane opponent ────────────────────────────────────────────────────
+
+    private List<CounterAnswer> _plan = [];
+    private (Position Role, string EnemyId)? _planFor;
+
+    /// <summary>Your answers to your lane opponent, first choice first (empty: no plan, or no opponent yet).</summary>
+    public ObservableCollection<DraftPlanViewModel> Plan { get; } = [];
+    public bool HasPlan => Plan.Count > 0;
+
+    /// <summary>"YOUR PLAN INTO DARIUS", or "" when there's no lane opponent.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPlanArea), nameof(ShowNoPlan))]
+    private string _planHeader = "";
+
+    public bool ShowPlanArea => PlanHeader.Length > 0;
+    public bool ShowNoPlan => ShowPlanArea && !HasPlan;
+
+    [ObservableProperty]
+    private string _noPlanText = "";
+
+    /// <summary>Opens the Counter plan on the lane opponent.</summary>
+    [RelayCommand]
+    private void OpenPlan()
+    {
+        if (_planFor is { } p) _shell.OpenCounterPlan(p.Role, p.EnemyId);
+    }
+
+    /// <summary>"Plan #1" on a suggested pick that's in your plan for the lane opponent.</summary>
+    private string PlanLabel(string championId) =>
+        Plan.FirstOrDefault(p => p.ChampionId.Equals(championId, StringComparison.OrdinalIgnoreCase)) is { } p ? L.F("Plan #{0}", p.Place) : "";
+
+    private void SetPlan(Position? role, ChampionInfo? lane, IReadOnlyCollection<string> banned, IReadOnlyCollection<string> taken)
+    {
+        Plan.Clear();
+        _planFor = role is { } r && lane is not null ? (r, lane.Id) : null;
+        if (_planFor is { } target)
+        {
+            var game = _shell.Game;
+            var place = 0;
+            foreach (var a in _plan.Where(a => a.Role == target.Role && a.EnemyId.Equals(target.EnemyId, StringComparison.OrdinalIgnoreCase)).OrderBy(a => a.SortOrder).ThenBy(a => a.Id))
+                if (game.Champion(a.ChampionId) is { } c)
+                    Plan.Add(new DraftPlanViewModel(c, AssetUrls.ChampionSquare(game.Version, c.ImageFile), ++place, a.Note,
+                        _meta?.Versus(c.Id, target.Role, target.EnemyId),
+                        banned.Contains(c.Id) ? L.T("Banned") : taken.Contains(c.Id) ? L.T("Taken") : ""));
+        }
+        PlanHeader = lane is null ? "" : L.F("YOUR PLAN INTO {0}", lane.Name.ToUpperDisplay());
+        NoPlanText = lane is null ? "" : L.F("No plan into {0} for {1} yet.", lane.Name, role?.DisplayName());
+        OnPropertyChanged(nameof(HasPlan));
+        OnPropertyChanged(nameof(ShowNoPlan));
+    }
+
     [ObservableProperty]
     private string _allyMixText = "";
 
@@ -264,6 +315,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
     {
         _groups = await _shell.Repository.GetGroupsAsync();
         _matchups = await _shell.Repository.GetMatchupsAsync();
+        _plan = await _shell.Repository.GetCounterAnswersAsync();
         var previous = SelectedGroup?.GroupId ?? _shell.Preferences.Get<int?>(GroupKey, null);
         _loading = true;
         try
@@ -461,6 +513,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         Options.Clear();
         Outside.Clear();
         Bans.Clear();
+        SetPlan(null, null, [], []);
         var focus = FocusedSlot;
         YourPickText = focus is not null
             ? focus.Champion is { } theirs ? L.F("Their pick: {0}", theirs.Name) : ""
@@ -492,6 +545,9 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         var advice = DraftAdvisor.Advise(state, pool, _matchups, _meta, everyone ? EveryoneCount : DraftAdvisor.OutsideCount);
 
         var lane = state.LaneOpponent is { } laneId ? game.Champion(laneId) : null;
+        // Your plan (not a teammate's): before the options are built, so theirs can say "Plan #1".
+        var picked = Slots.Where(s => !s.IsBan && s.HasChampion && s != subject).Select(s => s.Champion!.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        SetPlan(focus is null ? role : null, focus is null ? lane : null, bans.ToHashSet(StringComparer.OrdinalIgnoreCase), picked);
         var laneSlot = enemySlots.FirstOrDefault(s => s.Role == role);
         LaneText = lane is not null
             ? L.F("Lane opponent: {0}", lane.Name) + (laneSlot?.ManualRole is null ? L.T(" (guessed from the enemy picks; set the roles on the enemy picks if that's wrong)") : "") + "."
@@ -507,7 +563,7 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         {
             foreach (var o in advice.Outside)
                 if (game.Champion(o.ChampionId) is { } c)
-                    Options.Add(new DraftOptionViewModel(game, c, o, advice.Blind, lane, wanted, subject.Champion?.Id, null, showPool: false));
+                    Options.Add(new DraftOptionViewModel(game, c, o, advice.Blind, lane, wanted, subject.Champion?.Id, null, showPool: false) { PlanText = PlanLabel(c.Id) });
             NotifyResults();
             return;
         }
@@ -516,11 +572,11 @@ public sealed partial class DraftViewModel : ObservableObject, IPage, IDropTarge
         var best = advice.Pool.FirstOrDefault();
         foreach (var o in advice.Pool)
             if (game.Champion(o.ChampionId) is { } c)
-                Options.Add(new DraftOptionViewModel(game, c, o, advice.Blind, lane, wanted, you.Champion?.Id, null));
+                Options.Add(new DraftOptionViewModel(game, c, o, advice.Blind, lane, wanted, you.Champion?.Id, null) { PlanText = PlanLabel(c.Id) });
         foreach (var o in advice.Outside)
             if (game.Champion(o.ChampionId) is { } c)
                 Outside.Add(new DraftOptionViewModel(game, c, o, advice.Blind, lane, wanted, you.Champion?.Id,
-                    best is null ? null : (best, game.Champion(best.ChampionId)?.Name ?? best.ChampionId)));
+                    best is null ? null : (best, game.Champion(best.ChampionId)?.Name ?? best.ChampionId)) { PlanText = PlanLabel(c.Id) });
 
         var taken = Slots.Where(s => s.HasChampion).Select(s => s.Champion!.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var s in BanSuggester.Suggest(_matchups, pool, count: 40, meta: _meta).Where(s => !taken.Contains(s.OpponentId)).Take(5))
@@ -826,9 +882,32 @@ public sealed class DraftOptionViewModel
     public bool HasDamage => DamageText.Length > 0;
     public string DeltaText { get; } = "";
     public bool HasDelta => DeltaText.Length > 0;
+
+    /// <summary>"Plan #1" when it's one of your answers to the lane opponent.</summary>
+    public string PlanText { get; init; } = "";
+    public bool HasPlan => PlanText.Length > 0;
 }
 
 public sealed record DraftRoleChoice(Position Role, string IconUrl, string Name);
+
+/// <summary>One of your answers to the lane opponent in Draft's plan strip.</summary>
+/// <param name="Unavailable">"Banned" or "Taken", or "" when it can still be picked.</param>
+public sealed class DraftPlanViewModel(ChampionInfo champion, string iconUrl, int place, string note, MetaVersus? versus, string unavailable)
+{
+    public string ChampionId => champion.Id;
+    public string Name => champion.Name;
+    public string IconUrl { get; } = iconUrl;
+    public int Place { get; } = place;
+    public string PlaceText => Place.ToString(L.Culture);
+    public string Note { get; } = note;
+    public bool HasNote => Note.Length > 0;
+    public string WinRateText => versus is { } v ? MetaFormat.Percent(v.WinRate) : "";
+    public bool HasWinRate => versus is not null;
+    public IBrush WinRateBrush => versus is { } v ? MetaFormat.Brush(v.WinRate) : Palette.Hex(Palette.Muted);
+    public string Unavailable { get; } = unavailable;
+    public bool IsUnavailable => Unavailable.Length > 0;
+    public double Opacity => IsUnavailable ? 0.5 : 1;
+}
 
 public sealed class DraftThreatViewModel(DraftThreat threat, ChampionInfo champion, string iconUrl)
 {

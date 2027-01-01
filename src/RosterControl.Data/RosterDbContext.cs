@@ -23,6 +23,7 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
     public DbSet<Build> Builds => Set<Build>();
     public DbSet<Preference> Preferences => Set<Preference>();
     public DbSet<TierList> TierLists => Set<TierList>();
+    public DbSet<CounterAnswer> CounterAnswers => Set<CounterAnswer>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -111,6 +112,18 @@ public sealed class RosterDbContext(DbContextOptions<RosterDbContext> options) :
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(60).IsRequired();
             e.Property(x => x.Tiers).HasColumnName("TiersJson").HasConversion(JsonConverter<List<TierData>>(), JsonComparer<List<TierData>>());
+        });
+
+        b.Entity<CounterAnswer>(e =>
+        {
+            e.ToTable("CounterAnswers");
+            e.Property(x => x.SyncId).HasMaxLength(32).IsRequired();
+            e.HasIndex(x => x.SyncId);
+            e.HasKey(x => x.Id);
+            e.Property(x => x.EnemyId).HasMaxLength(64).IsRequired();
+            e.Property(x => x.ChampionId).HasMaxLength(64).IsRequired();
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasIndex(x => new { x.Role, x.EnemyId, x.ChampionId }).IsUnique();
         });
     }
 

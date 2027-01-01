@@ -2,6 +2,10 @@
 
 Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazují v angličtině (CHANGELOG.md).
 
+## 1.21.0
+
+- **Plán kontr** — nová stránka pro šampiony, kterými odpovídáš na každého nepřítele: vyber roli, otevři libovolného šampiona a přidej své odpovědi, první volbu jako první, každou s poznámkou a mírou výher dané dvojice z OP.GG. S vyplněním pomáhají návrhy z OP.GG (nejdřív šampioni z tvé soupisky pro danou roli). V *Draftu* se tvůj plán ukáže, když tvůj soupeř v linii potvrdí výběr, a jeho volby jsou označené; *Upravit plán* ho otevře. Plán je v tvých zálohách a synchronizuje se mezi tvými zařízeními.
+
 ## 1.20.0
 
 - **Předměty ze Slzy a to, v co se promění** — Archandělova hůl, Manamune, Nástup zimy a Šepotající čelenka teď po najetí myší ukazují předmět, v který se promění (Andělská náruč, Muramana, Obrozima, Diadém písní), s jeho úplným popisem, protože ho nejde koupit. Kalkulačka schopností, křivka síly, *Porovnat* i karta *Atributy* sestavy počítají manu ze Slzy, jak se stackuje, a potom vylepšený předmět, z odhadu asi 6 úrovní po Slze (koupené při prvním návratu do základny, pokud ji sestava nemá dřív). Změníš to pro každou sestavu pod křivkou síly. Šepotající čelenka se teď nabízí i jako další předmět.

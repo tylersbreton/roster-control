@@ -2,6 +2,10 @@
 
 Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, werden auf Englisch angezeigt (CHANGELOG.md).
 
+## 1.21.0
+
+- **Konterplan** — eine neue Seite für die Champions, mit denen du auf jeden Gegner antwortest: Wähle eine Rolle, öffne einen beliebigen Champion und füge deine Antworten hinzu, erste Wahl zuerst, jede mit einer Notiz und der Siegrate der Paarung bei OP.GG. Vorschläge von OP.GG helfen beim Ausfüllen (zuerst die Champions deines Kaders für die Rolle). Im *Draft* erscheint dein Plan, sobald dein Lane-Gegner seinen Champion festlegt, und seine Picks sind markiert; *Plan bearbeiten* öffnet ihn. Der Plan ist in deinen Sicherungen und wird zwischen deinen Geräten synchronisiert.
+
 ## 1.20.0
 
 - **Tränen-Gegenstände und was aus ihnen wird** — Stab des Erzengels, Manamune, Nahender Winter und Flüsterreif zeigen jetzt beim Darüberfahren den Gegenstand, in den sie sich verwandeln (Umarmung des Seraphen, Muramana, Fimbulwinter, Diadem der Lieder), mit seiner vollen Beschreibung, da er sich nicht kaufen lässt. Der Fähigkeitenrechner, die Stärkekurve, *Vergleichen* und der Tab *Werte* eines Builds zählen das Mana der Träne beim Stapeln und danach den verbesserten Gegenstand, ausgehend von einer Schätzung von etwa 6 Stufen nach der Träne (gekauft bei deiner ersten Rückkehr, sofern der Build sie nicht früher hat). Du kannst das pro Build unter der Stärkekurve ändern. Der Flüsterreif wird jetzt auch als nächster Gegenstand vorgeschlagen.

@@ -2,6 +2,10 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
+## 1.21.0
+
+- **Plano de counters** — uma nova página para os campeões com que você responde a cada inimigo: escolha uma rota, abra qualquer campeão e adicione as suas respostas, a primeira escolha primeiro, cada uma com uma anotação e a taxa de vitória do OP.GG para o confronto. Sugestões do OP.GG ajudam a preencher (os campeões do seu elenco para a rota vêm primeiro). No *Draft*, o seu plano aparece quando o seu oponente de rota confirma a escolha, e as escolhas do plano ficam marcadas; *Editar plano* o abre. O plano fica nos seus backups e sincroniza entre os seus dispositivos.
+
 ## 1.20.0
 
 - **Itens da Lágrima e no que eles viram** — Cajado do Arcanjo, Manamune, Aproximação Invernal e Tiara Sussurrante agora mostram o item em que se transformam (Abraço de Seraph, Muramana, Fimbulwinter, Diadema de Canções) com a descrição completa ao passar o mouse, já que ele não pode ser comprado. A calculadora de habilidades, a curva de poder, *Comparar* e a aba *Atributos* de uma build contam a mana da Lágrima enquanto ela acumula e depois o item melhorado, a partir de uma estimativa de cerca de 6 níveis depois da Lágrima (comprada na sua primeira volta, a menos que a build já a tenha). Mude isso por build na curva de poder. A Tiara Sussurrante agora também é sugerida como próximo item.
