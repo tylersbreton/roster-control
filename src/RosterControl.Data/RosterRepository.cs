@@ -569,6 +569,65 @@ public sealed partial class RosterRepository
     private static bool IsHexColor(string? value) =>
         value is { Length: 7 } && value[0] == '#' && value.Skip(1).All(Uri.IsHexDigit);
 
+    // ── Counter plan ────────────────────────────────────────────────────────────────────────────────
+
+    public const int CounterNoteLength = 500;
+
+    /// <summary>Every answer in the counter plan (or one role's), each enemy's in order.</summary>
+    public async Task<List<CounterAnswer>> GetCounterAnswersAsync(Position? role = null, CancellationToken ct = default)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var query = db.CounterAnswers.AsNoTracking();
+        if (role is { } r) query = query.Where(a => a.Role == r);
+        return (await query.ToListAsync(ct).ConfigureAwait(false))
+            .OrderBy(a => a.Role).ThenBy(a => a.EnemyId, StringComparer.OrdinalIgnoreCase).ThenBy(a => a.SortOrder).ThenBy(a => a.Id).ToList();
+    }
+
+    /// <summary>
+    /// Adds <paramref name="championId"/> as an answer to <paramref name="enemyId"/> in a role, last (or at
+    /// <paramref name="index"/>, e.g. to undo a removal). Already there: returns it unchanged.
+    /// </summary>
+    public Task<CounterAnswer> AddCounterAnswerAsync(Position role, string enemyId, string championId, string note = "", int? index = null, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        var existing = await db.CounterAnswers.FirstOrDefaultAsync(a => a.Role == role && a.EnemyId == enemyId && a.ChampionId == championId, ct).ConfigureAwait(false);
+        if (existing is not null) return existing;
+        var others = (await db.CounterAnswers.Where(a => a.Role == role && a.EnemyId == enemyId).ToListAsync(ct).ConfigureAwait(false))
+            .OrderBy(a => a.SortOrder).ThenBy(a => a.Id).ToList();
+        var answer = new CounterAnswer { Role = role, EnemyId = enemyId, ChampionId = championId, Note = ClipNote(note) };
+        others.Insert(Math.Clamp(index ?? others.Count, 0, others.Count), answer);
+        for (var i = 0; i < others.Count; i++)
+            if (others[i].SortOrder != i || ReferenceEquals(others[i], answer)) (others[i].SortOrder, others[i].UpdatedAt) = (i, DateTimeOffset.UtcNow);
+        db.CounterAnswers.Add(answer);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return answer;
+    }, ct);
+
+    public Task<bool> UpdateCounterNoteAsync(int answerId, string note, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        var clipped = ClipNote(note);
+        var now = DateTimeOffset.UtcNow;
+        return await db.CounterAnswers.Where(a => a.Id == answerId && a.Note != clipped)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.Note, clipped).SetProperty(a => a.UpdatedAt, now), ct).ConfigureAwait(false) > 0;
+    }, ct);
+
+    /// <summary>Puts one enemy's answers in this order (ids of other enemies' answers are left alone).</summary>
+    public Task ReorderCounterAnswersAsync(IReadOnlyList<int> answerIds, CancellationToken ct = default) => WriteAsync(async db =>
+    {
+        var answers = await db.CounterAnswers.Where(a => answerIds.Contains(a.Id)).ToListAsync(ct).ConfigureAwait(false);
+        foreach (var a in answers)
+            if (answerIds.IndexOf(a.Id) is var i && a.SortOrder != i) (a.SortOrder, a.UpdatedAt) = (i, DateTimeOffset.UtcNow);
+        return await db.SaveChangesAsync(ct).ConfigureAwait(false);
+    }, ct);
+
+    public Task<bool> DeleteCounterAnswerAsync(int answerId, CancellationToken ct = default) => WriteAsync(async db =>
+        await db.CounterAnswers.Where(a => a.Id == answerId).ExecuteDeleteAsync(ct).ConfigureAwait(false) > 0, ct);
+
+    private static string ClipNote(string? note)
+    {
+        var trimmed = (note ?? "").Trim();
+        return trimmed.Length <= CounterNoteLength ? trimmed : trimmed[..CounterNoteLength];
+    }
+
     // ── Backup support ──────────────────────────────────────────────────────────────────────────────
 
     public async Task<RosterBackup> ExportAsync(string? gameVersion, CancellationToken ct = default)
@@ -590,6 +649,8 @@ public sealed partial class RosterRepository
             Builds = (await db.Builds.AsNoTracking().ToListAsync(ct).ConfigureAwait(false)).OrderBy(b => b.ChampionId).ThenBy(b => b.SortOrder).ToList(),
             TierLists = (await GetTierListsAsync(ct).ConfigureAwait(false))
                 .Select(t => new BackupTierList { Name = t.Name, Role = t.Role, Tiers = t.Tiers.Select(x => x.Clone()).ToList(), CreatedAt = t.CreatedAt }).ToList(),
+            CounterPlan = (await GetCounterAnswersAsync(ct: ct).ConfigureAwait(false))
+                .Select(a => new BackupCounterAnswer { Role = a.Role, EnemyId = a.EnemyId, ChampionId = a.ChampionId, Note = a.Note, SortOrder = a.SortOrder, UpdatedAt = a.UpdatedAt }).ToList(),
         };
     }
 
@@ -661,6 +722,14 @@ public sealed partial class RosterRepository
             var order = 0;
             foreach (var t in tierLists)
                 db.TierLists.Add(new TierList { Name = Clean(t.Name, TierListNameLength, L.T("Tier list")), Role = t.Role, SortOrder = order++, Tiers = CleanTiers(t.Tiers), CreatedAt = t.CreatedAt });
+        }
+        // The counter plan: a backup made before it existed has none (null) and leaves the device's alone.
+        if (backup.CounterPlan is { } plan)
+        {
+            await db.CounterAnswers.ExecuteDeleteAsync(ct).ConfigureAwait(false);
+            foreach (var a in plan.Where(a => !string.IsNullOrWhiteSpace(a.EnemyId) && !string.IsNullOrWhiteSpace(a.ChampionId) && Enum.IsDefined(a.Role))
+                         .DistinctBy(a => (a.Role, a.EnemyId.ToLowerInvariant(), a.ChampionId.ToLowerInvariant())))
+                db.CounterAnswers.Add(new CounterAnswer { Role = a.Role, EnemyId = a.EnemyId, ChampionId = a.ChampionId, Note = ClipNote(a.Note), SortOrder = a.SortOrder, UpdatedAt = a.UpdatedAt });
         }
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         await tx.CommitAsync(ct).ConfigureAwait(false);
@@ -872,6 +941,19 @@ public sealed class RosterBackup
     /// the device's alone; an empty list clears them. Older versions skip it, so the schema version stays 1.
     /// </summary>
     public List<BackupTierList>? TierLists { get; set; }
+    /// <summary>The counter plan (1.21+): null in backups made before it existed, which leave the device's alone.</summary>
+    public List<BackupCounterAnswer>? CounterPlan { get; set; }
+}
+
+/// <summary>"When they play <see cref="EnemyId"/> in <see cref="Role"/>, I play <see cref="ChampionId"/>."</summary>
+public sealed class BackupCounterAnswer
+{
+    public Position Role { get; set; }
+    public string EnemyId { get; set; } = "";
+    public string ChampionId { get; set; } = "";
+    public string Note { get; set; } = "";
+    public int SortOrder { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
 }
 
 public sealed class BackupTierList

@@ -2,7 +2,7 @@
 
 Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, werden auf Englisch angezeigt (CHANGELOG.md).
 
-## 1.21.0
+## 1.22.0
 
 - **Deine Spiele** – füge unter *Einstellungen → Riot-Konto* deine Riot ID und Region hinzu (kein Passwort und keine Riot-Anmeldung), und die neue Seite **Spielverlauf** listet deine letzten Spiele in Rangliste Solo/Duo, Rangliste Flex, normalem Draft und ARAM auf: Ergebnis, dein Champion, KDA, CS, Gegenstände, Runen und Lane-Gegner, mit der vollständigen Anzeigetafel nur einen Klick entfernt. Eine Zusammenfassung zeigt deine Bilanz, deinen durchschnittlichen KDA und deine meistgespielten Champions, und du kannst nach Warteschlange, Rolle und Champion filtern. Spiele werden aktualisiert, wenn die App startet, wenn du den *Spielverlauf* öffnest (ein Balken über der Liste zeigt, dass neue Spiele geladen werden), wenn du *Aktualisieren* drückst, und unter Windows einige Minuten nach Spielende, wenn die League-Client-Integration eingeschaltet ist.
 - **Deine eigene Bilanz überall** – die Seite eines Champions zeigt deine Spiele auf der Kluft der Beschwörer und in ARAM getrennt, Kaderkarten zeigen, wie viele Spiele du mit jedem Champion in dieser Rolle gespielt hast, und Matchups, Konterpicks und Draft zeigen deine Bilanz gegen die Gegner. Die Kader schlagen Champions vor, die du spielst oder mit hoher Meisterschaft hast und die noch nicht im Kader sind. ARAM-Spiele zählen nie zu deinen Werten auf der Kluft der Beschwörer.
@@ -29,6 +29,10 @@ Die Hinweise zu den letzten Versionen auf Deutsch. Versionen, die hier fehlen, w
 - **Ränge der Spieler** – öffne ein Spiel im *Spielverlauf*, und unter jedem Namen steht der aktuelle Rang des Spielers (Solo/Duo, in Flex-Spielen Flex), auch deiner, mit dem Hinweis, dass es der Rang von jetzt ist, nicht der in diesem Spiel. Klicke auf einen Namen für die Kurzinfo: beide Ranglisten-Warteschlangen mit der Bilanz dieser Saison und Riots Markierungen (Siegesserie, Veteran, neu in der Liga, inaktiv), eure gemeinsamen Spiele in deinem Team und gegen dich und *Riot ID kopieren*.
 - **Datenschutz** – deine Spiele kommen von Riot über den Server von Roster Control, der jedes geladene Spiel speichert (die Riot IDs der Spieler, Champions und Ergebnisse), damit es nur einmal geladen wird, und nie erfasst, wer gefragt hat. Das Entfernen des Kontos in den Einstellungen löscht die auf deinem Gerät gespeicherten Spiele. Die Website hat jetzt Nutzungsbedingungen, und die Datenschutzerklärung deckt Riot IDs ab. Ein Spieler kann darum bitten, dass seine Riot ID aus den Spielen des Servers entfernt wird: Sie wird durch „Vom Nutzer entfernt“ ersetzt.
 - Champions, deren breitere Splash-Art Riot nicht veröffentlicht, etwa Fiddlesticks, zeigen auf der Champion-Seite und in der Zufallswahl jetzt ihre normale Splash-Art statt einer leeren Fläche.
+
+## 1.21.0
+
+- **Konterplan** — eine neue Seite für die Champions, mit denen du auf jeden Gegner antwortest: Wähle eine Rolle, öffne einen beliebigen Champion und füge deine Antworten hinzu, erste Wahl zuerst, jede mit einer Notiz und der Siegrate der Paarung bei OP.GG. Vorschläge von OP.GG helfen beim Ausfüllen (zuerst die Champions deines Kaders für die Rolle). Im *Draft* erscheint dein Plan, sobald dein Lane-Gegner seinen Champion festlegt, und seine Picks sind markiert; *Plan bearbeiten* öffnet ihn. Der Plan ist in deinen Sicherungen und wird zwischen deinen Geräten synchronisiert.
 
 ## 1.20.0
 

@@ -88,6 +88,10 @@ your iPhone's camera, or send a whole backup the same way. Available everywhere 
 |---|---|
 | ![](docs/images/71b-matchup-compare.png) | ![](docs/images/91-next-patch.png) |
 
+| Counter plan: your answers to each enemy, per role | Draft: your plan when your lane opponent locks in |
+|---|---|
+| ![](docs/images/72-counter-plan.png) | ![](docs/images/72b-draft-plan.png) |
+
 | Patch review: what the patch changed, yours first | Champion stats: who rose and fell this patch (sample stats) |
 |---|---|
 | ![](docs/images/17a-patch-review-champions.png) | ![](docs/images/46b-champion-stats-movers.png) |
@@ -308,6 +312,12 @@ rolls a random champion or team in your browser, filtered by role, class and the
   stats at any level with their growth; add your champion to see the two side by side, with a bar on each stat growing
   towards whoever is ahead, each ultimate at 6, 11 and 16, and your matchup notes. The quick look's *Enemy* tab shows the
   same overview.
+- **Counter plan** — when they play a champion, the champions you answer with: for each role, every champion is
+  listed A–Z; open one to add your answers, first choice first, each with a note and OP.GG's win rate for the pair
+  (reorder, remove with Undo, or open the two in *Lane matchup*). Suggestions from OP.GG (100+ games, winning records
+  only, your roster's champions for the role first) add with one click. *Planned only* hides the rest. In *Draft*, your
+  plan for the lane opponent shows above the suggestions (banned or taken answers faded), its picks are tagged
+  *Plan #1*, and *Edit plan* opens the page on that enemy. Separate from matchup notes; in backups and sync.
 - **Matchups** — *Good against* / *Weak against* lists per champion with a note per matchup (drag champions in, flip,
   reorder). A matchup applies to **all roles or one role** (Pantheon vs Darius can differ top vs support); a
   role-specific matchup overrides the all-roles one for that role. Matchups recorded on the other champion are shown

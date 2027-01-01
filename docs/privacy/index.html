@@ -119,7 +119,7 @@
   <div class="wrap">
     <h1>Privacy policy</h1>
     <p class="lead">Roster Control keeps your data on your device. It has no accounts, no ads and no tracking.</p>
-    <p class="updated">Last updated December 31, 2026. This policy covers the Windows app, the Mac app, the iPhone and iPad app, the Android app, and this website.</p>
+    <p class="updated">Last updated January 1, 2027. This policy covers the Windows app, the Mac app, the iPhone and iPad app, the Android app, and this website.</p>
 
     <h2>What stays on your device</h2>
     <p>Your rosters, ratings, builds, notes, matchups and settings are stored only on your device, in the app's own folder. Backups are files you keep wherever you choose. The developer never receives any of it, and if you turn on sync between devices, the server only holds a copy it cannot read (see below). Your phone's own backup (iCloud, or Android's backup to your Google account) can include it, under Apple's or Google's terms.</p>
@@ -174,7 +174,7 @@
     <p>A share code moves a roster or a backup to another device. The app encrypts it on your device with a key made from the code, so the server only ever holds data it cannot read, and never the code itself. It is deleted when the code is used, and can't be used after 30 minutes, when it is deleted too.</p>
 
     <h2>Sync between devices</h2>
-    <p>Sync is off until you turn it on in Settings. When it's on, the app keeps one copy of your rosters, groups, ratings, builds, matchups, notes, tags and tier lists on the stats server so your devices stay the same, and replaces it whenever something changes. The app encrypts the copy on your device before sending it, with keys made from a secret that only your devices have. The server never receives the secret, so it can't read the copy; it stores the copy with an id and a one-way hash of a token, both made from the secret, and the times it was created, last changed and last synced. There is no account and nothing about you or your devices. Another device joins with a share code (see above).</p>
+    <p>Sync is off until you turn it on in Settings. When it's on, the app keeps one copy of your rosters, groups, ratings, builds, matchups, notes, tags, tier lists and counter plan on the stats server so your devices stay the same, and replaces it whenever something changes. The app encrypts the copy on your device before sending it, with keys made from a secret that only your devices have. The server never receives the secret, so it can't read the copy; it stores the copy with an id and a one-way hash of a token, both made from the secret, and the times it was created, last changed and last synced. There is no account and nothing about you or your devices. Another device joins with a share code (see above).</p>
     <p>Stop syncing on a device and that device keeps its data; choose Stop everywhere and the copy is deleted from the server. A copy that no device has synced for 180 days is deleted too.</p>
     <p>So your devices can be listed in Settings, each one adds its name, its kind (such as iPhone or Windows PC), when it joined and last synced, and a public key to the synced data, encrypted with everything else. When you remove a device, your other devices move to a new secret: the old copy on the server is replaced by a small locked note that only they can use, and it's deleted once no device has read it for 180 days.</p>
 

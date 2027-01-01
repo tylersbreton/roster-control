@@ -2,7 +2,7 @@
 
 Notele versiunilor recente în limba română. Versiunile care lipsesc de aici apar în engleză (CHANGELOG.md).
 
-## 1.21.0
+## 1.22.0
 
 - **Meciurile tale** — adaugă-ți Riot ID-ul și regiunea în *Setări → Cont Riot* (fără parolă și fără autentificare Riot), iar noua pagină **Istoric meciuri** îți listează meciurile recente clasate solo/duo, clasate flex, de draft normal și ARAM: rezultatul, campionul tău, KDA, CS, obiectele, runele și adversarul de culoar, cu tabela de scor completă la un clic distanță. Un rezumat îți arată bilanțul, KDA-ul mediu și campionii cei mai jucați și poți filtra după coadă, rol și campion. Meciurile se reîmprospătează când pornește aplicația, când deschizi *Istoric meciuri* (o bară deasupra listei arată meciurile noi care se preiau), când apeși *Reîmprospătează* și, pe Windows, la câteva minute după terminarea unui meci dacă integrarea cu clientul League e activată.
 - **Propriul tău bilanț peste tot** — pagina unui campion îți arată separat meciurile de pe Riftul Invocatorului și cele ARAM, cardurile de lot arată în câte meciuri ai jucat fiecare campion pe acel rol, iar Confruntări, Contracarări și Draft arată bilanțul tău contra inamicilor. Loturi îți sugerează campioni pe care îi joci sau pe care ai măiestrie mare și care nu sunt încă în lot. Meciurile ARAM nu contează niciodată la statisticile tale de pe Riftul Invocatorului.
@@ -29,6 +29,10 @@ Notele versiunilor recente în limba română. Versiunile care lipsesc de aici a
 - **Rangurile jucătorilor** — deschide un meci în *Istoric meciuri* și rangul actual al fiecărui jucător apare sub numele lui (Solo/Duo sau Flex în meciurile Flex), inclusiv al tău, cu o notă că este rangul de acum, nu cel din acel meci. Dă clic pe un nume pentru detalii rapide: ambele cozi clasate cu bilanțul din acest sezon și etichetele Riot (serie de victorii, veteran, nou în ligă, inactiv), meciurile tale cu acel jucător în echipa ta și împotriva ta, plus *Copiază Riot ID*.
 - **Confidențialitate** — meciurile tale vin de la Riot prin serverul Roster Control, care păstrează fiecare meci pe care îl preia (Riot ID-urile jucătorilor, campionii și rezultatele) ca să fie preluat o singură dată și nu înregistrează niciodată cine a cerut. Eliminarea contului din Setări șterge meciurile salvate pe dispozitivul tău. Site-ul are acum Termeni și condiții, iar politica de confidențialitate acoperă Riot ID-urile. Un jucător poate cere ca Riot ID-ul lui să fie scos din meciurile de pe server: este înlocuit cu „Eliminat de utilizator”.
 - Campionii pentru care Riot nu publică imaginea splash lată, precum Fiddlesticks, arată acum imaginea splash obișnuită pe pagina campionului și în Alegere aleatorie, în loc de un spațiu gol.
+
+## 1.21.0
+
+- **Plan de contracarare** — o pagină nouă pentru campionii cu care răspunzi fiecărui inamic: alege un rol, deschide orice campion și adaugă răspunsurile tale, prima alegere la început, fiecare cu o notiță și rata de victorie de pe OP.GG pentru pereche. Sugestiile de pe OP.GG te ajută să îl completezi (mai întâi campionii din lotul tău pentru acel rol). În *Draft*, planul tău apare când adversarul tău de pe culoar își blochează campionul, iar alegerile din plan sunt marcate; *Editează planul* îl deschide. Planul e inclus în copiile de rezervă și se sincronizează între dispozitivele tale.
 
 ## 1.20.0
 

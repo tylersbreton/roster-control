@@ -2,7 +2,7 @@
 
 Le note delle versioni recenti in italiano. Le versioni che non compaiono qui vengono mostrate in inglese (CHANGELOG.md).
 
-## 1.21.0
+## 1.22.0
 
 - **Le tue partite** — aggiungi il tuo Riot ID e la tua regione in *Impostazioni → Account Riot* (senza password né accesso Riot) e la nuova pagina **Cronologia partite** elenca le tue partite recenti in classificata Singolo/Coppia, classificata Flex, draft normale e ARAM: il risultato, il tuo campione, KDA, CS, oggetti, rune e avversario di corsia, con il tabellone completo a un clic di distanza. Un riepilogo mostra il tuo bilancio, il KDA medio e i campioni più giocati, e puoi filtrare per coda, ruolo e campione. Le partite si aggiornano all'avvio dell'app, quando apri *Cronologia partite* (una barra sopra l'elenco mostra le nuove partite in download), quando premi *Aggiorna* e, su Windows, qualche minuto dopo la fine di una partita se l'integrazione con il client di League è attiva.
 - **Il tuo bilancio ovunque** — la pagina di un campione mostra separate le tue partite nella Landa degli evocatori e in ARAM, le schede del roster mostrano quante partite hai giocato con ogni campione in quel ruolo, e Matchup, Counter pick e Draft mostrano il tuo bilancio contro i nemici. Roster suggerisce i campioni che giochi o con un'alta maestria che non sono ancora nel roster. Le partite ARAM non contano mai per le tue statistiche nella Landa degli evocatori.
@@ -29,6 +29,10 @@ Le note delle versioni recenti in italiano. Le versioni che non compaiono qui ve
 - **Gradi dei giocatori** — apri una partita nella *Cronologia partite* e sotto il nome di ogni giocatore compare il suo grado attuale (Singolo/Coppia, o Flex nelle partite Flex), anche il tuo, con una nota che precisa che è il grado di adesso, non quello di quella partita. Clicca su un nome per i dettagli rapidi: entrambe le code classificate con il bilancio di questa stagione e le etichette di Riot (serie di vittorie, veterano, nuovo nella lega, inattività), le tue partite con quel giocatore nella tua squadra e contro di te, e *Copia Riot ID*.
 - **Privacy** — le tue partite arrivano da Riot tramite il server di Roster Control, che conserva ogni partita che scarica (i Riot ID dei giocatori, i campioni e i risultati) così la scarica una volta sola, e non registra mai chi l'ha richiesta. Rimuovere l'account nelle Impostazioni elimina le partite salvate sul tuo dispositivo. Il sito web ora ha i Termini di servizio, e l'informativa sulla privacy copre i Riot ID. Un giocatore può chiedere che il suo Riot ID venga tolto dalle partite del server: viene sostituito con “Rimosso dall'utente”.
 - I campioni di cui Riot non pubblica la splash art più ampia, come Fiddlesticks, ora mostrano la loro splash normale nella pagina del campione e in Scelta casuale invece di uno spazio vuoto.
+
+## 1.21.0
+
+- **Piano counter** — una nuova pagina per i campioni con cui rispondi a ogni nemico: scegli un ruolo, apri un campione qualsiasi e aggiungi le tue risposte, la prima scelta per prima, ognuna con una nota e la percentuale di vittorie di OP.GG per il matchup. I suggerimenti di OP.GG aiutano a compilarlo (prima i campioni del tuo roster per quel ruolo). Nel *Draft*, il tuo piano compare quando il tuo avversario di corsia blocca il campione e le sue scelte sono evidenziate; *Modifica piano* lo apre. Il piano è nei tuoi backup e si sincronizza tra i tuoi dispositivi.
 
 ## 1.20.0
 

@@ -2,7 +2,7 @@
 
 Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce gösterilir (CHANGELOG.md).
 
-## 1.21.0
+## 1.22.0
 
 - **Maçların** — *Ayarlar → Riot hesabı* içinden Riot ID'ni ve bölgeni ekle (şifre veya Riot girişi yok); yeni **Maç geçmişi** sayfası son dereceli tek/çift, dereceli esnek, normal seçmeli ve ARAM maçlarını listeler: sonuç, şampiyonun, KDA, CS, eşyalar, rünler ve koridor rakibi; tam skor tablosu bir tık uzağında. Bir özet kaydını, ortalama KDA'nı ve en çok oynadığın şampiyonları gösterir; sıraya, role ve şampiyona göre filtreleyebilirsin. Maçlar uygulama açıldığında, *Maç geçmişi*'ni açtığında (listenin üstündeki bir çubuk yeni maçların alındığını gösterir), *Yenile*'ye bastığında ve Windows'ta League istemcisi entegrasyonu açıksa bir maç bittikten birkaç dakika sonra yenilenir.
 - **Her yerde kendi kaydın** — bir şampiyonun sayfası Sihirdar Vadisi ve ARAM maçlarını ayrı gösterir, kadro kartları her şampiyonu o rolde kaç maç oynadığını gösterir ve Eşleşmeler, Karşı Seçimler ve Draft rakiplere karşı kaydını gösterir. Kadrolar, oynadığın veya ustalığın yüksek olan ama henüz kadroda olmayan şampiyonları önerir. ARAM maçları Sihirdar Vadisi istatistiklerine asla sayılmaz.
@@ -29,6 +29,10 @@ Son sürümlerin notları Türkçe. Burada olmayan sürümler İngilizce göster
 - **Oyuncuların kademeleri** — *Maç geçmişinde* bir maç aç; her oyuncunun güncel kademesi adının altında görünür (Tek/Çift, Esnek maçlarda Esnek), seninki de; bunun o maçtaki değil, şu anki kademe olduğunu belirten bir not da var. Hızlı bilgiler için bir ada tıkla: bu sezonun sonuçlarıyla her iki dereceli sıra ve Riot'un etiketleri (galibiyet serisi, kıdemli, ligde yeni, aktif değil), onunla aynı takımda ve ona karşı oynadığın maçlar ve *Riot ID'yi kopyala*.
 - **Gizlilik** — maçların Riot'tan Roster Control'ün sunucusu aracılığıyla gelir; sunucu, aldığı her maçı (oyuncuların Riot ID'leri, şampiyonları ve sonuçları) yalnızca bir kez alınması için saklar ve kimin istediğini asla kaydetmez. Ayarlar'da hesabı kaldırmak cihazında kayıtlı maçları siler. Web sitesinde artık Hizmet Koşulları var ve gizlilik politikası Riot ID'leri kapsıyor. Bir oyuncu Riot ID'sinin sunucunun maçlarından çıkarılmasını isteyebilir: “Kullanıcı tarafından kaldırıldı” ile değiştirilir.
 - Fiddlesticks gibi Riot'un geniş açılış görselini yayımlamadığı şampiyonlar artık şampiyon sayfasında ve Rastgele seçim'de boş bir alan yerine normal açılış görsellerini gösteriyor.
+
+## 1.21.0
+
+- **Karşı plan** — her rakip şampiyona hangi şampiyonlarla karşılık verdiğin için yeni bir sayfa: bir rol seç, bir şampiyon aç ve karşılıklarını ilk tercih en başta olacak şekilde ekle; her birinde bir not ve o ikilinin OP.GG kazanma oranı var. OP.GG önerileri doldurmana yardımcı olur (önce kadrondaki o role ait şampiyonlar). *Draft* sayfasında, koridor rakibin seçimini kilitlediğinde planın görünür ve plandaki seçimler işaretlenir; *Planı düzenle* planı açar. Plan yedeklerine dahildir ve cihazların arasında eşitlenir.
 
 ## 1.20.0
 

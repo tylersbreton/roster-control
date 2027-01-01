@@ -202,6 +202,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
         yield return new PaletteItem(L.T("Champion stats"), L.T("Page · Ctrl+7 · base stats of every champion at a level"), null, "table", () => _ = _main.NavigateAsync(Section.Stats));
         yield return new PaletteItem(L.T("Build gallery"), L.T("Page · builds people shared, by champion and role, to copy"), null, "globe", () => _ = _main.NavigateAsync(Section.Gallery));
         yield return new PaletteItem(L.T("Tier lists"), L.T("Page · rank champions in S–D tiers and share the list as an image"), null, "rows-3", () => _ = _main.NavigateAsync(Section.TierLists));
+        yield return new PaletteItem(L.T("Counter plan"), L.T("Page · when they play a champion, the champions you answer with, for each role"), null, "clipboard-list", () => _ = _main.NavigateAsync(Section.CounterPlan));
         yield return new PaletteItem(L.T("Lane matchup"), L.T("Page · your lane opponent's abilities, cooldowns and base stats, side by side with your champion"), null, "target", () => _ = _main.NavigateAsync(Section.Matchup));
         yield return new PaletteItem(L.T("Next patch"), L.T("Page · what the test server (PBE) changes before the next patch goes live"), null, "flask-conical", () => _ = _main.NavigateAsync(Section.NextPatch));
         yield return new PaletteItem(L.T("Random pick"), L.T("Page · Ctrl+8 · roll a champion from your groups or every champion"), null, "dices", () => _ = _main.NavigateAsync(Section.Random));

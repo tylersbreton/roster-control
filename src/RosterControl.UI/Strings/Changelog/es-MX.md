@@ -2,7 +2,7 @@
 
 Las notas de las versiones recientes en español. Las versiones que no están aquí se muestran en inglés (CHANGELOG.md).
 
-## 1.21.0
+## 1.22.0
 
 - **Tus partidas** — agrega tu Riot ID y tu región en *Configuración → Cuenta de Riot* (sin contraseña ni inicio de sesión de Riot) y la nueva página **Historial de partidas** muestra tus partidas recientes de clasificatoria solo/dúo, clasificatoria flexible, reclutamiento normal y ARAM: el resultado, tu campeón, KDA, CS, objetos, runas y rival de línea, con la tabla de resultados completa a un clic. Un resumen muestra tu historial, tu KDA promedio y tus campeones más jugados, y puedes filtrar por cola, rol y campeón. Las partidas se actualizan al abrir la app, al entrar a *Historial de partidas* (una barra sobre la lista indica que se están obteniendo partidas nuevas), al presionar *Actualizar* y, en Windows, unos minutos después de terminar una partida si la integración con el cliente de League está activada.
 - **Tu propio historial en todas partes** — la página de un campeón muestra tus partidas de la Grieta del Invocador y de ARAM por separado, las tarjetas del roster muestran cuántas partidas has jugado con cada campeón en ese rol, y Enfrentamientos, Counters y Draft muestran tu historial contra los enemigos. Rosters sugiere campeones que juegas o con los que tienes mucha maestría y que aún no están en el roster. Las partidas de ARAM nunca cuentan para tus estadísticas de la Grieta del Invocador.
@@ -29,6 +29,10 @@ Las notas de las versiones recientes en español. Las versiones que no están aq
 - **Rangos de los jugadores** — abre una partida en el *Historial de partidas* y el rango actual de cada jugador aparece debajo de su nombre (Solo/dúo, o Flexible en las partidas flexibles), el tuyo también, con una nota de que es su rango de ahora, no el de esa partida. Haz clic en un nombre para ver detalles rápidos: ambas colas clasificatorias con el récord de esta temporada y las etiquetas de Riot (racha de victorias, veterano, nuevo en la liga, inactivo), tus partidas con ese jugador en tu equipo y en tu contra, y *Copiar Riot ID*.
 - **Privacidad** — tus partidas vienen de Riot a través del servidor de Roster Control, que guarda cada partida que descarga (los Riot ID de los jugadores, los campeones y los resultados) para descargarla una sola vez, y nunca registra quién la pidió. Quitar la cuenta en Configuración borra las partidas guardadas en tu dispositivo. El sitio web ahora tiene Términos del servicio, y la política de privacidad incluye los Riot ID. Un jugador puede pedir que se quite su Riot ID de las partidas del servidor: se reemplaza por “Eliminado por el usuario”.
 - Los campeones cuya ilustración ancha no publica Riot, como Fiddlesticks, ahora muestran su ilustración normal en la página del campeón y en Selección aleatoria en lugar de un espacio vacío.
+
+## 1.21.0
+
+- **Plan de counters** — una página nueva para los campeones con los que respondes a cada enemigo: elige un rol, abre cualquier campeón y agrega tus respuestas, primero tu primera opción, cada una con una nota y el porcentaje de victorias de OP.GG para el enfrentamiento. Las sugerencias de OP.GG ayudan a completarlo (primero los campeones de tu roster para ese rol). En *Draft*, tu plan aparece cuando tu rival de línea confirma su selección y sus opciones quedan marcadas; *Editar plan* lo abre. El plan está en tus copias de seguridad y se sincroniza entre tus dispositivos.
 
 ## 1.20.0
 

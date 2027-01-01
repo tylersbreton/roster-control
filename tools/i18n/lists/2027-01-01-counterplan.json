@@ -1,0 +1,204 @@
+[
+ {
+  "key": " In your roster for this role.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "{0} of {1} champions planned for {2}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "Add {0}: OP.GG Emerald+ win rate {1} against {2} ({3} games).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "Add a champion…",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "Banned",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Counter plan",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs",
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs",
+   "src/RosterControl.UI/ViewModels/MainWindowViewModel.Tabs.cs",
+   "src/RosterControl.UI/Views/CounterPlanView.axaml",
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Counter plan — when they play a champion, the champions you answer with",
+  "files": [
+   "src/RosterControl.UI/Views/MainView.axaml"
+  ]
+ },
+ {
+  "key": "Edit plan",
+  "files": [
+   "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "Find an enemy champion…",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "How to play {0} into {1}…",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "In roster",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "No answers for {0} yet. Open a champion to add the ones you'd play into it.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "No answers yet",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "No champion matches your search.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "No plan into {0} for {1} yet.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "None yet: add one below, or tap a suggestion.",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "One of your answers to your lane opponent (Counter plan)",
+  "files": [
+   "src/RosterControl.UI/Views/DraftView.axaml"
+  ]
+ },
+ {
+  "key": "OP.GG Emerald+: {0} wins {1} against {2} in {3} ({4} games).",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "OP.GG has no champion with {0}+ games that wins more than it loses against {1} in {2}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "OP.GG's numbers haven't loaded, so there are no win rates or suggestions.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "OP.GG's numbers haven't loaded, so there's nothing to suggest.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "Open the two in Lane matchup",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "Page · when they play a champion, the champions you answer with, for each role",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CommandPaletteViewModel.cs"
+  ]
+ },
+ {
+  "key": "Plan #{0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "Planned only",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "Removed {0} from your answers to {1}.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "SUGGESTED BY OP.GG",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "Taken",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ },
+ {
+  "key": "When they play {0} in {1}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "When they play a champion, the champions you answer with, first choice first. One plan per role; Draft shows it when your lane opponent locks in.",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "Win rates: {0}. Suggestions need {1}+ games for the pair.",
+  "files": [
+   "src/RosterControl.UI/ViewModels/CounterPlanViewModel.cs"
+  ]
+ },
+ {
+  "key": "YOUR ANSWERS, FIRST CHOICE FIRST",
+  "files": [
+   "src/RosterControl.UI/Views/CounterPlanView.axaml"
+  ]
+ },
+ {
+  "key": "YOUR PLAN INTO {0}",
+  "files": [
+   "src/RosterControl.UI/ViewModels/DraftViewModel.cs"
+  ]
+ }
+]

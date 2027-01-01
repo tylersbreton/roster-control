@@ -2,7 +2,7 @@
 
 Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazují v angličtině (CHANGELOG.md).
 
-## 1.21.0
+## 1.22.0
 
 - **Tvé hry** — přidej své Riot ID a region v *Nastavení → Účet Riot* (bez hesla a bez přihlášení k Riotu) a nová stránka **Historie zápasů** vypíše tvé nedávné hry v hodnocené sólo/duo, hodnocené flex, normálním draftu a ARAM: výsledek, tvého šampiona, KDA, CS, předměty, runy a soupeře v linii, s úplnou tabulkou výsledků na jedno kliknutí. Shrnutí ukazuje tvou bilanci, průměrné KDA a nejhranější šampiony a filtrovat můžeš podle fronty, role a šampiona. Hry se obnovují při spuštění aplikace, při otevření *Historie zápasů* (pruh nad seznamem ukazuje stahování nových her), při stisknutí *Obnovit* a ve Windows pár minut po skončení hry, pokud je zapnuté propojení s klientem League.
 - **Tvá vlastní bilance všude** — stránka šampiona ukazuje tvé hry na Vyvolávačově žlebu a v ARAM zvlášť, karty soupisky ukazují, kolik her jsi za každého šampiona v dané roli odehrál, a Souboje, Kontry a Draft ukazují tvou bilanci proti soupeřům. Soupisky navrhují šampiony, které hraješ nebo na nich máš vysoké mistrovství a kteří v soupisce ještě nejsou. Hry v ARAM se nikdy nezapočítávají do tvých statistik z Vyvolávačova žlebu.
@@ -29,6 +29,10 @@ Poznámky k nedávným verzím v češtině. Verze, které tu chybí, se zobrazu
 - **Hodnocení hráčů** — otevři hru v *Historii zápasů* a pod jménem každého hráče se ukáže jeho aktuální hodnocení (Sólo/Duo, ve hrách Flex to Flex), i to tvé, s poznámkou, že jde o hodnocení teď, ne z té hry. Klikni na jméno pro rychlé detaily: obě hodnocené fronty s bilancí z této sezóny a štítky od Riotu (série výher, veterán, nově v lize, neaktivní), vaše společné hry ve tvém týmu i proti tobě a *Kopírovat Riot ID*.
 - **Soukromí** — tvé hry přicházejí z Riotu přes server Roster Control, který si každou staženou hru uchovává (Riot ID hráčů, šampiony a výsledky), aby se stahovala jen jednou, a nikdy nezaznamenává, kdo se ptal. Odebráním účtu v Nastavení se smažou hry uložené ve tvém zařízení. Web má nyní Podmínky služby a zásady ochrany soukromí se vztahují i na Riot ID. Hráč může požádat o odstranění svého Riot ID z her na serveru: nahradí se textem „Odebráno uživatelem“.
 - Šampioni, jejichž širší úvodní obrázek Riot nezveřejňuje, jako Fiddlesticks, teď na stránce šampiona a v Náhodném výběru místo prázdného místa ukazují svůj běžný úvodní obrázek.
+
+## 1.21.0
+
+- **Plán kontr** — nová stránka pro šampiony, kterými odpovídáš na každého nepřítele: vyber roli, otevři libovolného šampiona a přidej své odpovědi, první volbu jako první, každou s poznámkou a mírou výher dané dvojice z OP.GG. S vyplněním pomáhají návrhy z OP.GG (nejdřív šampioni z tvé soupisky pro danou roli). V *Draftu* se tvůj plán ukáže, když tvůj soupeř v linii potvrdí výběr, a jeho volby jsou označené; *Upravit plán* ho otevře. Plán je v tvých zálohách a synchronizuje se mezi tvými zařízeními.
 
 ## 1.20.0
 

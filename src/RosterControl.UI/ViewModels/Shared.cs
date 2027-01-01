@@ -99,6 +99,9 @@ public interface IShell
     /// <summary>Opens the Lane matchup page: your champion (optional) against a lane opponent.</summary>
     void OpenMatchup(string? mineId, string? theirsId);
 
+    /// <summary>Opens the Counter plan on one enemy in a role.</summary>
+    void OpenCounterPlan(Position role, string enemyId);
+
     /// <summary>The always-on-top quick-look window's content.</summary>
     QuickLookViewModel QuickLook { get; }
 

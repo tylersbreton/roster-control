@@ -427,4 +427,61 @@ public class RepositoryTests
         await service.ImportAsync(backup, "16.24.1");
         Assert.That(await _repo.GetTierListsAsync(), Is.Empty);
     }
+
+    [Test]
+    public async Task Counter_plan_answers_keep_their_order_notes_and_come_back_in_place()
+    {
+        var malphite = await _repo.AddCounterAnswerAsync(Position.Top, "Darius", "Malphite");
+        var vayne = await _repo.AddCounterAnswerAsync(Position.Top, "Darius", "Vayne", "  Kite him  ");
+        var ornn = await _repo.AddCounterAnswerAsync(Position.Top, "Darius", "Ornn");
+        await _repo.AddCounterAnswerAsync(Position.Middle, "Darius", "Malphite");
+        Assert.That((await _repo.AddCounterAnswerAsync(Position.Top, "Darius", "Malphite")).Id, Is.EqualTo(malphite.Id), "already there: the same one");
+
+        var top = await _repo.GetCounterAnswersAsync(Position.Top);
+        Assert.That(top.Select(a => a.ChampionId), Is.EqualTo(new[] { "Malphite", "Vayne", "Ornn" }), "added last");
+        Assert.That(top[1].Note, Is.EqualTo("Kite him"), "trimmed");
+        Assert.That((await _repo.GetCounterAnswersAsync()).Count, Is.EqualTo(4), "one per role");
+
+        await _repo.ReorderCounterAnswersAsync([ornn.Id, malphite.Id, vayne.Id]);
+        Assert.That(await _repo.UpdateCounterNoteAsync(ornn.Id, new string('x', 600)), Is.True);
+        Assert.That(await _repo.UpdateCounterNoteAsync(ornn.Id, new string('x', 600)), Is.False, "no change, no write");
+        top = await _repo.GetCounterAnswersAsync(Position.Top);
+        Assert.That(top.Select(a => a.ChampionId), Is.EqualTo(new[] { "Ornn", "Malphite", "Vayne" }));
+        Assert.That(top[0].Note, Has.Length.EqualTo(RosterRepository.CounterNoteLength));
+
+        // Remove and undo: back at its old place with its note.
+        Assert.That(await _repo.DeleteCounterAnswerAsync(malphite.Id), Is.True);
+        await _repo.AddCounterAnswerAsync(Position.Top, "Darius", "Malphite", "Rush Thornmail", index: 1);
+        top = await _repo.GetCounterAnswersAsync(Position.Top);
+        Assert.That(top.Select(a => (a.ChampionId, a.SortOrder)), Is.EqualTo(new[] { ("Ornn", 0), ("Malphite", 1), ("Vayne", 2) }));
+        Assert.That(top[1].Note, Is.EqualTo("Rush Thornmail"));
+        Assert.That(await _repo.HasOwnDataAsync(), Is.True);
+    }
+
+    [Test]
+    public async Task The_counter_plan_is_in_backups_and_older_backups_leave_it_alone()
+    {
+        await _repo.AddCounterAnswerAsync(Position.Top, "Darius", "Vayne", "Kite him");
+        await _repo.AddCounterAnswerAsync(Position.Top, "Darius", "Malphite");
+        var service = new BackupService(_repo, _paths, NullLogger<BackupService>.Instance);
+        using var ms = new MemoryStream();
+        await service.ExportAsync(ms, "16.24.1");
+        ms.Position = 0;
+        var backup = await BackupService.ReadAsync(ms);
+        Assert.That(backup.SchemaVersion, Is.EqualTo(1), "older versions still read it (they skip the plan)");
+        Assert.That(backup.CounterPlan!.Select(a => a.ChampionId), Is.EqualTo(new[] { "Vayne", "Malphite" }));
+
+        await _repo.AddCounterAnswerAsync(Position.Support, "Lux", "Blitzcrank");
+        await service.ImportAsync(backup, "16.24.1");
+        var plan = await _repo.GetCounterAnswersAsync();
+        Assert.That(plan.Select(a => (a.Role, a.EnemyId, a.ChampionId, a.Note)),
+            Is.EqualTo(new[] { (Position.Top, "Darius", "Vayne", "Kite him"), (Position.Top, "Darius", "Malphite", "") }), "restoring replaces it");
+
+        backup.CounterPlan = null;
+        await service.ImportAsync(backup, "16.24.1");
+        Assert.That((await _repo.GetCounterAnswersAsync()).Count, Is.EqualTo(2), "a backup from before the plan keeps the device's");
+        backup.CounterPlan = [];
+        await service.ImportAsync(backup, "16.24.1");
+        Assert.That(await _repo.GetCounterAnswersAsync(), Is.Empty, "an empty plan clears it");
+    }
 }

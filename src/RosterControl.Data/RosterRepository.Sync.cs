@@ -13,10 +13,10 @@ namespace RosterControl.Data;
 public sealed partial class RosterRepository
 {
     public const string RosterKind = "roster", GroupKind = "group", EntryKind = "entry", ProfileKind = "profile",
-        MatchupKind = "matchup", BuildKind = "build", TierListKind = "tierlist";
+        MatchupKind = "matchup", BuildKind = "build", TierListKind = "tierlist", CounterKind = "counter";
 
     /// <summary>Whether an item key is one this version syncs (others, from a newer version, are kept but left alone).</summary>
-    public static bool OwnsSyncKey(string key) => key.IndexOf(':') is var i and > 0 && key[..i] is RosterKind or GroupKind or EntryKind or ProfileKind or MatchupKind or BuildKind or TierListKind;
+    public static bool OwnsSyncKey(string key) => key.IndexOf(':') is var i and > 0 && key[..i] is RosterKind or GroupKind or EntryKind or ProfileKind or MatchupKind or BuildKind or TierListKind or CounterKind;
 
     private static readonly JsonSerializerOptions SyncJson = new() { DefaultIgnoreCondition = JsonIgnoreCondition.Never };
 
@@ -31,6 +31,7 @@ public sealed partial class RosterRepository
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? CopiedVersion = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CopiedContent = null); // left out when empty: builds that aren't copies sync as before
     private sealed record TierListItem(string Name, Position? Role, int Order, List<TierData> Tiers, long Created, long Updated);
+    private sealed record CounterItem(Position Role, string Enemy, string Champion, string Note, int Order, long Updated);
 
     private static long Ms(DateTimeOffset d) => d.ToUnixTimeMilliseconds();
     private static DateTimeOffset At(long ms) => DateTimeOffset.FromUnixTimeMilliseconds(ms);
@@ -67,15 +68,18 @@ public sealed partial class RosterRepository
                 b.CopiedFromId, b.CopiedVersion is { } c ? Ms(c) : null, b.CopiedContent));
         foreach (var t in await db.TierLists.AsNoTracking().ToListAsync(ct).ConfigureAwait(false))
             items[Key(TierListKind, t.SyncId)] = Json(new TierListItem(t.Name, t.Role, t.SortOrder, t.Tiers, Ms(t.CreatedAt), Ms(t.UpdatedAt)));
+        foreach (var a in await db.CounterAnswers.AsNoTracking().ToListAsync(ct).ConfigureAwait(false))
+            items[Key(CounterKind, a.SyncId)] = Json(new CounterItem(a.Role, a.EnemyId, a.ChampionId, a.Note, a.SortOrder, Ms(a.UpdatedAt)));
         return items;
     }
 
-    /// <summary>Whether there's anything of the user's beyond the first-run roster: placements, notes, matchups, builds or tier lists.</summary>
+    /// <summary>Whether there's anything of the user's beyond the first-run roster: placements, notes, matchups, builds, tier lists or a counter plan.</summary>
     public async Task<bool> HasOwnDataAsync(CancellationToken ct = default)
     {
         await using var db = await _factory.CreateDbContextAsync(ct).ConfigureAwait(false);
         return await db.Entries.AnyAsync(ct).ConfigureAwait(false) || await db.Builds.AnyAsync(ct).ConfigureAwait(false)
             || await db.Matchups.AnyAsync(ct).ConfigureAwait(false) || await db.TierLists.AnyAsync(ct).ConfigureAwait(false)
+            || await db.CounterAnswers.AnyAsync(ct).ConfigureAwait(false)
             || await db.Profiles.AnyAsync(p => p.Notes != "", ct).ConfigureAwait(false) || await db.Rosters.CountAsync(ct).ConfigureAwait(false) > 1;
     }
 
@@ -281,6 +285,25 @@ public sealed partial class RosterRepository
             var t = await db.TierLists.FirstOrDefaultAsync(x => x.SyncId == id, ct).ConfigureAwait(false);
             if (t is null) db.TierLists.Add(t = new TierList { SyncId = id });
             (t.Name, t.Role, t.SortOrder, t.Tiers, t.CreatedAt, t.UpdatedAt) = (item.Name, item.Role, item.Order, item.Tiers ?? [], At(item.Created), At(item.Updated));
+            applied.Add(key);
+        }
+        foreach (var (key, id, json) in Of(CounterKind))
+        {
+            if (json is null)
+            {
+                await db.CounterAnswers.Where(x => x.SyncId == id).ExecuteDeleteAsync(ct).ConfigureAwait(false);
+                applied.Add(key);
+                continue;
+            }
+            if (Read<CounterItem>(json) is not { } item || !Enum.IsDefined(item.Role) || string.IsNullOrEmpty(item.Enemy) || string.IsNullOrEmpty(item.Champion)) continue;
+            var a = await db.CounterAnswers.FirstOrDefaultAsync(x => x.SyncId == id, ct).ConfigureAwait(false);
+            // The same answer added on two devices: one stays (the pair is unique).
+            var same = await db.CounterAnswers.FirstOrDefaultAsync(x => x.Role == item.Role && x.EnemyId == item.Enemy && x.ChampionId == item.Champion && x.SyncId != id, ct).ConfigureAwait(false);
+            if (a is null && same is not null) (a, same) = (same, null);
+            if (same is not null) db.CounterAnswers.Remove(same);
+            if (a is null) db.CounterAnswers.Add(a = new CounterAnswer());
+            (a.SyncId, a.Role, a.EnemyId, a.ChampionId, a.Note, a.SortOrder, a.UpdatedAt) = (id, item.Role, item.Enemy, item.Champion, item.Note ?? "", item.Order, At(item.Updated));
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
             applied.Add(key);
         }
         // Kinds this version doesn't know (a newer app's) are left out: their keys aren't applied.

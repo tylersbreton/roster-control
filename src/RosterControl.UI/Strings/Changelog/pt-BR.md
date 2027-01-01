@@ -2,7 +2,7 @@
 
 As notas das versões recentes em português. Versões que não estão aqui aparecem em inglês (CHANGELOG.md).
 
-## 1.21.0
+## 1.22.0
 
 - **Suas partidas** — adicione seu Riot ID e sua região em *Configurações → Conta da Riot* (sem senha nem login da Riot) e a nova página **Histórico de partidas** lista suas partidas recentes de ranqueada solo/duo, ranqueada flex, escolha alternada e ARAM: o resultado, seu campeão, KDA, CS, itens, runas e oponente de rota, com o placar completo a um clique. Um resumo mostra seu histórico, seu KDA médio e seus campeões mais jogados, e você pode filtrar por fila, rota e campeão. As partidas são atualizadas quando o app abre, quando você abre o *Histórico de partidas* (uma barra acima da lista mostra que partidas novas estão sendo buscadas), quando você toca em *Atualizar* e, no Windows, alguns minutos depois de uma partida terminar se a integração com o cliente do LoL estiver ativada.
 - **Seu próprio histórico em todo lugar** — a página de um campeão mostra suas partidas de Summoner's Rift e de ARAM separadas, os cards do elenco mostram quantas partidas você jogou com cada campeão naquela rota, e Confrontos, Counters e Draft mostram seu histórico contra os inimigos. Elencos sugere campeões que você joga ou em que tem maestria alta e que ainda não estão no elenco. Partidas de ARAM nunca contam para suas estatísticas de Summoner's Rift.
@@ -29,6 +29,10 @@ As notas das versões recentes em português. Versões que não estão aqui apar
 - **Elo dos jogadores** — abra uma partida no *Histórico de partidas* e o elo atual de cada jogador aparece embaixo do nome (Solo/Duo, ou Flex em partidas Flex), o seu também, com um aviso de que é o elo de agora, não o daquela partida. Clique em um nome para ver os detalhes rápidos: as duas filas ranqueadas com o retrospecto desta temporada e as marcações da Riot (sequência de vitórias, veterano, novo na liga, inativo), suas partidas com esse jogador no seu time e contra você, e *Copiar Riot ID*.
 - **Privacidade** — suas partidas vêm da Riot pelo servidor do Roster Control, que guarda cada partida que baixa (os Riot IDs dos jogadores, campeões e resultados) para baixá-la só uma vez, e nunca registra quem pediu. Remover a conta nas Configurações apaga as partidas salvas no seu dispositivo. O site agora tem Termos de Serviço, e a política de privacidade inclui os Riot IDs. Um jogador pode pedir que o Riot ID dele seja tirado das partidas do servidor: ele é substituído por “Removido pelo usuário”.
 - Campeões cuja arte larga a Riot não publica, como Fiddlesticks, agora mostram a arte normal na página do campeão e na Escolha aleatória em vez de um espaço vazio.
+
+## 1.21.0
+
+- **Plano de counters** — uma nova página para os campeões com que você responde a cada inimigo: escolha uma rota, abra qualquer campeão e adicione as suas respostas, a primeira escolha primeiro, cada uma com uma anotação e a taxa de vitória do OP.GG para o confronto. Sugestões do OP.GG ajudam a preencher (os campeões do seu elenco para a rota vêm primeiro). No *Draft*, o seu plano aparece quando o seu oponente de rota confirma a escolha, e as escolhas do plano ficam marcadas; *Editar plano* o abre. O plano fica nos seus backups e sincroniza entre os seus dispositivos.
 
 ## 1.20.0
 

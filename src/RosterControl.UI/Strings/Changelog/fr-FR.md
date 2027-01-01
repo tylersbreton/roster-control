@@ -2,7 +2,7 @@
 
 Les notes des versions récentes en français. Les versions absentes d'ici s'affichent en anglais (CHANGELOG.md).
 
-## 1.21.0
+## 1.22.0
 
 - **Vos parties** — ajoutez votre Riot ID et votre région dans *Paramètres → Compte Riot* (ni mot de passe ni connexion Riot) et la nouvelle page **Historique des parties** liste vos parties récentes en classée solo/duo, classée flexible, draft normale et ARAM : le résultat, votre champion, KDA, CS, objets, runes et adversaire de voie, avec le tableau des scores complet en un clic. Un résumé affiche votre bilan, votre KDA moyen et vos champions les plus joués, et vous pouvez filtrer par file, rôle et champion. Les parties s'actualisent au lancement de l'application, quand vous ouvrez *Historique des parties* (une barre au-dessus de la liste indique que de nouvelles parties sont récupérées), quand vous appuyez sur *Actualiser* et, sous Windows, quelques minutes après la fin d'une partie si l'intégration au client League est activée.
 - **Votre propre bilan partout** — la page d'un champion affiche séparément vos parties sur la Faille de l'invocateur et en ARAM, les cartes du roster indiquent combien de parties vous avez jouées avec chaque champion dans ce rôle, et Affrontements, Contres et Draft affichent votre bilan contre les ennemis. Rosters suggère des champions que vous jouez ou que vous maîtrisez bien et qui ne sont pas encore dans le roster. Les parties en ARAM ne comptent jamais dans vos statistiques de la Faille de l'invocateur.
@@ -29,6 +29,10 @@ Les notes des versions récentes en français. Les versions absentes d'ici s'aff
 - **Rang des joueurs** — ouvrez une partie dans l'*Historique des parties* et le rang actuel de chaque joueur s'affiche sous son nom (Solo/duo, ou Flexible dans les parties Flexible), le vôtre aussi, avec une note précisant qu'il s'agit du rang d'aujourd'hui, pas de celui de cette partie. Cliquez sur un nom pour l'aperçu rapide : les deux files classées avec le bilan de la saison et les indications de Riot (série de victoires, vétéran, nouveau dans la ligue, inactif), vos parties avec ce joueur, dans votre équipe et contre vous, et *Copier le Riot ID*.
 - **Confidentialité** — vos parties viennent de Riot via le serveur de Roster Control, qui conserve chaque partie qu'il récupère (les Riot ID des joueurs, les champions et les résultats) pour ne la récupérer qu'une fois, et n'enregistre jamais qui l'a demandée. Retirer le compte dans les Paramètres supprime les parties enregistrées sur votre appareil. Le site a désormais des conditions d'utilisation, et la politique de confidentialité couvre les Riot ID. Un joueur peut demander que son Riot ID soit retiré des parties du serveur : il est remplacé par « Retiré à sa demande ».
 - Les champions dont Riot ne publie pas l'illustration large, comme Fiddlesticks, affichent désormais leur illustration normale sur la page du champion et dans Choix aléatoire au lieu d'un espace vide.
+
+## 1.21.0
+
+- **Plan de contres** — une nouvelle page pour les champions avec lesquels tu réponds à chaque ennemi : choisis un rôle, ouvre n'importe quel champion et ajoute tes réponses, le premier choix en tête, chacune avec une note et le taux de victoire d'OP.GG pour le duel. Les suggestions d'OP.GG t'aident à le remplir (les champions de ton roster pour le rôle d'abord). Dans la *Draft*, ton plan s'affiche quand ton adversaire de voie verrouille son champion et ses choix sont signalés ; *Modifier le plan* l'ouvre. Le plan est dans tes sauvegardes et se synchronise entre tes appareils.
 
 ## 1.20.0
 

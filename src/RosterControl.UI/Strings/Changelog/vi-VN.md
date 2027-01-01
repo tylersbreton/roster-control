@@ -2,7 +2,7 @@
 
 Ghi chú của các phiên bản gần đây bằng tiếng Việt. Các phiên bản không có ở đây được hiển thị bằng tiếng Anh (CHANGELOG.md).
 
-## 1.21.0
+## 1.22.0
 
 - **Các trận đấu của bạn** — thêm Riot ID và khu vực trong *Cài đặt → Tài khoản Riot* (không cần mật khẩu hay đăng nhập Riot) và trang **Lịch sử đấu** mới liệt kê các trận Xếp Hạng Đơn/Đôi, Xếp Hạng Linh Hoạt, cấm chọn thường và ARAM gần đây của bạn: kết quả, tướng, KDA, CS, trang bị, ngọc và đối thủ cùng đường, với bảng điểm đầy đủ chỉ cách một lần nhấn. Phần tóm tắt hiện thành tích, KDA trung bình và các tướng chơi nhiều nhất, và bạn có thể lọc theo hàng chờ, vai trò và tướng. Các trận được làm mới khi ứng dụng khởi động, khi bạn mở *Lịch sử đấu* (một thanh phía trên danh sách hiện các trận mới đang được tải), khi bạn nhấn *Làm mới*, và trên Windows vài phút sau khi trận kết thúc nếu bật tích hợp client Liên Minh Huyền Thoại.
 - **Thành tích của chính bạn ở mọi nơi** — trang tướng hiện riêng các trận Summoner's Rift và ARAM của bạn, thẻ danh sách tướng hiện số trận bạn đã chơi mỗi tướng ở vai trò đó, và Đối đầu, Khắc chế và Cấm chọn hiện thành tích của bạn trước các đối thủ. Danh sách tướng gợi ý các tướng bạn chơi hoặc có thông thạo cao nhưng chưa có trong danh sách. Trận ARAM không bao giờ được tính vào số liệu Summoner's Rift của bạn.
@@ -29,6 +29,10 @@ Ghi chú của các phiên bản gần đây bằng tiếng Việt. Các phiên 
 - **Hạng của người chơi** — mở một trận trong *Lịch sử đấu* và hạng hiện tại của mỗi người chơi hiện ngay dưới tên họ (Đơn/Đôi, hoặc Linh Hoạt trong trận Linh Hoạt), cả hạng của bạn, kèm ghi chú rằng đó là hạng hiện giờ chứ không phải trong trận đó. Bấm vào một tên để xem thông tin nhanh: cả hai hàng chờ xếp hạng với thành tích mùa này và các nhãn của Riot (chuỗi thắng, kỳ cựu, mới vào giải, không hoạt động), các trận của bạn với họ khi cùng đội và khi đối đầu, và *Sao chép Riot ID*.
 - **Quyền riêng tư** — các trận đấu của bạn đến từ Riot qua máy chủ của Roster Control, máy chủ này giữ lại mỗi trận nó tải (Riot ID, tướng và kết quả của người chơi) để mỗi trận chỉ phải tải một lần, và không bao giờ ghi lại ai đã yêu cầu. Gỡ tài khoản trong Cài đặt sẽ xóa các trận đã lưu trên thiết bị của bạn. Trang web giờ có Điều khoản dịch vụ, và chính sách quyền riêng tư đề cập đến Riot ID. Người chơi có thể yêu cầu xóa Riot ID của mình khỏi các trận trên máy chủ: nó sẽ được thay bằng “Đã bị người dùng gỡ”.
 - Các tướng mà Riot không công bố hình nền rộng hơn, như Fiddlesticks, giờ hiện hình nền thường trên trang tướng và trong Chọn ngẫu nhiên thay vì một khoảng trống.
+
+## 1.21.0
+
+- **Kế hoạch khắc chế** — một trang mới ghi lại những tướng bạn dùng để đáp trả từng tướng địch: chọn vai trò, mở một tướng bất kỳ và thêm các tướng đáp trả, lựa chọn đầu tiên đứng trước, mỗi tướng có ghi chú và tỉ lệ thắng của cặp đấu theo OP.GG. Gợi ý từ OP.GG giúp bạn điền nhanh (ưu tiên tướng trong danh sách của bạn cho vai trò đó). Trong *Cấm chọn*, kế hoạch hiện ra khi đối thủ cùng đường khóa tướng và các lựa chọn trong kế hoạch được đánh dấu; *Sửa kế hoạch* để mở. Kế hoạch nằm trong bản sao lưu và đồng bộ giữa các thiết bị của bạn.
 
 ## 1.20.0
 

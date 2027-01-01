@@ -28,6 +28,7 @@ public class UpgradeTests
         "20261222155002_BuildGallery",
         "20261222164910_SyncIds",
         "20261222203036_GalleryCopies",
+        "20270101174609_CounterPlan",
     ];
 
     /// <summary>Released versions and the last migration they shipped with.</summary>

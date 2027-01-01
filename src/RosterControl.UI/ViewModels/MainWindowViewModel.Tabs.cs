@@ -74,6 +74,7 @@ public partial class MainWindowViewModel
     [
         new(Section.Rosters, "layout-grid", L.N("Rosters"), L.N("Rosters"), PrepareGroup),
         new(Section.Counters, "swords", L.N("Counter Picks"), L.N("Counter Picks"), PrepareGroup),
+        new(Section.CounterPlan, "clipboard-list", L.N("Counter plan"), L.N("Counter plan"), PrepareGroup),
         new(Section.Matchup, "target", L.N("Lane matchup"), L.N("Lane matchup"), PrepareGroup),
         new(Section.Draft, "list-ordered", L.N("Draft"), L.N("Draft"), PrepareGroup),
         new(Section.Random, "dices", L.N("Random pick"), L.N("Random"), PrepareGroup),
